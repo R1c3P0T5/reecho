@@ -1,12 +1,39 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 	"github.com/go-chi/chi/v5"
+
+	"github.com/R1c3P0T5/reecho/internal/log"
+	"github.com/R1c3P0T5/reecho/internal/service"
 )
+
+const internalErrorMessage = "the server failed to handle the request"
+
+var serviceErrors = []struct {
+	err    error
+	status int
+	code   string
+}{
+	{service.ErrUnauthenticated, http.StatusUnauthorized, "unauthenticated"},
+	{service.ErrWrongCredentials, http.StatusUnauthorized, "wrong_credentials"},
+	{service.ErrBusy, http.StatusServiceUnavailable, "busy"},
+}
+
+// huma answers 500 with this message when the body breaks off or is malformed.
+const bodyReadFailure = "cannot read request body"
+
+var requestBodyMessages = map[int]string{
+	http.StatusRequestEntityTooLarge: "the request body is too large",
+	http.StatusUnsupportedMediaType:  "the request body must be JSON",
+}
 
 type errorBody struct {
 	status int
@@ -16,6 +43,42 @@ type errorBody struct {
 type errorDetail struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+}
+
+func (e *errorBody) Error() string  { return e.Detail.Message }
+func (e *errorBody) GetStatus() int { return e.status }
+
+// huma lists the submitted values in causes, so only the message is kept.
+func init() {
+	huma.NewError = func(status int, message string, _ ...error) huma.StatusError {
+		return newError(status, message)
+	}
+	huma.NewErrorWithContext = func(ctx huma.Context, status int, message string, causes ...error) huma.StatusError {
+		if message == bodyReadFailure {
+			return newError(http.StatusBadRequest, "the request body is incomplete or malformed")
+		}
+		if status == http.StatusInternalServerError {
+			r, _ := humachi.Unwrap(ctx)
+			return errorResponse(r, errors.Join(causes...))
+		}
+		if replacement, ok := requestBodyMessages[status]; ok {
+			message = replacement
+		}
+		return newError(status, message)
+	}
+}
+
+// errorResponse keeps the text of an unknown error out of the response, because it can hold private data.
+func errorResponse(r *http.Request, err error) *errorBody {
+	for _, known := range serviceErrors {
+		if errors.Is(err, known.err) {
+			return &errorBody{known.status, errorDetail{known.code, known.err.Error()}}
+		}
+	}
+	if !errors.Is(err, context.Canceled) {
+		log.Error("httpapi", "%s failed, %v", endpoint(r), err)
+	}
+	return newError(http.StatusInternalServerError, internalErrorMessage)
 }
 
 func newError(status int, message string) *errorBody {

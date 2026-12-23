@@ -51,6 +51,14 @@ func (s *Service) hashPassword(ctx context.Context, password string) (string, er
 	return argon2id.CreateHash(password, hashParams)
 }
 
+func (s *Service) matchPassword(ctx context.Context, password, hash string) (bool, error) {
+	if err := s.acquireHashSlot(ctx); err != nil {
+		return false, err
+	}
+	defer s.releaseHashSlot()
+	return argon2id.ComparePasswordAndHash(password, hash)
+}
+
 func (s *Service) acquireHashSlot(ctx context.Context) error {
 	select {
 	case s.hashSlots <- struct{}{}:
