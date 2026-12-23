@@ -16,7 +16,6 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/httpapi"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/service"
-	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
 const shutdownTimeout = 10 * time.Second
@@ -39,18 +38,18 @@ func serveCommand() *cobra.Command {
 func serve(ctx context.Context, address, dataDir string) error {
 	log.Info("", "reecho %s", version())
 
-	db, err := openStore(ctx, dataDir)
+	app, err := openService(ctx, dataDir)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = db.Close() }()
+	defer func() { _ = app.Close() }()
 
 	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", address)
 	if err != nil {
 		return err
 	}
 	server := &http.Server{
-		Handler:           httpapi.New(service.New(db)),
+		Handler:           httpapi.New(app),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 	}
@@ -75,9 +74,9 @@ func serve(ctx context.Context, address, dataDir string) error {
 	return nil
 }
 
-func openStore(ctx context.Context, dir string) (*store.Store, error) {
+func openService(ctx context.Context, dir string) (*service.Service, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return store.Open(ctx, filepath.Join(dir, "reecho.db"))
+	return service.Open(ctx, filepath.Join(dir, "reecho.db"))
 }
