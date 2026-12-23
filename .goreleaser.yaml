@@ -11,6 +11,20 @@ archives:
     format_overrides:
       - goos: windows
         formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+      - src: web/build/dist/licenses.md
+        dst: licenses/npm.md
+      # licenses.md covers JavaScript only
+      - src: web/node_modules/@fontsource-variable/geist/LICENSE
+        dst: licenses/geist.txt
+      - src: web/node_modules/@fontsource-variable/noto-sans-tc/LICENSE
+        dst: licenses/noto-sans-tc.txt
+      - src: web/node_modules/shadcn/LICENSE.md
+        dst: licenses/shadcn.md
+      - src: web/node_modules/tailwindcss/LICENSE
+        dst: licenses/tailwindcss.txt
 checksum:
   name_template: checksums.txt
 changelog:

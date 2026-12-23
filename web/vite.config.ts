@@ -15,6 +15,7 @@ export default defineConfig({
     outDir: "build/dist",
     // The Content-Security-Policy rejects data: URLs.
     assetsInlineLimit: 0,
+    license: { fileName: "licenses.md" },
   },
   server: {
     proxy: { "/api": proxy, "/healthz": proxy },
