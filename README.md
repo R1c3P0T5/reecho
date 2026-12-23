@@ -5,7 +5,18 @@ reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development.
-There is nothing to run yet.
+The server starts and answers `GET /healthz`, and has no other features yet.
+
+## Running
+
+Install [Go](https://go.dev/dl/) 1.27 or newer, then build and start the server:
+
+```sh
+go build ./cmd/reecho
+./reecho serve
+```
+
+It listens on `127.0.0.1:8080` unless `--addr` or `REECHO_ADDR` names another address.
 
 ## Contributing
 
