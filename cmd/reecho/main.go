@@ -12,8 +12,11 @@ import (
 )
 
 func main() {
+	// Without this, writing to a closed standard output or error kills the process.
+	signal.Ignore(syscall.SIGPIPE)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// After the first signal, a second one kills the process.
 	context.AfterFunc(ctx, stop)
 
 	root := &cobra.Command{
@@ -23,7 +26,7 @@ func main() {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	root.AddCommand(serveCommand())
+	root.AddCommand(serveCommand(), passwdCommand())
 	if err := root.ExecuteContext(ctx); err != nil {
 		log.Error("", "%v", err)
 		os.Exit(1)

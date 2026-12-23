@@ -14,6 +14,8 @@ import (
 
 const maxReaders = 8
 
+var ErrNotFound = errors.New("not found")
+
 // Store writes through one connection, so write transactions run one at a time.
 type Store struct {
 	read  *sql.DB
@@ -103,11 +105,21 @@ func transact(ctx context.Context, db *sql.DB, fn func(*Tx) error) error {
 	return tx.Commit()
 }
 
-func (t *Tx) row(query string, args ...any) *sql.Row {
-	return t.tx.QueryRowContext(t.ctx, query, args...)
+func (t *Tx) row(query string, args ...any) row {
+	return row{t.tx.QueryRowContext(t.ctx, query, args...)}
 }
 
 func (t *Tx) exec(query string, args ...any) error {
 	_, err := t.tx.ExecContext(t.ctx, query, args...)
+	return err
+}
+
+type row struct{ row *sql.Row }
+
+func (r row) Scan(dest ...any) error {
+	err := r.row.Scan(dest...)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotFound
+	}
 	return err
 }

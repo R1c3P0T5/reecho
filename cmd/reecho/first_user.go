@@ -29,5 +29,8 @@ func createFirstUser(ctx context.Context, s *service.Service) error {
 	}
 	_, err = fmt.Printf("\nName:     %s\nPassword: %s\n\n"+
 		"The password is shown only once and must be changed at the first login.\n\n", name, password)
-	return err
+	if err != nil {
+		return fmt.Errorf("print the password, %w, set a new one with: reecho passwd %s", err, name)
+	}
+	return nil
 }
