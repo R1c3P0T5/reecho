@@ -17,3 +17,8 @@ uv run pre-commit install
 ```
 
 Run every check with `uv run pre-commit run --all-files`.
+
+## License
+
+MIT.
+See [LICENSE](LICENSE).
