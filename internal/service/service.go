@@ -10,8 +10,16 @@ type Service struct {
 	store *store.Store
 }
 
-func New(s *store.Store) *Service {
-	return &Service{store: s}
+func Open(ctx context.Context, databasePath string) (*Service, error) {
+	db, err := store.Open(ctx, databasePath)
+	if err != nil {
+		return nil, err
+	}
+	return &Service{store: db}, nil
+}
+
+func (s *Service) Close() error {
+	return s.store.Close()
 }
 
 func (s *Service) Health(ctx context.Context) error {
