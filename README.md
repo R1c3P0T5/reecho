@@ -17,6 +17,7 @@ go build ./cmd/reecho
 ```
 
 It listens on `127.0.0.1:8080` unless `--addr` or `REECHO_ADDR` names another address.
+The database is stored in `data`, or in the directory that `--data-dir` or `REECHO_DATA_DIR` names.
 
 ## Contributing
 

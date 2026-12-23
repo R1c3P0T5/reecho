@@ -1,6 +1,7 @@
 version: "2"
 linters:
   enable:
+    - depguard
     - errorlint
     - gosec
     - misspell
@@ -9,12 +10,23 @@ linters:
     - revive
     - unconvert
   settings:
+    depguard:
+      rules:
+        entry-points:
+          files: ["**/internal/httpapi/**"]
+          deny:
+            - pkg: github.com/R1c3P0T5/reecho/internal/store
+              desc: call internal/service instead
     revive:
       rules:
         - name: early-return
         - name: indent-error-flow
         - name: unused-parameter
         - name: var-naming
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, noctx]
 formatters:
   enable: [gofumpt, goimports]
   settings:
