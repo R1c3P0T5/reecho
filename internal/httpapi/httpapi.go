@@ -13,6 +13,7 @@ import (
 
 func New(s *service.Service) http.Handler {
 	router := chi.NewRouter()
+	router.Use(recoverPanics)
 	router.Get("/healthz", health(s))
 	router.Route("/api", func(api chi.Router) {
 		api.NotFound(notFound)
