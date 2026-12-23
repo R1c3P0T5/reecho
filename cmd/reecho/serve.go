@@ -8,7 +8,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -32,8 +31,7 @@ func serveCommand() *cobra.Command {
 	}
 	command.Flags().StringVar(&address, "addr", cmp.Or(os.Getenv("REECHO_ADDR"), "127.0.0.1:8080"),
 		"address to listen on, or set REECHO_ADDR")
-	command.Flags().StringVar(&dataDir, "data-dir", cmp.Or(os.Getenv("REECHO_DATA_DIR"), "data"),
-		"directory of the database, or set REECHO_DATA_DIR")
+	addDataDirFlag(command, &dataDir)
 	return command
 }
 
@@ -83,5 +81,5 @@ func openService(ctx context.Context, dir string) (*service.Service, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return service.Open(ctx, filepath.Join(dir, "reecho.db"))
+	return service.Open(ctx, databasePath(dir))
 }

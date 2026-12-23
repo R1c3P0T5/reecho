@@ -12,3 +12,15 @@ func (t *Tx) CreateUser(user model.User, passwordHash string) error {
 	return t.exec(`INSERT INTO users (name, password_hash, password_change_required, is_admin)
 		VALUES (?, ?, ?, ?)`, user.Name, passwordHash, user.PasswordChangeRequired, user.IsAdmin)
 }
+
+func (t *Tx) UserByName(name string) (user model.User, passwordHash string, err error) {
+	err = t.row(`SELECT id, name, is_admin, password_change_required, password_hash
+		FROM users WHERE name = ?`, name).
+		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired, &passwordHash)
+	return user, passwordHash, err
+}
+
+func (t *Tx) SetPassword(userID int64, passwordHash string, changeRequired bool) error {
+	return t.exec("UPDATE users SET password_hash = ?, password_change_required = ? WHERE id = ?",
+		passwordHash, changeRequired, userID)
+}

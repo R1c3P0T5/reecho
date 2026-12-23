@@ -9,7 +9,10 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
-var ErrInvalidName = errors.New("the name must be 1 to 32 letters, digits, dots, dashes or underscores")
+var (
+	ErrInvalidName = errors.New("the name must be 1 to 32 letters, digits, dots, dashes or underscores")
+	ErrUnknownUser = errors.New("no account has this name")
+)
 
 var namePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{1,32}$`)
 
@@ -31,4 +34,25 @@ func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (c
 		return tx.CreateUser(model.User{Name: name, IsAdmin: true, PasswordChangeRequired: true}, hash)
 	})
 	return created, err
+}
+
+// ResetPassword ends every session of the account and requires a password change at the next login.
+func (s *Service) ResetPassword(ctx context.Context, name, password string) error {
+	hash, err := s.hashNewPassword(ctx, password)
+	if err != nil {
+		return err
+	}
+	return s.store.Write(ctx, func(tx *store.Tx) error {
+		user, _, err := tx.UserByName(name)
+		if errors.Is(err, store.ErrNotFound) {
+			return ErrUnknownUser
+		}
+		if err != nil {
+			return err
+		}
+		if err := tx.SetPassword(user.ID, hash, true); err != nil {
+			return err
+		}
+		return tx.DeleteSessions(user.ID)
+	})
 }

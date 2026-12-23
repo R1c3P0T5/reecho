@@ -31,6 +31,17 @@ While the database has no account, `reecho serve` creates a system administrator
 
 The password must be changed at the first login.
 
+### Resetting a password
+
+Run this on the server, with the same data directory as `reecho serve`:
+
+```sh
+./reecho passwd admin
+```
+
+It asks for the new password, or reads one line from standard input when that is not a terminal.
+A reset ends every session of the account, and the password must be changed at the next login.
+
 ## Development
 
 Install [uv](https://docs.astral.sh/uv/), then set up the Git hooks once per clone:
