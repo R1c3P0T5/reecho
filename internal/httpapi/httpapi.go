@@ -11,13 +11,16 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
-func New(s *service.Service) http.Handler {
+func New(s *service.Service, insecureCookie bool) http.Handler {
 	router := chi.NewRouter()
-	router.Use(recoverPanics)
+	router.Use(recoverPanics, refuseCrossOrigin)
 	router.Get("/healthz", health(s))
 	router.Route("/api", func(api chi.Router) {
 		api.NotFound(notFound)
 		api.MethodNotAllowed(methodNotAllowed(router))
+		api.With(identifyClient, authenticate(s, sessionCookieName(insecureCookie))).Route("/v1", func(v1 chi.Router) {
+			registerV1(v1, s, insecureCookie)
+		})
 	})
 	return router
 }

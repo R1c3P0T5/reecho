@@ -23,23 +23,29 @@ const shutdownTimeout = 10 * time.Second
 
 func serveCommand() *cobra.Command {
 	var address, dataDir string
+	var insecureCookie bool
 	command := &cobra.Command{
 		Use:   "serve",
 		Short: "Run the server",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return serve(cmd.Context(), address, dataDir)
+			return serve(cmd.Context(), address, dataDir, insecureCookie)
 		},
 	}
 	command.Flags().StringVar(&address, "addr", cmp.Or(os.Getenv("REECHO_ADDR"), "127.0.0.1:8080"),
 		"address to listen on, or set REECHO_ADDR")
 	addDataDirFlag(command, &dataDir)
+	command.Flags().BoolVar(&insecureCookie, "insecure-cookie", false,
+		"let browsers send the session cookie over plain HTTP, for development only")
 	return command
 }
 
-func serve(ctx context.Context, address, dataDir string) error {
+func serve(ctx context.Context, address, dataDir string, insecureCookie bool) error {
 	log.Info("", "reecho %s", version())
 
+	if insecureCookie {
+		log.Warn("serve", "the session cookie is sent over plain HTTP")
+	}
 	app, err := openService(ctx, dataDir)
 	if err != nil {
 		return err
@@ -54,7 +60,7 @@ func serve(ctx context.Context, address, dataDir string) error {
 		return err
 	}
 	server := &http.Server{
-		Handler:           httpapi.New(app),
+		Handler:           httpapi.New(app, insecureCookie),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		IdleTimeout:       2 * time.Minute,

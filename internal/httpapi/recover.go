@@ -26,7 +26,7 @@ func recoverPanics(next http.Handler) http.Handler {
 			if response.Status() != 0 {
 				panic(http.ErrAbortHandler)
 			}
-			writeError(response, newError(http.StatusInternalServerError, "the server failed to handle the request"))
+			writeError(response, newError(http.StatusInternalServerError, internalErrorMessage))
 		}()
 		next.ServeHTTP(response, r)
 	})

@@ -4,7 +4,7 @@ reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 ## Status
 
-Early development: the server creates the first account and answers `GET /healthz`.
+Early development: accounts and a login API.
 
 ## Running
 
@@ -19,6 +19,9 @@ go build ./cmd/reecho
 | --- | --- | --- | --- |
 | `--addr` | `REECHO_ADDR` | `127.0.0.1:8080` | Address to listen on |
 | `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database |
+| `--insecure-cookie` | | off | Send the session cookie over plain HTTP, for development only |
+
+Serve reecho over HTTPS: browsers do not send the session cookie over plain HTTP, except some for `localhost`.
 
 ### First run
 
@@ -31,6 +34,19 @@ While the database has no account, `reecho serve` creates a system administrator
 
 The password must be changed at the first login.
 
+### Logging in
+
+```sh
+curl --cookie-jar cookies.txt --json @- http://127.0.0.1:8080/api/v1/session <<'EOF'
+{"name": "admin", "password": "the password from the first run"}
+EOF
+curl --cookie cookies.txt http://127.0.0.1:8080/api/v1/me
+```
+
+A session lasts 30 days.
+`DELETE /api/v1/session` ends it.
+`/api/v1/openapi.json` describes every endpoint.
+
 ### Resetting a password
 
 Run this on the server, with the same data directory as `reecho serve`:
@@ -41,6 +57,24 @@ Run this on the server, with the same data directory as `reecho serve`:
 
 It asks for the new password, or reads one line from standard input when that is not a terminal.
 A reset ends every session of the account, and the password must be changed at the next login.
+
+### Behind a reverse proxy
+
+Each client address gets 20 logins a minute.
+reecho reads the client address from `X-Forwarded-For` only when the proxy connects from a loopback address:
+
+| Proxy | Limit applies to |
+| --- | --- |
+| Loopback, appends the client address or replaces the header with it | Each client |
+| Loopback, sends no header | All clients together |
+| Loopback, passes the header on unchanged | Nobody: clients can forge addresses |
+| Another machine or container | All clients together |
+
+For nginx on the same machine:
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
 
 ## Development
 

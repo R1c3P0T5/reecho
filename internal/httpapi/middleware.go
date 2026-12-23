@@ -1,0 +1,65 @@
+package httpapi
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"time"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humachi"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/httprate"
+
+	"github.com/R1c3P0T5/reecho/internal/service"
+)
+
+const passwordAttemptsPerMinute = 20
+
+type actorKey struct{}
+
+// Only a reverse proxy on this machine may name the client.
+var identifyClient = middleware.ClientIPFromXFF("127.0.0.0/8", "::1/128")
+
+func refuseCrossOrigin(next http.Handler) http.Handler {
+	protection := http.NewCrossOriginProtection()
+	protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		writeError(w, newError(http.StatusForbidden, "the request comes from another site"))
+	}))
+	return protection.Handler(next)
+}
+
+func authenticate(s *service.Service, cookieName string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var token string
+			if cookie, err := r.Cookie(cookieName); err == nil {
+				token = cookie.Value
+			}
+			actor, err := s.Authenticate(r.Context(), token)
+			if err != nil {
+				writeError(w, errorResponse(r, fmt.Errorf("authenticate, %w", err)))
+				return
+			}
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), actorKey{}, actor)))
+		})
+	}
+}
+
+func actorFrom(ctx context.Context) service.Actor {
+	actor, _ := ctx.Value(actorKey{}).(service.Actor)
+	return actor
+}
+
+func limitPasswordAttempts(api huma.API) func(huma.Context, func(huma.Context)) {
+	limiter := httprate.NewRateLimiter(passwordAttemptsPerMinute, time.Minute)
+	return func(ctx huma.Context, next func(huma.Context)) {
+		r, w := humachi.Unwrap(ctx)
+		client := httprate.CanonicalizeIP(middleware.GetClientIP(r.Context()))
+		if limiter.OnLimit(w, r, client) {
+			_ = huma.WriteErr(api, ctx, http.StatusTooManyRequests, "too many password attempts, wait a minute")
+			return
+		}
+		next(ctx)
+	}
+}
