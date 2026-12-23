@@ -36,15 +36,19 @@ The password must be changed at the first login.
 
 ### Logging in
 
+Log in, then change the password:
+
 ```sh
 curl --cookie-jar cookies.txt --json @- http://127.0.0.1:8080/api/v1/session <<'EOF'
 {"name": "admin", "password": "the password from the first run"}
 EOF
-curl --cookie cookies.txt http://127.0.0.1:8080/api/v1/me
+curl --cookie cookies.txt --request PUT --json @- http://127.0.0.1:8080/api/v1/me/password <<'EOF'
+{"current_password": "the password from the first run", "new_password": "at least 15 characters"}
+EOF
 ```
 
 A session lasts 30 days.
-`DELETE /api/v1/session` ends it.
+A password change ends every other session, and `DELETE /api/v1/session` ends the current one.
 `/api/v1/openapi.json` describes every endpoint.
 
 ### Resetting a password
@@ -60,7 +64,7 @@ A reset ends every session of the account, and the password must be changed at t
 
 ### Behind a reverse proxy
 
-Each client address gets 20 logins a minute.
+Each client address gets 20 logins and password changes a minute.
 reecho reads the client address from `X-Forwarded-For` only when the proxy connects from a loopback address:
 
 | Proxy | Limit applies to |

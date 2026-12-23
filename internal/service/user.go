@@ -10,8 +10,10 @@ import (
 )
 
 var (
-	ErrInvalidName = errors.New("the name must be 1 to 32 letters, digits, dots, dashes or underscores")
-	ErrUnknownUser = errors.New("no account has this name")
+	ErrInvalidName    = errors.New("the name must be 1 to 32 letters, digits, dots, dashes or underscores")
+	ErrUnknownUser    = errors.New("no account has this name")
+	ErrWrongPassword  = errors.New("the current password is wrong")
+	ErrPasswordReused = errors.New("the new password must differ from the current one")
 )
 
 var namePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{1,32}$`)
@@ -54,5 +56,49 @@ func (s *Service) ResetPassword(ctx context.Context, name, password string) erro
 			return err
 		}
 		return tx.DeleteSessions(user.ID)
+	})
+}
+
+// ChangePassword ends every other session of the actor.
+func (s *Service) ChangePassword(ctx context.Context, actor Actor, currentPassword, newPassword string) error {
+	if err := authorize(actor, changeOwnPassword); err != nil {
+		return err
+	}
+	if newPassword == currentPassword {
+		return ErrPasswordReused
+	}
+
+	var checkedHash string
+	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
+		checkedHash, err = tx.PasswordHash(actor.user.ID)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	matches, err := s.matchPassword(ctx, currentPassword, checkedHash)
+	if err != nil {
+		return err
+	}
+	if !matches {
+		return ErrWrongPassword
+	}
+	newHash, err := s.hashNewPassword(ctx, newPassword)
+	if err != nil {
+		return err
+	}
+	return s.store.Write(ctx, func(tx *store.Tx) error {
+		latestHash, err := tx.PasswordHash(actor.user.ID)
+		if err != nil {
+			return err
+		}
+		// Another change or a reset replaced the password after the check.
+		if latestHash != checkedHash {
+			return ErrWrongPassword
+		}
+		if err := tx.SetPassword(actor.user.ID, newHash, false); err != nil {
+			return err
+		}
+		return tx.DeleteOtherSessions(actor.user.ID, actor.tokenHash)
 	})
 }

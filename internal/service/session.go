@@ -19,10 +19,7 @@ const (
 	sessionTokenBytes = 32
 )
 
-var (
-	ErrUnauthenticated  = errors.New("log in first")
-	ErrWrongCredentials = errors.New("the name or the password is wrong")
-)
+var ErrWrongCredentials = errors.New("the name or the password is wrong")
 
 // Actor is whoever makes a request. The zero value has not logged in.
 type Actor struct {
@@ -115,8 +112,8 @@ func (s *Service) Authenticate(ctx context.Context, sessionToken string) (Actor,
 }
 
 func (s *Service) Me(actor Actor) (model.User, error) {
-	if actor.user.ID == 0 {
-		return model.User{}, ErrUnauthenticated
+	if err := authorize(actor, viewSelf); err != nil {
+		return model.User{}, err
 	}
 	return actor.user, nil
 }
