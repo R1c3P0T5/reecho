@@ -11,28 +11,54 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+const maxReaders = 8
+
+// Store writes through one connection, so write transactions run one at a time.
 type Store struct {
-	db *sql.DB
+	read  *sql.DB
+	write *sql.DB
+}
+
+type Tx struct {
+	ctx context.Context
+	tx  *sql.Tx
 }
 
 func Open(ctx context.Context, path string) (*Store, error) {
-	if err := makePrivate(path); err != nil {
+	if err := createPrivate(path); err != nil {
 		return nil, err
 	}
-	query := url.Values{"_pragma": {"busy_timeout(5000)", "journal_mode(WAL)", "foreign_keys(1)"}}
-	dsn := "file:" + (&url.URL{Path: path}).EscapedPath() + "?" + query.Encode()
-	db, err := sql.Open("sqlite", dsn)
+	write, err := connect(path, 1, url.Values{
+		"_txlock":       {"immediate"},
+		"_journal_mode": {"WAL"},
+		"_foreign_keys": {"on"},
+	})
 	if err != nil {
 		return nil, err
 	}
-	if err := db.PingContext(ctx); err != nil {
-		return nil, errors.Join(err, db.Close())
+	if err := write.PingContext(ctx); err != nil {
+		return nil, errors.Join(err, write.Close())
 	}
-	return &Store{db: db}, nil
+	read, err := connect(path, maxReaders, url.Values{"mode": {"ro"}})
+	if err != nil {
+		return nil, errors.Join(err, write.Close())
+	}
+	return &Store{read: read, write: write}, nil
+}
+
+func connect(path string, connections int, options url.Values) (*sql.DB, error) {
+	options.Set("_busy_timeout", "5000")
+	db, err := sql.Open("sqlite", "file:"+(&url.URL{Path: path}).EscapedPath()+"?"+options.Encode())
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(connections)
+	db.SetMaxIdleConns(connections)
+	return db, nil
 }
 
 // SQLite gives the -wal and -shm files the mode of the database file.
-func makePrivate(path string) error {
+func createPrivate(path string) error {
 	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600) //nolint:gosec // the operator chooses the path
 	if err != nil {
 		return err
@@ -49,9 +75,39 @@ func makePrivate(path string) error {
 }
 
 func (s *Store) Close() error {
-	return s.db.Close()
+	return errors.Join(s.read.Close(), s.write.Close())
 }
 
 func (s *Store) Ping(ctx context.Context) error {
-	return s.db.PingContext(ctx)
+	return s.read.PingContext(ctx)
+}
+
+func (s *Store) Read(ctx context.Context, fn func(*Tx) error) error {
+	return transact(ctx, s.read, fn)
+}
+
+func (s *Store) Write(ctx context.Context, fn func(*Tx) error) error {
+	return transact(ctx, s.write, fn)
+}
+
+func transact(ctx context.Context, db *sql.DB, fn func(*Tx) error) error {
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if err := fn(&Tx{ctx: ctx, tx: tx}); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (t *Tx) row(query string, args ...any) *sql.Row {
+	return t.tx.QueryRowContext(t.ctx, query, args...)
+}
+
+func (t *Tx) exec(query string, args ...any) error {
+	_, err := t.tx.ExecContext(t.ctx, query, args...)
+	return err
 }
