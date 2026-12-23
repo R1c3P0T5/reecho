@@ -82,17 +82,21 @@ proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 
 ## Development
 
-Install [uv](https://docs.astral.sh/uv/), then set up the Git hooks once per clone:
+Install [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 and [pnpm](https://pnpm.io/installation), then set up the Git hooks once per clone:
 
 ```sh
 uv sync
 uv run pre-commit install
+pnpm --dir web install
 ```
 
 | Command | Purpose |
 | --- | --- |
-| `uv run pre-commit run --all-files` | Run the formatters and linters |
+| `uv run pre-commit run --all-files` | Run the formatters, linters and type checker |
 | `go test ./...` | Run the tests |
+| `pnpm --dir web dev` | Serve the frontend with live reload |
+
+The frontend development server forwards `/api` and `/healthz` to `http://127.0.0.1:8080`, or to the server that `REECHO_URL` names.
 
 ## License
 

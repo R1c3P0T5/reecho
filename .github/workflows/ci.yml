@@ -15,6 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
+      - uses: pnpm/setup@v3
+        with:
+          working-directory: web
+          cache: true
       - uses: actions/cache@v6
         with:
           path: ~/.cache/pre-commit

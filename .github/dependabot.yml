@@ -6,6 +6,12 @@ updates:
     commit-message: { prefix: fix, include: scope }
     groups:
       go: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: weekly }
+    commit-message: { prefix: fix, include: scope }
+    groups:
+      npm: { patterns: ["*"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
