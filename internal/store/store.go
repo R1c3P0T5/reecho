@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"io/fs"
 	"net/url"
 	"os"
@@ -28,16 +29,15 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if err := createPrivate(path); err != nil {
 		return nil, err
 	}
+	if err := migrate(ctx, path, migrations); err != nil {
+		return nil, fmt.Errorf("open database %s, %w", path, err)
+	}
 	write, err := connect(path, 1, url.Values{
 		"_txlock":       {"immediate"},
-		"_journal_mode": {"WAL"},
 		"_foreign_keys": {"on"},
 	})
 	if err != nil {
 		return nil, err
-	}
-	if err := write.PingContext(ctx); err != nil {
-		return nil, errors.Join(err, write.Close())
 	}
 	read, err := connect(path, maxReaders, url.Values{"mode": {"ro"}})
 	if err != nil {
