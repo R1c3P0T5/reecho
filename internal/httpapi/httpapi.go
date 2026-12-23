@@ -13,7 +13,16 @@ import (
 
 func New(s *service.Service) http.Handler {
 	router := chi.NewRouter()
-	router.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
+	router.Get("/healthz", health(s))
+	router.Route("/api", func(api chi.Router) {
+		api.NotFound(notFound)
+		api.MethodNotAllowed(methodNotAllowed(router))
+	})
+	return router
+}
+
+func health(s *service.Service) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		if err := s.Health(r.Context()); err != nil {
 			if !errors.Is(err, context.Canceled) {
 				log.Error("httpapi", "health check failed, %v", err)
@@ -22,6 +31,22 @@ func New(s *service.Service) http.Handler {
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
-	})
-	return router
+	}
+}
+
+func notFound(w http.ResponseWriter, _ *http.Request) {
+	writeError(w, newError(http.StatusNotFound, "there is nothing at this address"))
+}
+
+// chi sets the Allow header only in its default handler.
+func methodNotAllowed(routes chi.Routes) http.HandlerFunc {
+	methods := []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete}
+	return func(w http.ResponseWriter, r *http.Request) {
+		for _, method := range methods {
+			if routes.Match(chi.NewRouteContext(), method, r.URL.Path) {
+				w.Header().Add("Allow", method)
+			}
+		}
+		writeError(w, newError(http.StatusMethodNotAllowed, "this address does not accept the method"))
+	}
 }
