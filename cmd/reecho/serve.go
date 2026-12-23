@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	stdlog "log"
 	"net"
 	"net/http"
 	"os"
@@ -55,6 +57,7 @@ func serve(ctx context.Context, address, dataDir string) error {
 		Handler:           httpapi.New(app),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
+		ErrorLog:          stdlog.New(serverErrorWriter{}, "", 0),
 	}
 
 	failed := make(chan error, 1)
@@ -82,4 +85,11 @@ func openService(ctx context.Context, dir string) (*service.Service, error) {
 		return nil, err
 	}
 	return service.Open(ctx, databasePath(dir))
+}
+
+type serverErrorWriter struct{}
+
+func (serverErrorWriter) Write(message []byte) (int, error) {
+	log.Error("serve", "%s", bytes.TrimSpace(message))
+	return len(message), nil
 }
