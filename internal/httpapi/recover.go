@@ -1,0 +1,33 @@
+package httpapi
+
+import (
+	"errors"
+	"net/http"
+	"runtime/debug"
+
+	"github.com/go-chi/chi/v5/middleware"
+
+	"github.com/R1c3P0T5/reecho/internal/log"
+)
+
+func recoverPanics(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		response := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+		defer func() {
+			cause := recover()
+			if cause == nil {
+				return
+			}
+			if err, ok := cause.(error); ok && errors.Is(err, http.ErrAbortHandler) {
+				panic(cause)
+			}
+			log.Error("httpapi", "%s panicked, %v", endpoint(r), cause)
+			debug.PrintStack()
+			if response.Status() != 0 {
+				panic(http.ErrAbortHandler)
+			}
+			writeError(response, newError(http.StatusInternalServerError, "the server failed to handle the request"))
+		}()
+		next.ServeHTTP(response, r)
+	})
+}
