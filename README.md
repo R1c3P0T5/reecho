@@ -4,22 +4,34 @@ reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 ## Status
 
-Early development.
-The server starts and answers `GET /healthz`, and has no other features yet.
+Early development: the server creates the first account and answers `GET /healthz`.
 
 ## Running
 
-Install [Go](https://go.dev/dl/) 1.27 or newer, then build and start the server:
+Requires [Go](https://go.dev/dl/) 1.27 or newer:
 
 ```sh
 go build ./cmd/reecho
 ./reecho serve
 ```
 
-It listens on `127.0.0.1:8080` unless `--addr` or `REECHO_ADDR` names another address.
-The database is stored in `data`, or in the directory that `--data-dir` or `REECHO_DATA_DIR` names.
+| Flag | Variable | Default | Value |
+| --- | --- | --- | --- |
+| `--addr` | `REECHO_ADDR` | `127.0.0.1:8080` | Address to listen on |
+| `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database |
 
-## Contributing
+### First run
+
+While the database has no account, `reecho serve` creates a system administrator from these variables:
+
+| Variable | Value | Default |
+| --- | --- | --- |
+| `REECHO_ADMIN_NAME` | 1 to 32 letters, digits, dots, dashes or underscores | `admin` |
+| `REECHO_ADMIN_PASSWORD` | 15 characters to 1024 bytes, never printed | Random, printed once to standard output |
+
+The password must be changed at the first login.
+
+## Development
 
 Install [uv](https://docs.astral.sh/uv/), then set up the Git hooks once per clone:
 
@@ -28,9 +40,11 @@ uv sync
 uv run pre-commit install
 ```
 
-Run every check with `uv run pre-commit run --all-files`.
+| Command | Purpose |
+| --- | --- |
+| `uv run pre-commit run --all-files` | Run the formatters and linters |
+| `go test ./...` | Run the tests |
 
 ## License
 
-MIT.
-See [LICENSE](LICENSE).
+[MIT](LICENSE)
