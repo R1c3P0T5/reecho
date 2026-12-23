@@ -40,8 +40,11 @@ repos:
   - repo: https://github.com/rvben/rumdl-pre-commit
     rev: v0.4.3
     hooks:
+      # release-please owns the changelog
       - id: rumdl-fmt
+        exclude: ^CHANGELOG\.md$
       - id: rumdl-check
+        exclude: ^CHANGELOG\.md$
 
   - repo: local
     hooks:

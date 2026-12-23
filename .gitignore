@@ -5,3 +5,4 @@ __pycache__/
 .rumdl_cache/
 /reecho
 /data/
+/dist/
