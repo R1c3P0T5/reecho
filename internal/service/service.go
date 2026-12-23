@@ -7,7 +7,8 @@ import (
 )
 
 type Service struct {
-	store *store.Store
+	store     *store.Store
+	hashSlots chan struct{}
 }
 
 func Open(ctx context.Context, databasePath string) (*Service, error) {
@@ -15,7 +16,7 @@ func Open(ctx context.Context, databasePath string) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{store: db}, nil
+	return &Service{store: db, hashSlots: make(chan struct{}, maxConcurrentHashes)}, nil
 }
 
 func (s *Service) Close() error {

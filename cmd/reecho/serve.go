@@ -26,7 +26,9 @@ func serveCommand() *cobra.Command {
 		Use:   "serve",
 		Short: "Run the server",
 		Args:  cobra.NoArgs,
-		RunE:  func(cmd *cobra.Command, _ []string) error { return serve(cmd.Context(), address, dataDir) },
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return serve(cmd.Context(), address, dataDir)
+		},
 	}
 	command.Flags().StringVar(&address, "addr", cmp.Or(os.Getenv("REECHO_ADDR"), "127.0.0.1:8080"),
 		"address to listen on, or set REECHO_ADDR")
@@ -43,6 +45,9 @@ func serve(ctx context.Context, address, dataDir string) error {
 		return err
 	}
 	defer func() { _ = app.Close() }()
+	if err := createFirstUser(ctx, app); err != nil {
+		return err
+	}
 
 	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", address)
 	if err != nil {
