@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
@@ -75,4 +76,49 @@ func TestExpiredSessionIsRefused(t *testing.T) {
 	if _, err := s.Me(actor); !errors.Is(err, ErrUnauthenticated) {
 		t.Errorf("an expired session got %v", err)
 	}
+}
+
+func TestPasswordChangeRequiredBlocksActions(t *testing.T) {
+	actor := Actor{user: model.User{ID: 1, PasswordChangeRequired: true}}
+	if err := authorize(actor, "create team"); !errors.Is(err, ErrPasswordChangeRequired) {
+		t.Errorf("an action before the password change got %v", err)
+	}
+}
+
+func TestNewPasswordEndsSessions(t *testing.T) {
+	const changedPassword, resetPassword = "second correct horse", "third correct horse"
+	s := openServiceWithAdmin(t)
+	logIn := func(password string) string {
+		session, _, err := s.LogIn(t.Context(), "admin", password)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return session.Token
+	}
+	expect := func(when, token string, want error) {
+		t.Helper()
+		actor, err := s.Authenticate(t.Context(), token)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Me(actor); !errors.Is(err, want) {
+			t.Errorf("%s: got %v, want %v", when, err, want)
+		}
+	}
+
+	own, other := logIn(firstPassword), logIn(firstPassword)
+	actor, err := s.Authenticate(t.Context(), own)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.ChangePassword(t.Context(), actor, firstPassword, changedPassword); err != nil {
+		t.Fatal(err)
+	}
+	expect("own session after change", own, nil)
+	expect("other session after change", other, ErrUnauthenticated)
+
+	if err := s.ResetPassword(t.Context(), "admin", resetPassword); err != nil {
+		t.Fatal(err)
+	}
+	expect("own session after reset", own, ErrUnauthenticated)
 }

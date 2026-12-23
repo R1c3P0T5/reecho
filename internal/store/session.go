@@ -10,6 +10,10 @@ func (t *Tx) DeleteSessions(userID int64) error {
 	return t.exec("DELETE FROM sessions WHERE user_id = ?", userID)
 }
 
+func (t *Tx) DeleteOtherSessions(userID int64, keptTokenHash []byte) error {
+	return t.exec("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", userID, keptTokenHash)
+}
+
 func (t *Tx) CreateSession(tokenHash []byte, userID int64, expiresAt time.Time) error {
 	return t.exec("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
 		tokenHash, userID, expiresAt.Unix())

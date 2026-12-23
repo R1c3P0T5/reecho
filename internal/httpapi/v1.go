@@ -52,6 +52,13 @@ type logOutOutput struct {
 	SetCookie http.Cookie `header:"Set-Cookie"`
 }
 
+type changePasswordInput struct {
+	Body struct {
+		CurrentPassword string `json:"current_password"`
+		NewPassword     string `json:"new_password"`
+	}
+}
+
 func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 	config := huma.DefaultConfig("reecho", "1")
 	config.Servers = []*huma.Server{{URL: "/api/v1"}}
@@ -92,6 +99,15 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 		Summary:     "Get the logged-in user",
 		Errors:      []int{http.StatusUnauthorized},
 	}, handlers.me)
+	huma.Register(api, huma.Operation{
+		OperationID:  "change-password",
+		Method:       http.MethodPut,
+		Path:         "/me/password",
+		Summary:      "Change the password and end the other sessions",
+		Middlewares:  limitAttempts,
+		MaxBodyBytes: maxCredentialsBytes,
+		Errors:       credentialsErrors,
+	}, handlers.changePassword)
 
 	router.Get("/openapi.json", serveDocument(api.OpenAPI()))
 }
@@ -130,6 +146,11 @@ func (v v1) me(ctx context.Context, _ *struct{}) (*userOutput, error) {
 		return nil, err
 	}
 	return &userOutput{Body: user}, nil
+}
+
+func (v v1) changePassword(ctx context.Context, input *changePasswordInput) (*struct{}, error) {
+	body := input.Body
+	return nil, v.service.ChangePassword(ctx, actorFrom(ctx), body.CurrentPassword, body.NewPassword)
 }
 
 func (v v1) sessionCookie(value string, maxAge int) http.Cookie {

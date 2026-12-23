@@ -24,6 +24,11 @@ var serviceErrors = []struct {
 }{
 	{service.ErrUnauthenticated, http.StatusUnauthorized, "unauthenticated"},
 	{service.ErrWrongCredentials, http.StatusUnauthorized, "wrong_credentials"},
+	{service.ErrPasswordChangeRequired, http.StatusForbidden, "password_change_required"},
+	{service.ErrForbidden, http.StatusForbidden, "action_not_allowed"},
+	{service.ErrWrongPassword, http.StatusForbidden, "wrong_password"},
+	{service.ErrInvalidPassword, http.StatusUnprocessableEntity, "invalid_password"},
+	{service.ErrPasswordReused, http.StatusUnprocessableEntity, "password_reused"},
 	{service.ErrBusy, http.StatusServiceUnavailable, "busy"},
 }
 
