@@ -16,6 +16,9 @@ import (
 
 const passwordAttemptsPerMinute = 20
 
+const contentSecurityPolicy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; " +
+	"img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
 type actorKey struct{}
 
 // Only a reverse proxy on this machine may name the client.

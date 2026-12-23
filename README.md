@@ -4,16 +4,20 @@ reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 ## Status
 
-Early development: accounts and a login API.
+Early development: accounts, a login API and a server status page.
 
 ## Running
 
-Requires [Go](https://go.dev/dl/) 1.27 or newer:
+Requires [Go](https://go.dev/dl/) 1.27 or newer, [Node.js](https://nodejs.org/) 24 and [pnpm](https://pnpm.io/installation).
+Build the frontend first, because `go build` embeds it:
 
 ```sh
+pnpm --dir web build
 go build ./cmd/reecho
 ./reecho serve
 ```
+
+Without the frontend, `go build` still works and the server answers page requests with 503.
 
 | Flag | Variable | Default | Value |
 | --- | --- | --- | --- |
@@ -82,7 +86,7 @@ proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 
 ## Development
 
-Install [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 and [pnpm](https://pnpm.io/installation), then set up the Git hooks once per clone:
+Install [uv](https://docs.astral.sh/uv/) as well, then set up the Git hooks once per clone:
 
 ```sh
 uv sync

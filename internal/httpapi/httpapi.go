@@ -6,14 +6,22 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
 
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/service"
+	"github.com/R1c3P0T5/reecho/web"
 )
 
 func New(s *service.Service, insecureCookie bool) http.Handler {
 	router := chi.NewRouter()
-	router.Use(recoverPanics, refuseCrossOrigin)
+	router.Use(
+		middleware.SetHeader("Content-Security-Policy", contentSecurityPolicy),
+		middleware.SetHeader("X-Content-Type-Options", "nosniff"),
+		recoverPanics,
+		refuseCrossOrigin,
+	)
+	mountWeb(router, web.Files())
 	router.Get("/healthz", health(s))
 	router.Route("/api", func(api chi.Router) {
 		api.NotFound(notFound)
