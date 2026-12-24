@@ -7,6 +7,7 @@ import { MarkdownToolbar } from "@/components/markdown-toolbar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useText } from "@/i18n/language"
+import { kerningFor } from "@/kerning"
 import { insertLink, type MakeEdit, toggleBold } from "@/markdown-edits"
 import { shortcutKey } from "@/shortcut"
 
@@ -88,7 +89,12 @@ export function MarkdownEditor({
           tabIndex={isEditing ? 0 : -1}
           aria-required={required}
           render={
-            <Textarea className="max-h-[50dvh] min-h-32 resize-none leading-[1.65]" />
+            <Textarea
+              className={cn(
+                "max-h-[50dvh] min-h-32 resize-none leading-[1.65]",
+                kerningFor(value)
+              )}
+            />
           }
         />
       </TabsContent>
