@@ -18,9 +18,9 @@ func TestCompetitionTimes(t *testing.T) {
 		"end later in the same second":   start.Add(time.Millisecond),
 		"end that JSON cannot represent": time.Date(9999, 12, 31, 23, 0, 0, 0, time.FixedZone("", -2*60*60)),
 	} {
-		_, err := s.CreateCompetition(t.Context(), captain, model.Competition{
+		_, err := s.CreateCompetition(t.Context(), captain, model.Competition{CompetitionSummary: model.CompetitionSummary{
 			TeamID: teamID, Handle: "ctf", Name: "CTF", StartsAt: &start, EndsAt: &end,
-		})
+		}})
 		if !errors.Is(err, ErrInvalidTimes) {
 			t.Errorf("%s got %v", name, err)
 		}
@@ -40,8 +40,9 @@ func TestCompetitionHandleIsUniqueWithinTeam(t *testing.T) {
 		{teamID, "CTF", ErrHandleTaken},
 		{otherTeamID, "ctf", nil},
 	} {
-		_, err := s.CreateCompetition(t.Context(), captain,
-			model.Competition{TeamID: draft.teamID, Handle: draft.handle, Name: "CTF"})
+		_, err := s.CreateCompetition(t.Context(), captain, model.Competition{CompetitionSummary: model.CompetitionSummary{
+			TeamID: draft.teamID, Handle: draft.handle, Name: "CTF",
+		}})
 		if !errors.Is(err, draft.want) {
 			t.Errorf("%s got %v, want %v", draft.handle, err, draft.want)
 		}

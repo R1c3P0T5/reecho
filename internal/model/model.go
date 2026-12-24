@@ -68,7 +68,8 @@ type InviteLookup struct {
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
-type Competition struct {
+// CompetitionSummary is what a list of competitions shows.
+type CompetitionSummary struct {
 	ID       string     `json:"id"`
 	TeamID   string     `json:"team_id"`
 	Handle   string     `json:"handle"`
@@ -77,6 +78,10 @@ type Competition struct {
 	EndsAt   *time.Time `json:"ends_at"`
 	Solved   int        `json:"solved"`
 	Total    int        `json:"total"`
+}
+
+type Competition struct {
+	CompetitionSummary
 }
 
 // CompetitionEdit changes the handle only if it is not nil, and always the rest.
