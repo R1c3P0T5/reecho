@@ -12,13 +12,20 @@ const (
 
 // Flag leaves out the text, which only a FlagWithText holds.
 type Flag struct {
-	ID                string     `json:"id"`
-	ChallengeID       string     `json:"-"`
-	BasedOn           []int64    `json:"based_on" doc:"The numbers of the findings that it builds on"`
-	Actor             Actor      `json:"actor"`
-	At                time.Time  `json:"at"`
-	Status            FlagStatus `json:"status" enum:"unsubmitted,accepted,rejected"`
-	PremiseOverturned bool       `json:"premise_overturned" doc:"True when a finding that the flag builds on is overturned"`
+	ID                string        `json:"id"`
+	ChallengeID       string        `json:"-"`
+	BasedOn           []int64       `json:"based_on" doc:"The numbers of the findings that it builds on"`
+	Actor             Actor         `json:"actor"`
+	At                time.Time     `json:"at"`
+	Status            FlagStatus    `json:"status" enum:"unsubmitted,accepted,rejected"`
+	PremiseOverturned bool          `json:"premise_overturned" doc:"True when a finding that the flag builds on is overturned"`
+	Judgment          *FlagJudgment `json:"judgment" doc:"The last change of the status, back to unsubmitted included. Null before the first one"`
+}
+
+type FlagJudgment struct {
+	Actor Actor     `json:"actor"`
+	At    time.Time `json:"at"`
+	Note  string    `json:"note"`
 }
 
 type FlagWithText struct {

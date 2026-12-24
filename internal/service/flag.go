@@ -16,6 +16,7 @@ const (
 	maxFlagCharacters              = 1000
 	maxUnsubmittedFlagsOfChallenge = 100
 	maxFlagsOfChallenge            = 1000
+	maxFlagNoteCharacters          = 500
 )
 
 var (
@@ -24,6 +25,10 @@ var (
 		maxFlagCharacters)
 	ErrFlagLimitReached = fmt.Errorf(
 		"a challenge can have at most %d unsubmitted flags, and %d in all", maxUnsubmittedFlagsOfChallenge, maxFlagsOfChallenge)
+	ErrInvalidFlagStatus = errors.New("a flag moves from unsubmitted to accepted or rejected, or from one of these back to unsubmitted")
+	ErrInvalidFlagNote   = fmt.Errorf(
+		"the note must have at most %d characters and no line breaks or control characters", maxFlagNoteCharacters)
+	ErrFlagChanged = errors.New("the flag no longer has the status it was judged from")
 )
 
 // SaveFlag uses the text and based_on of the draft. It returns the earlier flag when the challenge has the text already.
@@ -113,6 +118,98 @@ func (s *Service) Flags(ctx context.Context, actor Actor, challengeID string) (f
 		return err
 	})
 	return flags, err
+}
+
+// JudgeFlag changes nothing when the same person repeats the last judgment.
+func (s *Service) JudgeFlag(
+	ctx context.Context, actor Actor, flagID string, from, to model.FlagStatus, note string,
+) (flag model.Flag, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		challenge, current, err := authorizeFlag(tx, actor, judgeFlag, flagID)
+		if err != nil {
+			return err
+		}
+		note, err := trimLine(note, maxFlagNoteCharacters, ErrInvalidFlagNote)
+		if err != nil {
+			return err
+		}
+		if !isFlagTransition(from, to) {
+			return ErrInvalidFlagStatus
+		}
+		last := current.Judgment
+		if last != nil && current.Status == to && last.Note == note && last.Actor.Is(actor.author()) {
+			flag = current
+			return nil
+		}
+		if current.Status != from {
+			return ErrFlagChanged
+		}
+
+		if err := tx.JudgeFlag(flagID, to, actor.author().User, tx.Now(), note); err != nil {
+			return err
+		}
+		if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
+			return err
+		}
+		judged := model.EventData{"flag": flagID, "from": from, "to": to}
+		if err := recordChallenge(tx, actor, challenge, model.EventFlagJudged, judged); err != nil {
+			return err
+		}
+		flags, err := tx.Flags(challenge.ID)
+		if err != nil {
+			return err
+		}
+		if state := stateAfterJudgment(challenge.State, from, to, flags); state != challenge.State {
+			if err := changeState(tx, actor, challenge, state, ""); err != nil {
+				return err
+			}
+		}
+		flag, err = tx.Flag(flagID)
+		return err
+	})
+	return flag, err
+}
+
+func isFlagTransition(from, to model.FlagStatus) bool {
+	isVerdict := func(status model.FlagStatus) bool {
+		return status == model.FlagAccepted || status == model.FlagRejected
+	}
+	return from == model.FlagUnsubmitted && isVerdict(to) || isVerdict(from) && to == model.FlagUnsubmitted
+}
+
+// stateAfterJudgment takes the flags of the challenge with the judged one in its new status.
+func stateAfterJudgment(
+	state model.ChallengeState, from, to model.FlagStatus, flags []model.Flag,
+) model.ChallengeState {
+	hasFlag := func(status model.FlagStatus) bool {
+		return slices.ContainsFunc(flags, func(f model.Flag) bool { return f.Status == status })
+	}
+	switch {
+	case to == model.FlagAccepted:
+		return model.StateSolved
+	case to == model.FlagRejected && state == model.StateReview && !hasFlag(model.FlagUnsubmitted):
+		return model.StateDoing
+	case to == model.FlagRejected || state == model.StateClosed || hasFlag(model.FlagAccepted):
+		return state
+	case from == model.FlagRejected && state == model.StateSolved:
+		// The rejected flag did not solve the challenge.
+		return state
+	}
+	return model.StateReview
+}
+
+func authorizeFlag(
+	tx *store.Tx, actor Actor, act action, flagID string,
+) (challenge model.Challenge, flag model.Flag, err error) {
+	flag, err = tx.Flag(flagID)
+	if errors.Is(err, store.ErrNotFound) {
+		return challenge, flag, authorize(actor, act, noRole)
+	}
+	if err != nil {
+		return challenge, flag, err
+	}
+	challenge, err = authorizeChallenge(tx, actor, act, flag.ChallengeID)
+	return challenge, flag, err
 }
 
 // flagPrefix skips a quantified character class, such as \w{4}.

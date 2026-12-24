@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
 const secretFlag = "EOF{s3cret}"
@@ -24,6 +26,21 @@ func TestFlagTextConfidentiality(t *testing.T) {
 	} {
 		if status, answer := s.call(t, s.member, c.route, c.body); status != c.want || strings.Contains(answer, "s3cret") {
 			t.Errorf("%s %s answered %d %s, want %d without the text", c.route, c.body, status, answer, c.want)
+		}
+	}
+	var saved model.Flag
+	s.must(t, s.member, "POST "+flags, save, &saved)
+	for _, c := range []struct {
+		body string
+		want int
+	}{
+		{`{"from":"accepted","to":"unsubmitted"}`, http.StatusConflict},
+		{`{"from":"unsubmitted","to":"unsubmitted"}`, http.StatusUnprocessableEntity},
+		{`{"from":"unsubmitted","to":"accepted"}`, http.StatusOK},
+	} {
+		status, answer := s.call(t, s.member, "PUT /flags/"+saved.ID+"/status", c.body)
+		if status != c.want || strings.Contains(answer, "s3cret") {
+			t.Errorf("a judgment %s answered %d %s, want %d without the text", c.body, status, answer, c.want)
 		}
 	}
 	for _, r := range teamRoutes {
