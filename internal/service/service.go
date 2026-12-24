@@ -14,8 +14,12 @@ type Service struct {
 	streams   streamLimiter
 }
 
-func Open(ctx context.Context, databasePath string) (*Service, error) {
-	db, err := store.Open(ctx, databasePath)
+type Config struct {
+	DatabasePath string
+}
+
+func Open(ctx context.Context, config Config) (*Service, error) {
+	db, err := store.Open(ctx, config.DatabasePath)
 	if err != nil {
 		return nil, err
 	}

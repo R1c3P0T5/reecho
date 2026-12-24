@@ -40,7 +40,7 @@ func passwd(ctx context.Context, dataDir, name string) error {
 	if err != nil {
 		return err
 	}
-	app, err := service.Open(ctx, database)
+	app, err := service.Open(ctx, service.Config{DatabasePath: database})
 	if err != nil {
 		return err
 	}
