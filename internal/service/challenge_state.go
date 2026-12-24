@@ -48,6 +48,9 @@ func (s *Service) MoveChallenge(
 		if err := tx.SetChallengeState(challengeID, to, since, note); err != nil {
 			return err
 		}
+		if err := tx.RestartClaim(challengeID, actor.user.ID); err != nil {
+			return err
+		}
 		if isFinished(to) {
 			if err := tx.EndClaims(challengeID, model.ClaimEndReason(to)); err != nil {
 				return err

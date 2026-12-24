@@ -121,16 +121,13 @@ func TestWriteReadsClockOnce(t *testing.T) {
 	}
 }
 
-func TestClaimAfterMoreExpiredThanOneWriteEnds(t *testing.T) {
-	s := openEmptyService(t)
-	setClock := stopClock(s)
-	captain := addUser(t, s, "captain")
-	teamID := addTeam(t, s, captain)
-	challenge, crowded := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
+// addShortClaims gives the challenge claims of new users that expire before a claim with the default minutes.
+func addShortClaims(t *testing.T, s *Service, challengeID string, count int) {
+	t.Helper()
 	started := s.store.Now()
 	err := s.store.Write(t.Context(), func(tx *store.Tx) error {
-		for i := range maxClaimsEndedByWrite {
-			claim := model.Claim{ChallengeID: crowded.ID, Minutes: 5, StartedAt: started, ExpiresAt: started.Add(5 * time.Minute)}
+		for i := range count {
+			claim := model.Claim{ChallengeID: challengeID, Minutes: 5, StartedAt: started, ExpiresAt: started.Add(5 * time.Minute)}
 			userID, err := tx.CreateUser(model.User{Name: fmt.Sprint("user", i)}, "no password")
 			if err != nil {
 				return err
@@ -145,6 +142,15 @@ func TestClaimAfterMoreExpiredThanOneWriteEnds(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestClaimAfterMoreExpiredThanOneWriteEnds(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge, crowded := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
+	addShortClaims(t, s, crowded.ID, maxClaimsEndedByWrite)
 	claimWork(t, s, captain, challenge.ID, "Leak libc")
 	setClock(time.Hour)
 
@@ -237,5 +243,71 @@ func TestFinishedChallengeEndsClaims(t *testing.T) {
 	}
 	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil); !errors.Is(err, ErrChallengeFinished) {
 		t.Errorf("a claim on the solved challenge got %v", err)
+	}
+}
+
+func TestWorkOnChallengeRestartsOwnClaim(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := createChallenge(t, s, captain, teamID)
+	started := claimWork(t, s, captain, challenge.ID, "")
+	claimWork(t, s, member, challenge.ID, "")
+	setClock(20 * time.Minute)
+
+	// Assigning is no work on the challenge.
+	if err := s.Assign(t.Context(), captain, challenge.ID, captain.user.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.MoveChallenge(t.Context(), member, challenge.ID, "doing", "stuck", ""); err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, claim := range got.Claims {
+		want := started.ExpiresAt
+		if claim.Actor.User.ID == member.user.ID {
+			want = want.Add(20 * time.Minute)
+		}
+		if !claim.ExpiresAt.Equal(want) {
+			t.Errorf("the claim of %s expires at %v, want %v", claim.Actor.User.Name, claim.ExpiresAt, want)
+		}
+	}
+}
+
+func TestWorkLeavesExpiredClaimToExpire(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge, crowded := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
+	// Neither write below gets to end the claim of the captain.
+	addShortClaims(t, s, crowded.ID, 2*maxClaimsEndedByWrite)
+	claimWork(t, s, captain, challenge.ID, "Leak libc")
+	setClock(time.Hour)
+
+	edit := model.ChallengeEdit{Version: challenge.Version, Name: new("Papa pwn")}
+	if _, err := s.EditChallenge(t.Context(), captain, challenge.ID, edit); err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Claims[0].EndedAt == nil {
+		t.Errorf("the edit restarted the expired claim %+v", got.Claims[0])
+	}
+	if _, err := s.MoveChallenge(t.Context(), captain, challenge.ID, "doing", "solved", ""); err != nil {
+		t.Fatal(err)
+	}
+	if got, _, err = s.Challenge(t.Context(), captain, challenge.ID); err != nil {
+		t.Fatal(err)
+	}
+	if reason := got.Claims[0].EndReason; *reason != model.ClaimExpired {
+		t.Errorf("the expired claim on the solved challenge ended as %s", *reason)
 	}
 }

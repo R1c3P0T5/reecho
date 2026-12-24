@@ -160,6 +160,9 @@ func saveEdit(tx *store.Tx, actor Actor, current, edited model.Challenge) error 
 			return err
 		}
 	}
+	if err := tx.RestartClaim(edited.ID, actor.user.ID); err != nil {
+		return err
+	}
 	return recordChallenge(tx, actor, edited, model.EventChallengeUpdated,
 		model.EventData{"version": edited.Version, "changed": changed})
 }
