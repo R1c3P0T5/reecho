@@ -91,5 +91,7 @@ export const zhTW: Text = {
   newTeam: "新增團隊",
   teamName: "團隊名稱",
   teamNameMissing: "請輸入團隊名稱。",
+  dateTimeUnreadable: "請輸入日期與時間，例如 2026-12-24 18:00。",
+  openCalendar: (label) => `選擇${label}日期`,
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }
