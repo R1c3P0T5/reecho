@@ -51,6 +51,17 @@ type Verdict struct {
 	At          time.Time     `json:"at"`
 }
 
+type FindingCounts struct {
+	Open      int `json:"open"`
+	Confirmed int `json:"confirmed"`
+	Closed    int `json:"closed"`
+}
+
+type FindingTitle struct {
+	Number int64  `json:"number"`
+	Title  string `json:"title"`
+}
+
 // FindingEdit changes only the fields that are not nil.
 type FindingEdit struct {
 	// Version is the one that the edit is based on.
