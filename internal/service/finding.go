@@ -23,7 +23,7 @@ var (
 		maxFindingTitleCharacters)
 	ErrInvalidFindingBody = fmt.Errorf("the body must have at most %d bytes", maxMarkdownBytes)
 	ErrInvalidBasedOn     = fmt.Errorf(
-		"a finding can build only on earlier findings of the same challenge, and on at most %d", maxBasedOn)
+		"based_on can name only earlier findings of the same challenge, and at most %d", maxBasedOn)
 	ErrTooManyFindings = fmt.Errorf("a challenge can have at most %d findings", maxFindingsOfChallenge)
 	ErrFindingNotOpen  = errors.New("only an open finding can be edited")
 )
@@ -182,15 +182,18 @@ func validateFinding(f *model.Finding) (err error) {
 	if len(f.Body) > maxMarkdownBytes {
 		return ErrInvalidFindingBody
 	}
-	f.BasedOn = slices.Compact(slices.Sorted(slices.Values(f.BasedOn)))
-	if f.BasedOn == nil {
-		f.BasedOn = []int64{}
+	f.BasedOn, err = sortBasedOn(f.BasedOn, f.Number-1)
+	return err
+}
+
+// sortBasedOn takes the last finding that the numbers may name.
+func sortBasedOn(numbers []int64, last int64) ([]int64, error) {
+	numbers = slices.Compact(slices.Sorted(slices.Values(numbers)))
+	if numbers == nil {
+		return []int64{}, nil
 	}
-	if len(f.BasedOn) > maxBasedOn {
-		return ErrInvalidBasedOn
+	if len(numbers) > maxBasedOn || numbers[0] < 1 || numbers[len(numbers)-1] > last {
+		return nil, ErrInvalidBasedOn
 	}
-	if len(f.BasedOn) > 0 && (f.BasedOn[0] < 1 || f.BasedOn[len(f.BasedOn)-1] >= f.Number) {
-		return ErrInvalidBasedOn
-	}
-	return nil
+	return numbers, nil
 }
