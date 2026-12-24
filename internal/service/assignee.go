@@ -13,7 +13,7 @@ var ErrNotAMember = errors.New("the user is not in the team")
 
 func (s *Service) Assign(ctx context.Context, actor Actor, challengeID, userID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		challenge, err := authorizeChallenge(tx, actor, manageAssignees, challengeID)
 		if err != nil || slices.Contains(challenge.Assignees, userID) {
 			return err
 		}
@@ -33,7 +33,7 @@ func (s *Service) Assign(ctx context.Context, actor Actor, challengeID, userID s
 
 func (s *Service) Unassign(ctx context.Context, actor Actor, challengeID, userID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		challenge, err := authorizeChallenge(tx, actor, manageAssignees, challengeID)
 		if err != nil || !slices.Contains(challenge.Assignees, userID) {
 			return err
 		}

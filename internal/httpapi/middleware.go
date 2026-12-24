@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -19,6 +21,9 @@ const attemptsPerMinute = 20
 
 const contentSecurityPolicy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; " +
 	"img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+// bearerPattern accepts any separator, so that a malformed header does not fall back to the cookie.
+var bearerPattern = regexp.MustCompile(`(?i)^\s*bearer\b(.*)`)
 
 type actorKey struct{}
 
@@ -36,11 +41,7 @@ func refuseCrossOrigin(next http.Handler) http.Handler {
 func authenticate(s *service.Service, cookieName string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			var token string
-			if cookie, err := r.Cookie(cookieName); err == nil {
-				token = cookie.Value
-			}
-			actor, err := s.Authenticate(r.Context(), token, clientAddress(r))
+			actor, err := requestActor(s, r, cookieName)
 			if err != nil {
 				writeError(w, errorResponse(r, fmt.Errorf("authenticate, %w", err)))
 				return
@@ -48,6 +49,20 @@ func authenticate(s *service.Service, cookieName string) func(http.Handler) http
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), actorKey{}, actor)))
 		})
 	}
+}
+
+// requestActor ignores the cookie of a request with a bearer token, even when the token does not work.
+func requestActor(s *service.Service, r *http.Request, cookieName string) (service.Actor, error) {
+	for _, header := range r.Header.Values("Authorization") {
+		if bearer := bearerPattern.FindStringSubmatch(header); bearer != nil {
+			return s.AuthenticateAgent(r.Context(), strings.TrimSpace(bearer[1]), clientAddress(r))
+		}
+	}
+	var session string
+	if cookie, err := r.Cookie(cookieName); err == nil {
+		session = cookie.Value
+	}
+	return s.Authenticate(r.Context(), session, clientAddress(r))
 }
 
 // clientAddress falls back to the peer when a proxy on this machine names no client.

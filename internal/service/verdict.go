@@ -25,8 +25,8 @@ var (
 	ErrInvalidVerdictNote  = fmt.Errorf(
 		"the note must have at most %d characters and no line breaks or control characters", maxVerdictNoteCharacters)
 	ErrUndoNotAllowed = fmt.Errorf(
-		"a verdict can be undone only by its actor, within %d minutes, before the next change or comment on the finding, "+
-			"and while the original of the duplicate that it restores is not a duplicate itself",
+		"a verdict can be undone only by its actor or the owner of that agent, within %d minutes, "+
+			"before the next change or comment on the finding, and while the original of the duplicate that it restores is not a duplicate itself",
 		verdictUndoWindow/time.Minute)
 )
 
@@ -97,7 +97,7 @@ func (s *Service) UndoVerdict(
 			return nil
 		}
 		// A verdict keeps its time in seconds.
-		if verdict.Actor.User.ID != actor.user.ID || version != current.Version ||
+		if !actor.owns(verdict.Actor) || version != current.Version ||
 			tx.Now().Truncate(time.Second).Sub(verdict.At) > verdictUndoWindow {
 			return ErrUndoNotAllowed
 		}

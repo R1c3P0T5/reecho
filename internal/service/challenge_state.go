@@ -27,6 +27,11 @@ func (s *Service) MoveChallenge(
 		if err != nil {
 			return err
 		}
+		if isFinished(challenge.State) || isFinished(to) {
+			if err := authorizeInTeam(tx, actor, finishChallenge, challenge.TeamID); err != nil {
+				return err
+			}
+		}
 		note, err := trimLine(note, maxStateNoteCharacters, ErrInvalidStateNote)
 		if err != nil {
 			return err

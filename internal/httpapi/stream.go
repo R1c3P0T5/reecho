@@ -33,7 +33,7 @@ func (v v1) registerStream(api huma.API) {
 			"the reader is too far behind, and asks it to load its data again. " +
 			"Without since, the stream starts after the last event and sends nothing until the next one. " +
 			"With a since past the last event, it starts with a reset that carries the seq of the last event. " +
-			"An account can hold 32 streams open, and a further one is answered with 429.",
+			"An account can hold 32 streams open, and each of its agents as many. A further one is answered with 429.",
 		Responses: map[string]*huma.Response{
 			"200": {Description: "OK", Content: map[string]*huma.MediaType{"text/event-stream": {}}},
 		},

@@ -69,6 +69,11 @@ func (s *Service) EditFinding(
 		if err != nil {
 			return err
 		}
+		if !actor.owns(current.Actor) {
+			if err := authorizeInTeam(tx, actor, editAnyFinding, challenge.TeamID); err != nil {
+				return err
+			}
+		}
 		if current.Status != model.FindingOpen {
 			return ErrFindingNotOpen
 		}

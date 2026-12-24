@@ -1,0 +1,57 @@
+package httpapi
+
+import (
+	"net/http"
+	"strings"
+	"testing"
+)
+
+func TestAgentRefusedOnAccountRoutes(t *testing.T) {
+	s := newTeamServer(t)
+	var other struct{ Teams []struct{ ID string } }
+	s.must(t, s.admin, "GET /me", "", &other)
+	ofAdministrator := request{authorization: s.addAgent(t, s.admin, other.Teams[0].ID, `{"name":"laptop"}`)}
+	for route, body := range map[string]string{
+		"GET /me":              "",
+		"PUT /me/password":     `{"current_password":"second horse","new_password":"third horse"}`,
+		"PUT /me/name":         `{"name":"renamed","current_password":"second horse"}`,
+		"DELETE /session":      "",
+		"POST /teams":          `{"handle":"mine","name":"Mine"}`,
+		"POST /invites/accept": `{"token":"any"}`,
+		"GET /system/log":      "",
+	} {
+		if status, answer := s.callAs(t, ofAdministrator, route, body); status != http.StatusForbidden {
+			t.Errorf("%s: agent of the administrator got %d %s, want 403", route, status, answer)
+		}
+	}
+}
+
+func TestBearerTokenOverridesCookie(t *testing.T) {
+	s := newTeamServer(t)
+	team := s.ids.Replace("/teams/{team}")
+	for name, r := range map[string]struct {
+		by   request
+		want int
+	}{
+		"wrong token with a session":       {request{authorization: "Bearer reecho_wrong", cookie: s.captain}, http.StatusUnauthorized},
+		"empty token with a session":       {request{authorization: "Bearer", cookie: s.captain}, http.StatusUnauthorized},
+		"token with an outsider's session": {request{authorization: s.agent, cookie: s.outsider}, http.StatusForbidden},
+		"tab before a wrong token":         {request{authorization: "Bearer\treecho_wrong", cookie: s.captain}, http.StatusUnauthorized},
+		"colon before a wrong token":       {request{authorization: "bEARER:reecho_wrong", cookie: s.captain}, http.StatusUnauthorized},
+		"tab before the token":             {request{authorization: "Bearer\t" + strings.TrimPrefix(s.agent, "Bearer "), cookie: s.outsider}, http.StatusForbidden},
+		"lower case scheme":                {request{authorization: "b" + s.agent[1:]}, http.StatusForbidden},
+		"login of a proxy with a session":  {request{authorization: "Basic cHJveHk6cHJveHk=", cookie: s.captain}, http.StatusOK},
+		"token as a session":               {request{cookie: &http.Cookie{Name: s.captain.Name, Value: strings.TrimPrefix(s.agent, "Bearer ")}}, http.StatusUnauthorized},
+		"session as a token":               {request{authorization: "Bearer " + s.captain.Value}, http.StatusUnauthorized},
+	} {
+		if status, answer := s.callAs(t, r.by, "PATCH "+team, `{"name":"Renamed"}`); status != r.want {
+			t.Errorf("%s got %d %s, want %d", name, status, answer, r.want)
+		}
+	}
+
+	fromOtherSite := request{authorization: s.agent, site: "cross-site"}
+	status, answer := s.callAs(t, fromOtherSite, s.ids.Replace("POST /challenges/{challenge}/comments"), `{"text":"Hi"}`)
+	if status != http.StatusForbidden || !strings.Contains(answer, "another site") {
+		t.Errorf("a token from another site got %d %s", status, answer)
+	}
+}

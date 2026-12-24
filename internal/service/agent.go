@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
+	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
@@ -14,6 +16,9 @@ const (
 	agentTokenPrefix = "reecho_" //nolint:gosec // only the public part of a token
 
 	maxAgentsOfMember = 20
+
+	// Keeps most requests of an agent from waiting for the write lock.
+	agentUseInterval = time.Minute
 )
 
 var (
@@ -76,7 +81,7 @@ func validateAgent(tx *store.Tx, agent *model.Agent) (err error) {
 // Agents returns the agents of the actor, or of every member for a captain.
 func (s *Service) Agents(ctx context.Context, actor Actor, teamID string) (agents []model.Agent, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
-		role, err := tx.MemberRole(teamID, actor.user.ID)
+		role, err := roleInTeam(tx, actor, teamID)
 		if err != nil && !errors.Is(err, store.ErrNotFound) {
 			return err
 		}
@@ -141,6 +146,36 @@ func revokeAgent(tx *store.Tx, actor Actor, agent model.Agent) error {
 	return recordAgent(tx, actor, agent, model.EventAgentRevoked, model.EventData{
 		"agent": agent.ID, "name": agent.Name, "owner": agent.Owner.ID,
 	})
+}
+
+// AuthenticateAgent takes the address that the request comes from, or none.
+func (s *Service) AuthenticateAgent(ctx context.Context, token, address string) (Actor, error) {
+	actor := Actor{address: address}
+	var now time.Time
+	err := s.store.Read(ctx, func(tx *store.Tx) error {
+		now = tx.Now()
+		agent, err := tx.AgentByToken(hashToken(token))
+		if err != nil {
+			return err
+		}
+		actor.agent = &agent
+		actor.user, err = tx.User(agent.Owner.ID)
+		return err
+	})
+	if errors.Is(err, store.ErrNotFound) {
+		return Actor{address: address}, nil
+	}
+	if err != nil {
+		return Actor{}, err
+	}
+	if used := actor.agent.LastUsedAt; used != nil && now.Sub(*used) < agentUseInterval {
+		return actor, nil
+	}
+	err = s.write(ctx, func(tx *store.Tx) error { return tx.SetAgentUsed(actor.agent.ID) })
+	if err != nil && !errors.Is(err, context.Canceled) {
+		log.Warn("agent", "record use of agent %s failed, %v", actor.agent.ID, err)
+	}
+	return actor, nil
 }
 
 func recordAgent(

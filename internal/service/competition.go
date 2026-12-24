@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -19,6 +20,7 @@ func (s *Service) Competitions(
 			return err
 		}
 		competitions, err = tx.Competitions(teamID)
+		competitions = slices.DeleteFunc(competitions, func(c model.CompetitionSummary) bool { return !actor.reaches(c.ID) })
 		return err
 	})
 	return competitions, err
@@ -175,7 +177,7 @@ func authorizeCompetition(
 	if err != nil {
 		return model.Competition{}, err
 	}
-	return competition, authorizeInTeam(tx, actor, act, competition.TeamID)
+	return competition, authorizeInCompetition(tx, actor, act, competition.TeamID, competitionID)
 }
 
 func checkCompetition(tx *store.Tx, c *model.Competition) (err error) {

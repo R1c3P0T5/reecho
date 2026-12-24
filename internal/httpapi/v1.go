@@ -77,8 +77,9 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 	config.CreateHooks = nil
 	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
 		"session": {Type: "apiKey", In: "cookie", Name: sessionCookieName(insecureCookie)},
+		"agent":   {Type: "http", Scheme: "bearer"},
 	}
-	config.Security = []map[string][]string{{"session": {}}}
+	config.Security = []map[string][]string{{"session": {}}, {"agent": {}}}
 	api := humachi.New(router, config)
 	handlers := v1{s, insecureCookie, stopping}
 	limitAttempts := huma.Middlewares{limitAttemptsPerClient(api)}

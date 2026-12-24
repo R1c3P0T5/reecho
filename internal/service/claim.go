@@ -44,7 +44,7 @@ func (s *Service) ClaimWork(
 		if finding != nil && *finding != nil && !hasFinding(challenge, **finding) {
 			return ErrFindingNotFound
 		}
-		// write ends a bounded number, and the table allows one claim that has not ended for each user and challenge.
+		// write ends a bounded number, and the table allows one claim that has not ended for each actor and challenge.
 		expired, err := tx.ExpiredClaimsOn(challengeID)
 		if err != nil {
 			return err
@@ -58,7 +58,7 @@ func (s *Service) ClaimWork(
 			Actor: actor.author(), Minutes: defaultClaimMinutes, StartedAt: tx.Now(),
 		}
 		own := slices.IndexFunc(challenge.Claims, func(c model.Claim) bool {
-			return c.EndedAt == nil && c.Actor.User.ID == actor.user.ID
+			return c.EndedAt == nil && c.Actor.Is(claim.Actor)
 		})
 		if renewed = own >= 0; renewed {
 			claim = challenge.Claims[own]
@@ -156,7 +156,7 @@ func (s *Service) RenewClaim(ctx context.Context, actor Actor, claimID string) (
 		if claim, err = authorizeClaim(tx, actor, claimID); err != nil {
 			return err
 		}
-		if claim.Actor.User.ID != actor.user.ID {
+		if !claim.Actor.Is(actor.author()) {
 			return ErrForbidden
 		}
 		if claim.EndedAt != nil {
@@ -175,7 +175,8 @@ func (s *Service) RenewClaim(ctx context.Context, actor Actor, claimID string) (
 	return claim, err
 }
 
-// ReleaseClaim keeps the result only from the owner of the claim, who can give the first one after the end too.
+// ReleaseClaim ends a claim of the actor or their agents, or any claim for a captain.
+// It keeps the result only from the owner of the claim, who can give the first one after the end too.
 func (s *Service) ReleaseClaim(
 	ctx context.Context, actor Actor, claimID, result string,
 ) (claim model.Claim, err error) {
@@ -183,7 +184,7 @@ func (s *Service) ReleaseClaim(
 		if claim, err = authorizeClaim(tx, actor, claimID); err != nil {
 			return err
 		}
-		own := claim.Actor.User.ID == actor.user.ID
+		own := actor.owns(claim.Actor)
 		if !own {
 			if err := authorizeInTeam(tx, actor, releaseAnyClaim, claim.TeamID); err != nil {
 				return err
@@ -261,7 +262,7 @@ func authorizeClaim(tx *store.Tx, actor Actor, claimID string) (claim model.Clai
 	if err != nil {
 		return model.Claim{}, err
 	}
-	return claim, authorizeInTeam(tx, actor, editChallenges, claim.TeamID)
+	return claim, authorizeInCompetition(tx, actor, editChallenges, claim.TeamID, claim.CompetitionID)
 }
 
 func isFinished(state model.ChallengeState) bool {

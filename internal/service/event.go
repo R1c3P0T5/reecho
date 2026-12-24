@@ -10,6 +10,7 @@ import (
 )
 
 // TeamEvents returns the events after since, oldest first, of every challenge when challengeID is empty.
+// An agent limited to a competition also reads those of the team that belong to no competition.
 func (s *Service) TeamEvents(
 	ctx context.Context, actor Actor, teamID, challengeID string, since int64, limit int,
 ) (page model.EventPage, err error) {
@@ -22,9 +23,9 @@ func (s *Service) TeamEvents(
 		}
 		var events []model.Event
 		if challengeID == "" {
-			events, err = tx.EventsAfter(teamID, since, limit+1)
+			events, err = tx.EventsAfter(teamID, actor.competitionScope(), since, limit+1)
 		} else {
-			events, err = tx.ChallengeEventsAfter(teamID, challengeID, since, limit+1)
+			events, err = tx.ChallengeEventsAfter(teamID, challengeID, actor.competitionScope(), since, limit+1)
 		}
 		if err != nil {
 			return err

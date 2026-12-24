@@ -19,6 +19,7 @@ var (
 type action string
 
 const (
+	logOut            action = "log out"
 	viewSelf          action = "view self"
 	changeOwnPassword action = "change own password"
 	changeOwnName     action = "change own name"
@@ -31,7 +32,10 @@ const (
 	editCompetitions  action = "edit competitions"
 	deleteCompetition action = "delete competition"
 	editChallenges    action = "edit challenges"
+	finishChallenge   action = "move a challenge into or out of solved and closed"
+	manageAssignees   action = "manage assignees"
 	deleteChallenge   action = "delete challenge"
+	editAnyFinding    action = "edit any finding"
 	releaseAnyClaim   action = "release any claim"
 	joinTeam          action = "join team"
 	manageOwnAgents   action = "manage own agents"
@@ -49,23 +53,37 @@ const (
 	administrators
 )
 
+// agentAccess says which agents may do what their owner may do.
+type agentAccess int
+
+const (
+	noAgent agentAccess = iota
+	writingAgent
+	anyAgent
+)
+
 var permissions = map[action]struct {
 	allowed              audience
+	agents               agentAccess
 	beforePasswordChange bool
 }{
+	logOut:            {allowed: users, beforePasswordChange: true},
 	viewSelf:          {allowed: users, beforePasswordChange: true},
 	changeOwnPassword: {allowed: users, beforePasswordChange: true},
 	changeOwnName:     {allowed: users},
 	createTeam:        {allowed: users},
-	viewTeam:          {allowed: members},
+	viewTeam:          {allowed: members, agents: anyAgent},
 	leaveTeam:         {allowed: members},
 	editTeam:          {allowed: captains},
 	manageMembers:     {allowed: captains},
 	manageInvites:     {allowed: captains},
 	editCompetitions:  {allowed: members},
 	deleteCompetition: {allowed: captains},
-	editChallenges:    {allowed: members},
+	editChallenges:    {allowed: members, agents: writingAgent},
+	finishChallenge:   {allowed: members},
+	manageAssignees:   {allowed: members},
 	deleteChallenge:   {allowed: captains},
+	editAnyFinding:    {allowed: members},
 	releaseAnyClaim:   {allowed: captains},
 	joinTeam:          {allowed: users},
 	manageOwnAgents:   {allowed: members},
@@ -84,14 +102,26 @@ func authorize(actor Actor, act action, role model.Role) error {
 	if actor.user.PasswordChangeRequired && !permission.beforePasswordChange {
 		return ErrPasswordChangeRequired
 	}
-	switch permission.allowed {
+	if err := permission.allowed.admits(actor, role); err != nil {
+		return err
+	}
+	if actor.agent == nil || permission.agents == anyAgent ||
+		permission.agents == writingAgent && !actor.agent.ReadOnly {
+		return nil
+	}
+	return ErrForbidden
+}
+
+// admits takes an agent for its owner.
+func (a audience) admits(actor Actor, role model.Role) error {
+	switch a {
 	case users:
 		return nil
 	case members, captains:
 		if role == noRole {
 			return ErrNotFound
 		}
-		if role == model.RoleCaptain || permission.allowed == members {
+		if role == model.RoleCaptain || a == members {
 			return nil
 		}
 	case administrators:
@@ -103,11 +133,27 @@ func authorize(actor Actor, act action, role model.Role) error {
 }
 
 func authorizeInTeam(tx *store.Tx, actor Actor, act action, teamID string) error {
-	role, err := tx.MemberRole(teamID, actor.user.ID)
+	role, err := roleInTeam(tx, actor, teamID)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
 	}
 	return authorize(actor, act, role)
+}
+
+// roleInTeam checks the token of an agent again, because it can end after the request has started.
+func roleInTeam(tx *store.Tx, actor Actor, teamID string) (model.Role, error) {
+	if actor.agent != nil {
+		return tx.AgentRole(teamID, actor.agent.ID)
+	}
+	return tx.MemberRole(teamID, actor.user.ID)
+}
+
+// authorizeInCompetition is for an object of the competition, which the token of an agent can leave out.
+func authorizeInCompetition(tx *store.Tx, actor Actor, act action, teamID, competitionID string) error {
+	if !actor.reaches(competitionID) {
+		return authorize(actor, act, noRole)
+	}
+	return authorizeInTeam(tx, actor, act, teamID)
 }
 
 // writeAs lets nobody without a login wait for the write lock, and nobody write after the end of the session.

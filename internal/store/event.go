@@ -30,15 +30,20 @@ func (t *Tx) LastSeq(teamID string) (seq int64, err error) {
 	return seq, err
 }
 
-func (t *Tx) EventsAfter(teamID string, seq int64, limit int) ([]model.Event, error) {
-	return list(t, scanEvent, selectEvents+"WHERE e.team_id = ? AND e.seq > ? ORDER BY e.seq LIMIT ?",
-		teamID, seq, limit)
+// inScope takes the competition that limits the reader twice, or nil twice.
+const inScope = "AND (? IS NULL OR e.competition_id IS NULL OR e.competition_id = ?) "
+
+func (t *Tx) EventsAfter(teamID string, scope *string, seq int64, limit int) ([]model.Event, error) {
+	return list(t, scanEvent, selectEvents+"WHERE e.team_id = ? AND e.seq > ? "+inScope+"ORDER BY e.seq LIMIT ?",
+		teamID, seq, scope, scope, limit)
 }
 
 // The unary plus keeps SQLite from reading the whole log of the team through the primary key.
-func (t *Tx) ChallengeEventsAfter(teamID, challengeID string, seq int64, limit int) ([]model.Event, error) {
-	return list(t, scanEvent, selectEvents+`WHERE +e.team_id = ? AND e.challenge_id = ? AND e.seq > ?
-		ORDER BY e.seq LIMIT ?`, teamID, challengeID, seq, limit)
+func (t *Tx) ChallengeEventsAfter(
+	teamID, challengeID string, scope *string, seq int64, limit int,
+) ([]model.Event, error) {
+	return list(t, scanEvent, selectEvents+"WHERE +e.team_id = ? AND e.challenge_id = ? AND e.seq > ? "+inScope+
+		"ORDER BY e.seq LIMIT ?", teamID, challengeID, seq, scope, scope, limit)
 }
 
 func (t *Tx) ChallengeEventsBefore(challengeID string, seq int64, limit int) ([]model.Event, error) {

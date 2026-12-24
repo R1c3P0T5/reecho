@@ -23,7 +23,9 @@ var ErrWrongCredentials = errors.New("the name or the password is wrong")
 
 // Actor is whoever makes a request. The zero value has not logged in.
 type Actor struct {
-	user      model.User
+	user model.User
+	// agent is nil when the user acts.
+	agent     *model.Agent
 	tokenHash []byte
 	address   string
 }
@@ -112,8 +114,11 @@ func (s *Service) checkCredentials(
 }
 
 func (s *Service) LogOut(ctx context.Context, actor Actor) error {
-	if actor.tokenHash == nil {
+	if !actor.LoggedIn() {
 		return nil
+	}
+	if err := authorize(actor, logOut, noRole); err != nil {
+		return err
 	}
 	err := s.write(ctx, func(tx *store.Tx) error {
 		if err := tx.DeleteSession(actor.tokenHash); err != nil {
@@ -132,7 +137,29 @@ func (a Actor) LoggedIn() bool { return a.user.ID != "" }
 
 // author is the actor as changes name them.
 func (a Actor) author() model.Actor {
-	return model.Actor{User: model.UserIdentity{ID: a.user.ID, Name: a.user.Name}}
+	author := model.Actor{User: model.UserIdentity{ID: a.user.ID, Name: a.user.Name}}
+	if a.agent != nil {
+		author.Agent = &model.AgentIdentity{ID: a.agent.ID, Name: a.agent.Name}
+	}
+	return author
+}
+
+// owns is true for a user on the objects of their agents, and false for an agent on those of its owner.
+func (a Actor) owns(author model.Actor) bool {
+	return author.Is(a.author()) || a.agent == nil && author.User.ID == a.user.ID
+}
+
+// competitionScope is nil when the actor reaches every competition of the team.
+func (a Actor) competitionScope() *string {
+	if a.agent == nil {
+		return nil
+	}
+	return a.agent.CompetitionID
+}
+
+func (a Actor) reaches(competitionID string) bool {
+	scope := a.competitionScope()
+	return scope == nil || *scope == competitionID
 }
 
 // Authenticate takes the address that the request comes from, or none.
@@ -152,7 +179,11 @@ func (s *Service) Authenticate(ctx context.Context, sessionToken, address string
 }
 
 // currentUser reads the session again, because it can end after the request has started.
+// For an agent, roleInTeam checks the token.
 func currentUser(tx *store.Tx, actor Actor) (model.User, error) {
+	if actor.agent != nil {
+		return actor.user, nil
+	}
 	user, err := tx.UserBySession(actor.tokenHash, tx.Now())
 	if errors.Is(err, store.ErrNotFound) {
 		return model.User{}, ErrUnauthenticated

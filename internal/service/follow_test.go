@@ -57,6 +57,37 @@ func TestFollowerMissesNoCommit(t *testing.T) {
 	t.Fatalf("the follower stopped at seq %d, want %d", seen, last)
 }
 
+func TestAgentStreamLimitedByToken(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	inside, outside := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
+	agent, token := addAgent(t, s, captain, model.Agent{TeamID: teamID, Name: "laptop", CompetitionID: &inside.CompetitionID})
+	patience, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	seen := map[string]bool{}
+	var ended error
+	for batch, err := range s.FollowTeam(patience, authenticateAgent(t, s, token), teamID, new(int64(0))) {
+		if ended = err; err != nil {
+			break
+		}
+		for _, event := range batch.Events {
+			if event.CompetitionID != nil {
+				seen[*event.CompetitionID] = true
+			}
+		}
+		if err := s.RevokeAgent(t.Context(), captain, agent.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !seen[inside.CompetitionID] || seen[outside.CompetitionID] {
+		t.Errorf("the agent follows the events of %v", seen)
+	}
+	if !errors.Is(ended, ErrNotFound) {
+		t.Errorf("the stream of a revoked agent ended with %v", ended)
+	}
+}
+
 func withSession(t *testing.T, s *Service, actor Actor) Actor {
 	t.Helper()
 	err := s.store.Write(t.Context(), func(tx *store.Tx) error {
@@ -112,29 +143,33 @@ func TestFollowerStartsWhereItIs(t *testing.T) {
 	}
 }
 
-func TestStreamsOfUserAreBounded(t *testing.T) {
+func TestStreamLimitPerActor(t *testing.T) {
 	s := openEmptyService(t)
 	captain := withSession(t, s, addUser(t, s, "captain"))
 	teamID := addTeam(t, s, captain)
-	follow := func() (stop func(), err error) {
-		next, stop := iter.Pull2(s.FollowTeam(t.Context(), captain, teamID, nil))
+	laptop := agentOf(t, s, captain, teamID, "laptop")
+	follow := func(actor Actor) (stop func(), err error) {
+		next, stop := iter.Pull2(s.FollowTeam(t.Context(), actor, teamID, nil))
 		t.Cleanup(stop)
 		_, err, _ = next()
 		return stop, err
 	}
 	var stops []func()
-	for range maxStreamsOfUser {
-		stop, err := follow()
+	for range maxStreamsOfActor {
+		stop, err := follow(laptop)
 		if err != nil {
 			t.Fatal(err)
 		}
 		stops = append(stops, stop)
 	}
-	if _, err := follow(); !errors.Is(err, ErrTooManyStreams) {
-		t.Errorf("stream %d of the user got %v", maxStreamsOfUser+1, err)
+	if _, err := follow(laptop); !errors.Is(err, ErrTooManyStreams) {
+		t.Errorf("stream %d of the agent got %v", maxStreamsOfActor+1, err)
+	}
+	if _, err := follow(captain); err != nil {
+		t.Errorf("the owner of an agent with %d streams got %v", maxStreamsOfActor, err)
 	}
 	stops[0]()
-	if _, err := follow(); err != nil {
+	if _, err := follow(laptop); err != nil {
 		t.Errorf("a stream after another ended got %v", err)
 	}
 }
