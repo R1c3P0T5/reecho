@@ -1,4 +1,4 @@
-import { minPasswordLength } from "@/api"
+import { maxInviteUses, minPasswordLength } from "@/api"
 import type { Text } from "@/i18n/en"
 
 export const zhTW: Text = {
@@ -43,6 +43,7 @@ export const zhTW: Text = {
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
     last_captain: "團隊至少要有一位隊長，請先將其他隊員設為隊長。",
+    invalid_invite_limits: `次數請輸入 1 到 ${maxInviteUses}，有效期限最長 30 天。`,
     not_found: "這個項目已不存在，或你已不在團隊中。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
@@ -145,6 +146,31 @@ export const zhTW: Text = {
     consequence: "你會立即失去團隊內所有內容的存取權，要有邀請才能再加入。",
     action: "離開團隊",
     pending: "離開中",
+  },
+  invites: "邀請",
+  noInvites: "目前沒有有效的邀請。",
+  newInvite: "新增邀請",
+  expires: "到期時間",
+  usesLeft: (uses) => `還能使用 ${uses} 次`,
+  createdBy: (user) => `由 ${user} 建立`,
+  inviteName: "名稱（選填）",
+  inviteNameHint: "全隊都看得到，被邀請的人看不到。",
+  inviteLifetime: "有效期限",
+  days: (days) => `${days} 天`,
+  inviteUses: "可使用次數",
+  inviteUsesInvalid: `請輸入 1 到 ${maxInviteUses} 的整數。`,
+  inviteCreated: {
+    title: "邀請已建立",
+    detail: "請現在複製連結，之後無法再次顯示。拿到連結的人都能加入團隊。",
+    link: "邀請連結",
+    copy: "複製",
+    copied: "已複製。",
+    copyFailed: "瀏覽器不允許複製。連結已選取，請自行複製。",
+    done: "完成",
+  },
+  deleteInvite: {
+    title: "刪除這個邀請？",
+    consequence: "連結會失效，已加入的成員不受影響。",
   },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

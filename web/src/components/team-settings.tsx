@@ -6,6 +6,7 @@ import { LeaveTeam } from "@/components/leave-team"
 import { PageHeading } from "@/components/page-heading"
 import { PageNotFound } from "@/components/page-not-found"
 import { RenameTeam } from "@/components/rename-team"
+import { TeamInvites } from "@/components/team-invites"
 import { TeamMembers } from "@/components/team-members"
 import { useText } from "@/i18n/language"
 
@@ -39,6 +40,7 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
         userId={user.id}
         onOwnRoleChanged={onTeamsChanged}
       />
+      {team.role === "captain" && <TeamInvites teamId={team.id} />}
       <LeaveTeam team={team} userId={user.id} onLeft={forgetTeam} />
     </Fragment>
   )

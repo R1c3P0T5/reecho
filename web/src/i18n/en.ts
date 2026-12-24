@@ -1,4 +1,4 @@
-import { minPasswordLength } from "@/api"
+import { maxInviteUses, minPasswordLength } from "@/api"
 
 export const en = {
   loading: "Loading",
@@ -45,6 +45,7 @@ export const en = {
     action_not_allowed: "Only a captain of the team can do this.",
     last_captain:
       "A team needs at least one captain. Make another member captain first.",
+    invalid_invite_limits: `Use a number from 1 to ${maxInviteUses}, and an expiry within 30 days.`,
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
@@ -153,6 +154,33 @@ export const en = {
       "You lose access to everything in the team at once. You need an invite to come back.",
     action: "Leave team",
     pending: "Leaving",
+  },
+  invites: "Invites",
+  noInvites: "No open invites.",
+  newInvite: "New invite",
+  expires: "Expires",
+  usesLeft: (uses: number) => `${uses} ${uses === 1 ? "use" : "uses"} left`,
+  createdBy: (user: string) => `Created by ${user}`,
+  inviteName: "Name (optional)",
+  inviteNameHint: "The whole team can see it. The invited person cannot.",
+  inviteLifetime: "Expires after",
+  days: (days: number) => `${days} ${days === 1 ? "day" : "days"}`,
+  inviteUses: "Number of uses",
+  inviteUsesInvalid: `Enter a whole number from 1 to ${maxInviteUses}.`,
+  inviteCreated: {
+    title: "Invite created",
+    detail:
+      "Copy the link now: it cannot be shown again. Anyone who has it can join the team.",
+    link: "Invite link",
+    copy: "Copy",
+    copied: "Copied.",
+    copyFailed:
+      "The browser refused to copy. The link is selected, copy it yourself.",
+    done: "Done",
+  },
+  deleteInvite: {
+    title: "Delete this invite?",
+    consequence: "Its link stops working. Members who already joined stay.",
   },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
