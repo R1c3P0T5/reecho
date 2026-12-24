@@ -24,7 +24,7 @@ function newSource<Value>(load: () => Promise<Value>) {
     changes: 0,
     /** Counts what the page has taken from the server. */
     answers: 0,
-    /** The newest request. It resolves once the page shows an answer. */
+    /** The newest request. It resolves once the page shows an answer or has another argument. */
     newest: Promise.resolve(),
   }
 }
@@ -41,7 +41,7 @@ export function useLoaded<Argument, Value>(
     [load, argument]
   )
 
-  /** Resolves once the page shows its answer or a later one. Asks again after a change(), which the answer can lack. */
+  /** Resolves once the page shows its answer or a later one, or has another argument. Asks again after a change(), which the answer can lack. */
   const request = useCallback(
     (show: (next: Loaded<Value>) => void) => {
       async function run() {
