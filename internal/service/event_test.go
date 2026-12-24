@@ -149,6 +149,8 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	_, err = s.JudgeFinding(t.Context(), captain, challenge.ID, 2,
 		model.Verdict{Finding: 1, Status: model.FindingClosed, Reason: invalid, Note: "Made up"})
 	must(err)
+	comment, err := s.Comment(t.Context(), captain, challenge.ID, new(int64(1)), "Not here")
+	must(err)
 	for range 2 {
 		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
 	}
@@ -181,12 +183,14 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`assigned {"user":"MEMBER"}`,
 		`finding_edited {"finding":1}`,
 		`finding_judged {"finding":1,"from":"open","reason":"invalid","to":"closed"}`,
+		`commented {"comment":"COMMENT","finding":1}`,
 		`unassigned {"user":"MEMBER"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
 		`competition_changed {"change":"deleted","handle":"quals","name":"CTF"}`,
 		`member_changed {"from":"captain","name":"member","to":null,"user":"MEMBER"}`,
 	}
-	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED")
+	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED",
+		comment.ID, "COMMENT")
 	var got []string
 	for _, event := range eventsAfter(t, s, captain, teamID, 0) {
 		for id, column := range map[string]*string{competition.ID: event.CompetitionID, challenge.ID: event.ChallengeID} {

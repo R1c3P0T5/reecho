@@ -111,7 +111,8 @@ func scanFinding(row scanner, f *model.Finding) error {
 	if err != nil {
 		return err
 	}
-	f.At, f.Verdicts = time.Unix(at, 0).UTC(), []model.Verdict{}
+	f.At = time.Unix(at, 0).UTC()
+	f.Verdicts, f.Comments = []model.Verdict{}, []model.Comment{}
 	if editedAt != nil {
 		f.LastEdit = &model.FindingEditor{At: time.Unix(*editedAt, 0).UTC()}
 		f.LastEdit.Actor.User = model.UserIdentity{ID: *editorID, Name: *editorName}

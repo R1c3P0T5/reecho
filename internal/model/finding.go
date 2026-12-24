@@ -30,6 +30,7 @@ type Finding struct {
 	Version      int64          `json:"version"`
 	LastEdit     *FindingEditor `json:"last_edit" doc:"Null when nobody has edited it"`
 	Verdicts     []Verdict      `json:"verdicts" doc:"Oldest first. The last one gave the finding its status"`
+	Comments     []Comment      `json:"comments" doc:"Oldest first"`
 	BeforeUpdate bool           `json:"before_update" doc:"True when the challenge changed after the finding was added and the finding is not closed"`
 	Overturned   bool           `json:"overturned" doc:"True when the finding was confirmed once and is not any more. What builds on it needs another look"`
 }
