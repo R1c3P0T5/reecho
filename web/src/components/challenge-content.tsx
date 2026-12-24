@@ -1,4 +1,4 @@
-import { useId } from "react"
+import { useId, useMemo } from "react"
 
 import type { BoardCompetition, FullChallenge } from "@/api"
 import { changesChallenge, changesDetails } from "@/board-events"
@@ -12,10 +12,12 @@ import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
 import { CurrentWork } from "@/components/current-work"
 import { EditChallenge } from "@/components/edit-challenge"
+import { Findings } from "@/components/findings"
 import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
 import type { ChallengeControl } from "@/hooks/use-challenge"
+import { FindingNumbers } from "@/hooks/use-finding-numbers"
 import { useIsWide } from "@/hooks/use-is-wide"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
@@ -52,64 +54,76 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
       <CurrentWork challenge={challenge} />
     </fieldset>
   )
+  const listed = challenge.findings.map(({ number }) => number).join()
+  // Every text with a link renders again when the set changes.
+  const numbers = useMemo(
+    () => new Set(listed.split(",").map(Number)),
+    [listed]
+  )
   return (
-    <PageContent>
-      {isDeleted && <ChallengeDeleted />}
-      {refreshFailure && (
-        <RefreshFailure failure={refreshFailure} onRetry={control.refreshAll} />
-      )}
-      <ClaimControls
-        challenges={[challenge]}
-        onClaim={control.claim}
-        onRenew={control.renew}
-        onRelease={control.release}
-      >
-        <div className="page-split border-b pb-8">
-          <div className="flex min-w-0 flex-col gap-6">
-            <fieldset disabled={isDeleted} className="min-w-0">
-              <ChallengeHeader
+    <FindingNumbers value={numbers}>
+      <PageContent>
+        {isDeleted && <ChallengeDeleted />}
+        {refreshFailure && (
+          <RefreshFailure
+            failure={refreshFailure}
+            onRetry={control.refreshAll}
+          />
+        )}
+        <ClaimControls
+          challenges={[challenge]}
+          onClaim={control.claim}
+          onRenew={control.renew}
+          onRelease={control.release}
+        >
+          <div className="page-split border-b pb-8">
+            <div className="flex min-w-0 flex-col gap-6">
+              <fieldset disabled={isDeleted} className="min-w-0">
+                <ChallengeHeader
+                  challenge={challenge}
+                  actions={<ChallengeActions challenge={challenge} />}
+                  editButton={
+                    <EditChallenge
+                      challenge={challenge}
+                      categories={categoriesOf(control.otherChallenges)}
+                      onSave={control.edit}
+                    />
+                  }
+                  onMove={control.move}
+                  onAssign={control.assign}
+                  onUnassign={control.unassign}
+                />
+              </fieldset>
+              {!isWide && connection}
+              <section aria-labelledby={descriptionId}>
+                <h2 id={descriptionId} className="sr-only">
+                  {text.description}
+                </h2>
+                {challenge.description ? (
+                  <Markdown headingsBelow={2}>{challenge.description}</Markdown>
+                ) : (
+                  <p className="text-muted-foreground">{text.noDescription}</p>
+                )}
+              </section>
+            </div>
+            {isWide && connection}
+          </div>
+          <div className="page-split">
+            <div className="flex min-w-0 flex-col gap-8">
+              {!isWide && currentWork}
+              <ChallengeTimeline
+                competition={competition}
                 challenge={challenge}
-                actions={<ChallengeActions challenge={challenge} />}
-                editButton={
-                  <EditChallenge
-                    challenge={challenge}
-                    categories={categoriesOf(control.otherChallenges)}
-                    onSave={control.edit}
-                  />
-                }
-                onMove={control.move}
-                onAssign={control.assign}
-                onUnassign={control.unassign}
               />
-            </fieldset>
-            {!isWide && connection}
-            <section aria-labelledby={descriptionId}>
-              <h2 id={descriptionId} className="sr-only">
-                {text.description}
-              </h2>
-              {challenge.description ? (
-                <Markdown headingsBelow={2}>{challenge.description}</Markdown>
-              ) : (
-                <p className="text-muted-foreground">{text.noDescription}</p>
-              )}
-            </section>
+              <Findings findings={challenge.findings} />
+            </div>
+            <aside className="flex min-w-0 flex-col gap-8">
+              {isWide && currentWork}
+              <Activity challenge={challenge} />
+            </aside>
           </div>
-          {isWide && connection}
-        </div>
-        <div className="page-split">
-          <div className="flex min-w-0 flex-col gap-8">
-            {!isWide && currentWork}
-            <ChallengeTimeline
-              competition={competition}
-              challenge={challenge}
-            />
-          </div>
-          <aside className="flex min-w-0 flex-col gap-8">
-            {isWide && currentWork}
-            <Activity challenge={challenge} />
-          </aside>
-        </div>
-      </ClaimControls>
-    </PageContent>
+        </ClaimControls>
+      </PageContent>
+    </FindingNumbers>
   )
 }
