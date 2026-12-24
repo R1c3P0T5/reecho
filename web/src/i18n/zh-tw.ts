@@ -30,9 +30,9 @@ export const zhTW: Text = {
     reason: "目前的密碼是臨時密碼，更換後才能繼續。",
     submit: "儲存並繼續",
   },
-  noAnswer: (host) => `${host} 沒有回應。請確認 Reecho 正在執行。`,
-  unexpectedAnswer: (httpStatus) =>
-    `伺服器回應異常，HTTP ${httpStatus}。請查看 Reecho 或 proxy 的記錄。`,
+  noResponse: (host) => `${host} 沒有回應。請確認 Reecho 正在執行。`,
+  unexpectedResponse: (httpStatus) =>
+    `伺服器回應異常，HTTP ${httpStatus}。請查看 Reecho 或 proxy 的日誌。`,
   errors: {
     wrong_credentials: "名稱或密碼錯誤。",
     wrong_password: "目前的密碼錯誤。",
@@ -101,8 +101,8 @@ export const zhTW: Text = {
       passwordReset: "在伺服器上重設了 {subject} 的密碼",
       renamed: "{from} 改名為 {to}",
       renameRefused: "{subject} 改名遭拒：密碼錯誤",
-      unknownAbout: "與 {subject} 有關的紀錄，這個頁面無法辨識內容",
-      unknown: "這個頁面無法辨識的紀錄",
+      unknownAbout: "無法辨識的紀錄，與 {subject} 有關",
+      unknown: "無法辨識的紀錄",
       nowNamed: "，現在的名稱是 {subject}",
       doneBy: "（操作者：{actor}）",
     },
@@ -140,8 +140,8 @@ export const zhTW: Text = {
   handle: "網址名稱",
   handleRule: "1 到 32 個英文字母、數字、句點、連字號或底線。",
   handleMissing: "請輸入網址名稱。",
-  teamAddress: (handle) => `團隊的網址以 /teams/${handle} 開頭。`,
-  changedTeamAddress: (handle) =>
+  teamUrl: (handle) => `團隊的網址以 /teams/${handle} 開頭。`,
+  changedTeamUrl: (handle) =>
     `團隊的網址以 /teams/${handle} 開頭。變更後，舊連結會失效。`,
   save: "儲存",
   edit: "編輯",
@@ -256,7 +256,7 @@ export const zhTW: Text = {
     link: "邀請連結",
     copy: "複製",
     copied: "已複製。",
-    copyFailed: "瀏覽器不允許複製。連結已選取，請自行複製。",
+    copyFailed: "無法複製。文字已選取，請手動複製。",
     done: "完成",
   },
   deleteInvite: {

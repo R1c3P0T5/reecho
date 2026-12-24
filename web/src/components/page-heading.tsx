@@ -23,7 +23,7 @@ export function PageHeading({ children }: { children: string }) {
     <>
       <PageTitle page={children} />
       <h1
-        // A new key focuses the heading, which a corrected address must not do.
+        // A new key focuses the heading, which a corrected URL must not do.
         key={state?.pageKey ?? key}
         ref={focusUnlessLoading}
         tabIndex={-1}

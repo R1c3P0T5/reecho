@@ -25,7 +25,7 @@ export function TeamForm({ team, submitLabel, pendingLabel, onSubmit }: Props) {
   const [enteredHandle, setEnteredHandle] = useState(team?.handle)
   const suggestedHandle = isHandle(name.trim()) ? name.trim() : ""
   const handle = enteredHandle ?? suggestedHandle
-  const describeAddress = team ? text.changedTeamAddress : text.teamAddress
+  const describeUrl = team ? text.changedTeamUrl : text.teamUrl
   const { submit, failure, pending } = useSubmit(onSubmit)
   const fieldErrors = useFieldErrors(failure, {
     invalid_title: "name",
@@ -46,7 +46,7 @@ export function TeamForm({ team, submitLabel, pendingLabel, onSubmit }: Props) {
       />
       <HandleField
         handle={handle}
-        hint={isHandle(handle) ? describeAddress(handle) : text.handleRule}
+        hint={isHandle(handle) ? describeUrl(handle) : text.handleRule}
         onChange={setEnteredHandle}
       />
       {failure && !fieldErrors && !pending && (
