@@ -8,20 +8,25 @@ import { NameField } from "@/components/name-field"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
-import { readDateTime } from "@/local-date-time"
+import { readDateTime, writeDateTime } from "@/local-date-time"
 
 type Values = { name: string; starts: string; ends: string }
 
 type Props = {
+  details?: CompetitionDetails
   submitLabel: string
   pendingLabel: string
   onSubmit: (details: CompetitionDetails) => Promise<void>
 }
 
-const toServerTime = (entered = "") =>
-  readDateTime(entered)?.toISOString() ?? null
+/** Keeps an unchanged time exact: its text lacks the seconds and the UTC offset. */
+function toServerTime(entered = "", original: string | null = null) {
+  if (original && entered === writeDateTime(new Date(original))) return original
+  return readDateTime(entered)?.toISOString() ?? null
+}
 
 export function CompetitionForm({
+  details,
   submitLabel,
   pendingLabel,
   onSubmit,
@@ -31,8 +36,8 @@ export function CompetitionForm({
     ({ name, starts, ends }) =>
       onSubmit({
         name,
-        starts_at: toServerTime(starts),
-        ends_at: toServerTime(ends),
+        starts_at: toServerTime(starts, details?.starts_at),
+        ends_at: toServerTime(ends, details?.ends_at),
       })
   )
   const fieldErrors = useFieldErrors(failure, {
@@ -41,8 +46,8 @@ export function CompetitionForm({
   })
 
   function validateEnd(ends: string, { starts }: Partial<Values>) {
-    const start = toServerTime(starts)
-    const end = toServerTime(ends)
+    const start = toServerTime(starts, details?.starts_at)
+    const end = toServerTime(ends, details?.ends_at)
     const valid = !start || !end || Date.parse(start) < Date.parse(end)
     return valid ? null : text.errors.invalid_times
   }
@@ -56,12 +61,17 @@ export function CompetitionForm({
       <NameField
         label={text.competitionName}
         missing={text.competitionNameMissing}
+        defaultValue={details?.name}
       />
-      <DateTimeField name="starts" label={text.starts} defaultValue={null} />
+      <DateTimeField
+        name="starts"
+        label={text.starts}
+        defaultValue={details?.starts_at ?? null}
+      />
       <DateTimeField
         name="ends"
         label={text.ends}
-        defaultValue={null}
+        defaultValue={details?.ends_at ?? null}
         validate={validateEnd}
       />
       <p className="text-pretty text-muted-foreground">
