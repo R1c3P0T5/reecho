@@ -16,8 +16,10 @@ def go(*args: str) -> str:
     ).stdout.strip()
 
 
-def linked_modules(binary: str) -> list[str]:
-    return [module["Path"] for module in json.loads(go("version", "-m", "-json", binary))["Deps"]]
+def linked_modules(binary: str) -> list[tuple[str, Path]]:
+    paths = [module["Path"] for module in json.loads(go("version", "-m", "-json", binary))["Deps"]]
+    modules = go("list", "-m", "-f", "{{.Path}} {{.Version}}\t{{.Dir}}", *paths).splitlines()
+    return [(title, Path(directory)) for title, directory in (line.split("\t") for line in modules)]
 
 
 def module_notices(directory: Path) -> list[Path]:
@@ -45,10 +47,7 @@ def main(argv: list[str]) -> int:
     goroot = Path(go("env", "GOROOT"))
     sections = [section(go("env", "GOVERSION"), goroot, [goroot / "LICENSE", goroot / "PATENTS"])]
     unlicensed = []
-    for path in linked_modules(binary):
-        module = json.loads(go("list", "-m", "-json", path))
-        directory = Path(module["Dir"])
-        title = f"{path} {module['Version']}"
+    for title, directory in linked_modules(binary):
         notices = module_notices(directory)
         if not any(LICENSE.match(notice.name) for notice in notices if notice.parent == directory):
             unlicensed.append(title)
