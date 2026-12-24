@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -361,6 +362,121 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	}
 	if again := s.sync(t); !resultIs(again, model.CTFdSyncResult{}) {
 		t.Errorf("the second sync gave %+v", again.Result)
+	}
+}
+
+func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
+	s := newSyncedTeam(t, baseChallenges()...)
+	ours, spare := s.add(t, "warm-up"), s.add(t, "WARM-UP")
+	if _, err := s.MoveChallenge(t.Context(), s.captain, ours.ID, model.StateOpen, model.StateClosed, "later"); err != nil {
+		t.Fatal(err)
+	}
+	s.sync(t)
+	imported, pwn := s.challenge(t, "Warm-up"), s.challenge(t, "Baby pwn")
+
+	for _, refused := range []struct {
+		challenge string
+		ctfdID    int64
+		want      error
+	}{
+		{pwn.ID, 2, ErrAlreadyManagedByCTFd},
+		{ours.ID, 99, ErrCTFdChallengeNotFound},
+	} {
+		if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, refused.challenge, refused.ctfdID); !errors.Is(err, refused.want) {
+			t.Errorf("the link to %d got %v, want %v", refused.ctfdID, err, refused.want)
+		}
+	}
+	if err := s.Assign(t.Context(), s.captain, pwn.ID, s.captain.user.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, 1); !errors.Is(err, ErrCTFdDuplicateInUse) {
+		t.Errorf("the link in place of a challenge with an assignee got %v", err)
+	}
+	saveFlag(t, s.Service, s.captain, s.challenge(t, "RSA").ID, "EOF{primes}")
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, 3); !errors.Is(err, ErrCTFdDuplicateInUse) {
+		t.Errorf("the link in place of a challenge with a flag got %v", err)
+	}
+	saveFlag(t, s.Service, s.captain, ours.ID, "EOF{rules}")
+
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if linked.ID != ours.ID || linked.ManagedBy != model.ManagedByCTFd || linked.Name != "Warm-up" ||
+		linked.Description != "Read the rules." || *linked.Points != 50 || linked.Version != 2 {
+		t.Errorf("the linked challenge is %+v", linked)
+	}
+	if len(linked.Flags) != 1 || linked.Flags[0].Status != model.FlagUnsubmitted {
+		t.Errorf("the linked challenge has the flags %+v", linked.Flags)
+	}
+	if linked.State != model.StateSolved || !linked.SolvedOnCTFd {
+		t.Errorf("the linked challenge that CTFd shows as solved is %s", linked.State)
+	}
+	if _, _, err := s.Challenge(t.Context(), s.captain, imported.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("the challenge that the sync added got %v after the link", err)
+	}
+	if after := s.sync(t); !resultIs(after, model.CTFdSyncResult{}) {
+		t.Errorf("the sync after the link gave %+v", after.Result)
+	}
+}
+
+func TestNameConflicts(t *testing.T) {
+	s := newSyncedTeam(t, append(baseChallenges(),
+		ctfdtest.Challenge{ID: 5, Name: "Straße"}, ctfdtest.Challenge{ID: 6, Name: "STRASSE"})...)
+	conflicts := func() []model.CTFdNameConflict {
+		t.Helper()
+		overview, err := s.CTFdOverview(t.Context(), s.captain, s.competition.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return overview.NameConflicts
+	}
+	first, second := s.add(t, "strasse"), s.add(t, "ＲＳＡ")
+	s.add(t, "???")
+	if found := conflicts(); found == nil || len(found) != 0 {
+		t.Errorf("before the sync the conflicts are %+v", found)
+	}
+	third := s.add(t, "rsa")
+	s.sync(t)
+
+	found := map[string][]int64{}
+	for _, conflict := range conflicts() {
+		slices.Sort(conflict.CTFdIDs)
+		found[conflict.ChallengeID] = conflict.CTFdIDs
+	}
+	want := map[string][]int64{first.ID: {5, 6}, second.ID: {3}, third.ID: {3}}
+	if !reflect.DeepEqual(found, want) {
+		t.Errorf("the conflicts are %v, want %v", found, want)
+	}
+
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, second.ID, 3); err != nil {
+		t.Fatal(err)
+	}
+	for _, challenge := range []model.Challenge{first, third} {
+		if _, err := s.MoveChallenge(t.Context(), s.captain, challenge.ID, model.StateOpen, model.StateClosed, "Twice"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if left := conflicts(); len(left) != 0 {
+		t.Errorf("after a link and closing the others the conflicts are %+v", left)
+	}
+}
+
+func TestLinkKeepsToItsCompetition(t *testing.T) {
+	s := newSyncedTeam(t, baseChallenges()...)
+	s.sync(t)
+	other, err := s.CreateCompetition(t.Context(), s.captain, model.Competition{TeamID: s.teamID, Handle: "next", Name: "Next"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	draft := model.Challenge{CompetitionID: other.ID}
+	draft.Name = "RSA"
+	elsewhere, err := s.CreateChallenge(t.Context(), s.captain, draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, elsewhere.ID, 3); !errors.Is(err, ErrCTFdChallengeNotFound) {
+		t.Errorf("the link to a CTFd challenge of another competition got %v", err)
 	}
 }
 
@@ -956,5 +1072,83 @@ func TestChallengeUnlockedWhileDisconnectedReturns(t *testing.T) {
 	}
 	if got := s.challenge(t, "Sequel"); got.ID != id || len(got.Assignees) != 1 {
 		t.Errorf("the unlocked challenge is %+v", got)
+	}
+}
+
+func TestLinkKeepsHintContent(t *testing.T) {
+	hinted := func(unlocked bool) ctfdtest.Challenge {
+		hint := ctfdtest.Hint{ID: 7, Title: "Offset", Content: "It is 72.", Unlocked: unlocked}
+		return ctfdtest.Challenge{ID: 1, Name: "RSA", Solved: true, Hints: []ctfdtest.Hint{hint}}
+	}
+	s := newSyncedTeam(t, hinted(true))
+	s.sync(t)
+	ours := s.challenge(t, "RSA")
+	if _, err := s.MoveChallenge(t.Context(), s.captain, ours.ID, model.StateSolved, model.StateOpen, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteCTFdSource(t.Context(), s.captain, s.competition.ID); err != nil {
+		t.Fatal(err)
+	}
+	// Under another name the challenge does not return by itself.
+	renamed := model.ChallengeEdit{Version: ours.Version, Name: new("RSA of last year")}
+	if _, err := s.EditChallenge(t.Context(), s.captain, ours.ID, renamed); err != nil {
+		t.Fatal(err)
+	}
+	// Another account of the same CTFd has not unlocked the hint.
+	s.ctfd.SetChallenges(hinted(false))
+	if _, err := s.SetCTFdSource(t.Context(), s.captain, s.competition.ID, tokenInput(s.ctfd)); err != nil {
+		t.Fatal(err)
+	}
+	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Added: 1}) {
+		t.Fatalf("the sync gave %+v", synced.Result)
+	}
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(linked.Hints) != 1 || linked.Hints[0].Content == nil || *linked.Hints[0].Content != "It is 72." {
+		t.Errorf("the link lost the content of the hint: %+v", linked.Hints)
+	}
+	if linked.State != model.StateOpen || !linked.SolvedOnCTFd {
+		t.Errorf("the link moved a challenge that a person had moved out of solved to %s", linked.State)
+	}
+}
+
+func TestLinkLeavesHintContentOfOtherCTFd(t *testing.T) {
+	hinted := func(content string, unlocked bool) ctfdtest.Challenge {
+		hint := ctfdtest.Hint{ID: 7, Title: "Offset", Content: content, Unlocked: unlocked}
+		return ctfdtest.Challenge{ID: 1, Name: "RSA", Hints: []ctfdtest.Hint{hint}}
+	}
+	s := newSyncedTeam(t, hinted("It is 72.", true))
+	s.sync(t)
+	ours := s.challenge(t, "RSA")
+	s.reconnect(t, newCTFd(t, ctfdtest.Challenge{ID: 5, Name: "Elsewhere"}))
+	renamed := model.ChallengeEdit{Version: ours.Version, Name: new("RSA of last year")}
+	if _, err := s.EditChallenge(t.Context(), s.captain, ours.ID, renamed); err != nil {
+		t.Fatal(err)
+	}
+	s.reconnect(t, newCTFd(t, hinted("Look at the exponent.", false)))
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(linked.Hints) != 1 || linked.Hints[0].Content != nil {
+		t.Errorf("the locked hint of the CTFd shows the content of another one: %+v", linked.Hints)
+	}
+}
+
+func TestLinkRestartsClaim(t *testing.T) {
+	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA"})
+	s.sync(t)
+	ours := s.add(t, "RSA of last year")
+	claimed := claimWork(t, s.Service, s.captain, ours.ID, "Factor it")
+	later := claimed.StartedAt.Add(10 * time.Minute)
+	s.store.Now = func() time.Time { return later }
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := claimed.ExpiresAt.Add(10 * time.Minute); len(linked.Claims) != 1 || !linked.Claims[0].ExpiresAt.Equal(want) {
+		t.Errorf("after the link the claims are %+v, want one until %s", linked.Claims, want)
 	}
 }

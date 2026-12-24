@@ -25,6 +25,20 @@ type CTFdSource struct {
 	Failures int `json:"-"`
 }
 
+// CTFdOverview is what a competition has of CTFd, with or without a connection.
+type CTFdOverview struct {
+	Source           *CTFdSource `json:"source" doc:"The connection, or null without one"`
+	ServerKeyMissing bool        `json:"server_key_missing" doc:"The server has lost the key that seals credentials, so it accepts none and no sync works until its administrator restores the key and restarts it"`
+	// NameConflicts is never nil.
+	NameConflicts []CTFdNameConflict `json:"name_conflicts" doc:"One for each challenge of the team that is not closed and has the name of a challenge from CTFd, compared as a sync does. Linking it to one of ctfd_ids, or closing it, resolves the conflict"`
+}
+
+type CTFdNameConflict struct {
+	ChallengeID string  `json:"challenge" doc:"ID of the challenge of the team"`
+	Name        string  `json:"name"`
+	CTFdIDs     []int64 `json:"ctfd_ids" doc:"The ctfd_id of each challenge from CTFd with the name, never empty"`
+}
+
 type CTFdFailureReason string
 
 // The reasons that are not one of package ctfd.
@@ -52,12 +66,6 @@ type CTFdSyncResult struct {
 	Updated int `json:"updated"`
 	Missing int `json:"missing" doc:"Newly missing on CTFd"`
 	Skipped int `json:"skipped" doc:"Listed by CTFd, which then refused or failed to show them. The next sync tries them again"`
-}
-
-// CTFdOverview is what a competition has of CTFd, with or without a connection.
-type CTFdOverview struct {
-	Source           *CTFdSource `json:"source" doc:"The connection, or null without one"`
-	ServerKeyMissing bool        `json:"server_key_missing" doc:"The server has lost the key that seals credentials, so it accepts none and no sync works until its administrator restores the key and restarts it"`
 }
 
 // CTFdSourceInput is what a captain enters to connect a competition.

@@ -109,7 +109,7 @@ A member can have at most 20 active agents in a team.
 The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
 An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments and flags.
-It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, or manage the team, its competitions or assignees.
+It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, or manage the team, its competitions or assignees.
 `DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
 The active claims of the agent end with it.
 
@@ -196,6 +196,8 @@ State, assignees, claims, findings, flags and comments stay with the team, excep
 A sync judges no flag, and while CTFd reports the solve, setting an accepted flag back to `unsubmitted` leaves the challenge in `solved`.
 A challenge that the team added by hand is linked to CTFd when exactly one has the name of exactly one challenge on CTFd, ignoring case: it keeps its state, assignees and history.
 A connection that is removed and set again takes its challenges back by their IDs on CTFd where the names still agree or CTFd hides one of them as `???`, and a solve that its CTFd had reported moves nothing a second time.
+Where a name is ambiguous, the sync adds the challenge and a member links the one of the team to CTFd in its place.
+`GET /api/v1/competitions/{competition}/ctfd` lists those challenges of the team as `name_conflicts`, with the CTFd IDs to link them to.
 A challenge that CTFd no longer lists is kept and marked.
 A challenge that CTFd lists but fails to show is skipped and counted, and the next sync tries it again.
 Removing the connection, or moving it to another CTFd, turns its challenges into challenges of the team and deletes the locked ones that have no content and that nobody has changed.
