@@ -8,8 +8,6 @@ import { SidebarMenu } from "@/components/sidebar-menu"
 import { sidebarModes, useSidebarMode } from "@/hooks/use-sidebar-mode"
 import { useText } from "@/i18n/language"
 
-const motion = "transition-[width] duration-150 motion-reduce:transition-none"
-
 type Props = { navigation: ReactNode; accountMenu: ReactNode }
 
 export function Sidebar({ navigation, accountMenu }: Props) {
@@ -18,20 +16,14 @@ export function Sidebar({ navigation, accountMenu }: Props) {
   return (
     <div
       data-sidebar={mode}
-      className={cn(
-        "sticky top-0 z-30 h-dvh shrink-0 max-md:hidden",
-        motion,
-        mode === "expanded" ? "w-56" : "w-13"
-      )}
+      className="sticky top-0 h-dvh shrink-0 max-md:hidden"
     >
       <aside
         aria-label={text.sidebar.label}
         className={cn(
-          "sidebar-open:w-56 flex h-full w-13 flex-col overflow-hidden border-r bg-sidebar p-2 has-focus-visible:transition-none",
-          motion,
+          "sidebar-open:w-56 flex h-full w-13 flex-col overflow-hidden border-r bg-sidebar p-2 transition-[width] duration-150 has-focus-visible:transition-none motion-reduce:transition-none",
           // Ignores a pointer passing by.
-          mode === "hover" &&
-            "sidebar-open:shadow-lg sidebar-open:delay-120 delay-200"
+          mode === "hover" && "sidebar-open:delay-120 delay-200"
         )}
       >
         <Brand />
