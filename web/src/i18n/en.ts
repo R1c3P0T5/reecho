@@ -44,12 +44,24 @@ export const en = {
     forbidden:
       "The server took this for a request from another site. Check that the proxy keeps the Host header.",
   },
+  close: "Close",
+  menu: "Menu",
+  openMenu: "Open menu",
   overview: "Overview",
   account: "Account",
+  accountOf: (user: string) => `Account of ${user}`,
+  mainNavigation: "Main",
   pageNotFound: {
     title: "Page not found",
     detail: "There is no page at this address.",
     home: "Go to the overview",
+  },
+  language: "Language",
+  sidebar: {
+    label: "Sidebar",
+    expanded: "Always expanded",
+    hover: "Expand on hover",
+    collapsed: "Always collapsed",
   },
   serverStatus: {
     checking: {

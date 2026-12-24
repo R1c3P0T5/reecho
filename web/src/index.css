@@ -14,6 +14,19 @@
   }
 }
 
+@custom-variant sidebar-open {
+  :is(
+      [data-sidebar="expanded"],
+      [data-sidebar="hover"]:is(
+        :hover,
+        :has(:focus-visible, [aria-expanded="true"])
+      )
+    )
+    & {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-sans:
     "Geist Variable", "Noto Sans TC Variable", "PingFang TC",
@@ -36,6 +49,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidebar: light-dark(oklch(0.975 0 0), oklch(0.145 0 0));
   --radius-sm: 0.25rem;
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -98,7 +112,8 @@
 
   @media (width < 48rem) {
     button,
-    [data-slot="input"] {
+    [data-slot="input"],
+    [role^="menuitem"] {
       @apply min-h-10 min-w-10;
     }
   }

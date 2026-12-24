@@ -31,7 +31,7 @@ export function App() {
   }
   return (
     <Routes>
-      <Route element={<Frame />}>
+      <Route element={<Frame user={user} onLeave={leave} />}>
         <Route index element={<Overview />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
