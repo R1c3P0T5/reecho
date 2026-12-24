@@ -14,11 +14,16 @@ var ErrInvalidTitle = fmt.Errorf(
 	maxTitleCharacters)
 
 func trimTitle(title string) (string, error) {
-	title, err := trimLine(title, maxTitleCharacters, ErrInvalidTitle)
-	if err == nil && !strings.ContainsFunc(title, isVisible) {
-		return "", ErrInvalidTitle
+	return trimName(title, maxTitleCharacters, ErrInvalidTitle)
+}
+
+// trimName requires a visible character.
+func trimName(name string, maxCharacters int, invalid error) (string, error) {
+	name, err := trimLine(name, maxCharacters, invalid)
+	if err == nil && !strings.ContainsFunc(name, isVisible) {
+		return "", invalid
 	}
-	return title, err
+	return name, err
 }
 
 // trimLine accepts empty text.

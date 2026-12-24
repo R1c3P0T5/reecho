@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -208,11 +207,8 @@ func authorizeChallenge(
 }
 
 func validateChallenge(c *model.Challenge) (err error) {
-	if c.Name, err = trimLine(c.Name, maxChallengeNameCharacters, ErrInvalidChallengeName); err != nil {
+	if c.Name, err = trimName(c.Name, maxChallengeNameCharacters, ErrInvalidChallengeName); err != nil {
 		return err
-	}
-	if !strings.ContainsFunc(c.Name, isVisible) {
-		return ErrInvalidChallengeName
 	}
 	if c.Category, err = trimLine(c.Category, maxCategoryCharacters, ErrInvalidCategory); err != nil {
 		return err
