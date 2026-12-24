@@ -13,7 +13,7 @@ const (
 	maxChallengeNameCharacters = 100
 	maxCategoryCharacters      = 100
 	maxConnectionCharacters    = 500
-	maxDescriptionBytes        = 64 * 1024
+	maxMarkdownBytes           = 64 * 1024
 	maxPoints                  = 1_000_000
 )
 
@@ -25,7 +25,7 @@ var (
 		"the category must have at most %d characters and no line breaks or control characters", maxCategoryCharacters)
 	ErrInvalidConnection = fmt.Errorf(
 		"the connection must have at most %d characters and no line breaks or control characters", maxConnectionCharacters)
-	ErrInvalidDescription = fmt.Errorf("the description must have at most %d bytes", maxDescriptionBytes)
+	ErrInvalidDescription = fmt.Errorf("the description must have at most %d bytes", maxMarkdownBytes)
 	ErrInvalidPoints      = fmt.Errorf("the points must be from 0 to %d", maxPoints)
 	ErrVersionConflict    = errors.New("there is a newer version than the given one")
 )
@@ -216,7 +216,7 @@ func validateChallenge(c *model.Challenge) (err error) {
 	if c.Connection, err = trimLine(c.Connection, maxConnectionCharacters, ErrInvalidConnection); err != nil {
 		return err
 	}
-	if len(c.Description) > maxDescriptionBytes {
+	if len(c.Description) > maxMarkdownBytes {
 		return ErrInvalidDescription
 	}
 	if c.Points != nil && (*c.Points < 0 || *c.Points > maxPoints) {

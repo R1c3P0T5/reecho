@@ -57,7 +57,7 @@ func checkCompetitionDetails(c *model.Competition) (err error) {
 	if c.Links, err = trimLinks(c.Links); err != nil {
 		return err
 	}
-	if len(c.Description) > maxDescriptionBytes {
+	if len(c.Description) > maxMarkdownBytes {
 		return ErrInvalidDescription
 	}
 	return nil
