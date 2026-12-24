@@ -117,6 +117,10 @@ func (t *Tx) Finding(challengeID string, number int64) (finding model.Finding, e
 	return finding, err
 }
 
+// overturned is true when the finding f was confirmed once and is not any more.
+const overturned = `f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
+	WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)`
+
 // In place of the number of the one finding to read the body of.
 const (
 	everyBody int64 = 0
@@ -128,8 +132,7 @@ func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, erro
 	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on,
 			u.id, u.name, `+agentOf("f")+`, f.at, f.status, f.version,
 			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, `+agentOf("r")+`, r.at,
-			f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
-				WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)
+			`+overturned+`
 		FROM findings f
 		JOIN users u ON u.id = f.user_id
 		JOIN challenges h ON h.id = f.challenge_id
