@@ -81,6 +81,26 @@ export type Competition = CompetitionDetails & {
   version: number
 }
 
+/** Something that happened to an account. */
+export type SystemEvent = {
+  id: number
+  /** A newer server can send types that are unknown here. */
+  type: string
+  /** Null for a command on the server and for a failed login without a session. */
+  actor: UserIdentity | null
+  /** Null for a login with an unknown name. */
+  subject: UserIdentity | null
+  invited_by: UserIdentity | null
+  /** The names before and after a rename. */
+  data: { from?: string; to?: string }
+  /** Null when unknown or cleared. */
+  address: string | null
+  at: string
+}
+
+/** Newest first. */
+export type SystemLog = { events: SystemEvent[]; more: boolean }
+
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
   readonly status?: number
@@ -146,6 +166,13 @@ async function requestDeletion(path: string) {
     if (!isGone(error)) throw error
   }
 }
+
+/** Gives the newest events, or those before the event with the ID `before`. */
+export const getSystemLog = (before?: number) =>
+  requestJson<SystemLog>(
+    "GET",
+    before ? `/system/log?before=${before}` : "/system/log"
+  )
 
 export const getMe = () => requestJson<User>("GET", "/me")
 

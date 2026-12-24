@@ -1,4 +1,9 @@
-import { SettingsIcon, TrophyIcon, UsersIcon } from "lucide-react"
+import {
+  ScrollTextIcon,
+  SettingsIcon,
+  TrophyIcon,
+  UsersIcon,
+} from "lucide-react"
 import { NavLink } from "react-router"
 
 import type { Membership } from "@/api"
@@ -6,7 +11,9 @@ import { SidebarItem } from "@/components/sidebar-item"
 import { useText } from "@/i18n/language"
 import { teamSettingsPath } from "@/team-handle"
 
-export function MainNavigation({ teams }: { teams: Membership[] }) {
+type Props = { teams: Membership[]; isAdministrator: boolean }
+
+export function MainNavigation({ teams, isAdministrator }: Props) {
   const text = useText()
   return (
     <nav
@@ -51,6 +58,15 @@ export function MainNavigation({ teams }: { teams: Membership[] }) {
             render={<NavLink to="/settings" />}
           />
         </li>
+        {isAdministrator && (
+          <li>
+            <SidebarItem
+              Icon={ScrollTextIcon}
+              label={text.systemLog.title}
+              render={<NavLink to="/system/log" />}
+            />
+          </li>
+        )}
       </ul>
     </nav>
   )

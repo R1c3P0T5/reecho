@@ -7,6 +7,7 @@ import { InvitePage } from "@/components/invite-page"
 import { Login } from "@/components/login"
 import { PageNotFound } from "@/components/page-not-found"
 import { SessionGate } from "@/components/session-gate"
+import { SystemLogPage } from "@/components/system-log-page"
 import { TeamSettings } from "@/components/team-settings"
 import { UserSettings } from "@/components/user-settings"
 import { type SessionControl, useSession } from "@/hooks/use-session"
@@ -49,6 +50,10 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
         <Route
           path="settings"
           element={<UserSettings user={user} onRenamed={enter} />}
+        />
+        <Route
+          path="system/log"
+          element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
         />
         <Route path="*" element={<PageNotFound />} />
       </Route>
