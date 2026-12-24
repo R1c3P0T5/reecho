@@ -33,6 +33,17 @@ type FlagWithText struct {
 	Text string `json:"text"`
 }
 
+type FlagCounts struct {
+	Unsubmitted       int              `json:"unsubmitted"`
+	Accepted          int              `json:"accepted"`
+	OldestUnsubmitted *UnsubmittedFlag `json:"oldest_unsubmitted" doc:"The flag that has waited longest for a judgment, null when there is none"`
+}
+
+type UnsubmittedFlag struct {
+	Actor Actor     `json:"actor"`
+	At    time.Time `json:"at" doc:"When it was saved, or returned to unsubmitted"`
+}
+
 type FlagWarning string
 
 const FlagFormatMismatch FlagWarning = "flag_format_mismatch"

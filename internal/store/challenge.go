@@ -111,7 +111,10 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 	for _, claim := range claims {
 		byID[claim.ChallengeID].Claims = append(byID[claim.ChallengeID].Claims, claim)
 	}
-	return challenges, t.countFindings(competitionID, byID)
+	if err := t.countFindings(competitionID, byID); err != nil {
+		return nil, err
+	}
+	return challenges, t.countFlags(competitionID, byID)
 }
 
 func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
