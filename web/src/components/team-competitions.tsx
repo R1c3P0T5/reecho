@@ -15,7 +15,7 @@ export function TeamCompetitions({ team }: { team: Membership }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex max-w-240 flex-col gap-2"
+      className="flex max-w-table flex-col gap-2 xl:max-w-none"
     >
       <div className="flex items-center justify-between gap-4">
         <h2

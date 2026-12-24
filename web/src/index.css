@@ -27,6 +27,19 @@
   }
 }
 
+@theme {
+  --container-page: 72rem;
+  --container-side: 22rem;
+  --container-table: 60rem;
+  --container-message: 28rem;
+  --container-form: 20rem;
+}
+
+/* One column, as wide as the main one beside a side column. */
+@utility page-main {
+  @apply flex flex-col gap-8 xl:max-w-[calc(100%-var(--container-side)-(--spacing(12)))];
+}
+
 @theme inline {
   --font-sans:
     "Geist Variable", "Noto Sans TC Variable", "PingFang TC",

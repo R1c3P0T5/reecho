@@ -8,12 +8,14 @@ export function PageNotFound() {
   return (
     <>
       <PageHeading>{text.pageNotFound.title}</PageHeading>
-      <p>
-        {text.pageNotFound.detail}{" "}
-        <Link to="/" className="underline underline-offset-4">
-          {text.toCompetitions}
-        </Link>
-      </p>
+      <div className="page-main">
+        <p>
+          {text.pageNotFound.detail}{" "}
+          <Link to="/" className="underline underline-offset-4">
+            {text.toCompetitions}
+          </Link>
+        </p>
+      </div>
     </>
   )
 }
