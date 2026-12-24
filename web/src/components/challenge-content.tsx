@@ -115,7 +115,8 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
             </div>
             {isWide && connection}
           </div>
-          <div className="page-split">
+          {/* The space lets the end of the page scroll above a notice. */}
+          <div className="page-split pb-16">
             <div className="flex min-w-0 flex-col gap-8">
               {!isWide && currentWork}
               <ChallengeTimeline
