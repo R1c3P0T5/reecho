@@ -31,6 +31,7 @@
   --container-page: 72rem;
   --container-side: 22rem;
   --container-table: 60rem;
+  --container-list: 40rem;
   --container-message: 28rem;
   --container-form: 20rem;
 }
@@ -38,6 +39,16 @@
 /* One column, as wide as the main one beside a side column. */
 @utility page-main {
   @apply flex flex-col gap-8 xl:max-w-[calc(100%-var(--container-side)-(--spacing(12)))];
+}
+
+/* Equal rows keep the lists of a split level. */
+@utility section-header {
+  @apply flex items-center justify-between gap-4 xl:min-h-8;
+}
+
+/* For a side with content of its own, read beside the main column. */
+@utility page-split {
+  @apply flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_var(--container-side)] xl:items-start xl:gap-x-12;
 }
 
 @theme inline {
