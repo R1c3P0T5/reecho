@@ -1,8 +1,8 @@
 import type { ReactNode, Ref } from "react"
 
 import type { Claim } from "@/api"
+import { LinkedNote } from "@/components/linked-note"
 import { TimeLeft } from "@/components/time-left"
-import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = {
   ref?: Ref<HTMLDivElement>
@@ -21,7 +21,7 @@ export function ClaimItem({ ref, label, claim }: Props) {
       </div>
       {claim.note && (
         <p className="wrap-anywhere text-pretty pl-5 leading-5">
-          <UntrustedText>{claim.note}</UntrustedText>
+          <LinkedNote>{claim.note}</LinkedNote>
         </p>
       )}
     </div>

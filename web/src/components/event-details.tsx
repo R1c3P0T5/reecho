@@ -1,6 +1,6 @@
 import type { ChallengeEvent, Claim, Finding } from "@/api"
 import type { Field } from "@/challenge-edit"
-import { UntrustedText } from "@/components/untrusted-text"
+import { LinkedNote } from "@/components/linked-note"
 import { ValueChange } from "@/components/value-change"
 import { useText } from "@/i18n/language"
 
@@ -19,7 +19,7 @@ export function EventDetails({ event, claim, finding }: Props) {
   if (line) {
     return (
       <p className="text-foreground">
-        <UntrustedText>{line}</UntrustedText>
+        <LinkedNote>{line}</LinkedNote>
       </p>
     )
   }
