@@ -98,6 +98,40 @@ export type SystemEvent = {
   at: string
 }
 
+/** Something that happened in a team. */
+export type TeamEvent = {
+  seq: number
+  /** A newer server can send types that are unknown here. */
+  type: string
+  competition: string | null
+  challenge: string | null
+  actor: { user: UserIdentity }
+  data: {
+    /** IDs of users. */
+    user?: string
+    invited_by?: string
+    name?: string
+    invite_name?: string
+    /** Null before joining and after leaving. */
+    from?: Role | null
+    to?: Role | null
+    change?: string
+    /** By field, without values where they can be long. */
+    changed?: Record<string, { from?: unknown; to?: unknown }>
+  }
+  at: string
+}
+
+/** Oldest first. */
+export type TeamEvents = {
+  events: TeamEvent[]
+  /** The last event of the team, or of the page when more follow. */
+  cursor: number
+  more: boolean
+}
+
+export const teamEventsPerPage = 200
+
 /** Newest first. */
 export type SystemLog = { events: SystemEvent[]; more: boolean }
 
@@ -204,6 +238,13 @@ export const changeRole = (teamId: string, userId: string, role: Role) =>
 
 export const removeMember = (teamId: string, userId: string) =>
   requestDeletion(`/teams/${teamId}/members/${userId}`)
+
+/** Gives the events after the event `since`. */
+export const getTeamEvents = (id: string, since: number) =>
+  requestJson<TeamEvents>(
+    "GET",
+    `/teams/${id}/events?since=${since}&limit=${teamEventsPerPage}`
+  )
 
 export const getCompetitions = (teamId: string) =>
   requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)

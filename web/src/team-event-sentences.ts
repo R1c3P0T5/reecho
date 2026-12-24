@@ -1,0 +1,102 @@
+import type { TeamEvent } from "@/api"
+import type { Text } from "@/i18n/en"
+import type { TeamNames } from "@/team-activity"
+
+type Sentence = keyof Text["teamActivity"]["sentences"]
+
+type Description = {
+  sentences: Sentence[]
+  /** Of the things in the sentences. */
+  names: Record<string, string | undefined>
+  /** The edited fields that the sentences do not name. */
+  fields?: string[]
+}
+
+/** Says what happened to the team, or that the event is of a type unknown here. */
+export function describeTeamEvent(
+  event: TeamEvent,
+  { users, competitions }: TeamNames
+): Description {
+  const { type, competition, actor, data } = event
+  // The event may hold an older name than `users`.
+  const names = { actor: users.get(actor.user.id) ?? actor.user.name }
+  switch (type) {
+    case "team_changed":
+      return describeTeamChange(names, data)
+    case "member_changed":
+      return {
+        sentences: describeMemberChange(event),
+        names: {
+          ...names,
+          member: users.get(data.user ?? ""),
+          inviter: users.get(data.invited_by ?? ""),
+          invite: data.invite_name,
+        },
+      }
+    case "invite_added":
+      return {
+        sentences: [data.name ? "inviteAdded" : "unnamedInviteAdded"],
+        names: { ...names, invite: data.name },
+      }
+    case "invite_deleted":
+      return {
+        sentences: [data.name ? "inviteDeleted" : "unnamedInviteDeleted"],
+        names: { ...names, invite: data.name },
+      }
+    case "competition_changed":
+      return describeCompetitionChange(
+        { ...names, competition: competitions.get(competition ?? "") },
+        data
+      )
+    default:
+      return { sentences: ["unknown"], names }
+  }
+}
+
+function describeTeamChange(
+  names: Description["names"],
+  { changed: { name, handle } = {} }: TeamEvent["data"]
+): Description {
+  const all = {
+    ...names,
+    from: name?.from,
+    to: name?.to,
+    fromHandle: handle?.from,
+    toHandle: handle?.to,
+  } as Description["names"]
+  if (name && !name.from) return { sentences: ["teamCreated"], names: all }
+  if (name && handle) {
+    return { sentences: ["teamRenamed", "alsoHandleChanged"], names: all }
+  }
+  if (name) return { sentences: ["teamRenamed"], names: all }
+  return { sentences: [handle ? "handleChanged" : "unknown"], names: all }
+}
+
+function describeMemberChange({ actor, data }: TeamEvent): Sentence[] {
+  const { user, from, to, invited_by, invite_name } = data
+  const isOwnChange = actor.user.id === user
+  if (!from) {
+    if (!invited_by) return ["joinedAsCaptain"]
+    return invite_name ? ["joined", "withInvite"] : ["joined"]
+  }
+  if (!to) return [isOwnChange ? "left" : "removed"]
+  if (to === "captain") return ["madeCaptain"]
+  return [isOwnChange ? "steppedDown" : "madeMember"]
+}
+
+function describeCompetitionChange(
+  names: Description["names"],
+  { change, changed = {} }: TeamEvent["data"]
+): Description {
+  if (change === "added") return { sentences: ["competitionAdded"], names }
+  if (change === "deleted") return { sentences: ["competitionDeleted"], names }
+  if (change !== "updated") return { sentences: ["unknown"], names }
+  const { name, ...others } = changed
+  const fields = Object.keys(others)
+  if (!name) return { sentences: ["competitionEdited"], names, fields }
+  return {
+    sentences: ["competitionRenamed"],
+    names: { ...names, from: String(name.from), to: String(name.to) },
+    fields,
+  }
+}
