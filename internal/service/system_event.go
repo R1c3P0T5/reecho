@@ -3,11 +3,15 @@ package service
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"math"
+	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
+
+const addressLifetime = 180 * 24 * time.Hour
 
 // SystemLog returns the events before the ID, newest first, or the newest when before is 0.
 func (s *Service) SystemLog(
@@ -22,4 +26,47 @@ func (s *Service) SystemLog(
 		return err
 	})
 	return events, more, err
+}
+
+// recordSystem runs in the transaction of the change that the event describes.
+func recordSystem(tx *store.Tx, actor Actor, event model.SystemEvent) error {
+	event.Actor = identity(actor.user)
+	if actor.address != "" {
+		event.Address = &actor.address
+	}
+	event.At = time.Now()
+	if err := clearOldAddresses(tx); err != nil {
+		return err
+	}
+	return tx.AddSystemEvent(event)
+}
+
+func clearOldAddresses(tx *store.Tx) error {
+	return tx.ClearSystemEventAddresses(time.Now().Add(-addressLifetime))
+}
+
+func recordAccount(tx *store.Tx, actor Actor, event model.SystemEventType, subject model.User) error {
+	return recordSystem(tx, actor, model.SystemEvent{Type: event, Subject: identity(subject)})
+}
+
+// identity returns nil for the zero user, who is unknown.
+func identity(user model.User) *model.UserIdentity {
+	if user.ID == "" {
+		return nil
+	}
+	return &model.UserIdentity{ID: user.ID, Name: user.Name}
+}
+
+// recordRefusal returns the refusal once its event is stored.
+func (s *Service) recordRefusal(
+	ctx context.Context, actor Actor, event model.SystemEventType, subject model.User, refusal error,
+) error {
+	// A client that disconnects during the password check still leaves the event.
+	err := s.store.Write(context.WithoutCancel(ctx), func(tx *store.Tx) error {
+		return recordAccount(tx, actor, event, subject)
+	})
+	if err != nil {
+		return fmt.Errorf("record %s, %w", event, err)
+	}
+	return refusal
 }

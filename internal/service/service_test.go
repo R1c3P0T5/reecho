@@ -74,7 +74,7 @@ func TestExpiredSessionIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	actor, err := s.Authenticate(t.Context(), token)
+	actor, err := s.Authenticate(t.Context(), token, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestNewPasswordEndsSessions(t *testing.T) {
 	const changedPassword, resetPassword = "second correct horse", "third correct horse"
 	s := openServiceWithAdmin(t)
 	logIn := func(password string) string {
-		session, _, err := s.LogIn(t.Context(), "admin", password)
+		session, _, err := s.LogIn(t.Context(), Actor{}, "admin", password)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -102,7 +102,7 @@ func TestNewPasswordEndsSessions(t *testing.T) {
 	}
 	expect := func(when, token string, want error) {
 		t.Helper()
-		actor, err := s.Authenticate(t.Context(), token)
+		actor, err := s.Authenticate(t.Context(), token, "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -112,7 +112,7 @@ func TestNewPasswordEndsSessions(t *testing.T) {
 	}
 
 	own, other := logIn(firstPassword), logIn(firstPassword)
-	actor, err := s.Authenticate(t.Context(), own)
+	actor, err := s.Authenticate(t.Context(), own, "")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -28,7 +28,7 @@ func (t *Tx) UserBySession(tokenHash []byte, now time.Time) (user model.User, er
 }
 
 func (t *Tx) DeleteSession(tokenHash []byte) error {
-	return t.exec("DELETE FROM sessions WHERE token_hash = ?", tokenHash)
+	return t.execOne("DELETE FROM sessions WHERE token_hash = ?", tokenHash)
 }
 
 func (t *Tx) DeleteExpiredSessions(now time.Time) error {
