@@ -1,11 +1,5 @@
 import { cn } from "cn"
-import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 
 import { type Challenge, type ChallengeState, challengeStates } from "@/api"
 import { challengesIn } from "@/board-order"
@@ -25,6 +19,10 @@ import {
   useCardFocus,
 } from "@/hooks/use-card-focus"
 import { useCardLanding } from "@/hooks/use-card-landing"
+import {
+  collapseButtonId,
+  useColumnCollapse,
+} from "@/hooks/use-column-collapse"
 import { useFrozenValue } from "@/hooks/use-frozen-value"
 import { useMoves } from "@/hooks/use-moves"
 import { useScrollsSideways } from "@/hooks/use-scrolls-sideways"
@@ -57,18 +55,11 @@ export function BoardColumns({
   const { drag, draggedCard, handle } = useCardDrag(drop)
   // A card must not change its place under the pointer.
   const challenges = useFrozenValue(matching, drag !== undefined)
-  const { shownState, show, follow, foldedStates, fold, unfold } = view
+  const { shownState, show, follow } = view
+  const { isCollapsed, toggle } = useColumnCollapse()
   const [outcome, setOutcome] = useState("")
   const columns = useRef<HTMLElement>(null)
   const scrollsSideways = useScrollsSideways(columns)
-  const closedIsFolded = foldedStates.includes("closed")
-  // The unfolded column needs more room than the collapsed one had.
-  useLayoutEffect(() => {
-    if (closedIsFolded) return
-    columns.current
-      ?.querySelector('[data-drop-state="closed"]')
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" })
-  }, [closedIsFolded])
   // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
   const { landCard } = useCardLanding()
@@ -90,7 +81,6 @@ export function BoardColumns({
 
   async function move(challenge: Challenge, to: ChallengeState, note?: string) {
     const { id } = challenge
-    unfold(to)
     follow(id)
     focusCard(id)
     landCard(id)
@@ -100,7 +90,8 @@ export function BoardColumns({
       setOutcome(text.cardMoved(visibleText(challenge.name), text.states[to]))
     } catch (error) {
       const focused = document.activeElement
-      if (focused === document.body || focused?.id === cardHandleId(id)) {
+      const places = [cardHandleId(id), collapseButtonId(to)]
+      if (focused === document.body || places.includes(focused?.id ?? "")) {
         focusCard(id)
       }
       throw error
@@ -180,13 +171,13 @@ export function BoardColumns({
               )}
             >
               {challengeStates.map((state) =>
-                foldedStates.includes(state) ? (
+                isCollapsed(state) ? (
                   <CollapsedColumn
                     key={state}
                     state={state}
-                    count={challengesIn(state, challenges).length}
+                    challenges={challengesIn(state, challenges)}
                     isTarget={target === state}
-                    onExpand={() => unfold(state)}
+                    onExpand={() => toggle(state)}
                   />
                 ) : (
                   <BoardColumn
@@ -194,9 +185,7 @@ export function BoardColumns({
                     state={state}
                     count={challengesIn(state, challenges).length}
                     isShown={shownState === state}
-                    onCollapse={
-                      state === "closed" ? () => fold(state) : undefined
-                    }
+                    onCollapse={() => toggle(state)}
                   >
                     {cardsIn(state).map((challenge) =>
                       challenge.id === dragged?.id && target === state ? (

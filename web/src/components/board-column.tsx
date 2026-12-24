@@ -1,10 +1,11 @@
 import { cn } from "cn"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronsRightLeftIcon } from "lucide-react"
 import { Children, type ReactNode, useId } from "react"
 
 import type { ChallengeState } from "@/api"
 import { StateLabel } from "@/components/state-label"
 import { Button } from "@/components/ui/button"
+import { collapseButtonId } from "@/hooks/use-column-collapse"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -12,8 +13,7 @@ type Props = {
   count: number
   /** Whether a phone shows this column. */
   isShown: boolean
-  /** Unset for a column that always stays open. */
-  onCollapse?: () => void
+  onCollapse: () => void
   /** The cards as list items. */
   children: ReactNode
 }
@@ -41,17 +41,16 @@ export function BoardColumn({
           <StateLabel state={state} />
         </h2>
         <span className="text-muted-foreground tabular-nums">{count}</span>
-        {onCollapse && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="ml-auto"
-            aria-label={text.collapseColumn(text.states[state])}
-            onClick={onCollapse}
-          >
-            <ChevronRightIcon />
-          </Button>
-        )}
+        <Button
+          id={collapseButtonId(state)}
+          variant="ghost"
+          size="icon-sm"
+          className="ml-auto text-muted-foreground max-md:hidden"
+          aria-label={text.collapseColumn(text.states[state])}
+          onClick={onCollapse}
+        >
+          <ChevronsRightLeftIcon />
+        </Button>
       </header>
       {Children.count(children) > 0 ? (
         <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-4">

@@ -3,9 +3,10 @@ import { useEffect, useLayoutEffect, useRef } from "react"
 const idPrefix = "card-"
 export const cardHandleId = (challengeId: string) => idPrefix + challengeId
 
-/** The card, or the page heading once the card is gone. */
+/** The card, the collapsed column that holds it, or the page heading once the card is gone. */
 export const cardOrHeading = (challengeId: string) =>
   document.getElementById(cardHandleId(challengeId)) ??
+  document.querySelector<HTMLElement>(`[data-card-ids~="${challengeId}"]`) ??
   document.querySelector("h1")
 
 /** Keeps the focus on a card that moves, because each column renders its own. */
@@ -36,8 +37,9 @@ export function useCardFocus() {
       waiting.current = undefined
     } else if (last && !last.isConnected) {
       focused.current = undefined
-      const moved = document.getElementById(last.id)
-      ;(moved ?? document.querySelector("h1"))?.focus({ preventScroll: true })
+      cardOrHeading(last.id.slice(idPrefix.length))?.focus({
+        preventScroll: true,
+      })
     }
   })
 

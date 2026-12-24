@@ -12,6 +12,19 @@ export function storedChoice<T extends string>(
   }
 }
 
+/** Reads choices that are stored with spaces between them. */
+export function storedChoices<T extends string>(
+  key: string,
+  choices: readonly T[]
+) {
+  try {
+    const stored = localStorage.getItem(key)?.split(" ")
+    return stored && choices.filter((choice) => stored.includes(choice))
+  } catch {
+    return undefined
+  }
+}
+
 export function storeChoice(key: string, choice: string) {
   try {
     localStorage.setItem(key, choice)
