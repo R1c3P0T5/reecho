@@ -20,6 +20,7 @@ const (
 	EventClaimExpired       EventType = "claim_expired"
 	EventFindingAdded       EventType = "finding_added"
 	EventFindingEdited      EventType = "finding_edited"
+	EventFindingJudged      EventType = "finding_judged"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
 )

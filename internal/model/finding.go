@@ -5,7 +5,17 @@ import "time"
 type FindingStatus string
 
 const (
-	FindingOpen FindingStatus = "open"
+	FindingOpen      FindingStatus = "open"
+	FindingConfirmed FindingStatus = "confirmed"
+	FindingClosed    FindingStatus = "closed"
+)
+
+type CloseReason string
+
+const (
+	ReasonDeadEnd   CloseReason = "dead_end"
+	ReasonInvalid   CloseReason = "invalid"
+	ReasonDuplicate CloseReason = "duplicate"
 )
 
 // Finding is something that the team learned about a challenge. Its number is unique within the challenge.
@@ -19,12 +29,25 @@ type Finding struct {
 	Status       FindingStatus  `json:"status"`
 	Version      int64          `json:"version"`
 	LastEdit     *FindingEditor `json:"last_edit" doc:"Null when nobody has edited it"`
+	Verdicts     []Verdict      `json:"verdicts" doc:"Oldest first. The last one gave the finding its status"`
 	BeforeUpdate bool           `json:"before_update" doc:"True when the challenge changed after the finding was added and the finding is not closed"`
+	Overturned   bool           `json:"overturned" doc:"True when the finding was confirmed once and is not any more. What builds on it needs another look"`
 }
 
 type FindingEditor struct {
 	Actor Actor     `json:"actor"`
 	At    time.Time `json:"at"`
+}
+
+// Verdict is a change of the status of a finding, with the reason for it.
+type Verdict struct {
+	Finding     int64         `json:"-"`
+	Status      FindingStatus `json:"status"`
+	Reason      *CloseReason  `json:"reason" enum:"dead_end,invalid,duplicate" doc:"Null unless the verdict closed the finding"`
+	DuplicateOf *int64        `json:"duplicate_of" doc:"The number of the original finding of a duplicate"`
+	Note        string        `json:"note"`
+	Actor       Actor         `json:"actor"`
+	At          time.Time     `json:"at"`
 }
 
 // FindingEdit changes only the fields that are not nil.

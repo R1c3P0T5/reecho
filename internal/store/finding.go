@@ -55,9 +55,31 @@ func (t *Tx) FindingRevisions(challengeID string, number int64) ([]model.Finding
 		WHERE r.challenge_id = ? AND r.finding = ? ORDER BY r.version`, challengeID, number)
 }
 
+// AddVerdict takes the version that the verdict gives the finding.
+func (t *Tx) AddVerdict(challengeID string, version int64, v model.Verdict) error {
+	return t.exec(`INSERT INTO finding_verdicts
+		(challenge_id, finding, version, status, reason, duplicate_of, note, user_id, at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		challengeID, v.Finding, version, v.Status, v.Reason, v.DuplicateOf, v.Note, v.Actor.User.ID, v.At.Unix())
+}
+
+func (t *Tx) verdicts(challengeID string) ([]model.Verdict, error) {
+	return list(t, func(row scanner, v *model.Verdict) error {
+		var at int64
+		err := row.Scan(&v.Finding, &v.Status, &v.Reason, &v.DuplicateOf, &v.Note, &v.Actor.User.ID, &v.Actor.User.Name, &at)
+		v.At = time.Unix(at, 0).UTC()
+		return err
+	}, `SELECT v.finding, v.status, v.reason, v.duplicate_of, v.note, u.id, u.name, v.at
+		FROM finding_verdicts v JOIN users u ON u.id = v.user_id
+		WHERE v.challenge_id = ? ORDER BY v.finding, v.version`, challengeID)
+}
+
+// findings returns the findings by number, which runs from 1 without gaps because none is ever deleted.
 func (t *Tx) findings(challengeID string) ([]model.Finding, error) {
-	return list(t, scanFinding, `SELECT f.number, f.title, f.body, f.based_on, u.id, u.name, f.at, f.status, f.version,
-			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, r.at
+	findings, err := list(t, scanFinding, `SELECT f.number, f.title, f.body, f.based_on, u.id, u.name, f.at, f.status, f.version,
+			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, r.at,
+			f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
+				WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed')
 		FROM findings f
 		JOIN users u ON u.id = f.user_id
 		JOIN challenges h ON h.id = f.challenge_id
@@ -65,6 +87,18 @@ func (t *Tx) findings(challengeID string) ([]model.Finding, error) {
 			(SELECT max(version) FROM finding_revisions WHERE challenge_id = f.challenge_id AND finding = f.number)
 		LEFT JOIN users editor ON editor.id = r.user_id
 		WHERE f.challenge_id = ? ORDER BY f.number`, challengeID)
+	if err != nil {
+		return nil, err
+	}
+	verdicts, err := t.verdicts(challengeID)
+	if err != nil {
+		return nil, err
+	}
+	for _, verdict := range verdicts {
+		finding := &findings[verdict.Finding-1]
+		finding.Verdicts = append(finding.Verdicts, verdict)
+	}
+	return findings, nil
 }
 
 func scanFinding(row scanner, f *model.Finding) error {
@@ -73,11 +107,11 @@ func scanFinding(row scanner, f *model.Finding) error {
 	var editorID, editorName *string
 	var editedAt *int64
 	err := row.Scan(&f.Number, &f.Title, &f.Body, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name, &at,
-		&f.Status, &f.Version, &f.BeforeUpdate, &editorID, &editorName, &editedAt)
+		&f.Status, &f.Version, &f.BeforeUpdate, &editorID, &editorName, &editedAt, &f.Overturned)
 	if err != nil {
 		return err
 	}
-	f.At = time.Unix(at, 0).UTC()
+	f.At, f.Verdicts = time.Unix(at, 0).UTC(), []model.Verdict{}
 	if editedAt != nil {
 		f.LastEdit = &model.FindingEditor{At: time.Unix(*editedAt, 0).UTC()}
 		f.LastEdit.Actor.User = model.UserIdentity{ID: *editorID, Name: *editorName}

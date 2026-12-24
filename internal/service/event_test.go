@@ -145,6 +145,10 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 			model.FindingEdit{Version: finding.Version, Title: new("Leaks the stack"), Body: new("With `%p`")})
 		must(err)
 	}
+	invalid := new(model.CloseReason("invalid"))
+	_, err = s.JudgeFinding(t.Context(), captain, challenge.ID, 2,
+		model.Verdict{Finding: 1, Status: model.FindingClosed, Reason: invalid, Note: "Made up"})
+	must(err)
 	for range 2 {
 		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
 	}
@@ -176,6 +180,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`challenge_moved {"from":"open","note":"Broken","to":"closed"}`,
 		`assigned {"user":"MEMBER"}`,
 		`finding_edited {"finding":1}`,
+		`finding_judged {"finding":1,"from":"open","reason":"invalid","to":"closed"}`,
 		`unassigned {"user":"MEMBER"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
 		`competition_changed {"change":"deleted","handle":"quals","name":"CTF"}`,

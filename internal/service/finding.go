@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 
@@ -23,6 +24,7 @@ var (
 	ErrInvalidBasedOn     = fmt.Errorf(
 		"a finding can build only on earlier findings of the same challenge, and on at most %d", maxBasedOn)
 	ErrTooManyFindings = fmt.Errorf("a challenge can have at most %d findings", maxFindingsOfChallenge)
+	ErrFindingJudged   = errors.New("only an open finding can be edited")
 )
 
 // AddFinding uses the title, body and based_on of the draft.
@@ -58,6 +60,7 @@ func (s *Service) AddFinding(
 	return added, err
 }
 
+// EditFinding refuses a judged finding, because its verdict would then be about other content.
 func (s *Service) EditFinding(
 	ctx context.Context, actor Actor, challengeID string, number int64, edit model.FindingEdit,
 ) (finding model.Finding, err error) {
@@ -65,6 +68,9 @@ func (s *Service) EditFinding(
 		challenge, current, err := findingOf(tx, actor, editChallenges, challengeID, number)
 		if err != nil {
 			return err
+		}
+		if current.Status != model.FindingOpen {
+			return ErrFindingJudged
 		}
 		if edit.Version != current.Version {
 			return ErrVersionConflict

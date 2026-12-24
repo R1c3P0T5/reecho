@@ -25,3 +25,20 @@ CREATE TABLE finding_revisions (
     PRIMARY KEY (challenge_id, finding, version),
     FOREIGN KEY (challenge_id, finding) REFERENCES findings (challenge_id, number) ON DELETE CASCADE
 ) STRICT;
+
+-- The version is the one that the verdict gave the finding.
+CREATE TABLE finding_verdicts (
+    challenge_id TEXT    NOT NULL,
+    finding      INTEGER NOT NULL,
+    version      INTEGER NOT NULL,
+    status       TEXT    NOT NULL CHECK (status IN ('open', 'confirmed', 'closed')),
+    reason       TEXT    CHECK (reason IN ('dead_end', 'invalid', 'duplicate')),
+    duplicate_of INTEGER,
+    note         TEXT    NOT NULL,
+    user_id      TEXT    NOT NULL REFERENCES users (id),
+    at           INTEGER NOT NULL,
+    PRIMARY KEY (challenge_id, finding, version),
+    FOREIGN KEY (challenge_id, finding) REFERENCES findings (challenge_id, number) ON DELETE CASCADE,
+    CHECK ((status = 'closed') = (reason IS NOT NULL)),
+    CHECK ((reason IS 'duplicate') = (duplicate_of IS NOT NULL))
+) STRICT;
