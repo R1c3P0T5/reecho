@@ -225,8 +225,16 @@ export class RequestError extends Error {
 export const isGone = (error: unknown) =>
   error instanceof RequestError && error.code === "not_found"
 
+/** Tells that the object is no longer as the page shows it. */
 export const isOutdated = (error: unknown) =>
-  error instanceof RequestError && error.code === "version_conflict"
+  error instanceof RequestError &&
+  [
+    "not_found",
+    "state_changed",
+    "version_conflict",
+    "challenge_finished",
+    "claim_ended",
+  ].includes(error.code ?? "")
 
 let sessionErrorListener = (_code: SessionErrorCode) => {}
 

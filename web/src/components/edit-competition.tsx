@@ -33,11 +33,8 @@ export function EditCompetition({
         version: competition.version,
       })
     } catch (error) {
-      if (isGone(error)) {
-        // This dialog goes together with the competition.
-        setItemToFocus(itemId("team", competition.team))
-        await onSaved()
-      }
+      // This dialog goes together with the competition.
+      if (isGone(error)) setItemToFocus(itemId("team", competition.team))
       // The next edit then starts from the newer version.
       if (isOutdated(error)) await onSaved()
       throw error
