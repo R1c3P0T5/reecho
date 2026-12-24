@@ -33,15 +33,17 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},
+	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
+	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 }
 
-// teamServer has a team with a captain, a member and one of each object.
+// teamServer has a team with a captain, two members and one of each object.
 // Everyone is in another team, whose captain is the system administrator.
 type teamServer struct {
 	http.Handler
-	admin, outsider, captain, member *http.Cookie
-	ids                              *strings.Replacer
-	otherTeamID                      int64
+	admin, outsider, captain, member, teammate *http.Cookie
+	ids                                        *strings.Replacer
+	otherTeamID                                int64
 }
 
 func newTeamServer(t *testing.T) teamServer {
@@ -52,19 +54,24 @@ func newTeamServer(t *testing.T) teamServer {
 
 	var other, team model.Team
 	s.must(t, s.admin, "POST /teams", `{"name":"Others"}`, &other)
-	invite := s.invite(t, s.admin, other.ID, 4)
+	invite := s.invite(t, s.admin, other.ID, 5)
 	s.outsider = s.signUp(t, invite.Token, "outsider")
 	s.captain = s.signUp(t, invite.Token, "captain")
 	s.member = s.signUp(t, invite.Token, "member")
+	s.teammate = s.signUp(t, invite.Token, "teammate")
 	s.otherTeamID = other.ID
 	// Keeps the ID of the next invite apart from the ID of its team.
 	s.invite(t, s.admin, other.ID, 1)
 
 	s.must(t, s.captain, "POST /teams", `{"name":"Team"}`, &team)
-	invite = s.invite(t, s.captain, team.ID, 2)
+	invite = s.invite(t, s.captain, team.ID, 3)
 	s.must(t, s.member, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, nil)
+	var teammate model.Account
+	s.must(t, s.teammate, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, &teammate)
 
-	s.ids = strings.NewReplacer("{team}", fmt.Sprint(team.ID), "{invite}", fmt.Sprint(invite.ID))
+	s.ids = strings.NewReplacer(
+		"{team}", fmt.Sprint(team.ID), "{user}", fmt.Sprint(teammate.ID), "{invite}", fmt.Sprint(invite.ID),
+	)
 	return s
 }
 
@@ -126,7 +133,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
-	missing := strings.NewReplacer("{team}", "999", "{invite}", "999")
+	missing := strings.NewReplacer("{team}", "999", "{user}", "999", "{invite}", "999")
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
 		_, notFound := s.call(t, s.captain, missing.Replace(r.route), r.body)

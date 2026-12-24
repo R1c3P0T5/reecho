@@ -111,6 +111,7 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 	}, handlers.changePassword)
 
 	handlers.registerTeams(api)
+	handlers.registerMembers(api)
 	handlers.registerInvites(api, limitAttempts)
 
 	router.Get("/openapi.json", serveDocument(api.OpenAPI()))

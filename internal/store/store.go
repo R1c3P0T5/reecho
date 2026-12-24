@@ -114,6 +114,22 @@ func (t *Tx) exec(query string, args ...any) error {
 	return err
 }
 
+// execOne reports ErrNotFound when the statement changes no row.
+func (t *Tx) execOne(query string, args ...any) error {
+	result, err := t.tx.ExecContext(t.ctx, query, args...)
+	if err != nil {
+		return err
+	}
+	changed, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if changed == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 func list[T any](t *Tx, scan func(scanner, *T) error, query string, args ...any) ([]T, error) {
 	rows, err := t.tx.QueryContext(t.ctx, query, args...)
 	if err != nil {
