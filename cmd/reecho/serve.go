@@ -69,10 +69,29 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 		return err
 	}
 
+	// No sync starts in a server that cannot listen.
 	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", address)
 	if err != nil {
 		return err
 	}
+	defer func() { _ = listener.Close() }()
+
+	background, stopBackground := context.WithCancel(ctx)
+	syncsStopped := make(chan struct{})
+	go func() {
+		defer close(syncsStopped)
+		app.SyncCTFdSources(background)
+	}()
+	// The syncs must end before the database closes.
+	stopSyncs := func() {
+		stopBackground()
+		select {
+		case <-syncsStopped:
+		case <-time.After(shutdownTimeout):
+			log.Warn("serve", "CTFd syncs still run after %s", shutdownTimeout)
+		}
+	}
+	defer stopSyncs()
 	server := &http.Server{
 		Handler:           httpapi.New(ctx, app, insecureCookie),
 		ReadHeaderTimeout: 10 * time.Second,
@@ -98,6 +117,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 	if err := server.Shutdown(deadline); err != nil {
 		return errors.Join(fmt.Errorf("stop within %s, %w", shutdownTimeout, err), server.Close())
 	}
+	stopSyncs()
 	log.OK("", "stopped")
 	return nil
 }

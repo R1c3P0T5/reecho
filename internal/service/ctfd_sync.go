@@ -53,7 +53,7 @@ func (s *Service) SyncCTFd(ctx context.Context, actor Actor, competitionID strin
 		if err := s.recordSyncRequest(ctx, actor, competitionID); err != nil {
 			return err
 		}
-		synced.Result, err = s.syncCTFd(ctx, competitionID)
+		synced.Result, err = s.syncCTFd(ctx, competitionID, s.store.Now())
 		return err
 	})
 	if err != nil {
@@ -77,7 +77,7 @@ func (s *Service) recordSyncRequest(ctx context.Context, actor Actor, competitio
 }
 
 // syncCTFd returns no result when CTFd fails, and stores why. The caller holds the competition in s.syncing.
-func (s *Service) syncCTFd(ctx context.Context, competitionID string) (*model.CTFdSyncResult, error) {
+func (s *Service) syncCTFd(ctx context.Context, competitionID string, now time.Time) (*model.CTFdSyncResult, error) {
 	var source model.CTFdSource
 	var sealed []byte
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
@@ -94,7 +94,7 @@ func (s *Service) syncCTFd(ctx context.Context, competitionID string) (*model.CT
 		return nil, err
 	}
 
-	snapshot, reason, err := s.readCTFd(ctx, source, sealed)
+	snapshot, failure, err := s.readCTFd(ctx, source, sealed)
 	if err != nil {
 		return nil, err
 	}
@@ -108,8 +108,9 @@ func (s *Service) syncCTFd(ctx context.Context, competitionID string) (*model.CT
 		if !bytes.Equal(latest, sealed) {
 			return ErrCTFdSourceChanged
 		}
-		if reason != "" {
-			return tx.RecordCTFdFailure(competitionID, model.CTFdFailure{At: tx.Now(), Reason: reason})
+		if failure != nil {
+			return tx.RecordCTFdFailure(competitionID, model.CTFdFailure{At: now, Reason: failure.reason},
+				retryTime(source, *failure, now))
 		}
 		competition, err := tx.Competition(competitionID)
 		if err != nil {
@@ -118,7 +119,7 @@ func (s *Service) syncCTFd(ctx context.Context, competitionID string) (*model.CT
 		if result, err = applySnapshot(tx, competition, snapshot); err != nil {
 			return err
 		}
-		return tx.RecordCTFdSuccess(competitionID, tx.Now())
+		return tx.RecordCTFdSuccess(competitionID, now, new(now.Add(syncInterval(source))))
 	})
 	if errors.Is(err, store.ErrNotFound) {
 		return nil, ErrCTFdSourceNotFound
@@ -126,36 +127,42 @@ func (s *Service) syncCTFd(ctx context.Context, competitionID string) (*model.CT
 	return result, err
 }
 
-// readCTFd returns the reason when CTFd or the server key fails, and an error only when the server does.
+type failedRead struct {
+	reason model.CTFdFailureReason
+	// retryAfter is the wait that CTFd asked for, or 0.
+	retryAfter time.Duration
+}
+
+// readCTFd returns a failedRead when CTFd or the server key fails, and an error only when the server does.
 func (s *Service) readCTFd(
 	ctx context.Context, source model.CTFdSource, sealed []byte,
-) (snapshot ctfd.Snapshot, reason model.CTFdFailureReason, err error) {
+) (ctfd.Snapshot, *failedRead, error) {
 	if s.key == nil {
-		return ctfd.Snapshot{}, model.CTFdKeyUnavailable, nil
+		return ctfd.Snapshot{}, &failedRead{reason: model.CTFdKeyUnavailable}, nil
 	}
 	secret, err := s.key.Open(sealed, credentialOwner(source))
 	if err != nil {
 		log.Error("ctfd", "open credential of competition %s failed, %v", source.CompetitionID, err)
-		return ctfd.Snapshot{}, model.CTFdKeyUnavailable, nil
+		return ctfd.Snapshot{}, &failedRead{reason: model.CTFdKeyUnavailable}, nil
 	}
 
 	limited, cancel := context.WithTimeout(ctx, ctfdSyncTimeout)
 	defer cancel()
 	from := ctfd.Source{URL: source.URL, Kind: ctfd.CredentialKind(source.CredentialKind), Secret: secret}
-	snapshot, err = s.ctfd.Snapshot(limited, from)
+	snapshot, err := s.ctfd.Snapshot(limited, from)
 	switch failure, isFailure := errors.AsType[*ctfd.Error](err); {
 	case err == nil:
-		return snapshot, "", nil
+		return snapshot, nil, nil
 	case ctx.Err() != nil:
-		return ctfd.Snapshot{}, "", ctx.Err()
+		return ctfd.Snapshot{}, nil, ctx.Err()
 	case isFailure:
 		log.Warn("ctfd", "sync of competition %s failed, %v", source.CompetitionID, failure)
-		return ctfd.Snapshot{}, model.CTFdFailureReason(failure.Reason), nil
+		return ctfd.Snapshot{}, &failedRead{model.CTFdFailureReason(failure.Reason), failure.RetryAfter}, nil
 	case errors.Is(err, context.DeadlineExceeded):
 		log.Warn("ctfd", "sync of competition %s took longer than %s", source.CompetitionID, ctfdSyncTimeout)
-		return ctfd.Snapshot{}, model.CTFdFailureReason(ctfd.Unreachable), nil
+		return ctfd.Snapshot{}, &failedRead{reason: model.CTFdFailureReason(ctfd.Unreachable)}, nil
 	}
-	return ctfd.Snapshot{}, "", err
+	return ctfd.Snapshot{}, nil, err
 }
 
 // applySnapshot touches only challenges that CTFd manages, and only the fields that CTFd owns,

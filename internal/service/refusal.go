@@ -97,6 +97,7 @@ var refusals = []struct {
 	{ErrBusy, Unavailable, "busy"},
 	{ErrInvalidCTFdURL, Invalid, "invalid_ctfd_url"},
 	{ErrInvalidCTFdCredential, Invalid, "invalid_ctfd_credential"},
+	{ErrInvalidSyncInterval, Invalid, "invalid_sync_interval"},
 	{ErrCTFdSourceNotFound, NotFound, "ctfd_source_not_found"},
 	{ErrCTFdSourceChanged, Conflict, "ctfd_source_changed"},
 	{ErrCTFdSyncRunning, Conflict, "ctfd_sync_running"},

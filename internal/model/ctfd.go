@@ -19,16 +19,24 @@ type CTFdSource struct {
 	OpenedChallenges int          `json:"opened_challenges" doc:"Challenges that CTFd shows as opened by the account, because a sync read them"`
 	LastSuccessAt    *time.Time   `json:"last_success_at"`
 	LastFailure      *CTFdFailure `json:"last_failure" doc:"Null after a sync that succeeded"`
+	IntervalMinutes  int          `json:"interval_minutes" doc:"Minutes between two syncs while the competition runs"`
+	NextSyncAt       *time.Time   `json:"next_sync_at" doc:"Later than the interval after failures. Null after CTFd rejected the credential: only a new credential or a requested sync helps"`
+	// Failures counts the failed syncs since the last success.
+	Failures int `json:"-"`
 }
 
 type CTFdFailureReason string
 
-// CTFdKeyUnavailable is the only reason that is not one of package ctfd.
-const CTFdKeyUnavailable CTFdFailureReason = "key_unavailable"
+// The reasons that are not one of package ctfd.
+const (
+	CTFdKeyUnavailable CTFdFailureReason = "key_unavailable"
+	// CTFdInternalError is a failure of Reecho, which its log explains.
+	CTFdInternalError CTFdFailureReason = "internal_error"
+)
 
 type CTFdFailure struct {
 	At     time.Time         `json:"at"`
-	Reason CTFdFailureReason `json:"reason" enum:"credential_rejected,forbidden,redirected,rate_limited,server_error,unexpected_response,too_large,unreachable,address_not_allowed,key_unavailable"`
+	Reason CTFdFailureReason `json:"reason" enum:"credential_rejected,forbidden,redirected,rate_limited,server_error,unexpected_response,too_large,unreachable,address_not_allowed,key_unavailable,internal_error" doc:"internal_error is a failure of Reecho, which its log explains"`
 }
 
 // CTFdSync is the connection after a sync.
@@ -56,4 +64,6 @@ type CTFdSourceInput struct {
 	URL            string
 	CredentialKind CTFdCredentialKind
 	Credential     string
+	// IntervalMinutes is 0 for the default.
+	IntervalMinutes int
 }

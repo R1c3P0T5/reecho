@@ -12,8 +12,10 @@ func (t *Tx) ReplaceCTFdSource(source model.CTFdSource, sealedCredential []byte)
 	if err := t.DeleteCTFdSource(source.CompetitionID); err != nil {
 		return err
 	}
-	return t.exec(`INSERT INTO ctfd_sources (competition_id, url, credential_kind, sealed_credential, account)
-		VALUES (?, ?, ?, ?, ?)`, source.CompetitionID, source.URL, source.CredentialKind, sealedCredential, source.Account)
+	return t.exec(`INSERT INTO ctfd_sources
+		(competition_id, url, credential_kind, sealed_credential, account, interval_minutes, next_sync_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`, source.CompetitionID, source.URL, source.CredentialKind, sealedCredential,
+		source.Account, source.IntervalMinutes, unixOrNull(source.NextSyncAt))
 }
 
 func (t *Tx) DeleteCTFdSource(competitionID string) error {
@@ -21,15 +23,15 @@ func (t *Tx) DeleteCTFdSource(competitionID string) error {
 }
 
 func (t *Tx) CTFdSource(competitionID string) (source model.CTFdSource, err error) {
-	var lastSuccessAt, lastFailureAt sql.NullInt64
+	var lastSuccessAt, lastFailureAt, nextSyncAt sql.NullInt64
 	var lastFailure sql.NullString
 	err = t.row(`SELECT s.competition_id, s.url, s.credential_kind, s.account,
 			(SELECT count(*) FROM challenges WHERE competition_id = s.competition_id AND ctfd_id IS NOT NULL AND NOT ctfd_locked),
-			s.last_success_at, s.last_failure_at, s.last_failure
+			s.last_success_at, s.last_failure_at, s.last_failure, s.interval_minutes, s.next_sync_at, s.failures
 		FROM ctfd_sources s WHERE s.competition_id = ?`, competitionID).
 		Scan(&source.CompetitionID, &source.URL, &source.CredentialKind, &source.Account, &source.OpenedChallenges,
-			&lastSuccessAt, &lastFailureAt, &lastFailure)
-	source.LastSuccessAt = timeOrNil(lastSuccessAt)
+			&lastSuccessAt, &lastFailureAt, &lastFailure, &source.IntervalMinutes, &nextSyncAt, &source.Failures)
+	source.LastSuccessAt, source.NextSyncAt = timeOrNil(lastSuccessAt), timeOrNil(nextSyncAt)
 	if lastFailure.Valid {
 		source.LastFailure = &model.CTFdFailure{
 			At: time.Unix(lastFailureAt.Int64, 0).UTC(), Reason: model.CTFdFailureReason(lastFailure.String),
@@ -43,14 +45,27 @@ func (t *Tx) SealedCTFdCredential(competitionID string) (sealed []byte, err erro
 	return sealed, err
 }
 
-func (t *Tx) RecordCTFdSuccess(competitionID string, at time.Time) error {
-	return t.exec(`UPDATE ctfd_sources SET last_success_at = ?, last_failure_at = NULL, last_failure = NULL
-		WHERE competition_id = ?`, at.Unix(), competitionID)
+func (t *Tx) RecordCTFdSuccess(competitionID string, at time.Time, next *time.Time) error {
+	return t.exec(`UPDATE ctfd_sources
+		SET last_success_at = ?, last_failure_at = NULL, last_failure = NULL, failures = 0, next_sync_at = ?
+		WHERE competition_id = ?`, at.Unix(), unixOrNull(next), competitionID)
 }
 
-func (t *Tx) RecordCTFdFailure(competitionID string, failure model.CTFdFailure) error {
-	return t.exec("UPDATE ctfd_sources SET last_failure_at = ?, last_failure = ? WHERE competition_id = ?",
-		failure.At.Unix(), failure.Reason, competitionID)
+func (t *Tx) RecordCTFdFailure(competitionID string, failure model.CTFdFailure, next *time.Time) error {
+	return t.exec(`UPDATE ctfd_sources
+		SET last_failure_at = ?, last_failure = ?, failures = failures + 1, next_sync_at = ?
+		WHERE competition_id = ?`, failure.At.Unix(), failure.Reason, unixOrNull(next), competitionID)
+}
+
+// DueCTFdSources returns the competitions to sync: those that have started, and after their end
+// those without a success since, for an hour.
+func (t *Tx) DueCTFdSources(now time.Time) ([]string, error) {
+	return list(t, func(row scanner, competitionID *string) error { return row.Scan(competitionID) },
+		`SELECT s.competition_id FROM ctfd_sources s JOIN competitions c ON c.id = s.competition_id
+		WHERE s.next_sync_at <= ?1 AND (c.starts_at IS NULL OR c.starts_at <= ?1)
+			AND (c.ends_at IS NULL OR ?1 < c.ends_at
+				OR ?1 < c.ends_at + 3600 AND coalesce(s.last_success_at, 0) < c.ends_at)
+		ORDER BY s.next_sync_at`, now.Unix())
 }
 
 func (t *Tx) CountCTFdSources() (count int, err error) {
