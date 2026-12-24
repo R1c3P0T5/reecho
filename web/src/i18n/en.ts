@@ -308,6 +308,8 @@ export const en = {
   agents: "Agent tokens",
   noOwnAgents:
     "No agent tokens. An agent works in one team for you, with a token of its own.",
+  noTeamAgents: "No member has an agent token for this team.",
+  agentOwner: (owner: string) => `Owner: ${owner}`,
   newAgent: "New agent token",
   agentName: "Agent name",
   agentNameMissing: "Enter an agent name.",

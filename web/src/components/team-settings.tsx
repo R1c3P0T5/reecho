@@ -7,6 +7,7 @@ import { EditTeam } from "@/components/edit-team"
 import { LeaveTeam } from "@/components/leave-team"
 import { PageHeading } from "@/components/page-heading"
 import { PageNotFound } from "@/components/page-not-found"
+import { TeamAgents } from "@/components/team-agents"
 import { TeamInvites } from "@/components/team-invites"
 import { TeamMembers } from "@/components/team-members"
 import { buttonVariants } from "@/components/ui/button"
@@ -72,8 +73,9 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
           onOwnRoleChanged={onTeamsChanged}
         />
         {isCaptain && (
-          <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
+          <div className="flex flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
             <TeamInvites teamId={team.id} />
+            <TeamAgents teamId={team.id} />
           </div>
         )}
         <LeaveTeam team={team} userId={user.id} onLeft={forgetTeam} />

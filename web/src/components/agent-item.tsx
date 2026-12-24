@@ -8,11 +8,13 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   agent: Agent
+  /** Unset where it is clear whose agent it is. */
+  owner?: string
   competitions: Competition[]
   onRevoked: () => Promise<void>
 }
 
-export function AgentItem({ agent, competitions, onRevoked }: Props) {
+export function AgentItem({ agent, owner, competitions, onRevoked }: Props) {
   const text = useText()
   const now = useNow()
   const isExpired =
@@ -28,6 +30,11 @@ export function AgentItem({ agent, competitions, onRevoked }: Props) {
           <UntrustedText>{agent.name}</UntrustedText>
         </p>
         <div className="flex flex-wrap gap-x-4 text-muted-foreground">
+          {owner && (
+            <p>
+              <UntrustedText>{text.agentOwner(owner)}</UntrustedText>
+            </p>
+          )}
           <p>{agent.read_only ? text.readOnly : text.readAndWrite}</p>
           <p>
             {agent.competition ? (
