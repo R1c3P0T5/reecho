@@ -196,7 +196,16 @@ export type FlagStatus = "unsubmitted" | "accepted" | "rejected"
 export const findingStatuses = ["open", "confirmed", "closed"] as const
 export type FindingStatus = (typeof findingStatuses)[number]
 
-export type CloseReason = "dead_end" | "invalid" | "duplicate"
+export const closeReasons = ["dead_end", "invalid", "duplicate"] as const
+export type CloseReason = (typeof closeReasons)[number]
+
+export type VerdictDetails = {
+  status: FindingStatus
+  /** Given when the verdict closes the finding. */
+  reason?: CloseReason
+  duplicate_of?: number
+  note: string
+}
 
 export type Verdict = {
   /** The version that it gave the finding, which names the verdict. */
@@ -368,7 +377,8 @@ export const isOutdated = (error: unknown) =>
     "version_conflict",
     "challenge_finished",
     "claim_ended",
-    "finding_judged",
+    "finding_not_open",
+    "undo_not_allowed",
   ].includes(error.code ?? "")
 
 let sessionErrorListener = (_code: SessionErrorCode) => {}
@@ -538,6 +548,30 @@ export const editFinding = (
     "PATCH",
     `/challenges/${challengeId}/findings/${number}`,
     { version, ...changes }
+  )
+
+/** Fails when the finding has a newer version than the one that the verdict is about. */
+export const judgeFinding = (
+  challengeId: string,
+  number: number,
+  version: number,
+  verdict: VerdictDetails
+) =>
+  requestJson<Finding>(
+    "POST",
+    `/challenges/${challengeId}/findings/${number}/verdicts`,
+    { version, ...verdict }
+  )
+
+/** Fails unless the user made the verdict a moment ago and nobody has changed or commented on the finding since. */
+export const undoVerdict = (
+  challengeId: string,
+  number: number,
+  version: number
+) =>
+  requestJson<Finding>(
+    "POST",
+    `/challenges/${challengeId}/findings/${number}/verdicts/${version}/undo`
   )
 
 export const claimWork = async (challengeId: string, work: ClaimDetails) => {

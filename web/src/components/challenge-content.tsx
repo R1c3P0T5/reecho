@@ -120,6 +120,8 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
               <FindingControls
                 challenge={challenge}
                 onEdit={control.editFinding}
+                onJudge={control.judgeFinding}
+                onUndo={control.undoVerdict}
               >
                 <Findings
                   findings={challenge.findings}

@@ -15,8 +15,11 @@ import {
   getChallenge,
   isGone,
   isOutdated,
+  judgeFinding,
   moveChallenge,
   unassignChallenge,
+  undoVerdict,
+  type VerdictDetails,
 } from "@/api"
 import { claimChanges } from "@/claims"
 import { withFinding } from "@/findings"
@@ -150,6 +153,11 @@ export function useChallenge(id: string) {
     addFinding: (details: FindingDetails) =>
       changeChallenge(addFinding(id, details), withFinding),
     editFinding: saveFinding,
+    judgeFinding: (number: number, version: number, verdict: VerdictDetails) =>
+      changeChallenge(judgeFinding(id, number, version, verdict), withFinding),
+    undoVerdict: async (number: number, version: number) => {
+      await changeChallenge(undoVerdict(id, number, version), withFinding)
+    },
     ...claimChanges<FullChallenge>(changeChallenge),
   }
 }

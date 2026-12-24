@@ -87,6 +87,13 @@ export const en = {
       "This challenge has as many findings as it can hold, 500.",
     finding_not_open:
       "Someone judged this finding while you were editing. Only an open finding can be edited, so reopen it first.",
+    verdict_note_required: "Enter a reason.",
+    invalid_verdict_note:
+      "Use at most 500 characters and no control characters.",
+    invalid_verdict: "The finding has this status already.",
+    undo_not_allowed:
+      "That works for 10 minutes, and only before the finding changes or gets a comment.",
+    invalid_duplicate: "Choose another finding that is not a duplicate itself.",
     invalid_claim_note: "Use at most 200 characters and no control characters.",
     invalid_claim_minutes: "Choose from 5 minutes to 4 hours.",
     challenge_finished: "This challenge is solved or closed by now.",
@@ -419,6 +426,54 @@ export const en = {
     invalid: "Invalid",
     duplicate: "Duplicate",
   },
+  closeReason: "Close reason",
+  closeReasonMeanings: {
+    dead_end: "Tried, and it does not lead to the flag.",
+    invalid: "What it says is wrong.",
+    duplicate: "Another finding says the same.",
+  },
+  original: "Duplicate of",
+  originalMissing: "Choose the finding that says the same.",
+  judgements: {
+    confirm: {
+      title: (finding: string) => `Confirm ${finding}`,
+      label: "Verification",
+      missing: "Enter how it was verified.",
+      action: "Confirm",
+      done: (finding: string) => `${finding} is confirmed.`,
+    },
+    overturn: {
+      title: (finding: string) => `Overturn ${finding}`,
+      label: "Reason for overturning",
+      missing: "Enter the reason for overturning.",
+      action: "Overturn",
+      done: (finding: string) => `${finding} is open again.`,
+    },
+    reopen: {
+      title: (finding: string) => `Reopen ${finding}`,
+      label: "Reason for reopening",
+      missing: "Enter the reason for reopening.",
+      action: "Reopen",
+      done: (finding: string) => `${finding} is open again.`,
+    },
+    close: {
+      title: (finding: string) => `Close ${finding}`,
+      label: "Evidence",
+      missing: "Enter the evidence, so that nobody tries it again.",
+      action: "Close",
+      done: (finding: string) => `${finding} is closed.`,
+    },
+  },
+  undo: "Undo",
+  undoing: "Undoing",
+  undoHint: "Undo is at the end of the page.",
+  undone: (finding: string) => `Verdict on ${finding} undone.`,
+  notUndone: (finding: string) => `Could not undo the verdict on ${finding}.`,
+  verdictConflict: (status: string) =>
+    `Not sent: someone else judged it first. This finding is now ${status.toLowerCase()}.`,
+  findingChanged:
+    "Someone else changed it first. Look at it again, then decide.",
+  unsentNote: "Your note",
   duplicateOf: (original: string) => `Duplicate of ${original}`,
   overturned: "Overturned",
   reopened: "Reopened",
