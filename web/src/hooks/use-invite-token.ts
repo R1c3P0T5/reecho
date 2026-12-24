@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 
-/** Takes the token out of the address. Only this page's memory keeps it. */
+/** Takes the token out of the URL. Only this page's memory keeps it. */
 export function useInviteToken() {
   const { pathname, hash } = useLocation()
   const navigate = useNavigate()
-  const inAddress = hash.slice(1)
-  const [taken, setTaken] = useState(inAddress)
+  const tokenInUrl = hash.slice(1)
+  const [storedToken, setStoredToken] = useState(tokenInUrl)
 
   useEffect(() => {
-    if (!inAddress) return
-    setTaken(inAddress)
+    if (!tokenInUrl) return
+    setStoredToken(tokenInUrl)
     navigate(pathname, { replace: true })
-  }, [inAddress, pathname, navigate])
+  }, [tokenInUrl, pathname, navigate])
 
-  return inAddress || taken
+  return tokenInUrl || storedToken
 }

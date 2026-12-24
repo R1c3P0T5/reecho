@@ -5,19 +5,22 @@ import { storeChoice, storedChoice } from "@/stored-choice"
 export const sidebarModes = ["expanded", "hover", "collapsed"] as const
 export type SidebarMode = (typeof sidebarModes)[number]
 
-const roomy = matchMedia("(min-width: 1280px)")
+const wideViewport = matchMedia("(min-width: 1280px)")
 
 function subscribe(listener: () => void) {
-  roomy.addEventListener("change", listener)
-  return () => roomy.removeEventListener("change", listener)
+  wideViewport.addEventListener("change", listener)
+  return () => wideViewport.removeEventListener("change", listener)
 }
 
 export function useSidebarMode() {
-  const isRoomy = useSyncExternalStore(subscribe, () => roomy.matches)
+  const isWideViewport = useSyncExternalStore(
+    subscribe,
+    () => wideViewport.matches
+  )
   const [chosen, setChosen] = useState(() =>
     storedChoice("sidebar", sidebarModes)
   )
-  const mode = chosen ?? (isRoomy ? "expanded" : "hover")
+  const mode = chosen ?? (isWideViewport ? "expanded" : "hover")
   const lastNarrow = useRef<SidebarMode>("hover")
 
   function changeMode(next: SidebarMode) {

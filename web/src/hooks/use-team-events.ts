@@ -8,20 +8,20 @@ const minRefetchIntervalMs = 2_000
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Merges the requests that come while a refetch runs or shortly after it. */
-function spaceOut(refetch: () => Promise<void>) {
+function throttleRefetch(refetch: () => Promise<void>) {
   let busy = false
-  let wanted = false
+  let refetchPending = false
   let stopped = false
 
   async function request() {
     if (stopped) return
-    wanted = true
+    refetchPending = true
     if (busy) return
     busy = true
-    wanted = false
+    refetchPending = false
     await Promise.all([refetch(), wait(minRefetchIntervalMs)])
     busy = false
-    if (wanted) request()
+    if (refetchPending) request()
   }
 
   return {
@@ -39,7 +39,7 @@ function refetchOn(
   refetch: () => Promise<void>,
   subscribe: Subscribe
 ) {
-  const { request, stop } = spaceOut(refetch)
+  const { request, stop } = throttleRefetch(refetch)
   const unsubscribe = subscribe((type) => {
     if (type === "reset" || types.includes(type)) request()
   })
