@@ -1,0 +1,95 @@
+import { cn } from "cn"
+import type { MarkedToken, Token, Tokens } from "marked"
+
+import { CodeBlock } from "@/components/code-block"
+import { MarkdownInline } from "@/components/markdown-inline"
+import { MarkdownTable } from "@/components/markdown-table"
+import { TaskState } from "@/components/task-state"
+import { inOrder } from "@/in-order"
+import { visibleLines } from "@/visible-text"
+
+type HeadingProps = { heading: Tokens.Heading; headingsBelow: number }
+
+function Heading({ heading, headingsBelow }: HeadingProps) {
+  const level = Math.min(6, headingsBelow + heading.depth)
+  const Tag = `h${level}` as "h2" | "h3" | "h4" | "h5" | "h6"
+  return (
+    <Tag
+      className={cn(
+        "font-semibold leading-6",
+        heading.depth === 1 && "text-base",
+        heading.depth > 2 && "font-medium"
+      )}
+    >
+      <MarkdownInline tokens={heading.tokens} />
+    </Tag>
+  )
+}
+
+type ListProps = { list: Tokens.List; headingsBelow: number }
+
+function List({ list, headingsBelow }: ListProps) {
+  const items = inOrder(list.items, (item) => (
+    <li className={cn("[&>*+*]:mt-1", item.task && "list-none")}>
+      <MarkdownBlocks tokens={item.tokens} headingsBelow={headingsBelow} />
+    </li>
+  ))
+  if (!list.ordered) {
+    return <ul className="list-disc space-y-1 pl-5 in-[li]:mt-1">{items}</ul>
+  }
+  const start = list.start || 0
+  const digits = String(start + list.items.length - 1).length
+  return (
+    <ol
+      start={start}
+      // The numbers stand in the padding.
+      style={{ paddingLeft: `max(1.75rem, ${digits}ch + 1rem)` }}
+      className="list-decimal space-y-1 in-[li]:mt-1"
+    >
+      {items}
+    </ol>
+  )
+}
+
+type Props = { tokens: Token[]; headingsBelow: number }
+
+export function MarkdownBlocks({ tokens, headingsBelow }: Props) {
+  return inOrder(tokens as MarkedToken[], (token) => {
+    switch (token.type) {
+      case "space":
+      case "def":
+        return null
+      case "heading":
+        return <Heading heading={token} headingsBelow={headingsBelow} />
+      case "paragraph":
+        return (
+          <p>
+            <MarkdownInline tokens={token.tokens} />
+          </p>
+        )
+      case "text":
+        return <MarkdownInline tokens={token.tokens ?? [token]} />
+      case "code":
+        return <CodeBlock code={token.text} />
+      case "blockquote":
+        return (
+          <blockquote className="space-y-3 pl-5 text-muted-foreground">
+            <MarkdownBlocks
+              tokens={token.tokens}
+              headingsBelow={headingsBelow}
+            />
+          </blockquote>
+        )
+      case "list":
+        return <List list={token} headingsBelow={headingsBelow} />
+      case "table":
+        return <MarkdownTable table={token} />
+      case "hr":
+        return <hr />
+      case "checkbox":
+        return <TaskState done={token.checked} />
+      default:
+        return <p>{visibleLines(token.raw.trimEnd())}</p>
+    }
+  })
+}
