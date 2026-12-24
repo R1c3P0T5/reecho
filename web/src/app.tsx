@@ -11,7 +11,7 @@ import { UserSettings } from "@/components/user-settings"
 import { useSession } from "@/hooks/use-session"
 
 export function App() {
-  const { session, retry, enter, leave } = useSession()
+  const { session, retry, refresh, enter, leave } = useSession()
 
   if (session.state === "checking") return <SessionCheck />
   if (session.state === "failed") {
@@ -35,7 +35,10 @@ export function App() {
     // Nothing of one account may stay for the next.
     <Routes key={user.id}>
       <Route element={<Frame user={user} onLeave={leave} />}>
-        <Route index element={<Competitions teams={user.teams} />} />
+        <Route
+          index
+          element={<Competitions teams={user.teams} onTeamCreated={refresh} />}
+        />
         <Route path="settings" element={<UserSettings user={user} />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>

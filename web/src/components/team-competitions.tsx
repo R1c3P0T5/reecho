@@ -1,15 +1,14 @@
-import { useId } from "react"
-
 import { getCompetitions, type Membership } from "@/api"
 import { CompetitionItem } from "@/components/competition-item"
 import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
+import { itemId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useText } from "@/i18n/language"
 
 export function TeamCompetitions({ team }: { team: Membership }) {
   const text = useText()
-  const headingId = useId()
+  const headingId = itemId("team", team.id)
   const { loaded, retry } = useLoaded(getCompetitions, team.id)
 
   return (
@@ -17,7 +16,11 @@ export function TeamCompetitions({ team }: { team: Membership }) {
       aria-labelledby={headingId}
       className="flex max-w-240 flex-col gap-2"
     >
-      <h2 id={headingId} className="wrap-anywhere font-medium">
+      <h2
+        id={headingId}
+        tabIndex={-1}
+        className="wrap-anywhere font-medium outline-none"
+      >
         <UntrustedText>{team.name}</UntrustedText>
       </h2>
       <WhenLoaded loaded={loaded} onRetry={retry}>

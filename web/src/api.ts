@@ -17,6 +17,16 @@ export type Role = "captain" | "member"
 /** A team as one of its members sees it. */
 export type Membership = { id: number; name: string; role: Role }
 
+export type UserIdentity = { id: number; name: string }
+
+export type Member = UserIdentity & {
+  role: Role
+  /** Null for the creator of the team. */
+  invited_by: UserIdentity | null
+}
+
+export type Team = { id: number; name: string; members: Member[] }
+
 export type User = {
   id: number
   name: string
@@ -96,6 +106,9 @@ export const changePassword = (current: string, next: string) =>
     current_password: current,
     new_password: next,
   })
+
+export const createTeam = (name: string) =>
+  requestJson<Team>("POST", "/teams", { name })
 
 export const getCompetitions = (teamId: number) =>
   requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)

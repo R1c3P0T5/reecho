@@ -1,10 +1,21 @@
-import { useState } from "react"
+import { useContext, useEffect, useState } from "react"
 
 import type { RequestError } from "@/api"
+import { DialogLock } from "@/hooks/use-dialog-lock"
 
 export function useSubmit<Values>(action: (values: Values) => Promise<void>) {
   const [failure, setFailure] = useState<RequestError>()
   const [pending, setPending] = useState(false)
+
+  const dialogLock = useContext(DialogLock)
+
+  useEffect(() => {
+    if (!dialogLock || !pending) return
+    dialogLock.current = true
+    return () => {
+      dialogLock.current = false
+    }
+  }, [dialogLock, pending])
 
   async function submit(values: Values) {
     if (pending) return
