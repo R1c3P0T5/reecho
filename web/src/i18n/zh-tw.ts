@@ -49,7 +49,6 @@ export const zhTW: Text = {
   close: "關閉",
   menu: "選單",
   openMenu: "開啟選單",
-  overview: "總覽",
   account: "帳號",
   accountOf: (user) => `帳號 ${user}`,
   role: "身分",
@@ -59,8 +58,7 @@ export const zhTW: Text = {
   mainNavigation: "主要導覽",
   pageNotFound: {
     title: "找不到頁面",
-    detail: "這個網址沒有頁面。",
-    home: "前往總覽",
+    detail: "這個網址沒有頁面，或是屬於你未加入的團隊。",
   },
   language: "語言",
   sidebar: {
@@ -69,24 +67,21 @@ export const zhTW: Text = {
     hover: "游標移入時展開",
     collapsed: "固定收合",
   },
-  serverStatus: {
-    checking: {
-      title: "正在檢查伺服器",
-      detail: (host) => `等待 ${host} 回應。`,
-    },
-    healthy: {
-      title: "伺服器運作中",
-      detail: (host) => `${host} 已就緒。`,
-    },
-    failing: {
-      title: "伺服器發生問題",
-      detail: (httpStatus) =>
-        `/healthz 回應 HTTP ${httpStatus}。請查看 Reecho 或 proxy 的記錄。`,
-    },
-    unreachable: {
-      title: "無法連上伺服器",
-      detail: (host) => `請確認 Reecho 正在 ${host} 執行。此頁面會持續重試。`,
-    },
+  competitions: "比賽",
+  toCompetitions: "前往比賽列表",
+  noCompetitions: "還沒有比賽。",
+  phase: {
+    unscheduled: "開始時間未定",
+    upcoming: "尚未開始",
+    running: "進行中",
+    over: "已結束",
+  },
+  starts: "開始",
+  ends: "結束",
+  noTeam: {
+    title: "你還沒有加入團隊",
+    detail:
+      "比賽屬於團隊。你可以建立團隊，或用隊長給你的邀請連結加入現有的團隊。",
   },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

@@ -1,4 +1,4 @@
-import { HouseIcon } from "lucide-react"
+import { TrophyIcon } from "lucide-react"
 import { NavLink } from "react-router"
 
 import { SidebarItem } from "@/components/sidebar-item"
@@ -11,8 +11,8 @@ export function MainNavigation() {
       <ul>
         <li>
           <SidebarItem
-            Icon={HouseIcon}
-            label={text.overview}
+            Icon={TrophyIcon}
+            label={text.competitions}
             render={<NavLink to="/" end />}
           />
         </li>

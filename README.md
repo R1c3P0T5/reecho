@@ -4,8 +4,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 ## Status
 
-Early development: accounts, login and a server status page, in English and Traditional Chinese.
-Teams, members, invites and competitions are available only through the API.
+Early development: accounts, login and competitions, in English and Traditional Chinese.
 
 ## Running
 
@@ -101,7 +100,7 @@ pnpm --dir web install
 | `go test ./...` | Run the tests |
 | `pnpm --dir web dev` | Serve the frontend with live reload |
 
-The frontend development server forwards `/api` and `/healthz` to `http://127.0.0.1:8080`, or to the server that `REECHO_URL` names.
+The frontend development server forwards `/api` to `http://127.0.0.1:8080`, or to the server that `REECHO_URL` names.
 
 ## License
 

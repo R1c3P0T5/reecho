@@ -1,8 +1,8 @@
 import { Route, Routes } from "react-router"
 
+import { Competitions } from "@/components/competitions"
 import { Frame } from "@/components/frame"
 import { Login } from "@/components/login"
-import { Overview } from "@/components/overview"
 import { PageNotFound } from "@/components/page-not-found"
 import { RequiredPasswordChange } from "@/components/required-password-change"
 import { SessionCheck } from "@/components/session-check"
@@ -35,7 +35,7 @@ export function App() {
     // Nothing of one account may stay for the next.
     <Routes key={user.id}>
       <Route element={<Frame user={user} onLeave={leave} />}>
-        <Route index element={<Overview />} />
+        <Route index element={<Competitions teams={user.teams} />} />
         <Route path="settings" element={<UserSettings user={user} />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
