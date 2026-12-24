@@ -8,8 +8,11 @@ import (
 )
 
 var selectEvents = `SELECT e.seq, e.type, e.competition_id, e.challenge_id,
-	u.id, u.name, ` + agentOf("e") + `, e.data, e.at
-	FROM events e JOIN users u ON u.id = e.user_id `
+	u.id, u.name, ` + agentOf("e") + `, e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result
+	FROM events e
+	JOIN users u ON u.id = e.user_id
+	LEFT JOIN findings f ON f.challenge_id = e.challenge_id AND f.number = e.data ->> 'finding'
+	LEFT JOIN claims m ON m.id = e.data ->> 'claim' `
 
 // AddEvent gives the event the next seq of its team.
 func (t *Tx) AddEvent(e model.Event) error {
@@ -54,11 +57,18 @@ func (t *Tx) ChallengeEventsBefore(challengeID string, seq int64, limit int) ([]
 func scanEvent(row scanner, e *model.Event) error {
 	var data []byte
 	var at int64
+	var finding *int64
+	var title *string
+	var closeReason *model.CloseReason
 	err := row.Scan(&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID,
-		&e.Actor.User.ID, &e.Actor.User.Name, agentColumn{&e.Actor}, &data, &at)
+		&e.Actor.User.ID, &e.Actor.User.Name, agentColumn{&e.Actor}, &data, &at,
+		&finding, &title, &closeReason, &e.ClaimNote, &e.ClaimResult)
 	if err != nil {
 		return err
 	}
 	e.At = time.Unix(at, 0).UTC()
+	if finding != nil {
+		e.Finding = &model.FindingHeadline{FindingTitle: model.FindingTitle{Number: *finding, Title: *title}, CloseReason: closeReason}
+	}
 	return json.Unmarshal(data, &e.Data)
 }

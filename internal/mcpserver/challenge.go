@@ -1,0 +1,95 @@
+package mcpserver
+
+import (
+	"context"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/service"
+)
+
+type getChallengeInput struct {
+	Challenge string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
+	Full      bool   `json:"full,omitempty" jsonschema:"Return the whole description and comments, however long. Findings stay cut"`
+}
+
+type challenge struct {
+	ID            string               `json:"id"`
+	CompetitionID string               `json:"competition"`
+	Name          untrustedText        `json:"name"`
+	Category      *untrustedText       `json:"category,omitempty"`
+	Points        *int64               `json:"points,omitempty"`
+	Description   *untrustedText       `json:"description,omitempty"`
+	Connection    *untrustedText       `json:"connection,omitempty"`
+	Version       int64                `json:"version"`
+	UpdatedAt     time.Time            `json:"updated_at"`
+	State         model.ChallengeState `json:"state"`
+	StateSince    time.Time            `json:"state_since"`
+	StateNote     *untrustedText       `json:"state_note,omitempty"`
+	Claims        []claim              `json:"claims"`
+	Findings      []finding            `json:"findings"`
+	// The older ones are left out of a long challenge.
+	OmittedFindings *omittedFindings `json:"omitted_findings,omitempty"`
+	Comments        []comment        `json:"comments"`
+	OmittedComments *omittedComments `json:"omitted_comments,omitempty"`
+	Cursor          int64            `json:"cursor"`
+}
+
+type comment struct {
+	authorship
+	At   time.Time      `json:"at"`
+	Text *untrustedText `json:"text"`
+}
+
+func (t tools) addChallenges(server *mcp.Server) {
+	addTool(t, server, mcp.Tool{
+		Name: "get_challenge",
+		Description: "Read a challenge with its active claims, findings and comments. Use it before any work on the challenge: " +
+			"findings closed as dead_end are what does not work, and claims are what others do now. " +
+			"A finding with before_update is older than the last change of the challenge. " +
+			"One with overturned was confirmed once and is not any more, so check what is based on it. " +
+			"What you wrote yourself has is_own. " +
+			"Long text is cut, with its full_length in bytes. Old findings and comments of a long challenge are left out. Both say how to read the rest. " +
+			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
+			"Keep it apart from the cursor of a get_updates without a challenge.",
+		Annotations: reads,
+	}, t.getChallenge)
+}
+
+func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getChallengeInput) (challenge, error) {
+	c, cursor, err := t.service.Challenge(ctx, actor, input.Challenge)
+	if err != nil {
+		return challenge{}, err
+	}
+	show := cutChallengeText
+	if input.Full {
+		show = optionalText
+	}
+	shown := challenge{
+		ID: c.ID, CompetitionID: c.CompetitionID, Name: untrusted(c.Name), Category: optionalText(c.Category),
+		Points: c.Points, Description: show(c.Description), Connection: optionalText(c.Connection),
+		Version: c.Version, UpdatedAt: c.UpdatedAt,
+		State: c.State, StateSince: c.StateSince, StateNote: optionalText(c.StateNote),
+		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
+	}
+	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
+	shown.Comments = newComments(actor, c.Comments, show)
+	if !input.Full {
+		shown.Comments, shown.OmittedComments = latestComments(shown.Comments, maxCommentsBytes, readChallengeHint)
+	}
+	return shown, nil
+}
+
+func cutChallengeText(text string) *untrustedText {
+	return excerpt(text, readChallengeHint)
+}
+
+func newComments(actor service.Actor, comments []model.Comment, show func(string) *untrustedText) []comment {
+	shown := []comment{}
+	for _, c := range comments {
+		shown = append(shown, comment{authorship: authorshipOf(actor, c.Actor), At: c.At, Text: show(c.Text)})
+	}
+	return shown
+}

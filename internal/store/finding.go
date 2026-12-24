@@ -171,6 +171,11 @@ func scanFinding(row scanner, f *model.Finding) error {
 	return json.Unmarshal(basedOn, &f.BasedOn)
 }
 
+// closeReason is the reason of the standing verdict on the finding f.
+const closeReason = `(SELECT v.reason FROM finding_verdicts v
+	WHERE v.challenge_id = f.challenge_id AND v.finding = f.number AND v.undone_at IS NULL
+	ORDER BY v.version DESC LIMIT 1)`
+
 // countFindings sets the counts and the last finding of the given challenges of the competition.
 func (t *Tx) countFindings(competitionID string, challenges map[string]*model.BoardChallenge) error {
 	counted, err := list(t, func(row scanner, c *model.BoardChallenge) error {
