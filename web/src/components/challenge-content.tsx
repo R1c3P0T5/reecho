@@ -35,6 +35,11 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
   const connection = challenge.connection && (
     <Connection connection={challenge.connection} />
   )
+  const currentWork = (
+    <fieldset disabled={isDeleted} className="min-w-0">
+      <CurrentWork challenge={challenge} />
+    </fieldset>
+  )
   return (
     <PageContent>
       {isDeleted && <ChallengeDeleted />}
@@ -49,20 +54,22 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
       >
         <div className="page-split border-b pb-8">
           <div className="flex min-w-0 flex-col gap-6">
-            <ChallengeHeader
-              challenge={challenge}
-              actions={<ChallengeActions challenge={challenge} />}
-              editButton={
-                <EditChallenge
-                  challenge={challenge}
-                  categories={categoriesOf(control.otherChallenges)}
-                  onSave={control.edit}
-                />
-              }
-              onMove={control.move}
-              onAssign={control.assign}
-              onUnassign={control.unassign}
-            />
+            <fieldset disabled={isDeleted} className="min-w-0">
+              <ChallengeHeader
+                challenge={challenge}
+                actions={<ChallengeActions challenge={challenge} />}
+                editButton={
+                  <EditChallenge
+                    challenge={challenge}
+                    categories={categoriesOf(control.otherChallenges)}
+                    onSave={control.edit}
+                  />
+                }
+                onMove={control.move}
+                onAssign={control.assign}
+                onUnassign={control.unassign}
+              />
+            </fieldset>
             {!isWide && connection}
             <section aria-labelledby={descriptionId}>
               <h2 id={descriptionId} className="sr-only">
@@ -79,14 +86,14 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
         </div>
         <div className="page-split">
           <div className="flex min-w-0 flex-col gap-8">
-            {!isWide && <CurrentWork challenge={challenge} />}
+            {!isWide && currentWork}
             <ChallengeTimeline
               competition={competition}
               challenge={challenge}
             />
           </div>
           <aside className="flex min-w-0 flex-col gap-8">
-            {isWide && <CurrentWork challenge={challenge} />}
+            {isWide && currentWork}
             <Activity challenge={challenge} />
           </aside>
         </div>
