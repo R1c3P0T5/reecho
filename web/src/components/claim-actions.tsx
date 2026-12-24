@@ -44,7 +44,9 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
           <DropdownMenuItem
             // Starting the work can move the card, which gets a new button there.
             onClick={() =>
-              openClaimDialog(challenge, () => cardMenuButton(challenge.id))
+              openClaimDialog(challenge, {
+                elementToFocus: () => cardMenuButton(challenge.id),
+              })
             }
           >
             {text.startWork}

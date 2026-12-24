@@ -1,6 +1,7 @@
 import type { Finding } from "@/api"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { Button } from "@/components/ui/button"
+import { WorkOnFinding } from "@/components/work-on-finding"
 import { useFindingControl } from "@/hooks/use-finding-control"
 import { useText } from "@/i18n/language"
 import { judgementsOf } from "@/judgements"
@@ -24,6 +25,7 @@ export function FindingActions({ finding }: { finding: Finding }) {
           {text.edit}
         </Button>
       )}
+      {finding.status !== "closed" && <WorkOnFinding finding={finding} />}
       {judgementsOf[finding.status].map((judgement) => (
         <Button
           key={judgement}

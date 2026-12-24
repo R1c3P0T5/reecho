@@ -1,8 +1,9 @@
 import { cn } from "cn"
-import type { ReactNode } from "react"
+import { type ReactNode, useRef } from "react"
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { DialogLock, useDialogLock } from "@/hooks/use-dialog-lock"
+import { FindingNumbers, noFindings } from "@/hooks/use-finding-numbers"
 
 type Props = {
   title: string
@@ -26,6 +27,7 @@ export function TitledDialog({
   className,
   children,
 }: Props) {
+  const popup = useRef<HTMLDivElement>(null)
   const { lock, changeOpen } = useDialogLock(onOpenChange)
   return (
     <Dialog
@@ -37,13 +39,22 @@ export function TitledDialog({
       disablePointerDismissal
     >
       <DialogContent
+        ref={popup}
         showCloseButton={false}
+        initialFocus={() => firstField(popup.current)}
         finalFocus={elementToFocus}
         className={cn("max-h-dvh grid-cols-1 overflow-y-auto p-6", className)}
       >
         <DialogTitle className="leading-6">{title}</DialogTitle>
-        <DialogLock value={lock}>{children}</DialogLock>
+        {/* A link would lead to a finding behind the dialog. */}
+        <FindingNumbers value={noFindings}>
+          <DialogLock value={lock}>{children}</DialogLock>
+        </FindingNumbers>
       </DialogContent>
     </Dialog>
   )
 }
+
+/** A text above the form takes the focus too, as the keyboard scrolls it. */
+const firstField = (popup: HTMLElement | null) =>
+  popup?.querySelector<HTMLElement>("form :is(input, textarea, button)") ?? null
