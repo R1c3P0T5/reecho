@@ -24,8 +24,14 @@ var (
 	repeatableChanges = &mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}
 )
 
+// idempotencyKey is part of the input of each write that a retry would repeat.
+type idempotencyKey string
+
 var inputSchemas = map[reflect.Type]*jsonschema.Schema{
+	reflect.TypeFor[idempotencyKey]():       {Type: "string", MaxLength: new(200)},
 	reflect.TypeFor[claimedFinding]():       {Types: []string{"integer", "null"}},
+	reflect.TypeFor[model.FindingStatus]():  {Type: "string", Enum: []any{"open", "confirmed", "closed"}},
+	reflect.TypeFor[model.CloseReason]():    {Type: "string", Enum: []any{"dead_end", "invalid", "duplicate"}},
 	reflect.TypeFor[model.ChallengeState](): {Type: "string", Enum: []any{"open", "doing", "stuck", "review", "solved", "closed"}},
 }
 
@@ -41,6 +47,11 @@ type tools struct {
 	actorOf func(context.Context) service.Actor
 }
 
+// invalidCall is a call that no operation of the service matches.
+type invalidCall string
+
+func (m invalidCall) Error() string { return string(m) }
+
 // explained tells an agent more about an error than the service can.
 type explained struct {
 	error
@@ -48,6 +59,14 @@ type explained struct {
 }
 
 func (e explained) Unwrap() error { return e.error }
+
+// conflict is a write that is based on old content. The result shows the current content.
+type conflict struct {
+	error
+	current any
+}
+
+func (c conflict) Unwrap() error { return c.error }
 
 // toolResult is what every tool returns. A model must read the notice first.
 type toolResult struct {
@@ -120,10 +139,18 @@ func refuse(tool string, err error) *mcp.CallToolResult {
 	message := service.InternalErrorMessage
 	if refusal, ok := service.RefusalOf(err); ok {
 		message = refusal.Code + ": " + messageForAgent(err, refusal)
+	} else if wrong, ok := errors.AsType[invalidCall](err); ok {
+		message = wrong.Error()
 	} else if !errors.Is(err, context.Canceled) {
 		log.Error("mcpserver", "%s failed, %v", tool, err)
 	}
-	return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: message}}}
+	result := &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: message}}}
+	if stale, ok := errors.AsType[conflict](err); ok {
+		if text, err := encode(toolResult{notice, stale.current}); err == nil {
+			result.Content = append(result.Content, text)
+		}
+	}
+	return result
 }
 
 func messageForAgent(err error, refusal service.Refusal) string {
