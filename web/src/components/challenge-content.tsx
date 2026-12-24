@@ -1,7 +1,7 @@
 import { useId } from "react"
 
 import type { BoardCompetition, FullChallenge } from "@/api"
-import { boardEvents } from "@/board-events"
+import { boardEvents, competitionEvents } from "@/board-events"
 import { categoriesOf } from "@/categories"
 import { Activity } from "@/components/activity"
 import { ChallengeActions } from "@/components/challenge-actions"
@@ -29,8 +29,21 @@ type Props = {
 export function ChallengeContent({ competition, challenge, control }: Props) {
   const text = useText()
   const descriptionId = useId()
-  const { isDeleted, refresh, refreshFailure, hasSeen } = control
-  useTeamEvents(competition.team, boardEvents, refresh, hasSeen, challenge.id)
+  const { isDeleted, refreshFailure } = control
+  const { team } = competition
+  useTeamEvents(
+    team,
+    boardEvents,
+    control.refresh,
+    control.hasSeen,
+    challenge.id
+  )
+  useTeamEvents(
+    team,
+    competitionEvents,
+    control.refreshBoard,
+    control.hasSeenOnBoard
+  )
   const isWide = useIsWide()
   const connection = challenge.connection && (
     <Connection connection={challenge.connection} />
@@ -44,7 +57,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
     <PageContent>
       {isDeleted && <ChallengeDeleted />}
       {refreshFailure && (
-        <RefreshFailure failure={refreshFailure} onRetry={refresh} />
+        <RefreshFailure failure={refreshFailure} onRetry={control.refreshAll} />
       )}
       <ClaimControls
         challenges={[challenge]}

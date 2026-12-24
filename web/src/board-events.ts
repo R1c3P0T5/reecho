@@ -20,3 +20,11 @@ export const boardEvents = [
   "verdict_undone",
   "commented",
 ] as const
+
+/** The events that can change the competition or the details of its challenges. */
+export const competitionEvents = [
+  "competition_changed",
+  "challenge_added",
+  "challenge_updated",
+  "challenge_deleted",
+] as const
