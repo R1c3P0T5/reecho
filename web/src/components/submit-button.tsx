@@ -1,13 +1,7 @@
-import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
+import { PendingButton } from "@/components/pending-button"
 
 type Props = { label: string; pendingLabel: string; pending: boolean }
 
-export function SubmitButton({ label, pendingLabel, pending }: Props) {
-  return (
-    <Button type="submit" size="lg" disabled={pending} focusableWhenDisabled>
-      {pending ? pendingLabel : label}
-      {pending && <Spinner aria-hidden="true" data-icon="inline-end" />}
-    </Button>
-  )
+export function SubmitButton(props: Props) {
+  return <PendingButton type="submit" {...props} />
 }
