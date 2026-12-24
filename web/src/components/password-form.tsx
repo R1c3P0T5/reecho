@@ -1,5 +1,5 @@
 import { Form } from "@base-ui/react/form"
-import { type ReactNode, useMemo } from "react"
+import { type ReactNode, useMemo, useRef } from "react"
 
 import { changePassword, minPasswordLength } from "@/api"
 import { FormFailure } from "@/components/form-failure"
@@ -13,7 +13,8 @@ type Passwords = { current: string; next: string }
 type Props = {
   userName: string
   submitLabel: string
-  secondaryAction: ReactNode
+  secondaryAction?: ReactNode
+  autoFocus?: boolean
   onChanged: () => void
 }
 
@@ -21,12 +22,15 @@ export function PasswordForm({
   userName,
   submitLabel,
   secondaryAction,
+  autoFocus,
   onChanged,
 }: Props) {
   const text = useText()
+  const form = useRef<HTMLFormElement>(null)
   const { submit, failure, pending } = useSubmit<Passwords>(
     async ({ current, next }) => {
       await changePassword(current, next)
+      form.current?.reset()
       onChanged()
     }
   )
@@ -45,6 +49,7 @@ export function PasswordForm({
 
   return (
     <Form<Passwords>
+      ref={form}
       errors={fieldErrors}
       onFormSubmit={submit}
       className="flex flex-col gap-4"
@@ -62,7 +67,7 @@ export function PasswordForm({
         label={text.currentPassword}
         validate={(current) => (current ? null : text.currentPasswordMissing)}
         autoComplete="current-password"
-        autoFocus
+        autoFocus={autoFocus}
       />
       <PasswordField
         name="next"
