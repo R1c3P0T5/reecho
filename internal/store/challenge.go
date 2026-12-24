@@ -25,6 +25,11 @@ func (t *Tx) UpdateChallenge(c model.Challenge) error {
 		c.Name, c.Category, c.Points, c.Connection, c.Version, c.Description, c.ID)
 }
 
+func (t *Tx) SetChallengeState(challengeID string, state model.ChallengeState, since time.Time, note string) error {
+	return t.exec("UPDATE challenges SET state = ?, state_since = ?, state_note = ? WHERE id = ?",
+		state, since.Unix(), note, challengeID)
+}
+
 func (t *Tx) DeleteChallenge(challengeID string) error {
 	return t.exec("DELETE FROM challenges WHERE id = ?", challengeID)
 }

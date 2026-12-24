@@ -39,6 +39,15 @@ type editChallengeInput struct {
 	}
 }
 
+type moveChallengeInput struct {
+	ChallengeID string `path:"challenge"`
+	Body        struct {
+		From model.ChallengeState `json:"from" enum:"open,doing,stuck,review,solved,closed"`
+		To   model.ChallengeState `json:"to" enum:"open,doing,stuck,review,solved,closed"`
+		Note string               `json:"note,omitempty" doc:"Replaces the state note, required to close. Kept in the event log of the team, so it must not hold a flag"`
+	}
+}
+
 // pointsEdit tells null, which clears the points, from an absent field.
 type pointsEdit struct {
 	points **int64
@@ -88,6 +97,13 @@ func (v v1) registerChallenges(api huma.API) {
 		Errors:      challengeWriteErrors,
 	}, v.editChallenge)
 	huma.Register(api, huma.Operation{
+		OperationID: "move-challenge",
+		Method:      http.MethodPut,
+		Path:        "/challenges/{challenge}/state",
+		Summary:     "Move a challenge to a state",
+		Errors:      challengeWriteErrors,
+	}, v.moveChallenge)
+	huma.Register(api, huma.Operation{
 		OperationID: "delete-challenge",
 		Method:      http.MethodDelete,
 		Path:        "/challenges/{challenge}",
@@ -126,6 +142,15 @@ func (v v1) editChallenge(ctx context.Context, input *editChallengeInput) (*chal
 		Connection:  input.Body.Connection,
 		Points:      input.Body.Points.points,
 	})
+	if err != nil {
+		return nil, err
+	}
+	return &challengeOutput{Body: challenge}, nil
+}
+
+func (v v1) moveChallenge(ctx context.Context, input *moveChallengeInput) (*challengeOutput, error) {
+	body := input.Body
+	challenge, err := v.service.MoveChallenge(ctx, actorFrom(ctx), input.ChallengeID, body.From, body.To, body.Note)
 	if err != nil {
 		return nil, err
 	}

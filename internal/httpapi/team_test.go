@@ -44,6 +44,7 @@ var teamRoutes = []struct {
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
 	{route: "PATCH /challenges/{challenge}", body: `{"version":1,"name":"Baby pwn 2"}`},
+	{route: "PUT /challenges/{challenge}/state", body: `{"from":"open","to":"solved"}`},
 	{route: "GET /challenges/{challenge}/events"},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},

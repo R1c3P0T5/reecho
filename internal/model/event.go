@@ -10,6 +10,7 @@ const (
 	EventInviteDeleted      EventType = "invite_deleted"
 	EventChallengeAdded     EventType = "challenge_added"
 	EventChallengeUpdated   EventType = "challenge_updated"
+	EventChallengeMoved     EventType = "challenge_moved"
 	EventChallengeDeleted   EventType = "challenge_deleted"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
