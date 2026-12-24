@@ -1,19 +1,23 @@
 import { useSyncExternalStore } from "react"
 
+import { onClockAdjusted, serverNow } from "@/server-clock"
+
 const refreshIntervalMs = 15_000
 
 const listeners = new Set<() => void>()
 let timer: ReturnType<typeof setInterval> | undefined
-let now = Date.now()
+let now = serverNow()
 
 function tick() {
-  now = Date.now()
+  now = serverNow()
   for (const listener of listeners) listener()
 }
 
+onClockAdjusted(tick)
+
 function subscribe(listener: () => void) {
   if (listeners.size === 0) {
-    now = Date.now()
+    now = serverNow()
     timer = setInterval(tick, refreshIntervalMs)
   }
   listeners.add(listener)

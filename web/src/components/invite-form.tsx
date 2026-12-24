@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
+import { serverNow } from "@/server-clock"
 
 const dayMs = 24 * 60 * 60 * 1000
 
@@ -21,7 +22,7 @@ export function InviteForm({ onSubmit }: Props) {
     ({ name, days, uses }) =>
       onSubmit({
         name,
-        expires_at: new Date(Date.now() + days * dayMs).toISOString(),
+        expires_at: new Date(serverNow() + days * dayMs).toISOString(),
         uses: Number(uses),
       })
   )

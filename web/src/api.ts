@@ -1,3 +1,5 @@
+import { adjustClock } from "@/server-clock"
+
 // Exceeds the server's 8-second wait before it answers busy.
 const requestTimeoutMs = 20_000
 
@@ -297,6 +299,7 @@ export function onSessionError(listener: typeof sessionErrorListener) {
 }
 
 async function request(method: string, path: string, body?: unknown) {
+  const requestedAt = Date.now()
   let response: Response
   try {
     response = await fetch(`/api/v1${path}`, {
@@ -309,6 +312,7 @@ async function request(method: string, path: string, body?: unknown) {
   } catch {
     throw new RequestError()
   }
+  adjustClock(response, requestedAt)
   if (response.ok) return response
   // A proxy answers errors in its own format.
   const answer = await response.json().catch(() => undefined)
