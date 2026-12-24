@@ -8,6 +8,7 @@ export const maxAgentsOfMember = 20
 export const maxInviteUses = 100
 export const maxPoints = 1_000_000
 export const maxDescriptionBytes = 64 * 1024
+export const maxFindingBodyBytes = 64 * 1024
 
 /** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
@@ -219,12 +220,15 @@ export type Comment = {
   at: string
 }
 
-export type Finding = {
-  number: number
+export type FindingDetails = {
   title: string
   body: string
   /** The numbers of the earlier findings that it builds on. */
   based_on: number[]
+}
+
+export type Finding = FindingDetails & {
+  number: number
   actor: Actor
   at: string
   status: FindingStatus
@@ -364,6 +368,7 @@ export const isOutdated = (error: unknown) =>
     "version_conflict",
     "challenge_finished",
     "claim_ended",
+    "finding_judged",
   ].includes(error.code ?? "")
 
 let sessionErrorListener = (_code: SessionErrorCode) => {}
@@ -518,6 +523,22 @@ export const moveChallenge = (
   id: string,
   move: { from: ChallengeState; to: ChallengeState; note: string }
 ) => requestJson<FullChallenge>("PUT", `/challenges/${id}/state`, move)
+
+export const addFinding = (challengeId: string, details: FindingDetails) =>
+  requestJson<Finding>("POST", `/challenges/${challengeId}/findings`, details)
+
+/** Fails when the finding has a newer version, or is no longer open. */
+export const editFinding = (
+  challengeId: string,
+  number: number,
+  version: number,
+  changes: Partial<FindingDetails>
+) =>
+  requestJson<Finding>(
+    "PATCH",
+    `/challenges/${challengeId}/findings/${number}`,
+    { version, ...changes }
+  )
 
 export const claimWork = async (challengeId: string, work: ClaimDetails) => {
   const path = `/challenges/${challengeId}/claims`

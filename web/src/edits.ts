@@ -1,4 +1,4 @@
-import type { ChallengeDetails } from "@/api"
+import type { ChallengeDetails, FindingDetails } from "@/api"
 
 /** Gives each field that a form edits as it is after the form and the server have handled it. */
 export type Fields<Details> = {
@@ -6,8 +6,7 @@ export type Fields<Details> = {
 }
 
 const trimmed = (value: string) => value.trim()
-export const withPlainLineEnds = (value: string) =>
-  value.replace(/\r\n?/g, "\n")
+const withPlainLineEnds = (value: string) => value.replace(/\r\n?/g, "\n")
 
 export type ChallengeField = keyof ChallengeDetails
 
@@ -17,6 +16,12 @@ export const challengeFields: Fields<ChallengeDetails> = {
   points: (points) => points,
   connection: trimmed,
   description: withPlainLineEnds,
+}
+
+export const findingFields: Fields<FindingDetails> = {
+  title: trimmed,
+  body: withPlainLineEnds,
+  based_on: (numbers) => numbers.toSorted((a, b) => a - b).join(),
 }
 
 const namesOf = <Details>(fields: Fields<Details>) =>

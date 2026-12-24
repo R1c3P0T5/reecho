@@ -2,6 +2,7 @@ import { useParams } from "react-router"
 
 import type { User } from "@/api"
 import { ChallengeContent } from "@/components/challenge-content"
+import { DeletedChallenge } from "@/components/challenge-fieldset"
 import { CompetitionFrame } from "@/components/competition-frame"
 import { useChallenge } from "@/hooks/use-challenge"
 
@@ -18,12 +19,14 @@ export function ChallengePage({ user, onLeave }: Props) {
       onRetry={control.retry}
     >
       {({ challenge, competition }) => (
-        <ChallengeContent
-          key={challenge.id}
-          competition={competition}
-          challenge={challenge}
-          control={control}
-        />
+        <DeletedChallenge value={control.isDeleted}>
+          <ChallengeContent
+            key={challenge.id}
+            competition={competition}
+            challenge={challenge}
+            control={control}
+          />
+        </DeletedChallenge>
       )}
     </CompetitionFrame>
   )

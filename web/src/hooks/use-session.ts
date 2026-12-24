@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { getMe, onSessionError, type RequestError, type User } from "@/api"
+import { removeDrafts } from "@/drafts"
 import { useAnyTeamEvents } from "@/hooks/use-team-events"
 
 const membershipEvents = ["team_changed", "member_changed"] as const
@@ -50,11 +51,15 @@ export function useSession() {
       if (code === "unauthenticated") otherTabs.postMessage(code)
       recheck()
     })
-    otherTabs.addEventListener("message", recheck)
+    const follow = ({ data }: MessageEvent) => {
+      if (data === "logged-out") removeDrafts()
+      recheck()
+    }
+    otherTabs.addEventListener("message", follow)
     addEventListener("focus", recheck)
     recheck()
     return () => {
-      otherTabs.removeEventListener("message", recheck)
+      otherTabs.removeEventListener("message", follow)
       removeEventListener("focus", recheck)
     }
   }, [recheck])
@@ -78,7 +83,10 @@ export function useSession() {
       refresh()
     },
     enter: (user: User) => replace({ state: "logged-in", user }),
-    leave: () => replace({ state: "logged-out", expired: false }),
+    leave: () => {
+      removeDrafts()
+      replace({ state: "logged-out", expired: false })
+    },
   }
 }
 

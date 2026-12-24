@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react"
 
 import {
+  addFinding,
   assignChallenge,
   type Board,
   type Challenge,
   type ChallengeDetails,
   type ChallengeState,
   editChallenge,
+  editFinding,
+  type FindingDetails,
   type FullChallenge,
   getBoard,
   getChallenge,
@@ -16,6 +19,7 @@ import {
   unassignChallenge,
 } from "@/api"
 import { claimChanges } from "@/claims"
+import { withFinding } from "@/findings"
 import { covers, type Loaded, useLoaded } from "@/hooks/use-loaded"
 
 async function loadChallenge(id: string) {
@@ -111,6 +115,17 @@ export function useChallenge(id: string) {
     await Promise.all([refresh(), board.refresh()])
   }
 
+  const saveFinding = async (
+    number: number,
+    version: number,
+    changes: Partial<FindingDetails>
+  ) => {
+    await changeChallenge(
+      editFinding(id, number, version, changes),
+      withFinding
+    )
+  }
+
   const challenges = shown.state === "loaded" ? shown.value.challenges : []
   return {
     loaded: shown,
@@ -132,6 +147,9 @@ export function useChallenge(id: string) {
     move,
     assign,
     unassign,
+    addFinding: (details: FindingDetails) =>
+      changeChallenge(addFinding(id, details), withFinding),
+    editFinding: saveFinding,
     ...claimChanges<FullChallenge>(changeChallenge),
   }
 }

@@ -1,6 +1,7 @@
 import {
   maxAgentsOfMember,
   maxDescriptionBytes,
+  maxFindingBodyBytes,
   maxInviteUses,
   maxPoints,
   minPasswordLength,
@@ -78,6 +79,14 @@ export const en = {
     invalid_description: `The description is longer than ${maxDescriptionBytes / 1024} KiB.`,
     state_changed:
       "Someone else moved this challenge first. Check where it is now, then try again.",
+    invalid_finding_title:
+      "Use 1 to 200 characters. At least one must be visible, and none may be a control character.",
+    invalid_finding_body: `The text is longer than ${maxFindingBodyBytes / 1024} KiB.`,
+    invalid_based_on: "Choose earlier findings of this challenge.",
+    too_many_findings:
+      "This challenge has as many findings as it can hold, 500.",
+    finding_not_open:
+      "Someone judged this finding while you were editing. Only an open finding can be edited, so reopen it first.",
     invalid_claim_note: "Use at most 200 characters and no control characters.",
     invalid_claim_minutes: "Choose from 5 minutes to 4 hours.",
     challenge_finished: "This challenge is solved or closed by now.",
@@ -414,6 +423,18 @@ export const en = {
   overturned: "Overturned",
   reopened: "Reopened",
   undoneAgo: (age: string) => `Undone ${age} ago`,
+  newFinding: "New finding",
+  editFinding: (finding: string) => `Edit ${finding}`,
+  findingTitle: "Title",
+  findingTitleHint: "What you found, in one line. Do not put a flag in it.",
+  findingTitleMissing: "Enter what you found.",
+  findingBody: "Details",
+  basedOnLabel: "Based on",
+  basedOnHint: "The earlier findings that led to this one.",
+  removeBasis: (finding: string) => `Remove ${finding}`,
+  noSuchFinding: "No finding matches.",
+  add: "Add",
+  adding: "Adding",
   basedOn: "Based on ",
   ledTo: "Led to ",
   basisOverturned: "overturned",
@@ -471,6 +492,7 @@ export const en = {
     discard: "Discard",
   },
   editConflict: {
+    finding: "Someone else changed this finding while you were editing",
     challenge: "Someone else changed this challenge while you were editing",
     detail:
       "Nothing is saved yet. Your changes are still below. Check them, then save again.",
