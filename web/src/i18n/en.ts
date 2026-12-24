@@ -29,10 +29,10 @@ export const en = {
     reason: "This password is temporary. Replace it to continue.",
     submit: "Save and continue",
   },
-  noAnswer: (host: string) =>
-    `No answer from ${host}. Check that Reecho is running.`,
-  unexpectedAnswer: (httpStatus: number) =>
-    `Unexpected answer, HTTP ${httpStatus}. Check the Reecho or proxy log.`,
+  noResponse: (host: string) =>
+    `No response from ${host}. Check that Reecho is running.`,
+  unexpectedResponse: (httpStatus: number) =>
+    `Unexpected response, HTTP ${httpStatus}. Check the Reecho or proxy log.`,
   // Keys are server error codes.
   errors: {
     wrong_credentials: "Wrong name or password.",
@@ -43,7 +43,7 @@ export const en = {
       "Use 1 to 64 characters. At least one must be visible, and none may be a control character.",
     invalid_handle:
       "Use 1 to 32 letters, digits, dots, dashes or underscores, and not just one or two dots.",
-    handle_taken: "This address name is taken. Choose another one.",
+    handle_taken: "This URL name is taken. Choose another one.",
     version_conflict:
       "Someone else has changed this. Copy what you want to keep, then close this and open it again.",
     invalid_times: "The end must be after the start.",
@@ -84,7 +84,7 @@ export const en = {
   pageNotFound: {
     title: "Page not found",
     detail:
-      "There is no page at this address, or it belongs to a team that you are not in.",
+      "There is no page at this URL, or it belongs to a team that you are not in.",
   },
   noEvents: "Nothing recorded yet.",
   showOlderEvents: "Show older",
@@ -107,8 +107,8 @@ export const en = {
       passwordReset: "The password of {subject} was reset on the server",
       renamed: "{from} changed their name to {to}",
       renameRefused: "Name change by {subject} refused: wrong password",
-      unknownAbout: "Something that this page cannot name, about {subject}",
-      unknown: "Something that this page cannot name",
+      unknownAbout: "Unrecognized event, about {subject}",
+      unknown: "Unrecognized event",
       nowNamed: ", now {subject}",
       doneBy: " (by {actor})",
     },
@@ -143,13 +143,12 @@ export const en = {
   newTeam: "New team",
   teamName: "Team name",
   teamNameMissing: "Enter a team name.",
-  handle: "Address name",
+  handle: "URL name",
   handleRule: "1 to 32 letters, digits, dots, dashes or underscores.",
-  handleMissing: "Enter an address name.",
-  teamAddress: (handle: string) =>
-    `Addresses of the team start with /teams/${handle}.`,
-  changedTeamAddress: (handle: string) =>
-    `Addresses of the team start with /teams/${handle}. If you change this, old links stop working.`,
+  handleMissing: "Enter a URL name.",
+  teamUrl: (handle: string) => `URLs of the team start with /teams/${handle}.`,
+  changedTeamUrl: (handle: string) =>
+    `URLs of the team start with /teams/${handle}. If you change this, old links stop working.`,
   save: "Save",
   edit: "Edit",
   actionsFor: (name: string) => `Actions for ${name}`,
@@ -181,9 +180,8 @@ export const en = {
       teamCreated: "{actor} created the team {to}",
       teamRenamed: "{actor} renamed the team from {from} to {to}",
       handleChanged:
-        "{actor} changed the address name of the team from {fromHandle} to {toHandle}",
-      alsoHandleChanged:
-        ", and its address name from {fromHandle} to {toHandle}",
+        "{actor} changed the URL name of the team from {fromHandle} to {toHandle}",
+      alsoHandleChanged: ", and its URL name from {fromHandle} to {toHandle}",
       joined: "{member} joined, invited by {inviter}",
       withInvite: " with the invite {invite}",
       joinedAsCaptain: "{member} joined as captain",
@@ -205,12 +203,12 @@ export const en = {
     changed: (fields: string) => `. Changed: ${fields}`,
     // Keys are field names of the server.
     competitionFields: {
-      handle: "address name",
+      handle: "URL name",
       starts_at: "start",
       ends_at: "end",
       format: "format",
       website: "website",
-      ctftime_url: "CTFtime address",
+      ctftime_url: "CTFtime URL",
       weight: "CTFtime weight",
       team_size: "team size",
       flag_format: "flag format",
@@ -229,13 +227,13 @@ export const en = {
     action: "Make captain",
   },
   makeMember: {
-    title: "Take the captain role away?",
+    title: "Remove captain role?",
     consequence:
       "They stay in the team, but can no longer manage members and invites or delete competitions.",
     action: "Make member",
   },
   stepDown: {
-    title: "Give up your captain role?",
+    title: "Step down as captain?",
     consequence:
       "You stay in the team. Only another captain can make you captain again.",
     action: "Step down as captain",
@@ -273,8 +271,7 @@ export const en = {
     link: "Invite link",
     copy: "Copy",
     copied: "Copied.",
-    copyFailed:
-      "The browser refused to copy. The link is selected, copy it yourself.",
+    copyFailed: "Could not copy. The text is selected; copy it manually.",
     done: "Done",
   },
   deleteInvite: {
