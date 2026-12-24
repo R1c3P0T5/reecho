@@ -24,9 +24,14 @@ func openService(t *testing.T, path string) *Service {
 	return s
 }
 
+func openEmptyService(t *testing.T) *Service {
+	t.Helper()
+	return openService(t, filepath.Join(t.TempDir(), "reecho.db"))
+}
+
 func openServiceWithAdmin(t *testing.T) *Service {
 	t.Helper()
-	s := openService(t, filepath.Join(t.TempDir(), "reecho.db"))
+	s := openEmptyService(t)
 	if _, err := s.CreateFirstUser(t.Context(), "admin", firstPassword); err != nil {
 		t.Fatal(err)
 	}
@@ -73,14 +78,14 @@ func TestExpiredSessionIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Me(actor); !errors.Is(err, ErrUnauthenticated) {
+	if _, err := s.Me(t.Context(), actor); !errors.Is(err, ErrUnauthenticated) {
 		t.Errorf("an expired session got %v", err)
 	}
 }
 
 func TestPasswordChangeRequiredBlocksActions(t *testing.T) {
 	actor := Actor{user: model.User{ID: 1, PasswordChangeRequired: true}}
-	if err := authorize(actor, "create team"); !errors.Is(err, ErrPasswordChangeRequired) {
+	if err := authorize(actor, createTeam, noRole); !errors.Is(err, ErrPasswordChangeRequired) {
 		t.Errorf("an action before the password change got %v", err)
 	}
 }
@@ -101,7 +106,7 @@ func TestNewPasswordEndsSessions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := s.Me(actor); !errors.Is(err, want) {
+		if _, err := s.Me(t.Context(), actor); !errors.Is(err, want) {
 			t.Errorf("%s: got %v, want %v", when, err, want)
 		}
 	}

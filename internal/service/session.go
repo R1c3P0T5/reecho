@@ -32,30 +32,28 @@ type Session struct {
 	ExpiresAt time.Time
 }
 
-func (s *Service) LogIn(ctx context.Context, name, password string) (Session, model.User, error) {
+func (s *Service) LogIn(ctx context.Context, name, password string) (session Session, account model.Account, err error) {
 	checkedHash, err := s.checkCredentials(ctx, name, password)
 	if err != nil {
-		return Session{}, model.User{}, err
+		return Session{}, model.Account{}, err
 	}
 
-	var session Session
-	var user model.User
-	err = s.store.Write(ctx, func(tx *store.Tx) (err error) {
-		var latestHash string
-		if user, latestHash, err = tx.UserByName(name); err != nil {
+	err = s.store.Write(ctx, func(tx *store.Tx) error {
+		user, latestHash, err := tx.UserByName(name)
+		if err != nil {
 			return err
 		}
 		// A session created after a reset must not come from the old password.
 		if latestHash != checkedHash {
 			return ErrWrongCredentials
 		}
-		session, err = startSession(tx, user.ID)
+		if session, err = startSession(tx, user.ID); err != nil {
+			return err
+		}
+		account, err = accountOf(tx, user)
 		return err
 	})
-	if err != nil {
-		return Session{}, model.User{}, err
-	}
-	return session, user, nil
+	return session, account, err
 }
 
 func startSession(tx *store.Tx, userID int64) (Session, error) {
@@ -99,6 +97,8 @@ func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 	return s.store.Write(ctx, func(tx *store.Tx) error { return tx.DeleteSession(actor.tokenHash) })
 }
 
+func (a Actor) LoggedIn() bool { return a.user.ID != 0 }
+
 func (s *Service) Authenticate(ctx context.Context, sessionToken string) (Actor, error) {
 	if sessionToken == "" {
 		return Actor{}, nil
@@ -114,11 +114,20 @@ func (s *Service) Authenticate(ctx context.Context, sessionToken string) (Actor,
 	return actor, err
 }
 
-func (s *Service) Me(actor Actor) (model.User, error) {
-	if err := authorize(actor, viewSelf); err != nil {
-		return model.User{}, err
+func (s *Service) Me(ctx context.Context, actor Actor) (account model.Account, err error) {
+	if err := authorize(actor, viewSelf, noRole); err != nil {
+		return model.Account{}, err
 	}
-	return actor.user, nil
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		account, err = accountOf(tx, actor.user)
+		return err
+	})
+	return account, err
+}
+
+func accountOf(tx *store.Tx, user model.User) (model.Account, error) {
+	teams, err := tx.Memberships(user.ID)
+	return model.Account{User: user, Teams: teams}, err
 }
 
 func newToken() string {

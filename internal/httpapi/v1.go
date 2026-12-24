@@ -27,13 +27,15 @@ var credentialsErrors = []int{
 	http.StatusServiceUnavailable,
 }
 
+var noLogin = []map[string][]string{}
+
 type v1 struct {
 	service        *service.Service
 	insecureCookie bool
 }
 
-type userOutput struct {
-	Body model.User
+type accountOutput struct {
+	Body model.Account
 }
 
 type logInInput struct {
@@ -45,7 +47,7 @@ type logInInput struct {
 
 type logInOutput struct {
 	SetCookie http.Cookie `header:"Set-Cookie"`
-	Body      model.User
+	Body      model.Account
 }
 
 type logOutOutput struct {
@@ -69,10 +71,9 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 		"session": {Type: "apiKey", In: "cookie", Name: sessionCookieName(insecureCookie)},
 	}
 	config.Security = []map[string][]string{{"session": {}}}
-	noLogin := []map[string][]string{}
 	api := humachi.New(router, config)
 	handlers := v1{s, insecureCookie}
-	limitAttempts := huma.Middlewares{limitPasswordAttempts(api)}
+	limitAttempts := huma.Middlewares{limitAttemptsPerClient(api)}
 
 	huma.Register(api, huma.Operation{
 		OperationID:  "log-in",
@@ -96,7 +97,7 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 		OperationID: "get-me",
 		Method:      http.MethodGet,
 		Path:        "/me",
-		Summary:     "Get the logged-in user",
+		Summary:     "Get the logged-in user and their teams",
 		Errors:      []int{http.StatusUnauthorized},
 	}, handlers.me)
 	huma.Register(api, huma.Operation{
@@ -108,6 +109,9 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 		MaxBodyBytes: maxCredentialsBytes,
 		Errors:       credentialsErrors,
 	}, handlers.changePassword)
+
+	handlers.registerTeams(api)
+	handlers.registerInvites(api, limitAttempts)
 
 	router.Get("/openapi.json", serveDocument(api.OpenAPI()))
 }
@@ -125,12 +129,11 @@ func serveDocument(document *huma.OpenAPI) http.HandlerFunc {
 }
 
 func (v v1) logIn(ctx context.Context, input *logInInput) (*logInOutput, error) {
-	session, user, err := v.service.LogIn(ctx, input.Body.Name, input.Body.Password)
+	session, account, err := v.service.LogIn(ctx, input.Body.Name, input.Body.Password)
 	if err != nil {
 		return nil, err
 	}
-	maxAge := int(time.Until(session.ExpiresAt).Seconds())
-	return &logInOutput{SetCookie: v.sessionCookie(session.Token, maxAge), Body: user}, nil
+	return &logInOutput{SetCookie: v.newSessionCookie(session), Body: account}, nil
 }
 
 func (v v1) logOut(ctx context.Context, _ *struct{}) (*logOutOutput, error) {
@@ -140,17 +143,21 @@ func (v v1) logOut(ctx context.Context, _ *struct{}) (*logOutOutput, error) {
 	return &logOutOutput{SetCookie: v.sessionCookie("", -1)}, nil
 }
 
-func (v v1) me(ctx context.Context, _ *struct{}) (*userOutput, error) {
-	user, err := v.service.Me(actorFrom(ctx))
+func (v v1) me(ctx context.Context, _ *struct{}) (*accountOutput, error) {
+	account, err := v.service.Me(ctx, actorFrom(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return &userOutput{Body: user}, nil
+	return &accountOutput{Body: account}, nil
 }
 
 func (v v1) changePassword(ctx context.Context, input *changePasswordInput) (*struct{}, error) {
 	body := input.Body
 	return nil, v.service.ChangePassword(ctx, actorFrom(ctx), body.CurrentPassword, body.NewPassword)
+}
+
+func (v v1) newSessionCookie(session service.Session) http.Cookie {
+	return v.sessionCookie(session.Token, int(time.Until(session.ExpiresAt).Seconds()))
 }
 
 func (v v1) sessionCookie(value string, maxAge int) http.Cookie {

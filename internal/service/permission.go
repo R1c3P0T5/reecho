@@ -1,11 +1,19 @@
 package service
 
-import "errors"
+import (
+	"context"
+	"errors"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
 
 var (
 	ErrUnauthenticated        = errors.New("log in first")
 	ErrPasswordChangeRequired = errors.New("change the password first")
 	ErrForbidden              = errors.New("this account may not do that")
+	// ErrNotFound answers for a missing object and for one of another team alike.
+	ErrNotFound = store.ErrNotFound
 )
 
 type action string
@@ -13,23 +21,72 @@ type action string
 const (
 	viewSelf          action = "view self"
 	changeOwnPassword action = "change own password"
+	createTeam        action = "create team"
+	viewTeam          action = "view team"
+	renameTeam        action = "rename team"
+	manageInvites     action = "manage invites"
+	joinTeam          action = "join team"
 )
 
-var permissions = map[action]struct{ beforePasswordChange bool }{
-	viewSelf:          {beforePasswordChange: true},
-	changeOwnPassword: {beforePasswordChange: true},
+type audience int
+
+const (
+	nobody audience = iota
+	users
+	members
+	captains
+)
+
+var permissions = map[action]struct {
+	allowed              audience
+	beforePasswordChange bool
+}{
+	viewSelf:          {allowed: users, beforePasswordChange: true},
+	changeOwnPassword: {allowed: users, beforePasswordChange: true},
+	createTeam:        {allowed: users},
+	viewTeam:          {allowed: members},
+	renameTeam:        {allowed: captains},
+	manageInvites:     {allowed: captains},
+	joinTeam:          {allowed: users},
 }
 
-func authorize(actor Actor, act action) error {
-	if actor.user.ID == 0 {
+const noRole model.Role = ""
+
+// authorize takes the role of the actor in the team that owns the object.
+func authorize(actor Actor, act action, role model.Role) error {
+	if !actor.LoggedIn() {
 		return ErrUnauthenticated
 	}
-	permission, listed := permissions[act]
+	permission := permissions[act]
 	if actor.user.PasswordChangeRequired && !permission.beforePasswordChange {
 		return ErrPasswordChangeRequired
 	}
-	if !listed {
-		return ErrForbidden
+	switch permission.allowed {
+	case users:
+		return nil
+	case members, captains:
+		if role == noRole {
+			return ErrNotFound
+		}
+		if role == model.RoleCaptain || permission.allowed == members {
+			return nil
+		}
 	}
-	return nil
+	return ErrForbidden
+}
+
+func authorizeInTeam(tx *store.Tx, actor Actor, act action, teamID int64) error {
+	role, err := tx.MemberRole(teamID, actor.user.ID)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	return authorize(actor, act, role)
+}
+
+// writeAs lets nobody without a login wait for the write lock. fn still authorizes the actor.
+func (s *Service) writeAs(ctx context.Context, actor Actor, fn func(*store.Tx) error) error {
+	if !actor.LoggedIn() {
+		return ErrUnauthenticated
+	}
+	return s.store.Write(ctx, fn)
 }

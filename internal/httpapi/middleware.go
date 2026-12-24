@@ -14,7 +14,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
-const passwordAttemptsPerMinute = 20
+const attemptsPerMinute = 20
 
 const contentSecurityPolicy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; " +
 	"img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
@@ -54,13 +54,13 @@ func actorFrom(ctx context.Context) service.Actor {
 	return actor
 }
 
-func limitPasswordAttempts(api huma.API) func(huma.Context, func(huma.Context)) {
-	limiter := httprate.NewRateLimiter(passwordAttemptsPerMinute, time.Minute)
+func limitAttemptsPerClient(api huma.API) func(huma.Context, func(huma.Context)) {
+	limiter := httprate.NewRateLimiter(attemptsPerMinute, time.Minute)
 	return func(ctx huma.Context, next func(huma.Context)) {
 		r, w := humachi.Unwrap(ctx)
 		client := httprate.CanonicalizeIP(middleware.GetClientIP(r.Context()))
 		if limiter.OnLimit(w, r, client) {
-			_ = huma.WriteErr(api, ctx, http.StatusTooManyRequests, "too many password attempts, wait a minute")
+			_ = huma.WriteErr(api, ctx, http.StatusTooManyRequests, "too many attempts, wait a minute")
 			return
 		}
 		next(ctx)

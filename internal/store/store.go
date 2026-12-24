@@ -114,6 +114,26 @@ func (t *Tx) exec(query string, args ...any) error {
 	return err
 }
 
+func list[T any](t *Tx, scan func(scanner, *T) error, query string, args ...any) ([]T, error) {
+	rows, err := t.tx.QueryContext(t.ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+
+	items := []T{}
+	for rows.Next() {
+		var item T
+		if err := scan(rows, &item); err != nil {
+			return nil, err
+		}
+		items = append(items, item)
+	}
+	return items, rows.Err()
+}
+
+type scanner interface{ Scan(dest ...any) error }
+
 type row struct{ row *sql.Row }
 
 func (r row) Scan(dest ...any) error {

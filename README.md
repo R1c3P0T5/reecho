@@ -5,6 +5,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development: accounts, login and a server status page, in English and Traditional Chinese.
+Teams and invites are available only through the API.
 
 ## Running
 
@@ -68,7 +69,7 @@ A reset ends every session of the account, and the password must be changed at t
 
 ### Behind a reverse proxy
 
-Each client address gets 20 logins and password changes a minute.
+Each client address gets 20 attempts a minute, counted together, to log in, change a password, or look up or accept an invite.
 Reecho reads the client address from `X-Forwarded-For` only when the proxy connects from a loopback address:
 
 | Proxy | Limit applies to |

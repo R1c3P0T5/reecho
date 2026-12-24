@@ -33,7 +33,8 @@ func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (c
 			return err
 		}
 		created = true
-		return tx.CreateUser(model.User{Name: name, IsAdmin: true, PasswordChangeRequired: true}, hash)
+		_, err = tx.CreateUser(model.User{Name: name, IsAdmin: true, PasswordChangeRequired: true}, hash)
+		return err
 	})
 	return created, err
 }
@@ -61,7 +62,7 @@ func (s *Service) ResetPassword(ctx context.Context, name, password string) erro
 
 // ChangePassword ends every other session of the actor.
 func (s *Service) ChangePassword(ctx context.Context, actor Actor, currentPassword, newPassword string) error {
-	if err := authorize(actor, changeOwnPassword); err != nil {
+	if err := authorize(actor, changeOwnPassword, noRole); err != nil {
 		return err
 	}
 	if newPassword == currentPassword {
