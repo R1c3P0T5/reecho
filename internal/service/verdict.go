@@ -39,37 +39,43 @@ func (s *Service) JudgeFinding(
 		if err != nil {
 			return err
 		}
-		if version != current.Version {
-			return ErrVersionConflict
-		}
-		if err := validateVerdict(challenge, current, &verdict); err != nil {
-			return err
-		}
-
-		verdict.Actor, verdict.At = actor.author(), tx.Now()
-		judged := current
-		judged.Status = verdict.Status
-		judged.Version++
-		if err := tx.UpdateFinding(challengeID, judged); err != nil {
-			return err
-		}
-		if err := tx.AddVerdict(challengeID, judged.Version, verdict); err != nil {
-			return err
-		}
-		data := model.EventData{"finding": verdict.Finding, "from": current.Status, "to": verdict.Status}
-		if verdict.Reason != nil {
-			data["reason"] = *verdict.Reason
-		}
-		if err := tx.RestartClaim(challengeID, actor.author()); err != nil {
-			return err
-		}
-		if err := recordChallenge(tx, actor, challenge, model.EventFindingJudged, data); err != nil {
+		if err := judgeFinding(tx, actor, challenge, current, version, verdict); err != nil {
 			return err
 		}
 		finding, err = tx.Finding(challengeID, verdict.Finding)
 		return err
 	})
 	return finding, err
+}
+
+func judgeFinding(
+	tx *store.Tx, actor Actor, challenge model.Challenge, current model.Finding, version int64, verdict model.Verdict,
+) error {
+	if version != current.Version {
+		return ErrVersionConflict
+	}
+	if err := validateVerdict(challenge, current, &verdict); err != nil {
+		return err
+	}
+
+	verdict.Actor, verdict.At = actor.author(), tx.Now()
+	judged := current
+	judged.Status = verdict.Status
+	judged.Version++
+	if err := tx.UpdateFinding(challenge.ID, judged); err != nil {
+		return err
+	}
+	if err := tx.AddVerdict(challenge.ID, judged.Version, verdict); err != nil {
+		return err
+	}
+	data := model.EventData{"finding": verdict.Finding, "from": current.Status, "to": verdict.Status}
+	if verdict.Reason != nil {
+		data["reason"] = *verdict.Reason
+	}
+	if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
+		return err
+	}
+	return recordChallenge(tx, actor, challenge, model.EventFindingJudged, data)
 }
 
 var closeReasons = []model.CloseReason{model.ReasonDeadEnd, model.ReasonInvalid, model.ReasonDuplicate}

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -33,34 +32,43 @@ func (s *Service) AddComment(
 		if err != nil {
 			return err
 		}
-		if finding != nil && !hasFinding(challenge, *finding) {
-			return ErrFindingNotFound
-		}
-		if len(text) > maxCommentBytes || !strings.ContainsFunc(text, isVisible) {
-			return ErrInvalidComment
-		}
-		count, err := tx.CountComments(challengeID)
+		id, err := insertComment(tx, actor, challenge, finding, text)
 		if err != nil {
 			return err
 		}
-		if count == maxCommentsOfChallenge {
-			return ErrTooManyComments
-		}
-
-		comment = model.Comment{
-			Finding: finding, Text: text, Actor: actor.author(), At: tx.Now().UTC().Truncate(time.Second),
-		}
-		if comment.ID, err = tx.CreateComment(challengeID, comment); err != nil {
-			return err
-		}
-		data := model.EventData{"comment": comment.ID}
-		if finding != nil {
-			data["finding"] = *finding
-		}
-		if err := tx.RestartClaim(challengeID, actor.author()); err != nil {
-			return err
-		}
-		return recordChallenge(tx, actor, challenge, model.EventCommented, data)
+		comment, err = tx.Comment(id)
+		return err
 	})
 	return comment, err
+}
+
+func insertComment(
+	tx *store.Tx, actor Actor, challenge model.Challenge, finding *int64, text string,
+) (id string, err error) {
+	if finding != nil && !hasFinding(challenge, *finding) {
+		return "", ErrFindingNotFound
+	}
+	if len(text) > maxCommentBytes || !strings.ContainsFunc(text, isVisible) {
+		return "", ErrInvalidComment
+	}
+	count, err := tx.CountComments(challenge.ID)
+	if err != nil {
+		return "", err
+	}
+	if count == maxCommentsOfChallenge {
+		return "", ErrTooManyComments
+	}
+
+	comment := model.Comment{Finding: finding, Text: text, Actor: actor.author(), At: tx.Now()}
+	if id, err = tx.CreateComment(challenge.ID, comment); err != nil {
+		return "", err
+	}
+	data := model.EventData{"comment": id}
+	if finding != nil {
+		data["finding"] = *finding
+	}
+	if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
+		return "", err
+	}
+	return id, recordChallenge(tx, actor, challenge, model.EventCommented, data)
 }

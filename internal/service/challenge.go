@@ -74,25 +74,30 @@ func (s *Service) CreateChallenge(
 		if err != nil {
 			return err
 		}
-		if err := validateChallenge(&draft); err != nil {
-			return err
-		}
 		draft.TeamID = competition.TeamID
-		draft.State, draft.StateSince, draft.StateNote = model.StateOpen, tx.Now(), ""
-		draft.Version = 1
-		if draft.ID, err = tx.CreateChallenge(draft); err != nil {
+		id, err := insertChallenge(tx, actor, draft)
+		if err != nil {
 			return err
 		}
-		if err := tx.AddRevision(draft.ID, []string{}, actor.author(), tx.Now()); err != nil {
-			return err
-		}
-		if err := recordChallenge(tx, actor, draft, model.EventChallengeAdded, model.EventData{"name": draft.Name}); err != nil {
-			return err
-		}
-		created, err = tx.Challenge(draft.ID)
+		created, err = tx.Challenge(id)
 		return err
 	})
 	return created, err
+}
+
+func insertChallenge(tx *store.Tx, actor Actor, draft model.Challenge) (id string, err error) {
+	if err := validateChallenge(&draft); err != nil {
+		return "", err
+	}
+	draft.State, draft.StateSince, draft.StateNote = model.StateOpen, tx.Now(), ""
+	draft.Version = 1
+	if draft.ID, err = tx.CreateChallenge(draft); err != nil {
+		return "", err
+	}
+	if err := tx.AddRevision(draft.ID, []string{}, actor.author(), tx.Now()); err != nil {
+		return "", err
+	}
+	return draft.ID, recordChallenge(tx, actor, draft, model.EventChallengeAdded, model.EventData{"name": draft.Name})
 }
 
 func (s *Service) EditChallenge(

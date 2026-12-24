@@ -36,28 +36,35 @@ func (s *Service) AddFinding(
 		if err != nil {
 			return err
 		}
-		if len(challenge.Findings) == maxFindingsOfChallenge {
-			return ErrTooManyFindings
-		}
-		draft.Number = int64(len(challenge.Findings)) + 1
-		if err := validateFinding(&draft); err != nil {
+		number, err := insertFinding(tx, actor, challenge, draft)
+		if err != nil {
 			return err
 		}
-		draft.Actor, draft.At = actor.author(), tx.Now()
-		draft.Status, draft.Version = model.FindingOpen, 1
-		if err := tx.CreateFinding(challenge, draft); err != nil {
-			return err
-		}
-		if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
-			return err
-		}
-		if err := recordFinding(tx, actor, challenge, model.EventFindingAdded, draft.Number); err != nil {
-			return err
-		}
-		added, err = tx.Finding(challengeID, draft.Number)
+		added, err = tx.Finding(challengeID, number)
 		return err
 	})
 	return added, err
+}
+
+func insertFinding(
+	tx *store.Tx, actor Actor, challenge model.Challenge, draft model.Finding,
+) (number int64, err error) {
+	if len(challenge.Findings) == maxFindingsOfChallenge {
+		return 0, ErrTooManyFindings
+	}
+	draft.Number = int64(len(challenge.Findings)) + 1
+	if err := validateFinding(&draft); err != nil {
+		return 0, err
+	}
+	draft.Actor, draft.At = actor.author(), tx.Now()
+	draft.Status, draft.Version = model.FindingOpen, 1
+	if err := tx.CreateFinding(challenge, draft); err != nil {
+		return 0, err
+	}
+	if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
+		return 0, err
+	}
+	return draft.Number, recordFinding(tx, actor, challenge, model.EventFindingAdded, draft.Number)
 }
 
 // EditFinding refuses a judged finding, because its verdict would then be about other content.
