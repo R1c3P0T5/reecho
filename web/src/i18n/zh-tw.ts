@@ -751,6 +751,9 @@ export const zhTW: Text = {
       closed: "題目已關閉",
       left: "離開團隊",
     },
+    pointsByCategory: "各分類分數",
+    noCategory: "未分類",
+    noPoints: "題目都沒有分數。",
   },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

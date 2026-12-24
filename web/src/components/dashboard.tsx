@@ -7,6 +7,7 @@ import { ClaimControls } from "@/components/claim-controls"
 import { CompetitionSummary } from "@/components/competition-summary"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
+import { PointsByCategory } from "@/components/points-by-category"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { UnclaimedChallenges } from "@/components/unclaimed-challenges"
 import { WorkTimeline } from "@/components/work-timeline"
@@ -64,6 +65,7 @@ export function Dashboard({ competition, board }: Props) {
             </div>
           )}
           <WorkTimeline competition={competition} challenges={challenges} />
+          <PointsByCategory challenges={challenges} />
         </ClaimControls>
       )}
     </PageContent>
