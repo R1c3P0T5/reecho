@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -246,5 +247,151 @@ func TestFailedFlagSaveError(t *testing.T) {
 	_, _, err = s.SaveFlag(t.Context(), captain, challenge.ID, model.FlagWithText{Text: "EOF{leak}"})
 	if err == nil || strings.Contains(err.Error(), "leak") {
 		t.Errorf("a failed save got %v, want an error without the text", err)
+	}
+}
+
+func TestJudgeFlagStateChange(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	type status = model.FlagStatus
+	for _, c := range []struct {
+		// other is the status of the second flag of the challenge.
+		from, to, other status
+		state, want     model.ChallengeState
+	}{
+		{from: "unsubmitted", to: "accepted", other: "unsubmitted", state: "review", want: "solved"},
+		{from: "unsubmitted", to: "accepted", other: "rejected", state: "closed", want: "solved"},
+		{from: "unsubmitted", to: "accepted", other: "accepted", state: "solved", want: "solved"},
+		{from: "unsubmitted", to: "rejected", other: "rejected", state: "review", want: "doing"},
+		{from: "unsubmitted", to: "rejected", other: "unsubmitted", state: "review", want: "review"},
+		{from: "unsubmitted", to: "rejected", other: "rejected", state: "stuck", want: "stuck"},
+		{from: "unsubmitted", to: "rejected", other: "accepted", state: "solved", want: "solved"},
+		{from: "accepted", to: "unsubmitted", other: "rejected", state: "solved", want: "review"},
+		{from: "accepted", to: "unsubmitted", other: "accepted", state: "solved", want: "solved"},
+		{from: "accepted", to: "unsubmitted", other: "rejected", state: "closed", want: "closed"},
+		{from: "rejected", to: "unsubmitted", other: "rejected", state: "doing", want: "review"},
+		{from: "rejected", to: "unsubmitted", other: "rejected", state: "solved", want: "solved"},
+	} {
+		challenge := createChallenge(t, s, captain, teamID)
+		flag, other := saveFlag(t, s, captain, challenge.ID, "EOF{leak}"), saveFlag(t, s, captain, challenge.ID, "EOF{heap}")
+		err := s.store.Write(t.Context(), func(tx *store.Tx) error {
+			for id, status := range map[string]status{flag.ID: c.from, other.ID: c.other} {
+				if err := tx.JudgeFlag(id, status, captain.author().User, tx.Now(), "Earlier"); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		setState(t, s, challenge.ID, c.state)
+		before := lastSeq(t, s, captain, teamID)
+
+		// The second request repeats the first.
+		for range 2 {
+			judged, err := s.JudgeFlag(t.Context(), captain, flag.ID, c.from, c.to, "Checked")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if judged.Status != c.to || judged.Judgment.Note != "Checked" {
+				t.Errorf("%+v left the flag %+v", c, judged)
+			}
+		}
+		if got := stateOf(t, s, captain, challenge.ID); got != c.want {
+			t.Errorf("%+v left the challenge in %s", c, got)
+		}
+		want := []model.EventType{model.EventFlagJudged}
+		if c.state != c.want {
+			want = append(want, model.EventChallengeMoved)
+		}
+		if got := eventTypes(eventsAfter(t, s, captain, teamID, before)); !slices.Equal(got, want) {
+			t.Errorf("%+v added the events %v, want %v", c, got, want)
+		}
+	}
+}
+
+func TestAcceptedFlagEndsClaims(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	claimWork(t, s, captain, challenge.ID, "Leak libc")
+	flag := saveFlag(t, s, captain, challenge.ID, "EOF{leak}")
+	if _, err := s.JudgeFlag(t.Context(), captain, flag.ID, "unsubmitted", "accepted", ""); err != nil {
+		t.Fatal(err)
+	}
+	solved, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reason := solved.Claims[0].EndReason; reason == nil || *reason != "solved" {
+		t.Errorf("the claim on the solved challenge is %+v", solved.Claims[0])
+	}
+}
+
+func TestInvalidFlagJudgment(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	laptop := agentOf(t, s, captain, teamID, "laptop")
+	flag := saveFlag(t, s, captain, createChallenge(t, s, captain, teamID).ID, "EOF{leak}")
+	for _, c := range []struct {
+		actor    Actor
+		from, to model.FlagStatus
+		err      error
+	}{
+		{laptop, "unsubmitted", "accepted", ErrForbidden},
+		{captain, "unsubmitted", "unsubmitted", ErrInvalidFlagStatus},
+		{captain, "accepted", "rejected", ErrInvalidFlagStatus},
+		{captain, "unsubmitted", "solved", ErrInvalidFlagStatus},
+		{captain, "rejected", "unsubmitted", ErrFlagChanged},
+	} {
+		if _, err := s.JudgeFlag(t.Context(), c.actor, flag.ID, c.from, c.to, ""); !errors.Is(err, c.err) {
+			t.Errorf("a judgment from %s to %s got %v, want %v", c.from, c.to, err, c.err)
+		}
+	}
+}
+
+func TestConcurrentFlagJudgments(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	flag := saveFlag(t, s, captain, createChallenge(t, s, captain, teamID).ID, "EOF{leak}")
+	before := lastSeq(t, s, captain, teamID)
+	errs := make([]error, 2)
+	var judges sync.WaitGroup
+	for i, judge := range []Actor{captain, member} {
+		judges.Go(func() { _, errs[i] = s.JudgeFlag(t.Context(), judge, flag.ID, "unsubmitted", "accepted", "") })
+	}
+	judges.Wait()
+	if (errs[0] == nil) == (errs[1] == nil) || !errors.Is(errors.Join(errs...), ErrFlagChanged) {
+		t.Errorf("two judges got %v, want one %v", errs, ErrFlagChanged)
+	}
+	want := []model.EventType{model.EventFlagJudged, model.EventChallengeMoved}
+	if got := eventTypes(eventsAfter(t, s, captain, teamID, before)); !slices.Equal(got, want) {
+		t.Errorf("two judges added the events %v, want %v", got, want)
+	}
+}
+
+func TestFlagJudgmentHistory(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reecho.db")
+	s := openService(t, path)
+	captain := addUser(t, s, "captain")
+	flag := saveFlag(t, s, captain, createChallenge(t, s, captain, addTeam(t, s, captain)).ID, "EOF{leak}")
+	for _, c := range []struct{ from, to model.FlagStatus }{{"unsubmitted", "rejected"}, {"rejected", "unsubmitted"}, {"unsubmitted", "accepted"}} {
+		judged, err := s.JudgeFlag(t.Context(), captain, flag.ID, c.from, c.to, "Now "+string(c.to))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if judged.Judgment.Note != "Now "+string(c.to) {
+			t.Errorf("the latest judgment is %+v", judged.Judgment)
+		}
+	}
+	got := queryStrings(t, path, "SELECT status || ': ' || note FROM flag_judgments ORDER BY number")
+	want := []string{"rejected: Now rejected", "unsubmitted: Now unsubmitted", "accepted: Now accepted"}
+	if !slices.Equal(got, want) {
+		t.Errorf("the judgments are %q, want %q", got, want)
 	}
 }

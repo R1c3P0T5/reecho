@@ -54,6 +54,7 @@ var teamRoutes = []struct {
 	},
 	{route: "POST /challenges/{challenge}/findings/{finding}/verdicts/{verdict}/undo"},
 	{route: "POST /challenges/{challenge}/comments", body: `{"text":"Works here","finding":1}`},
+	{route: "PUT /flags/{flag}/status", body: `{"from":"unsubmitted","to":"rejected","note":"Wrong"}`, noAgents: true},
 	{route: "POST /challenges/{challenge}/flags", body: `{"text":"EOF{second}"}`},
 	{route: "GET /challenges/{challenge}/flags"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
@@ -139,13 +140,16 @@ func newTeamServer(t *testing.T) teamServer {
 	var claimed model.ClaimedWork
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/claims", "", &claimed)
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/findings", `{"title":"Leaks a pointer"}`, nil)
+	var flag model.Flag
+	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/flags", `{"text":"EOF{first}"}`, &flag)
+	s.must(t, s.member, "PUT /challenges/"+challenge.ID+"/state", `{"from":"review","to":"doing"}`, nil)
 	var agent model.Agent
 	s.must(t, s.member, "POST /teams/"+team.ID+"/agents", `{"name":"laptop"}`, &agent)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
-		"{finding}", "1", "{verdict}", "3", "{agent}", agent.ID,
+		"{finding}", "1", "{verdict}", "3", "{agent}", agent.ID, "{flag}", flag.ID,
 	)
 	return s
 }
@@ -234,7 +238,7 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	}
 	otherTeam := s.otherTeam(t)
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3")
-	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim)}`)
+	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
 		missing := placeholder.ReplaceAllString(numbers.Replace(r.route), "nosuchobject")

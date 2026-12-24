@@ -36,6 +36,7 @@ const (
 	manageAssignees   action = "manage assignees"
 	deleteChallenge   action = "delete challenge"
 	editAnyFinding    action = "edit any finding"
+	judgeFlag         action = "judge a flag"
 	releaseAnyClaim   action = "release any claim"
 	joinTeam          action = "join team"
 	manageOwnAgents   action = "manage own agents"
@@ -84,6 +85,7 @@ var permissions = map[action]struct {
 	manageAssignees:   {allowed: members},
 	deleteChallenge:   {allowed: captains},
 	editAnyFinding:    {allowed: members},
+	judgeFlag:         {allowed: members},
 	releaseAnyClaim:   {allowed: captains},
 	joinTeam:          {allowed: users},
 	manageOwnAgents:   {allowed: members},
