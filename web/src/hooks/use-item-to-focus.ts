@@ -1,6 +1,6 @@
 import { useRef } from "react"
 
-type Kind = "team"
+type Kind = "team" | "competition"
 
 export const itemId = (kind: Kind, id: number) => `${kind}-${id}`
 
