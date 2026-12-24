@@ -11,7 +11,7 @@ export function FindingActions({ finding }: { finding: Finding }) {
   const { edit, judge, openCommentForms, toggleCommentForm } =
     useFindingControl()
   return (
-    <ChallengeFieldset className="-mx-2 -my-1 ml-auto flex shrink-0 gap-x-1 max-lg:flex-wrap text-muted-foreground">
+    <ChallengeFieldset className="-mx-2 -my-1 ml-auto flex gap-x-1 max-lg:flex-wrap lg:shrink-0 text-muted-foreground max-md:gap-x-0 max-md:[&_button]:px-1.5">
       <Button
         variant="ghost"
         size="sm"
