@@ -2,7 +2,7 @@ import { Form } from "@base-ui/react/form"
 
 import { logIn, type User } from "@/api"
 import { CenteredPage } from "@/components/centered-page"
-import { FormFailure } from "@/components/form-failure"
+import { FailureMessage } from "@/components/failure-message"
 import { FormField } from "@/components/form-field"
 import { LoginBackground } from "@/components/login-background"
 import { productName } from "@/components/page-title"
@@ -49,7 +49,7 @@ export function Login({ expired, onEnter }: Props) {
           validate={(password) => (password ? null : text.passwordMissing)}
           autoComplete="current-password"
         />
-        {failure && !pending && <FormFailure failure={failure} />}
+        {failure && !pending && <FailureMessage failure={failure} />}
         <SubmitButton
           label={text.logIn}
           pendingLabel={text.loggingIn}
