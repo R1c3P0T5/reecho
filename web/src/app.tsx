@@ -24,6 +24,7 @@ export function App() {
   if (user.password_change_required) {
     return (
       <RequiredPasswordChange
+        key={user.id}
         user={user}
         onChanged={() => enter({ ...user, password_change_required: false })}
         onLeave={leave}
@@ -31,7 +32,8 @@ export function App() {
     )
   }
   return (
-    <Routes>
+    // Nothing of one account may stay for the next.
+    <Routes key={user.id}>
       <Route element={<Frame user={user} onLeave={leave} />}>
         <Route index element={<Overview />} />
         <Route path="settings" element={<UserSettings user={user} />} />
