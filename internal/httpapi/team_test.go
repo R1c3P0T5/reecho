@@ -68,6 +68,7 @@ var teamRoutes = []struct {
 	{route: "GET /competitions/{competition}"},
 	{route: "PUT /competitions/{competition}/ctfd", body: ctfdBody("{ctfd}"), captainOnly: true},
 	{route: "GET /competitions/{competition}/ctfd", noAgents: true},
+	{route: "POST /competitions/{competition}/ctfd/sync", noAgents: true},
 	{route: "DELETE /competitions/{competition}/ctfd", captainOnly: true},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "GET /competitions/{competition}/claims"},
@@ -118,9 +119,10 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/flags", `{"text":"Others flag"}`, nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
 	s.otherTeamAgent = s.addAgent(t, s.captain, other.ID, `{"name":"Others tablet"}`)
-	ctfd := ctfdtest.NewServer()
+	ctfd := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Synced web", Category: "web", Value: 100, Description: "Log in."})
 	t.Cleanup(ctfd.Close)
 	s.must(t, s.admin, "PUT /competitions/"+otherCompetition.ID+"/ctfd", ctfdBody(ctfd.URL+"/Others"), nil)
+	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/ctfd/sync", "", nil)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)

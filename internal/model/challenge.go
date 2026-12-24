@@ -13,6 +13,14 @@ const (
 	StateClosed ChallengeState = "closed"
 )
 
+// Manager owns the name, category, points, description, connection, hints and files of a challenge.
+type Manager string
+
+const (
+	ManagedByTeam Manager = "team"
+	ManagedByCTFd Manager = "ctfd"
+)
+
 // ChallengeSummary is what a list of challenges shows.
 type ChallengeSummary struct {
 	ID         string         `json:"id"`
@@ -28,6 +36,12 @@ type ChallengeSummary struct {
 	Claims           []Claim    `json:"claims"`
 	LastClaimEndedAt *time.Time `json:"last_claim_ended_at" doc:"Null when no claim has ended"`
 	LastChangeAt     time.Time  `json:"last_change_at"`
+	ManagedBy        Manager    `json:"managed_by" enum:"team,ctfd"`
+	// CTFdID is nil for a challenge of the team.
+	CTFdID             *int64     `json:"-"`
+	Locked             bool       `json:"locked" doc:"CTFd lists the challenge and shows the rest only after its prerequisites are solved"`
+	SolvedOnCTFd       bool       `json:"solved_on_ctfd"`
+	MissingOnCTFdSince *time.Time `json:"missing_on_ctfd_since" doc:"Since when CTFd no longer lists the challenge: deleted, hidden or behind a new prerequisite"`
 }
 
 type Board struct {
@@ -52,7 +66,8 @@ type BoardCompetition struct {
 	EndsAt   *time.Time `json:"ends_at"`
 }
 
-// Challenge has a version that changes with the name, category, description and connection, but not with the points.
+// Challenge has a version that changes with the name, category, description, connection, hints and files,
+// but not with the points.
 type Challenge struct {
 	ChallengeSummary
 	TeamID        string    `json:"-"`
@@ -61,8 +76,24 @@ type Challenge struct {
 	Findings      []Finding `json:"findings"`
 	Comments      []Comment `json:"comments" doc:"Those on the challenge itself, oldest first"`
 	Flags         []Flag    `json:"flags" doc:"Without their text, oldest first"`
+	Hints         []Hint    `json:"hints"`
+	Files         []File    `json:"files"`
 	Version       int64     `json:"version"`
 	UpdatedAt     time.Time `json:"updated_at"`
+}
+
+// Hint is a hint on CTFd.
+type Hint struct {
+	ID      int64   `json:"id"`
+	Title   string  `json:"title"`
+	Cost    int64   `json:"cost"`
+	Content *string `json:"content" doc:"Null until the account of the connection has unlocked the hint on CTFd"`
+}
+
+// File is a file of the challenge on CTFd. Reecho keeps no copy.
+type File struct {
+	Name string `json:"name"`
+	Path string `json:"path" doc:"Path on CTFd, without the token that a download needs"`
 }
 
 // ChallengeEdit changes only the fields that are not nil.

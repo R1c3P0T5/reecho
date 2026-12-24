@@ -63,7 +63,7 @@ func (v v1) registerFlags(api huma.API) {
 		Method:      http.MethodPut,
 		Path:        "/flags/{flag}/status",
 		Summary:     "Accept or reject a flag, or return it to unsubmitted",
-		Description: "An accepted flag moves its challenge to solved. The last unsubmitted flag of a challenge in review moves it to doing when it is rejected. A flag back in unsubmitted moves a challenge that is not closed to review, unless another flag is accepted or a rejected flag returns while the challenge is solved.",
+		Description: "An accepted flag moves its challenge to solved. The last unsubmitted flag of a challenge in review moves it to doing when it is rejected. A flag back in unsubmitted moves a challenge that is not closed to review, unless another flag is accepted, or the challenge is solved and the flag was rejected or CTFd reports the solve.",
 		Errors:      challengeWriteErrors,
 	}, v.judgeFlag)
 }

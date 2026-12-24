@@ -26,6 +26,10 @@ type ctfdOverviewOutput struct {
 	Body model.CTFdOverview
 }
 
+type ctfdSyncOutput struct {
+	Body model.CTFdSync
+}
+
 func (v v1) registerCTFd(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "get-ctfd-overview",
@@ -49,6 +53,13 @@ func (v v1) registerCTFd(api huma.API) {
 		Summary:     "Remove the CTFd connection of a competition",
 		Errors:      teamErrors,
 	}, v.deleteCTFdSource)
+	huma.Register(api, huma.Operation{
+		OperationID: "sync-ctfd",
+		Method:      http.MethodPost,
+		Path:        "/competitions/{competition}/ctfd/sync",
+		Summary:     "Read the challenges from CTFd now, and respond when that has succeeded or failed",
+		Errors:      append([]int{http.StatusConflict, http.StatusServiceUnavailable}, teamErrors...),
+	}, v.syncCTFd)
 }
 
 func (v v1) ctfdOverview(ctx context.Context, input *competitionInput) (*ctfdOverviewOutput, error) {
@@ -73,4 +84,12 @@ func (v v1) setCTFdSource(ctx context.Context, input *setCTFdSourceInput) (*ctfd
 
 func (v v1) deleteCTFdSource(ctx context.Context, input *competitionInput) (*struct{}, error) {
 	return nil, v.service.DeleteCTFdSource(ctx, actorFrom(ctx), input.CompetitionID)
+}
+
+func (v v1) syncCTFd(ctx context.Context, input *competitionInput) (*ctfdSyncOutput, error) {
+	synced, err := v.service.SyncCTFd(ctx, actorFrom(ctx), input.CompetitionID)
+	if err != nil {
+		return nil, err
+	}
+	return &ctfdSyncOutput{Body: synced}, nil
 }

@@ -141,6 +141,14 @@ func describe(e model.Event) (summary, text string) {
 			return "changed the " + changedFields(e) + " of the competition", ""
 		}
 		return fmt.Sprintf("%v the competition", e.Data["change"]), name
+	case model.EventCTFdSourceChanged:
+		return fmt.Sprintf("%v the CTFd connection of the competition", e.Data["change"]), ""
+	case model.EventCTFdSyncRequested:
+		return "requested a sync with CTFd", ""
+	case model.EventHintsUnlocked:
+		return "added the content of unlocked hints to the challenge", ""
+	case model.EventPointsChanged:
+		return fmt.Sprintf("changed the points of %v challenges", e.Data["count"]), ""
 	}
 	return string(e.Type), ""
 }

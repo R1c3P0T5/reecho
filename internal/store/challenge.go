@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"encoding/json"
 	"time"
 
@@ -13,21 +14,51 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.stat
 		FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.challenge_id = h.id),
 	(SELECT max(coalesce(ended_at, expires_at)) FROM claims
 		WHERE challenge_id = h.id AND (ended_at IS NOT NULL OR expires_at <= ?1)),
-	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1)`
+	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
+	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
+
+const selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.files, h.version, r.at
+	FROM challenges h
+	JOIN competitions c ON c.id = h.competition_id
+	JOIN challenge_revisions r ON r.challenge_id = h.id AND r.version = h.version `
 
 func (t *Tx) CreateChallenge(c model.Challenge) (id string, err error) {
+	hints, files, err := encodeLists(c)
+	if err != nil {
+		return "", err
+	}
 	id = newID()
 	return id, t.exec(`INSERT INTO challenges
-		(id, competition_id, name, category, points, connection, state, state_since, state_note, version, description)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		(id, competition_id, name, category, points, connection, state, state_since, state_note, version, description,
+			ctfd_id, ctfd_locked, ctfd_solved, hints, files)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, c.CompetitionID, c.Name, c.Category, c.Points, c.Connection,
-		c.State, c.StateSince.Unix(), c.StateNote, c.Version, c.Description)
+		c.State, c.StateSince.Unix(), c.StateNote, c.Version, c.Description,
+		c.CTFdID, c.Locked, c.SolvedOnCTFd, hints, files)
 }
 
+// UpdateChallenge leaves the state and the CTFd ID as they are,
+// and also ctfd_solved of a challenge of the team, which is what its previous CTFd last reported.
 func (t *Tx) UpdateChallenge(c model.Challenge) error {
+	hints, files, err := encodeLists(c)
+	if err != nil {
+		return err
+	}
 	return t.exec(`UPDATE challenges
-		SET name = ?, category = ?, points = ?, connection = ?, version = ?, description = ? WHERE id = ?`,
-		c.Name, c.Category, c.Points, c.Connection, c.Version, c.Description, c.ID)
+		SET name = ?, category = ?, points = ?, connection = ?, version = ?, description = ?,
+			ctfd_locked = ?, ctfd_solved = iif(ctfd_id IS NULL, ctfd_solved, ?), ctfd_missing_since = ?,
+			hints = ?, files = ? WHERE id = ?`,
+		c.Name, c.Category, c.Points, c.Connection, c.Version, c.Description,
+		c.Locked, c.SolvedOnCTFd, unixOrNull(c.MissingOnCTFdSince), hints, files, c.ID)
+}
+
+func encodeLists(c model.Challenge) (hints, files string, err error) {
+	encodedHints, err := json.Marshal(append([]model.Hint{}, c.Hints...))
+	if err != nil {
+		return "", "", err
+	}
+	encodedFiles, err := json.Marshal(append([]model.File{}, c.Files...))
+	return string(encodedHints), string(encodedFiles), err
 }
 
 func (t *Tx) SetChallengeState(challengeID string, state model.ChallengeState, since time.Time, note string) error {
@@ -39,6 +70,19 @@ func (t *Tx) DeleteChallenge(challengeID string) error {
 	return t.exec("DELETE FROM challenges WHERE id = ?", challengeID)
 }
 
+// UnlinkCTFdChallenges hands the challenges that the CTFd at the address managed to the team.
+func (t *Tx) UnlinkCTFdChallenges(competitionID, address string) error {
+	return t.exec(`UPDATE challenges
+		SET ctfd_previous_id = ctfd_id, ctfd_id = NULL, ctfd_locked = 0, ctfd_missing_since = NULL, ctfd_previous_url = ?
+		WHERE competition_id = ? AND ctfd_id IS NOT NULL`, address, competitionID)
+}
+
+// ClearPreviousCTFdID makes room for the challenge that CTFd manages under the ID from now on.
+func (t *Tx) ClearPreviousCTFdID(competitionID string, ctfdID int64) error {
+	return t.exec("UPDATE challenges SET ctfd_previous_id = NULL WHERE competition_id = ? AND ctfd_previous_id = ?",
+		competitionID, ctfdID)
+}
+
 // AddRevision copies the challenge as it is now.
 func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Actor, at time.Time) error {
 	encoded, err := json.Marshal(changed)
@@ -46,9 +90,15 @@ func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Acto
 		return err
 	}
 	return t.exec(`INSERT INTO challenge_revisions
-		(challenge_id, version, name, category, description, connection, changed, user_id, agent_id, at)
-		SELECT id, version, name, category, description, connection, ?, ?, ?, ? FROM challenges WHERE id = ?`,
-		string(encoded), editor.User.ID, editor.AgentID(), at.Unix(), challengeID)
+		(challenge_id, version, name, category, description, connection, hints, files, changed, user_id, agent_id, system, at)
+		SELECT id, version, name, category, description, connection, hints, files, ?, ?, ?, ?, ? FROM challenges WHERE id = ?`,
+		string(encoded), textOrNull(editor.User.ID), editor.AgentID(), textOrNull(string(editor.System)), at.Unix(), challengeID)
+}
+
+// CopyHintsToRevision puts the hints of the challenge into the revision of its version.
+func (t *Tx) CopyHintsToRevision(challengeID string) error {
+	return t.exec(`UPDATE challenge_revisions SET hints = h.hints FROM challenges h
+		WHERE h.id = ? AND challenge_id = h.id AND challenge_revisions.version = h.version`, challengeID)
 }
 
 // Challenge returns the challenge with all its findings, comments and flags, without the text of the flags.
@@ -76,17 +126,9 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 
 // ChallengeWithoutFindings leaves out the comments and flags too, which an authorization has no use for.
 func (t *Tx) ChallengeWithoutFindings(challengeID string) (challenge model.Challenge, err error) {
-	var updatedAt int64
-	err = scanSummary(t.row(`SELECT `+summaryColumns+`, c.team_id, c.id, h.description, h.version, r.at
-		FROM challenges h
-		JOIN competitions c ON c.id = h.competition_id
-		JOIN challenge_revisions r ON r.challenge_id = h.id AND r.version = h.version
-		WHERE h.id = ?2`, t.now.Unix(), challengeID), &challenge.ChallengeSummary,
-		&challenge.TeamID, &challenge.CompetitionID, &challenge.Description, &challenge.Version, &updatedAt)
-	if err != nil {
+	if err = scanChallenge(t.row(selectChallenges+"WHERE h.id = ?2", t.now.Unix(), challengeID), &challenge); err != nil {
 		return challenge, err
 	}
-	challenge.UpdatedAt = time.Unix(updatedAt, 0).UTC()
 	challenge.Claims, err = t.Claims(challengeID)
 	return challenge, err
 }
@@ -117,13 +159,36 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 	return challenges, t.countFlags(competitionID, byID)
 }
 
+// CTFdChallenges returns the challenges of the competition that CTFd manages, without claims, findings and comments.
+func (t *Tx) CTFdChallenges(competitionID string) ([]model.Challenge, error) {
+	return list(t, scanChallenge, selectChallenges+"WHERE h.competition_id = ?2 AND h.ctfd_id IS NOT NULL",
+		t.now.Unix(), competitionID)
+}
+
+func scanChallenge(row scanner, c *model.Challenge) error {
+	var updatedAt int64
+	var hints, files []byte
+	err := scanSummary(row, &c.ChallengeSummary,
+		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &files, &c.Version, &updatedAt)
+	if err != nil {
+		return err
+	}
+	c.UpdatedAt = time.Unix(updatedAt, 0).UTC()
+	if err := json.Unmarshal(hints, &c.Hints); err != nil {
+		return err
+	}
+	return json.Unmarshal(files, &c.Files)
+}
+
 func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 	var stateSince, lastChangeAt int64
 	var lastClaimEndedAt *int64
+	var missingSince sql.NullInt64
 	var assignees []byte
 	err := row.Scan(append([]any{
 		&c.ID, &c.Name, &c.Category, &c.Points, &c.Connection,
 		&c.State, &stateSince, &c.StateNote, &assignees, &lastClaimEndedAt, &lastChangeAt,
+		&c.CTFdID, &c.Locked, &c.SolvedOnCTFd, &missingSince,
 	}, more...)...)
 	if err != nil {
 		return err
@@ -132,5 +197,14 @@ func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 		c.LastClaimEndedAt = new(time.Unix(*lastClaimEndedAt, 0).UTC())
 	}
 	c.StateSince, c.LastChangeAt = time.Unix(stateSince, 0).UTC(), time.Unix(lastChangeAt, 0).UTC()
+	c.MissingOnCTFdSince = timeOrNil(missingSince)
+	c.ManagedBy = model.ManagedByTeam
+	if c.CTFdID != nil {
+		c.ManagedBy = model.ManagedByCTFd
+	}
 	return json.Unmarshal(assignees, &c.Assignees)
+}
+
+func textOrNull(text string) sql.NullString {
+	return sql.NullString{String: text, Valid: text != ""}
 }

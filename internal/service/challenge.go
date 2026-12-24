@@ -28,6 +28,7 @@ var (
 	ErrInvalidDescription = fmt.Errorf("the description must have at most %d bytes", maxMarkdownBytes)
 	ErrInvalidPoints      = fmt.Errorf("the points must be from 0 to %d", maxPoints)
 	ErrVersionConflict    = errors.New("there is a newer version than the given one")
+	ErrManagedByCTFd      = errors.New("CTFd manages this challenge, so only a sync changes these fields")
 )
 
 func (s *Service) Challenge(
@@ -108,6 +109,9 @@ func (s *Service) EditChallenge(
 		current, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
 		if err != nil {
 			return err
+		}
+		if current.ManagedBy == model.ManagedByCTFd {
+			return ErrManagedByCTFd
 		}
 		if edit.Version != current.Version {
 			return ErrVersionConflict

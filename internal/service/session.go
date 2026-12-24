@@ -29,7 +29,11 @@ type Actor struct {
 	tokenHash      []byte
 	address        string
 	idempotencyKey string
+	// system is set instead of the user for changes that the server makes. It passes no permission check.
+	system model.System
 }
+
+var ctfdSync = Actor{system: model.SystemCTFd}
 
 type Session struct {
 	Token     string
@@ -152,7 +156,7 @@ func (a Actor) Wrote(author model.Actor) bool { return author.Is(a.author()) }
 
 // author is the actor as changes name them.
 func (a Actor) author() model.Actor {
-	author := model.Actor{User: model.UserIdentity{ID: a.user.ID, Name: a.user.Name}}
+	author := model.Actor{User: model.UserIdentity{ID: a.user.ID, Name: a.user.Name}, System: a.system}
 	if a.agent != nil {
 		author.Agent = &model.AgentIdentity{ID: a.agent.ID, Name: a.agent.Name}
 	}

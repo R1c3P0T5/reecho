@@ -8,9 +8,9 @@ import (
 )
 
 var selectEvents = `SELECT e.seq, e.type, e.competition_id, e.challenge_id,
-	u.id, u.name, ` + agentOf("e") + `, e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result
+	coalesce(u.id, ''), coalesce(u.name, ''), ` + agentOf("e") + `, coalesce(e.system, ''), e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result
 	FROM events e
-	JOIN users u ON u.id = e.user_id
+	LEFT JOIN users u ON u.id = e.user_id
 	LEFT JOIN findings f ON f.challenge_id = e.challenge_id AND f.number = e.data ->> 'finding'
 	LEFT JOIN claims m ON m.id = e.data ->> 'claim' `
 
@@ -22,9 +22,10 @@ func (t *Tx) AddEvent(e model.Event) error {
 	}
 	t.teamsWithEvents = append(t.teamsWithEvents, e.TeamID)
 	return t.exec(`INSERT INTO events
-		(team_id, seq, type, competition_id, challenge_id, user_id, agent_id, data, at)
-		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
-		e.TeamID, e.Type, e.CompetitionID, e.ChallengeID, e.Actor.User.ID, e.Actor.AgentID(), string(data), e.At.Unix())
+		(team_id, seq, type, competition_id, challenge_id, user_id, agent_id, system, data, at)
+		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+		e.TeamID, e.Type, e.CompetitionID, e.ChallengeID,
+		textOrNull(e.Actor.User.ID), e.Actor.AgentID(), textOrNull(string(e.Actor.System)), string(data), e.At.Unix())
 }
 
 // LastSeq is 0 for a team without events.
@@ -61,7 +62,7 @@ func scanEvent(row scanner, e *model.Event) error {
 	var title *string
 	var closeReason *model.CloseReason
 	err := row.Scan(&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID,
-		&e.Actor.User.ID, &e.Actor.User.Name, agentColumn{&e.Actor}, &data, &at,
+		&e.Actor.User.ID, &e.Actor.User.Name, agentColumn{&e.Actor}, &e.Actor.System, &data, &at,
 		&finding, &title, &closeReason, &e.ClaimNote, &e.ClaimResult)
 	if err != nil {
 		return err
@@ -71,4 +72,10 @@ func scanEvent(row scanner, e *model.Event) error {
 		e.Finding = &model.FindingHeadline{FindingTitle: model.FindingTitle{Number: *finding, Title: *title}, CloseReason: closeReason}
 	}
 	return json.Unmarshal(data, &e.Data)
+}
+
+// HasEventsOfUsers reports whether a person has changed the challenge.
+func (t *Tx) HasEventsOfUsers(challengeID string) (has bool, err error) {
+	err = t.row("SELECT EXISTS (SELECT 1 FROM events WHERE challenge_id = ? AND user_id IS NOT NULL)", challengeID).Scan(&has)
+	return has, err
 }
