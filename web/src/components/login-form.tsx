@@ -18,7 +18,7 @@ export function LoginForm({ onEnter }: { onEnter: (user: User) => void }) {
 
   return (
     <Form<Credentials> onFormSubmit={submit} className="flex flex-col gap-4">
-      <AccountNameField />
+      <AccountNameField autoFocus />
       <PasswordField
         name="password"
         label={text.password}

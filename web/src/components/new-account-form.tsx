@@ -35,7 +35,7 @@ export function NewAccountForm({ token, onJoined }: Props) {
       onFormSubmit={submit}
       className="flex flex-col gap-4"
     >
-      <AccountNameField hint={text.accountNameHint} />
+      <AccountNameField hint={text.accountNameHint} autoFocus />
       <PasswordField
         name="password"
         label={text.password}
