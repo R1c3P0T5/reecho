@@ -89,15 +89,11 @@ func TestOldAddressesAreCleared(t *testing.T) {
 }
 
 func TestNothingHappensWithoutEvent(t *testing.T) {
-	const newPassword = "second correct horse"
+	const newPassword = "third correct horse"
 	path := filepath.Join(t.TempDir(), "reecho.db")
-	s := openService(t, path)
-	if _, err := s.CreateFirstUser(t.Context(), "admin", firstPassword); err != nil {
-		t.Fatal(err)
-	}
-	actor, token := logInAs(t, s, "admin", firstPassword)
+	s, actor, token := openServiceWithReadyAdmin(t, path)
 	// A password change would end this one.
-	_, otherToken := logInAs(t, s, "admin", firstPassword)
+	_, otherToken := logInAs(t, s, "admin", secondPassword)
 	db, err := sql.Open("sqlite", path)
 	if err != nil {
 		t.Fatal(err)
@@ -109,16 +105,24 @@ func TestNothingHappensWithoutEvent(t *testing.T) {
 
 	for name, attempt := range map[string]func() error{
 		"login": func() error {
-			_, _, err := s.LogIn(t.Context(), Actor{}, "admin", firstPassword)
+			_, _, err := s.LogIn(t.Context(), Actor{}, "admin", secondPassword)
 			return err
 		},
 		"failed login": func() error {
 			_, _, err := s.LogIn(t.Context(), Actor{}, "admin", "wrong")
 			return err
 		},
-		"password change": func() error { return s.ChangePassword(t.Context(), actor, firstPassword, newPassword) },
+		"password change": func() error { return s.ChangePassword(t.Context(), actor, secondPassword, newPassword) },
 		"failed password change": func() error {
 			return s.ChangePassword(t.Context(), actor, "wrong", newPassword)
+		},
+		"name change": func() error {
+			_, err := s.ChangeName(t.Context(), actor, "renamed", secondPassword)
+			return err
+		},
+		"failed name change": func() error {
+			_, err := s.ChangeName(t.Context(), actor, "renamed", "wrong")
+			return err
 		},
 		"password reset": func() error { return s.ResetPassword(t.Context(), "admin", newPassword) },
 		"logout":         func() error { return s.LogOut(t.Context(), actor) },

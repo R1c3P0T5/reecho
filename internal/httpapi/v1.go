@@ -61,6 +61,13 @@ type changePasswordInput struct {
 	}
 }
 
+type changeNameInput struct {
+	Body struct {
+		Name            string `json:"name"`
+		CurrentPassword string `json:"current_password"`
+	}
+}
+
 func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 	config := huma.DefaultConfig("reecho", "1")
 	config.Servers = []*huma.Server{{URL: "/api/v1"}}
@@ -109,6 +116,15 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 		MaxBodyBytes: maxCredentialsBytes,
 		Errors:       credentialsErrors,
 	}, handlers.changePassword)
+	huma.Register(api, huma.Operation{
+		OperationID:  "change-name",
+		Method:       http.MethodPut,
+		Path:         "/me/name",
+		Summary:      "Change the name of the logged-in user, which is also the login name",
+		Middlewares:  limitAttempts,
+		MaxBodyBytes: maxCredentialsBytes,
+		Errors:       append([]int{http.StatusConflict}, credentialsErrors...),
+	}, handlers.changeName)
 
 	handlers.registerTeams(api)
 	handlers.registerMembers(api)
@@ -161,6 +177,14 @@ func (v v1) me(ctx context.Context, _ *struct{}) (*accountOutput, error) {
 func (v v1) changePassword(ctx context.Context, input *changePasswordInput) (*struct{}, error) {
 	body := input.Body
 	return nil, v.service.ChangePassword(ctx, actorFrom(ctx), body.CurrentPassword, body.NewPassword)
+}
+
+func (v v1) changeName(ctx context.Context, input *changeNameInput) (*accountOutput, error) {
+	account, err := v.service.ChangeName(ctx, actorFrom(ctx), input.Body.Name, input.Body.CurrentPassword)
+	if err != nil {
+		return nil, err
+	}
+	return &accountOutput{Body: account}, nil
 }
 
 func (v v1) newSessionCookie(session service.Session) http.Cookie {

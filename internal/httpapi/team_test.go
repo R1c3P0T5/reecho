@@ -18,6 +18,7 @@ var routesOutsideTeams = map[string]bool{
 	"DELETE /session":      true,
 	"GET /me":              true,
 	"PUT /me/password":     true,
+	"PUT /me/name":         true,
 	"POST /teams":          true,
 	"POST /invites/lookup": true,
 	"POST /invites/accept": true,
