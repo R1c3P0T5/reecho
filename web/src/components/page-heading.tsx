@@ -18,13 +18,13 @@ function focusUnlessLoading(heading: HTMLHeadingElement | null) {
 }
 
 export function PageHeading({ children }: { children: string }) {
-  const { key, state } = useLocation()
+  const { pathname, state } = useLocation()
   return (
     <>
       <PageTitle page={children} />
       <h1
         // A new key focuses the heading, which a corrected URL must not do.
-        key={state?.pageKey ?? key}
+        key={state?.pageKey ?? pathname}
         ref={focusUnlessLoading}
         tabIndex={-1}
         className="wrap-anywhere font-semibold text-xl leading-7 outline-none"

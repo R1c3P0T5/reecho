@@ -11,8 +11,8 @@ export function useTeamByHandle(
   pathOf: (handle: string) => string
 ) {
   const navigate = useNavigate()
-  const { key, state } = useLocation()
-  const pageKey = state?.pageKey ?? key
+  const { pathname, state } = useLocation()
+  const pageKey = state?.pageKey ?? pathname
   const [shown, setShown] = useState({ handle: "", teamId: "" })
 
   const withId = (id?: string) => teams.find((team) => team.id === id)
