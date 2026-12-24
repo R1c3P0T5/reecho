@@ -24,6 +24,7 @@ import {
   cardOrHeading,
   useCardFocus,
 } from "@/hooks/use-card-focus"
+import { useCardLanding } from "@/hooks/use-card-landing"
 import { useFrozenValue } from "@/hooks/use-frozen-value"
 import { useMoves } from "@/hooks/use-moves"
 import { useScrollsSideways } from "@/hooks/use-scrolls-sideways"
@@ -67,7 +68,9 @@ export function BoardColumns({
       ?.querySelector('[data-drop-state="closed"]')
       ?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }, [closedIsFolded])
+  // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
+  const { landCard } = useCardLanding()
   const {
     requestMove,
     question,
@@ -89,6 +92,7 @@ export function BoardColumns({
     if (to === "closed") setClosedIsFolded(false)
     follow(id)
     focusCard(id)
+    landCard(id)
     try {
       await onMove(challenge, to, note)
       show(to)
@@ -110,6 +114,9 @@ export function BoardColumns({
   function drop(id: string, to?: ChallengeState) {
     const challenge = find(id)
     if (!challenge) return
+    if (draggedCard.current) {
+      landCard(id, draggedCard.current.getBoundingClientRect())
+    }
     if (to && to !== challenge.state) return startMove(challenge, to)
     setOutcome(text.cardReturned(visibleText(challenge.name)))
   }
