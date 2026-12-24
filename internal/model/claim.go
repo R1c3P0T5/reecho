@@ -21,7 +21,7 @@ type Claim struct {
 	StartedAt     time.Time       `json:"started_at"`
 	ExpiresAt     time.Time       `json:"expires_at"`
 	EndedAt       *time.Time      `json:"ended_at" doc:"Null while the claim is active"`
-	EndReason     *ClaimEndReason `json:"end_reason" enum:"released,expired"`
+	EndReason     *ClaimEndReason `json:"end_reason" enum:"released,expired,solved,closed"`
 	Result        string          `json:"result" doc:"What the actor reported on release"`
 }
 

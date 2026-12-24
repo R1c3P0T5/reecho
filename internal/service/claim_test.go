@@ -216,3 +216,26 @@ func TestReleaseClaim(t *testing.T) {
 		t.Errorf("the events of the releases are %v, want %v", types, want)
 	}
 }
+
+func TestFinishedChallengeEndsClaims(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := createChallenge(t, s, captain, teamID)
+	claimWork(t, s, captain, challenge.ID, "Leak libc")
+	claimWork(t, s, member, challenge.ID, "Read the binary")
+
+	solved, err := s.MoveChallenge(t.Context(), captain, challenge.ID, model.StateDoing, model.StateSolved, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, claim := range solved.Claims {
+		if claim.EndReason == nil || *claim.EndReason != "solved" {
+			t.Errorf("the claim of %s on the solved challenge is %+v", claim.Actor.User.Name, claim)
+		}
+	}
+	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil); !errors.Is(err, ErrChallengeFinished) {
+		t.Errorf("a claim on the solved challenge got %v", err)
+	}
+}

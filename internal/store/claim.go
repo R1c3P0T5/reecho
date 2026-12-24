@@ -36,6 +36,12 @@ func (t *Tx) SetClaimResult(claimID, result string) error {
 	return t.exec("UPDATE claims SET result = ? WHERE id = ?", result, claimID)
 }
 
+// EndClaims ends the active claims on the challenge.
+func (t *Tx) EndClaims(challengeID string, reason model.ClaimEndReason) error {
+	return t.exec(`UPDATE claims SET ended_at = ?1, end_reason = ?2
+		WHERE challenge_id = ?3 AND ended_at IS NULL AND expires_at > ?1`, t.now.Unix(), reason, challengeID)
+}
+
 func (t *Tx) Claim(claimID string) (claim model.Claim, err error) {
 	err = scanClaim(t.row(selectClaims+"WHERE cl.id = ?2", t.now.Unix(), claimID), &claim)
 	return claim, err
