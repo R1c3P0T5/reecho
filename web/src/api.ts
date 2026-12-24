@@ -3,6 +3,8 @@ const requestTimeoutMs = 20_000
 
 export const minPasswordLength = 8
 export const maxInviteUses = 100
+export const maxPoints = 1_000_000
+export const maxDescriptionBytes = 64 * 1024
 
 /** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
@@ -160,6 +162,14 @@ export type Challenge = {
   last_change_at: string
 }
 
+export type ChallengeDetails = {
+  name: string
+  category: string
+  points: number | null
+  connection: string
+  description: string
+}
+
 export type BoardCompetition = Omit<Competition, "solved" | "total" | "version">
 
 export type Board = {
@@ -298,6 +308,16 @@ export const deleteCompetition = (id: string) =>
 
 export const getBoard = (competitionId: string) =>
   requestJson<Board>("GET", `/competitions/${competitionId}/board`)
+
+export const createChallenge = (
+  competitionId: string,
+  details: ChallengeDetails
+) =>
+  requestJson<Challenge>(
+    "POST",
+    `/competitions/${competitionId}/challenges`,
+    details
+  )
 
 export const moveChallenge = (
   id: string,

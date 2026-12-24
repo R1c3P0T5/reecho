@@ -2,7 +2,9 @@ import { useState } from "react"
 
 import {
   type Challenge,
+  type ChallengeDetails,
   type ChallengeState,
+  createChallenge,
   getBoard,
   isGone,
   moveChallenge,
@@ -21,6 +23,16 @@ export function useBoard(competitionId: string) {
   )
   /** Challenges as they will be once the server confirms their move. */
   const [moving, setMoving] = useState<readonly Challenge[]>([])
+
+  async function create(details: ChallengeDetails) {
+    return change(
+      createChallenge(competitionId, details),
+      (board, created) => ({
+        ...board,
+        challenges: [...board.challenges, created],
+      })
+    )
+  }
 
   async function move(challenge: Challenge, to: ChallengeState, note = "") {
     const { id, state: from } = challenge
@@ -61,6 +73,7 @@ export function useBoard(competitionId: string) {
     refresh,
     refreshFailure,
     hasSeen,
+    create,
     move,
   }
 }

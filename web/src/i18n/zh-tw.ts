@@ -1,4 +1,9 @@
-import { maxInviteUses, minPasswordLength } from "@/api"
+import {
+  maxDescriptionBytes,
+  maxInviteUses,
+  maxPoints,
+  minPasswordLength,
+} from "@/api"
 import type { Text } from "@/i18n/en"
 
 export const zhTW: Text = {
@@ -58,6 +63,12 @@ export const zhTW: Text = {
     not_found: "這個項目已不存在，或你已不在團隊中。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
+    invalid_challenge_name:
+      "請使用 1 到 100 個字元，至少一個看得見，且不能包含控制字元。",
+    invalid_category: "最多 100 個字元，且不能包含控制字元。",
+    invalid_points: `請輸入 0 到 ${maxPoints} 的整數，或留空。`,
+    invalid_connection: "最多 500 個字元，且不能包含控制字元。",
+    invalid_description: `敘述超過 ${maxDescriptionBytes / 1024} KiB。`,
     state_changed: "其他人先移動了這道題目。請確認它目前的狀態後再試。",
     invalid_state_note: "最多 200 個字元，且不能包含控制字元。",
     state_note_required: "請輸入原因。",
@@ -301,6 +312,13 @@ export const zhTW: Text = {
   assignee: "負責人",
   anyAssignee: "所有人",
   clearFilters: "清除篩選",
+  newChallenge: "新增題目",
+  challengeName: "題目名稱",
+  challengeNameMissing: "請輸入題目名稱。",
+  points: "分數",
+  connection: "連線資訊",
+  connectionHint: "例如 nc example.com 1337 或網址。",
+  description: "敘述",
   noCards: "無",
   challengeStates: "狀態",
   states: {

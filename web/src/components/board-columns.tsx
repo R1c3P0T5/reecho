@@ -17,7 +17,7 @@ import { DropPlaceholder } from "@/components/drop-placeholder"
 import { MoveFailure } from "@/components/move-failure"
 import { StateNote } from "@/components/state-note"
 import { StateTabs } from "@/components/state-tabs"
-import { useBoardView } from "@/hooks/use-board-view"
+import type { BoardView } from "@/hooks/use-board-view"
 import { useCardDrag } from "@/hooks/use-card-drag"
 import {
   cardHandleId,
@@ -35,6 +35,7 @@ type Props = {
   challenges: Challenge[]
   /** Those that the filter lets through. */
   matching: Challenge[]
+  view: BoardView
   onMove: (
     challenge: Challenge,
     to: ChallengeState,
@@ -47,6 +48,7 @@ type Props = {
 export function BoardColumns({
   challenges: all,
   matching,
+  view,
   onMove,
   whenEmpty,
 }: Props) {
@@ -54,8 +56,7 @@ export function BoardColumns({
   const { drag, draggedCard, handle } = useCardDrag(drop)
   // A card must not change its place under the pointer.
   const challenges = useFrozenValue(matching, drag !== undefined)
-  const { shownState, show, follow, closedIsFolded, setClosedIsFolded } =
-    useBoardView(challenges)
+  const { shownState, show, follow, closedIsFolded, setClosedIsFolded } = view
   const [outcome, setOutcome] = useState("")
   const columns = useRef<HTMLElement>(null)
   const scrollsSideways = useScrollsSideways(columns)

@@ -1,10 +1,13 @@
-import { filterChallenges, isFiltering } from "@/board-filter"
+import type { ChallengeDetails } from "@/api"
+import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
 import { BoardColumns } from "@/components/board-columns"
 import { BoardFilters } from "@/components/board-filters"
+import { NewChallenge } from "@/components/new-challenge"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
 import type { BoardControl } from "@/hooks/use-board"
 import { useBoardFilter } from "@/hooks/use-board-filter"
+import { useBoardView } from "@/hooks/use-board-view"
 import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 
@@ -23,9 +26,20 @@ type Props = { teamId: string; board: BoardControl }
 
 export function Board({ teamId, board }: Props) {
   const text = useText()
-  const { challenges, refresh, refreshFailure, hasSeen, move } = board
+  const { challenges, refresh, refreshFailure, hasSeen, create, move } = board
   useTeamEvents(teamId, boardEvents, refresh, hasSeen)
   const { filter, changeFilter } = useBoardFilter()
+  const matching = filterChallenges(challenges, filter)
+  const view = useBoardView(matching)
+
+  async function createAndShow(details: ChallengeDetails) {
+    const created = await create(details)
+    if (filterChallenges([created], filter).length === 0) {
+      changeFilter(noFilter)
+    }
+    view.show(created.state)
+    return created
+  }
 
   return (
     <div className="flex h-[calc(100dvh-3rem)] flex-col gap-2 px-4 pt-4 md:h-dvh">
@@ -38,6 +52,9 @@ export function Board({ teamId, board }: Props) {
             onChange={changeFilter}
           />
         )}
+        <div className="ml-auto">
+          <NewChallenge challenges={challenges} onCreate={createAndShow} />
+        </div>
       </div>
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
@@ -45,7 +62,8 @@ export function Board({ teamId, board }: Props) {
       <div className="flex min-h-0 flex-1 flex-col max-md:gap-2">
         <BoardColumns
           challenges={challenges}
-          matching={filterChallenges(challenges, filter)}
+          matching={matching}
+          view={view}
           onMove={move}
           whenEmpty={
             <p role="status" className="text-muted-foreground">
