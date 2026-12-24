@@ -1,35 +1,32 @@
-import type { ChallengeState, RequestError } from "@/api"
+import { type Challenge, isGone, type RequestError } from "@/api"
 import { ChallengeNotice } from "@/components/challenge-notice"
 import { describeFailure } from "@/i18n/describe-failure"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  challengeName: string
-  /** Unset once the challenge is deleted. */
-  currentState?: ChallengeState
+  /** The challenge as the user saw it. */
+  challenge: Challenge
+  /** The challenge as the page has it now. */
+  latest?: Challenge
   failure: RequestError
   onDismiss: () => void
 }
 
-export function MoveFailure({
-  challengeName,
-  currentState,
-  failure,
-  onDismiss,
-}: Props) {
+export function MoveFailure({ challenge, latest, failure, onDismiss }: Props) {
   const text = useText()
 
   function describe() {
-    if (!currentState) return text.challengeDeleted
-    if (failure.code === "state_changed") {
-      return text.movedByOthers(text.states[currentState])
+    if (!latest || isGone(failure)) return text.challengeDeleted
+    // The state is still the old one when the page could not be refreshed.
+    if (failure.code === "state_changed" && latest.state !== challenge.state) {
+      return text.movedByOthers(text.states[latest.state])
     }
-    return `${text.notMoved} ${describeFailure(failure, text)}`
+    return text.sentences(text.notMoved, describeFailure(failure, text))
   }
 
   return (
     <ChallengeNotice
-      challengeName={challengeName}
+      challengeName={challenge.name}
       message={describe()}
       onDismiss={onDismiss}
     />

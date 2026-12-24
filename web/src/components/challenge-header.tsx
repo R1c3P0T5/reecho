@@ -4,15 +4,18 @@ import { Link, useLocation } from "react-router"
 import type { FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
 import { PageHeading } from "@/components/page-heading"
-import { StateLabel } from "@/components/state-label"
+import { StateMenu } from "@/components/state-menu"
 import { TimeSince } from "@/components/time-since"
 import { UntrustedText } from "@/components/untrusted-text"
+import type { ChallengeControl } from "@/hooks/use-challenge"
 import { useText } from "@/i18n/language"
 
-export function ChallengeHeader({ challenge }: { challenge: FullChallenge }) {
+type Props = { challenge: FullChallenge; control: ChallengeControl }
+
+export function ChallengeHeader({ challenge, control }: Props) {
   const text = useText()
   const location = useLocation()
-  const { name, category, points, state, state_since, state_note } = challenge
+  const { name, category, points, state_since, state_note } = challenge
   return (
     <header className="flex min-w-0 flex-col gap-2">
       <Link
@@ -24,7 +27,7 @@ export function ChallengeHeader({ challenge }: { challenge: FullChallenge }) {
       </Link>
       <PageHeading>{name}</PageHeading>
       <div className="wrap-anywhere flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">
-        <StateLabel state={state} />
+        <StateMenu challenge={challenge} onMove={control.move} />
         <TimeSince time={state_since} phrase={text.forAge} />
         {category && <UntrustedText>{category}</UntrustedText>}
         {points !== null && (

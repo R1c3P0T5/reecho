@@ -326,7 +326,6 @@ export const en = {
   timeLeft: (time: string) => `${time} left`,
   board: "Board",
   noChallenges: "No challenges yet.",
-  sentences: (first: string, second: string) => `${first} ${second}`,
   notRefreshed: "Could not refresh. This may be out of date.",
   noMatchingChallenges: "No challenge matches the filters.",
   searchChallenges: "Search name or category",
@@ -382,6 +381,7 @@ export const en = {
   starting: "Starting",
   collapseColumn: (state: string) => `Collapse ${state}`,
   expandColumn: (state: string, count: number) => `Expand ${state}, ${count}`,
+  stateIs: (state: string) => `State: ${state}`,
   moveTo: "Move to",
   moving: "Moving",
   cardKeys:
@@ -392,6 +392,7 @@ export const en = {
     `${challenge} moved to ${state}.`,
   cardReturned: (challenge: string) => `${challenge} went back to its place.`,
   listSeparator: ", ",
+  sentences: (first: string, second: string) => `${first} ${second}`,
   notMoved: "Could not move it.",
   movedByOthers: (state: string) =>
     `Not moved: someone else moved it first. It is now in ${state}.`,
