@@ -26,6 +26,13 @@ const boardEvents = [
   "claim_renewed",
   "claim_released",
   "claim_expired",
+  "agent_revoked",
+  // These restart the claim of their author.
+  "finding_added",
+  "finding_edited",
+  "finding_judged",
+  "verdict_undone",
+  "commented",
 ] as const
 
 type Props = { teamId: string; board: BoardControl }

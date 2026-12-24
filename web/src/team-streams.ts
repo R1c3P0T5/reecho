@@ -14,6 +14,12 @@ export type TeamEventType =
   | "claim_renewed"
   | "claim_released"
   | "claim_expired"
+  | "agent_revoked"
+  | "finding_added"
+  | "finding_edited"
+  | "finding_judged"
+  | "verdict_undone"
+  | "commented"
   /** Stands for events that were not sent one by one. */
   | "reset"
   /** Tells the position of a stream, which holds no earlier event. */
