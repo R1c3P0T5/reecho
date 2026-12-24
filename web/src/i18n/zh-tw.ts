@@ -91,6 +91,7 @@ export const zhTW: Text = {
     running: "進行中",
     over: "已結束",
   },
+  solvedOf: (solved, total) => `已解 ${solved} / ${total}`,
   starts: "開始",
   ends: "結束",
   noTeam: {
