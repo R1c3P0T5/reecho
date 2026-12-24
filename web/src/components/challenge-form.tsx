@@ -1,0 +1,97 @@
+import { Form } from "@base-ui/react/form"
+
+import { type ChallengeDetails, maxDescriptionBytes, maxPoints } from "@/api"
+import { CategoryField } from "@/components/category-field"
+import { DialogActions } from "@/components/dialog-actions"
+import { FailureMessage } from "@/components/failure-message"
+import { FormField } from "@/components/form-field"
+import { FormFields } from "@/components/form-fields"
+import { MarkdownField } from "@/components/markdown-field"
+import { NameField } from "@/components/name-field"
+import { Input } from "@/components/ui/input"
+import { useFieldErrors } from "@/hooks/use-field-errors"
+import { useSubmit } from "@/hooks/use-submit"
+import { useText } from "@/i18n/language"
+
+type Values = Omit<ChallengeDetails, "points"> & { points: string }
+
+type Props = {
+  categories: string[]
+  onSubmit: (details: ChallengeDetails) => Promise<void>
+}
+
+export function ChallengeForm({ categories, onSubmit }: Props) {
+  const text = useText()
+  const { submit, failure, pending } = useSubmit<Values>((values) => {
+    const points = values.points.trim()
+    return onSubmit({ ...values, points: points ? Number(points) : null })
+  })
+  const fieldErrors = useFieldErrors(failure, {
+    invalid_challenge_name: "name",
+    invalid_category: "category",
+    invalid_points: "points",
+    invalid_connection: "connection",
+    invalid_description: "description",
+  })
+
+  function validatePoints(entered: unknown) {
+    const points = String(entered).trim()
+    const valid = /^\d*$/.test(points) && Number(points) <= maxPoints
+    return valid ? null : text.errors.invalid_points
+  }
+
+  return (
+    <Form<Values>
+      errors={fieldErrors}
+      onFormSubmit={submit}
+      className="flex flex-col gap-4"
+    >
+      <FormFields pending={pending}>
+        <NameField
+          label={text.challengeName}
+          missing={text.challengeNameMissing}
+        />
+        <div className="grid grid-cols-2 items-start gap-4">
+          <CategoryField categories={categories} />
+          <FormField
+            name="points"
+            label={text.points}
+            validate={validatePoints}
+          >
+            <Input
+              inputMode="numeric"
+              autoComplete="off"
+              className="h-9 tabular-nums"
+            />
+          </FormField>
+        </div>
+        <FormField
+          name="connection"
+          label={text.connection}
+          hint={text.connectionHint}
+        >
+          <Input
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            className="h-9"
+          />
+        </FormField>
+        <MarkdownField
+          name="description"
+          label={text.description}
+          maxBytes={maxDescriptionBytes}
+          headingsBelow={2}
+        />
+      </FormFields>
+      {failure && !fieldErrors && !pending && (
+        <FailureMessage failure={failure} />
+      )}
+      <DialogActions
+        submitLabel={text.create}
+        pendingLabel={text.creating}
+        pending={pending}
+      />
+    </Form>
+  )
+}

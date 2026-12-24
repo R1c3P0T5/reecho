@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import type { ReactNode } from "react"
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
@@ -9,6 +10,7 @@ type Props = {
   onOpenChange: (open: boolean) => void
   /** Where the focus goes on closing. Without one it returns to where it was. */
   elementToFocus?: () => HTMLElement | null
+  className?: string
   children: ReactNode
 }
 
@@ -18,6 +20,7 @@ export function TitledDialog({
   open,
   onOpenChange,
   elementToFocus,
+  className,
   children,
 }: Props) {
   const { lock, changeOpen } = useDialogLock(onOpenChange)
@@ -26,7 +29,7 @@ export function TitledDialog({
       <DialogContent
         showCloseButton={false}
         finalFocus={elementToFocus}
-        className="max-h-dvh grid-cols-1 overflow-y-auto p-6"
+        className={cn("max-h-dvh grid-cols-1 overflow-y-auto p-6", className)}
       >
         <DialogTitle className="leading-6">{title}</DialogTitle>
         <DialogLock value={lock}>{children}</DialogLock>

@@ -1,4 +1,9 @@
-import { maxInviteUses, minPasswordLength } from "@/api"
+import {
+  maxDescriptionBytes,
+  maxInviteUses,
+  maxPoints,
+  minPasswordLength,
+} from "@/api"
 
 export const en = {
   loading: "Loading",
@@ -61,6 +66,12 @@ export const en = {
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
+    invalid_challenge_name:
+      "Use 1 to 100 characters. At least one must be visible, and none may be a control character.",
+    invalid_category: "Use at most 100 characters and no control characters.",
+    invalid_points: `Enter a whole number from 0 to ${maxPoints}, or leave it empty.`,
+    invalid_connection: "Use at most 500 characters and no control characters.",
+    invalid_description: `The description is longer than ${maxDescriptionBytes / 1024} KiB.`,
     state_changed:
       "Someone else moved this challenge first. Check where it is now, then try again.",
     invalid_state_note: "Use at most 200 characters and no control characters.",
@@ -318,6 +329,13 @@ export const en = {
   assignee: "Assignee",
   anyAssignee: "Everyone",
   clearFilters: "Clear filters",
+  newChallenge: "New challenge",
+  challengeName: "Challenge name",
+  challengeNameMissing: "Enter a challenge name.",
+  points: "Points",
+  connection: "Connection",
+  connectionHint: "Such as nc example.com 1337 or an address.",
+  description: "Description",
   noCards: "None",
   challengeStates: "States",
   states: {
