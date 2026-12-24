@@ -130,6 +130,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 	handlers.registerTeams(api)
 	handlers.registerMembers(api)
 	handlers.registerInvites(api, limitAttempts)
+	handlers.registerAgents(api)
 	handlers.registerCompetitions(api)
 	handlers.registerChallenges(api)
 	handlers.registerAssignees(api)

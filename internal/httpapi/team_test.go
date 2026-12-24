@@ -36,6 +36,9 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},
+	{route: "GET /teams/{team}/agents"},
+	{route: "POST /teams/{team}/agents", body: `{"name":"laptop"}`},
+	{route: "DELETE /agents/{agent}"},
 	{route: "PUT /challenges/{challenge}/assignees/{user}"},
 	{route: "DELETE /challenges/{challenge}/assignees/{user}"},
 	{route: "POST /challenges/{challenge}/claims", body: `{"note":"Leak libc"}`},
@@ -70,7 +73,7 @@ var teamRoutes = []struct {
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
 }
 
-// teamServer has a team with a captain, two members and one of each object. The claim is the member's.
+// teamServer has a team with a captain, two members and one of each object. The claim and the agent are the member's.
 // Everyone is in another team, whose captain is the system administrator.
 type teamServer struct {
 	http.Handler
@@ -101,6 +104,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/findings/1/verdicts",
 		`{"version":2,"status":"confirmed","note":"Others saw it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/comments", `{"text":"Others agree","finding":1}`, nil)
+	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)
@@ -123,11 +127,13 @@ func newTeamServer(t *testing.T) teamServer {
 	var claimed model.ClaimedWork
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/claims", "", &claimed)
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/findings", `{"title":"Leaks a pointer"}`, nil)
+	var agent model.Agent
+	s.must(t, s.member, "POST /teams/"+team.ID+"/agents", `{"name":"laptop"}`, &agent)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
-		"{finding}", "1", "{verdict}", "3",
+		"{finding}", "1", "{verdict}", "3", "{agent}", agent.ID,
 	)
 	return s
 }
@@ -178,7 +184,8 @@ func (s teamServer) otherTeam(t *testing.T) string {
 	t.Helper()
 	var seen strings.Builder
 	for _, path := range []string{
-		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/competitions", "/teams/{team}/events",
+		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/agents",
+		"/teams/{team}/competitions", "/teams/{team}/events",
 		"/challenges/{challenge}", "/challenges/{challenge}/findings/1/revisions",
 		"/competitions/{competition}", "/competitions/{competition}/board",
 		"/competitions/{competition}/claims", "/competitions/{competition}/changes",

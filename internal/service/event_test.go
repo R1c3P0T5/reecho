@@ -149,10 +149,16 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	_, err = s.JudgeFinding(t.Context(), captain, challenge.ID, 2,
 		model.Verdict{Finding: 1, Status: model.FindingClosed, Reason: invalid, Note: "Made up"})
 	must(err)
+	revoked, _, err := s.CreateAgent(t.Context(), captain, model.Agent{TeamID: teamID, Name: "Revoked", ReadOnly: true})
+	must(err)
+	kept, _, err := s.CreateAgent(t.Context(), member,
+		model.Agent{TeamID: teamID, Name: "Kept", CompetitionID: &competition.ID, ExpiresAt: &expiresAt})
+	must(err)
 	comment, err := s.AddComment(t.Context(), captain, challenge.ID, new(int64(1)), "Not here")
 	must(err)
 	for range 2 {
 		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
+		must(s.RevokeAgent(t.Context(), captain, revoked.ID))
 	}
 	must(s.DeleteChallenge(t.Context(), captain, challenge.ID))
 	must(s.DeleteCompetition(t.Context(), captain, competition.ID))
@@ -183,14 +189,18 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`assigned {"user":"MEMBER"}`,
 		`finding_edited {"finding":1}`,
 		`finding_judged {"finding":1,"from":"open","reason":"invalid","to":"closed"}`,
+		`agent_added {"agent":"REVOKED","expires_at":null,"name":"Revoked","read_only":true}`,
+		`agent_added {"agent":"KEPT","expires_at":"` + expiry + `","name":"Kept","read_only":false}`,
 		`commented {"comment":"COMMENT","finding":1}`,
 		`unassigned {"user":"MEMBER"}`,
+		`agent_revoked {"agent":"REVOKED","name":"Revoked","owner":"CAPTAIN"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
 		`competition_changed {"change":"deleted","handle":"quals","name":"CTF"}`,
 		`member_changed {"from":"captain","name":"member","to":null,"user":"MEMBER"}`,
+		`agent_revoked {"agent":"KEPT","name":"Kept","owner":"MEMBER"}`,
 	}
 	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED",
-		comment.ID, "COMMENT")
+		comment.ID, "COMMENT", revoked.ID, "REVOKED", kept.ID, "KEPT")
 	var got []string
 	for _, event := range eventsAfter(t, s, captain, teamID, 0) {
 		for id, column := range map[string]*string{competition.ID: event.CompetitionID, challenge.ID: event.ChallengeID} {

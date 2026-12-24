@@ -58,6 +58,12 @@ func (t *Tx) EndClaimsOfUser(teamID, userID string, reason model.ClaimEndReason)
 		t.now.Unix(), reason, userID, teamID)
 }
 
+// EndClaimsOfAgent ends the active claims of the agent.
+func (t *Tx) EndClaimsOfAgent(agentID string, reason model.ClaimEndReason) error {
+	return t.exec("UPDATE claims SET ended_at = ?1, end_reason = ?2 WHERE agent_id = ?3 AND ended_at IS NULL AND expires_at > ?1",
+		t.now.Unix(), reason, agentID)
+}
+
 func (t *Tx) Claim(claimID string) (claim model.Claim, err error) {
 	err = scanClaim(t.row(selectClaims+"WHERE cl.id = ?2", t.now.Unix(), claimID), &claim)
 	return claim, err

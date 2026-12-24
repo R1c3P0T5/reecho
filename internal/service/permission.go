@@ -34,6 +34,8 @@ const (
 	deleteChallenge   action = "delete challenge"
 	releaseAnyClaim   action = "release any claim"
 	joinTeam          action = "join team"
+	manageOwnAgents   action = "manage own agents"
+	manageAnyAgent    action = "manage any agent"
 	viewSystemLog     action = "view system log"
 )
 
@@ -66,6 +68,8 @@ var permissions = map[action]struct {
 	deleteChallenge:   {allowed: captains},
 	releaseAnyClaim:   {allowed: captains},
 	joinTeam:          {allowed: users},
+	manageOwnAgents:   {allowed: members},
+	manageAnyAgent:    {allowed: captains},
 	viewSystemLog:     {allowed: administrators},
 }
 
