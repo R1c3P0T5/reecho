@@ -1,12 +1,15 @@
 import { PencilIcon } from "lucide-react"
 import { useState } from "react"
 
-import type { ChallengeDetails, FullChallenge } from "@/api"
+import { type ChallengeDetails, type FullChallenge, getChallenge } from "@/api"
 import { ChallengeForm } from "@/components/challenge-form"
+import { ChangedText } from "@/components/changed-text"
 import { EditConflict } from "@/components/edit-conflict"
 import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
-import { useChallengeEdit } from "@/hooks/use-challenge-edit"
+import { ValueChange } from "@/components/value-change"
+import { type ChallengeField, type Conflict, challengeFields } from "@/edits"
+import { useEdit } from "@/hooks/use-edit"
 import { useLateFailure } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
 
@@ -47,19 +50,34 @@ function Edit({
 }: Props & { onDone: () => void }) {
   const text = useText()
   const takeOverLate = useLateFailure()
-  const { base, details, conflict, save } = useChallengeEdit(
-    challenge,
-    async (version, changes) => {
+  const { base, details, conflict, save } = useEdit<
+    ChallengeDetails,
+    FullChallenge
+  >({
+    item: challenge,
+    fields: challengeFields,
+    load: () => getChallenge(challenge.id),
+    onSave: async (version, changes) => {
       try {
         await onSave(version, changes)
       } catch (error) {
         if (!takeOverLate(challenge, error)) throw error
       }
-    }
-  )
+    },
+  })
   return (
     <>
-      {conflict && <EditConflict key={base.version} conflict={conflict} />}
+      {conflict && (
+        <EditConflict
+          key={base.version}
+          title={text.editConflict.challenge}
+          conflict={conflict}
+          labels={text}
+          showChange={(field) => (
+            <FieldChange field={field} conflict={conflict} />
+          )}
+        />
+      )}
       <ChallengeForm
         // The fields read their first value only.
         key={`form ${base.version}`}
@@ -73,5 +91,19 @@ function Edit({
         }}
       />
     </>
+  )
+}
+
+type FieldChangeProps = {
+  field: ChallengeField
+  conflict: Conflict<ChallengeDetails>
+}
+
+function FieldChange({ field, conflict }: FieldChangeProps) {
+  const { before, after } = conflict
+  return field === "description" ? (
+    <ChangedText before={before.description} after={after.description} />
+  ) : (
+    <ValueChange from={before[field]} to={after[field]} />
   )
 }

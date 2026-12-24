@@ -4,7 +4,8 @@ import { visibleLines } from "@/visible-text"
 
 type Props = { before: string; after: string }
 
-export function DescriptionChange({ before, after }: Props) {
+/** The lines that differ between two texts. */
+export function ChangedText({ before, after }: Props) {
   const text = useText()
   const { removed, added } = changedLines(before, after)
   return (
