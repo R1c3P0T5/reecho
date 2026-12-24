@@ -8,6 +8,7 @@ import { Login } from "@/components/login"
 import { PageNotFound } from "@/components/page-not-found"
 import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
+import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
 import { UserSettings } from "@/components/user-settings"
 import { type SessionControl, useSession } from "@/hooks/use-session"
@@ -46,6 +47,10 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
         <Route
           path="teams/:handle/settings"
           element={<TeamSettings user={user} onTeamsChanged={refresh} />}
+        />
+        <Route
+          path="teams/:handle/activity"
+          element={<TeamActivityPage teams={user.teams} />}
         />
         <Route
           path="settings"

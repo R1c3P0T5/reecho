@@ -11,6 +11,8 @@ import type { LoadedEvents } from "@/loaded-events"
 
 type Props<Event> = {
   newest: LoadedEvents<Event>
+  /** The events since `newest` was loaded, newest first. */
+  newer?: Event[]
   idOf: (event: Event) => number
   /** Gives the EventItem of the event. */
   children: (event: Event) => ReactNode
@@ -18,6 +20,7 @@ type Props<Event> = {
 
 export function EventLog<Event extends { at: string }>({
   newest,
+  newer = [],
   idOf,
   children,
 }: Props<Event>) {
@@ -47,12 +50,13 @@ export function EventLog<Event extends { at: string }>({
     }
   }, [events])
 
-  if (events.length === 0) {
+  const allEvents = [...newer, ...events]
+  if (allEvents.length === 0) {
     return <p className="text-muted-foreground">{text.noEvents}</p>
   }
   return (
     <div className="flex flex-col gap-8">
-      {groupByDay(events).map(({ date, events }) => (
+      {groupByDay(allEvents).map(({ date, events }) => (
         <EventDay key={date} date={date} at={events[0].at}>
           {events.map(children)}
         </EventDay>
