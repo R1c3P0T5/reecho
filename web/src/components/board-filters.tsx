@@ -1,0 +1,58 @@
+import { useRef } from "react"
+
+import type { Challenge } from "@/api"
+import { type BoardFilter, isFiltering, noFilter } from "@/board-filter"
+import { categoriesOf, knownCategory } from "@/categories"
+import { BoardSearch } from "@/components/board-search"
+import { FilterMenu } from "@/components/filter-menu"
+import { Button } from "@/components/ui/button"
+import { useMemberNames } from "@/hooks/use-member-names"
+import { useText } from "@/i18n/language"
+
+type Props = {
+  challenges: Challenge[]
+  filter: BoardFilter
+  onChange: (change: Partial<BoardFilter>) => void
+}
+
+export function BoardFilters({ challenges, filter, onChange }: Props) {
+  const text = useText()
+  const memberNames = useMemberNames()
+  const search = useRef<HTMLInputElement>(null)
+  const categories = categoriesOf(challenges)
+
+  function clear() {
+    // The button is about to go.
+    search.current?.focus()
+    onChange(noFilter)
+  }
+
+  return (
+    <search className="flex min-w-0 flex-wrap items-center gap-2 max-md:order-last max-md:w-full">
+      <BoardSearch
+        ref={search}
+        value={filter.text}
+        onChange={(entered) => onChange({ text: entered })}
+      />
+      <FilterMenu
+        label={text.category}
+        anyLabel={text.anyCategory}
+        options={categories.map((name) => ({ value: name, label: name }))}
+        value={knownCategory(filter.category, categories)}
+        onChange={(category) => onChange({ category })}
+      />
+      <FilterMenu
+        label={text.assignee}
+        anyLabel={text.anyAssignee}
+        options={[...memberNames].map(([value, label]) => ({ value, label }))}
+        value={filter.assignee}
+        onChange={(assignee) => onChange({ assignee })}
+      />
+      {isFiltering(filter) && (
+        <Button variant="ghost" onClick={clear}>
+          {text.clearFilters}
+        </Button>
+      )}
+    </search>
+  )
+}
