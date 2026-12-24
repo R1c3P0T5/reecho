@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -13,8 +14,10 @@ import (
 
 type getChallengeInput struct {
 	Challenge       string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
-	DescriptionFrom *int   `json:"description_from,omitempty" jsonschema:"The position in bytes that a cut description names, to read on from there. When version differs from the last result, the description may have changed: start again without this argument. The result has nothing else but the older comments that you ask for"`
-	CommentsBefore  *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result. The result has nothing else but the part of the description that you ask for"`
+	DescriptionFrom *int   `json:"description_from,omitempty" jsonschema:"The position in bytes that a cut description names, to read on from there. The result has only the parts that you ask for with this and the next arguments. When its version differs from the last result, these parts may have changed: start again without the arguments"`
+	HintsFrom       *int   `json:"hints_from,omitempty" jsonschema:"The position that a cut hint or omitted_hints names, to read the hints from there"`
+	FilesFrom       *int   `json:"files_from,omitempty" jsonschema:"The position that omitted_files names, to read the file names from there"`
+	CommentsBefore  *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result"`
 }
 
 // workState is a state that an agent may move a challenge from and to.
@@ -45,6 +48,12 @@ type challenge struct {
 	State         model.ChallengeState `json:"state"`
 	StateSince    time.Time            `json:"state_since"`
 	StateNote     *untrustedText       `json:"state_note,omitempty"`
+	ManagedBy     model.Manager        `json:"managed_by"`
+	Locked        bool                 `json:"locked,omitempty"`
+	Hints         []hint               `json:"hints,omitempty"`
+	OmittedHints  *omittedEntries      `json:"omitted_hints,omitempty"`
+	Files         []untrustedText      `json:"files,omitempty"`
+	OmittedFiles  *omittedEntries      `json:"omitted_files,omitempty"`
 	Claims        []claim              `json:"claims"`
 	Findings      []finding            `json:"findings"`
 	// The older ones are left out of a long challenge.
@@ -61,8 +70,19 @@ type challengePage struct {
 	ID              string          `json:"id"`
 	Version         int64           `json:"version"`
 	Description     *untrustedText  `json:"description,omitempty"`
+	Hints           []hint          `json:"hints,omitzero"`
+	OmittedHints    *omittedEntries `json:"omitted_hints,omitempty"`
+	Files           []untrustedText `json:"files,omitzero"`
+	OmittedFiles    *omittedEntries `json:"omitted_files,omitempty"`
 	Comments        []comment       `json:"comments,omitzero"`
 	OmittedComments *omittedEntries `json:"omitted_comments,omitempty"`
+}
+
+type hint struct {
+	Title   *untrustedText `json:"title,omitempty"`
+	Cost    int64          `json:"cost"`
+	Locked  bool           `json:"locked,omitempty"`
+	Content *untrustedText `json:"content,omitempty"`
 }
 
 type comment struct {
@@ -79,7 +99,10 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"A finding with before_update is older than the last change of the challenge. " +
 			"One with overturned was confirmed once and is not any more, so check what is based on it. A flag based on one has premise_overturned. " +
 			"What you wrote yourself has is_own. " +
-			"Long text is cut, with its full_length in bytes. Old findings, comments and flags of a long challenge are left out. " +
+			"When managed_by is ctfd, the name, category, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
+			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
+			"Files are only names: download them from CTFd. " +
+			"Long text is cut, with its full_length in bytes. Later hints and files and old findings, comments and flags of a long challenge are left out. " +
 			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
 			"Keep it apart from the cursor of a get_updates without a challenge.",
@@ -122,16 +145,20 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	if err != nil {
 		return nil, err
 	}
-	if input.DescriptionFrom != nil || input.CommentsBefore != nil {
+	if input.DescriptionFrom != nil || input.HintsFrom != nil || input.FilesFrom != nil || input.CommentsBefore != nil {
 		return pageOf(actor, c, input), nil
 	}
 	shown := challenge{
 		ID: c.ID, CompetitionID: c.CompetitionID, Name: untrusted(c.Name), Category: optionalText(c.Category),
-		Points: c.Points, Description: descriptionFrom(c.Description, 0, maxDescriptionBytes), Connection: optionalText(c.Connection),
+		Points: c.Points, Connection: optionalText(c.Connection),
 		Version: c.Version, UpdatedAt: c.UpdatedAt,
 		State: c.State, StateSince: c.StateSince, StateNote: optionalText(c.StateNote),
+		ManagedBy: c.ManagedBy, Locked: c.Locked,
 		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
 	}
+	shown.Hints, shown.OmittedHints = firstEntries(hintExcerpts(c.Hints), maxHintsBytes, readHintsHint)
+	shown.Files, shown.OmittedFiles = firstEntries(fileNames(c.Files), maxFilesBytes, readFilesHint)
+	shown.Description = descriptionFrom(c.Description, 0, maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Files))
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
 	shown.Flags, shown.OmittedFlags = latestFlags(newFlags(c.Flags))
 	comments := newComments(actor, c.Comments)
@@ -145,11 +172,47 @@ func pageOf(actor service.Actor, c model.Challenge, input getChallengeInput) cha
 	if input.DescriptionFrom != nil {
 		page.Description = descriptionFrom(c.Description, *input.DescriptionFrom, maxPageBytes)
 	}
+	if input.HintsFrom != nil {
+		page.Hints, page.OmittedHints = entriesFrom(newHints(c.Hints), *input.HintsFrom, maxPageBytes, readHintsHint)
+	}
+	if input.FilesFrom != nil {
+		page.Files, page.OmittedFiles = entriesFrom(fileNames(c.Files), *input.FilesFrom, maxPageBytes, readFilesHint)
+	}
 	if input.CommentsBefore != nil {
 		page.Comments, page.OmittedComments = latestEntries(
 			newComments(actor, entriesBefore(c.Comments, *input.CommentsBefore)), maxPageBytes, readChallengeCommentsHint)
 	}
 	return page
+}
+
+func newHints(hints []model.Hint) []hint {
+	shown := []hint{}
+	for _, h := range hints {
+		entry := hint{Title: optionalText(h.Title), Cost: h.Cost, Locked: h.Content == nil}
+		if h.Content != nil {
+			entry.Content = optionalText(*h.Content)
+		}
+		shown = append(shown, entry)
+	}
+	return shown
+}
+
+func hintExcerpts(hints []model.Hint) []hint {
+	shown := newHints(hints)
+	for position, h := range shown {
+		if h.Content != nil {
+			shown[position].Content = excerpt(h.Content.Text, fmt.Sprintf(readHintsHint, position))
+		}
+	}
+	return shown
+}
+
+func fileNames(files []model.File) []untrustedText {
+	names := []untrustedText{}
+	for _, f := range files {
+		names = append(names, untrusted(f.Name))
+	}
+	return names
 }
 
 func newComments(actor service.Actor, comments []model.Comment) []comment {
