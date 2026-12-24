@@ -780,6 +780,7 @@ export const en = {
     addOnBoard: "Add one on the board",
     points: "Points solved",
     part: (part: string, whole: string) => `${part} of ${whole}`,
+    ago: (age: string) => `${age} ago`,
     showAll: (count: number) => `Show all ${count}`,
     showLess: "Show less",
     unclaimedFor: "Unclaimed for",
@@ -802,6 +803,27 @@ export const en = {
     pointsByCategory: "Points by category",
     noCategory: "No category",
     noPoints: "No challenge has points.",
+    changes: "Changed since your last visit",
+    noEarlierVisit:
+      "This browser has no record of an earlier visit. After a break of 30 minutes, this lists what changed in between.",
+    noChanges: "Nothing changed.",
+    isNew: "New",
+    movedTo: "to",
+    changeCounts: {
+      findings: (count: number) =>
+        `${count} new ${count === 1 ? "finding" : "findings"}`,
+      verdicts: (count: number) =>
+        `${count} ${count === 1 ? "verdict" : "verdicts"}`,
+      flags: (count: number) =>
+        `${count} new ${count === 1 ? "flag" : "flags"}`,
+      flagJudgments: (count: number) =>
+        `${count} ${count === 1 ? "flag" : "flags"} judged`,
+      comments: (count: number) =>
+        `${count} ${count === 1 ? "comment" : "comments"}`,
+      claims: (count: number) =>
+        `work started ${count === 1 ? "once" : `${count} times`}`,
+      edits: (count: number) => `${count} ${count === 1 ? "edit" : "edits"}`,
+    },
   },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }

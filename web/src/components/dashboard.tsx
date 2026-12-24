@@ -8,6 +8,7 @@ import { CompetitionSummary } from "@/components/competition-summary"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
 import { PointsByCategory } from "@/components/points-by-category"
+import { RecentChanges } from "@/components/recent-changes"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { UnclaimedChallenges } from "@/components/unclaimed-challenges"
 import { WorkTimeline } from "@/components/work-timeline"
@@ -32,6 +33,9 @@ export function Dashboard({ competition, board }: Props) {
     hasSeen
   )
 
+  const changes = (
+    <RecentChanges competitionId={competition.id} challenges={challenges} />
+  )
   return (
     <PageContent>
       <div className="flex flex-col gap-2">
@@ -62,10 +66,18 @@ export function Dashboard({ competition, board }: Props) {
           {!isOver && (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
               <UnclaimedChallenges challenges={challenges} />
+              {changes}
             </div>
           )}
           <WorkTimeline competition={competition} challenges={challenges} />
-          <PointsByCategory challenges={challenges} />
+          {isOver ? (
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              <PointsByCategory challenges={challenges} />
+              {changes}
+            </div>
+          ) : (
+            <PointsByCategory challenges={challenges} />
+          )}
         </ClaimControls>
       )}
     </PageContent>

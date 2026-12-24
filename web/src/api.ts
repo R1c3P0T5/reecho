@@ -428,6 +428,22 @@ export type ClaimHistory = {
   actors: ClaimActor[]
 }
 
+export type ChallengeChange = {
+  /** The ID of the challenge. */
+  id: string
+  /** Null for a challenge that is new since then. */
+  from_state: ChallengeState | null
+  /** The number of events of each type. */
+  counts: Record<string, number>
+  last_event: { actor: Actor; at: string }
+}
+
+export type Changes = {
+  since: { seq: number; at: string | null }
+  /** The latest change first. */
+  challenges: ChallengeChange[]
+}
+
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
   readonly status?: number
@@ -579,6 +595,13 @@ export const getClaimHistory = (competitionId: string, from: Date) =>
   requestJson<ClaimHistory>(
     "GET",
     `/competitions/${competitionId}/claims?from=${from.toISOString()}`
+  )
+
+/** Gives the changes after the event `since`. */
+export const getChanges = (competitionId: string, since: number) =>
+  requestJson<Changes>(
+    "GET",
+    `/competitions/${competitionId}/changes?since=${since}`
   )
 
 export const createChallenge = (

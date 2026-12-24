@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { type Board, isGone, type User } from "@/api"
 import { CompetitionNavigation } from "@/components/competition-navigation"
 import { Frame } from "@/components/frame"
+import { LastVisitTracker } from "@/components/last-visit-tracker"
 import { MembersLoader } from "@/components/members-loader"
 import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
@@ -21,7 +22,7 @@ type Props<Content> = {
 
 /** Surrounds a page of a competition. */
 export function CompetitionFrame<
-  Content extends Pick<Board, "competition" | "challenges">,
+  Content extends Pick<Board, "competition" | "challenges" | "cursor">,
 >({ user, onLeave, loaded, onRetry, children }: Props<Content>) {
   const competitions = useCompetitions()
   const isMissing = loaded.state === "failed" && isGone(loaded.failure)
@@ -52,7 +53,13 @@ export function CompetitionFrame<
           {(content) => (
             <ViewerContext value={viewerIn(content.competition.team, user)}>
               <MembersLoader teamId={content.competition.team}>
-                {children(content)}
+                <LastVisitTracker
+                  key={content.competition.id}
+                  competitionId={content.competition.id}
+                  cursor={content.cursor}
+                >
+                  {children(content)}
+                </LastVisitTracker>
               </MembersLoader>
             </ViewerContext>
           )}
