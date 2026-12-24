@@ -1,7 +1,7 @@
 import type { Ref } from "react"
 
 import { actorName } from "@/actors"
-import type { ChallengeEvent } from "@/api"
+import type { ChallengeEvent, Claim } from "@/api"
 import { EventDetails } from "@/components/event-details"
 import { EventSummary } from "@/components/event-summary"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -9,11 +9,18 @@ import { useNow } from "@/hooks/use-now"
 import { formatMoment } from "@/i18n/format-date-time"
 import { useLanguage } from "@/i18n/language"
 
-type Props = { ref?: Ref<HTMLLIElement>; event: ChallengeEvent }
+type Props = {
+  ref?: Ref<HTMLLIElement>
+  event: ChallengeEvent
+  /** Every claim of the challenge. */
+  claims: Claim[]
+}
 
-export function ChallengeEventItem({ ref, event }: Props) {
+export function ChallengeEventItem({ ref, event, claims }: Props) {
   const { language } = useLanguage()
   const now = useNow()
+  const claim =
+    "claim" in event.data ? findClaim(claims, event.data.claim) : undefined
   return (
     <li
       ref={ref}
@@ -28,10 +35,13 @@ export function ChallengeEventItem({ ref, event }: Props) {
           <span className="text-foreground">
             <UntrustedText>{actorName(event.actor)}</UntrustedText>
           </span>{" "}
-          <EventSummary event={event} />
+          <EventSummary event={event} claim={claim} />
         </p>
-        <EventDetails event={event} />
+        <EventDetails event={event} claim={claim} />
       </div>
     </li>
   )
 }
+
+const findClaim = (claims: Claim[], wanted: string) =>
+  claims.find(({ id }) => id === wanted)

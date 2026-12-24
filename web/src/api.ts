@@ -163,6 +163,8 @@ export type Claim = {
   started_at: string
   expires_at: string
   ended_at: string | null
+  /** What the actor reported at the end. */
+  result: string
 }
 
 export type ClaimDetails = { note: string; minutes: number }
@@ -179,7 +181,7 @@ export type Challenge = {
   state_note: string
   /** IDs of members. */
   assignees: string[]
-  /** The answer to a move holds the ended ones too. */
+  /** The page of a challenge has the ended ones too, the board only those that run. */
   claims: Claim[]
   last_change_at: string
 }
@@ -236,6 +238,10 @@ export type ChallengeEvent = {
       data: Change<ChallengeState> & { note: string }
     }
   | { type: "assigned" | "unassigned"; data: { user: string } }
+  | {
+      type: "claimed" | "claim_renewed" | "claim_released" | "claim_expired"
+      data: { claim: string }
+    }
 )
 
 /** The newest event first. */

@@ -3,10 +3,20 @@ import { useEffect, useLayoutEffect, useRef } from "react"
 const idPrefix = "card-"
 export const cardHandleId = (challengeId: string) => idPrefix + challengeId
 
+const collapsedColumnWith = (challengeId: string) =>
+  document.querySelector<HTMLElement>(`[data-card-ids~="${challengeId}"]`)
+
+/** The button of the card's menu, or the collapsed column that holds the card. */
+export const cardMenuButton = (challengeId: string) =>
+  document
+    .getElementById(cardHandleId(challengeId))
+    ?.closest("li")
+    ?.querySelector("button") ?? collapsedColumnWith(challengeId)
+
 /** The card, the collapsed column that holds it, or the page heading once the card is gone. */
 export const cardOrHeading = (challengeId: string) =>
   document.getElementById(cardHandleId(challengeId)) ??
-  document.querySelector<HTMLElement>(`[data-card-ids~="${challengeId}"]`) ??
+  collapsedColumnWith(challengeId) ??
   document.querySelector("h1")
 
 /** Keeps the focus on a card that moves, because each column renders its own. */

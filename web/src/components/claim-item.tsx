@@ -1,17 +1,28 @@
+import type { ReactNode } from "react"
+
 import type { Claim } from "@/api"
-import { ClaimActor } from "@/components/claim-actor"
+import { TimeLeft } from "@/components/time-left"
 import { UntrustedText } from "@/components/untrusted-text"
 
-/** Says who works on a challenge, for how long and on what. */
-export function ClaimItem({ claim }: { claim: Claim }) {
+type Props = {
+  /** Names who works. */
+  label: ReactNode
+  claim: Claim
+}
+
+/** Says for how long someone works on a challenge, and on what. */
+export function ClaimItem({ label, claim }: Props) {
   return (
-    <li>
-      <ClaimActor claim={claim} />
+    <div>
+      <div className="flex justify-between gap-2 text-foreground">
+        {label}
+        <TimeLeft claim={claim} />
+      </div>
       {claim.note && (
-        <p className="wrap-anywhere text-pretty pl-4.5">
+        <p className="wrap-anywhere text-pretty pl-5 leading-5">
           <UntrustedText>{claim.note}</UntrustedText>
         </p>
       )}
-    </li>
+    </div>
   )
 }
