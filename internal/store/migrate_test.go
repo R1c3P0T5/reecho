@@ -1,7 +1,12 @@
 package store
 
 import (
+	"database/sql"
+	"io/fs"
 	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 )
@@ -45,6 +50,118 @@ func TestMigrateRefusesBrokenForeignKeys(t *testing.T) {
 	if err := migrate(t.Context(), path, migrationFiles(familySchema, "DELETE FROM parent;")); err == nil {
 		t.Error("migration left a child without its parent")
 	}
+}
+
+func TestCTFdMigrationKeepsRows(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reecho.db")
+	if err := migrate(t.Context(), path, migrationsBefore(t, "_ctfd.sql")); err != nil {
+		t.Fatal(err)
+	}
+	db, err := connect(path, 1, map[string][]string{"_foreign_keys": {"on"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	_, err = db.ExecContext(t.Context(), `
+INSERT INTO users (id, name, password_hash, is_admin, password_change_required) VALUES ('user00000000', 'captain', '', 0, 0);
+INSERT INTO teams (id, handle, name) VALUES ('team00000000', 'team', 'Team');
+INSERT INTO agents (id, token_hash, team_id, user_id, name, read_only, created_at)
+	VALUES ('agent0000000', x'00', 'team00000000', 'user00000000', 'laptop', 0, 1);
+INSERT INTO competitions (id, team_id, handle, name) VALUES ('competition0', 'team00000000', 'ctf', 'CTF');
+INSERT INTO challenges (id, competition_id, name, category, connection, state, state_since, state_note, version, description)
+	VALUES ('challenge000', 'competition0', 'RSA', 'crypto', 'nc rsa.example 1', 'open', 1, '', 2, 'Factor it.');
+INSERT INTO challenge_revisions (challenge_id, version, name, category, description, connection, changed, user_id, agent_id, at) VALUES
+	('challenge000', 1, 'RSA?', 'misc', 'Factor.', 'nc old.example 1', '[]', 'user00000000', NULL, 1),
+	('challenge000', 2, 'RSA', 'crypto', 'Factor it.', 'nc rsa.example 1', '["name"]', 'user00000000', 'agent0000000', 2);
+INSERT INTO findings (challenge_id, number, title, based_on, user_id, at, challenge_version, status, version, body)
+	VALUES ('challenge000', 1, 'Small primes', '[]', 'user00000000', 3, 1, 'open', 1, '');
+INSERT INTO flags (id, challenge_id, number, text, based_on, user_id, agent_id, at, status) VALUES
+	('flag00000000', 'challenge000', 1, 'EOF{primes}', '[1]', 'user00000000', 'agent0000000', 3, 'accepted'),
+	('flag00000001', 'challenge000', 2, 'EOF{guess}', '[]', 'user00000000', NULL, 4, 'unsubmitted');
+INSERT INTO flag_judgments (flag_id, number, status, note, user_id, at) VALUES
+	('flag00000000', 1, 'rejected', 'Typo', 'user00000000', 4),
+	('flag00000000', 2, 'unsubmitted', '', 'user00000000', 5),
+	('flag00000000', 3, 'accepted', '', 'user00000000', 6);
+INSERT INTO events (team_id, seq, type, user_id, agent_id, competition_id, challenge_id, data, at) VALUES
+	('team00000000', 1, 'team_changed', 'user00000000', NULL, NULL, NULL, '{}', 1),
+	('team00000000', 2, 'finding_added', 'user00000000', 'agent0000000', 'competition0', 'challenge000', '{"finding":1}', 3),
+	('team00000000', 3, 'flag_judged', 'user00000000', NULL, 'competition0', 'challenge000',
+		'{"flag":"flag00000000","from":"unsubmitted","to":"accepted"}', 6);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	queries := map[string]string{}
+	before := map[string][][]any{}
+	for _, table := range []string{"challenges", "challenge_revisions", "events", "findings", "flags", "flag_judgments"} {
+		columns, _ := queryRows(t, db, "SELECT * FROM "+table)
+		queries[table] = "SELECT " + strings.Join(columns, ", ") + " FROM " + table + " ORDER BY 1, 2"
+		_, before[table] = queryRows(t, db, queries[table])
+	}
+
+	_, indexes := queryRows(t, db, "SELECT name FROM sqlite_schema WHERE type = 'index'")
+
+	if err := migrate(t.Context(), path, migrations); err != nil {
+		t.Fatal(err)
+	}
+	_, indexesAfter := queryRows(t, db, "SELECT name FROM sqlite_schema WHERE type = 'index'")
+	for _, index := range indexes {
+		if !slices.ContainsFunc(indexesAfter, func(after []any) bool { return after[0] == index[0] }) {
+			t.Errorf("the migration dropped the index %v", index[0])
+		}
+	}
+	for table, query := range queries {
+		if _, after := queryRows(t, db, query); !reflect.DeepEqual(after, before[table]) {
+			t.Errorf("the migration changed %s from %v to %v", table, before[table], after)
+		}
+	}
+}
+
+// migrationsBefore returns the migrations that come before the one whose name has the suffix.
+func migrationsBefore(t *testing.T, suffix string) fstest.MapFS {
+	t.Helper()
+	names, err := fs.Glob(migrations, "migrations/*.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := fstest.MapFS{}
+	for _, name := range names {
+		if strings.HasSuffix(name, suffix) {
+			return files
+		}
+		script, err := fs.ReadFile(migrations, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[name] = &fstest.MapFile{Data: script}
+	}
+	t.Fatalf("no migration has the suffix %s", suffix)
+	return nil
+}
+
+func queryRows(t *testing.T, db *sql.DB, query string) (columns []string, values [][]any) {
+	t.Helper()
+	rows, err := db.QueryContext(t.Context(), query)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = rows.Close() }()
+	if columns, err = rows.Columns(); err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		row, fields := make([]any, len(columns)), make([]any, len(columns))
+		for i := range row {
+			fields[i] = &row[i]
+		}
+		if err := rows.Scan(fields...); err != nil {
+			t.Fatal(err)
+		}
+		values = append(values, row)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return columns, values
 }
 
 func TestOpenRefusesNewerDatabase(t *testing.T) {
