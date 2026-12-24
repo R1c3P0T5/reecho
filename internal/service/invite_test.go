@@ -14,14 +14,18 @@ import (
 func addUser(t *testing.T, s *Service, name string) Actor {
 	t.Helper()
 	user := model.User{Name: name}
+	var session Session
 	err := s.store.Write(t.Context(), func(tx *store.Tx) (err error) {
-		user.ID, err = tx.CreateUser(user, "no password")
+		if user.ID, err = tx.CreateUser(user, "no password"); err != nil {
+			return err
+		}
+		session, err = startSession(tx, user.ID)
 		return err
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Actor{user: user}
+	return Actor{user: user, tokenHash: hashToken(session.Token)}
 }
 
 func addTeam(t *testing.T, s *Service, captain Actor) (teamID string) {

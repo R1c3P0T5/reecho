@@ -118,7 +118,7 @@ func (s *Service) replacePassword(ctx context.Context, actor Actor, currentPassw
 	if err != nil {
 		return err
 	}
-	return s.write(ctx, func(tx *store.Tx) error {
+	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		if err := requirePasswordHash(tx, actor, checkedHash); err != nil {
 			return err
 		}
@@ -161,7 +161,7 @@ func (s *Service) replaceName(
 	if err != nil {
 		return model.Account{}, err
 	}
-	err = s.write(ctx, func(tx *store.Tx) error {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		if err := requirePasswordHash(tx, actor, checkedHash); err != nil {
 			return err
 		}

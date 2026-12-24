@@ -119,7 +119,7 @@ func (s *Service) JoinTeam(ctx context.Context, actor Actor, token string) (acco
 	if err := authorize(actor, joinTeam, noRole); err != nil {
 		return model.Account{}, err
 	}
-	err = s.write(ctx, func(tx *store.Tx) error {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		invite, err := usableInvite(tx, token)
 		if err != nil {
 			return err
