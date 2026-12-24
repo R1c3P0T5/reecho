@@ -155,7 +155,7 @@ func (s *Service) SignUp(
 	if err != nil {
 		return Session{}, model.Account{}, err
 	}
-	if !namePattern.MatchString(name) {
+	if !isValidName(name) {
 		return Session{}, model.Account{}, ErrInvalidName
 	}
 	hash, err := s.hashNewPassword(ctx, password)

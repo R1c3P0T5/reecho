@@ -10,7 +10,8 @@ import (
 )
 
 var (
-	ErrInvalidName    = errors.New("the name must be 1 to 32 letters, digits, dots, dashes or underscores")
+	ErrInvalidName = errors.New(
+		"the name must be 1 to 32 letters, digits, dots, dashes or underscores, and more than one or two dots")
 	ErrUnknownUser    = errors.New("no account has this name")
 	ErrWrongPassword  = errors.New("the current password is wrong")
 	ErrPasswordReused = errors.New("the new password must differ from the current one")
@@ -18,9 +19,14 @@ var (
 
 var namePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{1,32}$`)
 
+func isValidName(name string) bool {
+	// Browsers resolve . and .. in an address.
+	return namePattern.MatchString(name) && name != "." && name != ".."
+}
+
 // checkName accepts a name that the user with the given ID already has.
 func checkName(tx *store.Tx, name, ownID string) error {
-	if !namePattern.MatchString(name) {
+	if !isValidName(name) {
 		return ErrInvalidName
 	}
 	owner, _, err := tx.UserByName(name)
@@ -43,7 +49,7 @@ func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (c
 		if err != nil || exists {
 			return err
 		}
-		if !namePattern.MatchString(name) {
+		if !isValidName(name) {
 			return ErrInvalidName
 		}
 		hash, err := s.hashNewPassword(ctx, password)
