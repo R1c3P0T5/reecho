@@ -2,7 +2,9 @@ import { FormField } from "@/components/form-field"
 import { Input } from "@/components/ui/input"
 import { useText } from "@/i18n/language"
 
-export function AccountNameField({ hint }: { hint?: string }) {
+type Props = { hint?: string; autoFocus?: boolean }
+
+export function AccountNameField({ hint, autoFocus }: Props) {
   const text = useText()
   return (
     <FormField
@@ -15,7 +17,7 @@ export function AccountNameField({ hint }: { hint?: string }) {
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
-        autoFocus
+        autoFocus={autoFocus}
         aria-required
         className="h-9"
       />
