@@ -50,7 +50,6 @@ export const en = {
   close: "Close",
   menu: "Menu",
   openMenu: "Open menu",
-  overview: "Overview",
   account: "Account",
   accountOf: (user: string) => `Account of ${user}`,
   role: "Role",
@@ -60,8 +59,8 @@ export const en = {
   mainNavigation: "Main",
   pageNotFound: {
     title: "Page not found",
-    detail: "There is no page at this address.",
-    home: "Go to the overview",
+    detail:
+      "There is no page at this address, or it belongs to a team that you are not in.",
   },
   language: "Language",
   sidebar: {
@@ -70,25 +69,21 @@ export const en = {
     hover: "Expand on hover",
     collapsed: "Always collapsed",
   },
-  serverStatus: {
-    checking: {
-      title: "Checking the server",
-      detail: (host: string) => `Waiting for ${host} to answer.`,
-    },
-    healthy: {
-      title: "Server is running",
-      detail: (host: string) => `${host} is ready.`,
-    },
-    failing: {
-      title: "Server has a problem",
-      detail: (httpStatus: number) =>
-        `/healthz answered with HTTP ${httpStatus}. Check the Reecho or proxy log.`,
-    },
-    unreachable: {
-      title: "Server is unreachable",
-      detail: (host: string) =>
-        `Check that Reecho is running at ${host}. This page keeps trying.`,
-    },
+  competitions: "Competitions",
+  toCompetitions: "Go to the competitions",
+  noCompetitions: "No competitions yet.",
+  phase: {
+    unscheduled: "No start time",
+    upcoming: "Upcoming",
+    running: "Running",
+    over: "Ended",
+  },
+  starts: "Starts",
+  ends: "Ends",
+  noTeam: {
+    title: "You are not in a team yet",
+    detail:
+      "Competitions belong to a team. Create one, or open an invite link from the captain of an existing team.",
   },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }

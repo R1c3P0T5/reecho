@@ -3,19 +3,35 @@ const requestTimeoutMs = 20_000
 
 export const minPasswordLength = 8
 
-/** Errors that tell that the user known here is out of date. */
+/** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
   "unauthenticated",
   "password_change_required",
+  "action_not_allowed",
+  "not_found",
 ] as const
 export type SessionErrorCode = (typeof sessionErrorCodes)[number]
+
+export type Role = "captain" | "member"
+
+/** A team as one of its members sees it. */
+export type Membership = { id: number; name: string; role: Role }
 
 export type User = {
   id: number
   name: string
   is_admin: boolean
   password_change_required: boolean
+  teams: Membership[]
 }
+
+export type CompetitionDetails = {
+  name: string
+  starts_at: string | null
+  ends_at: string | null
+}
+
+export type Competition = CompetitionDetails & { id: number }
 
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
@@ -80,3 +96,6 @@ export const changePassword = (current: string, next: string) =>
     current_password: current,
     new_password: next,
   })
+
+export const getCompetitions = (teamId: number) =>
+  requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)
