@@ -108,9 +108,9 @@ export const en = {
   newTeam: "New team",
   teamName: "Team name",
   teamNameMissing: "Enter a team name.",
-  teamHandle: "Address name",
-  teamHandleRule: "1 to 32 letters, digits, dots, dashes or underscores.",
-  teamHandleMissing: "Enter an address name.",
+  handle: "Address name",
+  handleRule: "1 to 32 letters, digits, dots, dashes or underscores.",
+  handleMissing: "Enter an address name.",
   teamAddress: (handle: string) =>
     `Addresses of the team start with /teams/${handle}.`,
   changedTeamAddress: (handle: string) =>
