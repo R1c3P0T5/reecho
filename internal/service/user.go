@@ -66,7 +66,8 @@ func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (c
 	return created, err
 }
 
-// ResetPassword ends every session of the account and requires a password change at the next login.
+// ResetPassword ends every session of the account, revokes its agents in every team
+// and requires a password change at the next login.
 func (s *Service) ResetPassword(ctx context.Context, name, password string) error {
 	hash, err := s.hashNewPassword(ctx, password)
 	if err != nil {
@@ -86,8 +87,20 @@ func (s *Service) ResetPassword(ctx context.Context, name, password string) erro
 		if err := tx.DeleteSessions(user.ID); err != nil {
 			return err
 		}
+		if err := revokeAgentsOnReset(tx, user); err != nil {
+			return err
+		}
 		return recordAccount(tx, Actor{}, model.EventPasswordReset, user)
 	})
+}
+
+func revokeAgentsOnReset(tx *store.Tx, user model.User) error {
+	agents, err := tx.AgentsOfUser(user.ID)
+	if err != nil {
+		return err
+	}
+	// The event of a team needs a user, and the command on the server has none.
+	return revokeAgents(tx, Actor{user: user}, agents)
 }
 
 // ChangePassword ends every other session of the actor.

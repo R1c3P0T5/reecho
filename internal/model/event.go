@@ -23,6 +23,8 @@ const (
 	EventFindingJudged      EventType = "finding_judged"
 	EventVerdictUndone      EventType = "verdict_undone"
 	EventCommented          EventType = "commented"
+	EventAgentAdded         EventType = "agent_added"
+	EventAgentRevoked       EventType = "agent_revoked"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
 )
