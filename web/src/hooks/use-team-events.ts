@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 
-import { onAnyTeamEvent, onTeamEvent, type TeamEventType } from "@/team-stream"
+import { onAnyTeamEvent, onTeamEvent } from "@/team-events"
+import type { TeamEventType } from "@/team-streams"
 
 const minRefetchIntervalMs = 2_000
 
