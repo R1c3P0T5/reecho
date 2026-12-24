@@ -37,6 +37,7 @@ CREATE TABLE finding_verdicts (
     note         TEXT    NOT NULL,
     user_id      TEXT    NOT NULL REFERENCES users (id),
     at           INTEGER NOT NULL,
+    undone_at    INTEGER, -- by its user; the verdict then counts for nothing
     PRIMARY KEY (challenge_id, finding, version),
     FOREIGN KEY (challenge_id, finding) REFERENCES findings (challenge_id, number) ON DELETE CASCADE,
     CHECK ((status = 'closed') = (reason IS NOT NULL)),

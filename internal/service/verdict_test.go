@@ -4,6 +4,7 @@ import (
 	"errors"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
@@ -64,5 +65,93 @@ func TestVerdicts(t *testing.T) {
 	}
 	if want := []string{"a", "b", "c", "e"}; !slices.Equal(notes, want) {
 		t.Errorf("the verdicts of the first finding are %q, want %q", notes, want)
+	}
+}
+
+func TestUndoneVerdictCountsForNothing(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := createChallenge(t, s, captain, teamID)
+	for _, title := range []string{"Leaks a pointer", "Prints an address", "Overflows the heap"} {
+		addFinding(t, s, captain, challenge.ID, title)
+	}
+	judge := func(finding, version int64, status model.FindingStatus, reason *model.CloseReason) {
+		t.Helper()
+		verdict := model.Verdict{Finding: finding, Status: status, Reason: reason, Note: "Tried"}
+		if _, err := s.JudgeFinding(t.Context(), member, challenge.ID, version, verdict); err != nil {
+			t.Fatal(err)
+		}
+	}
+	judge(1, 1, model.FindingClosed, new(model.ReasonDeadEnd))
+	judge(1, 2, model.FindingConfirmed, nil)
+	judge(2, 1, model.FindingConfirmed, nil)
+	judge(3, 1, model.FindingConfirmed, nil)
+	if _, err := s.Comment(t.Context(), captain, challenge.ID, new(int64(2)), "Works here"); err != nil {
+		t.Fatal(err)
+	}
+	before := lastSeq(t, s, captain, teamID)
+
+	for _, refused := range []struct {
+		actor            Actor
+		finding, version int64
+		err              error
+	}{
+		{actor: captain, finding: 1, version: 3, err: ErrVerdictStands},
+		{actor: member, finding: 1, version: 2, err: ErrVerdictStands},
+		{actor: member, finding: 1, version: 4, err: ErrNotFound},
+		{actor: member, finding: 2, version: 2, err: ErrVerdictStands},
+	} {
+		_, err := s.UndoVerdict(t.Context(), refused.actor, challenge.ID, refused.finding, refused.version)
+		if !errors.Is(err, refused.err) {
+			t.Errorf("undoing verdict %d of finding %d got %v, want %v", refused.version, refused.finding, err, refused.err)
+		}
+	}
+	setClock(verdictUndoWindow)
+	for range 2 {
+		finding, err := s.UndoVerdict(t.Context(), member, challenge.ID, 1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if finding.Status != model.FindingClosed || finding.Overturned || finding.Verdicts[1].UndoneAt == nil {
+			t.Errorf("the finding with the undone confirmation is %+v", finding)
+		}
+	}
+	setClock(verdictUndoWindow + time.Second)
+	if _, err := s.UndoVerdict(t.Context(), member, challenge.ID, 3, 2); !errors.Is(err, ErrVerdictStands) {
+		t.Errorf("undoing a verdict after %s got %v", verdictUndoWindow+time.Second, err)
+	}
+
+	if got := eventTypes(eventsAfter(t, s, captain, teamID, before)); !slices.Equal(got, []model.EventType{model.EventVerdictUndone}) {
+		t.Errorf("the events are %v, want one undone verdict", got)
+	}
+	claimed, _, err := s.ClaimWork(t.Context(), captain, challenge.ID, nil, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(claimed.DeadEnds) != 1 || claimed.DeadEnds[0].Number != 1 {
+		t.Errorf("the dead ends are %+v, want the first finding again", claimed.DeadEnds)
+	}
+	judge(1, 4, model.FindingOpen, nil)
+	if findingsOf(t, s, captain, challenge.ID)[0].Overturned {
+		t.Error("the finding is overturned by a confirmation that was undone")
+	}
+
+	judge(3, 2, model.FindingOpen, nil)
+	for _, step := range []struct {
+		finding, version, original int64
+	}{{finding: 3, version: 3, original: 1}, {finding: 3, version: 4}, {finding: 1, version: 5, original: 3}} {
+		verdict := model.Verdict{Finding: step.finding, Status: model.FindingOpen, Note: "Same"}
+		if step.original != 0 {
+			verdict.Status, verdict.Reason, verdict.DuplicateOf = model.FindingClosed, new(model.ReasonDuplicate), &step.original
+		}
+		if _, err := s.JudgeFinding(t.Context(), member, challenge.ID, step.version, verdict); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.UndoVerdict(t.Context(), member, challenge.ID, 3, 5); !errors.Is(err, ErrVerdictStands) {
+		t.Errorf("an undo that makes two findings duplicates of each other got %v", err)
 	}
 }

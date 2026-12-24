@@ -48,6 +48,7 @@ var teamRoutes = []struct {
 		route: "POST /challenges/{challenge}/findings/{finding}/verdicts",
 		body:  `{"version":2,"status":"confirmed","note":"Seen"}`,
 	},
+	{route: "POST /challenges/{challenge}/findings/{finding}/verdicts/{verdict}/undo"},
 	{route: "POST /challenges/{challenge}/comments", body: `{"text":"Works here","finding":1}`},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
@@ -124,7 +125,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
-		"{finding}", "1",
+		"{finding}", "1", "{verdict}", "3",
 	)
 	return s
 }
@@ -192,9 +193,10 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
 	placeholder := regexp.MustCompile(`{\w+}`)
+	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3")
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
-		missing := placeholder.ReplaceAllString(strings.ReplaceAll(r.route, "{finding}", "999"), "nosuchobject")
+		missing := placeholder.ReplaceAllString(numbers.Replace(r.route), "nosuchobject")
 		_, notFound := s.call(t, s.captain, missing, r.body)
 		for name, cookie := range map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin} {
 			if status, answer := s.call(t, cookie, route, r.body); status != http.StatusNotFound || answer != notFound {

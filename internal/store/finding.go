@@ -63,13 +63,33 @@ func (t *Tx) AddVerdict(challengeID string, version int64, v model.Verdict) erro
 		challengeID, v.Finding, version, v.Status, v.Reason, v.DuplicateOf, v.Note, v.Actor.User.ID, v.At.Unix())
 }
 
+// UndoVerdict leaves the row, which the history of the finding shows.
+func (t *Tx) UndoVerdict(challengeID string, finding, version int64, at time.Time) error {
+	return t.exec("UPDATE finding_verdicts SET undone_at = ? WHERE challenge_id = ? AND finding = ? AND version = ?",
+		at.Unix(), challengeID, finding, version)
+}
+
+// LastFindingChange returns the last event that changed the finding or commented on it.
+func (t *Tx) LastFindingChange(challengeID string, finding int64) (seq int64, change model.EventType, err error) {
+	err = t.row(`SELECT seq, type FROM events
+		WHERE challenge_id = ? AND type IN ('finding_edited', 'finding_judged', 'verdict_undone', 'commented')
+			AND data ->> 'finding' = ?
+		ORDER BY seq DESC LIMIT 1`, challengeID, finding).Scan(&seq, &change)
+	return seq, change, err
+}
+
 func (t *Tx) verdicts(challengeID string) ([]model.Verdict, error) {
 	return list(t, func(row scanner, v *model.Verdict) error {
 		var at int64
-		err := row.Scan(&v.Finding, &v.Status, &v.Reason, &v.DuplicateOf, &v.Note, &v.Actor.User.ID, &v.Actor.User.Name, &at)
+		var undoneAt *int64
+		err := row.Scan(&v.Finding, &v.Version, &v.Status, &v.Reason, &v.DuplicateOf, &v.Note,
+			&v.Actor.User.ID, &v.Actor.User.Name, &at, &undoneAt)
 		v.At = time.Unix(at, 0).UTC()
+		if undoneAt != nil {
+			v.UndoneAt = new(time.Unix(*undoneAt, 0).UTC())
+		}
 		return err
-	}, `SELECT v.finding, v.status, v.reason, v.duplicate_of, v.note, u.id, u.name, v.at
+	}, `SELECT v.finding, v.version, v.status, v.reason, v.duplicate_of, v.note, u.id, u.name, v.at, v.undone_at
 		FROM finding_verdicts v JOIN users u ON u.id = v.user_id
 		WHERE v.challenge_id = ? ORDER BY v.finding, v.version`, challengeID)
 }
@@ -79,7 +99,7 @@ func (t *Tx) findings(challengeID string) ([]model.Finding, error) {
 	findings, err := list(t, scanFinding, `SELECT f.number, f.title, f.body, f.based_on, u.id, u.name, f.at, f.status, f.version,
 			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, r.at,
 			f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
-				WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed')
+				WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)
 		FROM findings f
 		JOIN users u ON u.id = f.user_id
 		JOIN challenges h ON h.id = f.challenge_id

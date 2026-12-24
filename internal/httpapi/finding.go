@@ -46,6 +46,12 @@ type judgeFindingInput struct {
 	}
 }
 
+type undoVerdictInput struct {
+	ChallengeID string `path:"challenge"`
+	Number      int64  `path:"finding"`
+	Version     int64  `path:"verdict" doc:"The version of the verdict"`
+}
+
 type findingOutput struct {
 	Body model.Finding
 }
@@ -85,6 +91,13 @@ func (v v1) registerFindings(api huma.API) {
 		DefaultStatus: http.StatusCreated,
 		Errors:        challengeWriteErrors,
 	}, v.judgeFinding)
+	huma.Register(api, huma.Operation{
+		OperationID: "undo-verdict",
+		Method:      http.MethodPost,
+		Path:        "/challenges/{challenge}/findings/{finding}/verdicts/{verdict}/undo",
+		Summary:     "Take back the own verdict that is the last change of a finding, shortly after giving it",
+		Errors:      challengeWriteErrors,
+	}, v.undoVerdict)
 }
 
 func (v v1) addFinding(ctx context.Context, input *addFindingInput) (*findingOutput, error) {
@@ -125,6 +138,14 @@ func (v v1) judgeFinding(ctx context.Context, input *judgeFindingInput) (*findin
 		DuplicateOf: body.DuplicateOf,
 		Note:        body.Note,
 	})
+	if err != nil {
+		return nil, err
+	}
+	return &findingOutput{Body: finding}, nil
+}
+
+func (v v1) undoVerdict(ctx context.Context, input *undoVerdictInput) (*findingOutput, error) {
+	finding, err := v.service.UndoVerdict(ctx, actorFrom(ctx), input.ChallengeID, input.Number, input.Version)
 	if err != nil {
 		return nil, err
 	}
