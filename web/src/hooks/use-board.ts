@@ -5,17 +5,13 @@ import {
   type ChallengeDetails,
   type ChallengeState,
   type Claim,
-  type ClaimDetails,
-  claimWork,
   createChallenge,
   getBoard,
   isOutdated,
   moveChallenge,
-  releaseClaim,
-  renewClaim,
 } from "@/api"
-import { withClaim, withStartedWork } from "@/claims"
-import { useLoaded } from "@/hooks/use-loaded"
+import { claimChanges } from "@/claims"
+import { covers, useLoaded } from "@/hooks/use-loaded"
 import { serverNow } from "@/server-clock"
 
 export function useBoard(competitionId: string) {
@@ -75,9 +71,9 @@ export function useBoard(competitionId: string) {
   }
 
   const changeClaim = (
-    { id }: Challenge,
     request: Promise<Claim>,
-    apply = withClaim
+    apply: (challenge: Challenge, claim: Claim) => Challenge,
+    { id }: Challenge
   ) => changeChallenge(id, request, apply)
 
   const answered = loaded.state === "loaded" ? loaded.value.challenges : []
@@ -85,24 +81,16 @@ export function useBoard(competitionId: string) {
     (challenge) => moving.findLast(({ id }) => id === challenge.id) ?? challenge
   )
 
-  const hasSeen = (seq: number) =>
-    loaded.state === "loaded" && loaded.value.cursor >= seq
-
   return {
     loaded,
     challenges,
     retry,
     refresh,
     refreshFailure,
-    hasSeen,
+    hasSeen: (seq: number) => covers(loaded, seq),
     create,
     move,
-    claim: (challenge: Challenge, work: ClaimDetails) =>
-      changeClaim(challenge, claimWork(challenge.id, work), withStartedWork),
-    renew: (challenge: Challenge, { id }: Claim) =>
-      changeClaim(challenge, renewClaim(id)),
-    release: (challenge: Challenge, { id }: Claim) =>
-      changeClaim(challenge, releaseClaim(id)),
+    ...claimChanges(changeClaim),
   }
 }
 

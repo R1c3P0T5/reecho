@@ -6,9 +6,6 @@ import {
   type Challenge,
   type ChallengeDetails,
   type ChallengeState,
-  type Claim,
-  type ClaimDetails,
-  claimWork,
   editChallenge,
   type FullChallenge,
   getBoard,
@@ -16,12 +13,10 @@ import {
   isGone,
   isOutdated,
   moveChallenge,
-  releaseClaim,
-  renewClaim,
   unassignChallenge,
 } from "@/api"
-import { withClaim, withStartedWork } from "@/claims"
-import { type Loaded, useLoaded } from "@/hooks/use-loaded"
+import { claimChanges } from "@/claims"
+import { covers, type Loaded, useLoaded } from "@/hooks/use-loaded"
 
 async function loadChallenge(id: string) {
   const { cursor, ...challenge } = await getChallenge(id)
@@ -81,16 +76,23 @@ export function useChallenge(id: string) {
     isGone(loaded.failure) &&
     shown.state === "loaded"
 
-  async function show(request: Promise<FullChallenge>) {
+  async function changeChallenge<Answer>(
+    request: Promise<Answer>,
+    apply: (challenge: FullChallenge, answer: Answer) => FullChallenge
+  ) {
     try {
-      await change(request, (content, challenge) => ({
-        ...content,
-        challenge,
+      return await change(request, ({ challenge, ...rest }, answer) => ({
+        ...rest,
+        challenge: apply(challenge, answer),
       }))
     } catch (error) {
       if (isOutdated(error)) await refresh()
       throw error
     }
+  }
+
+  async function show(request: Promise<FullChallenge>) {
+    await changeChallenge(request, (_, challenge) => challenge)
   }
 
   const edit = (version: number, changes: Partial<ChallengeDetails>) =>
@@ -104,18 +106,6 @@ export function useChallenge(id: string) {
 
   const unassign = (userId: string) =>
     show(unassignChallenge(id, userId).then(() => getChallenge(id)))
-
-  async function changeClaim(request: Promise<Claim>, apply = withClaim) {
-    try {
-      await change(request, ({ challenge, ...rest }, claim) => ({
-        ...rest,
-        challenge: apply(challenge, claim),
-      }))
-    } catch (error) {
-      if (isOutdated(error)) await refresh()
-      throw error
-    }
-  }
 
   const refreshAll = async () => {
     await Promise.all([refresh(), board.refresh()])
@@ -136,19 +126,13 @@ export function useChallenge(id: string) {
     refreshFailure: isDeleted
       ? undefined
       : (refreshFailure ?? board.refreshFailure),
-    hasSeen: (seq: number) =>
-      loaded.state === "loaded" && loaded.value.cursor >= seq,
-    hasSeenOnBoard: (seq: number) =>
-      board.loaded.state === "loaded" && board.loaded.value.cursor >= seq,
+    hasSeen: (seq: number) => covers(loaded, seq),
+    hasSeenOnBoard: (seq: number) => covers(board.loaded, seq),
     edit,
     move,
     assign,
     unassign,
-    claim: (_: Challenge, work: ClaimDetails) =>
-      changeClaim(claimWork(id, work), withStartedWork),
-    renew: (_: Challenge, claim: Claim) => changeClaim(renewClaim(claim.id)),
-    release: (_: Challenge, claim: Claim) =>
-      changeClaim(releaseClaim(claim.id)),
+    ...claimChanges<FullChallenge>(changeChallenge),
   }
 }
 
