@@ -57,12 +57,12 @@ func (s *Service) ChallengeEvents(
 	return events, more, err
 }
 
-// cutPage takes one event more than the limit, which tells whether another page follows.
-func cutPage(events []model.Event, limit int) (page []model.Event, more bool) {
-	if len(events) > limit {
-		return events[:limit], true
+// cutPage takes one item more than the limit, which tells whether another page follows.
+func cutPage[T any](items []T, limit int) (page []T, more bool) {
+	if len(items) > limit {
+		return items[:limit], true
 	}
-	return events, false
+	return items, false
 }
 
 // record runs in the transaction of the change that the event describes.
