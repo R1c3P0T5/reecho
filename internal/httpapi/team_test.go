@@ -34,6 +34,8 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},
+	{route: "PUT /challenges/{challenge}/assignees/{user}"},
+	{route: "DELETE /challenges/{challenge}/assignees/{user}"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
@@ -89,6 +91,10 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"name":"CTF"}`, &competition)
 	var challenge model.Challenge
 	s.must(t, s.member, "POST /competitions/"+competition.ID+"/challenges", `{"name":"Baby pwn"}`, &challenge)
+	// The teammate has an assignment in both teams.
+	for _, id := range []string{otherChallenge.ID, challenge.ID} {
+		s.must(t, s.member, "PUT /challenges/"+id+"/assignees/"+teammate.ID, "", nil)
+	}
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,

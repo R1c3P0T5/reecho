@@ -45,6 +45,7 @@ var serviceErrors = []struct {
 	{service.ErrVersionConflict, http.StatusConflict, "version_conflict"},
 	{service.ErrInvalidStateNote, http.StatusUnprocessableEntity, "invalid_state_note"},
 	{service.ErrReasonRequired, http.StatusUnprocessableEntity, "reason_required"},
+	{service.ErrNotAMember, http.StatusUnprocessableEntity, "not_a_member"},
 	{service.ErrStateChanged, http.StatusConflict, "state_changed"},
 	{service.ErrInvalidTimes, http.StatusUnprocessableEntity, "invalid_times"},
 	{service.ErrWrongPassword, http.StatusForbidden, "wrong_password"},
