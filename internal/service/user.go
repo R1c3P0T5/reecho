@@ -33,8 +33,11 @@ func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (c
 			return err
 		}
 		created = true
-		_, err = tx.CreateUser(model.User{Name: name, IsAdmin: true, PasswordChangeRequired: true}, hash)
-		return err
+		user := model.User{Name: name, IsAdmin: true, PasswordChangeRequired: true}
+		if user.ID, err = tx.CreateUser(user, hash); err != nil {
+			return err
+		}
+		return recordAccount(tx, Actor{}, model.EventAccountCreated, user)
 	})
 	return created, err
 }
@@ -56,7 +59,10 @@ func (s *Service) ResetPassword(ctx context.Context, name, password string) erro
 		if err := tx.SetPassword(user.ID, hash, true); err != nil {
 			return err
 		}
-		return tx.DeleteSessions(user.ID)
+		if err := tx.DeleteSessions(user.ID); err != nil {
+			return err
+		}
+		return recordAccount(tx, Actor{}, model.EventPasswordReset, user)
 	})
 }
 
@@ -68,7 +74,18 @@ func (s *Service) ChangePassword(ctx context.Context, actor Actor, currentPasswo
 	if newPassword == currentPassword {
 		return ErrPasswordReused
 	}
+	// Checked later, an invalid new password would reveal unrecorded whether the current one is right.
+	if err := validateNewPassword(newPassword); err != nil {
+		return err
+	}
+	err := s.replacePassword(ctx, actor, currentPassword, newPassword)
+	if errors.Is(err, ErrWrongPassword) {
+		return s.recordRefusal(ctx, actor, model.EventPasswordChangeFailed, actor.user, err)
+	}
+	return err
+}
 
+func (s *Service) replacePassword(ctx context.Context, actor Actor, currentPassword, newPassword string) error {
 	var checkedHash string
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
 		checkedHash, err = tx.PasswordHash(actor.user.ID)
@@ -84,7 +101,7 @@ func (s *Service) ChangePassword(ctx context.Context, actor Actor, currentPasswo
 	if !matches {
 		return ErrWrongPassword
 	}
-	newHash, err := s.hashNewPassword(ctx, newPassword)
+	newHash, err := s.hashPassword(ctx, newPassword)
 	if err != nil {
 		return err
 	}
@@ -100,6 +117,9 @@ func (s *Service) ChangePassword(ctx context.Context, actor Actor, currentPasswo
 		if err := tx.SetPassword(actor.user.ID, newHash, false); err != nil {
 			return err
 		}
-		return tx.DeleteOtherSessions(actor.user.ID, actor.tokenHash)
+		if err := tx.DeleteOtherSessions(actor.user.ID, actor.tokenHash); err != nil {
+			return err
+		}
+		return recordAccount(tx, actor, model.EventPasswordChanged, actor.user)
 	})
 }

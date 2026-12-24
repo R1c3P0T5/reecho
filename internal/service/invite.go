@@ -168,7 +168,7 @@ func (s *Service) SignUp(
 		if err != nil {
 			return err
 		}
-		user, err := createMember(tx, invite, name, hash)
+		user, err := createMember(tx, actor, invite, name, hash)
 		if err != nil {
 			return err
 		}
@@ -181,7 +181,9 @@ func (s *Service) SignUp(
 	return session, account, err
 }
 
-func createMember(tx *store.Tx, invite model.Invite, name, passwordHash string) (model.User, error) {
+func createMember(
+	tx *store.Tx, actor Actor, invite model.Invite, name, passwordHash string,
+) (model.User, error) {
 	_, _, err := tx.UserByName(name)
 	if err == nil {
 		return model.User{}, ErrNameTaken
@@ -193,7 +195,14 @@ func createMember(tx *store.Tx, invite model.Invite, name, passwordHash string) 
 	if user.ID, err = tx.CreateUser(user, passwordHash); err != nil {
 		return model.User{}, err
 	}
-	return user, acceptInvite(tx, invite, Actor{user: user})
+	guest := Actor{user: user, address: actor.address}
+	err = recordSystem(tx, guest, model.SystemEvent{
+		Type: model.EventAccountCreated, Subject: identity(user), InvitedBy: &invite.CreatedBy,
+	})
+	if err != nil {
+		return model.User{}, err
+	}
+	return user, acceptInvite(tx, invite, guest)
 }
 
 func acceptInvite(tx *store.Tx, invite model.Invite, guest Actor) error {

@@ -25,6 +25,7 @@ var ErrWrongCredentials = errors.New("the name or the password is wrong")
 type Actor struct {
 	user      model.User
 	tokenHash []byte
+	address   string
 }
 
 type Session struct {
@@ -32,12 +33,22 @@ type Session struct {
 	ExpiresAt time.Time
 }
 
-func (s *Service) LogIn(ctx context.Context, name, password string) (session Session, account model.Account, err error) {
-	checkedHash, err := s.checkCredentials(ctx, name, password)
-	if err != nil {
-		return Session{}, model.Account{}, err
+func (s *Service) LogIn(
+	ctx context.Context, actor Actor, name, password string,
+) (session Session, account model.Account, err error) {
+	user, checkedHash, err := s.checkCredentials(ctx, name, password)
+	if err == nil {
+		session, account, err = s.completeLogIn(ctx, actor, name, checkedHash)
 	}
+	if errors.Is(err, ErrWrongCredentials) {
+		err = s.recordRefusal(ctx, actor, model.EventLoginFailed, user, err)
+	}
+	return session, account, err
+}
 
+func (s *Service) completeLogIn(
+	ctx context.Context, actor Actor, name, checkedHash string,
+) (session Session, account model.Account, err error) {
 	err = s.store.Write(ctx, func(tx *store.Tx) error {
 		user, latestHash, err := tx.UserByName(name)
 		if err != nil {
@@ -48,6 +59,9 @@ func (s *Service) LogIn(ctx context.Context, name, password string) (session Ses
 			return ErrWrongCredentials
 		}
 		if session, err = startSession(tx, user.ID); err != nil {
+			return err
+		}
+		if err := recordAccount(tx, Actor{user: user, address: actor.address}, model.EventLoggedIn, user); err != nil {
 			return err
 		}
 		account, err = accountOf(tx, user)
@@ -65,51 +79,65 @@ func startSession(tx *store.Tx, userID string) (Session, error) {
 	return session, tx.CreateSession(hashToken(session.Token), userID, session.ExpiresAt)
 }
 
-func (s *Service) checkCredentials(ctx context.Context, name, password string) (passwordHash string, err error) {
+// checkCredentials returns the account of a wrong password too, and the zero user for an unknown name.
+func (s *Service) checkCredentials(
+	ctx context.Context, name, password string,
+) (user model.User, passwordHash string, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
-		_, passwordHash, err = tx.UserByName(name)
+		user, passwordHash, err = tx.UserByName(name)
 		return err
 	})
 	if errors.Is(err, store.ErrNotFound) {
 		// Takes as long as checking a password, so the time does not reveal which names exist.
 		if _, err := s.hashPassword(ctx, password); err != nil {
-			return "", err
+			return model.User{}, "", err
 		}
-		return "", ErrWrongCredentials
+		return model.User{}, "", ErrWrongCredentials
 	}
 	if err != nil {
-		return "", err
+		return model.User{}, "", err
 	}
 	matches, err := s.matchPassword(ctx, password, passwordHash)
 	if err != nil {
-		return "", err
+		return model.User{}, "", err
 	}
 	if !matches {
-		return "", ErrWrongCredentials
+		return user, "", ErrWrongCredentials
 	}
-	return passwordHash, nil
+	return user, passwordHash, nil
 }
 
 func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 	if actor.tokenHash == nil {
 		return nil
 	}
-	return s.store.Write(ctx, func(tx *store.Tx) error { return tx.DeleteSession(actor.tokenHash) })
+	err := s.store.Write(ctx, func(tx *store.Tx) error {
+		if err := tx.DeleteSession(actor.tokenHash); err != nil {
+			return err
+		}
+		return recordAccount(tx, actor, model.EventLoggedOut, actor.user)
+	})
+	// Another request ended the session first.
+	if errors.Is(err, store.ErrNotFound) {
+		return nil
+	}
+	return err
 }
 
 func (a Actor) LoggedIn() bool { return a.user.ID != "" }
 
-func (s *Service) Authenticate(ctx context.Context, sessionToken string) (Actor, error) {
+// Authenticate takes the address that the request comes from, or none.
+func (s *Service) Authenticate(ctx context.Context, sessionToken, address string) (Actor, error) {
 	if sessionToken == "" {
-		return Actor{}, nil
+		return Actor{address: address}, nil
 	}
-	actor := Actor{tokenHash: hashToken(sessionToken)}
+	actor := Actor{tokenHash: hashToken(sessionToken), address: address}
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
 		actor.user, err = tx.UserBySession(actor.tokenHash, time.Now())
 		return err
 	})
 	if errors.Is(err, store.ErrNotFound) {
-		return Actor{}, nil
+		return Actor{address: address}, nil
 	}
 	return actor, err
 }

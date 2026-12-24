@@ -6,6 +6,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 Early development: accounts, teams, invites and competitions, in English and Traditional Chinese.
 Challenges and the event log are available only through the API.
+So is the system log, for system administrators.
 
 ## Running
 
@@ -54,6 +55,8 @@ EOF
 
 A session lasts 30 days.
 A password change ends every other session, and `DELETE /api/v1/session` ends the current one.
+The system log keeps the client address of each login and password change, failed ones included, and of each sign-up and logout.
+The address is cleared at the first event or server start after 180 days.
 `/api/v1/openapi.json` describes every endpoint.
 
 ### Resetting a password
@@ -78,6 +81,9 @@ Reecho reads the client address from `X-Forwarded-For` only when the proxy conne
 | Loopback, sends no header | All clients together |
 | Loopback, passes the header on unchanged | Nobody: clients can forge addresses |
 | Another machine or container | All clients together |
+
+The system log records the same address, so the table also tells whose address it holds.
+When the proxy names no client, the log holds the loopback address.
 
 For nginx on the same machine:
 

@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/http"
 	"time"
 
@@ -39,7 +40,7 @@ func authenticate(s *service.Service, cookieName string) func(http.Handler) http
 			if cookie, err := r.Cookie(cookieName); err == nil {
 				token = cookie.Value
 			}
-			actor, err := s.Authenticate(r.Context(), token)
+			actor, err := s.Authenticate(r.Context(), token, clientAddress(r))
 			if err != nil {
 				writeError(w, errorResponse(r, fmt.Errorf("authenticate, %w", err)))
 				return
@@ -47,6 +48,15 @@ func authenticate(s *service.Service, cookieName string) func(http.Handler) http
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), actorKey{}, actor)))
 		})
 	}
+}
+
+// clientAddress falls back to the peer when a proxy on this machine names no client.
+func clientAddress(r *http.Request) string {
+	if address := middleware.GetClientIP(r.Context()); address != "" {
+		return address
+	}
+	host, _, _ := net.SplitHostPort(r.RemoteAddr)
+	return host
 }
 
 func actorFrom(ctx context.Context) service.Actor {

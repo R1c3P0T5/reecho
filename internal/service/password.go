@@ -35,9 +35,16 @@ var hashParams = &argon2id.Params{
 	KeyLength:   32,
 }
 
-func (s *Service) hashNewPassword(ctx context.Context, password string) (string, error) {
+func validateNewPassword(password string) error {
 	if utf8.RuneCountInString(password) < minPasswordCharacters || len(password) > maxPasswordBytes {
-		return "", ErrInvalidPassword
+		return ErrInvalidPassword
+	}
+	return nil
+}
+
+func (s *Service) hashNewPassword(ctx context.Context, password string) (string, error) {
+	if err := validateNewPassword(password); err != nil {
+		return "", err
 	}
 	return s.hashPassword(ctx, password)
 }

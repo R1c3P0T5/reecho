@@ -135,7 +135,7 @@ func serveDocument(document *huma.OpenAPI) http.HandlerFunc {
 }
 
 func (v v1) logIn(ctx context.Context, input *logInInput) (*logInOutput, error) {
-	session, account, err := v.service.LogIn(ctx, input.Body.Name, input.Body.Password)
+	session, account, err := v.service.LogIn(ctx, actorFrom(ctx), input.Body.Name, input.Body.Password)
 	if err != nil {
 		return nil, err
 	}
