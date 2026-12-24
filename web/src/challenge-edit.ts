@@ -28,6 +28,9 @@ export function changesBetween(
   return Object.fromEntries(changed.map((field) => [field, after[field]]))
 }
 
+export const hasChanges = (before: ChallengeDetails, after: ChallengeDetails) =>
+  Object.keys(changesBetween(before, after)).length > 0
+
 /** What others changed while someone was editing. */
 export type Conflict = {
   before: ChallengeDetails

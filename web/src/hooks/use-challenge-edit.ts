@@ -6,7 +6,12 @@ import {
   getChallenge,
   RequestError,
 } from "@/api"
-import { type Conflict, changesBetween, conflictOf } from "@/challenge-edit"
+import {
+  type Conflict,
+  changesBetween,
+  conflictOf,
+  hasChanges,
+} from "@/challenge-edit"
 
 type Editing = {
   /** The challenge that the edit starts from, whatever others save since. */
@@ -29,8 +34,8 @@ export function useChallengeEdit(
   /** Tells whether the edit is saved. */
   async function save(entered: ChallengeDetails) {
     const { base } = editing
+    if (!hasChanges(base, entered)) return true
     const changes = changesBetween(base, entered)
-    if (Object.keys(changes).length === 0) return true
     try {
       await onSave(base.version, changes)
       return true

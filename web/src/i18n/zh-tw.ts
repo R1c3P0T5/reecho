@@ -358,6 +358,12 @@ export const zhTW: Text = {
     formerMember: "前成員",
   },
   editChallenge: "編輯題目",
+  discardInput: {
+    title: "捨棄輸入的內容？",
+    consequence: "你輸入的內容還沒有儲存。",
+    keepEditing: "繼續編輯",
+    discard: "捨棄",
+  },
   editConflict: {
     title: "你編輯時，其他人修改了這道題目",
     detail: "尚未儲存。你的修改仍在下方，請確認後再儲存一次。",

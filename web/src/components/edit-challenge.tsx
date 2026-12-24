@@ -4,7 +4,7 @@ import { useState } from "react"
 import type { ChallengeDetails, FullChallenge } from "@/api"
 import { ChallengeForm } from "@/components/challenge-form"
 import { EditConflict } from "@/components/edit-conflict"
-import { TitledDialog } from "@/components/titled-dialog"
+import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
 import { useChallengeEdit } from "@/hooks/use-challenge-edit"
 import { useText } from "@/i18n/language"
@@ -25,14 +25,14 @@ export function EditChallenge(edit: Props) {
         <PencilIcon data-icon="inline-start" />
         {text.edit}
       </Button>
-      <TitledDialog
+      <FormDialog
         title={text.editChallenge}
         open={open}
         onOpenChange={setOpen}
         className="sm:max-w-2xl"
       >
         <Edit {...edit} onDone={() => setOpen(false)} />
-      </TitledDialog>
+      </FormDialog>
     </>
   )
 }
@@ -52,6 +52,7 @@ function Edit({
       <ChallengeForm
         // The fields read their first value only.
         key={`form ${base.version}`}
+        savedDetails={base}
         details={details}
         categories={categories}
         submitLabel={text.save}

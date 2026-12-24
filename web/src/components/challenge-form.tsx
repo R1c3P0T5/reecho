@@ -1,7 +1,9 @@
 import { Form } from "@base-ui/react/form"
+import { useRef } from "react"
 
 import { type ChallengeDetails, maxDescriptionBytes, maxPoints } from "@/api"
 import { knownCategory } from "@/categories"
+import { hasChanges } from "@/challenge-edit"
 import { CategoryField } from "@/components/category-field"
 import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
@@ -12,11 +14,23 @@ import { NameField } from "@/components/name-field"
 import { Input } from "@/components/ui/input"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useSubmit } from "@/hooks/use-submit"
+import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
 type Values = Omit<ChallengeDetails, "points"> & { points: string }
 
+const noDetails: ChallengeDetails = {
+  name: "",
+  category: "",
+  points: null,
+  connection: "",
+  description: "",
+}
+
 type Props = {
+  /** What the server has. */
+  savedDetails?: ChallengeDetails
+  /** What the form starts from. */
   details?: ChallengeDetails
   /** The categories of the other challenges. */
   categories: string[]
@@ -26,24 +40,36 @@ type Props = {
 }
 
 export function ChallengeForm({
-  details,
+  savedDetails = noDetails,
+  details = savedDetails,
   categories,
   submitLabel,
   pendingLabel,
   onSubmit,
 }: Props) {
   const text = useText()
-  const { submit, failure, pending } = useSubmit<Values>((values) => {
+  const form = useRef<HTMLFormElement>(null)
+
+  function detailsOf(values: Values): ChallengeDetails {
     const points = values.points.trim()
     const category = values.category.trim()
-    return onSubmit({
+    return {
       ...values,
       points: points ? Number(points) : null,
       category:
-        category === details?.category
+        category === details.category
           ? category
           : knownCategory(category, categories),
-    })
+    }
+  }
+
+  const { submit, failure, pending } = useSubmit<Values>((values) =>
+    onSubmit(detailsOf(values))
+  )
+  useUnsavedInput(() => {
+    if (!form.current) return false
+    const values = Object.fromEntries(new FormData(form.current)) as Values
+    return hasChanges(savedDetails, detailsOf(values))
   })
   const fieldErrors = useFieldErrors(failure, {
     invalid_challenge_name: "name",
@@ -61,6 +87,7 @@ export function ChallengeForm({
 
   return (
     <Form<Values>
+      ref={form}
       errors={fieldErrors}
       onFormSubmit={submit}
       className="flex flex-col gap-4"
@@ -69,12 +96,12 @@ export function ChallengeForm({
         <NameField
           label={text.challengeName}
           missing={text.challengeNameMissing}
-          defaultValue={details?.name}
+          defaultValue={details.name}
         />
         <div className="grid grid-cols-2 items-start gap-4">
           <CategoryField
             categories={categories}
-            defaultValue={details?.category}
+            defaultValue={details.category}
           />
           <FormField
             name="points"
@@ -82,7 +109,7 @@ export function ChallengeForm({
             validate={validatePoints}
           >
             <Input
-              defaultValue={details?.points ?? ""}
+              defaultValue={details.points ?? ""}
               inputMode="numeric"
               autoComplete="off"
               className="h-9 tabular-nums"
@@ -95,7 +122,7 @@ export function ChallengeForm({
           hint={text.connectionHint}
         >
           <Input
-            defaultValue={details?.connection}
+            defaultValue={details.connection}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -105,7 +132,7 @@ export function ChallengeForm({
         <MarkdownField
           name="description"
           label={text.description}
-          defaultValue={details?.description}
+          defaultValue={details.description}
           maxBytes={maxDescriptionBytes}
           headingsBelow={2}
         />
