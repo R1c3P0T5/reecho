@@ -4,6 +4,7 @@ import { logIn, type User } from "@/api"
 import { CenteredPage } from "@/components/centered-page"
 import { FormFailure } from "@/components/form-failure"
 import { FormField } from "@/components/form-field"
+import { LoginBackground } from "@/components/login-background"
 import { productName } from "@/components/page-title"
 import { PasswordField } from "@/components/password-field"
 import { SubmitButton } from "@/components/submit-button"
@@ -26,6 +27,7 @@ export function Login({ expired, onEnter }: Props) {
       heading={productName}
       description={expired ? text.sessionEnded : text.logInTo(location.host)}
     >
+      <LoginBackground />
       <Form<Credentials> onFormSubmit={submit} className="flex flex-col gap-4">
         <FormField
           name="name"
