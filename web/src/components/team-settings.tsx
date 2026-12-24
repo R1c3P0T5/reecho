@@ -1,8 +1,8 @@
-import { cn } from "cn"
 import { Fragment } from "react"
-import { Link, useNavigate, useParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 
 import type { User } from "@/api"
+import { ButtonLink } from "@/components/button-link"
 import { EditTeam } from "@/components/edit-team"
 import { LeaveTeam } from "@/components/leave-team"
 import { PageHeading } from "@/components/page-heading"
@@ -10,7 +10,6 @@ import { PageNotFound } from "@/components/page-not-found"
 import { TeamAgents } from "@/components/team-agents"
 import { TeamInvites } from "@/components/team-invites"
 import { TeamMembers } from "@/components/team-members"
-import { buttonVariants } from "@/components/ui/button"
 import { useTeamByHandle } from "@/hooks/use-team-by-handle"
 import { useText } from "@/i18n/language"
 import { teamActivityPath, teamSettingsPath } from "@/team-handle"
@@ -48,15 +47,9 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
           <p className="text-muted-foreground">{text.teamSettings}</p>
         </div>
         <div className="flex gap-2 max-sm:flex-col">
-          <Link
-            to={teamActivityPath(team.handle)}
-            className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "border-input max-md:min-h-10"
-            )}
-          >
+          <ButtonLink to={teamActivityPath(team.handle)}>
             {text.teamActivity.link}
-          </Link>
+          </ButtonLink>
           {isCaptain && <EditTeam team={team} onEdited={showEditedTeam} />}
         </div>
       </div>
