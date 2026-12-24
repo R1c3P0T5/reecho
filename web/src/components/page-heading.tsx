@@ -18,12 +18,13 @@ function focusUnlessLoading(heading: HTMLHeadingElement | null) {
 }
 
 export function PageHeading({ children }: { children: string }) {
-  const { key } = useLocation()
+  const { key, state } = useLocation()
   return (
     <>
       <PageTitle page={children} />
       <h1
-        key={key}
+        // A new key focuses the heading, which a corrected address must not do.
+        key={state?.pageKey ?? key}
         ref={focusUnlessLoading}
         tabIndex={-1}
         className="wrap-anywhere font-semibold text-xl leading-7 outline-none"
