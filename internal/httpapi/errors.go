@@ -35,6 +35,7 @@ var serviceErrors = []struct {
 	{service.ErrLoggedIn, http.StatusConflict, "already_logged_in"},
 	{service.ErrInvalidName, http.StatusUnprocessableEntity, "invalid_name"},
 	{service.ErrInvalidTitle, http.StatusUnprocessableEntity, "invalid_title"},
+	{service.ErrInvalidTimes, http.StatusUnprocessableEntity, "invalid_times"},
 	{service.ErrWrongPassword, http.StatusForbidden, "wrong_password"},
 	{service.ErrInvalidPassword, http.StatusUnprocessableEntity, "invalid_password"},
 	{service.ErrPasswordReused, http.StatusUnprocessableEntity, "password_reused"},

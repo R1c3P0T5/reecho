@@ -27,6 +27,8 @@ const (
 	renameTeam        action = "rename team"
 	manageMembers     action = "manage members"
 	manageInvites     action = "manage invites"
+	editCompetitions  action = "edit competitions"
+	deleteCompetition action = "delete competition"
 	joinTeam          action = "join team"
 )
 
@@ -51,6 +53,8 @@ var permissions = map[action]struct {
 	renameTeam:        {allowed: captains},
 	manageMembers:     {allowed: captains},
 	manageInvites:     {allowed: captains},
+	editCompetitions:  {allowed: members},
+	deleteCompetition: {allowed: captains},
 	joinTeam:          {allowed: users},
 }
 
