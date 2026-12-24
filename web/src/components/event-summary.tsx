@@ -72,7 +72,7 @@ export function EventSummary({ event, claim }: Props) {
       return text.events.flagJudged[data.to]
     case "assigned":
     case "unassigned": {
-      if (data.user === actor.user.id) return text.events[`${type}Self`]
+      if (data.user === actor.user?.id) return text.events[`${type}Self`]
       const name = memberNames.get(data.user) ?? text.events.formerMember
       return text.events[type](visibleText(name))
     }

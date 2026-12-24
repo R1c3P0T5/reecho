@@ -96,7 +96,7 @@ async function loadEventsUpTo(
 
 function addNames({ users, competitions }: TeamNames, events: TeamEvent[]) {
   for (const { type, actor, competition, data } of events) {
-    users.set(actor.user.id, actor.user.name)
+    if (actor.user) users.set(actor.user.id, actor.user.name)
     if (type === "member_changed" && data.user && data.name) {
       addMissing(users, data.user, data.name)
     }

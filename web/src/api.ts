@@ -105,6 +105,9 @@ export type SystemEvent = {
   at: string
 }
 
+/** Changes something without a user. */
+type SystemActor = { user?: undefined; agent?: null; system: "ctfd" }
+
 /** Something that happened in a team. */
 export type TeamEvent = {
   seq: number
@@ -112,7 +115,7 @@ export type TeamEvent = {
   type: string
   competition: string | null
   challenge: string | null
-  actor: { user: UserIdentity }
+  actor: { user: UserIdentity; system?: undefined } | SystemActor
   data: {
     /** IDs of users. */
     user?: string
@@ -159,6 +162,8 @@ export type Actor = {
   user: UserIdentity
   agent: { id: string; name: string } | null
 }
+
+export type EventActor = (Actor & { system?: undefined }) | SystemActor
 
 /** Says that someone works on a challenge until it expires or ends. */
 export type Claim = {
@@ -303,7 +308,7 @@ type Change<Value> = { from: Value; to: Value }
 /** The events of a challenge that the page knows. A newer server can send others. */
 export type ChallengeEvent = {
   seq: number
-  actor: Actor
+  actor: EventActor
   at: string
 } & (
   | { type: "challenge_added"; data: { name: string } }

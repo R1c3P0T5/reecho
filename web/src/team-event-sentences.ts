@@ -1,3 +1,4 @@
+import { systemNames } from "@/actors"
 import type { TeamEvent } from "@/api"
 import type { Text } from "@/i18n/en"
 import type { TeamNames } from "@/team-activity"
@@ -19,7 +20,11 @@ export function describeTeamEvent(
 ): Description {
   const { type, competition, actor, data } = event
   // The event may hold an older name than `users`.
-  const names = { actor: users.get(actor.user.id) ?? actor.user.name }
+  const names = {
+    actor: actor.user
+      ? (users.get(actor.user.id) ?? actor.user.name)
+      : systemNames[actor.system],
+  }
   switch (type) {
     case "team_changed":
       return describeTeamChange(names, data)
@@ -51,7 +56,7 @@ export function describeTeamEvent(
     case "agent_revoked":
       return {
         sentences: [
-          data.owner === actor.user.id ? "agentRevoked" : "otherAgentRevoked",
+          data.owner === actor.user?.id ? "agentRevoked" : "otherAgentRevoked",
         ],
         names: {
           ...names,
@@ -90,7 +95,7 @@ function describeTeamChange(
 
 function describeMemberChange({ actor, data }: TeamEvent): Sentence[] {
   const { user, from, to, invited_by, invite_name } = data
-  const isOwnChange = actor.user.id === user
+  const isOwnChange = actor.user?.id === user
   if (!from) {
     if (!invited_by) return ["joinedAsCaptain"]
     return invite_name ? ["joined", "withInvite"] : ["joined"]
