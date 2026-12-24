@@ -1,0 +1,36 @@
+package model
+
+import "time"
+
+type FlagStatus string
+
+const (
+	FlagUnsubmitted FlagStatus = "unsubmitted"
+	FlagAccepted    FlagStatus = "accepted"
+	FlagRejected    FlagStatus = "rejected"
+)
+
+// Flag leaves out the text, which only a FlagWithText holds.
+type Flag struct {
+	ID                string     `json:"id"`
+	ChallengeID       string     `json:"-"`
+	BasedOn           []int64    `json:"based_on" doc:"The numbers of the findings that it builds on"`
+	Actor             Actor      `json:"actor"`
+	At                time.Time  `json:"at"`
+	Status            FlagStatus `json:"status" enum:"unsubmitted,accepted,rejected"`
+	PremiseOverturned bool       `json:"premise_overturned" doc:"True when a finding that the flag builds on is overturned"`
+}
+
+type FlagWithText struct {
+	Flag
+	Text string `json:"text"`
+}
+
+type FlagWarning string
+
+const FlagFormatMismatch FlagWarning = "flag_format_mismatch"
+
+type SavedFlag struct {
+	Flag
+	Warning *FlagWarning `json:"warning" enum:"flag_format_mismatch" doc:"Null unless the text clearly does not match the flag format of the competition"`
+}

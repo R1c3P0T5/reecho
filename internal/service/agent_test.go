@@ -355,6 +355,7 @@ func TestChangesRecordAgent(t *testing.T) {
 	must(err)
 	_, err = s.AddComment(t.Context(), laptop, challenge.ID, nil, "Hi")
 	must(err)
+	flag := saveFlag(t, s, laptop, challenge.ID, "EOF{leak}")
 
 	for _, event := range eventsAfter(t, s, owner, teamID, cursor) {
 		if got := nameOf(event.Actor); got != want {
@@ -382,6 +383,7 @@ func TestChangesRecordAgent(t *testing.T) {
 	for change, author := range map[string]model.Actor{
 		"claim": challenge.Claims[0].Actor, "finding": finding.Actor, "edit": finding.LastEdit.Actor,
 		"revision": revisions[0].Replaced.Actor, "verdict": finding.Verdicts[0].Actor, "comment": challenge.Comments[0].Actor,
+		"flag": flag.Actor,
 	} {
 		if got := nameOf(author); got != want {
 			t.Errorf("the %s names %s", change, got)

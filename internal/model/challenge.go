@@ -7,6 +7,8 @@ type ChallengeState string
 const (
 	StateOpen   ChallengeState = "open"
 	StateDoing  ChallengeState = "doing"
+	StateStuck  ChallengeState = "stuck"
+	StateReview ChallengeState = "review"
 	StateSolved ChallengeState = "solved"
 	StateClosed ChallengeState = "closed"
 )
