@@ -1,5 +1,6 @@
 import type { User } from "@/api"
 import { ChangePassword } from "@/components/change-password"
+import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
@@ -21,6 +22,7 @@ export function UserSettings({ user }: { user: User }) {
             <dd>{user.is_admin ? text.administrator : text.user}</dd>
           </dl>
         </section>
+        <OwnTeams teams={user.teams} />
         <ChangePassword userName={user.name} />
       </div>
     </>
