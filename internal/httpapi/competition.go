@@ -39,7 +39,7 @@ type competitionOutput struct {
 }
 
 type competitionsOutput struct {
-	Body []model.Competition
+	Body []model.CompetitionSummary
 }
 
 func (v v1) registerCompetitions(api huma.API) {
@@ -83,13 +83,13 @@ func (v v1) competitions(ctx context.Context, input *teamInput) (*competitionsOu
 }
 
 func (v v1) createCompetition(ctx context.Context, input *createCompetitionInput) (*competitionOutput, error) {
-	competition, err := v.service.CreateCompetition(ctx, actorFrom(ctx), model.Competition{
+	competition, err := v.service.CreateCompetition(ctx, actorFrom(ctx), model.Competition{CompetitionSummary: model.CompetitionSummary{
 		TeamID:   input.TeamID,
 		Handle:   input.Body.Handle,
 		Name:     input.Body.Name,
 		StartsAt: input.Body.StartsAt,
 		EndsAt:   input.Body.EndsAt,
-	})
+	}})
 	if err != nil {
 		return nil, err
 	}

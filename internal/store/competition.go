@@ -7,10 +7,9 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const selectCompetitions = `SELECT c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at,
+const competitionSummaryColumns = `c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at,
 	(SELECT count(*) FROM challenges WHERE competition_id = c.id AND state = 'solved'),
-	(SELECT count(*) FROM challenges WHERE competition_id = c.id)
-	FROM competitions c `
+	(SELECT count(*) FROM challenges WHERE competition_id = c.id)`
 
 func (t *Tx) CreateCompetition(c model.Competition) (id string, err error) {
 	id = newID()
@@ -28,7 +27,8 @@ func (t *Tx) DeleteCompetition(competitionID string) error {
 }
 
 func (t *Tx) Competition(competitionID string) (competition model.Competition, err error) {
-	err = scanCompetition(t.row(selectCompetitions+"WHERE c.id = ?", competitionID), &competition)
+	err = scanCompetitionSummary(t.row("SELECT "+competitionSummaryColumns+
+		" FROM competitions c WHERE c.id = ?", competitionID), &competition.CompetitionSummary)
 	return competition, err
 }
 
@@ -37,12 +37,12 @@ func (t *Tx) CompetitionByHandle(teamID, handle string) (competitionID string, e
 	return competitionID, err
 }
 
-func (t *Tx) Competitions(teamID string) ([]model.Competition, error) {
-	return list(t, scanCompetition, selectCompetitions+
-		"WHERE c.team_id = ? ORDER BY c.starts_at DESC NULLS FIRST, c.name COLLATE NOCASE, c.id", teamID)
+func (t *Tx) Competitions(teamID string) ([]model.CompetitionSummary, error) {
+	return list(t, scanCompetitionSummary, "SELECT "+competitionSummaryColumns+` FROM competitions c
+		WHERE c.team_id = ? ORDER BY c.starts_at DESC NULLS FIRST, c.name COLLATE NOCASE, c.id`, teamID)
 }
 
-func scanCompetition(row scanner, c *model.Competition) error {
+func scanCompetitionSummary(row scanner, c *model.CompetitionSummary) error {
 	var startsAt, endsAt sql.NullInt64
 	err := row.Scan(&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Solved, &c.Total)
 	c.StartsAt, c.EndsAt = timeOrNil(startsAt), timeOrNil(endsAt)

@@ -33,7 +33,9 @@ func TestReaderSeesEveryEventOnce(t *testing.T) {
 		writing.Go(func() {
 			for i := range writes {
 				for _, id := range []string{teamID, otherTeamID} {
-					draft := model.Competition{TeamID: id, Handle: fmt.Sprintf("ctf-%d.%d", writer, i), Name: "CTF"}
+					draft := model.Competition{CompetitionSummary: model.CompetitionSummary{
+						TeamID: id, Handle: fmt.Sprintf("ctf-%d.%d", writer, i), Name: "CTF",
+					}}
 					if _, err := s.CreateCompetition(t.Context(), captain, draft); err != nil {
 						t.Error(err)
 					}
@@ -100,8 +102,9 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		model.Invite{TeamID: teamID, Name: "Unused", ExpiresAt: expiresAt, UsesLeft: 2})
 	must(err)
 	must(s.DeleteInvite(t.Context(), captain, unused.ID))
-	competition, err := s.CreateCompetition(t.Context(), captain,
-		model.Competition{TeamID: teamID, Handle: "ctf", Name: "CTF"})
+	competition, err := s.CreateCompetition(t.Context(), captain, model.Competition{CompetitionSummary: model.CompetitionSummary{
+		TeamID: teamID, Handle: "ctf", Name: "CTF",
+	}})
 	must(err)
 	draft := model.Challenge{CompetitionID: competition.ID}
 	draft.Name = "Baby pwn"
