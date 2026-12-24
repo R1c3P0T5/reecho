@@ -3,9 +3,13 @@ import { Input } from "@/components/ui/input"
 import { useText } from "@/i18n/language"
 import { isTeamHandle } from "@/team-handle"
 
-type Props = { handle: string; onChange: (handle: string) => void }
+type Props = {
+  handle: string
+  describeAddress: (handle: string) => string
+  onChange: (handle: string) => void
+}
 
-export function TeamHandleField({ handle, onChange }: Props) {
+export function TeamHandleField({ handle, describeAddress, onChange }: Props) {
   const text = useText()
 
   function validate(entered: unknown) {
@@ -18,7 +22,7 @@ export function TeamHandleField({ handle, onChange }: Props) {
       name="handle"
       label={text.teamHandle}
       hint={
-        isTeamHandle(handle) ? text.teamAddress(handle) : text.teamHandleRule
+        isTeamHandle(handle) ? describeAddress(handle) : text.teamHandleRule
       }
       validate={validate}
     >

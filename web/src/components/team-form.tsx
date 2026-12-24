@@ -12,15 +12,17 @@ import { useText } from "@/i18n/language"
 import { isTeamHandle } from "@/team-handle"
 
 type Props = {
+  /** Unset for a new team. */
+  team?: TeamDetails
   submitLabel: string
   pendingLabel: string
   onSubmit: (details: TeamDetails) => Promise<void>
 }
 
-export function TeamForm({ submitLabel, pendingLabel, onSubmit }: Props) {
+export function TeamForm({ team, submitLabel, pendingLabel, onSubmit }: Props) {
   const text = useText()
-  const [name, setName] = useState("")
-  const [enteredHandle, setEnteredHandle] = useState<string>()
+  const [name, setName] = useState(team?.name ?? "")
+  const [enteredHandle, setEnteredHandle] = useState(team?.handle)
   const suggestedHandle = isTeamHandle(name.trim()) ? name.trim() : ""
   const { submit, failure, pending } = useSubmit(onSubmit)
   const fieldErrors = useFieldErrors(failure, {
@@ -37,10 +39,12 @@ export function TeamForm({ submitLabel, pendingLabel, onSubmit }: Props) {
       <NameField
         label={text.teamName}
         missing={text.teamNameMissing}
+        defaultValue={team?.name}
         onChange={setName}
       />
       <TeamHandleField
         handle={enteredHandle ?? suggestedHandle}
+        describeAddress={team ? text.changedTeamAddress : text.teamAddress}
         onChange={setEnteredHandle}
       />
       {failure && !fieldErrors && !pending && (

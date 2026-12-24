@@ -154,8 +154,8 @@ export const createTeam = (details: TeamDetails) =>
 
 export const getTeam = (id: string) => requestJson<Team>("GET", `/teams/${id}`)
 
-export const renameTeam = (id: string, name: string) =>
-  requestJson<Team>("PATCH", `/teams/${id}`, { name })
+export const updateTeam = (id: string, changes: Partial<TeamDetails>) =>
+  requestJson<Team>("PATCH", `/teams/${id}`, changes)
 
 export const changeRole = (teamId: string, userId: string, role: Role) =>
   requestJson<Team>("PATCH", `/teams/${teamId}/members/${userId}`, { role })

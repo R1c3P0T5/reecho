@@ -113,6 +113,8 @@ export const en = {
   teamHandleMissing: "Enter an address name.",
   teamAddress: (handle: string) =>
     `Addresses of the team start with /teams/${handle}.`,
+  changedTeamAddress: (handle: string) =>
+    `Addresses of the team start with /teams/${handle}. If you change this, old links stop working.`,
   save: "Save",
   edit: "Edit",
   actionsFor: (name: string) => `Actions for ${name}`,
@@ -131,8 +133,7 @@ export const en = {
     consequence: "It disappears for the whole team. This cannot be undone.",
   },
   teamSettings: "Team settings",
-  rename: "Rename",
-  renameTeam: "Rename team",
+  editTeam: "Edit team",
   members: "Members",
   you: " (you)",
   roles: { captain: "Captain", member: "Member" },

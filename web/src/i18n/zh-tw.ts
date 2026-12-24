@@ -108,6 +108,8 @@ export const zhTW: Text = {
   teamHandleRule: "1 到 32 個英文字母、數字、句點、連字號或底線。",
   teamHandleMissing: "請輸入網址名稱。",
   teamAddress: (handle) => `團隊的網址以 /teams/${handle} 開頭。`,
+  changedTeamAddress: (handle) =>
+    `團隊的網址以 /teams/${handle} 開頭。變更後，舊連結會失效。`,
   save: "儲存",
   edit: "編輯",
   actionsFor: (name) => `${name} 的操作`,
@@ -125,8 +127,7 @@ export const zhTW: Text = {
     consequence: "整個團隊都會看不到這場比賽，而且無法復原。",
   },
   teamSettings: "團隊設定",
-  rename: "重新命名",
-  renameTeam: "重新命名團隊",
+  editTeam: "編輯團隊",
   members: "成員",
   you: "（你）",
   roles: { captain: "隊長", member: "隊員" },
