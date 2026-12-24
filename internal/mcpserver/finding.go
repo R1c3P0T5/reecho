@@ -46,9 +46,9 @@ type verdict struct {
 
 type findingWithDiscussion struct {
 	finding
-	Verdicts        []verdict        `json:"verdicts"`
-	Comments        []comment        `json:"comments"`
-	OmittedComments *omittedComments `json:"omitted_comments,omitempty"`
+	Verdicts        []verdict       `json:"verdicts"`
+	Comments        []comment       `json:"comments"`
+	OmittedComments *omittedEntries `json:"omitted_comments,omitempty"`
 }
 
 type addFindingInput struct {
@@ -209,7 +209,7 @@ func withDiscussion(actor service.Actor, f model.Finding, commentsBefore *int) f
 		comments = comments[:min(max(*commentsBefore, 0), len(comments))]
 	}
 	shown := findingWithDiscussion{finding: newFinding(actor, f), Verdicts: []verdict{}}
-	shown.Comments, shown.OmittedComments = latestComments(
+	shown.Comments, shown.OmittedComments = latestEntries(
 		newComments(actor, comments, optionalText), maxDiscussionBytes, readCommentsHint)
 	for _, v := range f.Verdicts {
 		shown.Verdicts = append(shown.Verdicts, verdict{
