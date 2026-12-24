@@ -42,7 +42,7 @@ export const zhTW: Text = {
       "請使用 1 到 64 個字元，至少一個看得見，且不能包含控制字元。",
     invalid_handle:
       "請使用 1 到 32 個英文字母、數字、句點、連字號或底線，且不能只有一或兩個句點。",
-    handle_taken: "這個網址名稱已有團隊使用，請換一個。",
+    handle_taken: "這個網址名稱已被使用，請換一個。",
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
     last_captain: "團隊至少要有一位隊長，請先將其他隊員設為隊長。",

@@ -32,7 +32,7 @@ func (s *Service) CreateCompetition(
 		if err := authorizeInTeam(tx, actor, editCompetitions, draft.TeamID); err != nil {
 			return err
 		}
-		if err := validateCompetition(&draft); err != nil {
+		if err := checkCompetition(tx, &draft); err != nil {
 			return err
 		}
 		id, err := tx.CreateCompetition(draft)
@@ -42,30 +42,37 @@ func (s *Service) CreateCompetition(
 		if created, err = tx.Competition(id); err != nil {
 			return err
 		}
-		return recordCompetition(tx, actor, created, model.EventData{"change": "added", "name": created.Name})
+		return recordCompetition(tx, actor, created, model.EventData{
+			"change": "added", "handle": created.Handle, "name": created.Name,
+		})
 	})
 	return created, err
 }
 
-// UpdateCompetition replaces the name and both times. A competition stays in its team.
 func (s *Service) UpdateCompetition(
-	ctx context.Context, actor Actor, edited model.Competition,
+	ctx context.Context, actor Actor, competitionID string, edit model.CompetitionEdit,
 ) (updated model.Competition, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		current, err := authorizeCompetition(tx, actor, editCompetitions, edited.ID)
+		current, err := authorizeCompetition(tx, actor, editCompetitions, competitionID)
 		if err != nil {
 			return err
 		}
-		if err := validateCompetition(&edited); err != nil {
+		edited := current
+		edited.Name, edited.StartsAt, edited.EndsAt = edit.Name, edit.StartsAt, edit.EndsAt
+		if edit.Handle != nil {
+			edited.Handle = *edit.Handle
+		}
+		if err := checkCompetition(tx, &edited); err != nil {
 			return err
 		}
 		if err := tx.UpdateCompetition(edited); err != nil {
 			return err
 		}
-		if updated, err = tx.Competition(edited.ID); err != nil {
+		if updated, err = tx.Competition(competitionID); err != nil {
 			return err
 		}
 		changed := changedFields([]fieldChange{
+			{"handle", current.Handle, updated.Handle},
 			{"name", current.Name, updated.Name},
 			{"starts_at", current.StartsAt, updated.StartsAt},
 			{"ends_at", current.EndsAt, updated.EndsAt},
@@ -84,7 +91,9 @@ func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitio
 		if err != nil {
 			return err
 		}
-		deleted := model.EventData{"change": "deleted", "name": competition.Name}
+		deleted := model.EventData{
+			"change": "deleted", "handle": competition.Handle, "name": competition.Name,
+		}
 		if err := recordCompetition(tx, actor, competition, deleted); err != nil {
 			return err
 		}
@@ -124,8 +133,14 @@ func authorizeCompetition(
 	return competition, authorizeInTeam(tx, actor, act, competition.TeamID)
 }
 
-func validateCompetition(c *model.Competition) (err error) {
+func checkCompetition(tx *store.Tx, c *model.Competition) (err error) {
 	if c.Name, err = trimTitle(c.Name); err != nil {
+		return err
+	}
+	err = checkHandle(c.Handle, c.ID, func(handle string) (string, error) {
+		return tx.CompetitionByHandle(c.TeamID, handle)
+	})
+	if err != nil {
 		return err
 	}
 	if !hasJSONYear(c.StartsAt) || !hasJSONYear(c.EndsAt) {

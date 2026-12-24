@@ -43,7 +43,7 @@ export const en = {
       "Use 1 to 64 characters. At least one must be visible, and none may be a control character.",
     invalid_handle:
       "Use 1 to 32 letters, digits, dots, dashes or underscores, and not just one or two dots.",
-    handle_taken: "Another team has this address name. Choose another one.",
+    handle_taken: "This address name is taken. Choose another one.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
     last_captain:

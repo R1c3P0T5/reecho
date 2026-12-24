@@ -29,10 +29,10 @@ CREATE INDEX invites_team ON invites (team_id);
 CREATE TABLE competitions (
     id        TEXT    PRIMARY KEY CHECK (length(id) = 12),
     team_id   TEXT    NOT NULL REFERENCES teams (id) ON DELETE CASCADE,
+    handle    TEXT    NOT NULL COLLATE NOCASE,
     name      TEXT    NOT NULL,
     starts_at INTEGER,
     ends_at   INTEGER,
+    UNIQUE (team_id, handle),
     CHECK (ends_at > starts_at)
 ) STRICT;
-
-CREATE INDEX competitions_team ON competitions (team_id);

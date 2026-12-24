@@ -13,6 +13,7 @@ import (
 type createCompetitionInput struct {
 	TeamID string `path:"team"`
 	Body   struct {
+		Handle   string     `json:"handle"`
 		Name     string     `json:"name"`
 		StartsAt *time.Time `json:"starts_at" required:"false"`
 		EndsAt   *time.Time `json:"ends_at" required:"false"`
@@ -26,6 +27,7 @@ type competitionInput struct {
 type updateCompetitionInput struct {
 	CompetitionID string `path:"competition"`
 	Body          struct {
+		Handle   *string    `json:"handle,omitempty"`
 		Name     string     `json:"name"`
 		StartsAt *time.Time `json:"starts_at"`
 		EndsAt   *time.Time `json:"ends_at"`
@@ -54,14 +56,14 @@ func (v v1) registerCompetitions(api huma.API) {
 		Path:          "/teams/{team}/competitions",
 		Summary:       "Create a competition",
 		DefaultStatus: http.StatusCreated,
-		Errors:        teamErrors,
+		Errors:        append([]int{http.StatusConflict}, teamErrors...),
 	}, v.createCompetition)
 	huma.Register(api, huma.Operation{
 		OperationID: "update-competition",
 		Method:      http.MethodPatch,
 		Path:        "/competitions/{competition}",
-		Summary:     "Replace the name and times of a competition",
-		Errors:      teamErrors,
+		Summary:     "Replace the name and times of a competition, and the handle if given",
+		Errors:      append([]int{http.StatusConflict}, teamErrors...),
 	}, v.updateCompetition)
 	huma.Register(api, huma.Operation{
 		OperationID: "delete-competition",
@@ -83,6 +85,7 @@ func (v v1) competitions(ctx context.Context, input *teamInput) (*competitionsOu
 func (v v1) createCompetition(ctx context.Context, input *createCompetitionInput) (*competitionOutput, error) {
 	competition, err := v.service.CreateCompetition(ctx, actorFrom(ctx), model.Competition{
 		TeamID:   input.TeamID,
+		Handle:   input.Body.Handle,
 		Name:     input.Body.Name,
 		StartsAt: input.Body.StartsAt,
 		EndsAt:   input.Body.EndsAt,
@@ -94,8 +97,8 @@ func (v v1) createCompetition(ctx context.Context, input *createCompetitionInput
 }
 
 func (v v1) updateCompetition(ctx context.Context, input *updateCompetitionInput) (*competitionOutput, error) {
-	competition, err := v.service.UpdateCompetition(ctx, actorFrom(ctx), model.Competition{
-		ID:       input.CompetitionID,
+	competition, err := v.service.UpdateCompetition(ctx, actorFrom(ctx), input.CompetitionID, model.CompetitionEdit{
+		Handle:   input.Body.Handle,
 		Name:     input.Body.Name,
 		StartsAt: input.Body.StartsAt,
 		EndsAt:   input.Body.EndsAt,

@@ -27,7 +27,12 @@ export function EditCompetition({
 
   async function save(details: CompetitionDetails) {
     try {
-      await updateCompetition(competition.id, details)
+      await updateCompetition(competition.id, {
+        ...details,
+        // An unchanged handle may be out of date, and must not undo another edit.
+        handle:
+          details.handle === competition.handle ? undefined : details.handle,
+      })
     } catch (error) {
       if (isGone(error)) {
         // This dialog goes together with the competition.

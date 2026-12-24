@@ -52,7 +52,7 @@ func (s *Service) Board(ctx context.Context, actor Actor, competitionID string) 
 			return err
 		}
 		board.Competition = model.BoardCompetition{
-			ID: competition.ID, TeamID: competition.TeamID, Name: competition.Name,
+			ID: competition.ID, TeamID: competition.TeamID, Handle: competition.Handle, Name: competition.Name,
 			StartsAt: competition.StartsAt, EndsAt: competition.EndsAt,
 		}
 		if board.Cursor, err = tx.LastSeq(competition.TeamID); err != nil {

@@ -66,6 +66,7 @@ export type User = {
 }
 
 export type CompetitionDetails = {
+  handle: string
   name: string
   starts_at: string | null
   ends_at: string | null
@@ -171,8 +172,10 @@ export const createCompetition = (
   details: CompetitionDetails
 ) => requestJson<Competition>("POST", `/teams/${teamId}/competitions`, details)
 
-export const updateCompetition = (id: string, details: CompetitionDetails) =>
-  requestJson<Competition>("PATCH", `/competitions/${id}`, details)
+export const updateCompetition = (
+  id: string,
+  edit: Omit<CompetitionDetails, "handle"> & { handle?: string }
+) => requestJson<Competition>("PATCH", `/competitions/${id}`, edit)
 
 export const deleteCompetition = (id: string) =>
   requestDeletion(`/competitions/${id}`)
