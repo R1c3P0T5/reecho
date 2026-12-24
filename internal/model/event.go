@@ -21,6 +21,7 @@ const (
 	EventFindingAdded       EventType = "finding_added"
 	EventFindingEdited      EventType = "finding_edited"
 	EventFindingJudged      EventType = "finding_judged"
+	EventVerdictUndone      EventType = "verdict_undone"
 	EventCommented          EventType = "commented"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"

@@ -5,12 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
-const maxVerdictNoteCharacters = 500
+const (
+	maxVerdictNoteCharacters = 500
+	verdictUndoWindow        = 10 * time.Minute
+)
 
 var (
 	ErrInvalidVerdict = errors.New(
@@ -20,6 +24,10 @@ var (
 	ErrNoteRequired       = errors.New("a verdict needs a note that says why")
 	ErrInvalidVerdictNote = fmt.Errorf(
 		"the note must have at most %d characters and no line breaks or control characters", maxVerdictNoteCharacters)
+	ErrVerdictStands = fmt.Errorf(
+		"a verdict can be undone only by its actor, within %d minutes, before the next change or comment on the finding, "+
+			"and while the original of the duplicate that it restores is not a duplicate itself",
+		verdictUndoWindow/time.Minute)
 )
 
 // JudgeFinding ignores the actor and time of the verdict. The version is the one that the verdict is about.
@@ -70,6 +78,78 @@ func isFindingStatus(status model.FindingStatus) bool {
 	return status == model.FindingOpen || status == model.FindingConfirmed || status == model.FindingClosed
 }
 
+// UndoVerdict returns the finding to the status and reason from before the verdict that gave it the version.
+func (s *Service) UndoVerdict(
+	ctx context.Context, actor Actor, challengeID string, number, version int64,
+) (finding model.Finding, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		challenge, current, err := findingOf(tx, actor, editChallenges, challengeID, number)
+		if err != nil {
+			return err
+		}
+		given := slices.IndexFunc(current.Verdicts, func(v model.Verdict) bool { return v.Version == version })
+		if given < 0 {
+			return ErrNotFound
+		}
+		verdict := current.Verdicts[given]
+		if verdict.UndoneAt != nil {
+			finding = current
+			return nil
+		}
+		// A verdict keeps its time in seconds.
+		if verdict.Actor.User.ID != actor.user.ID || version != current.Version ||
+			tx.Now().Truncate(time.Second).Sub(verdict.At) > verdictUndoWindow {
+			return ErrVerdictStands
+		}
+		// The version rules out a later verdict or edit, and the event a later comment.
+		judged, change, err := tx.LastFindingChange(challengeID, number)
+		if err != nil {
+			return err
+		}
+		if change != model.EventFindingJudged {
+			return ErrVerdictStands
+		}
+
+		restored := current
+		restored.Status = model.FindingOpen
+		restored.Verdicts = current.Verdicts[:given]
+		data := model.EventData{"finding": number, "from": current.Status, "judged": judged}
+		if before := standingVerdict(restored); before != nil {
+			restored.Status = before.Status
+			if before.DuplicateOf != nil && !isOriginal(challenge, number, *before.DuplicateOf) {
+				return ErrVerdictStands
+			}
+			if before.Reason != nil {
+				data["reason"] = *before.Reason
+			}
+		}
+		data["to"] = restored.Status
+		restored.Version++
+		if err := tx.UpdateFinding(challengeID, restored); err != nil {
+			return err
+		}
+		if err := tx.UndoVerdict(challengeID, number, version, tx.Now()); err != nil {
+			return err
+		}
+		if err := recordChallenge(tx, actor, challenge, model.EventVerdictUndone, data); err != nil {
+			return err
+		}
+		_, finding, err = findingOf(tx, actor, viewTeam, challengeID, number)
+		return err
+	})
+	return finding, err
+}
+
+// standingVerdict returns the verdict that gave the finding its status, nil for a finding that has none.
+func standingVerdict(finding model.Finding) *model.Verdict {
+	for i, verdict := range slices.Backward(finding.Verdicts) {
+		if verdict.UndoneAt == nil {
+			return &finding.Verdicts[i]
+		}
+	}
+	return nil
+}
+
 func validateVerdict(challenge model.Challenge, current model.Finding, v *model.Verdict) (err error) {
 	if v.Note, err = trimLine(v.Note, maxVerdictNoteCharacters, ErrInvalidVerdictNote); err != nil {
 		return err
@@ -104,5 +184,5 @@ func isClosedAs(finding model.Finding, reason model.CloseReason) bool {
 	if finding.Status != model.FindingClosed {
 		return false
 	}
-	return *finding.Verdicts[len(finding.Verdicts)-1].Reason == reason
+	return *standingVerdict(finding).Reason == reason
 }

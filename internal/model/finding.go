@@ -29,10 +29,10 @@ type Finding struct {
 	Status       FindingStatus  `json:"status"`
 	Version      int64          `json:"version"`
 	LastEdit     *FindingEditor `json:"last_edit" doc:"Null when nobody has edited it"`
-	Verdicts     []Verdict      `json:"verdicts" doc:"Oldest first. The last one gave the finding its status"`
+	Verdicts     []Verdict      `json:"verdicts" doc:"Oldest first. The last one that is not undone gave the finding its status"`
 	Comments     []Comment      `json:"comments" doc:"Oldest first"`
 	BeforeUpdate bool           `json:"before_update" doc:"True when the challenge changed after the finding was added and the finding is not closed"`
-	Overturned   bool           `json:"overturned" doc:"True when the finding was confirmed once and is not any more. What builds on it needs another look"`
+	Overturned   bool           `json:"overturned" doc:"True when the finding was confirmed once, by a verdict that is not undone, and is not any more. What builds on it needs another look"`
 }
 
 type FindingEditor struct {
@@ -43,12 +43,14 @@ type FindingEditor struct {
 // Verdict is a change of the status of a finding, with the reason for it.
 type Verdict struct {
 	Finding     int64         `json:"-"`
+	Version     int64         `json:"version" doc:"The version that the verdict gave the finding, which names the verdict"`
 	Status      FindingStatus `json:"status"`
 	Reason      *CloseReason  `json:"reason" enum:"dead_end,invalid,duplicate" doc:"Null unless the verdict closed the finding"`
 	DuplicateOf *int64        `json:"duplicate_of" doc:"The number of the original finding of a duplicate"`
 	Note        string        `json:"note"`
 	Actor       Actor         `json:"actor"`
 	At          time.Time     `json:"at"`
+	UndoneAt    *time.Time    `json:"undone_at" doc:"Null unless its actor took the verdict back, after which it counts for nothing"`
 }
 
 type FindingCounts struct {

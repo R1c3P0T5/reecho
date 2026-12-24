@@ -62,6 +62,7 @@ var serviceErrors = []struct {
 	{service.ErrInvalidDuplicate, http.StatusUnprocessableEntity, "duplicate_invalid"},
 	{service.ErrNoteRequired, http.StatusUnprocessableEntity, "note_required"},
 	{service.ErrInvalidVerdictNote, http.StatusUnprocessableEntity, "invalid_verdict_note"},
+	{service.ErrVerdictStands, http.StatusConflict, "verdict_stands"},
 	{service.ErrInvalidComment, http.StatusUnprocessableEntity, "invalid_comment"},
 	{service.ErrTooManyComments, http.StatusConflict, "too_many_comments"},
 	{service.ErrFindingNotFound, http.StatusUnprocessableEntity, "finding_not_found"},
