@@ -55,9 +55,8 @@ func (s *Service) ClaimWork(
 
 		claim := model.Claim{
 			TeamID: challenge.TeamID, CompetitionID: challenge.CompetitionID, ChallengeID: challengeID,
-			Minutes: defaultClaimMinutes, StartedAt: tx.Now(),
+			Actor: actor.author(), Minutes: defaultClaimMinutes, StartedAt: tx.Now(),
 		}
-		claim.Actor.User.ID = actor.user.ID
 		own := slices.IndexFunc(challenge.Claims, func(c model.Claim) bool {
 			return c.EndedAt == nil && c.Actor.User.ID == actor.user.ID
 		})
@@ -230,7 +229,7 @@ func endAsExpired(tx *store.Tx, claims []model.Claim) error {
 		if err := tx.EndClaim(claim.ID, claim.ExpiresAt, model.ClaimExpired); err != nil {
 			return err
 		}
-		event := claimEvent(claim, model.EventClaimExpired, claim.Actor.User.ID, claim.ExpiresAt)
+		event := claimEvent(claim, model.EventClaimExpired, claim.Actor, claim.ExpiresAt)
 		if err := tx.AddEvent(event); err != nil {
 			return err
 		}
@@ -239,20 +238,19 @@ func endAsExpired(tx *store.Tx, claims []model.Claim) error {
 }
 
 func recordClaim(tx *store.Tx, actor Actor, claim model.Claim, change model.EventType) error {
-	return tx.AddEvent(claimEvent(claim, change, actor.user.ID, tx.Now()))
+	return tx.AddEvent(claimEvent(claim, change, actor.author(), tx.Now()))
 }
 
-func claimEvent(claim model.Claim, change model.EventType, userID string, at time.Time) model.Event {
-	event := model.Event{
+func claimEvent(claim model.Claim, change model.EventType, author model.Actor, at time.Time) model.Event {
+	return model.Event{
 		TeamID:        claim.TeamID,
 		Type:          change,
 		CompetitionID: &claim.CompetitionID,
 		ChallengeID:   &claim.ChallengeID,
 		Data:          model.EventData{"claim": claim.ID},
+		Actor:         author,
 		At:            at,
 	}
-	event.Actor.User.ID = userID
-	return event
 }
 
 func authorizeClaim(tx *store.Tx, actor Actor, claimID string) (claim model.Claim, err error) {

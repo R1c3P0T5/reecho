@@ -66,7 +66,7 @@ func cutPage[T any](items []T, limit int) (page []T, more bool) {
 
 // record runs in the transaction of the change that the event describes.
 func record(tx *store.Tx, actor Actor, event model.Event) error {
-	event.Actor.User.ID = actor.user.ID
+	event.Actor = actor.author()
 	event.At = tx.Now()
 	return tx.AddEvent(event)
 }

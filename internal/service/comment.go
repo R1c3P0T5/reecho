@@ -47,8 +47,9 @@ func (s *Service) AddComment(
 			return ErrTooManyComments
 		}
 
-		comment = model.Comment{Finding: finding, Text: text, At: tx.Now().UTC().Truncate(time.Second)}
-		comment.Actor.User = model.UserIdentity{ID: actor.user.ID, Name: actor.user.Name}
+		comment = model.Comment{
+			Finding: finding, Text: text, Actor: actor.author(), At: tx.Now().UTC().Truncate(time.Second),
+		}
 		if comment.ID, err = tx.CreateComment(challengeID, comment); err != nil {
 			return err
 		}
@@ -56,7 +57,7 @@ func (s *Service) AddComment(
 		if finding != nil {
 			data["finding"] = *finding
 		}
-		if err := tx.RestartClaim(challengeID, actor.user.ID); err != nil {
+		if err := tx.RestartClaim(challengeID, actor.author()); err != nil {
 			return err
 		}
 		return recordChallenge(tx, actor, challenge, model.EventCommented, data)

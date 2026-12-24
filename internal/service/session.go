@@ -130,6 +130,11 @@ func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 
 func (a Actor) LoggedIn() bool { return a.user.ID != "" }
 
+// author is the actor as changes name them.
+func (a Actor) author() model.Actor {
+	return model.Actor{User: model.UserIdentity{ID: a.user.ID, Name: a.user.Name}}
+}
+
 // Authenticate takes the address that the request comes from, or none.
 func (s *Service) Authenticate(ctx context.Context, sessionToken, address string) (Actor, error) {
 	if sessionToken == "" {
