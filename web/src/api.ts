@@ -3,6 +3,7 @@ const requestTimeoutMs = 20_000
 
 export const minPasswordLength = 8
 
+/** Errors that tell that the user known here is out of date. */
 const sessionErrorCodes = [
   "unauthenticated",
   "password_change_required",
@@ -52,7 +53,9 @@ async function request(method: string, path: string, body?: unknown) {
   // A proxy answers errors in its own format.
   const answer = await response.json().catch(() => undefined)
   const code = answer?.error?.code
-  if (sessionErrorCodes.includes(code)) sessionErrorListener(code)
+  // The listener answers with a request for /me, which must not call it again.
+  if (path !== "/me" && sessionErrorCodes.includes(code))
+    sessionErrorListener(code)
   throw new RequestError(response.status, code)
 }
 

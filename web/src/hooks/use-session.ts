@@ -1,12 +1,6 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
-import {
-  getMe,
-  onSessionError,
-  type RequestError,
-  type SessionErrorCode,
-  type User,
-} from "@/api"
+import { getMe, onSessionError, type RequestError, type User } from "@/api"
 
 type Session =
   | { state: "checking" }
@@ -14,41 +8,62 @@ type Session =
   | { state: "logged-out"; expired: boolean }
   | { state: "logged-in"; user: User }
 
-async function loadSession(): Promise<Session> {
-  try {
-    return { state: "logged-in", user: await getMe() }
-  } catch (error) {
-    const failure = error as RequestError
-    return failure.status === 401
-      ? { state: "logged-out", expired: false }
-      : { state: "failed", failure }
-  }
-}
+// All tabs share the session cookie.
+const otherTabs = new BroadcastChannel("reecho-session")
 
-function afterError(session: Session, code: SessionErrorCode): Session {
-  if (session.state !== "logged-in") return session
-  if (code === "unauthenticated") return { state: "logged-out", expired: true }
-  return {
-    ...session,
-    user: { ...session.user, password_change_required: true },
-  }
+function endSession(session: Session): Session {
+  if (session.state === "logged-out") return session
+  return { state: "logged-out", expired: session.state === "logged-in" }
 }
 
 export function useSession() {
   const [session, setSession] = useState<Session>({ state: "checking" })
+  const latestCheck = useRef(0)
+
+  const check = useCallback(async () => {
+    const started = ++latestCheck.current
+    const settle = (next: (current: Session) => Session) => {
+      if (started === latestCheck.current) setSession(next)
+    }
+    try {
+      const user = await getMe()
+      settle(() => ({ state: "logged-in", user }))
+    } catch (error) {
+      const failure = error as RequestError
+      if (failure.status === 401) return settle(endSession)
+      settle((current) =>
+        current.state === "checking" ? { state: "failed", failure } : current
+      )
+    }
+  }, [])
 
   useEffect(() => {
-    onSessionError((code) => setSession((current) => afterError(current, code)))
-    loadSession().then(setSession)
-  }, [])
+    onSessionError((code) => {
+      if (code === "unauthenticated") otherTabs.postMessage(code)
+      check()
+    })
+    otherTabs.addEventListener("message", check)
+    addEventListener("focus", check)
+    check()
+    return () => {
+      otherTabs.removeEventListener("message", check)
+      removeEventListener("focus", check)
+    }
+  }, [check])
+
+  function replace(next: Session) {
+    latestCheck.current++
+    setSession(next)
+    otherTabs.postMessage(next.state)
+  }
 
   return {
     session,
     retry: () => {
       setSession({ state: "checking" })
-      loadSession().then(setSession)
+      check()
     },
-    enter: (user: User) => setSession({ state: "logged-in", user }),
-    leave: () => setSession({ state: "logged-out", expired: false }),
+    enter: (user: User) => replace({ state: "logged-in", user }),
+    leave: () => replace({ state: "logged-out", expired: false }),
   }
 }
