@@ -28,7 +28,7 @@ type omittedFindings struct {
 	FullTextHint string  `json:"full_text_hint"`
 }
 
-type omittedComments struct {
+type omittedEntries struct {
 	Count        int    `json:"count"`
 	FullTextHint string `json:"full_text_hint"`
 }
@@ -99,15 +99,15 @@ func withoutText(shown *untrustedText, text string) *untrustedText {
 	return &untrustedText{FullLength: len(text), FullTextHint: readFindingHint}
 }
 
-// latestComments returns at least one comment, so that a reader can page through all of them.
-func latestComments(comments []comment, maxBytes int, hint string) (shown []comment, omitted *omittedComments) {
+// latestEntries returns at least one entry, so that a reader can page through all of them.
+func latestEntries[T any](entries []T, maxBytes int, hint string) (shown []T, omitted *omittedEntries) {
 	left := allowance(maxBytes)
-	first := len(comments)
-	for first > 0 && (left.spend(sizeOf(comments[first-1])) || first == len(comments)) {
+	first := len(entries)
+	for first > 0 && (left.spend(sizeOf(entries[first-1])) || first == len(entries)) {
 		first--
 	}
 	if first > 0 {
-		omitted = &omittedComments{first, hint}
+		omitted = &omittedEntries{first, hint}
 	}
-	return comments[first:], omitted
+	return entries[first:], omitted
 }

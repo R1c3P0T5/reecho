@@ -49,7 +49,7 @@ type challenge struct {
 	// The older ones are left out of a long challenge.
 	OmittedFindings *omittedFindings `json:"omitted_findings,omitempty"`
 	Comments        []comment        `json:"comments"`
-	OmittedComments *omittedComments `json:"omitted_comments,omitempty"`
+	OmittedComments *omittedEntries  `json:"omitted_comments,omitempty"`
 	Cursor          int64            `json:"cursor"`
 }
 
@@ -123,7 +123,7 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
 	shown.Comments = newComments(actor, c.Comments, show)
 	if !input.Full {
-		shown.Comments, shown.OmittedComments = latestComments(shown.Comments, maxCommentsBytes, readChallengeHint)
+		shown.Comments, shown.OmittedComments = latestEntries(shown.Comments, maxCommentsBytes, readChallengeHint)
 	}
 	return shown, nil
 }
