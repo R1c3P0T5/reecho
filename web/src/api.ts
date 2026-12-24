@@ -191,12 +191,55 @@ export type Challenge = {
   last_change_at: string
 }
 
-export type FindingStatus = "open" | "confirmed" | "closed"
 export type FlagStatus = "unsubmitted" | "accepted" | "rejected"
+export const findingStatuses = ["open", "confirmed", "closed"] as const
+export type FindingStatus = (typeof findingStatuses)[number]
 
 export type CloseReason = "dead_end" | "invalid" | "duplicate"
 
-export type Finding = { number: number; title: string }
+export type Verdict = {
+  /** The version that it gave the finding, which names the verdict. */
+  version: number
+  status: FindingStatus
+  /** Set when the verdict closed the finding. */
+  reason: CloseReason | null
+  /** The number of the original finding of a duplicate. */
+  duplicate_of: number | null
+  note: string
+  actor: Actor
+  at: string
+  /** Set when its actor took it back. It then counts for nothing. */
+  undone_at: string | null
+}
+
+export type Comment = {
+  id: string
+  text: string
+  actor: Actor
+  at: string
+}
+
+export type Finding = {
+  number: number
+  title: string
+  body: string
+  /** The numbers of the earlier findings that it builds on. */
+  based_on: number[]
+  actor: Actor
+  at: string
+  status: FindingStatus
+  /** Changes with every edit and verdict. */
+  version: number
+  last_edit: { actor: Actor; at: string } | null
+  /** The oldest first. The last one that is not taken back gave the finding its status. */
+  verdicts: Verdict[]
+  /** The oldest first. */
+  comments: Comment[]
+  /** The challenge has changed since. */
+  before_update: boolean
+  /** It was confirmed once and is not any more. */
+  overturned: boolean
+}
 
 /** A challenge as its own page shows it. */
 export type FullChallenge = Challenge & {
@@ -204,6 +247,8 @@ export type FullChallenge = Challenge & {
   description: string
   /** By number. */
   findings: Finding[]
+  /** Those on the challenge itself, the oldest first. */
+  comments: Comment[]
   /** Changes with every field that an edit can change, except the points. */
   version: number
 }

@@ -1,0 +1,47 @@
+import { cn } from "cn"
+import { useState } from "react"
+
+import type { Finding } from "@/api"
+import { ClosedFindingTitle } from "@/components/closed-finding-title"
+import { FindingContent } from "@/components/finding-content"
+import { FindingTitle } from "@/components/finding-title"
+import { findingElementId } from "@/findings"
+
+type Props = { finding: Finding; findings: Finding[]; isSelected: boolean }
+
+/** Once closed, it is one line until someone expands it or follows a link to it. */
+export function FindingItem({ finding, findings, isSelected }: Props) {
+  const { number, status } = finding
+  const isClosed = status === "closed"
+  const [isExpanded, setIsExpanded] = useState(isSelected)
+  const [wasSelected, setWasSelected] = useState(isSelected)
+  if (wasSelected !== isSelected) {
+    setWasSelected(isSelected)
+    if (isSelected) setIsExpanded(true)
+  }
+  const showsContent = !isClosed || isExpanded
+
+  return (
+    <article
+      id={findingElementId(number)}
+      tabIndex={-1}
+      className={cn(
+        "flex scroll-mt-4 flex-col gap-1 rounded-md bg-card px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:scroll-mt-16 max-md:px-3",
+        showsContent ? "py-3" : "py-1.5",
+        isClosed && "text-muted-foreground",
+        isSelected && "ring-1 ring-foreground"
+      )}
+    >
+      {isClosed ? (
+        <ClosedFindingTitle
+          finding={finding}
+          isExpanded={isExpanded}
+          onToggle={() => setIsExpanded(!isExpanded)}
+        />
+      ) : (
+        <FindingTitle finding={finding} />
+      )}
+      {showsContent && <FindingContent finding={finding} findings={findings} />}
+    </article>
+  )
+}

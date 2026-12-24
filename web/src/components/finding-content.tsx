@@ -1,0 +1,58 @@
+import { actorName } from "@/actors"
+import type { Finding } from "@/api"
+import { Byline } from "@/components/byline"
+import { Comments } from "@/components/comments"
+import { FindingRelations } from "@/components/finding-relations"
+import { Markdown } from "@/components/markdown"
+import { TimeSince } from "@/components/time-since"
+import { VerdictItem } from "@/components/verdict-item"
+import { effectiveVerdict } from "@/findings"
+import { useText } from "@/i18n/language"
+import { visibleText } from "@/visible-text"
+
+type Props = { finding: Finding; findings: Finding[] }
+
+/** Everything about a finding below its title. */
+export function FindingContent({ finding, findings }: Props) {
+  const text = useText()
+  const { body, actor, at, last_edit, verdicts, comments } = finding
+  const standing = effectiveVerdict(verdicts)
+  return (
+    <div className="flex flex-col gap-2 md:pl-9">
+      {body && <Markdown headingsBelow={3}>{body}</Markdown>}
+      <Byline actor={actor} at={at}>
+        <FindingRelations finding={finding} findings={findings} />
+        {last_edit && (
+          <TimeSince
+            time={last_edit.at}
+            phrase={(age) =>
+              text.editedBy(visibleText(actorName(last_edit.actor)), age)
+            }
+          />
+        )}
+        {finding.before_update && (
+          <strong className="font-medium text-foreground">
+            {text.beforeUpdate}
+          </strong>
+        )}
+      </Byline>
+      {verdicts.length > 0 && (
+        <ol className="flex flex-col gap-2 border-t pt-2">
+          {verdicts.map((verdict, index) => (
+            <VerdictItem
+              key={verdict.version}
+              verdict={verdict}
+              previous={effectiveVerdict(verdicts.slice(0, index))}
+              isPast={verdict !== standing}
+            />
+          ))}
+        </ol>
+      )}
+      {comments.length > 0 && (
+        <div className="border-t pt-2">
+          <Comments comments={comments} headingsBelow={3} />
+        </div>
+      )}
+    </div>
+  )
+}

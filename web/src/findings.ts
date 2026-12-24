@@ -1,0 +1,30 @@
+import type { Finding, FindingStatus, Verdict } from "@/api"
+import type { Text } from "@/i18n/en"
+
+export const findingElementId = (number: number) => `finding-${number}`
+
+/** The findings that build on this one. */
+export const followersOf = ({ number }: Finding, findings: Finding[]) =>
+  findings.filter(({ based_on }) => based_on.includes(number))
+
+export const withStatus = (findings: Finding[], wanted: FindingStatus) =>
+  findings.filter(({ status }) => status === wanted)
+
+/** Those that are still worth reading when nobody asks for a status. */
+export const notClosed = (findings: Finding[]) =>
+  findings.filter(({ status }) => status !== "closed")
+
+/** The one that gave the finding its status. Unset for a finding that has none. */
+export const effectiveVerdict = (verdicts: Verdict[]) =>
+  verdicts.findLast(({ undone_at }) => !undone_at)
+
+export function describeVerdict(
+  { status, reason, duplicate_of }: Verdict,
+  previous: Verdict | undefined,
+  text: Text
+) {
+  if (status === "confirmed") return text.findingStatuses.confirmed
+  if (duplicate_of !== null) return text.duplicateOf(`#${duplicate_of}`)
+  if (reason) return text.closeReasons[reason]
+  return previous?.status === "confirmed" ? text.overturned : text.reopened
+}
