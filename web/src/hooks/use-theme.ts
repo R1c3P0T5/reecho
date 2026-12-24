@@ -2,7 +2,8 @@ import { useState } from "react"
 
 import { storeChoice } from "@/stored-choice"
 
-export type Theme = "light" | "dark" | "system"
+export const themes = ["system", "light", "dark"] as const
+export type Theme = (typeof themes)[number]
 
 export function useTheme() {
   const [theme, setTheme] = useState(

@@ -1,18 +1,45 @@
-import { Outlet } from "react-router"
+import { useState } from "react"
+import { Outlet, useLocation } from "react-router"
 
-import { productName } from "@/components/page-title"
-import { ThemeSwitch } from "@/components/theme-switch"
+import type { User } from "@/api"
+import { AccountMenu } from "@/components/account-menu"
+import { LogOutFailure } from "@/components/log-out-failure"
+import { Sidebar } from "@/components/sidebar"
+import { TopBar } from "@/components/top-bar"
+import { useLogOut } from "@/hooks/use-log-out"
 
-export function Frame() {
+type Props = { user: User; onLeave: () => void }
+
+export function Frame({ user, onLeave }: Props) {
+  const { key } = useLocation()
+  // Keyed by location, so that every navigation closes the menu.
+  const [menuOpenAt, setMenuOpenAt] = useState<string>()
+  const { logOut, failure, dismiss } = useLogOut(onLeave)
+
+  const accountMenu = (
+    <AccountMenu
+      user={user}
+      onLogOut={() => {
+        setMenuOpenAt(undefined)
+        logOut()
+      }}
+    />
+  )
   return (
-    <>
-      <header className="flex h-12 items-center justify-between border-b px-4">
-        <p className="font-semibold text-base">{productName}</p>
-        <ThemeSwitch />
-      </header>
-      <main className="flex flex-col gap-8 p-4 pb-12">
+    <div className="md:flex">
+      <Sidebar>{accountMenu}</Sidebar>
+      <TopBar
+        menuOpen={menuOpenAt === key}
+        onMenuOpenChange={(open) => setMenuOpenAt(open ? key : undefined)}
+      >
+        {accountMenu}
+      </TopBar>
+      <main className="flex min-w-0 flex-1 flex-col gap-8 p-4 pb-12">
         <Outlet />
       </main>
-    </>
+      {failure && (
+        <LogOutFailure failure={failure} onRetry={logOut} onClose={dismiss} />
+      )}
+    </div>
   )
 }
