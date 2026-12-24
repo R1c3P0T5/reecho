@@ -18,7 +18,7 @@ var (
 	ErrStateChanged   = errors.New("the challenge is no longer in the state it was moved from")
 )
 
-// MoveChallenge replaces the state note as well. A repeated move succeeds and changes nothing.
+// MoveChallenge replaces the state note, ends the claims on a solved or closed challenge, and changes nothing when repeated.
 func (s *Service) MoveChallenge(
 	ctx context.Context, actor Actor, challengeID string, from, to model.ChallengeState, note string,
 ) (challenge model.Challenge, err error) {
@@ -47,6 +47,11 @@ func (s *Service) MoveChallenge(
 		}
 		if err := tx.SetChallengeState(challengeID, to, since, note); err != nil {
 			return err
+		}
+		if isFinished(to) {
+			if err := tx.EndClaims(challengeID, model.ClaimEndReason(to)); err != nil {
+				return err
+			}
 		}
 		moved := model.EventData{"from": from, "to": to, "note": note}
 		if err := recordChallenge(tx, actor, challenge, model.EventChallengeMoved, moved); err != nil {
