@@ -194,6 +194,8 @@ The `source` shows the last success, the reason of the last failure and the time
 Only a sync changes those fields of a synced challenge, and nobody can delete it: close it with a reason instead.
 State, assignees, claims, findings, flags and comments stay with the team, except that a sync moves a challenge to `solved` and ends its claims when CTFd first reports it solved.
 A sync judges no flag, and while CTFd reports the solve, setting an accepted flag back to `unsubmitted` leaves the challenge in `solved`.
+A challenge that the team added by hand is linked to CTFd when exactly one has the name of exactly one challenge on CTFd, ignoring case: it keeps its state, assignees and history.
+A connection that is removed and set again takes its challenges back by their IDs on CTFd where the names still agree or CTFd hides one of them as `???`, and a solve that its CTFd had reported moves nothing a second time.
 A challenge that CTFd no longer lists is kept and marked.
 A challenge that CTFd lists but fails to show is skipped and counted, and the next sync tries it again.
 Removing the connection, or moving it to another CTFd, turns its challenges into challenges of the team and deletes the locked ones that have no content and that nobody has changed.

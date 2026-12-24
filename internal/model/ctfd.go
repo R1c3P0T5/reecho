@@ -48,6 +48,7 @@ type CTFdSync struct {
 // CTFdSyncResult counts challenges.
 type CTFdSyncResult struct {
 	Added   int `json:"added"`
+	Linked  int `json:"linked" doc:"Challenges of the team that CTFd manages from now on, because exactly one had the name of exactly one challenge on CTFd"`
 	Updated int `json:"updated"`
 	Missing int `json:"missing" doc:"Newly missing on CTFd"`
 	Skipped int `json:"skipped" doc:"Listed by CTFd, which then refused or failed to show them. The next sync tries them again"`

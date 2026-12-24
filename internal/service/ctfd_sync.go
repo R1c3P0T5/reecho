@@ -12,6 +12,9 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"golang.org/x/text/cases"
+	"golang.org/x/text/unicode/norm"
+
 	"github.com/R1c3P0T5/reecho/internal/ctfd"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -26,6 +29,9 @@ const (
 	maxFileNameCharacters  = 255
 	maxFilePathCharacters  = 500
 )
+
+// lockedName is what CTFd shows in place of the name of a locked challenge, so it matches no other challenge.
+const lockedName = "???"
 
 var (
 	ErrCTFdSyncRunning   = errors.New("a sync of this competition is running")
@@ -116,7 +122,7 @@ func (s *Service) syncCTFd(ctx context.Context, competitionID string, now time.T
 		if err != nil {
 			return err
 		}
-		if result, err = applySnapshot(tx, competition, snapshot); err != nil {
+		if result, err = applySnapshot(tx, competition, source.URL, snapshot); err != nil {
 			return err
 		}
 		return tx.RecordCTFdSuccess(competitionID, now, new(now.Add(syncInterval(source))))
@@ -168,46 +174,93 @@ func (s *Service) readCTFd(
 // applySnapshot touches only challenges that CTFd manages, and only the fields that CTFd owns,
 // except that it moves a challenge to solved when CTFd first reports it solved.
 func applySnapshot(
-	tx *store.Tx, competition model.Competition, snapshot ctfd.Snapshot,
+	tx *store.Tx, competition model.Competition, address string, snapshot ctfd.Snapshot,
 ) (*model.CTFdSyncResult, error) {
-	managed, err := tx.CTFdChallenges(competition.ID)
+	challenges, err := tx.ChallengesWithoutFindings(competition.ID)
 	if err != nil {
 		return nil, err
 	}
-	known := map[int64]model.Challenge{}
-	for _, challenge := range managed {
-		challenge.TeamID = competition.TeamID
-		known[*challenge.CTFdID] = challenge
+	managed, ofTeam := map[int64]model.Challenge{}, map[string][]model.Challenge{}
+	// previous holds the challenges that this CTFd managed before, by the ID that they had.
+	previous := map[int64]model.Challenge{}
+	addToTeam := func(challenge model.Challenge) {
+		if key := nameKey(challenge.Name); key != lockedName {
+			ofTeam[key] = append(ofTeam[key], challenge)
+		}
 	}
-
-	result := &model.CTFdSyncResult{Skipped: snapshot.Skipped}
-	listed := map[int64]bool{}
-	changedPoints := 0
+	for _, challenge := range challenges {
+		switch {
+		case challenge.CTFdID != nil:
+			managed[*challenge.CTFdID] = challenge
+		case challenge.PreviousCTFdID != nil && sameCTFd(challenge.PreviousCTFdURL, address):
+			previous[*challenge.PreviousCTFdID] = challenge
+		default:
+			addToTeam(challenge)
+		}
+	}
+	listed, onCTFd := map[int64]bool{}, map[string]int{}
+	returning := map[int64]model.Challenge{}
 	for _, remote := range snapshot.Challenges {
 		if listed[remote.ID] {
 			continue
 		}
 		listed[remote.ID] = true
-		current, exists := known[remote.ID]
-		if !exists {
+		_, exists := managed[remote.ID]
+		challenge, hadID := previous[remote.ID]
+		if !exists && hadID && canReturn(challenge, remote) {
+			returning[remote.ID] = challenge
+			continue
+		}
+		onCTFd[nameKey(remoteName(remote))]++
+	}
+	for id, challenge := range previous {
+		if _, returns := returning[id]; !returns {
+			addToTeam(challenge)
+		}
+	}
+
+	result := &model.CTFdSyncResult{Skipped: snapshot.Skipped}
+	done := map[int64]bool{}
+	changedPoints := 0
+	for _, remote := range snapshot.Challenges {
+		if done[remote.ID] {
+			continue
+		}
+		done[remote.ID] = true
+		current, exists := managed[remote.ID]
+		candidates := ofTeam[nameKey(remoteName(remote))]
+		fromOtherCTFd := false
+		challenge, returns := returning[remote.ID]
+		if returns {
+			candidates = []model.Challenge{challenge}
+		}
+		switch {
+		case exists:
+		case len(candidates) == 0 || !returns && (len(candidates) > 1 || onCTFd[nameKey(remoteName(remote))] > 1):
 			if err := importChallenge(tx, competition, remote); err != nil {
 				return nil, err
 			}
 			result.Added++
 			continue
+		default:
+			fromOtherCTFd = !sameCTFd(candidates[0].PreviousCTFdURL, address)
+			if current, err = linkChallenge(tx, candidates[0], remote.ID, address); err != nil {
+				return nil, err
+			}
+			result.Linked++
 		}
-		updated, err := updateChallenge(tx, current, remote)
+		updated, err := updateChallenge(tx, current, remote, fromOtherCTFd)
 		if err != nil {
 			return nil, err
 		}
-		if updated {
+		if exists && updated {
 			result.Updated++
 		}
-		if !reflect.DeepEqual(current.Points, withRemote(current, remote).Points) {
+		if exists && !reflect.DeepEqual(current.Points, withRemote(current, remote).Points) {
 			changedPoints++
 		}
 	}
-	for id, challenge := range known {
+	for id, challenge := range managed {
 		if listed[id] || challenge.MissingOnCTFdSince != nil {
 			continue
 		}
@@ -228,12 +281,41 @@ func applySnapshot(
 	})
 }
 
+// canReturn takes the names into account, because another event at the address can have another challenge under the ID.
+func canReturn(challenge model.Challenge, remote ctfd.Challenge) bool {
+	stored, listed := nameKey(challenge.Name), nameKey(remoteName(remote))
+	return stored == listed || stored == lockedName || listed == lockedName
+}
+
+// nameKey is equal for names that differ only in case, in the form of their characters or in the space around them.
+func nameKey(name string) string {
+	return cases.Fold().String(norm.NFKC.String(strings.TrimSpace(name)))
+}
+
+// linkChallenge keeps everything of the challenge. The update that follows writes what CTFd shows as a revision.
+// What the challenge has of CTFd counts only at the address that it left: there a solve is not new.
+func linkChallenge(tx *store.Tx, challenge model.Challenge, ctfdID int64, address string) (model.Challenge, error) {
+	if err := tx.ClearPreviousCTFdID(challenge.CompetitionID, ctfdID); err != nil {
+		return model.Challenge{}, err
+	}
+	if err := tx.LinkChallengeToCTFd(challenge.ID, ctfdID); err != nil {
+		return model.Challenge{}, err
+	}
+	challenge.CTFdID, challenge.ManagedBy, challenge.PreviousCTFdID = &ctfdID, model.ManagedByCTFd, nil
+	if sameCTFd(challenge.PreviousCTFdURL, address) {
+		challenge.SolvedOnCTFd = challenge.SolvedOnPreviousCTFd
+	}
+	challenge.PreviousCTFdURL, challenge.SolvedOnPreviousCTFd = "", false
+	if err := tx.UpdateChallenge(challenge); err != nil {
+		return model.Challenge{}, err
+	}
+	linked := model.EventData{"ctfd_id": ctfdID}
+	return challenge, recordChallenge(tx, ctfdSync, challenge, model.EventChallengeLinked, linked)
+}
+
 // withRemote returns the challenge with what CTFd shows of it. CTFd shows only the list entry of a locked challenge.
 func withRemote(challenge model.Challenge, remote ctfd.Challenge) model.Challenge {
-	challenge.Name = cleanLine(remote.Name, maxChallengeNameCharacters)
-	if !strings.ContainsFunc(challenge.Name, isVisible) {
-		challenge.Name = fmt.Sprintf("#%d", remote.ID)
-	}
+	challenge.Name = remoteName(remote)
 	challenge.Category = cleanLine(remote.Category, maxCategoryCharacters)
 	challenge.Points = new(min(max(remote.Points, 0), maxPoints))
 	challenge.Locked, challenge.SolvedOnCTFd, challenge.MissingOnCTFdSince = remote.Locked, remote.Solved, nil
@@ -243,6 +325,15 @@ func withRemote(challenge model.Challenge, remote ctfd.Challenge) model.Challeng
 		challenge.Hints, challenge.Files = remoteHints(challenge.Hints, detail.Hints), remoteFiles(detail.Files)
 	}
 	return challenge
+}
+
+// remoteName is the name that the challenge gets here, which is the one to compare with.
+func remoteName(remote ctfd.Challenge) string {
+	name := cleanLine(remote.Name, maxChallengeNameCharacters)
+	if !strings.ContainsFunc(name, isVisible) {
+		return fmt.Sprintf("#%d", remote.ID)
+	}
+	return name
 }
 
 func importChallenge(tx *store.Tx, competition model.Competition, remote ctfd.Challenge) error {
@@ -271,8 +362,17 @@ func importChallenge(tx *store.Tx, competition model.Competition, remote ctfd.Ch
 }
 
 // updateChallenge reports whether it wrote an event about the challenge.
-func updateChallenge(tx *store.Tx, current model.Challenge, remote ctfd.Challenge) (bool, error) {
+// The hints of a challenge that comes from another CTFd are not the hints of this one, whatever their IDs.
+func updateChallenge(
+	tx *store.Tx, current model.Challenge, remote ctfd.Challenge, fromOtherCTFd bool,
+) (bool, error) {
 	edited := withRemote(current, remote)
+	if fromOtherCTFd {
+		edited.Hints = []model.Hint{}
+		if remote.Detail != nil {
+			edited.Hints = remoteHints(nil, remote.Detail.Hints)
+		}
+	}
 	if reflect.DeepEqual(current, edited) {
 		return false, nil
 	}

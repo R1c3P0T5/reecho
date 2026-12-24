@@ -17,7 +17,8 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.stat
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
 	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
 
-const selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.files, h.version, r.at
+const selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.files, h.version, r.at,
+		coalesce(h.ctfd_previous_url, ''), h.ctfd_previous_id, h.ctfd_id IS NULL AND h.ctfd_solved
 	FROM challenges h
 	JOIN competitions c ON c.id = h.competition_id
 	JOIN challenge_revisions r ON r.challenge_id = h.id AND r.version = h.version `
@@ -133,6 +134,18 @@ func (t *Tx) ChallengeWithoutFindings(challengeID string) (challenge model.Chall
 	return challenge, err
 }
 
+// ChallengesWithoutFindings leaves out the claims and comments of the challenges too.
+func (t *Tx) ChallengesWithoutFindings(competitionID string) ([]model.Challenge, error) {
+	return list(t, scanChallenge, selectChallenges+"WHERE h.competition_id = ?2 ORDER BY h.id",
+		t.now.Unix(), competitionID)
+}
+
+// LinkChallengeToCTFd makes CTFd the manager of the challenge.
+func (t *Tx) LinkChallengeToCTFd(challengeID string, ctfdID int64) error {
+	return t.exec(`UPDATE challenges SET ctfd_id = ?, ctfd_previous_url = NULL, ctfd_previous_id = NULL
+		WHERE id = ?`, ctfdID, challengeID)
+}
+
 func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 	challenges, err := list(t, func(row scanner, challenge *model.BoardChallenge) error {
 		return scanSummary(row, &challenge.ChallengeSummary)
@@ -159,17 +172,12 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 	return challenges, t.countFlags(competitionID, byID)
 }
 
-// CTFdChallenges returns the challenges of the competition that CTFd manages, without claims, findings and comments.
-func (t *Tx) CTFdChallenges(competitionID string) ([]model.Challenge, error) {
-	return list(t, scanChallenge, selectChallenges+"WHERE h.competition_id = ?2 AND h.ctfd_id IS NOT NULL",
-		t.now.Unix(), competitionID)
-}
-
 func scanChallenge(row scanner, c *model.Challenge) error {
 	var updatedAt int64
 	var hints, files []byte
 	err := scanSummary(row, &c.ChallengeSummary,
-		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &files, &c.Version, &updatedAt)
+		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &files, &c.Version, &updatedAt,
+		&c.PreviousCTFdURL, &c.PreviousCTFdID, &c.SolvedOnPreviousCTFd)
 	if err != nil {
 		return err
 	}

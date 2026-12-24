@@ -87,9 +87,9 @@ func (s *Service) syncDueSource(ctx context.Context, competitionID string, now t
 	case err != nil:
 		log.Error("ctfd", "sync of competition %s failed, %v", competitionID, err)
 		s.postponeSync(ctx, competitionID, now)
-	case result != nil && *result != (model.CTFdSyncResult{}):
-		log.OK("ctfd", "synced competition %s: %d added, %d updated, %d missing, %d skipped",
-			competitionID, result.Added, result.Updated, result.Missing, result.Skipped)
+	case result != nil && result.Added+result.Linked+result.Updated+result.Missing+result.Skipped > 0:
+		log.OK("ctfd", "synced competition %s: %d added, %d linked, %d updated, %d missing, %d skipped",
+			competitionID, result.Added, result.Linked, result.Updated, result.Missing, result.Skipped)
 	}
 }
 
