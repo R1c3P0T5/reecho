@@ -610,6 +610,7 @@ export const en = {
   workNoteHint: "The whole team can read this. Do not put a flag in it.",
   workNoteMissing: "Enter the planned work, so that nobody repeats it.",
   workFinding: "Related finding (optional)",
+  deadEnds: "Known dead ends",
   findingsNotLoaded: "Could not load the findings.",
   workLength: "Duration",
   start: "Start",
