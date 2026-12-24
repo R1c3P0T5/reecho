@@ -89,13 +89,13 @@ func (t tools) saveFlag(ctx context.Context, actor service.Actor, input saveFlag
 func (t tools) getFlags(ctx context.Context, actor service.Actor, input getFlagsInput) (flagList, error) {
 	flags, err := t.service.Flags(ctx, actor, input.Challenge)
 	if input.FlagsBefore != nil {
-		flags = flags[:min(max(*input.FlagsBefore, 0), len(flags))]
+		flags = entriesBefore(flags, *input.FlagsBefore)
 	}
 	shown := []flagWithText{}
 	for _, f := range flags {
 		shown = append(shown, newFlagWithText(actor, f))
 	}
-	page, omitted := latestEntries(shown, maxFlagTextsBytes, readFlagsHint)
+	page, omitted := latestEntries(shown, maxPageBytes, readFlagsHint)
 	return flagList{page, omitted}, err
 }
 

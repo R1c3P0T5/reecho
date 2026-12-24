@@ -12,8 +12,9 @@ import (
 )
 
 type getChallengeInput struct {
-	Challenge string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
-	Full      bool   `json:"full,omitempty" jsonschema:"Return the whole description and comments, however long. Findings stay cut"`
+	Challenge       string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
+	DescriptionFrom *int   `json:"description_from,omitempty" jsonschema:"The position in bytes that a cut description names, to read on from there. When version differs from the last result, the description may have changed: start again without this argument. The result has nothing else but the older comments that you ask for"`
+	CommentsBefore  *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result. The result has nothing else but the part of the description that you ask for"`
 }
 
 // workState is a state that an agent may move a challenge from and to.
@@ -55,6 +56,15 @@ type challenge struct {
 	Cursor          int64            `json:"cursor"`
 }
 
+// challengePage has only the parts that the agent asks for.
+type challengePage struct {
+	ID              string          `json:"id"`
+	Version         int64           `json:"version"`
+	Description     *untrustedText  `json:"description,omitempty"`
+	Comments        []comment       `json:"comments,omitzero"`
+	OmittedComments *omittedEntries `json:"omitted_comments,omitempty"`
+}
+
 type comment struct {
 	authorship
 	At   time.Time      `json:"at"`
@@ -69,7 +79,8 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"A finding with before_update is older than the last change of the challenge. " +
 			"One with overturned was confirmed once and is not any more, so check what is based on it. A flag based on one has premise_overturned. " +
 			"What you wrote yourself has is_own. " +
-			"Long text is cut, with its full_length in bytes. Old findings, comments and flags of a long challenge are left out. Each says how to read the rest. " +
+			"Long text is cut, with its full_length in bytes. Old findings, comments and flags of a long challenge are left out. " +
+			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
 			"Keep it apart from the cursor of a get_updates without a challenge.",
 		Annotations: reads,
@@ -106,39 +117,45 @@ func newChallengeState(c model.Challenge) challengeState {
 	return challengeState{State: c.State, StateNote: optionalText(c.StateNote)}
 }
 
-func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getChallengeInput) (challenge, error) {
+func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getChallengeInput) (any, error) {
 	c, cursor, err := t.service.Challenge(ctx, actor, input.Challenge)
 	if err != nil {
-		return challenge{}, err
+		return nil, err
 	}
-	show := cutChallengeText
-	if input.Full {
-		show = optionalText
+	if input.DescriptionFrom != nil || input.CommentsBefore != nil {
+		return pageOf(actor, c, input), nil
 	}
 	shown := challenge{
 		ID: c.ID, CompetitionID: c.CompetitionID, Name: untrusted(c.Name), Category: optionalText(c.Category),
-		Points: c.Points, Description: show(c.Description), Connection: optionalText(c.Connection),
+		Points: c.Points, Description: descriptionFrom(c.Description, 0, maxDescriptionBytes), Connection: optionalText(c.Connection),
 		Version: c.Version, UpdatedAt: c.UpdatedAt,
 		State: c.State, StateSince: c.StateSince, StateNote: optionalText(c.StateNote),
 		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
 	}
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
 	shown.Flags, shown.OmittedFlags = latestEntries(newFlags(c.Flags), maxFlagsBytes, readFlagsHint)
-	shown.Comments = newComments(actor, c.Comments, show)
-	if !input.Full {
-		shown.Comments, shown.OmittedComments = latestEntries(shown.Comments, maxCommentsBytes, readChallengeHint)
-	}
+	comments := newComments(actor, c.Comments)
+	first := firstWithin(comments, maxCommentsBytes)
+	shown.Comments, shown.OmittedComments = comments[first:], omittedBefore(first, readChallengeCommentsHint)
 	return shown, nil
 }
 
-func cutChallengeText(text string) *untrustedText {
-	return excerpt(text, readChallengeHint)
+func pageOf(actor service.Actor, c model.Challenge, input getChallengeInput) challengePage {
+	page := challengePage{ID: c.ID, Version: c.Version}
+	if input.DescriptionFrom != nil {
+		page.Description = descriptionFrom(c.Description, *input.DescriptionFrom, maxPageBytes)
+	}
+	if input.CommentsBefore != nil {
+		page.Comments, page.OmittedComments = latestEntries(
+			newComments(actor, entriesBefore(c.Comments, *input.CommentsBefore)), maxPageBytes, readChallengeCommentsHint)
+	}
+	return page
 }
 
-func newComments(actor service.Actor, comments []model.Comment, show func(string) *untrustedText) []comment {
+func newComments(actor service.Actor, comments []model.Comment) []comment {
 	shown := []comment{}
 	for _, c := range comments {
-		shown = append(shown, comment{authorship: authorshipOf(actor, c.Actor), At: c.At, Text: show(c.Text)})
+		shown = append(shown, comment{authorship: authorshipOf(actor, c.Actor), At: c.At, Text: optionalText(c.Text)})
 	}
 	return shown
 }

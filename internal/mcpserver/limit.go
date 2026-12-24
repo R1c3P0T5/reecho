@@ -9,21 +9,22 @@ import (
 )
 
 // Bytes follow the cost in tokens better than characters do: a Chinese character takes three.
-// With a cut description, the first three keep get_challenge near 44000 bytes.
+// The first four keep get_challenge below 50000 bytes. Claude Code saves a longer result to a file.
 const (
-	maxFindingsBytes = 24000
-	maxCommentsBytes = 8000
-	maxFlagsBytes    = 4000
+	maxDescriptionBytes = 12000
+	maxFindingsBytes    = 22000
+	maxCommentsBytes    = 8000
+	maxFlagsBytes       = 3000
 	// Holds the longest comment whole, unless it is mostly escapes.
-	maxDiscussionBytes = 24000
-	maxFlagTextsBytes  = 24000
+	maxPageBytes = 24000
 )
 
 const (
-	readFindingHint   = "call get_finding with the number"
-	readChallengeHint = "call get_challenge with full set to true"
-	readCommentsHint  = "call get_finding with this count as comments_before"
-	readFlagsHint     = "call get_flags with this count as flags_before"
+	readFindingHint           = "call get_finding with the number"
+	readDescriptionHint       = "call get_challenge with description_from %d"
+	readChallengeCommentsHint = "call get_challenge with this count as comments_before"
+	readCommentsHint          = "call get_finding with this count as comments_before"
+	readFlagsHint             = "call get_flags with this count as flags_before"
 )
 
 type omittedFindings struct {
@@ -108,15 +109,32 @@ func withoutText(shown *untrustedText, text string) *untrustedText {
 	return &untrustedText{FullLength: len(text), FullTextHint: readFindingHint}
 }
 
+func entriesBefore[T any](entries []T, count int) []T {
+	return entries[:min(max(count, 0), len(entries))]
+}
+
 // latestEntries returns at least one entry, so that a reader can page through all of them.
 func latestEntries[T any](entries []T, maxBytes int, hint string) (shown []T, omitted *omittedEntries) {
-	left := allowance(maxBytes)
-	first := len(entries)
-	for first > 0 && (left.spend(sizeOf(entries[first-1])) || first == len(entries)) {
+	first := firstWithin(entries, maxBytes)
+	if first > 0 && first == len(entries) {
 		first--
 	}
-	if first > 0 {
-		omitted = &omittedEntries{first, hint}
+	return entries[first:], omittedBefore(first, hint)
+}
+
+// firstWithin is the index of the oldest entry that fits together with all newer ones.
+func firstWithin[T any](entries []T, maxBytes int) int {
+	left := allowance(maxBytes)
+	first := len(entries)
+	for first > 0 && left.spend(sizeOf(entries[first-1])) {
+		first--
 	}
-	return entries[first:], omitted
+	return first
+}
+
+func omittedBefore(first int, hint string) *omittedEntries {
+	if first == 0 {
+		return nil
+	}
+	return &omittedEntries{first, hint}
 }
