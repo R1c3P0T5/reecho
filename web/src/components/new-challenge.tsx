@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 import type { Challenge, ChallengeDetails } from "@/api"
 import { categoriesOf } from "@/categories"
 import { ChallengeForm } from "@/components/challenge-form"
-import { TitledDialog } from "@/components/titled-dialog"
+import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
 import { cardOrHeading } from "@/hooks/use-card-focus"
 import { useText } from "@/i18n/language"
@@ -37,7 +37,7 @@ export function NewChallenge({ challenges, onCreate }: Props) {
         <PlusIcon data-icon="inline-start" />
         {text.newChallenge}
       </Button>
-      <TitledDialog
+      <FormDialog
         title={text.newChallenge}
         open={open}
         onOpenChange={setOpen}
@@ -50,7 +50,7 @@ export function NewChallenge({ challenges, onCreate }: Props) {
           pendingLabel={text.creating}
           onSubmit={create}
         />
-      </TitledDialog>
+      </FormDialog>
     </>
   )
 }

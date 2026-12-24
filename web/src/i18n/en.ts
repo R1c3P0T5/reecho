@@ -377,6 +377,12 @@ export const en = {
     formerMember: "a former member",
   },
   editChallenge: "Edit challenge",
+  discardInput: {
+    title: "Discard your input?",
+    consequence: "What you entered is not saved.",
+    keepEditing: "Keep editing",
+    discard: "Discard",
+  },
   editConflict: {
     title: "Someone else changed this challenge while you were editing",
     detail:
