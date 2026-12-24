@@ -6,6 +6,8 @@ builds:
     ldflags: [-s -w]
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
+    hooks:
+      post: python3 scripts/collect_go_licenses.py "{{ .Path }}" "dist/licenses/{{ .Os }}_{{ .Arch }}.txt"
 archives:
   - formats: [tar.gz]
     format_overrides:
@@ -14,6 +16,8 @@ archives:
     files:
       - LICENSE
       - README.md
+      - src: dist/licenses/{{ .Os }}_{{ .Arch }}.txt
+        dst: licenses/go.txt
       - src: web/build/dist/licenses.md
         dst: licenses/npm.md
       # licenses.md covers JavaScript only
