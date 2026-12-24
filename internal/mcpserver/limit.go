@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"fmt"
 	"math"
 	"slices"
 
@@ -15,6 +16,9 @@ const (
 	maxFindingsBytes    = 22000
 	maxCommentsBytes    = 8000
 	maxFlagsBytes       = 3000
+	// Hints and files take their bytes from those of the description.
+	maxHintsBytes = 5000
+	maxFilesBytes = 2000
 	// Holds the longest comment whole, unless it is mostly escapes.
 	maxPageBytes = 24000
 )
@@ -22,6 +26,8 @@ const (
 const (
 	readFindingHint           = "call get_finding with the number"
 	readDescriptionHint       = "call get_challenge with description_from %d"
+	readHintsHint             = "call get_challenge with hints_from %d"
+	readFilesHint             = "call get_challenge with files_from %d"
 	readChallengeCommentsHint = "call get_challenge with this count as comments_before"
 	readCommentsHint          = "call get_finding with this count as comments_before"
 	readFlagsHint             = "call get_flags with this count as flags_before"
@@ -123,6 +129,36 @@ func latestFlags(flags []flag) (shown []flag, omitted *omittedEntries) {
 
 func entriesBefore[T any](entries []T, count int) []T {
 	return entries[:min(max(count, 0), len(entries))]
+}
+
+// entriesFrom returns at least one entry from the position, if there is any, so that a reader can page through all of them.
+func entriesFrom[T any](entries []T, position, maxBytes int, hint string) (shown []T, omitted *omittedEntries) {
+	start := min(max(position, 0), len(entries))
+	end := max(endWithin(entries, start, maxBytes), min(start+1, len(entries)))
+	return entries[start:end], omittedFrom(end, len(entries), hint)
+}
+
+// firstEntries may return none, to stay within maxBytes.
+func firstEntries[T any](entries []T, maxBytes int, hint string) (shown []T, omitted *omittedEntries) {
+	end := endWithin(entries, 0, maxBytes)
+	return entries[:end], omittedFrom(end, len(entries), hint)
+}
+
+// endWithin is the index after the last entry that fits together with all from start.
+func endWithin[T any](entries []T, start, maxBytes int) int {
+	left := allowance(maxBytes)
+	end := start
+	for end < len(entries) && left.spend(sizeOf(entries[end])) {
+		end++
+	}
+	return end
+}
+
+func omittedFrom(end, count int, hint string) *omittedEntries {
+	if end == count {
+		return nil
+	}
+	return &omittedEntries{count - end, fmt.Sprintf(hint, end)}
 }
 
 // latestEntries returns at least one entry, so that a reader can page through all of them.

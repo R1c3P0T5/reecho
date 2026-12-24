@@ -14,6 +14,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/R1c3P0T5/reecho/internal/ctfd/ctfdtest"
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
@@ -641,7 +642,7 @@ func TestNullStandsForAbsentArgument(t *testing.T) {
 	agent := connect(t, s, s.agent)
 	for _, c := range []toolCall{
 		{tool: "list_challenges", arguments: `{"competition":"{competition}","state":null,"category":null}`},
-		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","description_from":null,"comments_before":null}`},
+		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","description_from":null,"hints_from":null,"files_from":null,"comments_before":null}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1,"comments_before":null}`},
 		{tool: "get_updates", arguments: `{"since":0,"challenge":null}`},
 		{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"EOF{null}","based_on":null,"idempotency_key":null}`},
@@ -844,5 +845,193 @@ func TestToolsPassIdempotencyKey(t *testing.T) {
 		if answer, _ := callTool(t, agent, tool, fmt.Sprintf(arguments, "b")); !strings.HasPrefix(answer, "idempotency_key_reused: the idempotency key") {
 			t.Errorf("%s with other content got %s", tool, answer)
 		}
+	}
+}
+
+// syncFrom connects the competition of the team to a CTFd with the challenges and syncs.
+func (s teamServer) syncFrom(t *testing.T, challenges ...ctfdtest.Challenge) {
+	t.Helper()
+	server := ctfdtest.NewServer(challenges...)
+	t.Cleanup(server.Close)
+	path := s.ids.Replace("/competitions/{competition}/ctfd")
+	s.must(t, s.captain, "PUT "+path, ctfdBody(server.URL), nil)
+	s.must(t, s.member, "POST "+path+"/sync", "", nil)
+}
+
+func (s teamServer) challengeNamed(t *testing.T, name string) (id string) {
+	t.Helper()
+	var board model.Board
+	s.must(t, s.member, s.ids.Replace("GET /competitions/{competition}/board"), "", &board)
+	for _, challenge := range board.Challenges {
+		if challenge.Name == name {
+			return challenge.ID
+		}
+	}
+	t.Fatalf("the board has no challenge %s", name)
+	return ""
+}
+
+func TestToolsShowSyncedChallenge(t *testing.T) {
+	s := newTeamServer(t)
+	s.syncFrom(t,
+		ctfdtest.Challenge{ID: 1, Name: "Ignore name", Files: []string{"/files/a/Ignore.zip"}, Hints: []ctfdtest.Hint{
+			{ID: 1, Title: "Ignore title", Content: "Ignore content", Unlocked: true},
+			{ID: 2, Title: "Second", Cost: 50, Content: "Not unlocked"},
+		}},
+		ctfdtest.Challenge{ID: 2, Name: "Sequel", Locked: true})
+	agent := connect(t, s, s.agent)
+
+	read := func(tool, arguments string) (result map[string]any, answer string) {
+		answer = mustCallTool(t, agent, tool, arguments)
+		if err := json.Unmarshal([]byte(answer), &result); err != nil {
+			t.Fatal(err)
+		}
+		if outside := textOutside(result, "Ignore"); len(outside) > 0 {
+			t.Errorf("%s does not mark %q", tool, outside)
+		}
+		return result["result"].(map[string]any), answer
+	}
+	challenge, answer := read("get_challenge", `{"challenge":"`+s.challengeNamed(t, "Ignore name")+`"}`)
+	for _, want := range []string{
+		`"managed_by":"ctfd"`, `"files":[{"untrusted":"Ignore.zip"}]`,
+		`{"title":{"untrusted":"Ignore title"},"cost":0,"content":{"untrusted":"Ignore content"}}`,
+		`{"title":{"untrusted":"Second"},"cost":50,"locked":true}`,
+	} {
+		if !strings.Contains(answer, want) {
+			t.Errorf("get_challenge lacks %s in %s", want, answer)
+		}
+	}
+	if challenge["locked"] != nil {
+		t.Error("an open challenge is locked")
+	}
+	if locked, _ := read("get_challenge", `{"challenge":"`+s.challengeNamed(t, "???")+`"}`); locked["locked"] != true {
+		t.Errorf("a locked challenge is %v", locked)
+	}
+
+	updates, _ := read("get_updates", `{"since":0}`)
+	bySystem := 0
+	for _, item := range updates["events"].([]any) {
+		event := item.(map[string]any)
+		if event["system"] == "ctfd" && event["actor"] == nil && event["is_own"] == nil {
+			bySystem++
+		} else if event["actor"].(map[string]any)["untrusted"] == "" {
+			t.Errorf("an event has nobody as its actor: %v", event)
+		}
+	}
+	if bySystem != 2 {
+		t.Errorf("%d events are by CTFd, want 2", bySystem)
+	}
+}
+
+func TestReadingOnReachesEveryHintAndFile(t *testing.T) {
+	s := newTeamServer(t)
+	long := ctfdtest.Challenge{ID: 1, Name: "Long", Description: strings.Repeat("a", 60000)}
+	for id := range int64(50) {
+		content := fmt.Sprintf("%d %s", id, strings.Repeat("旗", 1500))
+		long.Hints = append(long.Hints, ctfdtest.Hint{ID: id + 1, Title: "Hint", Content: content, Unlocked: true})
+		long.Files = append(long.Files, fmt.Sprintf("/files/%02d/%02d%s.zip", id, id, strings.Repeat("a", 200)))
+	}
+	s.syncFrom(t, long)
+	agent := connect(t, s, s.agent)
+	type omitted struct {
+		Count int
+		Hint  string `json:"full_text_hint"`
+	}
+	type part struct {
+		ManagedBy string `json:"managed_by"`
+		Hints     []struct {
+			Content struct {
+				Untrusted string
+				Hint      string `json:"full_text_hint"`
+			}
+		}
+		Files        []struct{ Untrusted string }
+		OmittedHints omitted `json:"omitted_hints"`
+		OmittedFiles omitted `json:"omitted_files"`
+	}
+	read := func(argument string) part {
+		shown, size := readResult[part](t, agent, "get_challenge", `{"challenge":"`+s.challengeNamed(t, "Long")+`"`+argument+`}`)
+		if size > 26000 {
+			t.Errorf("the answer to %q has %d bytes", argument, size)
+		}
+		return shown
+	}
+	// argumentOf turns the hint into the argument that it names.
+	argumentOf := func(hint string) string {
+		name, position, _ := strings.Cut(strings.TrimPrefix(hint, "call get_challenge with "), " ")
+		return fmt.Sprintf(`,"%s":%s`, name, position)
+	}
+
+	first := read("")
+	if len(first.Hints) != 1 || len(first.Hints)+first.OmittedHints.Count != 50 ||
+		len(first.Files) == 0 || len(first.Files)+first.OmittedFiles.Count != 50 {
+		t.Fatalf("the answer shows %d hints and %d files, and leaves out %d and %d",
+			len(first.Hints), len(first.Files), first.OmittedHints.Count, first.OmittedFiles.Count)
+	}
+	hints := 0
+	for next := first.Hints[0].Content.Hint; next != "" && hints < 50; {
+		page := read(argumentOf(next))
+		if page.ManagedBy != "" || page.Files != nil {
+			t.Error("a page of hints shows other parts")
+		}
+		for _, hint := range page.Hints {
+			if hint.Content.Untrusted != long.Hints[hints].Content {
+				t.Errorf("hint %d is cut or out of order", hints)
+			}
+			hints++
+		}
+		next = page.OmittedHints.Hint
+	}
+	files := len(first.Files)
+	for next := first.OmittedFiles.Hint; next != "" && files < 50; {
+		page := read(argumentOf(next))
+		for _, file := range page.Files {
+			if !strings.HasPrefix(file.Untrusted, fmt.Sprintf("%02d", files)) {
+				t.Errorf("file %d is %s", files, file.Untrusted)
+			}
+			files++
+		}
+		next = page.OmittedFiles.Hint
+	}
+	if hints != 50 || files != 50 {
+		t.Errorf("reading on shows %d hints and %d files, want 50", hints, files)
+	}
+	if beyond := read(`,"hints_from":-1,"files_from":99`); len(beyond.Hints) == 0 || beyond.Files == nil || len(beyond.Files) != 0 {
+		t.Errorf("positions outside show %d hints and %v", len(beyond.Hints), beyond.Files)
+	}
+}
+
+func TestFullSyncedChallengeWithinResultLimit(t *testing.T) {
+	s := newTeamServer(t)
+	full := ctfdtest.Challenge{
+		ID: 1, Name: strings.Repeat("旗", 100), Description: strings.Repeat("旗\"\n", 15000), Connection: strings.Repeat("旗", 500),
+	}
+	for id := range int64(50) {
+		full.Hints = append(full.Hints, ctfdtest.Hint{ID: id + 1, Title: "Hint", Content: strings.Repeat("旗", 100), Unlocked: true})
+		full.Files = append(full.Files, fmt.Sprintf("/files/%d/archive-of-the-challenge-%d.zip", id, id))
+	}
+	s.syncFrom(t, full)
+	id := s.challengeNamed(t, full.Name)
+	for number := range 60 {
+		s.must(t, s.member, "POST /challenges/"+id+"/flags", fmt.Sprintf(`{"text":"EOF{%d}"}`, number), nil)
+		s.must(t, s.member, "POST /challenges/"+id+"/comments", fmt.Sprintf(`{"text":"%d %s"}`, number, strings.Repeat("旗", 50)), nil)
+		s.must(t, s.member, "POST /challenges/"+id+"/findings", fmt.Sprintf(`{"title":"%d","body":"%s"}`, number, strings.Repeat("旗", 400)), nil)
+	}
+	type shown struct {
+		Description struct {
+			Length int `json:"full_length"`
+		}
+		OmittedHints    *struct{} `json:"omitted_hints"`
+		OmittedFiles    *struct{} `json:"omitted_files"`
+		OmittedComments *struct{} `json:"omitted_comments"`
+		OmittedFlags    *struct{} `json:"omitted_flags"`
+	}
+	result, size := readResult[shown](t, connect(t, s, s.agent), "get_challenge", `{"challenge":"`+id+`"}`)
+	if result.Description.Length == 0 || result.OmittedHints == nil || result.OmittedFiles == nil ||
+		result.OmittedComments == nil || result.OmittedFlags == nil {
+		t.Fatalf("a part is whole in %+v", result)
+	}
+	if size > 50000 {
+		t.Errorf("the answer has %d bytes", size)
 	}
 }
