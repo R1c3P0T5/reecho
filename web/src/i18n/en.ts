@@ -44,7 +44,13 @@ export const en = {
     forbidden:
       "The server took this for a request from another site. Check that the proxy keeps the Host header.",
   },
+  overview: "Overview",
   account: "Account",
+  pageNotFound: {
+    title: "Page not found",
+    detail: "There is no page at this address.",
+    home: "Go to the overview",
+  },
   serverStatus: {
     checking: {
       title: "Checking the server",

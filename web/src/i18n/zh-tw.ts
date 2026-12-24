@@ -43,7 +43,13 @@ export const zhTW: Text = {
     forbidden:
       "伺服器將這個請求視為來自其他網站。請確認 proxy 保留了 Host 標頭。",
   },
+  overview: "總覽",
   account: "帳號",
+  pageNotFound: {
+    title: "找不到頁面",
+    detail: "這個網址沒有頁面。",
+    home: "前往總覽",
+  },
   serverStatus: {
     checking: {
       title: "正在檢查伺服器",

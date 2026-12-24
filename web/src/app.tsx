@@ -1,10 +1,12 @@
+import { Route, Routes } from "react-router"
+
+import { Frame } from "@/components/frame"
 import { Login } from "@/components/login"
-import { productName } from "@/components/page-title"
+import { Overview } from "@/components/overview"
+import { PageNotFound } from "@/components/page-not-found"
 import { RequiredPasswordChange } from "@/components/required-password-change"
-import { ServerStatus } from "@/components/server-status"
 import { SessionCheck } from "@/components/session-check"
 import { SessionFailure } from "@/components/session-failure"
-import { ThemeSwitch } from "@/components/theme-switch"
 import { useSession } from "@/hooks/use-session"
 
 export function App() {
@@ -28,15 +30,11 @@ export function App() {
     )
   }
   return (
-    <>
-      <title>{productName}</title>
-      <header className="flex h-12 items-center justify-between border-b px-4 sm:px-6">
-        <h1 className="font-semibold text-base">{productName}</h1>
-        <ThemeSwitch />
-      </header>
-      <main className="p-4 sm:p-6">
-        <ServerStatus />
-      </main>
-    </>
+    <Routes>
+      <Route element={<Frame />}>
+        <Route index element={<Overview />} />
+        <Route path="*" element={<PageNotFound />} />
+      </Route>
+    </Routes>
   )
 }
