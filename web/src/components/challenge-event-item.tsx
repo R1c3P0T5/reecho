@@ -1,7 +1,7 @@
 import type { Ref } from "react"
 
 import { actorName } from "@/actors"
-import type { ChallengeEvent, Claim } from "@/api"
+import type { ChallengeEvent, FullChallenge } from "@/api"
 import { EventDetails } from "@/components/event-details"
 import { EventSummary } from "@/components/event-summary"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -12,15 +12,13 @@ import { useLanguage } from "@/i18n/language"
 type Props = {
   ref?: Ref<HTMLLIElement>
   event: ChallengeEvent
-  /** Every claim of the challenge. */
-  claims: Claim[]
+  challenge: FullChallenge
 }
 
-export function ChallengeEventItem({ ref, event, claims }: Props) {
+export function ChallengeEventItem({ ref, event, challenge }: Props) {
   const { language } = useLanguage()
   const now = useNow()
-  const claim =
-    "claim" in event.data ? findClaim(claims, event.data.claim) : undefined
+  const { claim, finding } = subjectOf(event, challenge)
   return (
     <li
       ref={ref}
@@ -37,11 +35,22 @@ export function ChallengeEventItem({ ref, event, claims }: Props) {
           </span>{" "}
           <EventSummary event={event} claim={claim} />
         </p>
-        <EventDetails event={event} claim={claim} />
+        <EventDetails event={event} claim={claim} finding={finding} />
       </div>
     </li>
   )
 }
 
-const findClaim = (claims: Claim[], wanted: string) =>
-  claims.find(({ id }) => id === wanted)
+function subjectOf(
+  { data }: ChallengeEvent,
+  { claims, findings }: FullChallenge
+) {
+  return {
+    claim:
+      "claim" in data ? claims.find(({ id }) => id === data.claim) : undefined,
+    finding:
+      "finding" in data
+        ? findings.find(({ number }) => number === data.finding)
+        : undefined,
+  }
+}

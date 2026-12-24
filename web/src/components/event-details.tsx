@@ -1,4 +1,4 @@
-import type { ChallengeEvent, Claim } from "@/api"
+import type { ChallengeEvent, Claim, Finding } from "@/api"
 import type { Field } from "@/challenge-edit"
 import { UntrustedText } from "@/components/untrusted-text"
 import { ValueChange } from "@/components/value-change"
@@ -8,12 +8,14 @@ type Props = {
   event: ChallengeEvent
   /** The claim that the event is about. */
   claim?: Claim
+  /** The finding that the event is about. */
+  finding?: Finding
 }
 
-/** The line that goes with a move or with work, or the old and new values of an edit. */
-export function EventDetails({ event, claim }: Props) {
+/** The line that goes with a move, with work or with a finding, or the old and new values of an edit. */
+export function EventDetails({ event, claim, finding }: Props) {
   const text = useText()
-  const line = lineOf(event, claim)
+  const line = finding?.title ?? lineOf(event, claim)
   if (line) {
     return (
       <p className="text-foreground">

@@ -1,5 +1,5 @@
 import { actorName, isSameActor } from "@/actors"
-import type { ChallengeEvent, Claim } from "@/api"
+import type { ChallengeEvent, Claim, CloseReason, FindingStatus } from "@/api"
 import type { Field } from "@/challenge-edit"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useLanguage, useText } from "@/i18n/language"
@@ -41,6 +41,18 @@ export function EventSummary({ event, claim }: Props) {
         : text.events.stoppedWorkOf(visibleText(actorName(claim.actor)))
     case "claim_expired":
       return text.events.workExpired
+    case "finding_added":
+      return text.events.findingAdded(`#${data.finding}`)
+    case "finding_edited":
+      return text.events.findingEdited(`#${data.finding}`)
+    case "finding_judged":
+      return text.events.findingJudged[judgementOf(data)](`#${data.finding}`)
+    case "verdict_undone":
+      return text.events.verdictUndone(`#${data.finding}`)
+    case "commented":
+      return data.finding
+        ? text.events.commentedOn(`#${data.finding}`)
+        : text.events.commented
     case "assigned":
     case "unassigned": {
       if (data.user === actor.user.id) return text.events[`${type}Self`]
@@ -48,4 +60,15 @@ export function EventSummary({ event, claim }: Props) {
       return text.events[type](visibleText(name))
     }
   }
+}
+
+type Judgement = {
+  from: FindingStatus
+  to: FindingStatus
+  reason?: CloseReason
+}
+
+function judgementOf({ from, to, reason }: Judgement) {
+  if (to === "confirmed") return to
+  return reason ?? (from === "confirmed" ? "overturned" : "reopened")
 }

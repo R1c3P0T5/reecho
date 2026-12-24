@@ -186,10 +186,17 @@ export type Challenge = {
   last_change_at: string
 }
 
+export type FindingStatus = "open" | "confirmed" | "closed"
+export type CloseReason = "dead_end" | "invalid" | "duplicate"
+
+export type Finding = { number: number; title: string }
+
 /** A challenge as its own page shows it. */
 export type FullChallenge = Challenge & {
   competition: string
   description: string
+  /** By number. */
+  findings: Finding[]
   /** Changes with every field that an edit can change, except the points. */
   version: number
 }
@@ -242,6 +249,15 @@ export type ChallengeEvent = {
       type: "claimed" | "claim_renewed" | "claim_released" | "claim_expired"
       data: { claim: string }
     }
+  | {
+      type: "finding_added" | "finding_edited" | "verdict_undone"
+      data: { finding: number }
+    }
+  | {
+      type: "finding_judged"
+      data: Change<FindingStatus> & { finding: number; reason?: CloseReason }
+    }
+  | { type: "commented"; data: { comment: string; finding?: number } }
 )
 
 /** The newest event first. */
