@@ -3,8 +3,9 @@ import { RefreshFailure } from "@/components/refresh-failure"
 import { WhenLoaded } from "@/components/when-loaded"
 import { agentsHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
+import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
-import { getTeamAgents } from "@/team-agents"
+import { getTeamAgents, teamAgentEvents } from "@/team-agents"
 
 /** Shows a captain the agents of every member. */
 export function TeamAgents({ teamId }: { teamId: string }) {
@@ -13,6 +14,7 @@ export function TeamAgents({ teamId }: { teamId: string }) {
     getTeamAgents,
     teamId
   )
+  useTeamEvents(teamId, teamAgentEvents, refresh)
 
   return (
     <section

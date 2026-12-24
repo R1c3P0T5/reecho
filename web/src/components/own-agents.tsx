@@ -6,8 +6,9 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
 import { agentsHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
+import { useEventsPerTeam } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
-import { getTeamAgents } from "@/team-agents"
+import { getTeamAgents, teamAgentEvents } from "@/team-agents"
 
 /** A string of the IDs stays the same while the teams do. */
 const getAgentsOfTeams = (teamIds: string) =>
@@ -16,10 +17,12 @@ const getAgentsOfTeams = (teamIds: string) =>
 /** The user is in at least one team. */
 export function OwnAgents({ user }: { user: User }) {
   const text = useText()
+  const teamIds = user.teams.map(({ id }) => id)
   const { loaded, refreshFailure, reload, refresh, retry } = useLoaded(
     getAgentsOfTeams,
-    user.teams.map(({ id }) => id).join(" ")
+    teamIds.join(" ")
   )
+  useEventsPerTeam(teamIds, teamAgentEvents, refresh)
   const teams = loaded.state === "loaded" ? loaded.value : []
   const teamsWithOwn = teams
     .map((team) => ({
