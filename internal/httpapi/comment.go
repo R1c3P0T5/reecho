@@ -29,11 +29,11 @@ func (v v1) registerComments(api huma.API) {
 		Summary:       "Comment on a challenge or on one of its findings",
 		DefaultStatus: http.StatusCreated,
 		Errors:        teamErrors,
-	}, v.comment)
+	}, v.addComment)
 }
 
-func (v v1) comment(ctx context.Context, input *commentInput) (*commentOutput, error) {
-	comment, err := v.service.Comment(ctx, actorFrom(ctx), input.ChallengeID, input.Body.Finding, input.Body.Text)
+func (v v1) addComment(ctx context.Context, input *commentInput) (*commentOutput, error) {
+	comment, err := v.service.AddComment(ctx, actorFrom(ctx), input.ChallengeID, input.Body.Finding, input.Body.Text)
 	if err != nil {
 		return nil, err
 	}

@@ -12,7 +12,7 @@ import (
 const maxWebAddressCharacters = 2000
 
 var webAddressRule = fmt.Sprintf(
-	"an http or https address of at most %d characters without a user name, password or spaces", maxWebAddressCharacters)
+	"an http or https URL of at most %d characters without a user name, password or spaces", maxWebAddressCharacters)
 
 var errNoWebAddress = errors.New("not a web address")
 

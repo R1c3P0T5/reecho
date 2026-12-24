@@ -22,11 +22,11 @@ func TestCommentsStayInTheirDiscussion(t *testing.T) {
 	}{
 		{nil, "a"}, {new(int64(2)), "b"}, {new(int64(1)), "c"}, {nil, "d"}, {new(int64(2)), "e"}, {new(int64(2)), "f"},
 	} {
-		if _, err := s.Comment(t.Context(), captain, challenge.ID, comment.finding, comment.text); err != nil {
+		if _, err := s.AddComment(t.Context(), captain, challenge.ID, comment.finding, comment.text); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := s.Comment(t.Context(), captain, challenge.ID, new(int64(3)), "g"); !errors.Is(err, ErrFindingNotFound) {
+	if _, err := s.AddComment(t.Context(), captain, challenge.ID, new(int64(3)), "g"); !errors.Is(err, ErrFindingNotFound) {
 		t.Errorf("a comment on a missing finding got %v", err)
 	}
 
@@ -80,13 +80,13 @@ func TestCommentsOfChallengeAreBounded(t *testing.T) {
 		t.Fatal(err)
 	}
 	long := strings.Repeat("a", maxCommentBytes+1)
-	if _, err := s.Comment(t.Context(), captain, challenge.ID, nil, long); !errors.Is(err, ErrInvalidComment) {
+	if _, err := s.AddComment(t.Context(), captain, challenge.ID, nil, long); !errors.Is(err, ErrInvalidComment) {
 		t.Errorf("a comment of %d bytes got %v", len(long), err)
 	}
-	if _, err := s.Comment(t.Context(), captain, challenge.ID, nil, long[1:]); err != nil {
+	if _, err := s.AddComment(t.Context(), captain, challenge.ID, nil, long[1:]); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Comment(t.Context(), captain, challenge.ID, nil, "One more"); !errors.Is(err, ErrTooManyComments) {
+	if _, err := s.AddComment(t.Context(), captain, challenge.ID, nil, "One more"); !errors.Is(err, ErrTooManyComments) {
 		t.Errorf("comment %d of the challenge got %v", maxCommentsOfChallenge+1, err)
 	}
 }

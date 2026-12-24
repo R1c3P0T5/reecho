@@ -89,7 +89,7 @@ func TestUndoneVerdictCountsForNothing(t *testing.T) {
 	judge(1, 2, model.FindingConfirmed, nil)
 	judge(2, 1, model.FindingConfirmed, nil)
 	judge(3, 1, model.FindingConfirmed, nil)
-	if _, err := s.Comment(t.Context(), captain, challenge.ID, new(int64(2)), "Works here"); err != nil {
+	if _, err := s.AddComment(t.Context(), captain, challenge.ID, new(int64(2)), "Works here"); err != nil {
 		t.Fatal(err)
 	}
 	before := lastSeq(t, s, captain, teamID)

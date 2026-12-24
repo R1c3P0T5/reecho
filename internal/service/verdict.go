@@ -114,7 +114,7 @@ func (s *Service) UndoVerdict(
 		restored.Status = model.FindingOpen
 		restored.Verdicts = current.Verdicts[:given]
 		data := model.EventData{"finding": number, "from": current.Status, "judged": judged}
-		if before := standingVerdict(restored); before != nil {
+		if before := effectiveVerdict(restored); before != nil {
 			restored.Status = before.Status
 			if before.DuplicateOf != nil && !isOriginal(challenge, number, *before.DuplicateOf) {
 				return ErrUndoNotAllowed
@@ -140,8 +140,8 @@ func (s *Service) UndoVerdict(
 	return finding, err
 }
 
-// standingVerdict returns the verdict that gave the finding its status, nil for a finding that has none.
-func standingVerdict(finding model.Finding) *model.Verdict {
+// effectiveVerdict returns the verdict that gave the finding its status, nil for a finding that has none.
+func effectiveVerdict(finding model.Finding) *model.Verdict {
 	for i, verdict := range slices.Backward(finding.Verdicts) {
 		if verdict.UndoneAt == nil {
 			return &finding.Verdicts[i]
@@ -184,5 +184,5 @@ func isClosedAs(finding model.Finding, reason model.CloseReason) bool {
 	if finding.Status != model.FindingClosed {
 		return false
 	}
-	return *standingVerdict(finding).Reason == reason
+	return *effectiveVerdict(finding).Reason == reason
 }

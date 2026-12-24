@@ -149,7 +149,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	_, err = s.JudgeFinding(t.Context(), captain, challenge.ID, 2,
 		model.Verdict{Finding: 1, Status: model.FindingClosed, Reason: invalid, Note: "Made up"})
 	must(err)
-	comment, err := s.Comment(t.Context(), captain, challenge.ID, new(int64(1)), "Not here")
+	comment, err := s.AddComment(t.Context(), captain, challenge.ID, new(int64(1)), "Not here")
 	must(err)
 	for range 2 {
 		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
