@@ -24,8 +24,8 @@ var (
 	ErrFindingNotFound = errors.New("the challenge has no finding with this number")
 )
 
-// Comment adds to the discussion of the finding, or of the challenge when the finding is nil.
-func (s *Service) Comment(
+// AddComment adds to the discussion of the finding, or of the challenge when the finding is nil.
+func (s *Service) AddComment(
 	ctx context.Context, actor Actor, challengeID string, finding *int64, text string,
 ) (comment model.Comment, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {

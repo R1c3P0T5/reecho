@@ -21,29 +21,29 @@ const (
 
 var ErrTooManyStreams = fmt.Errorf("an account can follow at most %d event streams at once", maxStreamsOfUser)
 
-type openStreams struct {
+type streamLimiter struct {
 	mutex  sync.Mutex
 	byUser map[string]int
 }
 
-func (o *openStreams) open(userID string) error {
-	o.mutex.Lock()
-	defer o.mutex.Unlock()
-	if o.byUser[userID] == maxStreamsOfUser {
+func (l *streamLimiter) acquire(userID string) error {
+	l.mutex.Lock()
+	defer l.mutex.Unlock()
+	if l.byUser[userID] == maxStreamsOfUser {
 		return ErrTooManyStreams
 	}
-	if o.byUser == nil {
-		o.byUser = map[string]int{}
+	if l.byUser == nil {
+		l.byUser = map[string]int{}
 	}
-	o.byUser[userID]++
+	l.byUser[userID]++
 	return nil
 }
 
-func (o *openStreams) close(userID string) {
-	o.mutex.Lock()
-	defer o.mutex.Unlock()
-	if o.byUser[userID]--; o.byUser[userID] == 0 {
-		delete(o.byUser, userID)
+func (l *streamLimiter) release(userID string) {
+	l.mutex.Lock()
+	defer l.mutex.Unlock()
+	if l.byUser[userID]--; l.byUser[userID] == 0 {
+		delete(l.byUser, userID)
 	}
 }
 
@@ -52,11 +52,11 @@ func (s *Service) FollowTeam(
 	ctx context.Context, actor Actor, teamID string, since *int64,
 ) iter.Seq2[model.EventBatch, error] {
 	return func(yield func(model.EventBatch, error) bool) {
-		if err := s.streams.open(actor.user.ID); err != nil {
+		if err := s.streams.acquire(actor.user.ID); err != nil {
 			yield(model.EventBatch{}, err)
 			return
 		}
-		defer s.streams.close(actor.user.ID)
+		defer s.streams.release(actor.user.ID)
 		// Watching starts before the first read, so that no commit falls between them.
 		added, stop := s.store.WatchEvents(teamID)
 		defer stop()

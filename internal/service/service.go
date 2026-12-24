@@ -11,7 +11,7 @@ import (
 type Service struct {
 	store     *store.Store
 	hashSlots chan struct{}
-	streams   openStreams
+	streams   streamLimiter
 }
 
 func Open(ctx context.Context, databasePath string) (*Service, error) {

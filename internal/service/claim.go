@@ -133,7 +133,7 @@ func deadEnds(challenge model.Challenge) []model.DeadEnd {
 		if isClosedAs(finding, model.ReasonDeadEnd) {
 			found = append(found, model.DeadEnd{
 				FindingTitle: model.FindingTitle{Number: finding.Number, Title: finding.Title},
-				Note:         standingVerdict(finding).Note,
+				Note:         effectiveVerdict(finding).Note,
 			})
 		}
 	}

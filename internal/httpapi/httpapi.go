@@ -48,7 +48,7 @@ func health(s *service.Service) http.HandlerFunc {
 }
 
 func notFound(w http.ResponseWriter, _ *http.Request) {
-	writeError(w, newError(http.StatusNotFound, "there is nothing at this address"))
+	writeError(w, newError(http.StatusNotFound, "there is nothing at this URL"))
 }
 
 // chi sets the Allow header only in its default handler.
@@ -60,6 +60,6 @@ func methodNotAllowed(routes chi.Routes) http.HandlerFunc {
 				w.Header().Add("Allow", method)
 			}
 		}
-		writeError(w, newError(http.StatusMethodNotAllowed, "this address does not accept the method"))
+		writeError(w, newError(http.StatusMethodNotAllowed, "this URL does not accept the method"))
 	}
 }

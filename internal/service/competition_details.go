@@ -22,7 +22,7 @@ const (
 var (
 	ErrInvalidFormat     = errors.New("the format must be jeopardy, attack_defense, other or empty")
 	ErrInvalidWebsite    = fmt.Errorf("the website must be %s", webAddressRule)
-	ErrInvalidCTFtimeURL = errors.New("the CTFtime address must be like https://ctftime.org/event/1234")
+	ErrInvalidCTFtimeURL = errors.New("the CTFtime URL must be like https://ctftime.org/event/1234")
 	ErrInvalidWeight     = fmt.Errorf("the weight must be from 0 to %d with at most two decimals", maxWeight)
 	ErrInvalidFlagFormat = fmt.Errorf(
 		"the flag format must have at most %d characters and no line breaks or control characters", maxFlagFormatCharacters)
