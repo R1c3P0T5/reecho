@@ -1,4 +1,5 @@
 import type { Challenge, ChallengeDetails, ClaimDetails } from "@/api"
+import { boardEvents } from "@/board-events"
 import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
 import { BoardColumns } from "@/components/board-columns"
 import { BoardFilters } from "@/components/board-filters"
@@ -12,28 +13,6 @@ import { useBoardView } from "@/hooks/use-board-view"
 import { useNow } from "@/hooks/use-now"
 import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
-
-const boardEvents = [
-  "competition_changed",
-  "challenge_added",
-  "challenge_updated",
-  "challenge_moved",
-  "challenge_deleted",
-  "assigned",
-  "unassigned",
-  "member_changed",
-  "claimed",
-  "claim_renewed",
-  "claim_released",
-  "claim_expired",
-  "agent_revoked",
-  // These restart the claim of their author.
-  "finding_added",
-  "finding_edited",
-  "finding_judged",
-  "verdict_undone",
-  "commented",
-] as const
 
 type Props = { teamId: string; board: BoardControl }
 

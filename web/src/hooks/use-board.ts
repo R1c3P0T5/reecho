@@ -9,36 +9,13 @@ import {
   claimWork,
   createChallenge,
   getBoard,
+  isOutdated,
   moveChallenge,
-  RequestError,
   releaseClaim,
   renewClaim,
 } from "@/api"
+import { withClaim, withStartedWork } from "@/claims"
 import { useLoaded } from "@/hooks/use-loaded"
-
-const isOutdated = (error: unknown) =>
-  error instanceof RequestError &&
-  ["not_found", "state_changed", "challenge_finished", "claim_ended"].includes(
-    error.code ?? ""
-  )
-
-const withClaim = (challenge: Challenge, claim: Claim): Challenge => ({
-  ...challenge,
-  claims: [...challenge.claims.filter(({ id }) => id !== claim.id), claim],
-})
-
-/** The server starts an open challenge that somebody works on. */
-function withStartedWork(challenge: Challenge, claim: Claim): Challenge {
-  const claimed = withClaim(challenge, claim)
-  return challenge.state === "open"
-    ? {
-        ...claimed,
-        state: "doing",
-        state_since: claim.started_at,
-        state_note: "",
-      }
-    : claimed
-}
 
 export function useBoard(competitionId: string) {
   const { loaded, refreshFailure, refresh, retry, change } = useLoaded(
