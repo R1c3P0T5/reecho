@@ -59,6 +59,7 @@ var teamRoutes = []struct {
 	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`},
 	{route: "GET /competitions/{competition}"},
 	{route: "GET /competitions/{competition}/board"},
+	{route: "GET /competitions/{competition}/claims"},
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
 	{route: "PATCH /challenges/{challenge}", body: `{"version":1,"name":"Baby pwn 2"}`},
@@ -179,6 +180,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/competitions", "/teams/{team}/events",
 		"/challenges/{challenge}", "/challenges/{challenge}/findings/1/revisions",
 		"/competitions/{competition}", "/competitions/{competition}/board",
+		"/competitions/{competition}/claims",
 	} {
 		status, answer := s.call(t, s.admin, "GET "+s.otherIDs.Replace(path), "")
 		if status != http.StatusOK {
