@@ -3,6 +3,16 @@ import type { Text } from "@/i18n/en"
 
 export const findingElementId = (number: number) => `finding-${number}`
 
+/** What a dialog gives the focus back to. It would take the first link inside of the finding itself. */
+export const findingTitleId = (number: number) => `finding-title-${number}`
+
+export const findingsHeadingId = "findings"
+
+/** The title of a finding, or of the list where the filter hides it. */
+export const findingOrHeading = (number: number) =>
+  document.getElementById(findingTitleId(number)) ??
+  document.getElementById(findingsHeadingId)
+
 export const findingLabel = (finding: Finding | undefined, number: number) =>
   `#${number} ${finding?.title ?? ""}`
 

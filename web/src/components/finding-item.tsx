@@ -1,11 +1,12 @@
 import { cn } from "cn"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import type { Finding } from "@/api"
 import { ClosedFindingTitle } from "@/components/closed-finding-title"
 import { FindingContent } from "@/components/finding-content"
 import { FindingTitle } from "@/components/finding-title"
-import { findingElementId } from "@/findings"
+import { findingElementId, findingOrHeading } from "@/findings"
+import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
 
 type Props = { finding: Finding; findings: Finding[]; isSelected: boolean }
 
@@ -19,10 +20,14 @@ export function FindingItem({ finding, findings, isSelected }: Props) {
     setWasSelected(isSelected)
     if (isSelected) setIsExpanded(true)
   }
+  const article = useRef<HTMLElement>(null)
+  // It leaves the list once it is closed or the filter hides it.
+  useFocusAfterRemoval(article, () => findingOrHeading(number))
   const showsContent = !isClosed || isExpanded
 
   return (
     <article
+      ref={article}
       id={findingElementId(number)}
       tabIndex={-1}
       className={cn(

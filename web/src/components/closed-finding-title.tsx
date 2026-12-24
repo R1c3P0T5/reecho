@@ -4,7 +4,7 @@ import { ChevronRightIcon } from "lucide-react"
 import type { Finding } from "@/api"
 import { FindingBadge } from "@/components/finding-badge"
 import { UntrustedText } from "@/components/untrusted-text"
-import { describeVerdict, effectiveVerdict } from "@/findings"
+import { describeVerdict, effectiveVerdict, findingTitleId } from "@/findings"
 import { useText } from "@/i18n/language"
 
 type Props = { finding: Finding; isExpanded: boolean; onToggle: () => void }
@@ -12,11 +12,12 @@ type Props = { finding: Finding; isExpanded: boolean; onToggle: () => void }
 /** Expands and collapses the finding. */
 export function ClosedFindingTitle({ finding, isExpanded, onToggle }: Props) {
   const text = useText()
-  const { title, verdicts } = finding
+  const { number, title, verdicts } = finding
   const verdict = effectiveVerdict(verdicts)
   return (
     <h3 className="text-[13px] leading-5">
       <button
+        id={findingTitleId(number)}
         type="button"
         aria-expanded={isExpanded}
         onClick={onToggle}

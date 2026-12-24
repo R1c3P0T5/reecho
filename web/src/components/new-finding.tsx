@@ -7,7 +7,7 @@ import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { FindingForm } from "@/components/finding-form"
 import { TitledDialog } from "@/components/titled-dialog"
 import { Button } from "@/components/ui/button"
-import { findingElementId } from "@/findings"
+import { findingTitleId } from "@/findings"
 import { useDraft } from "@/hooks/use-draft"
 import { useFindingControl } from "@/hooks/use-finding-control"
 import { useItemToFocus } from "@/hooks/use-item-to-focus"
@@ -27,7 +27,7 @@ export function NewFinding({ findings, onAdd }: Props) {
 
   async function add(details: FindingDetails) {
     const { number } = await onAdd(details)
-    setItemToFocus(findingElementId(number))
+    setItemToFocus(findingTitleId(number))
     setOpen(false)
     navigate({ search, hash: `#${number}` }, { state, replace: true })
   }

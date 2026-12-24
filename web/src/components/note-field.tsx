@@ -8,10 +8,18 @@ type Props = {
   hint: string
   /** Asks for the note where it is required. */
   missing?: string
+  defaultValue?: string
+  onChange?: (note: string) => void
 }
 
 /** A line that the whole team reads. */
-export function NoteField({ label, hint, missing }: Props) {
+export function NoteField({
+  label,
+  hint,
+  missing,
+  defaultValue = "",
+  onChange,
+}: Props) {
   return (
     <FormField
       name="note"
@@ -20,7 +28,8 @@ export function NoteField({ label, hint, missing }: Props) {
       validate={(note) => (String(note).trim() ? null : (missing ?? null))}
     >
       <Field.Control
-        defaultValue=""
+        defaultValue={defaultValue}
+        onValueChange={onChange}
         aria-required={missing !== undefined}
         render={<Textarea />}
       />

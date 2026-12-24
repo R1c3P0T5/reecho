@@ -1,22 +1,29 @@
 import { XIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import { type ReactNode, useRef } from "react"
 
 import { NoticePortal } from "@/components/notice-stack"
 import { Button } from "@/components/ui/button"
+import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  role: "alert" | "status"
+  /** Unset where another element announces it. */
+  role?: "alert" | "status"
   onDismiss: () => void
+  /** Takes over the focus when the notice goes away with it. */
+  elementToFocus?: () => HTMLElement | null
   children: ReactNode
 }
 
 /** Stays at the bottom of the page until someone dismisses it. */
-export function Notice({ role, onDismiss, children }: Props) {
+export function Notice({ role, onDismiss, elementToFocus, children }: Props) {
   const text = useText()
+  const notice = useRef<HTMLDivElement>(null)
+  useFocusAfterRemoval(notice, () => elementToFocus?.())
   return (
     <NoticePortal>
       <div
+        ref={notice}
         role={role}
         className="flex items-start gap-2 rounded-md border border-input bg-popover p-3 shadow-xl"
       >
