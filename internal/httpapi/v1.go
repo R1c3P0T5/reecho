@@ -138,6 +138,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 	handlers.registerComments(api)
 	handlers.registerEvents(api)
 	handlers.registerClaimHistory(api)
+	handlers.registerChanges(api)
 	handlers.registerSystemLog(api)
 	handlers.registerStream(api)
 
