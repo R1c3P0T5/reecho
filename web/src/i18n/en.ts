@@ -41,6 +41,9 @@ export const en = {
     password_reused: "Choose a password that differs from the current one.",
     invalid_title:
       "Use 1 to 64 characters. At least one must be visible, and none may be a control character.",
+    invalid_handle:
+      "Use 1 to 32 letters, digits, dots, dashes or underscores, and not just one or two dots.",
+    handle_taken: "Another team has this address name. Choose another one.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
     last_captain:
@@ -105,6 +108,11 @@ export const en = {
   newTeam: "New team",
   teamName: "Team name",
   teamNameMissing: "Enter a team name.",
+  teamHandle: "Address name",
+  teamHandleRule: "1 to 32 letters, digits, dots, dashes or underscores.",
+  teamHandleMissing: "Enter an address name.",
+  teamAddress: (handle: string) =>
+    `Addresses of the team start with /teams/${handle}.`,
   save: "Save",
   edit: "Edit",
   actionsFor: (name: string) => `Actions for ${name}`,

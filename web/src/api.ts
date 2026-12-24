@@ -17,7 +17,12 @@ export type SessionErrorCode = (typeof sessionErrorCodes)[number]
 export type Role = "captain" | "member"
 
 /** A team as one of its members sees it. */
-export type Membership = { id: string; name: string; role: Role }
+export type Membership = {
+  id: string
+  handle: string
+  name: string
+  role: Role
+}
 
 export type UserIdentity = { id: string; name: string }
 
@@ -27,7 +32,9 @@ export type Member = UserIdentity & {
   invited_by: UserIdentity | null
 }
 
-export type Team = { id: string; name: string; members: Member[] }
+export type TeamDetails = { handle: string; name: string }
+
+export type Team = TeamDetails & { id: string; members: Member[] }
 
 export type InviteDetails = {
   /** Empty when the captain gave none. */
@@ -142,8 +149,8 @@ export const changePassword = (current: string, next: string) =>
     new_password: next,
   })
 
-export const createTeam = (name: string) =>
-  requestJson<Team>("POST", "/teams", { name })
+export const createTeam = (details: TeamDetails) =>
+  requestJson<Team>("POST", "/teams", details)
 
 export const getTeam = (id: string) => requestJson<Team>("GET", `/teams/${id}`)
 

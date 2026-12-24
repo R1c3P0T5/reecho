@@ -4,6 +4,7 @@ import { NavLink } from "react-router"
 import type { Membership } from "@/api"
 import { SidebarItem } from "@/components/sidebar-item"
 import { useText } from "@/i18n/language"
+import { teamSettingsPath } from "@/team-handle"
 
 export function MainNavigation({ teams }: { teams: Membership[] }) {
   const text = useText()
@@ -35,7 +36,7 @@ export function MainNavigation({ teams }: { teams: Membership[] }) {
                 <SidebarItem
                   Icon={UsersIcon}
                   label={team.name}
-                  render={<NavLink to={`/teams/${team.id}/settings`} />}
+                  render={<NavLink to={teamSettingsPath(team.handle)} />}
                 />
               </li>
             ))}

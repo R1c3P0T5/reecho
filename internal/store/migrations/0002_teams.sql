@@ -1,6 +1,7 @@
 CREATE TABLE teams (
-    id   TEXT    PRIMARY KEY CHECK (length(id) = 12),
-    name TEXT    NOT NULL
+    id     TEXT PRIMARY KEY CHECK (length(id) = 12),
+    handle TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    name   TEXT NOT NULL
 ) STRICT;
 
 CREATE TABLE memberships (

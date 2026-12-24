@@ -43,7 +43,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           element={<Competitions teams={user.teams} onTeamCreated={refresh} />}
         />
         <Route
-          path="teams/:team/settings"
+          path="teams/:handle/settings"
           element={<TeamSettings user={user} onTeamsChanged={refresh} />}
         />
         <Route path="settings" element={<UserSettings user={user} />} />

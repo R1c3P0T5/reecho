@@ -9,14 +9,15 @@ import { RenameTeam } from "@/components/rename-team"
 import { TeamInvites } from "@/components/team-invites"
 import { TeamMembers } from "@/components/team-members"
 import { useText } from "@/i18n/language"
+import { isSameHandle } from "@/team-handle"
 
 type Props = { user: User; onTeamsChanged: () => Promise<void> }
 
 export function TeamSettings({ user, onTeamsChanged }: Props) {
   const text = useText()
-  const { team: teamId } = useParams()
+  const { handle = "" } = useParams()
   const navigate = useNavigate()
-  const team = user.teams.find(({ id }) => id === teamId)
+  const team = user.teams.find((team) => isSameHandle(team.handle, handle))
   if (!team) return <PageNotFound />
 
   async function forgetTeam() {

@@ -21,9 +21,10 @@ type Account struct {
 }
 
 type Membership struct {
-	TeamID   string `json:"id"`
-	TeamName string `json:"name"`
-	Role     Role   `json:"role"`
+	TeamID     string `json:"id"`
+	TeamHandle string `json:"handle"`
+	TeamName   string `json:"name"`
+	Role       Role   `json:"role"`
 }
 
 type Role string
@@ -35,8 +36,15 @@ const (
 
 type Team struct {
 	ID      string   `json:"id"`
+	Handle  string   `json:"handle"`
 	Name    string   `json:"name"`
 	Members []Member `json:"members"`
+}
+
+// TeamEdit changes only the fields that are not nil.
+type TeamEdit struct {
+	Handle *string
+	Name   *string
 }
 
 type Member struct {

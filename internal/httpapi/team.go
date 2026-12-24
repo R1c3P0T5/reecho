@@ -15,17 +15,19 @@ type teamInput struct {
 	TeamID string `path:"team"`
 }
 
-type teamNameBody struct {
-	Name string `json:"name"`
-}
-
 type createTeamInput struct {
-	Body teamNameBody
+	Body struct {
+		Handle string `json:"handle"`
+		Name   string `json:"name"`
+	}
 }
 
-type renameTeamInput struct {
+type updateTeamInput struct {
 	TeamID string `path:"team"`
-	Body   teamNameBody
+	Body   struct {
+		Handle *string `json:"handle,omitempty"`
+		Name   *string `json:"name,omitempty"`
+	}
 }
 
 type teamOutput struct {
@@ -39,7 +41,7 @@ func (v v1) registerTeams(api huma.API) {
 		Path:          "/teams",
 		Summary:       "Create a team and become its captain",
 		DefaultStatus: http.StatusCreated,
-		Errors:        []int{http.StatusUnauthorized, http.StatusForbidden},
+		Errors:        []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusConflict},
 	}, v.createTeam)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-team",
@@ -49,16 +51,16 @@ func (v v1) registerTeams(api huma.API) {
 		Errors:      teamErrors,
 	}, v.team)
 	huma.Register(api, huma.Operation{
-		OperationID: "rename-team",
+		OperationID: "update-team",
 		Method:      http.MethodPatch,
 		Path:        "/teams/{team}",
-		Summary:     "Rename a team",
-		Errors:      teamErrors,
-	}, v.renameTeam)
+		Summary:     "Change the given fields of a team",
+		Errors:      append([]int{http.StatusConflict}, teamErrors...),
+	}, v.updateTeam)
 }
 
 func (v v1) createTeam(ctx context.Context, input *createTeamInput) (*teamOutput, error) {
-	team, err := v.service.CreateTeam(ctx, actorFrom(ctx), input.Body.Name)
+	team, err := v.service.CreateTeam(ctx, actorFrom(ctx), model.Team{Handle: input.Body.Handle, Name: input.Body.Name})
 	if err != nil {
 		return nil, err
 	}
@@ -73,8 +75,11 @@ func (v v1) team(ctx context.Context, input *teamInput) (*teamOutput, error) {
 	return &teamOutput{Body: team}, nil
 }
 
-func (v v1) renameTeam(ctx context.Context, input *renameTeamInput) (*teamOutput, error) {
-	team, err := v.service.RenameTeam(ctx, actorFrom(ctx), input.TeamID, input.Body.Name)
+func (v v1) updateTeam(ctx context.Context, input *updateTeamInput) (*teamOutput, error) {
+	team, err := v.service.UpdateTeam(ctx, actorFrom(ctx), input.TeamID, model.TeamEdit{
+		Handle: input.Body.Handle,
+		Name:   input.Body.Name,
+	})
 	if err != nil {
 		return nil, err
 	}

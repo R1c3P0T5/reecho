@@ -5,10 +5,11 @@ type Props = {
   label: string
   missing: string
   defaultValue?: string
+  onChange?: (name: string) => void
 }
 
 /** Names a team or a competition. */
-export function NameField({ label, missing, defaultValue }: Props) {
+export function NameField({ label, missing, defaultValue, onChange }: Props) {
   return (
     <FormField
       name="name"
@@ -17,6 +18,7 @@ export function NameField({ label, missing, defaultValue }: Props) {
     >
       <Input
         defaultValue={defaultValue}
+        onChange={(event) => onChange?.(event.target.value)}
         autoComplete="off"
         aria-required
         className="h-9"
