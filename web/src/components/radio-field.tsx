@@ -1,0 +1,41 @@
+import { Field } from "@base-ui/react/field"
+import { Fieldset } from "@base-ui/react/fieldset"
+
+import { Label } from "@/components/ui/label"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+
+type Props<Value> = {
+  name: string
+  label: string
+  options: { value: Value; label: string }[]
+  defaultValue: Value
+}
+
+export function RadioField<Value extends string | number>({
+  name,
+  label,
+  options,
+  defaultValue,
+}: Props<Value>) {
+  return (
+    <Field.Root name={name}>
+      <Fieldset.Root
+        render={<RadioGroup defaultValue={defaultValue} className="gap-2" />}
+      >
+        <Fieldset.Legend className="font-medium">{label}</Fieldset.Legend>
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {options.map(({ value, label }) => (
+            <Field.Item key={value}>
+              <Field.Label
+                render={<Label className="font-normal max-md:min-h-10" />}
+              >
+                <RadioGroupItem value={value} />
+                {label}
+              </Field.Label>
+            </Field.Item>
+          ))}
+        </div>
+      </Fieldset.Root>
+    </Field.Root>
+  )
+}
