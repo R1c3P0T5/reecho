@@ -7,6 +7,10 @@ export type Loaded<Value> =
   | { state: "failed"; failure: RequestError }
   | { state: "loaded"; value: Value }
 
+/** Whether the value covers an event of the team. */
+export const covers = (loaded: Loaded<{ cursor: number }>, seq: number) =>
+  loaded.state === "loaded" && loaded.value.cursor >= seq
+
 async function settle<Value>(request: Promise<Value>): Promise<Loaded<Value>> {
   try {
     return { state: "loaded", value: await request }

@@ -1,4 +1,11 @@
-import type { Challenge, Claim } from "@/api"
+import {
+  type Challenge,
+  type Claim,
+  type ClaimDetails,
+  claimWork,
+  releaseClaim,
+  renewClaim,
+} from "@/api"
 
 /** The claims that still run. A claim runs out without an answer from the server. */
 export const activeClaims = (claims: Claim[], now: number) =>
@@ -64,3 +71,22 @@ export function withStartedWork<Kind extends Challenge>(
       }
     : claimed
 }
+
+/** The requests about work. `change` shows the answer of one. */
+export const claimChanges = <Kind extends Challenge>(
+  change: (
+    request: Promise<Claim>,
+    apply: (challenge: Kind, claim: Claim) => Kind,
+    challenge: Challenge
+  ) => Promise<unknown>
+) => ({
+  claim: async (challenge: Challenge, work: ClaimDetails) => {
+    await change(claimWork(challenge.id, work), withStartedWork, challenge)
+  },
+  renew: async (challenge: Challenge, { id }: Claim) => {
+    await change(renewClaim(id), withClaim, challenge)
+  },
+  release: async (challenge: Challenge, { id }: Claim) => {
+    await change(releaseClaim(id), withClaim, challenge)
+  },
+})
