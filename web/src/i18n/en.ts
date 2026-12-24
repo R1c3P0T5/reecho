@@ -1,4 +1,5 @@
 import {
+  type Challenge,
   type CTFdSyncResult,
   maxAgentsOfMember,
   maxCommentBytes,
@@ -100,6 +101,12 @@ export const en = {
       "Not saved: the connection changed while you were here. Read the notice above, then save again.",
     server_key_missing:
       "The server lacks the key that protects credentials. Ask its administrator to restore server.key in the data directory.",
+    already_managed_by_ctfd:
+      "CTFd already manages this challenge. Reload the page to see the current state.",
+    ctfd_challenge_not_found:
+      "The challenge from CTFd is no longer here. Sync again, then look at the list.",
+    ctfd_duplicate_in_use:
+      "Someone has already worked on the challenge from CTFd, and Reecho does not merge the two. Keep that one, and close or delete this one.",
     ctfd_credential_rejected:
       "CTFd, or a proxy in front of it, rejected the credential. Check that it is complete and has not expired, or create a new one.",
     ctfd_forbidden:
@@ -352,7 +359,38 @@ export const en = {
       submit: "Check and connect",
       submitting: "Checking",
     },
+    nameConflicts: {
+      title: "Name conflicts",
+      reason:
+        "These challenges of the team have the name of one from CTFd, and Reecho cannot tell whether they are the same. Link those that are, and close or rename the others.",
+      describe: ({ category, points }: Challenge) =>
+        [
+          category || "No category",
+          points === null
+            ? "no points"
+            : points === 1
+              ? "1 point"
+              : `${points} points`,
+        ].join(", "),
+      link: "Link",
+      linkNamed: (name: string) => `Link ${name}`,
+      linking: "Linking",
+      linkTitle: "Link to a challenge on CTFd",
+      consequence: (becomesSolved?: boolean) =>
+        [
+          "This challenge keeps its assignees and history, and takes the rest from CTFd. The one that the sync added is deleted.",
+          becomesSolved === undefined
+            ? "If the team has solved it on CTFd, it also moves to solved, and claims on it end."
+            : becomesSolved
+              ? "The team has solved it on CTFd, so it also moves to solved, and claims on it end."
+              : "Its state stays as it is.",
+          "This cannot be undone.",
+        ].join(" "),
+      onCTFd: "Challenge on CTFd",
+      linked: (name: string) => `CTFd now manages ${name}.`,
+    },
   },
+  noLongerAvailable: (name: string) => `${name} (no longer available)`,
   newCompetition: "New competition",
   editCompetition: "Edit competition",
   competitionName: "Competition name",
@@ -510,7 +548,6 @@ export const en = {
   readOnly: "Read-only",
   agentLifetime: "Expires after",
   neverExpires: "Does not expire",
-  noLongerAvailable: (name: string) => `${name} (no longer available)`,
   expired: "Expired",
   lastUsed: "Last used",
   neverUsed: "Never used",

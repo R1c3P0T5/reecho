@@ -222,6 +222,9 @@ export type Challenge = {
   state_note: string
   /** IDs of members. */
   assignees: string[]
+  /** Null for a challenge that the team manages. */
+  ctfd_id: number | null
+  solved_on_ctfd: boolean
   /** The page of a challenge has the ended ones too, the board only those that run. */
   claims: Claim[]
   /** Null when no claim has ended. */
@@ -462,6 +465,15 @@ export type CTFdOverview = {
   source: CTFdSource | null
   /** The server can neither store a credential nor sync. */
   server_key_missing: boolean
+  name_conflicts: NameConflict[]
+}
+
+/** A challenge of the team that has the name of challenges from CTFd. */
+export type NameConflict = {
+  challenge: string
+  name: string
+  /** Never empty. */
+  ctfd_ids: number[]
 }
 
 /** Counts challenges. */
@@ -717,6 +729,12 @@ export async function syncCTFd(competitionId: string) {
   )
   return result
 }
+
+/** Replaces the challenge that a sync added by one of the team. */
+export const linkToCTFd = (challengeId: string, ctfdId: number) =>
+  requestJson<Challenge>("PUT", `/challenges/${challengeId}/ctfd-link`, {
+    ctfd_id: ctfdId,
+  })
 
 export const createChallenge = (
   competitionId: string,

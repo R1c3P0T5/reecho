@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 
-type Kind = "team" | "competition" | "member" | "invite" | "event" | "agent"
+type Kind =
+  "team" | "competition" | "member" | "invite" | "event" | "agent" | "conflict"
 
 export const itemId = (kind: Kind, id: string) => `${kind}-${id}`
 export const membersHeadingId = "members"
@@ -8,6 +9,8 @@ export const invitesHeadingId = "invites"
 export const agentsHeadingId = "agents"
 export const ctfdStateId = "ctfd"
 export const connectionHeadingId = "ctfd-connection"
+export const linkedMessageId = "linked-to-ctfd"
+export const conflictsHeadingId = "ctfd-conflicts"
 
 /** Hands the item that a dialog changed to the dialog, which focuses it on closing. */
 export function useItemToFocus() {

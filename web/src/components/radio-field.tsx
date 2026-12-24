@@ -33,9 +33,11 @@ export function RadioField<Value extends string | number>({
         <Fieldset.Legend className="font-medium">{label}</Fieldset.Legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {options.map(({ value, label }) => (
-            <Field.Item key={value}>
+            <Field.Item key={value} className="min-w-0">
               <Field.Label
-                render={<Label className="font-normal max-md:min-h-10" />}
+                render={
+                  <Label className="wrap-anywhere font-normal max-md:min-h-10" />
+                }
               >
                 <RadioGroupItem value={value} />
                 {label}

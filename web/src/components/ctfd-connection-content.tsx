@@ -2,6 +2,7 @@ import type { BoardCompetition } from "@/api"
 import { changesBoard } from "@/board-events"
 import { CTFdAccount } from "@/components/ctfd-account"
 import { CTFdSync } from "@/components/ctfd-sync"
+import { NameConflicts } from "@/components/name-conflicts"
 import { NoCTFd } from "@/components/no-ctfd"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
@@ -43,7 +44,7 @@ export function CTFdConnectionContent({ competition, board }: Props) {
       {failure && <RefreshFailure failure={failure} onRetry={refreshAll} />}
       <div id={ctfdStateId} tabIndex={-1} className="outline-none">
         <WhenLoaded loaded={loaded} onRetry={retry}>
-          {({ source, server_key_missing }) =>
+          {({ source, server_key_missing, name_conflicts }) =>
             source ? (
               <div className="page-split">
                 <div className="flex min-w-0 flex-col gap-8">
@@ -56,6 +57,11 @@ export function CTFdConnectionContent({ competition, board }: Props) {
                       onSynced={refreshAll}
                     />
                   )}
+                  <NameConflicts
+                    conflicts={name_conflicts}
+                    challenges={board.challenges}
+                    onLinked={refreshAll}
+                  />
                 </div>
                 <CTFdAccount
                   source={source}
