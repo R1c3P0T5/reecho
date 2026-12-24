@@ -7,6 +7,7 @@ import {
   CircleSlashIcon,
   FlagIcon,
   type LucideIcon,
+  type LucideProps,
 } from "lucide-react"
 
 import type { ChallengeState } from "@/api"
@@ -30,9 +31,21 @@ export const stateColor: Record<ChallengeState, string> = {
   closed: "text-closed",
 }
 
+type StateIconProps = LucideProps & { state: ChallengeState }
+
+export function StateIcon({ state, className, ...props }: StateIconProps) {
+  const Icon = icons[state]
+  return (
+    <Icon
+      className={cn("size-3.5 shrink-0", stateColor[state], className)}
+      aria-hidden="true"
+      {...props}
+    />
+  )
+}
+
 export function StateLabel({ state }: { state: ChallengeState }) {
   const text = useText()
-  const Icon = icons[state]
   return (
     <span
       className={cn(
@@ -40,7 +53,7 @@ export function StateLabel({ state }: { state: ChallengeState }) {
         stateColor[state]
       )}
     >
-      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      <StateIcon state={state} />
       {text.states[state]}
     </span>
   )
