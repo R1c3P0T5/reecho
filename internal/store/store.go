@@ -1,6 +1,7 @@
 package store
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
@@ -100,9 +101,13 @@ func transact(ctx context.Context, db *sql.DB, fn func(*Tx) error) error {
 	defer func() { _ = tx.Rollback() }()
 
 	if err := fn(&Tx{ctx: ctx, tx: tx}); err != nil {
-		return err
+		return cmp.Or(ctx.Err(), err)
 	}
-	return tx.Commit()
+	// database/sql rolls back when the context ends, and the commit then fails with ErrTxDone.
+	if err := tx.Commit(); err != nil {
+		return cmp.Or(ctx.Err(), err)
+	}
+	return nil
 }
 
 func (t *Tx) row(query string, args ...any) row {
