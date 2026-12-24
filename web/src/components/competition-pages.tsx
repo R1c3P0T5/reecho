@@ -38,7 +38,11 @@ export function CompetitionPages({ user, onLeave }: Props) {
         >
           {({ competition }) => (
             <MembersLoader teamId={competition.team}>
-              <Board key={competition.id} board={board} />
+              <Board
+                key={competition.id}
+                teamId={competition.team}
+                board={board}
+              />
             </MembersLoader>
           )}
         </WhenLoaded>

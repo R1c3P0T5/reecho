@@ -309,6 +309,8 @@ export const en = {
   timeLeft: (time: string) => `${time} left`,
   board: "Board",
   noChallenges: "No challenges yet.",
+  sentences: (first: string, second: string) => `${first} ${second}`,
+  notRefreshed: "Could not refresh. This may be out of date.",
   noCards: "None",
   challengeStates: "States",
   states: {

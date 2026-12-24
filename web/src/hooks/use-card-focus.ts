@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 
-export const cardHandleId = (challengeId: string) => `card-${challengeId}`
+const idPrefix = "card-"
+export const cardHandleId = (challengeId: string) => idPrefix + challengeId
 
 /** The card, or the page heading once the card is gone. */
 export const cardOrHeading = (challengeId: string) =>
@@ -10,11 +11,34 @@ export const cardOrHeading = (challengeId: string) =>
 /** Keeps the focus on a card that moves, because each column renders its own. */
 export function useCardFocus() {
   const waiting = useRef<string>(undefined)
+  const focused = useRef<Element>(undefined)
+
+  useEffect(() => {
+    const note = ({ target }: FocusEvent) => {
+      const isCard = target instanceof Element && target.id.startsWith(idPrefix)
+      focused.current = isCard ? target : undefined
+    }
+    const forget = () => {
+      focused.current = undefined
+    }
+    addEventListener("focusin", note)
+    addEventListener("pointerdown", forget)
+    return () => {
+      removeEventListener("focusin", note)
+      removeEventListener("pointerdown", forget)
+    }
+  }, [])
 
   useLayoutEffect(() => {
-    if (!waiting.current) return
-    cardOrHeading(waiting.current)?.focus()
-    waiting.current = undefined
+    const last = focused.current
+    if (waiting.current) {
+      cardOrHeading(waiting.current)?.focus()
+      waiting.current = undefined
+    } else if (last && !last.isConnected) {
+      focused.current = undefined
+      const moved = document.getElementById(last.id)
+      ;(moved ?? document.querySelector("h1"))?.focus({ preventScroll: true })
+    }
   })
 
   return {

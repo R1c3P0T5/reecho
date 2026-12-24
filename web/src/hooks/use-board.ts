@@ -4,17 +4,21 @@ import {
   type Challenge,
   type ChallengeState,
   getBoard,
+  isGone,
   moveChallenge,
   RequestError,
 } from "@/api"
 import { useLoaded } from "@/hooks/use-loaded"
 
 const isOutdated = (error: unknown) =>
-  error instanceof RequestError &&
-  (error.code === "state_changed" || error.code === "not_found")
+  isGone(error) ||
+  (error instanceof RequestError && error.code === "state_changed")
 
 export function useBoard(competitionId: string) {
-  const { loaded, refresh, retry, change } = useLoaded(getBoard, competitionId)
+  const { loaded, refreshFailure, refresh, retry, change } = useLoaded(
+    getBoard,
+    competitionId
+  )
   /** Challenges as they will be once the server confirms their move. */
   const [moving, setMoving] = useState<readonly Challenge[]>([])
 
@@ -47,7 +51,18 @@ export function useBoard(competitionId: string) {
     (challenge) => moving.findLast(({ id }) => id === challenge.id) ?? challenge
   )
 
-  return { loaded, challenges, retry, move }
+  const hasSeen = (seq: number) =>
+    loaded.state === "loaded" && loaded.value.cursor >= seq
+
+  return {
+    loaded,
+    challenges,
+    retry,
+    refresh,
+    refreshFailure,
+    hasSeen,
+    move,
+  }
 }
 
 export type BoardControl = ReturnType<typeof useBoard>

@@ -30,6 +30,7 @@ export function useNewerTeamEvents(
     setNewer((current) => [...loaded.events, ...current])
   }, [teamId, names])
 
-  useTeamEvents(teamId, activityEvents, useRetry(loadNewer))
+  const covers = (seq: number) => last.current >= seq
+  useTeamEvents(teamId, activityEvents, useRetry(loadNewer), covers)
   return newer
 }

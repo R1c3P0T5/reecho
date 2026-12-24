@@ -24,6 +24,7 @@ import {
   cardOrHeading,
   useCardFocus,
 } from "@/hooks/use-card-focus"
+import { useFrozenValue } from "@/hooks/use-frozen-value"
 import { useMoves } from "@/hooks/use-moves"
 import { useScrollsSideways } from "@/hooks/use-scrolls-sideways"
 import { useStableCallback } from "@/hooks/use-stable-callback"
@@ -41,8 +42,11 @@ type Props = {
   whenEmpty: ReactNode
 }
 
-export function BoardColumns({ challenges, onMove, whenEmpty }: Props) {
+export function BoardColumns({ challenges: latest, onMove, whenEmpty }: Props) {
   const text = useText()
+  const { drag, draggedCard, handle } = useCardDrag(drop)
+  // A card must not change its place under the pointer.
+  const challenges = useFrozenValue(latest, drag !== undefined)
   const { shownState, show, follow, closedIsFolded, setClosedIsFolded } =
     useBoardView(challenges)
   const [outcome, setOutcome] = useState("")
@@ -65,7 +69,6 @@ export function BoardColumns({ challenges, onMove, whenEmpty }: Props) {
     dismissFailure,
   } = useMoves(move)
   const moveFromMenu = useStableCallback(startMove)
-  const { drag, draggedCard, handle } = useCardDrag(drop)
 
   const find = (id?: string) => challenges.find((each) => each.id === id)
   const dragged = find(drag?.challengeId)
@@ -118,8 +121,10 @@ export function BoardColumns({ challenges, onMove, whenEmpty }: Props) {
       ?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }, [keyboardTarget])
 
-  // Another member may have deleted it since the question.
-  const asked = question && (find(question.challenge.id) ?? question.challenge)
+  // It keeps the state that the user saw, so that the server refuses a move that another member changed.
+  const asked = question?.hasConflict
+    ? (find(question.challenge.id) ?? question.challenge)
+    : question?.challenge
   return (
     <>
       <p id="card-keys" className="sr-only">
@@ -204,7 +209,7 @@ export function BoardColumns({ challenges, onMove, whenEmpty }: Props) {
       {dragged && drag?.origin && (
         <DraggedCard ref={draggedCard} challenge={dragged} from={drag.origin} />
       )}
-      {asked && (
+      {question && asked && (
         <StateNote
           state={question.to}
           currentState={asked.state}

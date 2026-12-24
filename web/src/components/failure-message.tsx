@@ -10,9 +10,10 @@ type Props = {
 
 export function FailureMessage({ failure, operation }: Props) {
   const text = useText()
+  const reason = describeFailure(failure, text)
   return (
     <p role="alert" className="text-destructive">
-      {operation} {describeFailure(failure, text)}
+      {operation ? text.sentences(operation, reason) : reason}
     </p>
   )
 }

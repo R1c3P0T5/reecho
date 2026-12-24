@@ -12,7 +12,13 @@ export type NotedState = "stuck" | "closed"
 const takesNote = (state: ChallengeState): state is NotedState =>
   state === "stuck" || state === "closed"
 
-type Question = { challenge: Challenge; to: NotedState; open: boolean }
+type Question = {
+  challenge: Challenge
+  to: NotedState
+  open: boolean
+  /** Whether the server refused the move because the challenge had changed. */
+  hasConflict: boolean
+}
 type FailedMove = { challenge: Challenge; failure: RequestError }
 
 /** Asks for a note where the state has one, and moves the challenge at once otherwise. */
@@ -28,7 +34,8 @@ export function useMoves(
 
   async function requestMove(challenge: Challenge, to: ChallengeState) {
     setFailed(undefined)
-    if (takesNote(to)) return setQuestion({ challenge, to, open: true })
+    if (takesNote(to))
+      return setQuestion({ challenge, to, open: true, hasConflict: false })
     try {
       await move(challenge, to)
     } catch (error) {
@@ -41,6 +48,10 @@ export function useMoves(
     try {
       await move(challenge, to, note)
     } catch (error) {
+      const { code } = error as RequestError
+      if (code === "state_changed") {
+        setQuestion((asked) => asked && { ...asked, hasConflict: true })
+      }
       if (!isGone(error)) throw error
       setFailed({ challenge, failure: error as RequestError })
     }

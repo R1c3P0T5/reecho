@@ -162,7 +162,12 @@ export type Challenge = {
 
 export type BoardCompetition = Omit<Competition, "solved" | "total" | "version">
 
-export type Board = { competition: BoardCompetition; challenges: Challenge[] }
+export type Board = {
+  /** The last event that the answer covers. */
+  cursor: number
+  competition: BoardCompetition
+  challenges: Challenge[]
+}
 
 export class RequestError extends Error {
   /** Unset when no answer arrived. */

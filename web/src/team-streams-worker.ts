@@ -8,7 +8,9 @@ export type TabMessage = { lock: string } | TabReport
 
 addEventListener("connect", (event) => {
   const [port] = (event as MessageEvent).ports
-  const tab = streams.addTab((teamId, type) => port.postMessage([teamId, type]))
+  const tab = streams.addTab((teamId, event) =>
+    port.postMessage([teamId, event])
+  )
   port.onmessage = ({ data }: MessageEvent<TabMessage>) => {
     if ("lock" in data) {
       navigator.locks.request(data.lock, () => streams.removeTab(tab))

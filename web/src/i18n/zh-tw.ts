@@ -292,6 +292,8 @@ export const zhTW: Text = {
   timeLeft: (time) => `剩餘 ${time}`,
   board: "看板",
   noChallenges: "還沒有題目。",
+  sentences: (first, second) => `${first}${second}`,
+  notRefreshed: "無法更新，畫面上可能是舊的資料。",
   noCards: "沒有題目",
   challengeStates: "狀態",
   states: {
