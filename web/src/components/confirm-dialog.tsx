@@ -1,0 +1,88 @@
+import { FailureMessage } from "@/components/failure-message"
+import { PendingButton } from "@/components/pending-button"
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { UntrustedText } from "@/components/untrusted-text"
+import { DialogLock, useDialogLock } from "@/hooks/use-dialog-lock"
+import { useSubmit } from "@/hooks/use-submit"
+import { useText } from "@/i18n/language"
+
+type Props = {
+  title: string
+  /** Names the object that the action changes. */
+  object: string
+  consequence: string
+  confirmLabel: string
+  pendingLabel: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onConfirm: () => Promise<void>
+  /** Where the focus goes on closing. Without one it returns to where it was. */
+  elementToFocus?: () => HTMLElement | null
+}
+
+export function ConfirmDialog({ open, onOpenChange, ...question }: Props) {
+  const { lock, changeOpen } = useDialogLock(onOpenChange)
+  return (
+    <AlertDialog open={open} onOpenChange={changeOpen}>
+      <AlertDialogContent
+        finalFocus={question.elementToFocus}
+        className="p-6 text-sm"
+      >
+        <DialogLock value={lock}>
+          <Question {...question} />
+        </DialogLock>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+/** Forgets its failure when the dialog closes. */
+function Question({
+  title,
+  object,
+  consequence,
+  confirmLabel,
+  pendingLabel,
+  onConfirm,
+}: Omit<Props, "open" | "onOpenChange">) {
+  const text = useText()
+  const { submit, failure, pending } = useSubmit<void>(onConfirm)
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <AlertDialogTitle>{title}</AlertDialogTitle>
+        <AlertDialogDescription
+          render={<div />}
+          className="flex flex-col gap-2 text-pretty"
+        >
+          <p className="wrap-anywhere font-medium text-foreground">
+            <UntrustedText>{object}</UntrustedText>
+          </p>
+          <p>{consequence}</p>
+        </AlertDialogDescription>
+      </div>
+      {failure && !pending && <FailureMessage failure={failure} />}
+      <div className="flex justify-end gap-2">
+        <AlertDialogCancel
+          size="lg"
+          className="border-input"
+          disabled={pending}
+        >
+          {text.cancel}
+        </AlertDialogCancel>
+        <PendingButton
+          label={confirmLabel}
+          pendingLabel={pendingLabel}
+          pending={pending}
+          onClick={() => submit()}
+        />
+      </div>
+    </>
+  )
+}

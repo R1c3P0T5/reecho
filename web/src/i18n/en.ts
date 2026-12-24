@@ -42,6 +42,7 @@ export const en = {
     invalid_title:
       "Use 1 to 64 characters. At least one must be visible, and none may be a control character.",
     invalid_times: "The end must be after the start.",
+    action_not_allowed: "Only a captain of the team can do this.",
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
@@ -106,6 +107,12 @@ export const en = {
   timesHint: (timeZone: string) =>
     `Times are in ${timeZone}. Leave them empty while they are not known.`,
   openCalendar: (label: string) => `Choose a date for ${label.toLowerCase()}`,
+  delete: "Delete",
+  deleting: "Deleting",
+  deleteCompetition: {
+    title: "Delete this competition?",
+    consequence: "It disappears for the whole team. This cannot be undone.",
+  },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
 

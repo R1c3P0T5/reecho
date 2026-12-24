@@ -1,6 +1,6 @@
 import { cn } from "cn"
 
-import type { Competition } from "@/api"
+import type { Competition, Membership } from "@/api"
 import { phaseOf } from "@/competition-phase"
 import { CompetitionActions } from "@/components/competition-actions"
 import { CompetitionTimes } from "@/components/competition-times"
@@ -11,10 +11,11 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   competition: Competition
+  team: Membership
   onChanged: () => Promise<void>
 }
 
-export function CompetitionItem({ competition, onChanged }: Props) {
+export function CompetitionItem({ competition, team, onChanged }: Props) {
   const text = useText()
   const phase = phaseOf(competition, useNow())
   return (
@@ -37,7 +38,11 @@ export function CompetitionItem({ competition, onChanged }: Props) {
         </p>
       </div>
       <div className="col-start-2 row-span-2 row-start-1 lg:col-start-4 lg:row-span-1">
-        <CompetitionActions competition={competition} onChanged={onChanged} />
+        <CompetitionActions
+          competition={competition}
+          team={team}
+          onChanged={onChanged}
+        />
       </div>
     </li>
   )
