@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
+import { cardMenuButton } from "@/hooks/use-card-focus"
 import { useClaimControl } from "@/hooks/use-claim-control"
 import { useNow } from "@/hooks/use-now"
 import { useViewer } from "@/hooks/use-viewer"
@@ -40,7 +41,12 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
             </DropdownMenuItem>
           </>
         ) : (
-          <DropdownMenuItem onClick={() => openClaimDialog(challenge)}>
+          <DropdownMenuItem
+            // Starting the work can move the card, which gets a new button there.
+            onClick={() =>
+              openClaimDialog(challenge, () => cardMenuButton(challenge.id))
+            }
+          >
             {text.startWork}
           </DropdownMenuItem>
         )}
