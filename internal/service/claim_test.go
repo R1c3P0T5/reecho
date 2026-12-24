@@ -77,8 +77,8 @@ func TestExpiredClaimEndsOnce(t *testing.T) {
 	if len(onBoard.Claims) != 1 || onBoard.Claims[0].ID != active.Claim.ID {
 		t.Errorf("the board shows claims %+v, want only %s", onBoard.Claims, active.Claim.ID)
 	}
-	if onBoard.LastClaimEnd == nil || !onBoard.LastClaimEnd.Equal(expired.ExpiresAt) {
-		t.Errorf("the last claim ended at %v, want %v", onBoard.LastClaimEnd, expired.ExpiresAt)
+	if onBoard.LastClaimEndedAt == nil || !onBoard.LastClaimEndedAt.Equal(expired.ExpiresAt) {
+		t.Errorf("the last claim ended at %v, want %v", onBoard.LastClaimEndedAt, expired.ExpiresAt)
 	}
 	read, _, err := s.Challenge(t.Context(), captain, challenge.ID)
 	if err != nil {

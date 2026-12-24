@@ -31,5 +31,5 @@ type Claim struct {
 type ClaimedWork struct {
 	Claim       Claim     `json:"claim"`
 	OtherClaims []Claim   `json:"other_claims"`
-	DeadEnds    []DeadEnd `json:"dead_end" doc:"What was tried on the challenge and does not work"`
+	DeadEnds    []DeadEnd `json:"dead_ends" doc:"What was tried on the challenge and does not work"`
 }

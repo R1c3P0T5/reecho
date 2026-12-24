@@ -23,9 +23,9 @@ type ChallengeSummary struct {
 	StateNote  string         `json:"state_note"`
 	Assignees  []string       `json:"assignees"`
 	// Claims holds the active claims in a list of challenges, and every claim in a Challenge.
-	Claims       []Claim    `json:"claims"`
-	LastClaimEnd *time.Time `json:"last_claim_end" doc:"Null when no claim has ended"`
-	LastChangeAt time.Time  `json:"last_change_at"`
+	Claims           []Claim    `json:"claims"`
+	LastClaimEndedAt *time.Time `json:"last_claim_ended_at" doc:"Null when no claim has ended"`
+	LastChangeAt     time.Time  `json:"last_change_at"`
 }
 
 type Board struct {
@@ -42,7 +42,7 @@ type BoardChallenge struct {
 
 type BoardCompetition struct {
 	ID       string     `json:"id"`
-	TeamID   string     `json:"team_id"`
+	TeamID   string     `json:"team"`
 	Handle   string     `json:"handle"`
 	Name     string     `json:"name"`
 	StartsAt *time.Time `json:"starts_at"`
@@ -53,7 +53,7 @@ type BoardCompetition struct {
 type Challenge struct {
 	ChallengeSummary
 	TeamID        string    `json:"-"`
-	CompetitionID string    `json:"competition_id"`
+	CompetitionID string    `json:"competition"`
 	Description   string    `json:"description"`
 	Findings      []Finding `json:"findings"`
 	Comments      []Comment `json:"comments" doc:"Those on the challenge itself, oldest first"`

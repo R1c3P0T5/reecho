@@ -71,7 +71,7 @@ type InviteLookup struct {
 // CompetitionSummary is what a list of competitions shows.
 type CompetitionSummary struct {
 	ID       string            `json:"id"`
-	TeamID   string            `json:"team_id"`
+	TeamID   string            `json:"team"`
 	Handle   string            `json:"handle"`
 	Name     string            `json:"name"`
 	StartsAt *time.Time        `json:"starts_at"`

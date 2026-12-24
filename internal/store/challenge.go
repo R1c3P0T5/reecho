@@ -113,17 +113,17 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 
 func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 	var stateSince, lastChangeAt int64
-	var lastClaimEnd *int64
+	var lastClaimEndedAt *int64
 	var assignees []byte
 	err := row.Scan(append([]any{
 		&c.ID, &c.Name, &c.Category, &c.Points, &c.Connection,
-		&c.State, &stateSince, &c.StateNote, &assignees, &lastClaimEnd, &lastChangeAt,
+		&c.State, &stateSince, &c.StateNote, &assignees, &lastClaimEndedAt, &lastChangeAt,
 	}, more...)...)
 	if err != nil {
 		return err
 	}
-	if lastClaimEnd != nil {
-		c.LastClaimEnd = new(time.Unix(*lastClaimEnd, 0).UTC())
+	if lastClaimEndedAt != nil {
+		c.LastClaimEndedAt = new(time.Unix(*lastClaimEndedAt, 0).UTC())
 	}
 	c.StateSince, c.LastChangeAt = time.Unix(stateSince, 0).UTC(), time.Unix(lastChangeAt, 0).UTC()
 	return json.Unmarshal(assignees, &c.Assignees)
