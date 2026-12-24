@@ -41,6 +41,7 @@ const (
 	viewCTFd          action = "view CTFd connection"
 	manageCTFd        action = "manage CTFd connection"
 	syncCTFd          action = "sync with CTFd"
+	linkToCTFd        action = "link a challenge to CTFd"
 	joinTeam          action = "join team"
 	manageOwnAgents   action = "manage own agents"
 	manageAnyAgent    action = "manage any agent"
@@ -93,6 +94,7 @@ var permissions = map[action]struct {
 	viewCTFd:          {allowed: members},
 	manageCTFd:        {allowed: captains},
 	syncCTFd:          {allowed: members},
+	linkToCTFd:        {allowed: members},
 	joinTeam:          {allowed: users},
 	manageOwnAgents:   {allowed: members},
 	manageAnyAgent:    {allowed: captains},

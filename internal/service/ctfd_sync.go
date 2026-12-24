@@ -244,7 +244,7 @@ func applySnapshot(
 			continue
 		default:
 			fromOtherCTFd = !sameCTFd(candidates[0].PreviousCTFdURL, address)
-			if current, err = linkChallenge(tx, candidates[0], remote.ID, address); err != nil {
+			if current, err = linkChallenge(tx, ctfdSync, candidates[0], remote.ID, address); err != nil {
 				return nil, err
 			}
 			result.Linked++
@@ -266,7 +266,7 @@ func applySnapshot(
 		}
 		missing := challenge
 		missing.MissingOnCTFdSince = new(tx.Now())
-		if _, err := saveSyncedChallenge(tx, challenge, missing); err != nil {
+		if _, err := saveManagedChallenge(tx, ctfdSync, challenge, missing); err != nil {
 			return nil, err
 		}
 		result.Missing++
@@ -294,7 +294,9 @@ func nameKey(name string) string {
 
 // linkChallenge keeps everything of the challenge. The update that follows writes what CTFd shows as a revision.
 // What the challenge has of CTFd counts only at the address that it left: there a solve is not new.
-func linkChallenge(tx *store.Tx, challenge model.Challenge, ctfdID int64, address string) (model.Challenge, error) {
+func linkChallenge(
+	tx *store.Tx, actor Actor, challenge model.Challenge, ctfdID int64, address string,
+) (model.Challenge, error) {
 	if err := tx.ClearPreviousCTFdID(challenge.CompetitionID, ctfdID); err != nil {
 		return model.Challenge{}, err
 	}
@@ -310,7 +312,7 @@ func linkChallenge(tx *store.Tx, challenge model.Challenge, ctfdID int64, addres
 		return model.Challenge{}, err
 	}
 	linked := model.EventData{"ctfd_id": ctfdID}
-	return challenge, recordChallenge(tx, ctfdSync, challenge, model.EventChallengeLinked, linked)
+	return challenge, recordChallenge(tx, actor, challenge, model.EventChallengeLinked, linked)
 }
 
 // withRemote returns the challenge with what CTFd shows of it. CTFd shows only the list entry of a locked challenge.
@@ -376,7 +378,7 @@ func updateChallenge(
 	if reflect.DeepEqual(current, edited) {
 		return false, nil
 	}
-	recorded, err := saveSyncedChallenge(tx, current, edited)
+	recorded, err := saveManagedChallenge(tx, ctfdSync, current, edited)
 	if err != nil {
 		return false, err
 	}
@@ -391,9 +393,11 @@ func moveToSolved(tx *store.Tx, challenge model.Challenge) error {
 	return changeState(tx, ctfdSync, challenge, model.StateSolved, "")
 }
 
-// saveSyncedChallenge adds a revision when the organizer changed the challenge, and none for a hint that the team
+// saveManagedChallenge adds a revision when the organizer changed the challenge, and none for a hint that the team
 // unlocked. It reports whether it wrote an event.
-func saveSyncedChallenge(tx *store.Tx, current, edited model.Challenge) (recorded bool, err error) {
+func saveManagedChallenge(
+	tx *store.Tx, actor Actor, current, edited model.Challenge,
+) (recorded bool, err error) {
 	revised := revisedFields(current, edited)
 	if hintsRevised(current.Hints, edited.Hints) {
 		revised = append(revised, "hints")
@@ -406,7 +410,7 @@ func saveSyncedChallenge(tx *store.Tx, current, edited model.Challenge) (recorde
 		return false, err
 	}
 	if len(revised) > 0 {
-		if err := tx.AddRevision(edited.ID, revised, ctfdSync.author(), tx.Now()); err != nil {
+		if err := tx.AddRevision(edited.ID, revised, actor.author(), tx.Now()); err != nil {
 			return false, err
 		}
 	}
@@ -414,7 +418,7 @@ func saveSyncedChallenge(tx *store.Tx, current, edited model.Challenge) (recorde
 	changed := syncedChanges(current, edited)
 	if len(changed) > 0 {
 		updated := model.EventData{"version": edited.Version, "changed": changed}
-		if err := recordChallenge(tx, ctfdSync, edited, model.EventChallengeUpdated, updated); err != nil {
+		if err := recordChallenge(tx, actor, edited, model.EventChallengeUpdated, updated); err != nil {
 			return false, err
 		}
 	}
@@ -425,7 +429,7 @@ func saveSyncedChallenge(tx *store.Tx, current, edited model.Challenge) (recorde
 	if err := tx.CopyHintsToRevision(edited.ID); err != nil {
 		return false, err
 	}
-	return true, recordChallenge(tx, ctfdSync, edited, model.EventHintsUnlocked, model.EventData{"hints": unlocked})
+	return true, recordChallenge(tx, actor, edited, model.EventHintsUnlocked, model.EventData{"hints": unlocked})
 }
 
 // syncedChanges leaves out the points, which get one event for the whole sync.

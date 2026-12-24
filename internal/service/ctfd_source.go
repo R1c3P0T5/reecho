@@ -78,6 +78,11 @@ func (s *Service) CTFdOverview(
 		if _, err := authorizeCompetition(tx, actor, viewCTFd, competitionID); err != nil {
 			return err
 		}
+		challenges, err := tx.Challenges(competitionID)
+		if err != nil {
+			return err
+		}
+		overview.NameConflicts = nameConflicts(challenges)
 		source, err := ctfdSource(tx, competitionID)
 		if errors.Is(err, ErrCTFdSourceNotFound) {
 			return nil

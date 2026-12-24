@@ -33,12 +33,11 @@ type ChallengeSummary struct {
 	StateNote  string         `json:"state_note"`
 	Assignees  []string       `json:"assignees"`
 	// Claims holds the active claims in a list of challenges, and every claim in a Challenge.
-	Claims           []Claim    `json:"claims"`
-	LastClaimEndedAt *time.Time `json:"last_claim_ended_at" doc:"Null when no claim has ended"`
-	LastChangeAt     time.Time  `json:"last_change_at"`
-	ManagedBy        Manager    `json:"managed_by" enum:"team,ctfd"`
-	// CTFdID is nil for a challenge of the team.
-	CTFdID             *int64     `json:"-"`
+	Claims             []Claim    `json:"claims"`
+	LastClaimEndedAt   *time.Time `json:"last_claim_ended_at" doc:"Null when no claim has ended"`
+	LastChangeAt       time.Time  `json:"last_change_at"`
+	ManagedBy          Manager    `json:"managed_by" enum:"team,ctfd"`
+	CTFdID             *int64     `json:"ctfd_id" doc:"Null for a challenge that the team manages"`
 	Locked             bool       `json:"locked" doc:"CTFd lists the challenge and shows the rest only after its prerequisites are solved"`
 	SolvedOnCTFd       bool       `json:"solved_on_ctfd"`
 	MissingOnCTFdSince *time.Time `json:"missing_on_ctfd_since" doc:"Since when CTFd no longer lists the challenge: deleted, hidden or behind a new prerequisite"`

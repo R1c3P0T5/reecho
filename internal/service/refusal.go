@@ -103,6 +103,9 @@ var refusals = []struct {
 	{ErrCTFdSourceChanged, Conflict, "ctfd_source_changed"},
 	{ErrCTFdSyncRunning, Conflict, "ctfd_sync_running"},
 	{ErrServerKeyMissing, Unavailable, "server_key_missing"},
+	{ErrAlreadyManagedByCTFd, Conflict, "already_managed_by_ctfd"},
+	{ErrCTFdDuplicateInUse, Conflict, "ctfd_duplicate_in_use"},
+	{ErrCTFdChallengeNotFound, Invalid, "ctfd_challenge_not_found"},
 	{ErrStopping, Unavailable, "server_stopping"},
 }
 

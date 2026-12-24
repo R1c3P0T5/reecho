@@ -61,6 +61,30 @@ func (v v1) registerCTFd(api huma.API) {
 		Summary:     "Read the challenges from CTFd now, and respond when that has succeeded or failed",
 		Errors:      append([]int{http.StatusConflict, http.StatusServiceUnavailable}, teamErrors...),
 	}, v.syncCTFd)
+	huma.Register(api, huma.Operation{
+		OperationID: "link-challenge-to-ctfd",
+		Method:      http.MethodPut,
+		Path:        "/challenges/{challenge}/ctfd-link",
+		Summary:     "Let CTFd manage a challenge of the team in place of the one that a sync added",
+		Description: "The challenge keeps its state, assignees and history and takes the rest from CTFd. " +
+			"The challenge that the sync added is deleted, so nobody may have changed it.",
+		Errors: append([]int{http.StatusConflict}, teamErrors...),
+	}, v.linkChallengeToCTFd)
+}
+
+type linkChallengeToCTFdInput struct {
+	ChallengeID string `path:"challenge"`
+	Body        struct {
+		CTFdID int64 `json:"ctfd_id" doc:"The ctfd_id of the challenge that the sync added"`
+	}
+}
+
+func (v v1) linkChallengeToCTFd(ctx context.Context, input *linkChallengeToCTFdInput) (*challengeOutput, error) {
+	challenge, err := v.service.LinkChallengeToCTFd(ctx, actorFrom(ctx), input.ChallengeID, input.Body.CTFdID)
+	if err != nil {
+		return nil, err
+	}
+	return &challengeOutput{Body: challenge}, nil
 }
 
 func (v v1) ctfdOverview(ctx context.Context, input *competitionInput) (*ctfdOverviewOutput, error) {

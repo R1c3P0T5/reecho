@@ -140,6 +140,12 @@ func (t *Tx) ChallengesWithoutFindings(competitionID string) ([]model.Challenge,
 		t.now.Unix(), competitionID)
 }
 
+func (t *Tx) ChallengeOfCTFd(competitionID string, ctfdID int64) (challenge model.Challenge, err error) {
+	query := selectChallenges + "WHERE h.competition_id = ?2 AND h.ctfd_id = ?3"
+	err = scanChallenge(t.row(query, t.now.Unix(), competitionID, ctfdID), &challenge)
+	return challenge, err
+}
+
 // LinkChallengeToCTFd makes CTFd the manager of the challenge.
 func (t *Tx) LinkChallengeToCTFd(challengeID string, ctfdID int64) error {
 	return t.exec(`UPDATE challenges SET ctfd_id = ?, ctfd_previous_url = NULL, ctfd_previous_id = NULL
