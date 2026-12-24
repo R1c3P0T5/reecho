@@ -91,7 +91,7 @@ func openService(ctx context.Context, dir string) (*service.Service, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return service.Open(ctx, databasePath(dir))
+	return service.Open(ctx, service.Config{DatabasePath: databasePath(dir)})
 }
 
 type serverErrorWriter struct{}

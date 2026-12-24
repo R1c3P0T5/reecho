@@ -24,7 +24,7 @@ func newServer(t *testing.T) http.Handler {
 
 func newService(t *testing.T) *service.Service {
 	t.Helper()
-	s, err := service.Open(t.Context(), filepath.Join(t.TempDir(), "reecho.db"))
+	s, err := service.Open(t.Context(), service.Config{DatabasePath: filepath.Join(t.TempDir(), "reecho.db")})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -16,7 +16,7 @@ const firstPassword = "first correct horse"
 
 func openService(t *testing.T, path string) *Service {
 	t.Helper()
-	s, err := Open(t.Context(), path)
+	s, err := Open(t.Context(), Config{DatabasePath: path})
 	if err != nil {
 		t.Fatal(err)
 	}
