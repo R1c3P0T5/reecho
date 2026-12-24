@@ -1,6 +1,8 @@
 package mcpserver
 
 import (
+	"fmt"
+	"sort"
 	"unicode/utf8"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -34,11 +36,34 @@ func excerpt(text, fullTextHint string) *untrustedText {
 	if len(text) <= maxExcerptBytes {
 		return optionalText(text)
 	}
-	end := maxExcerptBytes
-	for !utf8.RuneStart(text[end]) {
-		end--
+	return &untrustedText{Text: text[:characterStart(text, maxExcerptBytes)], FullLength: len(text), FullTextHint: fullTextHint}
+}
+
+// descriptionFrom returns at most maxBytes, encoded, from the position, and names the position of the rest.
+func descriptionFrom(description string, position, maxBytes int) *untrustedText {
+	start := characterStart(description, position)
+	// The first length whose next byte is too much.
+	length := sort.Search(min(maxBytes, len(description)-start), func(length int) bool {
+		return sizeOf(description[start:characterStart(description, start+length+1)]) > maxBytes
+	})
+	end := characterStart(description, start+length)
+	if start == 0 && end == len(description) {
+		return optionalText(description)
 	}
-	return &untrustedText{Text: text[:end], FullLength: len(text), FullTextHint: fullTextHint}
+	shown := &untrustedText{Text: description[start:end], FullLength: len(description)}
+	if end < len(description) {
+		shown.FullTextHint = fmt.Sprintf(readDescriptionHint, end)
+	}
+	return shown
+}
+
+// characterStart moves the position back to the start of a character, and into the text.
+func characterStart(text string, position int) int {
+	position = min(max(position, 0), len(text))
+	for position < len(text) && !utf8.RuneStart(text[position]) {
+		position--
+	}
+	return position
 }
 
 type authorship struct {

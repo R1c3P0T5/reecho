@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -339,21 +340,15 @@ func TestLongTextTruncated(t *testing.T) {
 	s := newTeamServer(t)
 	long := strings.Repeat("旗", 4001)
 	challenge := s.ids.Replace("/challenges/{challenge}")
-	s.must(t, s.member, "PATCH "+challenge, `{"version":1,"description":"`+long+`"}`, nil)
 	s.must(t, s.member, "POST "+challenge+"/findings", `{"title":"Long","body":"`+long+`"}`, nil)
 
 	agent := connect(t, s, s.agent)
 	cut := mustCallTool(t, agent, "get_challenge", s.ids.Replace(`{"challenge":"{challenge}"}`))
-	if strings.Contains(cut, long) || strings.Contains(cut, "\ufffd") || strings.Count(cut, `"full_length":12003`) != 2 || strings.Contains(cut, strings.Repeat("旗", 1334)) {
-		t.Errorf("get_challenge does not cut both texts in %s", cut)
+	if strings.Contains(cut, long) || strings.Contains(cut, "\ufffd") || strings.Count(cut, `"full_length":12003`) != 1 || strings.Contains(cut, strings.Repeat("旗", 1334)) {
+		t.Errorf("get_challenge does not cut the finding in %s", cut)
 	}
-	for tool, arguments := range map[string]string{
-		"get_challenge": `{"challenge":"{challenge}","full":true}`,
-		"get_finding":   `{"challenge":"{challenge}","finding":2}`,
-	} {
-		if whole := mustCallTool(t, agent, tool, s.ids.Replace(arguments)); !strings.Contains(whole, long) {
-			t.Errorf("%s does not return the whole text", tool)
-		}
+	if whole := mustCallTool(t, agent, "get_finding", s.ids.Replace(`{"challenge":"{challenge}","finding":2}`)); !strings.Contains(whole, long) {
+		t.Error("get_finding does not return the whole text")
 	}
 }
 
@@ -451,7 +446,7 @@ func TestLongChallengeWithinResultLimit(t *testing.T) {
 	read := func() shownChallenge {
 		t.Helper()
 		result, size := readResult[shownChallenge](t, agent, "get_challenge", arguments)
-		if size > 40000 {
+		if size > 50000 {
 			t.Errorf("the answer has %d bytes", size)
 		}
 		deadEnds := 0
@@ -485,9 +480,80 @@ func TestLongChallengeWithinResultLimit(t *testing.T) {
 	if len(result.OmittedFindings.Findings) == 0 || len(slices.Compact(known)) != 110 {
 		t.Errorf("the answer accounts for findings %d", known)
 	}
-	whole := mustCallTool(t, agent, "get_challenge", s.ids.Replace(`{"challenge":"{challenge}","full":true}`))
-	if !strings.Contains(whole, "Comment 0") || strings.Contains(whole, "omitted_comments") {
-		t.Error("full leaves out comments")
+}
+
+func TestLongChallengeInPages(t *testing.T) {
+	s := newTeamServer(t)
+	challenge := s.ids.Replace("/challenges/{challenge}")
+	// A cut can fall inside a character of three bytes, and quotes and line breaks double when encoded.
+	description := strings.Repeat("旗\"\n\"\n\"\n", 6000)
+	s.must(t, s.member, "PATCH "+challenge, `{"version":1,"description":`+strconv.Quote(description)+`}`, nil)
+	for number := range 5 {
+		s.must(t, s.member, "POST "+challenge+"/comments", fmt.Sprintf(`{"text":"%d %s"}`, number, strings.Repeat("A", 16000)), nil)
+	}
+	agent := connect(t, s, s.agent)
+	type page struct {
+		Version     int64
+		Description struct {
+			Untrusted string
+			Hint      string `json:"full_text_hint"`
+		}
+		Findings        any
+		Comments        []struct{ Text struct{ Untrusted string } }
+		OmittedComments struct{ Count int } `json:"omitted_comments"`
+	}
+	read := func(argument string) page {
+		t.Helper()
+		result, size := readResult[page](t, agent, "get_challenge", s.ids.Replace(`{"challenge":"{challenge}"`+argument+`}`))
+		limit := 50000
+		if argument != "" {
+			limit = 25000
+		}
+		if size > limit || (result.Findings == nil) != (argument != "") {
+			t.Errorf("the page after %q has %d bytes and findings %v", argument, size, result.Findings)
+		}
+		return result
+	}
+
+	first := read("")
+	whole := first.Description.Untrusted
+	for next := first; next.Description.Hint != "" && len(whole) < len(description); {
+		position := next.Description.Hint[strings.LastIndex(next.Description.Hint, " ")+1:]
+		next = read(`,"description_from":` + position)
+		whole += next.Description.Untrusted
+		if next.Comments != nil {
+			t.Errorf("the description from %s comes with comments", position)
+		}
+	}
+	if whole != description {
+		t.Errorf("the pages have %d of %d bytes of the description", len(whole), len(description))
+	}
+
+	if len(first.Comments) != 0 || first.OmittedComments.Count != 5 {
+		t.Errorf("the first answer has %d comments and leaves out %d", len(first.Comments), first.OmittedComments.Count)
+	}
+	if start := read(`,"description_from":-1`).Description.Untrusted; start == "" || !strings.HasPrefix(description, start) {
+		t.Errorf("a negative description_from got %.20q", start)
+	}
+	s.must(t, s.member, "PATCH "+challenge, fmt.Sprintf(`{"version":%d,"description":"Short"}`, first.Version), nil)
+	if changed := read(`,"description_from":12000`); changed.Version != first.Version+1 {
+		t.Errorf("the page after a change has version %d, want %d", changed.Version, first.Version+1)
+	}
+	var comments []string
+	for next := first; ; {
+		for _, c := range slices.Backward(next.Comments) {
+			comments = append(comments, strings.Fields(c.Text.Untrusted)[0])
+		}
+		if next.OmittedComments.Count == 0 || len(comments) >= 5 {
+			break
+		}
+		next = read(fmt.Sprintf(`,"comments_before":%d`, next.OmittedComments.Count))
+		if next.Description.Untrusted != "" {
+			t.Error("older comments come with the description")
+		}
+	}
+	if want := []string{"4", "3", "2", "1", "0"}; !slices.Equal(comments, want) {
+		t.Errorf("the pages have the comments %q, want %q", comments, want)
 	}
 }
 
@@ -575,7 +641,7 @@ func TestNullStandsForAbsentArgument(t *testing.T) {
 	agent := connect(t, s, s.agent)
 	for _, c := range []toolCall{
 		{tool: "list_challenges", arguments: `{"competition":"{competition}","state":null,"category":null}`},
-		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","full":null}`},
+		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","description_from":null,"comments_before":null}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1,"comments_before":null}`},
 		{tool: "get_updates", arguments: `{"since":0,"challenge":null}`},
 		{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"EOF{null}","based_on":null,"idempotency_key":null}`},

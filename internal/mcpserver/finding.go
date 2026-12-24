@@ -211,12 +211,12 @@ func (t tools) readFinding(
 func olderComments(actor service.Actor, f model.Finding, before int) findingWithDiscussion {
 	shown := findingWithDiscussion{finding: newFinding(actor, f)}
 	shown.Body = nil
-	shown.Comments, shown.OmittedComments = latestDiscussion(actor, f.Comments[:min(max(before, 0), len(f.Comments))])
+	shown.Comments, shown.OmittedComments = latestDiscussion(actor, entriesBefore(f.Comments, before))
 	return shown
 }
 
 func latestDiscussion(actor service.Actor, comments []model.Comment) ([]comment, *omittedEntries) {
-	return latestEntries(newComments(actor, comments, optionalText), maxDiscussionBytes, readCommentsHint)
+	return latestEntries(newComments(actor, comments), maxPageBytes, readCommentsHint)
 }
 
 func withDiscussion(actor service.Actor, f model.Finding) findingWithDiscussion {
