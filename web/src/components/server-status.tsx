@@ -3,46 +3,36 @@ import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Spinner } from "@/components/ui/spinner"
 import { type Status, useServerStatus } from "@/hooks/use-server-status"
+import type { Text } from "@/i18n/en"
+import { useText } from "@/i18n/language"
 
-function describe(status: Status) {
-  switch (status.state) {
-    case "checking":
-      return {
-        icon: <Spinner aria-hidden="true" />,
-        title: "Checking the server",
-        detail: `Waiting for ${location.host} to answer.`,
-      }
-    case "healthy":
-      return {
-        icon: <CircleCheckIcon />,
-        title: "Server is running",
-        detail: `${location.host} is ready.`,
-      }
-    case "failing":
-      return {
-        variant: "destructive" as const,
-        icon: <TriangleAlertIcon />,
-        title: "Server has a problem",
-        detail: `/healthz answered with HTTP ${status.httpStatus}. Check the log of Reecho or of its proxy.`,
-      }
-    case "unreachable":
-      return {
-        variant: "destructive" as const,
-        icon: <TriangleAlertIcon />,
-        title: "Server is unreachable",
-        detail: `Check that Reecho is running at ${location.host}. This page keeps trying.`,
-      }
-  }
+const icons = {
+  checking: <Spinner aria-hidden="true" />,
+  healthy: <CircleCheckIcon />,
+  failing: <TriangleAlertIcon />,
+  unreachable: <TriangleAlertIcon />,
+}
+
+function describe(status: Status, text: Text) {
+  return status.state === "failing"
+    ? text.serverStatus.failing.detail(status.httpStatus)
+    : text.serverStatus[status.state].detail(location.host)
 }
 
 export function ServerStatus() {
-  const { variant, icon, title, detail } = describe(useServerStatus())
+  const text = useText()
+  const status = useServerStatus()
+  const down = status.state === "failing" || status.state === "unreachable"
 
   return (
-    <Alert role="status" variant={variant} className="max-w-md">
-      {icon}
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>{detail}</AlertDescription>
+    <Alert
+      role="status"
+      variant={down ? "destructive" : "default"}
+      className="max-w-md"
+    >
+      {icons[status.state]}
+      <AlertTitle>{text.serverStatus[status.state].title}</AlertTitle>
+      <AlertDescription>{describe(status, text)}</AlertDescription>
     </Alert>
   )
 }
