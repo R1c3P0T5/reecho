@@ -1,0 +1,21 @@
+import { useRef } from "react"
+
+type Kind = "team"
+
+export const itemId = (kind: Kind, id: number) => `${kind}-${id}`
+
+/** Hands the item that a dialog changed to the dialog, which focuses it on closing. */
+export function useItemToFocus() {
+  const elementId = useRef<string>(undefined)
+  return {
+    setItemToFocus: (id: string) => {
+      elementId.current = id
+    },
+    // Forgets the item, so that a cancelled dialog later does not focus it again.
+    takeItemToFocus: () => {
+      const taken = elementId.current
+      elementId.current = undefined
+      return taken ? document.getElementById(taken) : null
+    },
+  }
+}

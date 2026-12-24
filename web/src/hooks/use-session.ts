@@ -20,7 +20,7 @@ export function useSession() {
   const [session, setSession] = useState<Session>({ state: "checking" })
   const latestCheck = useRef(0)
 
-  const check = useCallback(async () => {
+  const check = useCallback(async (whenUnknown: "keep page" | "fail") => {
     const started = ++latestCheck.current
     const settle = (next: (current: Session) => Session) => {
       if (started === latestCheck.current) setSession(next)
@@ -32,22 +32,25 @@ export function useSession() {
       const failure = error as RequestError
       if (failure.status === 401) return settle(endSession)
       settle((current) =>
-        current.state === "checking" ? { state: "failed", failure } : current
+        whenUnknown === "fail" || current.state === "checking"
+          ? { state: "failed", failure }
+          : current
       )
     }
   }, [])
 
   useEffect(() => {
+    const recheck = () => check("keep page")
     onSessionError((code) => {
       if (code === "unauthenticated") otherTabs.postMessage(code)
-      check()
+      recheck()
     })
-    otherTabs.addEventListener("message", check)
-    addEventListener("focus", check)
-    check()
+    otherTabs.addEventListener("message", recheck)
+    addEventListener("focus", recheck)
+    recheck()
     return () => {
-      otherTabs.removeEventListener("message", check)
-      removeEventListener("focus", check)
+      otherTabs.removeEventListener("message", recheck)
+      removeEventListener("focus", recheck)
     }
   }, [check])
 
@@ -57,11 +60,15 @@ export function useSession() {
     otherTabs.postMessage(next.state)
   }
 
+  /** Asks for the user and their teams after a change to them. */
+  const refresh = useCallback(() => check("fail"), [check])
+
   return {
     session,
+    refresh,
     retry: () => {
       setSession({ state: "checking" })
-      check()
+      refresh()
     },
     enter: (user: User) => replace({ state: "logged-in", user }),
     leave: () => replace({ state: "logged-out", expired: false }),

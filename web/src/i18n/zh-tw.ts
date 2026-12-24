@@ -38,6 +38,8 @@ export const zhTW: Text = {
     wrong_password: "目前的密碼錯誤。",
     invalid_password: `密碼太短或太長，請使用至少 ${minPasswordLength} 個字元、最多 1024 位元組。`,
     password_reused: "新密碼不能與目前的密碼相同。",
+    invalid_title:
+      "請使用 1 到 64 個字元，至少一個看得見，且不能包含控制字元。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
     forbidden:
@@ -83,5 +85,11 @@ export const zhTW: Text = {
     detail:
       "比賽屬於團隊。你可以建立團隊，或用隊長給你的邀請連結加入現有的團隊。",
   },
+  cancel: "取消",
+  create: "建立",
+  creating: "建立中",
+  newTeam: "新增團隊",
+  teamName: "團隊名稱",
+  teamNameMissing: "請輸入團隊名稱。",
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

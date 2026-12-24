@@ -39,6 +39,8 @@ export const en = {
     wrong_password: "The current password is wrong.",
     invalid_password: `The password is too short or too long. Use at least ${minPasswordLength} characters and at most 1024 bytes.`,
     password_reused: "Choose a password that differs from the current one.",
+    invalid_title:
+      "Use 1 to 64 characters. At least one must be visible, and none may be a control character.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
     forbidden:
@@ -85,6 +87,12 @@ export const en = {
     detail:
       "Competitions belong to a team. Create one, or open an invite link from the captain of an existing team.",
   },
+  cancel: "Cancel",
+  create: "Create",
+  creating: "Creating",
+  newTeam: "New team",
+  teamName: "Team name",
+  teamNameMissing: "Enter a team name.",
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
 
