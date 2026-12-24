@@ -1,7 +1,7 @@
 import type { ChallengeEvent, Claim, Finding } from "@/api"
-import type { Field } from "@/challenge-edit"
 import { LinkedNote } from "@/components/linked-note"
 import { ValueChange } from "@/components/value-change"
+import type { ChallengeField } from "@/edits"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -25,7 +25,7 @@ export function EventDetails({ event, claim, finding }: Props) {
   }
   if (event.type !== "challenge_updated") return null
   const changed = Object.entries(event.data.changed) as [
-    Field,
+    ChallengeField,
     { from: string | number | null; to: string | number | null },
   ][]
   return (

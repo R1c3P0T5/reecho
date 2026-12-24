@@ -450,7 +450,7 @@ export const zhTW: Text = {
     discard: "捨棄",
   },
   editConflict: {
-    title: "你編輯時，其他人修改了這道題目",
+    challenge: "你編輯時，其他人修改了這道題目",
     detail: "尚未儲存。你的修改仍在下方，請確認後再儲存一次。",
     replaced: "你也改了這一項，儲存後會以你的內容取代。",
     applied: "下方的表單已帶入這項修改。",

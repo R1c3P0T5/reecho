@@ -3,7 +3,6 @@ import { useRef } from "react"
 
 import { type ChallengeDetails, maxDescriptionBytes, maxPoints } from "@/api"
 import { knownCategory } from "@/categories"
-import { hasChanges } from "@/challenge-edit"
 import { CategoryField } from "@/components/category-field"
 import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
@@ -12,6 +11,7 @@ import { FormFields } from "@/components/form-fields"
 import { MarkdownField } from "@/components/markdown-field"
 import { NameField } from "@/components/name-field"
 import { Input } from "@/components/ui/input"
+import { challengeFields, hasChanges } from "@/edits"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useSubmit } from "@/hooks/use-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
@@ -69,7 +69,7 @@ export function ChallengeForm({
   useUnsavedInput(() => {
     if (!form.current) return false
     const values = Object.fromEntries(new FormData(form.current)) as Values
-    return hasChanges(savedDetails, detailsOf(values))
+    return hasChanges(challengeFields, savedDetails, detailsOf(values))
   })
   const fieldErrors = useFieldErrors(failure, {
     invalid_challenge_name: "name",

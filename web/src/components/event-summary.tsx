@@ -1,7 +1,7 @@
 import { actorName, isSameActor } from "@/actors"
 import type { ChallengeEvent, Claim, CloseReason, FindingStatus } from "@/api"
-import type { Field } from "@/challenge-edit"
 import { LinkedText } from "@/components/linked-text"
+import type { ChallengeField } from "@/edits"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useLanguage, useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -23,7 +23,7 @@ export function EventSummary({ event, claim }: Props) {
     case "challenge_added":
       return text.events.added
     case "challenge_updated": {
-      const names = (Object.keys(data.changed) as Field[]).map(
+      const names = (Object.keys(data.changed) as ChallengeField[]).map(
         (field) => text[field]
       )
       return text.events.updated(new Intl.ListFormat(language).format(names))

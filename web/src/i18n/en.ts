@@ -471,7 +471,7 @@ export const en = {
     discard: "Discard",
   },
   editConflict: {
-    title: "Someone else changed this challenge while you were editing",
+    challenge: "Someone else changed this challenge while you were editing",
     detail:
       "Nothing is saved yet. Your changes are still below. Check them, then save again.",
     replaced: "You changed this too. Saving replaces it with yours.",
