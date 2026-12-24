@@ -9,6 +9,7 @@ import { RefreshFailure } from "@/components/refresh-failure"
 import type { BoardControl } from "@/hooks/use-board"
 import { useBoardFilter } from "@/hooks/use-board-filter"
 import { useBoardView } from "@/hooks/use-board-view"
+import { useNow } from "@/hooks/use-now"
 import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 
@@ -34,12 +35,13 @@ export function Board({ teamId, board }: Props) {
   const { challenges, refresh, refreshFailure, hasSeen, create, move } = board
   useTeamEvents(teamId, boardEvents, refresh, hasSeen)
   const { filter, changeFilter } = useBoardFilter()
-  const matching = filterChallenges(challenges, filter)
+  const now = useNow()
+  const matching = filterChallenges(challenges, filter, now)
   const view = useBoardView(matching)
 
   async function createAndShow(details: ChallengeDetails) {
     const created = await create(details)
-    if (filterChallenges([created], filter).length === 0) {
+    if (filterChallenges([created], filter, now).length === 0) {
       changeFilter(noFilter)
     }
     view.show(created.state)
