@@ -1,14 +1,42 @@
 # Reecho
 
-Reecho is a self-hosted workspace where CTF teams and their AI agents share progress on challenges.
+Reecho is a self-hosted workspace where CTF teams share progress on challenges.
 
 ## Status
 
-Early development: accounts, teams, invites and competitions, in English and Traditional Chinese.
-System administrators see the system log.
-Challenges, their findings, competition details such as the website and rules, and the event log are available only through the API.
+Early development.
+The web pages cover accounts, teams, invites, competitions and, for system administrators, the system log, in English and Traditional Chinese.
+Challenges, their claims, findings and comments, competition details such as the website and rules, and the event log are available only through the API.
+The API has no separate access for AI agents: a program logs in with the name and password of an account and acts as that account.
 
-## Running
+## Installing
+
+Each [release](https://github.com/R1c3P0T5/reecho/releases) has one archive per system, for `amd64` and `arm64`:
+
+| System | Archive |
+| --- | --- |
+| Linux, kernel 3.2 or newer | `reecho_<version>_linux_<architecture>.tar.gz` |
+| macOS 13 or newer | `reecho_<version>_darwin_<architecture>.tar.gz` |
+| Windows 10, Windows Server 2016 or newer | `reecho_<version>_windows_<architecture>.zip` |
+
+Download the archive and `checksums.txt` into one directory, then check and unpack it:
+
+```sh
+sha256sum --check --ignore-missing checksums.txt
+mkdir reecho
+tar -xzf reecho_*_linux_amd64.tar.gz -C reecho
+cd reecho
+./reecho serve
+```
+
+On macOS, use `shasum -a 256 --check --ignore-missing checksums.txt`.
+On Windows, compare the output of `Get-FileHash` with the line in `checksums.txt`.
+The programs are not signed with a developer certificate, so macOS and Windows may block the first start.
+
+The archive holds the program with its frontend and the licenses of the software in it.
+At the first start it creates its data directory, `data` in the current directory unless `--data-dir` names another one.
+
+## Building from source
 
 Requires [Go](https://go.dev/dl/) 1.27 or newer, [Node.js](https://nodejs.org/) 24 and [pnpm](https://pnpm.io/installation).
 Build the frontend first, because `go build` embeds it:
@@ -16,10 +44,13 @@ Build the frontend first, because `go build` embeds it:
 ```sh
 pnpm --dir web build
 go build ./cmd/reecho
-./reecho serve
 ```
 
 Without the frontend, `go build` still works and the server answers page requests with 503.
+
+## Running
+
+`./reecho serve` runs the server until Ctrl+C or `SIGTERM`, then gives open requests 10 seconds to finish.
 
 | Flag | Variable | Default | Value |
 | --- | --- | --- | --- |
@@ -70,6 +101,48 @@ Run this on the server, with the same data directory as `reecho serve`:
 
 It asks for the new password, or reads one line from standard input when that is not a terminal.
 A reset ends every session of the account, and the password must be changed at the next login.
+
+### Backing up
+
+All data is in `reecho.db` in the data directory, which is `data` in the commands below.
+While the server runs, and after a crash, the latest changes are in `reecho.db-wal` beside it.
+A clean stop moves them into `reecho.db`.
+
+Copy the database with the [SQLite command-line tool](https://sqlite.org/cli.html), as the user that runs the server.
+This works while the server runs, while it is stopped and after a crash:
+
+```sh
+(umask 077 && sqlite3 'file:data/reecho.db?mode=rw' ".backup 'reecho-backup.db'")
+```
+
+After a clean stop, `cp data/reecho.db reecho-backup.db` is enough.
+While the server runs, such a copy lacks the latest changes and can be corrupt.
+A backup holds password hashes and everything the teams wrote, so keep it as private as the data directory.
+
+### Restoring
+
+Stop the server and start again from an empty data directory, because a `reecho.db-wal` of another database can corrupt the restored one.
+`data-replaced` must not exist yet:
+
+```sh
+mv data data-replaced
+mkdir -m 700 data
+cp reecho-backup.db data/reecho.db
+./reecho serve
+```
+
+Passwords and sessions return to their state at the backup: a session ended since then works again until it expires.
+
+### Upgrading
+
+1. Stop the server.
+2. Back up the database.
+3. Replace the program with the one from the new archive.
+4. Start the server.
+
+`reecho serve` and `reecho passwd` upgrade the database schema when they open it, so do not run a newer `reecho passwd` while an older server runs.
+There is no downgrade: an older program refuses a database with a newer schema and leaves it unchanged.
+To go back, restore the backup from before the upgrade with the older program, which loses every later change.
 
 ### Behind a reverse proxy
 
