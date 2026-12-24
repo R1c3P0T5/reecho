@@ -4,7 +4,6 @@ import (
 	"context"
 	"math"
 	"reflect"
-	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -68,7 +67,7 @@ func cutPage[T any](items []T, limit int) (page []T, more bool) {
 // record runs in the transaction of the change that the event describes.
 func record(tx *store.Tx, actor Actor, event model.Event) error {
 	event.Actor.User.ID = actor.user.ID
-	event.At = time.Now()
+	event.At = tx.Now()
 	return tx.AddEvent(event)
 }
 

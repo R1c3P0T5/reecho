@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -44,7 +43,7 @@ func (s *Service) MoveChallenge(
 
 		since := challenge.StateSince
 		if to != from {
-			since = time.Now()
+			since = tx.Now()
 		}
 		if err := tx.SetChallengeState(challengeID, to, since, note); err != nil {
 			return err

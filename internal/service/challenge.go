@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -77,12 +76,12 @@ func (s *Service) CreateChallenge(
 			return err
 		}
 		draft.TeamID = competition.TeamID
-		draft.State, draft.StateSince, draft.StateNote = model.StateOpen, time.Now(), ""
+		draft.State, draft.StateSince, draft.StateNote = model.StateOpen, tx.Now(), ""
 		draft.Version = 1
 		if draft.ID, err = tx.CreateChallenge(draft); err != nil {
 			return err
 		}
-		if err := tx.AddRevision(draft.ID, []string{}, actor.user.ID, time.Now()); err != nil {
+		if err := tx.AddRevision(draft.ID, []string{}, actor.user.ID, tx.Now()); err != nil {
 			return err
 		}
 		if err := recordChallenge(tx, actor, draft, model.EventChallengeAdded, model.EventData{"name": draft.Name}); err != nil {
@@ -157,7 +156,7 @@ func saveEdit(tx *store.Tx, actor Actor, current, edited model.Challenge) error 
 		return err
 	}
 	if len(revised) > 0 {
-		if err := tx.AddRevision(edited.ID, revised, actor.user.ID, time.Now()); err != nil {
+		if err := tx.AddRevision(edited.ID, revised, actor.user.ID, tx.Now()); err != nil {
 			return err
 		}
 	}

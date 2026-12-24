@@ -34,7 +34,7 @@ func recordSystem(tx *store.Tx, actor Actor, event model.SystemEvent) error {
 	if actor.address != "" {
 		event.Address = &actor.address
 	}
-	event.At = time.Now()
+	event.At = tx.Now()
 	if err := clearOldAddresses(tx); err != nil {
 		return err
 	}
@@ -42,7 +42,7 @@ func recordSystem(tx *store.Tx, actor Actor, event model.SystemEvent) error {
 }
 
 func clearOldAddresses(tx *store.Tx) error {
-	return tx.ClearSystemEventAddresses(time.Now().Add(-addressLifetime))
+	return tx.ClearSystemEventAddresses(tx.Now().Add(-addressLifetime))
 }
 
 func recordAccount(tx *store.Tx, actor Actor, event model.SystemEventType, subject model.User) error {

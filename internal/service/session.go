@@ -71,7 +71,7 @@ func (s *Service) completeLogIn(
 }
 
 func startSession(tx *store.Tx, userID string) (Session, error) {
-	now := time.Now()
+	now := tx.Now()
 	if err := tx.DeleteExpiredSessions(now); err != nil {
 		return Session{}, err
 	}
@@ -133,7 +133,7 @@ func (s *Service) Authenticate(ctx context.Context, sessionToken, address string
 	}
 	actor := Actor{tokenHash: hashToken(sessionToken), address: address}
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
-		actor.user, err = tx.UserBySession(actor.tokenHash, time.Now())
+		actor.user, err = tx.UserBySession(actor.tokenHash, tx.Now())
 		return err
 	})
 	if errors.Is(err, store.ErrNotFound) {
