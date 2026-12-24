@@ -9,6 +9,7 @@ import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useBoard } from "@/hooks/use-board"
+import { useCompetitions } from "@/hooks/use-competitions-of-teams"
 import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
 
 type Props = { user: User; onLeave: () => void }
@@ -19,13 +20,20 @@ export function CompetitionPages({ user, onLeave }: Props) {
   const { loaded, retry } = board
   const competition =
     loaded.state === "loaded" ? loaded.value.competition : undefined
+  const competitions = useCompetitions()
   const isMissing = loaded.state === "failed" && isGone(loaded.failure)
 
   return (
     <Frame
       user={user}
       onLeave={onLeave}
-      navigation={<CompetitionNavigation competition={competition} />}
+      navigation={
+        <CompetitionNavigation
+          competition={competition}
+          competitions={competitions}
+          teams={user.teams}
+        />
+      }
     >
       {isMissing ? (
         <PageContent>

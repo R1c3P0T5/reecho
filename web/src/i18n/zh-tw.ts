@@ -304,6 +304,7 @@ export const zhTW: Text = {
       "這個頁面不會保留邀請，重新整理後就會消失。請開啟你收到的完整連結。",
   },
   allCompetitions: "所有比賽",
+  otherCompetitions: "其他比賽",
   startsIn: (time) => `${time}後開始`,
   timeLeft: (time) => `剩餘 ${time}`,
   board: "看板",
