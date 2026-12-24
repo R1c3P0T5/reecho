@@ -56,19 +56,19 @@ async function request(method: string, path: string, body?: unknown) {
   throw new RequestError(response.status, code)
 }
 
-async function requestUser(method: string, path: string, body?: unknown) {
+async function requestJson<T>(method: string, path: string, body?: unknown) {
   const response = await request(method, path, body)
   try {
-    return (await response.json()) as User
+    return (await response.json()) as T
   } catch {
     throw new RequestError(response.status)
   }
 }
 
-export const getMe = () => requestUser("GET", "/me")
+export const getMe = () => requestJson<User>("GET", "/me")
 
 export const logIn = (name: string, password: string) =>
-  requestUser("POST", "/session", { name, password })
+  requestJson<User>("POST", "/session", { name, password })
 
 export const logOut = () => request("DELETE", "/session")
 
