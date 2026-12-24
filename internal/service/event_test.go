@@ -33,7 +33,7 @@ func TestReaderSeesEveryEventOnce(t *testing.T) {
 		writing.Go(func() {
 			for i := range writes {
 				for _, id := range []string{teamID, otherTeamID} {
-					draft := model.Competition{TeamID: id, Name: fmt.Sprintf("CTF %d.%d", writer, i)}
+					draft := model.Competition{TeamID: id, Handle: fmt.Sprintf("ctf-%d.%d", writer, i), Name: "CTF"}
 					if _, err := s.CreateCompetition(t.Context(), captain, draft); err != nil {
 						t.Error(err)
 					}
@@ -100,13 +100,13 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		model.Invite{TeamID: teamID, Name: "Unused", ExpiresAt: expiresAt, UsesLeft: 2})
 	must(err)
 	must(s.DeleteInvite(t.Context(), captain, unused.ID))
-	competition, err := s.CreateCompetition(t.Context(), captain, model.Competition{TeamID: teamID, Name: "CTF"})
+	competition, err := s.CreateCompetition(t.Context(), captain,
+		model.Competition{TeamID: teamID, Handle: "ctf", Name: "CTF"})
 	must(err)
 	draft := model.Challenge{CompetitionID: competition.ID}
 	draft.Name = "Baby pwn"
 	challenge, err := s.CreateChallenge(t.Context(), captain, draft)
 	must(err)
-	competition.StartsAt = new(time.Unix(1_000_000_000, 0))
 	// The second round changes nothing.
 	for range 2 {
 		// Both are captains there already, unlike the member in the team.
@@ -118,7 +118,9 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		must(err)
 		_, err = s.SetMemberRole(t.Context(), captain, teamID, member.user.ID, model.RoleCaptain)
 		must(err)
-		_, err = s.UpdateCompetition(t.Context(), captain, competition)
+		_, err = s.UpdateCompetition(t.Context(), captain, competition.ID, model.CompetitionEdit{
+			Handle: new("quals"), Name: "CTF", StartsAt: new(time.Unix(1_000_000_000, 0)),
+		})
 		must(err)
 		challenge, err = s.EditChallenge(t.Context(), captain, challenge.ID,
 			model.ChallengeEdit{
@@ -145,11 +147,12 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`member_changed {"from":null,"invite":"CLUB","invite_name":"Club","invited_by":"CAPTAIN","to":"member","user":"MEMBER"}`,
 		`invite_added {"expires_at":"` + expiry + `","invite":"UNUSED","name":"Unused","uses":2}`,
 		`invite_deleted {"invite":"UNUSED","name":"Unused"}`,
-		`competition_changed {"change":"added","name":"CTF"}`,
+		`competition_changed {"change":"added","handle":"ctf","name":"CTF"}`,
 		`challenge_added {"name":"Baby pwn"}`,
 		`team_changed {"changed":{"handle":{"from":"team","to":"renamed"},"name":{"from":"Team","to":"Renamed"}}}`,
 		`member_changed {"from":"member","to":"captain","user":"MEMBER"}`,
-		`competition_changed {"change":"updated","changed":{"starts_at":{"from":null,"to":"2001-09-09T01:46:40Z"}}}`,
+		`competition_changed {"change":"updated","changed":{"handle":{"from":"ctf","to":"quals"},` +
+			`"starts_at":{"from":null,"to":"2001-09-09T01:46:40Z"}}}`,
 		`challenge_updated {"changed":{"category":{"from":"","to":"pwn"},` +
 			`"connection":{"from":"","to":"nc host.example 1"},"description":{},` +
 			`"name":{"from":"Baby pwn","to":"Papa pwn"},"points":{"from":null,"to":100}},"version":2}`,
@@ -157,7 +160,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`assigned {"user":"MEMBER"}`,
 		`unassigned {"user":"MEMBER"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
-		`competition_changed {"change":"deleted","name":"CTF"}`,
+		`competition_changed {"change":"deleted","handle":"quals","name":"CTF"}`,
 		`member_changed {"from":"captain","name":"member","to":null,"user":"MEMBER"}`,
 	}
 	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED")

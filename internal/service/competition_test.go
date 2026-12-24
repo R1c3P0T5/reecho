@@ -19,10 +19,31 @@ func TestCompetitionTimes(t *testing.T) {
 		"end that JSON cannot represent": time.Date(9999, 12, 31, 23, 0, 0, 0, time.FixedZone("", -2*60*60)),
 	} {
 		_, err := s.CreateCompetition(t.Context(), captain, model.Competition{
-			TeamID: teamID, Name: "CTF", StartsAt: &start, EndsAt: &end,
+			TeamID: teamID, Handle: "ctf", Name: "CTF", StartsAt: &start, EndsAt: &end,
 		})
 		if !errors.Is(err, ErrInvalidTimes) {
 			t.Errorf("%s got %v", name, err)
+		}
+	}
+}
+
+func TestCompetitionHandleIsUniqueWithinTeam(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	otherTeamID := addTeamWithHandle(t, s, captain, "others")
+	for _, draft := range []struct {
+		teamID, handle string
+		want           error
+	}{
+		{teamID, "ctf", nil},
+		{teamID, "CTF", ErrHandleTaken},
+		{otherTeamID, "ctf", nil},
+	} {
+		_, err := s.CreateCompetition(t.Context(), captain,
+			model.Competition{TeamID: draft.teamID, Handle: draft.handle, Name: "CTF"})
+		if !errors.Is(err, draft.want) {
+			t.Errorf("%s got %v, want %v", draft.handle, err, draft.want)
 		}
 	}
 }

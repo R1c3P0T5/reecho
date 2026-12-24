@@ -71,9 +71,18 @@ type InviteLookup struct {
 type Competition struct {
 	ID       string     `json:"id"`
 	TeamID   string     `json:"team_id"`
+	Handle   string     `json:"handle"`
 	Name     string     `json:"name"`
 	StartsAt *time.Time `json:"starts_at"`
 	EndsAt   *time.Time `json:"ends_at"`
 	Solved   int        `json:"solved"`
 	Total    int        `json:"total"`
+}
+
+// CompetitionEdit changes the handle only if it is not nil, and always the rest.
+type CompetitionEdit struct {
+	Handle   *string
+	Name     string
+	StartsAt *time.Time
+	EndsAt   *time.Time
 }

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"crypto/rand"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -13,7 +14,7 @@ import (
 
 func createChallenge(t *testing.T, s *Service, actor Actor, teamID string) model.Challenge {
 	t.Helper()
-	competition, err := s.CreateCompetition(t.Context(), actor, model.Competition{TeamID: teamID, Name: "CTF"})
+	competition, err := s.CreateCompetition(t.Context(), actor, model.Competition{TeamID: teamID, Handle: rand.Text(), Name: "CTF"})
 	if err != nil {
 		t.Fatal(err)
 	}

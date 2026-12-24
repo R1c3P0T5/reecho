@@ -9,7 +9,7 @@ import (
 var (
 	ErrInvalidHandle = errors.New(
 		"the handle must be 1 to 32 letters, digits, dots, dashes or underscores, and more than one or two dots")
-	ErrHandleTaken = errors.New("another team has this handle")
+	ErrHandleTaken = errors.New("this handle is taken")
 )
 
 // checkHandle accepts a handle that the object with the given ID already has.

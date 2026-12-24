@@ -32,6 +32,7 @@ type Board struct {
 type BoardCompetition struct {
 	ID       string     `json:"id"`
 	TeamID   string     `json:"team_id"`
+	Handle   string     `json:"handle"`
 	Name     string     `json:"name"`
 	StartsAt *time.Time `json:"starts_at"`
 	EndsAt   *time.Time `json:"ends_at"`

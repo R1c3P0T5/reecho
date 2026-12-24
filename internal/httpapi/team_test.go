@@ -41,8 +41,8 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/events"},
 	{route: "GET /teams/{team}/events?challenge={otherChallenge}"},
 	{route: "GET /teams/{team}/competitions"},
-	{route: "POST /teams/{team}/competitions", body: `{"name":"CTF"}`},
-	{route: "PATCH /competitions/{competition}", body: `{"name":"Renamed","starts_at":null,"ends_at":null}`},
+	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`},
+	{route: "PATCH /competitions/{competition}", body: `{"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
@@ -76,7 +76,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.teammate = s.signUp(t, invite.Token, "teammate")
 	var otherCompetition model.Competition
 	var otherChallenge model.Challenge
-	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"name":"Others CTF"}`, &otherCompetition)
+	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"handle":"others-ctf","name":"Others CTF"}`, &otherCompetition)
 	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/challenges", `{"name":"Others pwn"}`, &otherChallenge)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
@@ -89,7 +89,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.teammate, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, &teammate)
 
 	var competition model.Competition
-	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"name":"CTF"}`, &competition)
+	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"handle":"ctf","name":"CTF"}`, &competition)
 	var challenge model.Challenge
 	s.must(t, s.member, "POST /competitions/"+competition.ID+"/challenges", `{"name":"Baby pwn"}`, &challenge)
 	// The teammate has an assignment in both teams.
