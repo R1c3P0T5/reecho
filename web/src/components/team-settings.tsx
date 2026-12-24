@@ -18,7 +18,7 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
   const text = useText()
   const { handle = "" } = useParams()
   const navigate = useNavigate()
-  const team = useTeamByHandle(user.teams, handle)
+  const team = useTeamByHandle(user.teams, handle, teamSettingsPath)
   if (!team) return <PageNotFound />
   const isCaptain = team.role === "captain"
 
