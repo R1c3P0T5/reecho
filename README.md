@@ -186,6 +186,11 @@ If it is lost while credentials are stored, Reecho logs that, uses none of them,
 Reecho only reads: it submits no flag and unlocks no hint.
 CTFd records that the account opened every challenge that a sync reads.
 
+While the competition runs, Reecho also syncs every `interval_minutes` of the connection, 5 unless set from 1 to 60, and once more within the hour after the end.
+After a failure it waits twice as long each time, up to an hour, or as long as CTFd asks, up to a day.
+After CTFd rejects the credential, it waits for a new credential or a requested sync.
+The `source` shows the last success, the reason of the last failure and the time of the next sync.
+
 Only a sync changes those fields of a synced challenge.
 State, assignees, claims, findings, flags and comments stay with the team, except that a sync moves a challenge to `solved` and ends its claims when CTFd first reports it solved.
 A sync judges no flag, and while CTFd reports the solve, setting an accepted flag back to `unsubmitted` leaves the challenge in `solved`.

@@ -12,9 +12,10 @@ import (
 type setCTFdSourceInput struct {
 	CompetitionID string `path:"competition"`
 	Body          struct {
-		URL            string                   `json:"url" doc:"Address of the CTFd front page"`
-		CredentialKind model.CTFdCredentialKind `json:"credential_kind" enum:"token,session"`
-		Credential     string                   `json:"credential" doc:"The access token, or the value of the session cookie of a logged-in browser. Stored encrypted and never returned"`
+		URL             string                   `json:"url" doc:"Address of the CTFd front page"`
+		CredentialKind  model.CTFdCredentialKind `json:"credential_kind" enum:"token,session"`
+		Credential      string                   `json:"credential" doc:"The access token, or the value of the session cookie of a logged-in browser. Stored encrypted and never returned"`
+		IntervalMinutes int                      `json:"interval_minutes,omitempty" minimum:"1" maximum:"60" default:"5" doc:"Minutes between two syncs while the competition runs"`
 	}
 }
 
@@ -72,9 +73,10 @@ func (v v1) ctfdOverview(ctx context.Context, input *competitionInput) (*ctfdOve
 
 func (v v1) setCTFdSource(ctx context.Context, input *setCTFdSourceInput) (*ctfdSourceOutput, error) {
 	source, err := v.service.SetCTFdSource(ctx, actorFrom(ctx), input.CompetitionID, model.CTFdSourceInput{
-		URL:            input.Body.URL,
-		CredentialKind: input.Body.CredentialKind,
-		Credential:     input.Body.Credential,
+		URL:             input.Body.URL,
+		CredentialKind:  input.Body.CredentialKind,
+		Credential:      input.Body.Credential,
+		IntervalMinutes: input.Body.IntervalMinutes,
 	})
 	if err != nil {
 		return nil, err

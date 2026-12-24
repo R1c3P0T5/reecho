@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -20,6 +21,8 @@ const (
 	maxCTFdURLCharacters     = 500
 	maxCTFdCredentialBytes   = 4096
 	maxCTFdAccountCharacters = 100
+	defaultSyncMinutes       = 5
+	maxSyncMinutes           = 60
 )
 
 var (
@@ -29,7 +32,8 @@ var (
 	ErrInvalidCTFdCredential = fmt.Errorf(
 		"the credential must be an access token or the value of the session cookie: at most %d visible ASCII characters, "+
 			`none of them ; , " or \`, maxCTFdCredentialBytes)
-	ErrCTFdSourceNotFound = errors.New("the competition has no CTFd connection")
+	ErrCTFdSourceNotFound  = errors.New("the competition has no CTFd connection")
+	ErrInvalidSyncInterval = fmt.Errorf("the sync interval must be from 1 to %d minutes", maxSyncMinutes)
 )
 
 // CTFdError is why CTFd did not accept a connection. Its text holds nothing that CTFd sent.
@@ -102,6 +106,10 @@ func (s *Service) SetCTFdSource(
 	if !isCTFdCredential(input) {
 		return model.CTFdSource{}, ErrInvalidCTFdCredential
 	}
+	input.IntervalMinutes = cmp.Or(input.IntervalMinutes, defaultSyncMinutes)
+	if input.IntervalMinutes < 1 || input.IntervalMinutes > maxSyncMinutes {
+		return model.CTFdSource{}, ErrInvalidSyncInterval
+	}
 	if s.key == nil {
 		return model.CTFdSource{}, ErrServerKeyMissing
 	}
@@ -121,7 +129,8 @@ func (s *Service) SetCTFdSource(
 
 	source = model.CTFdSource{
 		CompetitionID: competitionID, URL: input.URL, CredentialKind: input.CredentialKind,
-		Account: cleanLine(account, maxCTFdAccountCharacters),
+		Account: cleanLine(account, maxCTFdAccountCharacters), IntervalMinutes: input.IntervalMinutes,
+		NextSyncAt: new(s.store.Now()),
 	}
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		competition, err := authorizeCompetition(tx, actor, manageCTFd, competitionID)
@@ -143,9 +152,15 @@ func (s *Service) SetCTFdSource(
 		if err := tx.ReplaceCTFdSource(source, s.key.Seal(input.Credential, credentialOwner(source))); err != nil {
 			return err
 		}
-		return recordCTFdSource(tx, actor, competition, model.EventData{
+		err = recordCTFdSource(tx, actor, competition, model.EventData{
 			"change": change, "url": source.URL, "credential_kind": source.CredentialKind, "account": source.Account,
+			"interval_minutes": source.IntervalMinutes,
 		})
+		if err != nil {
+			return err
+		}
+		source, err = tx.CTFdSource(competitionID)
+		return err
 	})
 	return source, err
 }
