@@ -43,6 +43,8 @@ export const en = {
       "Use 1 to 64 characters. At least one must be visible, and none may be a control character.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
+    last_captain:
+      "A team needs at least one captain. Make another member captain first.",
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
@@ -112,6 +114,45 @@ export const en = {
   deleteCompetition: {
     title: "Delete this competition?",
     consequence: "It disappears for the whole team. This cannot be undone.",
+  },
+  teamSettings: "Team settings",
+  rename: "Rename",
+  renameTeam: "Rename team",
+  members: "Members",
+  you: " (you)",
+  roles: { captain: "Captain", member: "Member" },
+  invitedBy: (user: string) => `Invited by ${user}`,
+  makeCaptain: {
+    title: "Make this member a captain?",
+    consequence:
+      "Captains can manage members and invites, and delete competitions.",
+    action: "Make captain",
+  },
+  makeMember: {
+    title: "Take the captain role away?",
+    consequence:
+      "They stay in the team, but can no longer manage members and invites or delete competitions.",
+    action: "Make member",
+  },
+  stepDown: {
+    title: "Give up your captain role?",
+    consequence:
+      "You stay in the team. Only another captain can make you captain again.",
+    action: "Step down as captain",
+  },
+  removeMember: {
+    title: "Remove this member from the team?",
+    consequence:
+      "They lose access to everything in the team at once. They can join again with an open invite.",
+    action: "Remove from team",
+    pending: "Removing",
+  },
+  leaveTeam: {
+    title: "Leave this team?",
+    consequence:
+      "You lose access to everything in the team at once. You need an invite to come back.",
+    action: "Leave team",
+    pending: "Leaving",
   },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }

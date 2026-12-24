@@ -1,6 +1,7 @@
 import { useLocation } from "react-router"
 
 import { PageTitle } from "@/components/page-title"
+import { UntrustedText } from "@/components/untrusted-text"
 
 let loading = true
 for (const action of ["pointerdown", "keydown"]) {
@@ -25,9 +26,9 @@ export function PageHeading({ children }: { children: string }) {
         key={key}
         ref={focusUnlessLoading}
         tabIndex={-1}
-        className="font-semibold text-xl leading-7 outline-none"
+        className="wrap-anywhere font-semibold text-xl leading-7 outline-none"
       >
-        {children}
+        <UntrustedText>{children}</UntrustedText>
       </h1>
     </>
   )
