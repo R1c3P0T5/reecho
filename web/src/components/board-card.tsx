@@ -2,8 +2,9 @@ import { cn } from "cn"
 import { memo } from "react"
 
 import type { Challenge, ChallengeState } from "@/api"
+import { ActionsMenu } from "@/components/actions-menu"
 import { ChallengeCard } from "@/components/challenge-card"
-import { MoveMenu } from "@/components/move-menu"
+import { MoveActions } from "@/components/move-actions"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { DragHandle } from "@/hooks/use-card-drag"
 import { cardHandleId } from "@/hooks/use-card-focus"
@@ -43,10 +44,12 @@ export const BoardCard = memo(function BoardCard({
         }
       />
       <div className="absolute top-1 right-1 text-muted-foreground max-md:top-0 max-md:right-0">
-        <MoveMenu
-          challenge={challenge}
-          onMove={(to) => onMove(challenge, to)}
-        />
+        <ActionsMenu itemName={challenge.name}>
+          <MoveActions
+            from={challenge.state}
+            onMove={(to) => onMove(challenge, to)}
+          />
+        </ActionsMenu>
       </div>
     </li>
   )
