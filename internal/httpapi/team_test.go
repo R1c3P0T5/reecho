@@ -21,6 +21,7 @@ var routesOutsideTeams = map[string]bool{
 	"POST /teams":          true,
 	"POST /invites/lookup": true,
 	"POST /invites/accept": true,
+	"GET /system/log":      true,
 }
 
 // The order matters, because the requests of the team succeed.
