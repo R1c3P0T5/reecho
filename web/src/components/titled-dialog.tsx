@@ -10,6 +10,8 @@ type Props = {
   onOpenChange: (open: boolean) => void
   /** Where the focus goes on closing. Without one it returns to where it was. */
   elementToFocus?: () => HTMLElement | null
+  /** The content is gone by now. */
+  onClosed?: () => void
   className?: string
   children: ReactNode
 }
@@ -20,12 +22,20 @@ export function TitledDialog({
   open,
   onOpenChange,
   elementToFocus,
+  onClosed,
   className,
   children,
 }: Props) {
   const { lock, changeOpen } = useDialogLock(onOpenChange)
   return (
-    <Dialog open={open} onOpenChange={changeOpen} disablePointerDismissal>
+    <Dialog
+      open={open}
+      onOpenChange={changeOpen}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) onClosed?.()
+      }}
+      disablePointerDismissal
+    >
       <DialogContent
         showCloseButton={false}
         finalFocus={elementToFocus}

@@ -4,6 +4,7 @@ import { adjustClock } from "@/server-clock"
 const requestTimeoutMs = 20_000
 
 export const minPasswordLength = 8
+export const maxAgentsOfMember = 20
 export const maxInviteUses = 100
 export const maxPoints = 1_000_000
 export const maxDescriptionBytes = 64 * 1024
@@ -269,6 +270,28 @@ export type ChallengeEvent = {
 /** The newest event first. */
 export type EventPage = { events: ChallengeEvent[]; more: boolean }
 
+export type AgentDetails = {
+  name: string
+  read_only: boolean
+  /** The only competition that the agent reaches. */
+  competition?: string
+  /** Unset for a token that does not expire. */
+  expires_at?: string
+}
+
+export type Agent = {
+  id: string
+  owner: UserIdentity
+  name: string
+  read_only: boolean
+  competition: string | null
+  created_at: string
+  expires_at: string | null
+  last_used_at: string | null
+}
+
+export type CreatedAgent = Agent & { token: string }
+
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
   readonly status?: number
@@ -476,6 +499,15 @@ export const createInvite = (teamId: string, details: InviteDetails) =>
   requestJson<CreatedInvite>("POST", `/teams/${teamId}/invites`, details)
 
 export const deleteInvite = (id: string) => requestDeletion(`/invites/${id}`)
+
+/** Gives the user's own agents, and those of every member to a captain. */
+export const getAgents = (teamId: string) =>
+  requestJson<Agent[]>("GET", `/teams/${teamId}/agents`)
+
+export const createAgent = (teamId: string, details: AgentDetails) =>
+  requestJson<CreatedAgent>("POST", `/teams/${teamId}/agents`, details)
+
+export const revokeAgent = (id: string) => requestDeletion(`/agents/${id}`)
 
 export const lookUpInvite = (token: string) =>
   requestJson<InviteOffer>("POST", "/invites/lookup", { token })

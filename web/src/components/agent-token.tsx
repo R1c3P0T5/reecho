@@ -1,0 +1,19 @@
+import { CopyField } from "@/components/copy-field"
+import { Button } from "@/components/ui/button"
+import { DialogClose, DialogDescription } from "@/components/ui/dialog"
+import { useText } from "@/i18n/language"
+
+export function AgentToken({ token }: { token: string }) {
+  const text = useText()
+  return (
+    <div className="flex flex-col gap-4">
+      <DialogDescription className="text-pretty">
+        {text.agentCreated.detail}
+      </DialogDescription>
+      <CopyField label={text.agentCreated.token} value={token} />
+      <DialogClose render={<Button size="lg" className="self-end" />}>
+        {text.done}
+      </DialogClose>
+    </div>
+  )
+}

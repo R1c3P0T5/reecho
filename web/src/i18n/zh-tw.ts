@@ -1,4 +1,5 @@
 import {
+  maxAgentsOfMember,
   maxDescriptionBytes,
   maxInviteUses,
   maxPoints,
@@ -50,6 +51,9 @@ export const zhTW: Text = {
     handle_taken: "這個網址名稱已被使用，請換一個。",
     version_conflict:
       "已有其他人變更過內容。請複製要保留的文字，關閉後再重新開啟。",
+    invalid_agent_expiry: "Token 的到期時間必須晚於現在。",
+    agent_limit_reached: `你在這個團隊中已有 ${maxAgentsOfMember} 個有效的 agent token，請先撤銷一個。`,
+    competition_not_found: "團隊中已沒有這場比賽。",
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
     last_captain: "團隊至少要有一位隊長，請先將其他隊員設為隊長。",
@@ -284,6 +288,41 @@ export const zhTW: Text = {
   deleteInvite: {
     title: "刪除這個邀請？",
     consequence: "連結會失效，已加入的成員不受影響。",
+  },
+  agents: "Agent token",
+  noOwnAgents:
+    "還沒有 agent token。每個 agent 用自己的 token，在一個團隊中代表你工作。",
+  newAgent: "新增 agent token",
+  agentName: "Agent 名稱",
+  agentNameMissing: "請輸入 agent 名稱。",
+  team: "團隊",
+  agentCompetition: "比賽",
+  loadingCompetitions: "正在載入比賽，載入前 token 適用於所有比賽。",
+  competitionsNotLoaded: "無法載入比賽，目前只能建立適用於所有比賽的 token。",
+  everyCompetition: "所有比賽",
+  deletedCompetition: "僅限已刪除的比賽",
+  agentAccess: "權限",
+  readAndWrite: "可讀寫",
+  readOnly: "唯讀",
+  agentLifetime: "有效期限",
+  neverExpires: "不會到期",
+  noLongerAvailable: (name) => `${name}（已無法使用）`,
+  expired: "已到期",
+  lastUsed: "上次使用",
+  neverUsed: "從未使用",
+  created: "建立時間",
+  agentCreated: {
+    title: "Agent token 已建立",
+    detail:
+      "請現在複製 token，之後無法再次顯示。拿到 token 的人都能在團隊中以你的名義行動。",
+    token: "Agent token",
+  },
+  revoke: "撤銷",
+  revoking: "撤銷中",
+  revokeAgent: {
+    title: "撤銷這個 agent token？",
+    consequence:
+      "這個 agent 會立即失去存取權，它進行中的處理也會結束。它寫過的內容會保留。",
   },
   accountNameHint: "1 到 32 個英文字母、數字、句點、連字號或底線。",
   invitation: {

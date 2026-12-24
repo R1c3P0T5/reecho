@@ -18,7 +18,7 @@ export function RadioField<Value extends string | number>({
   defaultValue,
 }: Props<Value>) {
   return (
-    <Field.Root name={name}>
+    <Field.Root name={name} className="flex flex-col gap-2">
       <Fieldset.Root
         render={<RadioGroup defaultValue={defaultValue} className="gap-2" />}
       >
@@ -36,6 +36,7 @@ export function RadioField<Value extends string | number>({
           ))}
         </div>
       </Fieldset.Root>
+      <Field.Error className="text-destructive" />
     </Field.Root>
   )
 }

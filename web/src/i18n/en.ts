@@ -1,4 +1,5 @@
 import {
+  maxAgentsOfMember,
   maxDescriptionBytes,
   maxInviteUses,
   maxPoints,
@@ -51,6 +52,9 @@ export const en = {
     handle_taken: "This URL name is taken. Choose another one.",
     version_conflict:
       "Someone else has changed this. Copy what you want to keep, then close this and open it again.",
+    invalid_agent_expiry: "The token must expire in the future.",
+    agent_limit_reached: `You already have ${maxAgentsOfMember} active agent tokens in this team. Revoke one first.`,
+    competition_not_found: "The team no longer has this competition.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
     last_captain:
@@ -300,6 +304,43 @@ export const en = {
   deleteInvite: {
     title: "Delete this invite?",
     consequence: "Its link stops working. Members who already joined stay.",
+  },
+  agents: "Agent tokens",
+  noOwnAgents:
+    "No agent tokens. An agent works in one team for you, with a token of its own.",
+  newAgent: "New agent token",
+  agentName: "Agent name",
+  agentNameMissing: "Enter an agent name.",
+  team: "Team",
+  agentCompetition: "Competition",
+  loadingCompetitions:
+    "Loading competitions. Until then the token covers all of them.",
+  competitionsNotLoaded:
+    "Could not load the competitions, so the token can only cover all of them.",
+  everyCompetition: "All competitions",
+  deletedCompetition: "Limited to a deleted competition",
+  agentAccess: "Access",
+  readAndWrite: "Read and write",
+  readOnly: "Read-only",
+  agentLifetime: "Expires after",
+  neverExpires: "Does not expire",
+  noLongerAvailable: (name: string) => `${name} (no longer available)`,
+  expired: "Expired",
+  lastUsed: "Last used",
+  neverUsed: "Never used",
+  created: "Created",
+  agentCreated: {
+    title: "Agent token created",
+    detail:
+      "Copy the token now: it cannot be shown again. Anyone who has it can act for you in the team.",
+    token: "Agent token",
+  },
+  revoke: "Revoke",
+  revoking: "Revoking",
+  revokeAgent: {
+    title: "Revoke this agent token?",
+    consequence:
+      "The agent loses access at once, and its active claims end. What it wrote stays.",
   },
   accountNameHint: "1 to 32 letters, digits, dots, dashes or underscores.",
   invitation: {
