@@ -435,6 +435,7 @@ export const zhTW: Text = {
   notMoved: "無法移動。",
   movedByOthers: (state) =>
     `沒有移動：其他人已先移動這道題目，目前在「${state}」。`,
+  notSavedAfterChange: "你的修改沒有儲存：其他人先修改了。",
   challengeDeleted: "沒有移動：其他人已刪除這道題目。",
   stateNote: {
     hint: "全隊之後都看得到這段說明，請不要填入 flag。",
