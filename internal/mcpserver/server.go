@@ -21,8 +21,9 @@ Work on a challenge in this order:
 1. Find it with list_competitions and list_challenges, then read it with get_challenge.
 2. Check the dead ends and the claims of others, so that nobody repeats work.
 3. Claim the work with claim_work. Claim again before the claim expires.
-4. Use get_updates with the cursor of its last result to see what others did.
-5. End with release_claim and say how the work went.
+4. Report each result with add_finding as soon as you have it, what does not work included.
+5. Use get_updates with the cursor of its last result to see what others did.
+6. End with release_claim and say how the work went.
 
 ` + notice
 

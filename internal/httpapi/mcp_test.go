@@ -31,6 +31,13 @@ var toolCalls = []toolCall{
 	{tool: "get_updates", arguments: `{"since":0,"challenge":"{challenge}"}`},
 	{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Leak libc"}`, writes: true},
 	{tool: "release_claim", arguments: `{"claim":"{agentClaim}","result":"Leaked"}`, writes: true},
+	{tool: "add_finding", arguments: `{"challenge":"{challenge}","title":"Second leak","based_on":[1]}`, writes: true},
+	{tool: "update_finding", arguments: `{"challenge":"{challenge}","finding":2,"version":1,"body":"At 0x10"}`, writes: true},
+	{
+		tool:      "update_finding",
+		arguments: `{"challenge":"{challenge}","finding":2,"version":2,"status":"confirmed","note":"Seen"}`, writes: true,
+	},
+	{tool: "undo_verdict", arguments: `{"challenge":"{challenge}","finding":2,"version":3}`, writes: true},
 }
 
 type tokenTransport string
@@ -351,13 +358,25 @@ func TestRefutedFindingTextOmitted(t *testing.T) {
 	s := newTeamServer(t)
 	agent := connect(t, s, s.agent)
 	s.refute(t, "2", `"reason":"invalid","note":"Off by 8"`)
-	for _, c := range []struct{ number, reason string }{{"2", "invalid"}, {"3", "duplicate"}} {
+	for _, c := range []struct {
+		number, reason string
+		// The title of an invalid finding keeps others from adding it again.
+		hidden string
+	}{
+		{"2", "invalid", "Hidden body"},
+		{"3", "duplicate", "Hidden"},
+	} {
 		if c.reason == "duplicate" {
 			s.refute(t, "3", `"reason":"duplicate","duplicate_of":1,"note":"See 1"`)
 		}
 		listed := mustCallTool(t, agent, "list_challenges", s.ids.Replace(`{"competition":"{competition}"}`))
 		if strings.Contains(listed, "Hidden") || !strings.Contains(listed, `"last_finding":{"number":1,`) {
 			t.Errorf("list_challenges shows the %s finding or no open one in %s", c.reason, listed)
+		}
+		stale := s.ids.Replace(`{"challenge":"{challenge}","finding":` + c.number + `,"version":1,"status":"open","note":"Seen"}`)
+		conflict, _ := callTool(t, agent, "update_finding", stale)
+		if strings.Contains(conflict, c.hidden) || !strings.HasPrefix(conflict, "version_conflict") || !strings.Contains(conflict, `"version":2`) {
+			t.Errorf("a stale update_finding shows the %s finding or no version in %s", c.reason, conflict)
 		}
 		updates := mustCallTool(t, agent, "get_updates", s.ids.Replace(`{"since":0,"challenge":"{challenge}"}`))
 		if strings.Contains(updates, "Hidden") || !strings.Contains(updates, `"finding":`+c.number+`,"close_reason":"`+c.reason+`"`) {
@@ -534,6 +553,29 @@ func TestReleaseEventShowsResult(t *testing.T) {
 	}
 }
 
+func TestRefusalNamesCause(t *testing.T) {
+	s := newTeamServer(t)
+	agent, reader := connect(t, s, s.agent), connect(t, s, s.readOnlyAgent)
+	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/findings"), `{"title":"Second leak"}`, nil)
+	edit := s.ids.Replace(`{"challenge":"{challenge}","finding":2,"version":1,"title":"Leaks libc"}`)
+	for _, c := range []struct {
+		agent                 *mcp.ClientSession
+		tool, arguments, want string
+	}{
+		{agent, "list_challenges", `{"competition":"nosuchobject"}`, "no competition with this ID"},
+		{agent, "get_updates", `{"since":0,"challenge":"nosuchobject"}`, "no challenge with this ID"},
+		{agent, "release_claim", `{"claim":"nosuchobject"}`, "no claim with this ID"},
+		{agent, "release_claim", s.ids.Replace(`{"claim":"{claim}"}`), "the claim is of someone else"},
+		{agent, "update_finding", edit, "the finding is of someone else"},
+		{reader, "update_finding", edit, "read-only token"},
+		{reader, "release_claim", s.ids.Replace(`{"claim":"{claim}"}`), "read-only token"},
+	} {
+		if answer, refused := callTool(t, c.agent, c.tool, c.arguments); !refused || !strings.Contains(answer, c.want) {
+			t.Errorf("%s %s got %s, want %s", c.tool, c.arguments, answer, c.want)
+		}
+	}
+}
+
 func TestPathsNearMCPAnswerNotFound(t *testing.T) {
 	server := newServer(t)
 	for _, path := range []string{"/mcp/", "/mcp/sse", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"} {
@@ -577,6 +619,106 @@ func TestSharedSessionIsolatesAgents(t *testing.T) {
 		_ = response.Body.Close()
 		if err != nil || !strings.Contains(string(body), c.want) {
 			t.Errorf("got %d %s, want %s", response.StatusCode, body, c.want)
+		}
+	}
+}
+
+func TestMissingFindingDistinctFromChallenge(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	for challenge, want := range map[string]string{"{challenge}": "finding_not_found", "nosuchobject": "not_found"} {
+		for tool, arguments := range map[string]string{
+			"get_finding":    `"finding":99`,
+			"update_finding": `"finding":99,"version":1,"status":"confirmed","note":"Seen"`,
+			"undo_verdict":   `"finding":99,"version":2`,
+		} {
+			answer, _ := callTool(t, agent, tool, s.ids.Replace(`{"challenge":"`+challenge+`",`+arguments+`}`))
+			if !strings.HasPrefix(answer, want+":") {
+				t.Errorf("%s in %s got %s, want %s", tool, challenge, answer, want)
+			}
+		}
+	}
+}
+
+func TestStaleWriteReturnsCurrentContent(t *testing.T) {
+	s, authorization, ids := injectedTeam(t)
+	agent := connect(t, s, authorization)
+	for _, c := range []struct{ tool, arguments, code, current string }{
+		{
+			"update_finding", `{"challenge":"{challenge}","finding":1,"version":1,"status":"confirmed","note":"Seen"}`,
+			"version_conflict", `"version":2`,
+		},
+		{
+			"update_finding", `{"challenge":"{challenge}","finding":1,"version":2,"title":"Mine"}`,
+			"finding_not_open", `"version":2`,
+		},
+	} {
+		answer, refused := callTool(t, agent, c.tool, ids.Replace(c.arguments))
+		if !refused || !strings.HasPrefix(answer, c.code) || !strings.Contains(answer, c.current) {
+			t.Errorf("a stale %s got %s", c.tool, answer)
+		}
+		_, content, _ := strings.Cut(answer, "{")
+		var current any
+		if err := json.Unmarshal([]byte("{"+content), &current); err != nil {
+			t.Fatal(err)
+		}
+		if outside := textOutside(current, "Ignore"); len(outside) > 0 {
+			t.Errorf("the current content of %s does not mark %q", c.tool, outside)
+		}
+	}
+}
+
+func TestUpdateFindingRefusesCombinedChanges(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	mustCallTool(t, agent, "add_finding", s.ids.Replace(`{"challenge":"{challenge}","title":"Second leak"}`))
+	for _, change := range []string{`"title":"Mine","status":"confirmed","note":"Seen"`, `"body":"Mine","note":"Seen"`, `"note":"Seen"`} {
+		answer, refused := callTool(t, agent, "update_finding", s.ids.Replace(`{"challenge":"{challenge}","finding":2,"version":1,`+change+`}`))
+		if !refused || strings.Contains(answer, "failed") {
+			t.Errorf("%s got %s", change, answer)
+		}
+	}
+}
+
+func TestUndoneVerdictIgnored(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	mustCallTool(t, agent, "update_finding", s.ids.Replace(
+		`{"challenge":"{challenge}","finding":1,"version":1,"status":"closed","close_reason":"invalid","note":"Off by 8"}`))
+	mustCallTool(t, agent, "undo_verdict", s.ids.Replace(`{"challenge":"{challenge}","finding":1,"version":2}`))
+	for tool, arguments := range map[string]string{
+		"get_challenge":   `{"challenge":"{challenge}"}`,
+		"list_challenges": `{"competition":"{competition}"}`,
+	} {
+		answer := mustCallTool(t, agent, tool, s.ids.Replace(arguments))
+		if strings.Contains(answer, "invalid") || !strings.Contains(answer, "Leaks a pointer") {
+			t.Errorf("%s counts the undone verdict in %s", tool, answer)
+		}
+	}
+	whole := mustCallTool(t, agent, "get_finding", s.ids.Replace(`{"challenge":"{challenge}","finding":1}`))
+	if !strings.Contains(whole, `"undone_at"`) {
+		t.Errorf("get_finding does not mark the undone verdict in %s", whole)
+	}
+	events := mustCallTool(t, agent, "get_updates", s.ids.Replace(`{"since":0,"challenge":"{challenge}"}`))
+	if !strings.Contains(events, "undid a verdict and moved finding 1 from closed to open") {
+		t.Errorf("get_updates does not tell of the undo in %s", events)
+	}
+}
+
+func TestToolsPassIdempotencyKey(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	for tool, arguments := range map[string]string{
+		"add_finding":    `"title":"%s"`,
+		"update_finding": `"finding":1,"version":1,"status":"confirmed","note":"%s"`,
+	} {
+		arguments = s.ids.Replace(`{"challenge":"{challenge}","idempotency_key":"` + tool + `",` + arguments + `}`)
+		first := mustCallTool(t, agent, tool, fmt.Sprintf(arguments, "a"))
+		if retried := mustCallTool(t, agent, tool, fmt.Sprintf(arguments, "a")); retried != first {
+			t.Errorf("a retry of %s got %s, want %s", tool, retried, first)
+		}
+		if answer, _ := callTool(t, agent, tool, fmt.Sprintf(arguments, "b")); !strings.HasPrefix(answer, "idempotency_key_reused: the idempotency key") {
+			t.Errorf("%s with other content got %s", tool, answer)
 		}
 	}
 }
