@@ -121,6 +121,8 @@ export type TeamEvent = {
     from?: Role | null
     to?: Role | null
     change?: string
+    /** The ID of the owner of a revoked agent. */
+    owner?: string
     /** By field, without values where they can be long. */
     changed?: Record<string, { from?: unknown; to?: unknown }>
   }

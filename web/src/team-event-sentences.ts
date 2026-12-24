@@ -43,6 +43,22 @@ export function describeTeamEvent(
         sentences: [data.name ? "inviteDeleted" : "unnamedInviteDeleted"],
         names: { ...names, invite: data.name },
       }
+    case "agent_added":
+      return {
+        sentences: ["agentAdded"],
+        names: { ...names, agent: data.name },
+      }
+    case "agent_revoked":
+      return {
+        sentences: [
+          data.owner === actor.user.id ? "agentRevoked" : "otherAgentRevoked",
+        ],
+        names: {
+          ...names,
+          agent: data.name,
+          member: users.get(data.owner ?? ""),
+        },
+      }
     case "competition_changed":
       return describeCompetitionChange(
         { ...names, competition: competitions.get(competition ?? "") },

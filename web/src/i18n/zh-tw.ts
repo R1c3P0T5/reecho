@@ -190,7 +190,7 @@ export const zhTW: Text = {
     title: "團隊動態",
     link: "動態",
     detail:
-      "團隊、成員、邀請與比賽的變更，成員與比賽以現在的名稱顯示。不包含題目的動態。",
+      "團隊、成員、邀請、agent token 與比賽的變更，成員與比賽以現在的名稱顯示。不包含題目的動態。",
     formerMember: "前成員",
     sentences: {
       teamCreated: "{actor} 建立了團隊 {to}",
@@ -209,6 +209,9 @@ export const zhTW: Text = {
       unnamedInviteAdded: "{actor} 建立了一個未命名的邀請",
       inviteDeleted: "{actor} 刪除了邀請 {invite}",
       unnamedInviteDeleted: "{actor} 刪除了一個未命名的邀請",
+      agentAdded: "{actor} 建立了 agent token {agent}",
+      agentRevoked: "{actor} 撤銷了自己的 agent token {agent}",
+      otherAgentRevoked: "{actor} 撤銷了 {member} 的 agent token {agent}",
       competitionAdded: "{actor} 新增了比賽 {competition}",
       competitionEdited: "{actor} 編輯了比賽 {competition}",
       competitionRenamed: "{actor} 把比賽名稱從 {from} 改為 {to}",
