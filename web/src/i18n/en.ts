@@ -100,6 +100,8 @@ export const en = {
     invalid_comment: `Enter some visible text, at most ${maxCommentBytes / 1024} KiB.`,
     finding_not_found: "There is no such finding on this challenge.",
     invalid_claim_note: "Use at most 200 characters and no control characters.",
+    invalid_claim_result:
+      "Use at most 200 characters and no control characters.",
     invalid_claim_minutes: "Choose from 5 minutes to 4 hours.",
     challenge_finished: "This challenge is solved or closed by now.",
     claim_ended: "This work has ended already. Start again to go on.",
@@ -610,6 +612,9 @@ export const en = {
   workTitle: "Start work",
   workNote: "Planned work",
   workNoteHint: "The whole team can read this. Do not put a flag in it.",
+  addWorkResult: "Add result",
+  workResult: "Result",
+  workResultMissing: "Enter the result.",
   workNoteMissing: "Enter the planned work, so that nobody repeats it.",
   workFinding: "Related finding (optional)",
   deadEnds: "Known dead ends",

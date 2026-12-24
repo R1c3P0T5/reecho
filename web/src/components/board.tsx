@@ -76,6 +76,7 @@ export function Board({ competition, board }: Props) {
           onClaim={claimAndShow}
           onRenew={board.renew}
           onRelease={board.release}
+          onReport={board.report}
         >
           <BoardColumns
             challenges={challenges}

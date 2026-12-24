@@ -35,7 +35,12 @@ export function ChallengeEventItem({ ref, event, challenge }: Props) {
           </span>{" "}
           <EventSummary event={event} claim={claim} />
         </p>
-        <EventDetails event={event} claim={claim} finding={finding} />
+        <EventDetails
+          event={event}
+          challenge={challenge}
+          claim={claim}
+          finding={finding}
+        />
       </div>
     </li>
   )

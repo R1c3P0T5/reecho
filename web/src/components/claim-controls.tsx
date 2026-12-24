@@ -28,6 +28,11 @@ type Props = {
   onClaim: (challenge: Challenge, work: ClaimDetails) => Promise<void>
   onRenew: (challenge: Challenge, claim: Claim) => Promise<void>
   onRelease: (challenge: Challenge, claim: Claim) => Promise<void>
+  onReport: (
+    challenge: Challenge,
+    claim: Claim,
+    result: string
+  ) => Promise<void>
   children: ReactNode
 }
 
@@ -38,6 +43,7 @@ export function ClaimControls({
   onClaim,
   onRenew,
   onRelease,
+  onReport,
   children,
 }: Props) {
   const text = useText()
@@ -82,9 +88,10 @@ export function ClaimControls({
   const release = useStableCallback((challenge: Challenge, claim: Claim) => {
     change(challenge, onRelease(challenge, claim), text.workEnded)
   })
+  const report = useStableCallback(onReport)
   const control: ClaimControl = useMemo(
-    () => ({ openClaimDialog, renew, release }),
-    [openClaimDialog, renew, release]
+    () => ({ openClaimDialog, renew, release, report }),
+    [openClaimDialog, renew, release, report]
   )
 
   async function claim(challenge: Challenge, work: ClaimDetails) {
