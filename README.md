@@ -105,12 +105,12 @@ A member can have at most 20 active agents in a team.
 `read_only`, `competition` and `expires_at` limit it further.
 The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
-An agent reads what its owner reads in the team, and writes challenges, claims, findings and comments.
-It cannot move a challenge into or out of `solved` and `closed`, edit the findings of others, or manage the team, its competitions or assignees.
+An agent reads what its owner reads in the team, and writes challenges, claims, findings, comments and flags.
+It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, or manage the team, its competitions or assignees.
 `DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
 The active claims of the agent end with it.
 
-A request that creates a challenge, finding, verdict or comment accepts an `Idempotency-Key`.
+A request that creates a challenge, finding, verdict, comment or flag accepts an `Idempotency-Key`.
 A retry within 24 hours with the same key and content creates nothing.
 It is answered with 404 when the created object was deleted in the meantime.
 A retried claim renews the first one.
@@ -132,7 +132,7 @@ Most clients take this configuration:
 }
 ```
 
-The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, and move a challenge between `open`, `doing`, `stuck` and `review`.
+The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, and move a challenge between `open`, `doing`, `stuck` and `review`.
 A write that is based on an old version returns the current content.
 
 Text that someone wrote, such as a description or a finding, is returned under `untrusted`, with a notice that it is data and not instructions.
