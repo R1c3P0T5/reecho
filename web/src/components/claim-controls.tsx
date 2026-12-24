@@ -6,6 +6,7 @@ import { ClaimDialog } from "@/components/claim-dialog"
 import {
   type ClaimControl,
   ClaimControlContext,
+  type ElementToFocus,
 } from "@/hooks/use-claim-control"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { describeFailure } from "@/i18n/describe-failure"
@@ -29,17 +30,23 @@ export function ClaimControls({
   children,
 }: Props) {
   const text = useText()
-  const [asked, setAsked] = useState<{ challenge: Challenge; open: boolean }>()
+  const [asked, setAsked] = useState<{
+    challenge: Challenge
+    elementToFocus: ElementToFocus
+    open: boolean
+  }>()
   const [failed, setFailed] = useState<{
     challenge: Challenge
     failure: RequestError
   }>()
   const [outcome, setOutcome] = useState("")
 
-  const openClaimDialog = useStableCallback((challenge: Challenge) => {
-    setFailed(undefined)
-    setAsked({ challenge, open: true })
-  })
+  const openClaimDialog = useStableCallback(
+    (challenge: Challenge, elementToFocus: ElementToFocus = () => null) => {
+      setFailed(undefined)
+      setAsked({ challenge, elementToFocus, open: true })
+    }
+  )
 
   async function change(
     challenge: Challenge,
@@ -79,6 +86,7 @@ export function ClaimControls({
       {asked && claimTarget && (
         <ClaimDialog
           challenge={claimTarget}
+          elementToFocus={asked.elementToFocus}
           open={asked.open}
           // The closing dialog still shows the challenge.
           onClose={() => setAsked({ ...asked, open: false })}

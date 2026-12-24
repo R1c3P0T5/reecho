@@ -1,17 +1,23 @@
+import type { Ref } from "react"
+
 import type { Claim } from "@/api"
 import { claimsByMember } from "@/claims"
 import { AgentLabel } from "@/components/agent-label"
 import { BranchStart } from "@/components/branch-start"
 import { ClaimItem } from "@/components/claim-item"
 import { MemberLabel } from "@/components/member-label"
+import { useViewer } from "@/hooks/use-viewer"
 
 type Props = {
   /** Those that run. An actor has one of them at most. */
   claims: Claim[]
+  /** The work of the viewer. */
+  ownItem?: Ref<HTMLDivElement>
 }
 
 /** Who works on a challenge now, with the agents below their owners. */
-export function WorkingMembers({ claims }: Props) {
+export function WorkingMembers({ claims, ownItem }: Props) {
+  const viewer = useViewer()
   return (
     <ul className="flex flex-col gap-1 text-muted-foreground leading-6 [--branch-left:--spacing(1.75)]">
       {claimsByMember(claims).map(({ user, own: [ownClaim], agents }) => (
@@ -19,6 +25,7 @@ export function WorkingMembers({ claims }: Props) {
           <div className="relative pt-2">
             {ownClaim ? (
               <ClaimItem
+                ref={user.id === viewer.id ? ownItem : undefined}
                 label={<MemberLabel name={user.name} />}
                 claim={ownClaim}
               />
