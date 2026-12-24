@@ -93,6 +93,8 @@ export const en = {
   newTeam: "New team",
   teamName: "Team name",
   teamNameMissing: "Enter a team name.",
+  dateTimeUnreadable: "Enter a date and time such as 2026-12-24 18:00.",
+  openCalendar: (label: string) => `Choose a date for ${label.toLowerCase()}`,
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
 
