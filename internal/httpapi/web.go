@@ -1,12 +1,14 @@
 package httpapi
 
 import (
+	"compress/gzip"
 	"io/fs"
 	"net/http"
 	"path"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
 
 	"github.com/R1c3P0T5/reecho/internal/log"
 )
@@ -17,7 +19,8 @@ func mountWeb(router chi.Router, files fs.FS) {
 		router.NotFound(frontendNotBuilt)
 		return
 	}
-	router.NotFound(serveWeb(files))
+	compress := middleware.Compress(gzip.DefaultCompression)
+	router.NotFound(compress(serveWeb(files)).ServeHTTP)
 }
 
 func frontendNotBuilt(w http.ResponseWriter, _ *http.Request) {
