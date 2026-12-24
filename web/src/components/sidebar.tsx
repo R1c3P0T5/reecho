@@ -3,7 +3,6 @@ import { PanelLeftIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
-import { MainNavigation } from "@/components/main-navigation"
 import { MenuChoice } from "@/components/menu-choice"
 import { SidebarMenu } from "@/components/sidebar-menu"
 import { sidebarModes, useSidebarMode } from "@/hooks/use-sidebar-mode"
@@ -11,7 +10,9 @@ import { useText } from "@/i18n/language"
 
 const motion = "transition-[width] duration-150 motion-reduce:transition-none"
 
-export function Sidebar({ children }: { children: ReactNode }) {
+type Props = { navigation: ReactNode; accountMenu: ReactNode }
+
+export function Sidebar({ navigation, accountMenu }: Props) {
   const text = useText()
   const [mode, changeMode] = useSidebarMode()
   return (
@@ -34,7 +35,7 @@ export function Sidebar({ children }: { children: ReactNode }) {
         )}
       >
         <Brand />
-        <MainNavigation />
+        {navigation}
         <div className="flex flex-col gap-1">
           <SidebarMenu Icon={PanelLeftIcon} label={text.sidebar.label}>
             <MenuChoice
@@ -47,7 +48,7 @@ export function Sidebar({ children }: { children: ReactNode }) {
               onChange={changeMode}
             />
           </SidebarMenu>
-          {children}
+          {accountMenu}
         </div>
       </aside>
       {/* Announces the Ctrl+B change. */}
