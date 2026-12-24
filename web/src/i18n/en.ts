@@ -86,12 +86,12 @@ export const en = {
     detail:
       "There is no page at this address, or it belongs to a team that you are not in.",
   },
+  noEvents: "Nothing recorded yet.",
+  showOlderEvents: "Show older",
   systemLog: {
     title: "System log",
     detail:
       "What happened to the accounts on this server, under their current names. Each client address is cleared after 180 days, and commands on the server have none.",
-    empty: "Nothing recorded yet.",
-    showOlder: "Show older entries",
     address: "Client address",
     // {actor}, {subject}, {inviter}, {from} and {to} stand for names.
     sentences: {

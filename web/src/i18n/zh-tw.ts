@@ -82,12 +82,12 @@ export const zhTW: Text = {
     title: "找不到頁面",
     detail: "這個網址沒有頁面，或是屬於你未加入的團隊。",
   },
+  noEvents: "還沒有紀錄。",
+  showOlderEvents: "顯示更早的紀錄",
   systemLog: {
     title: "系統紀錄",
     detail:
       "這台伺服器上的帳號紀錄，帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。",
-    empty: "還沒有紀錄。",
-    showOlder: "顯示更早的紀錄",
     address: "來源位址",
     sentences: {
       accountCreated: "在伺服器上建立了帳號 {subject}",
