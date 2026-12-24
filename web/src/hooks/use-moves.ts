@@ -23,6 +23,8 @@ type FailedMove = { challenge: Challenge; failure: RequestError }
 
 /** Asks for a note where the state has one, and moves the challenge at once otherwise. */
 export function useMoves(
+  /** The challenges as they are now. */
+  challenges: Challenge[],
   move: (
     challenge: Challenge,
     to: ChallengeState,
@@ -31,6 +33,14 @@ export function useMoves(
 ) {
   const [question, setQuestion] = useState<Question>()
   const [failed, setFailed] = useState<FailedMove>()
+
+  const latest = (moved: Challenge) =>
+    challenges.find(({ id }) => id === moved.id)
+
+  // It keeps the state that the user saw, so that the server refuses a move that another member changed.
+  const asked = question?.hasConflict
+    ? (latest(question.challenge) ?? question.challenge)
+    : question?.challenge
 
   async function requestMove(challenge: Challenge, to: ChallengeState) {
     setFailed(undefined)
@@ -44,26 +54,30 @@ export function useMoves(
   }
 
   /** Leaves a failure to the dialog, unless there is nothing left to move. */
-  async function answer(challenge: Challenge, to: NotedState, note: string) {
+  async function answer(note: string) {
+    if (!question || !asked) return
     try {
-      await move(challenge, to, note)
+      await move(asked, question.to, note)
     } catch (error) {
       const { code } = error as RequestError
       if (code === "state_changed") {
-        setQuestion((asked) => asked && { ...asked, hasConflict: true })
+        setQuestion((current) => current && { ...current, hasConflict: true })
       }
       if (!isGone(error)) throw error
-      setFailed({ challenge, failure: error as RequestError })
+      setFailed({ challenge: asked, failure: error as RequestError })
     }
   }
 
   return {
     requestMove,
-    question,
+    question: question && asked && { ...question, challenge: asked },
     answer,
     // The closing dialog still shows the question.
     closeQuestion: () => setQuestion(question && { ...question, open: false }),
-    failed,
+    failed: failed && { ...failed, latest: latest(failed.challenge) },
     dismissFailure: () => setFailed(undefined),
   }
 }
+
+/** What `useMoves` has to tell and to ask. */
+export type MoveOutcome = Omit<ReturnType<typeof useMoves>, "requestMove">

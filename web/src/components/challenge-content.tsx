@@ -21,7 +21,7 @@ export function ChallengeContent({ challenge, control }: Props) {
       )}
       <div className="page-split border-b pb-8">
         <div className="flex min-w-0 flex-col gap-6">
-          <ChallengeHeader challenge={challenge} />
+          <ChallengeHeader challenge={challenge} control={control} />
           <section aria-label={text.description}>
             {challenge.description ? (
               <Markdown headingsBelow={1}>{challenge.description}</Markdown>

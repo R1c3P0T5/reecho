@@ -8,8 +8,7 @@ import { BoardColumn } from "@/components/board-column"
 import { CollapsedColumn } from "@/components/collapsed-column"
 import { DraggedCard } from "@/components/dragged-card"
 import { DropPlaceholder } from "@/components/drop-placeholder"
-import { MoveFailure } from "@/components/move-failure"
-import { StateNote } from "@/components/state-note"
+import { MoveDialogs } from "@/components/move-dialogs"
 import { StateTabs } from "@/components/state-tabs"
 import type { BoardView } from "@/hooks/use-board-view"
 import { useCardDrag } from "@/hooks/use-card-drag"
@@ -63,18 +62,10 @@ export function BoardColumns({
   // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
   const { landCard } = useCardLanding()
-  const {
-    requestMove,
-    question,
-    answer,
-    closeQuestion,
-    failed,
-    dismissFailure,
-  } = useMoves(move)
+  const { requestMove, ...moves } = useMoves(all, move)
   const moveFromMenu = useStableCallback(startMove)
 
   const find = (id?: string) => challenges.find((each) => each.id === id)
-  const latest = ({ id }: Challenge) => all.find((each) => each.id === id)
   const dragged = find(drag?.challengeId)
   const target =
     dragged && drag?.over !== dragged.state ? drag?.over : undefined
@@ -129,10 +120,6 @@ export function BoardColumns({
       ?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }, [keyboardTarget])
 
-  // It keeps the state that the user saw, so that the server refuses a move that another member changed.
-  const asked = question?.hasConflict
-    ? (latest(question.challenge) ?? question.challenge)
-    : question?.challenge
   return (
     <>
       <p id="card-keys" className="sr-only">
@@ -213,25 +200,10 @@ export function BoardColumns({
       {dragged && drag?.origin && (
         <DraggedCard ref={draggedCard} challenge={dragged} from={drag.origin} />
       )}
-      {question && asked && (
-        <StateNote
-          state={question.to}
-          currentState={asked.state}
-          challengeName={asked.name}
-          open={question.open}
-          onClose={closeQuestion}
-          onSubmit={(note) => answer(asked, question.to, note)}
-          elementToFocus={() => cardOrHeading(asked.id)}
-        />
-      )}
-      {failed && (
-        <MoveFailure
-          challengeName={failed.challenge.name}
-          currentState={latest(failed.challenge)?.state}
-          failure={failed.failure}
-          onDismiss={dismissFailure}
-        />
-      )}
+      <MoveDialogs
+        moves={moves}
+        elementToFocus={({ id }) => cardOrHeading(id)}
+      />
     </>
   )
 }

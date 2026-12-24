@@ -309,7 +309,6 @@ export const zhTW: Text = {
   timeLeft: (time) => `剩餘 ${time}`,
   board: "看板",
   noChallenges: "還沒有題目。",
-  sentences: (first, second) => `${first}${second}`,
   notRefreshed: "無法更新，畫面上可能是舊的資料。",
   noMatchingChallenges: "沒有符合篩選條件的題目。",
   searchChallenges: "搜尋題名或分類",
@@ -362,6 +361,7 @@ export const zhTW: Text = {
   starting: "開始中",
   collapseColumn: (state) => `收合「${state}」`,
   expandColumn: (state, count) => `展開「${state}」，${count} 題`,
+  stateIs: (state) => `狀態：${state}`,
   moveTo: "移到",
   moving: "移動中",
   cardKeys:
@@ -373,6 +373,7 @@ export const zhTW: Text = {
   cardMoved: (challenge, state) => `${challenge} 已移到「${state}」。`,
   cardReturned: (challenge) => `${challenge} 已回到原位。`,
   listSeparator: "、",
+  sentences: (first, second) => `${first}${second}`,
   notMoved: "無法移動。",
   movedByOthers: (state) =>
     `沒有移動：其他人已先移動這道題目，目前在「${state}」。`,

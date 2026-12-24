@@ -363,7 +363,7 @@ export const getChallenge = (id: string) =>
 export const moveChallenge = (
   id: string,
   move: { from: ChallengeState; to: ChallengeState; note: string }
-) => requestJson<Challenge>("PUT", `/challenges/${id}/state`, move)
+) => requestJson<FullChallenge>("PUT", `/challenges/${id}/state`, move)
 
 export const claimWork = async (challengeId: string, work: ClaimDetails) => {
   const path = `/challenges/${challengeId}/claims`
