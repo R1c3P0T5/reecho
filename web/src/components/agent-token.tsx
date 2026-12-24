@@ -1,4 +1,5 @@
 import { CopyField } from "@/components/copy-field"
+import { McpConfiguration } from "@/components/mcp-configuration"
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogDescription } from "@/components/ui/dialog"
 import { useText } from "@/i18n/language"
@@ -11,6 +12,7 @@ export function AgentToken({ token }: { token: string }) {
         {text.agentCreated.detail}
       </DialogDescription>
       <CopyField label={text.agentCreated.token} value={token} />
+      <McpConfiguration token={token} />
       <DialogClose render={<Button size="lg" className="self-end" />}>
         {text.done}
       </DialogClose>

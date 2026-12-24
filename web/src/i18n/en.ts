@@ -340,6 +340,10 @@ export const en = {
       "Copy the token now: it cannot be shown again. Anyone who has it can act for you in the team.",
     token: "Agent token",
   },
+  mcpConfiguration: {
+    title: "MCP configuration",
+    hint: "For Claude Code, Cursor and Gemini CLI. Other clients may need another format. It holds the token.",
+  },
   revoke: "Revoke",
   revoking: "Revoking",
   revokeAgent: {
