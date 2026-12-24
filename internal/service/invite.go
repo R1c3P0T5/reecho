@@ -35,7 +35,7 @@ func (s *Service) CreateInvite(
 		if err := authorizeInTeam(tx, actor, manageInvites, draft.TeamID); err != nil {
 			return err
 		}
-		now := time.Now()
+		now := tx.Now()
 		if err := validateInvite(&draft, now); err != nil {
 			return err
 		}
@@ -74,7 +74,7 @@ func (s *Service) Invites(ctx context.Context, actor Actor, teamID string) (invi
 		if err := authorizeInTeam(tx, actor, manageInvites, teamID); err != nil {
 			return err
 		}
-		invites, err = tx.Invites(teamID, time.Now())
+		invites, err = tx.Invites(teamID, tx.Now())
 		return err
 	})
 	return invites, err
@@ -220,7 +220,7 @@ func acceptInvite(tx *store.Tx, invite model.Invite, guest Actor) error {
 }
 
 func usableInvite(tx *store.Tx, token string) (model.Invite, error) {
-	invite, err := tx.InviteByToken(hashToken(token), time.Now())
+	invite, err := tx.InviteByToken(hashToken(token), tx.Now())
 	if errors.Is(err, store.ErrNotFound) {
 		return model.Invite{}, ErrUnusableInvite
 	}

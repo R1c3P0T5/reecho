@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"net/url"
+	"time"
 )
 
 //go:embed migrations/*.sql
@@ -23,7 +24,7 @@ func migrate(ctx context.Context, path string, files fs.FS) (err error) {
 		return err
 	}
 	defer func() { err = errors.Join(err, db.Close()) }()
-	return transact(ctx, db, func(tx *Tx) error { return tx.applyMigrations(files) })
+	return transact(ctx, db, time.Now, func(tx *Tx) error { return tx.applyMigrations(files) })
 }
 
 func (t *Tx) applyMigrations(files fs.FS) error {

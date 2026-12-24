@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"net/url"
 	"os"
+	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -21,11 +22,14 @@ var ErrNotFound = errors.New("not found")
 type Store struct {
 	read  *sql.DB
 	write *sql.DB
+	// Now is the clock, which tests replace.
+	Now func() time.Time
 }
 
 type Tx struct {
 	ctx context.Context
 	tx  *sql.Tx
+	now time.Time
 }
 
 func Open(ctx context.Context, path string) (*Store, error) {
@@ -46,7 +50,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if err != nil {
 		return nil, errors.Join(err, write.Close())
 	}
-	return &Store{read: read, write: write}, nil
+	return &Store{read: read, write: write, Now: time.Now}, nil
 }
 
 func connect(path string, connections int, options url.Values) (*sql.DB, error) {
@@ -86,21 +90,21 @@ func (s *Store) Ping(ctx context.Context) error {
 }
 
 func (s *Store) Read(ctx context.Context, fn func(*Tx) error) error {
-	return transact(ctx, s.read, fn)
+	return transact(ctx, s.read, s.Now, fn)
 }
 
 func (s *Store) Write(ctx context.Context, fn func(*Tx) error) error {
-	return transact(ctx, s.write, fn)
+	return transact(ctx, s.write, s.Now, fn)
 }
 
-func transact(ctx context.Context, db *sql.DB, fn func(*Tx) error) error {
+func transact(ctx context.Context, db *sql.DB, now func() time.Time, fn func(*Tx) error) error {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := fn(&Tx{ctx: ctx, tx: tx}); err != nil {
+	if err := fn(&Tx{ctx: ctx, tx: tx, now: now()}); err != nil {
 		return cmp.Or(ctx.Err(), err)
 	}
 	// database/sql rolls back when the context ends, and the commit then fails with ErrTxDone.
@@ -109,6 +113,9 @@ func transact(ctx context.Context, db *sql.DB, fn func(*Tx) error) error {
 	}
 	return nil
 }
+
+// Now is the same time for the whole transaction, read once the transaction has begun.
+func (t *Tx) Now() time.Time { return t.now }
 
 func (t *Tx) row(query string, args ...any) row {
 	return row{t.tx.QueryRowContext(t.ctx, query, args...)}
