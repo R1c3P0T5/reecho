@@ -30,6 +30,7 @@ type idempotencyKey string
 var inputSchemas = map[reflect.Type]*jsonschema.Schema{
 	reflect.TypeFor[idempotencyKey]():       {Type: "string", MaxLength: new(200)},
 	reflect.TypeFor[claimedFinding]():       {Types: []string{"integer", "null"}},
+	reflect.TypeFor[workState]():            {Type: "string", Enum: []any{"open", "doing", "stuck", "review"}},
 	reflect.TypeFor[model.FindingStatus]():  {Type: "string", Enum: []any{"open", "confirmed", "closed"}},
 	reflect.TypeFor[model.CloseReason]():    {Type: "string", Enum: []any{"dead_end", "invalid", "duplicate"}},
 	reflect.TypeFor[model.ChallengeState](): {Type: "string", Enum: []any{"open", "doing", "stuck", "review", "solved", "closed"}},

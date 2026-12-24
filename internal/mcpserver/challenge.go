@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -13,6 +14,21 @@ import (
 type getChallengeInput struct {
 	Challenge string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
 	Full      bool   `json:"full,omitempty" jsonschema:"Return the whole description and comments, however long. Findings stay cut"`
+}
+
+// workState is a state that an agent may move a challenge from and to.
+type workState string
+
+type moveChallengeInput struct {
+	Challenge string    `json:"challenge" jsonschema:"The ID of the challenge"`
+	From      workState `json:"from" jsonschema:"The state that you read"`
+	To        workState `json:"to" jsonschema:"open: nobody works on it. doing: someone does. stuck: tried without progress, needs help. review: has a result that a person must check"`
+	Note      string    `json:"note,omitempty" jsonschema:"One line that replaces the state note, such as where you are stuck. An absent note clears it. Never a flag"`
+}
+
+type challengeState struct {
+	State     model.ChallengeState `json:"state"`
+	StateNote *untrustedText       `json:"state_note,omitempty"`
 }
 
 type challenge struct {
@@ -56,6 +72,36 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"Keep it apart from the cursor of a get_updates without a challenge.",
 		Annotations: reads,
 	}, t.getChallenge)
+	addTool(t, server, mcp.Tool{
+		Name: "move_challenge",
+		Description: "Move a challenge between open, doing, stuck and review. " +
+			"Only people move a challenge into or out of solved and closed. " +
+			"When the challenge is no longer in the state from, the result shows its current state.",
+		Annotations: changes,
+	}, t.moveChallenge)
+}
+
+func (t tools) moveChallenge(ctx context.Context, actor service.Actor, input moveChallengeInput) (challengeState, error) {
+	moved, err := t.service.MoveChallenge(ctx, actor, input.Challenge,
+		model.ChallengeState(input.From), model.ChallengeState(input.To), input.Note)
+	if !errors.Is(err, service.ErrStateChanged) && !errors.Is(err, service.ErrForbidden) {
+		return newChallengeState(moved), err
+	}
+	current, _, readErr := t.service.Challenge(ctx, actor, input.Challenge)
+	if readErr != nil {
+		return challengeState{}, readErr
+	}
+	if current.State == model.StateSolved || current.State == model.StateClosed {
+		err = service.ErrChallengeFinished
+	}
+	if errors.Is(err, service.ErrForbidden) {
+		return challengeState{}, err
+	}
+	return challengeState{}, conflict{err, newChallengeState(current)}
+}
+
+func newChallengeState(c model.Challenge) challengeState {
+	return challengeState{State: c.State, StateNote: optionalText(c.StateNote)}
 }
 
 func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getChallengeInput) (challenge, error) {
