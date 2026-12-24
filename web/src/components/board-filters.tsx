@@ -3,10 +3,12 @@ import { useRef } from "react"
 import type { Challenge } from "@/api"
 import { type BoardFilter, isFiltering, noFilter } from "@/board-filter"
 import { categoriesOf, knownCategory } from "@/categories"
+import { isUnclaimed } from "@/claims"
 import { BoardSearch } from "@/components/board-search"
 import { FilterMenu } from "@/components/filter-menu"
 import { Button } from "@/components/ui/button"
 import { useMemberNames } from "@/hooks/use-member-names"
+import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -19,6 +21,7 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
   const text = useText()
   const memberNames = useMemberNames()
   const search = useRef<HTMLInputElement>(null)
+  const now = useNow()
   const categories = categoriesOf(challenges)
 
   function clear() {
@@ -48,6 +51,17 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
         value={filter.assignee}
         onChange={(assignee) => onChange({ assignee })}
       />
+      <Button
+        variant="outline"
+        aria-pressed={filter.unclaimed !== ""}
+        className="border-input font-normal aria-pressed:border-foreground aria-pressed:bg-secondary"
+        onClick={() => onChange({ unclaimed: filter.unclaimed ? "" : "true" })}
+      >
+        {text.unclaimed}
+        <span className="text-muted-foreground tabular-nums">
+          {challenges.filter((each) => isUnclaimed(each, now)).length}
+        </span>
+      </Button>
       {isFiltering(filter) && (
         <Button variant="ghost" onClick={clear}>
           {text.clearFilters}
