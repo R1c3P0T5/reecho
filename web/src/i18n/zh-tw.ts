@@ -92,6 +92,11 @@ export const zhTW: Text = {
       "尚未儲存：你停留在此頁時，連線被更改了。請看上方的說明後再儲存一次。",
     server_key_missing:
       "伺服器缺少保護憑證的金鑰。請系統管理員還原資料目錄中的 server.key。",
+    already_managed_by_ctfd: "這一題已由 CTFd 管理，請重新整理頁面。",
+    ctfd_challenge_not_found:
+      "從 CTFd 同步來的那一題已經不在，請再同步一次後確認。",
+    ctfd_duplicate_in_use:
+      "已經有人處理過從 CTFd 同步來的那一題，Reecho 不會合併兩題。請保留那一題，並關閉或刪除這一題。",
     ctfd_credential_rejected:
       "CTFd 或它前面的 proxy 拒絕了這個憑證。請確認複製完整且沒有過期，或重新產生一個。",
     ctfd_forbidden:
@@ -324,7 +329,34 @@ export const zhTW: Text = {
       submit: "檢查並連接",
       submitting: "檢查中",
     },
+    nameConflicts: {
+      title: "同名題目",
+      reason:
+        "團隊的這些題目與 CTFd 上的題目同名，但 Reecho 無法判斷是不是同一題。是同一題請連結，不是則請關閉或改名。",
+      describe: ({ category, points }) =>
+        [
+          category || "未分類",
+          points === null ? "沒有分數" : `${points} 分`,
+        ].join("，"),
+      link: "連結",
+      linkNamed: (name) => `連結 ${name}`,
+      linking: "連結中",
+      linkTitle: "連結到 CTFd 上的題目",
+      consequence: (becomesSolved) =>
+        [
+          "這一題會保留負責人與紀錄，其他內容改用 CTFd 上的。同步時新增的那一題會被刪除。",
+          becomesSolved === undefined
+            ? "如果團隊已在 CTFd 上解出它，它也會移到「已解出」，進行中的處理會結束。"
+            : becomesSolved
+              ? "團隊已在 CTFd 上解出它，所以它也會移到「已解出」，進行中的處理會結束。"
+              : "狀態不變。",
+          "此操作無法復原。",
+        ].join(""),
+      onCTFd: "CTFd 上的題目",
+      linked: (name) => `${name} 現在由 CTFd 管理。`,
+    },
   },
+  noLongerAvailable: (name) => `${name}（已無法使用）`,
   newCompetition: "新增比賽",
   editCompetition: "編輯比賽",
   competitionName: "比賽名稱",
@@ -470,7 +502,6 @@ export const zhTW: Text = {
   readOnly: "唯讀",
   agentLifetime: "有效期限",
   neverExpires: "不會到期",
-  noLongerAvailable: (name) => `${name}（已無法使用）`,
   expired: "已到期",
   lastUsed: "上次使用",
   neverUsed: "從未使用",
