@@ -110,6 +110,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	draft.Name = "Baby pwn"
 	challenge, err := s.CreateChallenge(t.Context(), captain, draft)
 	must(err)
+	addFinding(t, s, captain, challenge.ID, "Leaks a pointer")
 	// The second round changes nothing.
 	for range 2 {
 		// Both are captains there already, unlike the member in the team.
@@ -139,6 +140,10 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		_, err = s.MoveChallenge(t.Context(), captain, challenge.ID, model.StateOpen, model.StateClosed, "Broken")
 		must(err)
 		must(s.Assign(t.Context(), captain, challenge.ID, member.user.ID))
+		finding := findingsOf(t, s, captain, challenge.ID)[0]
+		_, err = s.EditFinding(t.Context(), captain, challenge.ID, 1,
+			model.FindingEdit{Version: finding.Version, Title: new("Leaks the stack"), Body: new("With `%p`")})
+		must(err)
 	}
 	for range 2 {
 		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
@@ -157,6 +162,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`invite_deleted {"invite":"UNUSED","name":"Unused"}`,
 		`competition_changed {"change":"added","handle":"ctf","name":"CTF"}`,
 		`challenge_added {"name":"Baby pwn"}`,
+		`finding_added {"finding":1}`,
 		`team_changed {"changed":{"handle":{"from":"team","to":"renamed"},"name":{"from":"Team","to":"Renamed"}}}`,
 		`member_changed {"from":"member","to":"captain","user":"MEMBER"}`,
 		`competition_changed {"change":"updated","changed":{` +
@@ -169,6 +175,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 			`"name":{"from":"Baby pwn","to":"Papa pwn"},"points":{"from":null,"to":100}},"version":2}`,
 		`challenge_moved {"from":"open","note":"Broken","to":"closed"}`,
 		`assigned {"user":"MEMBER"}`,
+		`finding_edited {"finding":1}`,
 		`unassigned {"user":"MEMBER"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
 		`competition_changed {"change":"deleted","handle":"quals","name":"CTF"}`,

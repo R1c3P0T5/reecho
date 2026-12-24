@@ -63,7 +63,10 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 		return challenge, err
 	}
 	challenge.UpdatedAt = time.Unix(updatedAt, 0).UTC()
-	challenge.Claims, err = t.Claims(challengeID)
+	if challenge.Claims, err = t.Claims(challengeID); err != nil {
+		return challenge, err
+	}
+	challenge.Findings, err = t.findings(challengeID)
 	return challenge, err
 }
 

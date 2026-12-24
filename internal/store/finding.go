@@ -1,0 +1,86 @@
+package store
+
+import (
+	"encoding/json"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+// CreateFinding keeps the version of the challenge, which tells later whether the challenge has changed since.
+func (t *Tx) CreateFinding(challenge model.Challenge, f model.Finding) error {
+	basedOn, err := json.Marshal(f.BasedOn)
+	if err != nil {
+		return err
+	}
+	return t.exec(`INSERT INTO findings
+		(challenge_id, number, title, body, based_on, user_id, at, challenge_version, status, version)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		challenge.ID, f.Number, f.Title, f.Body, string(basedOn), f.Actor.User.ID, f.At.Unix(),
+		challenge.Version, f.Status, f.Version)
+}
+
+func (t *Tx) UpdateFinding(challengeID string, f model.Finding) error {
+	basedOn, err := json.Marshal(f.BasedOn)
+	if err != nil {
+		return err
+	}
+	return t.exec(`UPDATE findings SET title = ?, body = ?, based_on = ?, status = ?, version = ?
+		WHERE challenge_id = ? AND number = ?`,
+		f.Title, f.Body, string(basedOn), f.Status, f.Version, challengeID, f.Number)
+}
+
+// AddFindingRevision copies the finding as it is now, before the edit of the user.
+func (t *Tx) AddFindingRevision(challengeID string, number int64, userID string, at time.Time) error {
+	return t.exec(`INSERT INTO finding_revisions
+		(challenge_id, finding, version, title, body, based_on, user_id, at)
+		SELECT challenge_id, number, version, title, body, based_on, ?, ?
+		FROM findings WHERE challenge_id = ? AND number = ?`,
+		userID, at.Unix(), challengeID, number)
+}
+
+// FindingRevisions returns the replaced versions of the finding, oldest first.
+func (t *Tx) FindingRevisions(challengeID string, number int64) ([]model.FindingRevision, error) {
+	return list(t, func(row scanner, r *model.FindingRevision) error {
+		var basedOn []byte
+		var at int64
+		err := row.Scan(&r.Version, &r.Title, &r.Body, &basedOn, &r.Replaced.Actor.User.ID, &r.Replaced.Actor.User.Name, &at)
+		if err != nil {
+			return err
+		}
+		r.Replaced.At = time.Unix(at, 0).UTC()
+		return json.Unmarshal(basedOn, &r.BasedOn)
+	}, `SELECT r.version, r.title, r.body, r.based_on, u.id, u.name, r.at
+		FROM finding_revisions r JOIN users u ON u.id = r.user_id
+		WHERE r.challenge_id = ? AND r.finding = ? ORDER BY r.version`, challengeID, number)
+}
+
+func (t *Tx) findings(challengeID string) ([]model.Finding, error) {
+	return list(t, scanFinding, `SELECT f.number, f.title, f.body, f.based_on, u.id, u.name, f.at, f.status, f.version,
+			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, r.at
+		FROM findings f
+		JOIN users u ON u.id = f.user_id
+		JOIN challenges h ON h.id = f.challenge_id
+		LEFT JOIN finding_revisions r ON r.challenge_id = f.challenge_id AND r.finding = f.number AND r.version =
+			(SELECT max(version) FROM finding_revisions WHERE challenge_id = f.challenge_id AND finding = f.number)
+		LEFT JOIN users editor ON editor.id = r.user_id
+		WHERE f.challenge_id = ? ORDER BY f.number`, challengeID)
+}
+
+func scanFinding(row scanner, f *model.Finding) error {
+	var basedOn []byte
+	var at int64
+	var editorID, editorName *string
+	var editedAt *int64
+	err := row.Scan(&f.Number, &f.Title, &f.Body, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name, &at,
+		&f.Status, &f.Version, &f.BeforeUpdate, &editorID, &editorName, &editedAt)
+	if err != nil {
+		return err
+	}
+	f.At = time.Unix(at, 0).UTC()
+	if editedAt != nil {
+		f.LastEdit = &model.FindingEditor{At: time.Unix(*editedAt, 0).UTC()}
+		f.LastEdit.Actor.User = model.UserIdentity{ID: *editorID, Name: *editorName}
+	}
+	return json.Unmarshal(basedOn, &f.BasedOn)
+}

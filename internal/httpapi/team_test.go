@@ -41,6 +41,9 @@ var teamRoutes = []struct {
 	{route: "POST /challenges/{challenge}/claims", body: `{"note":"Leak libc"}`},
 	{route: "POST /claims/{claim}/renew"},
 	{route: "POST /claims/{claim}/release", body: `{"result":"Leaked"}`},
+	{route: "POST /challenges/{challenge}/findings", body: `{"title":"Second leak","based_on":[1]}`},
+	{route: "PATCH /challenges/{challenge}/findings/{finding}", body: `{"version":1,"title":"Leaks the stack"}`},
+	{route: "GET /challenges/{challenge}/findings/{finding}/revisions"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
@@ -85,6 +88,8 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"handle":"others-ctf","name":"Others CTF"}`, &otherCompetition)
 	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/challenges", `{"name":"Others pwn"}`, &otherChallenge)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/claims", `{"note":"Others leak"}`, nil)
+	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/findings", `{"title":"Others leak"}`, nil)
+	s.must(t, s.admin, "PATCH /challenges/"+otherChallenge.ID+"/findings/1", `{"version":1,"title":"Others leak 2"}`, nil)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)
@@ -106,10 +111,12 @@ func newTeamServer(t *testing.T) teamServer {
 
 	var claimed model.ClaimedWork
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/claims", "", &claimed)
+	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/findings", `{"title":"Leaks a pointer"}`, nil)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
+		"{finding}", "1",
 	)
 	return s
 }
@@ -161,7 +168,8 @@ func (s teamServer) otherTeam(t *testing.T) string {
 	var seen strings.Builder
 	for _, path := range []string{
 		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/competitions", "/teams/{team}/events",
-		"/challenges/{challenge}", "/competitions/{competition}", "/competitions/{competition}/board",
+		"/challenges/{challenge}", "/challenges/{challenge}/findings/1/revisions",
+		"/competitions/{competition}", "/competitions/{competition}/board",
 	} {
 		status, answer := s.call(t, s.admin, "GET "+s.otherIDs.Replace(path), "")
 		if status != http.StatusOK {
@@ -177,7 +185,8 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	otherTeam := s.otherTeam(t)
 	placeholder := regexp.MustCompile(`{\w+}`)
 	for _, r := range teamRoutes {
-		route, missing := s.ids.Replace(r.route), placeholder.ReplaceAllString(r.route, "nosuchobject")
+		route := s.ids.Replace(r.route)
+		missing := placeholder.ReplaceAllString(strings.ReplaceAll(r.route, "{finding}", "999"), "nosuchobject")
 		_, notFound := s.call(t, s.captain, missing, r.body)
 		for name, cookie := range map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin} {
 			if status, answer := s.call(t, cookie, route, r.body); status != http.StatusNotFound || answer != notFound {

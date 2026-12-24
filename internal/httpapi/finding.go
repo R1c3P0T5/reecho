@@ -1,0 +1,97 @@
+package httpapi
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+type addFindingInput struct {
+	ChallengeID string `path:"challenge"`
+	Body        struct {
+		Title   string  `json:"title" doc:"One line that says what was found"`
+		Body    string  `json:"body,omitempty" doc:"Markdown"`
+		BasedOn []int64 `json:"based_on,omitempty" doc:"The numbers of the earlier findings that it builds on, at most 20"`
+	}
+}
+
+type findingInput struct {
+	ChallengeID string `path:"challenge"`
+	Number      int64  `path:"finding"`
+}
+
+type editFindingInput struct {
+	ChallengeID string `path:"challenge"`
+	Number      int64  `path:"finding"`
+	Body        struct {
+		Version int64                `json:"version" doc:"The version that the edit is based on"`
+		Title   nonNullEdit[string]  `json:"title,omitzero"`
+		Body    nonNullEdit[string]  `json:"body,omitzero" doc:"Markdown"`
+		BasedOn nonNullEdit[[]int64] `json:"based_on,omitzero" doc:"At most 20 numbers. An empty list clears it"`
+	}
+}
+
+type findingOutput struct {
+	Body model.Finding
+}
+
+type findingRevisionsOutput struct {
+	Body []model.FindingRevision
+}
+
+func (v v1) registerFindings(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID:   "add-finding",
+		Method:        http.MethodPost,
+		Path:          "/challenges/{challenge}/findings",
+		Summary:       "Add a finding to a challenge",
+		DefaultStatus: http.StatusCreated,
+		Errors:        teamErrors,
+	}, v.addFinding)
+	huma.Register(api, huma.Operation{
+		OperationID: "edit-finding",
+		Method:      http.MethodPatch,
+		Path:        "/challenges/{challenge}/findings/{finding}",
+		Summary:     "Change the given fields of an open finding",
+		Errors:      challengeWriteErrors,
+	}, v.editFinding)
+	huma.Register(api, huma.Operation{
+		OperationID: "list-finding-revisions",
+		Method:      http.MethodGet,
+		Path:        "/challenges/{challenge}/findings/{finding}/revisions",
+		Summary:     "List the content that each edit of a finding replaced, oldest first",
+		Errors:      teamErrors,
+	}, v.findingRevisions)
+}
+
+func (v v1) addFinding(ctx context.Context, input *addFindingInput) (*findingOutput, error) {
+	draft := model.Finding{Title: input.Body.Title, Body: input.Body.Body, BasedOn: input.Body.BasedOn}
+	finding, err := v.service.AddFinding(ctx, actorFrom(ctx), input.ChallengeID, draft)
+	if err != nil {
+		return nil, err
+	}
+	return &findingOutput{Body: finding}, nil
+}
+
+func (v v1) editFinding(ctx context.Context, input *editFindingInput) (*findingOutput, error) {
+	edit := model.FindingEdit{Version: input.Body.Version, Title: input.Body.Title.value, Body: input.Body.Body.value}
+	if basedOn := input.Body.BasedOn.value; basedOn != nil {
+		edit.BasedOn = *basedOn
+	}
+	finding, err := v.service.EditFinding(ctx, actorFrom(ctx), input.ChallengeID, input.Number, edit)
+	if err != nil {
+		return nil, err
+	}
+	return &findingOutput{Body: finding}, nil
+}
+
+func (v v1) findingRevisions(ctx context.Context, input *findingInput) (*findingRevisionsOutput, error) {
+	revisions, err := v.service.FindingRevisions(ctx, actorFrom(ctx), input.ChallengeID, input.Number)
+	if err != nil {
+		return nil, err
+	}
+	return &findingRevisionsOutput{Body: revisions}, nil
+}
