@@ -54,7 +54,8 @@ export const en = {
     already_logged_in: "You are already logged in.",
     already_member: "You are already in this team.",
     name_taken: "This name is taken. Choose another one.",
-    invalid_name: "Use 1 to 32 letters, digits, dots, dashes or underscores.",
+    invalid_name:
+      "Use 1 to 32 letters, digits, dots, dashes or underscores, and not just one or two dots.",
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",

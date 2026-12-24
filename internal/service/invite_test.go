@@ -123,3 +123,19 @@ func TestExpiredInviteIsRefused(t *testing.T) {
 		t.Errorf("%d invites listed, want only the usable one", len(invites))
 	}
 }
+
+func TestDotsAreNoName(t *testing.T) {
+	s := openEmptyService(t)
+	for _, name := range []string{".", ".."} {
+		if _, err := s.CreateFirstUser(t.Context(), name, firstPassword); !errors.Is(err, ErrInvalidName) {
+			t.Errorf("a first account named %s got %v", name, err)
+		}
+	}
+	captain := addUser(t, s, "captain")
+	token := addInvite(t, s, captain, addTeam(t, s, captain))
+	for _, name := range []string{".", ".."} {
+		if _, _, err := s.SignUp(t.Context(), Actor{}, token, name, firstPassword); !errors.Is(err, ErrInvalidName) {
+			t.Errorf("a sign-up as %s got %v", name, err)
+		}
+	}
+}

@@ -51,7 +51,8 @@ export const zhTW: Text = {
     already_logged_in: "你已經登入。",
     already_member: "你已經在這個團隊中。",
     name_taken: "這個名稱已有人使用，請換一個。",
-    invalid_name: "請使用 1 到 32 個英文字母、數字、句點、連字號或底線。",
+    invalid_name:
+      "請使用 1 到 32 個英文字母、數字、句點、連字號或底線，且不能只有一或兩個句點。",
     not_found: "這個項目已不存在，或你已不在團隊中。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",

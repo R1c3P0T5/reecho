@@ -35,7 +35,7 @@ While the database has no account, `reecho serve` creates a system administrator
 
 | Variable | Value | Default |
 | --- | --- | --- |
-| `REECHO_ADMIN_NAME` | 1 to 32 letters, digits, dots, dashes or underscores | `admin` |
+| `REECHO_ADMIN_NAME` | 1 to 32 letters, digits, dots, dashes or underscores, not just one or two dots | `admin` |
 | `REECHO_ADMIN_PASSWORD` | 8 characters to 1024 bytes, never printed | Random, printed once to standard output |
 
 The password must be changed at the first login.

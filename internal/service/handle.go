@@ -14,8 +14,7 @@ var (
 
 // checkHandle accepts a handle that the object with the given ID already has.
 func checkHandle(handle, ownID string, findByHandle func(handle string) (id string, err error)) error {
-	// Browsers resolve . and .. in an address.
-	if !namePattern.MatchString(handle) || handle == "." || handle == ".." {
+	if !isValidName(handle) {
 		return ErrInvalidHandle
 	}
 	owner, err := findByHandle(handle)
