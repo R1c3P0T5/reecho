@@ -44,6 +44,8 @@ export const en = {
     invalid_handle:
       "Use 1 to 32 letters, digits, dots, dashes or underscores, and not just one or two dots.",
     handle_taken: "This address name is taken. Choose another one.",
+    version_conflict:
+      "Someone else has changed this. Copy what you want to keep, then close this and open it again.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
     last_captain:

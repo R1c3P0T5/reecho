@@ -47,7 +47,7 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/events?challenge={otherChallenge}"},
 	{route: "GET /teams/{team}/competitions"},
 	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`},
-	{route: "PATCH /competitions/{competition}", body: `{"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`},
+	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`},
 	{route: "GET /competitions/{competition}"},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},

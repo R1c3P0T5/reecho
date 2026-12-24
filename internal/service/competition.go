@@ -67,21 +67,28 @@ func (s *Service) UpdateCompetition(
 		if err != nil {
 			return err
 		}
+		if edit.Version != current.Version {
+			return ErrVersionConflict
+		}
 		edited := applyCompetitionEdit(current, edit)
 		if err := checkCompetition(tx, &edited); err != nil {
 			return err
 		}
+		changed := changedCompetitionFields(current, edited)
+		if len(changed) == 0 {
+			updated = current
+			return nil
+		}
+		edited.Version++
 		if err := tx.UpdateCompetition(edited); err != nil {
 			return err
 		}
 		if updated, err = tx.Competition(competitionID); err != nil {
 			return err
 		}
-		changed := changedCompetitionFields(current, updated)
-		if len(changed) == 0 {
-			return nil
-		}
-		return recordCompetition(tx, actor, updated, model.EventData{"change": "updated", "changed": changed})
+		return recordCompetition(tx, actor, updated, model.EventData{
+			"change": "updated", "version": updated.Version, "changed": changed,
+		})
 	})
 	return updated, err
 }
@@ -184,11 +191,19 @@ func checkCompetition(tx *store.Tx, c *model.Competition) (err error) {
 	if !hasJSONYear(c.StartsAt) || !hasJSONYear(c.EndsAt) {
 		return ErrInvalidTimes
 	}
-	// The database keeps whole seconds.
-	if c.StartsAt != nil && c.EndsAt != nil && c.EndsAt.Unix() <= c.StartsAt.Unix() {
+	c.StartsAt, c.EndsAt = wholeSeconds(c.StartsAt), wholeSeconds(c.EndsAt)
+	if c.StartsAt != nil && c.EndsAt != nil && !c.EndsAt.After(*c.StartsAt) {
 		return ErrInvalidTimes
 	}
 	return checkCompetitionDetails(c)
+}
+
+// wholeSeconds returns the time as the database keeps it.
+func wholeSeconds(t *time.Time) *time.Time {
+	if t == nil {
+		return nil
+	}
+	return new(time.Unix(t.Unix(), 0).UTC())
 }
 
 // An offset can move a valid time outside the years that time.Time encodes as JSON.

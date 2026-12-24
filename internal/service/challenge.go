@@ -28,7 +28,7 @@ var (
 		"the connection must have at most %d characters and no line breaks or control characters", maxConnectionCharacters)
 	ErrInvalidDescription = fmt.Errorf("the description must have at most %d bytes", maxDescriptionBytes)
 	ErrInvalidPoints      = fmt.Errorf("the points must be from 0 to %d", maxPoints)
-	ErrVersionConflict    = errors.New("the challenge has changed since this version")
+	ErrVersionConflict    = errors.New("there is a newer version than the given one")
 )
 
 func (s *Service) Challenge(

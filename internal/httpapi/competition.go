@@ -35,6 +35,7 @@ type competitionInput struct {
 type updateCompetitionInput struct {
 	CompetitionID string `path:"competition"`
 	Body          struct {
+		Version     int64                                `json:"version" doc:"The version that the edit is based on"`
 		Handle      nonNullEdit[string]                  `json:"handle,omitzero"`
 		Name        string                               `json:"name"`
 		StartsAt    *time.Time                           `json:"starts_at"`
@@ -141,6 +142,7 @@ func (v v1) competition(ctx context.Context, input *competitionInput) (*competit
 func (v v1) updateCompetition(ctx context.Context, input *updateCompetitionInput) (*competitionOutput, error) {
 	body := input.Body
 	competition, err := v.service.UpdateCompetition(ctx, actorFrom(ctx), input.CompetitionID, model.CompetitionEdit{
+		Version:     body.Version,
 		Name:        body.Name,
 		StartsAt:    body.StartsAt,
 		EndsAt:      body.EndsAt,

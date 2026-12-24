@@ -49,6 +49,28 @@ func TestCompetitionHandleIsUniqueWithinTeam(t *testing.T) {
 	}
 }
 
+func TestEditOfOldCompetitionIsRefused(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	created, err := s.CreateCompetition(t.Context(), captain, model.Competition{CompetitionSummary: model.CompetitionSummary{
+		TeamID: addTeam(t, s, captain), Handle: "ctf", Name: "CTF",
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	edit := model.CompetitionEdit{Version: created.Version, Name: "CTF", Description: new("Theirs")}
+	if _, err := s.UpdateCompetition(t.Context(), captain, created.ID, edit); err != nil {
+		t.Fatal(err)
+	}
+	edit.Description = new("Mine")
+	if _, err := s.UpdateCompetition(t.Context(), captain, created.ID, edit); !errors.Is(err, ErrVersionConflict) {
+		t.Errorf("an edit of the old version got %v", err)
+	}
+	if got, err := s.Competition(t.Context(), captain, created.ID); err != nil || got.Description != "Theirs" {
+		t.Errorf("the description is %q, %v, want the first edit", got.Description, err)
+	}
+}
+
 func TestWebAddressesOfCompetition(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")

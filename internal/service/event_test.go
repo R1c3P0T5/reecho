@@ -121,8 +121,9 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		must(err)
 		_, err = s.SetMemberRole(t.Context(), captain, teamID, member.user.ID, model.RoleCaptain)
 		must(err)
-		_, err = s.UpdateCompetition(t.Context(), captain, competition.ID, model.CompetitionEdit{
-			Handle: new("quals"), Name: "CTF", StartsAt: new(time.Unix(1_000_000_000, 0)),
+		competition, err = s.UpdateCompetition(t.Context(), captain, competition.ID, model.CompetitionEdit{
+			Version: competition.Version,
+			Handle:  new("quals"), Name: "CTF", StartsAt: new(time.Unix(1_000_000_000, 0)),
 			Format: new(model.FormatOther), Website: new("https://ctf.example"),
 			CTFtimeURL: new("https://ctftime.org/event/1234/"), Weight: new(new(24.85)), TeamSize: new(new(int64(4))),
 			FlagFormat: new("CTF{...}"), Description: new("Rules"),
@@ -162,7 +163,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 			`"ctftime_url":{"from":"","to":"https://ctftime.org/event/1234/"},"description":{},"flag_format":{},` +
 			`"format":{"from":"","to":"other"},"handle":{"from":"ctf","to":"quals"},"links":{},` +
 			`"starts_at":{"from":null,"to":"2001-09-09T01:46:40Z"},"team_size":{"from":null,"to":4},` +
-			`"website":{},"weight":{"from":null,"to":24.85}}}`,
+			`"website":{},"weight":{"from":null,"to":24.85}},"version":2}`,
 		`challenge_updated {"changed":{"category":{"from":"","to":"pwn"},` +
 			`"connection":{"from":"","to":"nc host.example 1"},"description":{},` +
 			`"name":{"from":"Baby pwn","to":"Papa pwn"},"points":{"from":null,"to":100}},"version":2}`,

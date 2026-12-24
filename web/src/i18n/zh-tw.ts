@@ -43,6 +43,8 @@ export const zhTW: Text = {
     invalid_handle:
       "請使用 1 到 32 個英文字母、數字、句點、連字號或底線，且不能只有一或兩個句點。",
     handle_taken: "這個網址名稱已被使用，請換一個。",
+    version_conflict:
+      "已有其他人變更過內容。請複製要保留的文字，關閉後再重新開啟。",
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
     last_captain: "團隊至少要有一位隊長，請先將其他隊員設為隊長。",

@@ -16,11 +16,18 @@ type Props = {
 export function CompetitionActions({ competition, team, onChanged }: Props) {
   const text = useText()
   const [editing, setEditing] = useState(false)
+  // A reload under the open dialog must not give old text the new version.
+  const [original, setOriginal] = useState(competition)
   const [deleting, setDeleting] = useState(false)
   return (
     <>
       <ActionsMenu itemName={competition.name}>
-        <DropdownMenuItem onClick={() => setEditing(true)}>
+        <DropdownMenuItem
+          onClick={() => {
+            setOriginal(competition)
+            setEditing(true)
+          }}
+        >
           {text.edit}
         </DropdownMenuItem>
         {team.role === "captain" && (
@@ -33,7 +40,7 @@ export function CompetitionActions({ competition, team, onChanged }: Props) {
         )}
       </ActionsMenu>
       <EditCompetition
-        competition={competition}
+        competition={original}
         open={editing}
         onOpenChange={setEditing}
         onSaved={onChanged}
