@@ -64,6 +64,7 @@ func TestRoutesReadIdempotencyKey(t *testing.T) {
 		"POST /challenges/{challenge}/findings":                    `{"title":"%s"}`,
 		"POST /challenges/{challenge}/findings/{finding}/verdicts": `{"version":1,"status":"confirmed","note":"%s"}`,
 		"POST /challenges/{challenge}/comments":                    `{"text":"%s"}`,
+		"POST /challenges/{challenge}/flags":                       `{"text":"%s"}`,
 	} {
 		by := request{authorization: s.agent, idempotencyKey: route}
 		if status, answer := s.callAs(t, by, s.ids.Replace(route), fmt.Sprintf(body, "a")); status != http.StatusCreated {

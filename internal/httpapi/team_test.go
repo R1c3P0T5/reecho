@@ -54,6 +54,8 @@ var teamRoutes = []struct {
 	},
 	{route: "POST /challenges/{challenge}/findings/{finding}/verdicts/{verdict}/undo"},
 	{route: "POST /challenges/{challenge}/comments", body: `{"text":"Works here","finding":1}`},
+	{route: "POST /challenges/{challenge}/flags", body: `{"text":"EOF{second}"}`},
+	{route: "GET /challenges/{challenge}/flags"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
@@ -68,7 +70,7 @@ var teamRoutes = []struct {
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
 	{route: "PATCH /challenges/{challenge}", body: `{"version":1,"name":"Baby pwn 2"}`},
-	{route: "PUT /challenges/{challenge}/state", body: `{"from":"doing","to":"solved"}`, noAgents: true},
+	{route: "PUT /challenges/{challenge}/state", body: `{"from":"review","to":"solved"}`, noAgents: true},
 	{route: "GET /challenges/{challenge}/events"},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
@@ -107,6 +109,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/findings/1/verdicts",
 		`{"version":2,"status":"confirmed","note":"Others saw it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/comments", `{"text":"Others agree","finding":1}`, nil)
+	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/flags", `{"text":"Others flag"}`, nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
 	s.otherTeamAgent = s.addAgent(t, s.captain, other.ID, `{"name":"Others tablet"}`)
 	s.otherIDs = strings.NewReplacer(
@@ -210,6 +213,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/agents",
 		"/teams/{team}/competitions", "/teams/{team}/events",
 		"/challenges/{challenge}", "/challenges/{challenge}/findings/1/revisions",
+		"/challenges/{challenge}/flags",
 		"/competitions/{competition}", "/competitions/{competition}/board",
 		"/competitions/{competition}/claims", "/competitions/{competition}/changes",
 	} {

@@ -74,6 +74,8 @@ var refusals = []struct {
 	{ErrTooManyComments, Conflict, "too_many_comments"},
 	{ErrFindingNotFound, Invalid, "finding_not_found"},
 	{ErrAgentLimitReached, Conflict, "agent_limit_reached"},
+	{ErrInvalidFlag, Invalid, "invalid_flag"},
+	{ErrFlagLimitReached, Conflict, "flag_limit_reached"},
 	{ErrInvalidAgentExpiry, Invalid, "invalid_agent_expiry"},
 	{ErrCompetitionNotFound, Invalid, "competition_not_found"},
 	{ErrIdempotencyKeyReused, Conflict, "idempotency_key_reused"},
