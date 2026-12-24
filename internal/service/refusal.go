@@ -1,0 +1,102 @@
+package service
+
+import "errors"
+
+// InternalErrorMessage is what a client reads when RefusalOf does not know the error.
+const InternalErrorMessage = "the server failed to handle the request"
+
+type RefusalKind int
+
+const (
+	Invalid RefusalKind = iota + 1
+	Unauthenticated
+	Forbidden
+	NotFound
+	Conflict
+	RateLimited
+	Unavailable
+)
+
+// Refusal tells a client why the service did not do what it asked.
+type Refusal struct {
+	Kind    RefusalKind
+	Code    string
+	Message string
+}
+
+var refusals = []struct {
+	err  error
+	kind RefusalKind
+	code string
+}{
+	{ErrUnauthenticated, Unauthenticated, "unauthenticated"},
+	{ErrWrongCredentials, Unauthenticated, "wrong_credentials"},
+	{ErrPasswordChangeRequired, Forbidden, "password_change_required"},
+	{ErrForbidden, Forbidden, "action_not_allowed"},
+	{ErrNotFound, NotFound, "not_found"},
+	{ErrLastCaptain, Conflict, "last_captain"},
+	{ErrInvalidInviteLimits, Invalid, "invalid_invite_limits"},
+	{ErrUnusableInvite, NotFound, "unusable_invite"},
+	{ErrAlreadyMember, Conflict, "already_member"},
+	{ErrNameTaken, Conflict, "name_taken"},
+	{ErrLoggedIn, Conflict, "already_logged_in"},
+	{ErrTooManyStreams, RateLimited, "too_many_streams"},
+	{ErrInvalidName, Invalid, "invalid_name"},
+	{ErrInvalidHandle, Invalid, "invalid_handle"},
+	{ErrHandleTaken, Conflict, "handle_taken"},
+	{ErrInvalidTitle, Invalid, "invalid_title"},
+	{ErrInvalidChallengeName, Invalid, "invalid_challenge_name"},
+	{ErrInvalidCategory, Invalid, "invalid_category"},
+	{ErrInvalidConnection, Invalid, "invalid_connection"},
+	{ErrInvalidDescription, Invalid, "invalid_description"},
+	{ErrInvalidPoints, Invalid, "invalid_points"},
+	{ErrVersionConflict, Conflict, "version_conflict"},
+	{ErrInvalidStateNote, Invalid, "invalid_state_note"},
+	{ErrStateNoteRequired, Invalid, "state_note_required"},
+	{ErrNotAMember, Invalid, "not_a_member"},
+	{ErrStateChanged, Conflict, "state_changed"},
+	{ErrInvalidClaimNote, Invalid, "invalid_claim_note"},
+	{ErrInvalidClaimMinutes, Invalid, "invalid_claim_minutes"},
+	{ErrInvalidClaimResult, Invalid, "invalid_claim_result"},
+	{ErrClaimEnded, Conflict, "claim_ended"},
+	{ErrChallengeFinished, Conflict, "challenge_finished"},
+	{ErrInvalidFindingTitle, Invalid, "invalid_finding_title"},
+	{ErrInvalidFindingBody, Invalid, "invalid_finding_body"},
+	{ErrTooManyFindings, Conflict, "too_many_findings"},
+	{ErrInvalidBasedOn, Invalid, "invalid_based_on"},
+	{ErrFindingNotOpen, Conflict, "finding_not_open"},
+	{ErrInvalidVerdict, Invalid, "invalid_verdict"},
+	{ErrInvalidDuplicate, Invalid, "invalid_duplicate"},
+	{ErrVerdictNoteRequired, Invalid, "verdict_note_required"},
+	{ErrInvalidVerdictNote, Invalid, "invalid_verdict_note"},
+	{ErrUndoNotAllowed, Conflict, "undo_not_allowed"},
+	{ErrInvalidComment, Invalid, "invalid_comment"},
+	{ErrTooManyComments, Conflict, "too_many_comments"},
+	{ErrFindingNotFound, Invalid, "finding_not_found"},
+	{ErrAgentLimitReached, Conflict, "agent_limit_reached"},
+	{ErrInvalidAgentExpiry, Invalid, "invalid_agent_expiry"},
+	{ErrCompetitionNotFound, Invalid, "competition_not_found"},
+	{ErrIdempotencyKeyReused, Conflict, "idempotency_key_reused"},
+	{ErrInvalidTimes, Invalid, "invalid_times"},
+	{ErrInvalidFormat, Invalid, "invalid_format"},
+	{ErrInvalidWebsite, Invalid, "invalid_website"},
+	{ErrInvalidCTFtimeURL, Invalid, "invalid_ctftime_url"},
+	{ErrInvalidWeight, Invalid, "invalid_weight"},
+	{ErrInvalidFlagFormat, Invalid, "invalid_flag_format"},
+	{ErrInvalidTeamSize, Invalid, "invalid_team_size"},
+	{ErrInvalidLinks, Invalid, "invalid_links"},
+	{ErrWrongPassword, Forbidden, "wrong_password"},
+	{ErrInvalidPassword, Invalid, "invalid_password"},
+	{ErrPasswordReused, Invalid, "password_reused"},
+	{ErrBusy, Unavailable, "busy"},
+}
+
+// RefusalOf returns false for a failure of the server, whose text can hold private data.
+func RefusalOf(err error) (Refusal, bool) {
+	for _, known := range refusals {
+		if errors.Is(err, known.err) {
+			return Refusal{known.kind, known.code, known.err.Error()}, true
+		}
+	}
+	return Refusal{}, false
+}

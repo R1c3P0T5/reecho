@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 
 	"github.com/R1c3P0T5/reecho/internal/log"
+	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
 func recoverPanics(next http.Handler) http.Handler {
@@ -26,7 +27,7 @@ func recoverPanics(next http.Handler) http.Handler {
 			if response.Status() != 0 {
 				panic(http.ErrAbortHandler)
 			}
-			writeError(response, newError(http.StatusInternalServerError, internalErrorMessage))
+			writeError(response, newError(http.StatusInternalServerError, service.InternalErrorMessage))
 		}()
 		next.ServeHTTP(response, r)
 	})
