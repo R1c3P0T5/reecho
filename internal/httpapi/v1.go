@@ -117,6 +117,7 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 	handlers.registerChallenges(api)
 	handlers.registerAssignees(api)
 	handlers.registerEvents(api)
+	handlers.registerSystemLog(api)
 
 	router.Get("/openapi.json", serveDocument(api.OpenAPI()))
 }

@@ -32,6 +32,7 @@ const (
 	editChallenges    action = "edit challenges"
 	deleteChallenge   action = "delete challenge"
 	joinTeam          action = "join team"
+	viewSystemLog     action = "view system log"
 )
 
 type audience int
@@ -41,6 +42,7 @@ const (
 	users
 	members
 	captains
+	administrators
 )
 
 var permissions = map[action]struct {
@@ -60,6 +62,7 @@ var permissions = map[action]struct {
 	editChallenges:    {allowed: members},
 	deleteChallenge:   {allowed: captains},
 	joinTeam:          {allowed: users},
+	viewSystemLog:     {allowed: administrators},
 }
 
 const noRole model.Role = ""
@@ -81,6 +84,10 @@ func authorize(actor Actor, act action, role model.Role) error {
 			return ErrNotFound
 		}
 		if role == model.RoleCaptain || permission.allowed == members {
+			return nil
+		}
+	case administrators:
+		if actor.user.IsAdmin {
 			return nil
 		}
 	}
