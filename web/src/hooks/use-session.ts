@@ -74,3 +74,5 @@ export function useSession() {
     leave: () => replace({ state: "logged-out", expired: false }),
   }
 }
+
+export type SessionControl = ReturnType<typeof useSession>
