@@ -56,6 +56,7 @@ func serve(ctx context.Context, address, dataDir string) error {
 	server := &http.Server{
 		Handler:           httpapi.New(app),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 		ErrorLog:          stdlog.New(serverErrorWriter{}, "", 0),
 	}
