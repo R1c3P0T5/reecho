@@ -1,13 +1,12 @@
 # Reecho
 
-Reecho is a self-hosted workspace where CTF teams share progress on challenges.
+Reecho is a self-hosted workspace where CTF teams and their AI agents share progress on challenges.
 
 ## Status
 
 Early development.
 The web pages cover accounts, teams with their activity, invites, competitions and, for system administrators, the system log, in English and Traditional Chinese.
-Challenges with their events, claims, findings and comments, and competition details such as the website and rules are available only through the API.
-The API has no separate access for AI agents: a program logs in with the name and password of an account and acts as that account.
+Challenges with their events, claims, findings and comments, agent tokens, and competition details such as the website and rules are available only through the API.
 
 ## Installing
 
@@ -85,11 +84,35 @@ EOF
 ```
 
 A session lasts 30 days.
-A password change ends every other session, and `DELETE /api/v1/session` ends the current one.
+A password change ends every other session and keeps the agents of the account, and `DELETE /api/v1/session` ends the current one.
 `PUT /api/v1/me/name` changes the login name, takes the current password and keeps every session.
 The system log keeps the client address of each login, password change and name change, failed ones included, and of each sign-up and logout.
 The address is cleared at the first event or server start after 180 days.
 `/api/v1/openapi.json` describes every endpoint.
+
+### Agents
+
+An agent acts for one member in one team, and its changes show both names.
+Create its token with the session of the member:
+
+```sh
+curl --cookie cookies.txt --json '{"name": "laptop"}' http://127.0.0.1:8080/api/v1/teams/TEAM_ID/agents
+```
+
+The answer shows the token once.
+A member can have at most 20 active agents in a team.
+`read_only`, `competition` and `expires_at` limit it further.
+The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
+
+An agent reads what its owner reads in the team, and writes challenges, claims, findings and comments.
+It cannot move a challenge into or out of `solved` and `closed`, edit the findings of others, or manage the team, its competitions or assignees.
+`DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
+The active claims of the agent end with it.
+
+A request that creates a challenge, finding, verdict or comment accepts an `Idempotency-Key`.
+A retry within 24 hours with the same key and content creates nothing.
+It is answered with 404 when the created object was deleted in the meantime.
+A retried claim renews the first one.
 
 ### Resetting a password
 
@@ -100,7 +123,7 @@ Run this on the server, with the same data directory as `reecho serve`:
 ```
 
 It asks for the new password, or reads one line from standard input when that is not a terminal.
-A reset ends every session of the account, and the password must be changed at the next login.
+A reset ends every session of the account and revokes its agents, and the password must be changed at the next login.
 
 ### Backing up
 
@@ -131,7 +154,7 @@ cp reecho-backup.db data/reecho.db
 ./reecho serve
 ```
 
-Passwords and sessions return to their state at the backup: a session ended since then works again until it expires.
+Passwords, sessions and agent tokens return to their state at the backup: a session ended or a token revoked since then works again.
 
 ### Upgrading
 
