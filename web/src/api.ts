@@ -608,8 +608,9 @@ export const claimWork = async (challengeId: string, work: ClaimDetails) => {
 export const renewClaim = (id: string) =>
   requestJson<Claim>("POST", `/claims/${id}/renew`)
 
-export const releaseClaim = (id: string) =>
-  requestJson<Claim>("POST", `/claims/${id}/release`)
+/** Ends the work, or gives work that has ended its first result. */
+export const releaseClaim = (id: string, result?: string) =>
+  requestJson<Claim>("POST", `/claims/${id}/release`, result && { result })
 
 export const deleteChallenge = (id: string) =>
   requestDeletion(`/challenges/${id}`)

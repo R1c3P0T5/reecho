@@ -89,4 +89,7 @@ export const claimChanges = <Kind extends Challenge>(
   release: async (challenge: Challenge, { id }: Claim) => {
     await change(releaseClaim(id), withClaim, challenge)
   },
+  report: async (challenge: Challenge, { id }: Claim, result: string) => {
+    await change(releaseClaim(id, result), withClaim, challenge)
+  },
 })

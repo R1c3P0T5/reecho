@@ -17,6 +17,8 @@ export type ClaimControl = {
   openClaimDialog: (challenge: Challenge, options?: ClaimOptions) => void
   renew: (challenge: Challenge, claim: Claim) => void
   release: (challenge: Challenge, claim: Claim) => void
+  /** Tells what came of work that has ended. */
+  report: (challenge: Challenge, claim: Claim, result: string) => Promise<void>
 }
 
 export const ClaimControlContext = createContext<ClaimControl | null>(null)

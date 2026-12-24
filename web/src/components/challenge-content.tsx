@@ -81,6 +81,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
           onClaim={control.claim}
           onRenew={control.renew}
           onRelease={control.release}
+          onReport={control.report}
         >
           <div className="page-split border-b pb-8">
             <div className="flex min-w-0 flex-col gap-6">
