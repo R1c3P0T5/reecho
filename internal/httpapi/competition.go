@@ -11,7 +11,7 @@ import (
 )
 
 type createCompetitionInput struct {
-	TeamID int64 `path:"team"`
+	TeamID string `path:"team"`
 	Body   struct {
 		Name     string     `json:"name"`
 		StartsAt *time.Time `json:"starts_at" required:"false"`
@@ -20,11 +20,11 @@ type createCompetitionInput struct {
 }
 
 type competitionInput struct {
-	CompetitionID int64 `path:"competition"`
+	CompetitionID string `path:"competition"`
 }
 
 type updateCompetitionInput struct {
-	CompetitionID int64 `path:"competition"`
+	CompetitionID string `path:"competition"`
 	Body          struct {
 		Name     string     `json:"name"`
 		StartsAt *time.Time `json:"starts_at"`

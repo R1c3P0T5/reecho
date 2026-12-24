@@ -10,7 +10,7 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   member: Member
-  teamId: number
+  teamId: string
   isYou: boolean
   onChanged: () => Promise<void>
 }

@@ -2,7 +2,7 @@ import { useRef } from "react"
 
 type Kind = "team" | "competition" | "member" | "invite"
 
-export const itemId = (kind: Kind, id: number) => `${kind}-${id}`
+export const itemId = (kind: Kind, id: string) => `${kind}-${id}`
 export const membersHeadingId = "members"
 export const invitesHeadingId = "invites"
 

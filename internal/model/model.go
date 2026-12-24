@@ -3,14 +3,14 @@ package model
 import "time"
 
 type User struct {
-	ID                     int64  `json:"id"`
+	ID                     string `json:"id"`
 	Name                   string `json:"name"`
 	IsAdmin                bool   `json:"is_admin"`
 	PasswordChangeRequired bool   `json:"password_change_required"`
 }
 
 type UserIdentity struct {
-	ID   int64  `json:"id"`
+	ID   string `json:"id"`
 	Name string `json:"name"`
 }
 
@@ -21,7 +21,7 @@ type Account struct {
 }
 
 type Membership struct {
-	TeamID   int64  `json:"id"`
+	TeamID   string `json:"id"`
 	TeamName string `json:"name"`
 	Role     Role   `json:"role"`
 }
@@ -34,21 +34,21 @@ const (
 )
 
 type Team struct {
-	ID      int64    `json:"id"`
+	ID      string   `json:"id"`
 	Name    string   `json:"name"`
 	Members []Member `json:"members"`
 }
 
 type Member struct {
-	ID        int64         `json:"id"`
+	ID        string        `json:"id"`
 	Name      string        `json:"name"`
 	Role      Role          `json:"role"`
 	InvitedBy *UserIdentity `json:"invited_by" doc:"Null for the creator of the team"`
 }
 
 type Invite struct {
-	ID        int64        `json:"id"`
-	TeamID    int64        `json:"-"`
+	ID        string       `json:"id"`
+	TeamID    string       `json:"-"`
 	Name      string       `json:"name"`
 	ExpiresAt time.Time    `json:"expires_at"`
 	UsesLeft  int          `json:"uses_left"`
@@ -61,8 +61,8 @@ type InviteLookup struct {
 }
 
 type Competition struct {
-	ID       int64      `json:"id"`
-	TeamID   int64      `json:"team_id"`
+	ID       string     `json:"id"`
+	TeamID   string     `json:"team_id"`
 	Name     string     `json:"name"`
 	StartsAt *time.Time `json:"starts_at"`
 	EndsAt   *time.Time `json:"ends_at"`

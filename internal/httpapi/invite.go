@@ -11,7 +11,7 @@ import (
 )
 
 type createInviteInput struct {
-	TeamID int64 `path:"team"`
+	TeamID string `path:"team"`
 	Body   struct {
 		Name      string    `json:"name,omitempty" doc:"Not shown to the invited person"`
 		ExpiresAt time.Time `json:"expires_at"`
@@ -33,7 +33,7 @@ type invitesOutput struct {
 }
 
 type inviteInput struct {
-	InviteID int64 `path:"invite"`
+	InviteID string `path:"invite"`
 }
 
 type lookUpInviteInput struct {

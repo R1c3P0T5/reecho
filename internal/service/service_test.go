@@ -84,7 +84,7 @@ func TestExpiredSessionIsRefused(t *testing.T) {
 }
 
 func TestPasswordChangeRequiredBlocksActions(t *testing.T) {
-	actor := Actor{user: model.User{ID: 1, PasswordChangeRequired: true}}
+	actor := Actor{user: model.User{ID: "user", PasswordChangeRequired: true}}
 	if err := authorize(actor, createTeam, noRole); !errors.Is(err, ErrPasswordChangeRequired) {
 		t.Errorf("an action before the password change got %v", err)
 	}

@@ -10,13 +10,13 @@ import (
 )
 
 type memberInput struct {
-	TeamID int64 `path:"team"`
-	UserID int64 `path:"user"`
+	TeamID string `path:"team"`
+	UserID string `path:"user"`
 }
 
 type setMemberRoleInput struct {
-	TeamID int64 `path:"team"`
-	UserID int64 `path:"user"`
+	TeamID string `path:"team"`
+	UserID string `path:"user"`
 	Body   struct {
 		Role model.Role `json:"role" enum:"captain,member"`
 	}

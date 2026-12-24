@@ -8,11 +8,10 @@ func (t *Tx) HasUsers() (bool, error) {
 	return found, err
 }
 
-func (t *Tx) CreateUser(user model.User, passwordHash string) (id int64, err error) {
-	err = t.row(`INSERT INTO users (name, password_hash, password_change_required, is_admin)
-		VALUES (?, ?, ?, ?) RETURNING id`,
-		user.Name, passwordHash, user.PasswordChangeRequired, user.IsAdmin).Scan(&id)
-	return id, err
+func (t *Tx) CreateUser(user model.User, passwordHash string) (id string, err error) {
+	id = newID()
+	return id, t.exec(`INSERT INTO users (id, name, password_hash, password_change_required, is_admin)
+		VALUES (?, ?, ?, ?, ?)`, id, user.Name, passwordHash, user.PasswordChangeRequired, user.IsAdmin)
 }
 
 func (t *Tx) UserByName(name string) (user model.User, passwordHash string, err error) {
@@ -22,12 +21,12 @@ func (t *Tx) UserByName(name string) (user model.User, passwordHash string, err 
 	return user, passwordHash, err
 }
 
-func (t *Tx) PasswordHash(userID int64) (passwordHash string, err error) {
+func (t *Tx) PasswordHash(userID string) (passwordHash string, err error) {
 	err = t.row("SELECT password_hash FROM users WHERE id = ?", userID).Scan(&passwordHash)
 	return passwordHash, err
 }
 
-func (t *Tx) SetPassword(userID int64, passwordHash string, changeRequired bool) error {
+func (t *Tx) SetPassword(userID, passwordHash string, changeRequired bool) error {
 	return t.exec("UPDATE users SET password_hash = ?, password_change_required = ? WHERE id = ?",
 		passwordHash, changeRequired, userID)
 }

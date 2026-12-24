@@ -12,7 +12,7 @@ import (
 var ErrInvalidTimes = errors.New("the end must be after the start, both within the years 0 to 9999 in UTC")
 
 func (s *Service) Competitions(
-	ctx context.Context, actor Actor, teamID int64,
+	ctx context.Context, actor Actor, teamID string,
 ) (competitions []model.Competition, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		if err := authorizeInTeam(tx, actor, viewTeam, teamID); err != nil {
@@ -65,7 +65,7 @@ func (s *Service) UpdateCompetition(
 	return updated, err
 }
 
-func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitionID int64) error {
+func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitionID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		if err := authorizeCompetition(tx, actor, deleteCompetition, competitionID); err != nil {
 			return err
@@ -74,7 +74,7 @@ func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitio
 	})
 }
 
-func authorizeCompetition(tx *store.Tx, actor Actor, act action, competitionID int64) error {
+func authorizeCompetition(tx *store.Tx, actor Actor, act action, competitionID string) error {
 	competition, err := tx.Competition(competitionID)
 	if errors.Is(err, store.ErrNotFound) {
 		return authorize(actor, act, noRole)

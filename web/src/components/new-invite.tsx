@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
-type Props = { teamId: number; onCreated: () => Promise<void> }
+type Props = { teamId: string; onCreated: () => Promise<void> }
 
 export function NewInvite({ teamId, onCreated }: Props) {
   const text = useText()

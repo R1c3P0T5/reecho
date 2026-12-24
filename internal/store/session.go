@@ -6,15 +6,15 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-func (t *Tx) DeleteSessions(userID int64) error {
+func (t *Tx) DeleteSessions(userID string) error {
 	return t.exec("DELETE FROM sessions WHERE user_id = ?", userID)
 }
 
-func (t *Tx) DeleteOtherSessions(userID int64, keptTokenHash []byte) error {
+func (t *Tx) DeleteOtherSessions(userID string, keptTokenHash []byte) error {
 	return t.exec("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?", userID, keptTokenHash)
 }
 
-func (t *Tx) CreateSession(tokenHash []byte, userID int64, expiresAt time.Time) error {
+func (t *Tx) CreateSession(tokenHash []byte, userID string, expiresAt time.Time) error {
 	return t.exec("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
 		tokenHash, userID, expiresAt.Unix())
 }

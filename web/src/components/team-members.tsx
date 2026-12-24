@@ -9,7 +9,7 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   team: Membership
-  userId: number
+  userId: string
   onOwnRoleChanged: () => Promise<void>
 }
 

@@ -17,9 +17,9 @@ export type SessionErrorCode = (typeof sessionErrorCodes)[number]
 export type Role = "captain" | "member"
 
 /** A team as one of its members sees it. */
-export type Membership = { id: number; name: string; role: Role }
+export type Membership = { id: string; name: string; role: Role }
 
-export type UserIdentity = { id: number; name: string }
+export type UserIdentity = { id: string; name: string }
 
 export type Member = UserIdentity & {
   role: Role
@@ -27,7 +27,7 @@ export type Member = UserIdentity & {
   invited_by: UserIdentity | null
 }
 
-export type Team = { id: number; name: string; members: Member[] }
+export type Team = { id: string; name: string; members: Member[] }
 
 export type InviteDetails = {
   /** Empty when the captain gave none. */
@@ -37,7 +37,7 @@ export type InviteDetails = {
 }
 
 export type Invite = {
-  id: number
+  id: string
   name: string
   expires_at: string
   uses_left: number
@@ -51,7 +51,7 @@ export type CreatedInvite = Invite & { token: string }
 export type InviteOffer = { team_name: string; expires_at: string }
 
 export type User = {
-  id: number
+  id: string
   name: string
   is_admin: boolean
   password_change_required: boolean
@@ -64,7 +64,7 @@ export type CompetitionDetails = {
   ends_at: string | null
 }
 
-export type Competition = CompetitionDetails & { id: number; team_id: number }
+export type Competition = CompetitionDetails & { id: string; team_id: string }
 
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
@@ -145,38 +145,38 @@ export const changePassword = (current: string, next: string) =>
 export const createTeam = (name: string) =>
   requestJson<Team>("POST", "/teams", { name })
 
-export const getTeam = (id: number) => requestJson<Team>("GET", `/teams/${id}`)
+export const getTeam = (id: string) => requestJson<Team>("GET", `/teams/${id}`)
 
-export const renameTeam = (id: number, name: string) =>
+export const renameTeam = (id: string, name: string) =>
   requestJson<Team>("PATCH", `/teams/${id}`, { name })
 
-export const changeRole = (teamId: number, userId: number, role: Role) =>
+export const changeRole = (teamId: string, userId: string, role: Role) =>
   requestJson<Team>("PATCH", `/teams/${teamId}/members/${userId}`, { role })
 
-export const removeMember = (teamId: number, userId: number) =>
+export const removeMember = (teamId: string, userId: string) =>
   requestDeletion(`/teams/${teamId}/members/${userId}`)
 
-export const getCompetitions = (teamId: number) =>
+export const getCompetitions = (teamId: string) =>
   requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)
 
 export const createCompetition = (
-  teamId: number,
+  teamId: string,
   details: CompetitionDetails
 ) => requestJson<Competition>("POST", `/teams/${teamId}/competitions`, details)
 
-export const updateCompetition = (id: number, details: CompetitionDetails) =>
+export const updateCompetition = (id: string, details: CompetitionDetails) =>
   requestJson<Competition>("PATCH", `/competitions/${id}`, details)
 
-export const deleteCompetition = (id: number) =>
+export const deleteCompetition = (id: string) =>
   requestDeletion(`/competitions/${id}`)
 
-export const getInvites = (teamId: number) =>
+export const getInvites = (teamId: string) =>
   requestJson<Invite[]>("GET", `/teams/${teamId}/invites`)
 
-export const createInvite = (teamId: number, details: InviteDetails) =>
+export const createInvite = (teamId: string, details: InviteDetails) =>
   requestJson<CreatedInvite>("POST", `/teams/${teamId}/invites`, details)
 
-export const deleteInvite = (id: number) => requestDeletion(`/invites/${id}`)
+export const deleteInvite = (id: string) => requestDeletion(`/invites/${id}`)
 
 export const lookUpInvite = (token: string) =>
   requestJson<InviteOffer>("POST", "/invites/lookup", { token })

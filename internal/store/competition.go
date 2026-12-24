@@ -7,10 +7,10 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-func (t *Tx) CreateCompetition(c model.Competition) (id int64, err error) {
-	err = t.row("INSERT INTO competitions (team_id, name, starts_at, ends_at) VALUES (?, ?, ?, ?) RETURNING id",
-		c.TeamID, c.Name, unixOrNull(c.StartsAt), unixOrNull(c.EndsAt)).Scan(&id)
-	return id, err
+func (t *Tx) CreateCompetition(c model.Competition) (id string, err error) {
+	id = newID()
+	return id, t.exec("INSERT INTO competitions (id, team_id, name, starts_at, ends_at) VALUES (?, ?, ?, ?, ?)",
+		id, c.TeamID, c.Name, unixOrNull(c.StartsAt), unixOrNull(c.EndsAt))
 }
 
 func (t *Tx) UpdateCompetition(c model.Competition) error {
@@ -18,19 +18,19 @@ func (t *Tx) UpdateCompetition(c model.Competition) error {
 		c.Name, unixOrNull(c.StartsAt), unixOrNull(c.EndsAt), c.ID)
 }
 
-func (t *Tx) DeleteCompetition(competitionID int64) error {
+func (t *Tx) DeleteCompetition(competitionID string) error {
 	return t.exec("DELETE FROM competitions WHERE id = ?", competitionID)
 }
 
-func (t *Tx) Competition(competitionID int64) (competition model.Competition, err error) {
+func (t *Tx) Competition(competitionID string) (competition model.Competition, err error) {
 	err = scanCompetition(t.row(`SELECT id, team_id, name, starts_at, ends_at
 		FROM competitions WHERE id = ?`, competitionID), &competition)
 	return competition, err
 }
 
-func (t *Tx) Competitions(teamID int64) ([]model.Competition, error) {
+func (t *Tx) Competitions(teamID string) ([]model.Competition, error) {
 	return list(t, scanCompetition, `SELECT id, team_id, name, starts_at, ends_at
-		FROM competitions WHERE team_id = ? ORDER BY starts_at DESC NULLS FIRST, id DESC`, teamID)
+		FROM competitions WHERE team_id = ? ORDER BY starts_at DESC NULLS FIRST, name COLLATE NOCASE, id`, teamID)
 }
 
 func scanCompetition(row scanner, c *model.Competition) error {
