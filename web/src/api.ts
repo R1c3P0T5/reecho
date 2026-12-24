@@ -8,6 +8,7 @@ export const maxInviteUses = 100
 const sessionErrorCodes = [
   "unauthenticated",
   "password_change_required",
+  "already_logged_in",
   "action_not_allowed",
   "not_found",
 ] as const
@@ -45,6 +46,9 @@ export type Invite = {
 
 /** The only answer that holds the token. */
 export type CreatedInvite = Invite & { token: string }
+
+/** What an invite tells before it is accepted. */
+export type InviteOffer = { team_name: string; expires_at: string }
 
 export type User = {
   id: number
@@ -173,3 +177,15 @@ export const createInvite = (teamId: number, details: InviteDetails) =>
   requestJson<CreatedInvite>("POST", `/teams/${teamId}/invites`, details)
 
 export const deleteInvite = (id: number) => requestDeletion(`/invites/${id}`)
+
+export const lookUpInvite = (token: string) =>
+  requestJson<InviteOffer>("POST", "/invites/lookup", { token })
+
+export const joinTeam = (token: string) =>
+  requestJson<User>("POST", "/invites/accept", { token })
+
+export const joinWithNewAccount = (
+  token: string,
+  name: string,
+  password: string
+) => requestJson<User>("POST", "/invites/accept", { token, name, password })

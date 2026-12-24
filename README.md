@@ -4,7 +4,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 ## Status
 
-Early development: accounts, login and competitions, in English and Traditional Chinese.
+Early development: accounts, teams, invites and competitions, in English and Traditional Chinese.
 
 ## Running
 

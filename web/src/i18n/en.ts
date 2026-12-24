@@ -46,6 +46,12 @@ export const en = {
     last_captain:
       "A team needs at least one captain. Make another member captain first.",
     invalid_invite_limits: `Use a number from 1 to ${maxInviteUses}, and an expiry within 30 days.`,
+    unusable_invite:
+      "This invite no longer works. Ask a captain of the team for a new one.",
+    already_logged_in: "You are already logged in.",
+    already_member: "You are already in this team.",
+    name_taken: "This name is taken. Choose another one.",
+    invalid_name: "Use 1 to 32 letters, digits, dots, dashes or underscores.",
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
@@ -182,6 +188,29 @@ export const en = {
     title: "Delete this invite?",
     consequence: "Its link stops working. Members who already joined stay.",
   },
+  accountNameHint: "1 to 32 letters, digits, dots, dashes or underscores.",
+  invitation: {
+    title: "Join a team",
+    newAccount: "Create an account to join this team.",
+    existingAccount: "Log in to join this team.",
+    asUser: "You have been invited to this team.",
+    join: "Join team",
+    joining: "Joining",
+    haveAccount: "I already have an account",
+    needAccount: "I need a new account",
+    otherAccount: "Use another account",
+  },
+  inviteUnusable: {
+    title: "This invite does not work",
+    detail:
+      "It has expired, was used up or was deleted. Ask a captain of the team for a new one.",
+  },
+  inviteMissing: {
+    title: "Open the invite link again",
+    detail:
+      "This page does not keep the invite, so reloading it is not enough. Open the whole link that you were sent.",
+  },
+  toReecho: "Go to Reecho",
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
 

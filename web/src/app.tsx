@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router"
 import type { User } from "@/api"
 import { Competitions } from "@/components/competitions"
 import { Frame } from "@/components/frame"
+import { InvitePage } from "@/components/invite-page"
 import { Login } from "@/components/login"
 import { PageNotFound } from "@/components/page-not-found"
 import { SessionGate } from "@/components/session-gate"
@@ -13,14 +14,22 @@ import { type SessionControl, useSession } from "@/hooks/use-session"
 export function App() {
   const control = useSession()
   return (
-    <SessionGate
-      control={control}
-      whenLoggedOut={(expired) => (
-        <Login expired={expired} onEnter={control.enter} />
-      )}
-    >
-      {(user) => <Pages user={user} control={control} />}
-    </SessionGate>
+    <Routes>
+      <Route path="invite" element={<InvitePage control={control} />} />
+      <Route
+        path="*"
+        element={
+          <SessionGate
+            control={control}
+            whenLoggedOut={(expired) => (
+              <Login expired={expired} onEnter={control.enter} />
+            )}
+          >
+            {(user) => <Pages user={user} control={control} />}
+          </SessionGate>
+        }
+      />
+    </Routes>
   )
 }
 
