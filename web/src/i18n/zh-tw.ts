@@ -445,6 +445,10 @@ export const zhTW: Text = {
       missing: "請輸入原因。",
     },
   },
+  renderFailure: {
+    title: "無法顯示這個頁面",
+    detail: "頁面發生錯誤，詳細資訊在瀏覽器主控台。",
+  },
   toReecho: "前往 Reecho",
   markdown: {
     image: "圖片",
