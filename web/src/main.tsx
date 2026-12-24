@@ -1,3 +1,4 @@
+import { CSPProvider } from "@base-ui/react/csp-provider"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { createBrowserRouter } from "react-router"
@@ -21,8 +22,11 @@ const router = createBrowserRouter([
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
-      {/* A transition would show a new address too late for the focus to reach it. */}
-      <RouterProvider router={router} useTransitions={false} />
+      {/* The content security policy refuses style elements. */}
+      <CSPProvider disableStyleElements>
+        {/* A transition would show a new address too late for the focus to reach it. */}
+        <RouterProvider router={router} useTransitions={false} />
+      </CSPProvider>
     </LanguageProvider>
   </StrictMode>
 )

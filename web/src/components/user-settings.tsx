@@ -1,5 +1,6 @@
 import type { User } from "@/api"
 import { ChangePassword } from "@/components/change-password"
+import { OwnAgents } from "@/components/own-agents"
 import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
 import { RenameUser } from "@/components/rename-user"
@@ -29,6 +30,7 @@ export function UserSettings({ user, onRenamed }: Props) {
           </dl>
         </section>
         <OwnTeams teams={user.teams} />
+        {user.teams.length > 0 && <OwnAgents user={user} />}
         <ChangePassword userName={user.name} />
       </div>
     </>
