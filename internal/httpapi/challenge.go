@@ -30,11 +30,11 @@ type editChallengeInput struct {
 	ChallengeID string `path:"challenge"`
 	Body        struct {
 		Version     int64               `json:"version" doc:"The version that the edit is based on"`
-		Name        *string             `json:"name,omitempty"`
-		Category    *string             `json:"category,omitempty"`
+		Name        nonNullEdit[string] `json:"name,omitzero"`
+		Category    nonNullEdit[string] `json:"category,omitzero"`
 		Points      nullableEdit[int64] `json:"points,omitzero" doc:"null clears the points"`
-		Description *string             `json:"description,omitempty"`
-		Connection  *string             `json:"connection,omitempty"`
+		Description nonNullEdit[string] `json:"description,omitzero"`
+		Connection  nonNullEdit[string] `json:"connection,omitzero"`
 	}
 }
 
@@ -140,10 +140,10 @@ func (v v1) challenge(ctx context.Context, input *challengeInput) (*challengeWit
 func (v v1) editChallenge(ctx context.Context, input *editChallengeInput) (*challengeOutput, error) {
 	challenge, err := v.service.EditChallenge(ctx, actorFrom(ctx), input.ChallengeID, model.ChallengeEdit{
 		Version:     input.Body.Version,
-		Name:        input.Body.Name,
-		Category:    input.Body.Category,
-		Description: input.Body.Description,
-		Connection:  input.Body.Connection,
+		Name:        input.Body.Name.value,
+		Category:    input.Body.Category.value,
+		Description: input.Body.Description.value,
+		Connection:  input.Body.Connection.value,
 		Points:      input.Body.Points.value,
 	})
 	if err != nil {
