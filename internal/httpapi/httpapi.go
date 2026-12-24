@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"context"
+	"errors"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -13,7 +15,9 @@ func New(s *service.Service) http.Handler {
 	router := chi.NewRouter()
 	router.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := s.Health(r.Context()); err != nil {
-			log.Error("httpapi", "health check failed, %v", err)
+			if !errors.Is(err, context.Canceled) {
+				log.Error("httpapi", "health check failed, %v", err)
+			}
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}

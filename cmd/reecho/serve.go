@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"os"
@@ -64,11 +65,11 @@ func serve(ctx context.Context, address, dataDir string) error {
 	case <-ctx.Done():
 	}
 
-	log.Info("serve", "stopping")
+	log.Info("", "stopping")
 	deadline, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
 	defer cancel()
 	if err := server.Shutdown(deadline); err != nil {
-		return errors.Join(err, server.Close())
+		return errors.Join(fmt.Errorf("stop within %s, %w", shutdownTimeout, err), server.Close())
 	}
 	log.OK("", "stopped")
 	return nil
