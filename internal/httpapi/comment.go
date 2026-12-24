@@ -10,6 +10,7 @@ import (
 )
 
 type commentInput struct {
+	Idempotent
 	ChallengeID string `path:"challenge"`
 	Body        struct {
 		Text    string `json:"text" doc:"Markdown"`
@@ -28,12 +29,12 @@ func (v v1) registerComments(api huma.API) {
 		Path:          "/challenges/{challenge}/comments",
 		Summary:       "Comment on a challenge or on one of its findings",
 		DefaultStatus: http.StatusCreated,
-		Errors:        teamErrors,
+		Errors:        challengeWriteErrors,
 	}, v.addComment)
 }
 
 func (v v1) addComment(ctx context.Context, input *commentInput) (*commentOutput, error) {
-	comment, err := v.service.AddComment(ctx, actorFrom(ctx), input.ChallengeID, input.Body.Finding, input.Body.Text)
+	comment, err := v.service.AddComment(ctx, input.actor(ctx), input.ChallengeID, input.Body.Finding, input.Body.Text)
 	if err != nil {
 		return nil, err
 	}

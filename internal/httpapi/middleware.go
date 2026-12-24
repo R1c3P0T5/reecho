@@ -65,6 +65,15 @@ func requestActor(s *service.Service, r *http.Request, cookieName string) (servi
 	return s.Authenticate(r.Context(), session, clientAddress(r))
 }
 
+// Idempotent is part of the input of each creation that a client can retry. huma skips an unexported type.
+type Idempotent struct {
+	IdempotencyKey string `header:"Idempotency-Key" maxLength:"200" doc:"A retry within 24 hours with the same key and content creates nothing and returns the object of the first request"`
+}
+
+func (i Idempotent) actor(ctx context.Context) service.Actor {
+	return actorFrom(ctx).WithIdempotencyKey(i.IdempotencyKey)
+}
+
 // clientAddress falls back to the peer when a proxy on this machine names no client.
 func clientAddress(r *http.Request) string {
 	if address := middleware.GetClientIP(r.Context()); address != "" {

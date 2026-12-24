@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -36,7 +37,15 @@ func (s *Service) AddFinding(
 		if err != nil {
 			return err
 		}
-		number, err := insertFinding(tx, actor, challenge, draft)
+		content := []any{"add finding", challengeID, draft}
+		object, err := createOnce(tx, actor, content, func() (string, error) {
+			number, err := insertFinding(tx, actor, challenge, draft)
+			return strconv.FormatInt(number, 10), err
+		})
+		if err != nil {
+			return err
+		}
+		number, err := strconv.ParseInt(object, 10, 64)
 		if err != nil {
 			return err
 		}

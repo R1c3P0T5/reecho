@@ -75,7 +75,8 @@ func (s *Service) CreateChallenge(
 			return err
 		}
 		draft.TeamID = competition.TeamID
-		id, err := insertChallenge(tx, actor, draft)
+		content := []any{"create challenge", draft}
+		id, err := createOnce(tx, actor, content, func() (string, error) { return insertChallenge(tx, actor, draft) })
 		if err != nil {
 			return err
 		}
