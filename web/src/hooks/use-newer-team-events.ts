@@ -11,6 +11,8 @@ const activityEvents = [
   "invite_added",
   "invite_deleted",
   "competition_changed",
+  "agent_added",
+  "agent_revoked",
 ] as const
 
 /** Gives the events of the team since the activity was loaded, newest first. */

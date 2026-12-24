@@ -198,9 +198,9 @@ export const en = {
     title: "Team activity",
     link: "Activity",
     detail:
-      "Changes to the team, its members, invites and competitions. People and competitions appear under their current names. Challenge activity is not listed.",
+      "Changes to the team, its members, invites, agent tokens and competitions. People and competitions appear under their current names. Challenge activity is not listed.",
     formerMember: "a former member",
-    // {actor}, {member}, {inviter}, {invite}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
+    // {actor}, {member}, {inviter}, {invite}, {agent}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
     sentences: {
       teamCreated: "{actor} created the team {to}",
       teamRenamed: "{actor} renamed the team from {from} to {to}",
@@ -219,6 +219,9 @@ export const en = {
       unnamedInviteAdded: "{actor} created an invite without a name",
       inviteDeleted: "{actor} deleted the invite {invite}",
       unnamedInviteDeleted: "{actor} deleted an invite without a name",
+      agentAdded: "{actor} created the agent token {agent}",
+      agentRevoked: "{actor} revoked their agent token {agent}",
+      otherAgentRevoked: "{actor} revoked the agent token {agent} of {member}",
       competitionAdded: "{actor} added the competition {competition}",
       competitionEdited: "{actor} edited the competition {competition}",
       competitionRenamed: "{actor} renamed the competition from {from} to {to}",

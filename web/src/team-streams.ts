@@ -4,6 +4,7 @@ export type TeamEventType =
   | "invite_added"
   | "invite_deleted"
   | "competition_changed"
+  | "agent_added"
   | "challenge_added"
   | "challenge_updated"
   | "challenge_moved"
