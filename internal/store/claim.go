@@ -7,7 +7,7 @@ import (
 )
 
 // The first parameter is the time of the transaction, which ends a claim past its time that no write has ended yet.
-const selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name,
+var selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name, ` + agentOf("cl") + `,
 	cl.note, cl.finding, cl.minutes, cl.started_at, cl.expires_at,
 	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, cl.expires_at, cl.ended_at),
 	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, 'expired', cl.end_reason), cl.result
@@ -18,9 +18,10 @@ const selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.na
 
 func (t *Tx) CreateClaim(c model.Claim) (id string, err error) {
 	id = newID()
-	return id, t.exec(`INSERT INTO claims (id, challenge_id, user_id, note, finding, minutes, started_at, expires_at, result)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')`,
-		id, c.ChallengeID, c.Actor.User.ID, c.Note, c.Finding, c.Minutes, c.StartedAt.Unix(), c.ExpiresAt.Unix())
+	return id, t.exec(`INSERT INTO claims
+		(id, challenge_id, user_id, agent_id, note, finding, minutes, started_at, expires_at, result)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '')`,
+		id, c.ChallengeID, c.Actor.User.ID, c.Actor.AgentID(), c.Note, c.Finding, c.Minutes, c.StartedAt.Unix(), c.ExpiresAt.Unix())
 }
 
 func (t *Tx) UpdateClaim(c model.Claim) error {
@@ -31,8 +32,8 @@ func (t *Tx) UpdateClaim(c model.Claim) error {
 // RestartClaim gives the active claim of the actor on the challenge its minutes again.
 func (t *Tx) RestartClaim(challengeID string, actor model.Actor) error {
 	return t.exec(`UPDATE claims SET expires_at = ?1 + minutes * 60
-		WHERE challenge_id = ?2 AND user_id = ?3 AND ended_at IS NULL AND expires_at > ?1`,
-		t.now.Unix(), challengeID, actor.User.ID)
+		WHERE challenge_id = ?2 AND user_id = ?3 AND agent_id IS ?4 AND ended_at IS NULL AND expires_at > ?1`,
+		t.now.Unix(), challengeID, actor.User.ID, actor.AgentID())
 }
 
 func (t *Tx) EndClaim(claimID string, at time.Time, reason model.ClaimEndReason) error {
@@ -49,7 +50,7 @@ func (t *Tx) EndClaims(challengeID string, reason model.ClaimEndReason) error {
 		WHERE challenge_id = ?3 AND ended_at IS NULL AND expires_at > ?1`, t.now.Unix(), reason, challengeID)
 }
 
-// EndClaimsOfUser ends the active claims of the user in the team.
+// EndClaimsOfUser ends the active claims of the user and their agents in the team.
 func (t *Tx) EndClaimsOfUser(teamID, userID string, reason model.ClaimEndReason) error {
 	return t.exec(`UPDATE claims SET ended_at = ?1, end_reason = ?2
 		WHERE user_id = ?3 AND ended_at IS NULL AND expires_at > ?1 AND challenge_id IN (
@@ -87,8 +88,8 @@ func (t *Tx) ExpiredClaimsOn(challengeID string) ([]model.Claim, error) {
 func scanClaim(row scanner, c *model.Claim) error {
 	var startedAt, expiresAt int64
 	var endedAt *int64
-	err := row.Scan(&c.ID, &c.TeamID, &c.CompetitionID, &c.ChallengeID, &c.Actor.User.ID, &c.Actor.User.Name,
-		&c.Note, &c.Finding, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result)
+	err := row.Scan(&c.ID, &c.TeamID, &c.CompetitionID, &c.ChallengeID,
+		&c.Actor.User.ID, &c.Actor.User.Name, agentColumn{&c.Actor}, &c.Note, &c.Finding, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result)
 	if err != nil {
 		return err
 	}

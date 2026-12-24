@@ -42,7 +42,21 @@ type Event struct {
 }
 
 type Actor struct {
-	User UserIdentity `json:"user"`
+	User  UserIdentity   `json:"user"`
+	Agent *AgentIdentity `json:"agent" doc:"The agent that acted for the user, null when the user acted"`
+}
+
+type AgentIdentity struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// AgentID is nil when the user acted.
+func (a Actor) AgentID() *string {
+	if a.Agent == nil {
+		return nil
+	}
+	return &a.Agent.ID
 }
 
 // EventPage runs from the oldest event to the newest. The next page starts after the cursor.
