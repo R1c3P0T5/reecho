@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -30,12 +29,12 @@ type challengeInput struct {
 type editChallengeInput struct {
 	ChallengeID string `path:"challenge"`
 	Body        struct {
-		Version     int64      `json:"version" doc:"The version that the edit is based on"`
-		Name        *string    `json:"name,omitempty"`
-		Category    *string    `json:"category,omitempty"`
-		Points      pointsEdit `json:"points,omitzero" doc:"null clears the points"`
-		Description *string    `json:"description,omitempty"`
-		Connection  *string    `json:"connection,omitempty"`
+		Version     int64               `json:"version" doc:"The version that the edit is based on"`
+		Name        *string             `json:"name,omitempty"`
+		Category    *string             `json:"category,omitempty"`
+		Points      nullableEdit[int64] `json:"points,omitzero" doc:"null clears the points"`
+		Description *string             `json:"description,omitempty"`
+		Connection  *string             `json:"connection,omitempty"`
 	}
 }
 
@@ -46,20 +45,6 @@ type moveChallengeInput struct {
 		To   model.ChallengeState `json:"to" enum:"open,doing,stuck,review,solved,closed"`
 		Note string               `json:"note,omitempty" doc:"Replaces the state note, required to close. Kept in the event log of the team, so it must not hold a flag"`
 	}
-}
-
-// pointsEdit tells null, which clears the points, from an absent field.
-type pointsEdit struct {
-	points **int64
-}
-
-func (e *pointsEdit) UnmarshalJSON(data []byte) error {
-	e.points = new(*int64)
-	return json.Unmarshal(data, e.points)
-}
-
-func (pointsEdit) Schema(huma.Registry) *huma.Schema {
-	return &huma.Schema{Type: huma.TypeInteger, Format: "int64", Nullable: true}
 }
 
 type challengeOutput struct {
@@ -159,7 +144,7 @@ func (v v1) editChallenge(ctx context.Context, input *editChallengeInput) (*chal
 		Category:    input.Body.Category,
 		Description: input.Body.Description,
 		Connection:  input.Body.Connection,
-		Points:      input.Body.Points.points,
+		Points:      input.Body.Points.value,
 	})
 	if err != nil {
 		return nil, err
