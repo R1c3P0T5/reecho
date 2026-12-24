@@ -74,4 +74,6 @@ type Competition struct {
 	Name     string     `json:"name"`
 	StartsAt *time.Time `json:"starts_at"`
 	EndsAt   *time.Time `json:"ends_at"`
+	Solved   int        `json:"solved"`
+	Total    int        `json:"total"`
 }
