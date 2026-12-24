@@ -23,6 +23,8 @@ type Props = {
   claims: TimedClaim[]
   /** Stands on lines of its own, below the claims. */
   agentClaims?: TimedClaim[]
+  /** Stands behind the present, where no work of the actor runs. */
+  note?: ReactNode
 }
 
 /** The work of one actor. Work at the same time goes on further lines. */
@@ -31,6 +33,7 @@ export function ClaimRow({
   actorName,
   claims,
   agentClaims = [],
+  note,
 }: Props) {
   const scale = useTimeScale()
   const own = arrangeClaims(claims, scale)
@@ -45,6 +48,14 @@ export function ClaimRow({
   ]
   return (
     <TimeRow label={label} lineCount={ownLineCount + agents.lineCount}>
+      {note && (
+        <p
+          className="absolute ml-2 whitespace-nowrap bg-background text-muted-foreground tabular-nums leading-6"
+          style={{ left: scale.x(scale.present), top: lineTop(0) }}
+        >
+          {note}
+        </p>
+      )}
       {blocks.length > 0 && (
         <ul onKeyDown={moveBetweenBlocks}>
           {blocks.map(({ line, ...block }, at) => (

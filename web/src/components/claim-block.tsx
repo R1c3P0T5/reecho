@@ -42,7 +42,7 @@ export function ClaimBlock({
   isTabStop,
 }: Props) {
   const { x, present, until, width: rowWidth } = useTimeScale()
-  const { claim, end, isRunning, state, title, agentName } = timed
+  const { claim, end, isRunning, state, title, agentName, elementId } = timed
   const describe = useDescribeClaim()
   const isTitledInside = !isTitledOutside && width >= leastTitledWidth
   const elapsedWidth = Math.max(0, x(present) - left)
@@ -50,6 +50,7 @@ export function ClaimBlock({
   return (
     <li>
       <TooltipTrigger
+        id={elementId}
         handle={claimTooltip}
         payload={timed}
         delay={100}

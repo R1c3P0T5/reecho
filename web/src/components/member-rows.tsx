@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 
 import { AgentLabel } from "@/components/agent-label"
 import { AgentsToggle } from "@/components/agents-toggle"
@@ -16,13 +16,15 @@ type ActorWork = {
   name: string
   /** The oldest first. */
   claims: TimedClaim[]
+  /** Stands behind the present, where no work of the actor runs. */
+  note?: ReactNode
 }
 export type AgentWork = ActorWork & { id: string }
 
 type Props = ActorWork & { agents?: AgentWork[] }
 
 /** The work of a member, and of each of their agents below. */
-export function MemberRows({ name, claims, agents = [] }: Props) {
+export function MemberRows({ name, claims, note, agents = [] }: Props) {
   const text = useText()
   const [expandedByUser, setExpandedByUser] = useState<boolean>()
   const isExpanded = expandedByUser ?? agents.length <= maxExpandedAgents
@@ -51,6 +53,7 @@ export function MemberRows({ name, claims, agents = [] }: Props) {
         actorName={name}
         claims={claims}
         agentClaims={isExpanded ? [] : running}
+        note={note}
       />
       {agents.length > 0 && isExpanded && (
         <ul
@@ -70,6 +73,7 @@ export function MemberRows({ name, claims, agents = [] }: Props) {
                   visibleText(name)
                 )}
                 claims={agent.claims}
+                note={agent.note}
               />
             </li>
           ))}

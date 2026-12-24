@@ -14,6 +14,10 @@ export type TimedClaim = {
   agentName?: string
   /** Further lines about the work, after its time. */
   details: string[]
+  /** The address of the challenge, where the page is not about it. */
+  to?: string
+  /** Lets a block take the focus. */
+  elementId?: string
 }
 
 export function timesOfClaim(
