@@ -115,3 +115,55 @@ func TestCTFtimeURLIsEventAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestBoardCountsFindingsOfEachChallenge(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge := createChallenge(t, s, captain, teamID)
+	draft := model.Challenge{CompetitionID: challenge.CompetitionID}
+	draft.Name = "Other"
+	other, err := s.CreateChallenge(t.Context(), captain, draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	elsewhere := createChallenge(t, s, captain, teamID)
+	for _, title := range []string{"Z", "Y", "X", "A", "B"} {
+		addFinding(t, s, captain, challenge.ID, title)
+	}
+	for _, id := range []string{other.ID, elsewhere.ID} {
+		addFinding(t, s, captain, id, "Elsewhere")
+	}
+	judge := func(challengeID string, finding int64, status model.FindingStatus) {
+		t.Helper()
+		verdict := model.Verdict{Finding: finding, Status: status, Note: "Tried"}
+		if status == model.FindingClosed {
+			verdict.Reason = new(model.ReasonDeadEnd)
+		}
+		if _, err := s.JudgeFinding(t.Context(), captain, challengeID, 1, verdict); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for finding, status := range map[int64]model.FindingStatus{1: "confirmed", 2: "confirmed", 3: "closed", 5: "closed"} {
+		judge(challenge.ID, finding, status)
+	}
+	judge(other.ID, 1, "closed")
+
+	board, err := s.Board(t.Context(), captain, challenge.CompetitionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []struct {
+		counts model.FindingCounts
+		last   *model.FindingTitle
+	}{
+		{model.FindingCounts{Open: 1, Confirmed: 2, Closed: 2}, &model.FindingTitle{Number: 4, Title: "A"}},
+		{model.FindingCounts{Closed: 1}, nil},
+	} {
+		got := board.Challenges[i]
+		sameLast := got.LastFinding == want.last || got.LastFinding != nil && want.last != nil && *got.LastFinding == *want.last
+		if got.Findings != want.counts || !sameLast {
+			t.Errorf("%s has %+v and last %+v, want %+v and %+v", got.Name, got.Findings, got.LastFinding, want.counts, want.last)
+		}
+	}
+}

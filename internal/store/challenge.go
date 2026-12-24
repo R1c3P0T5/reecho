@@ -81,9 +81,9 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 	return challenge, err
 }
 
-func (t *Tx) Challenges(competitionID string) ([]model.ChallengeSummary, error) {
-	challenges, err := list(t, func(row scanner, challenge *model.ChallengeSummary) error {
-		return scanSummary(row, challenge)
+func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
+	challenges, err := list(t, func(row scanner, challenge *model.BoardChallenge) error {
+		return scanSummary(row, &challenge.ChallengeSummary)
 	}, "SELECT "+summaryColumns+` FROM challenges h WHERE h.competition_id = ?2
 		ORDER BY h.category COLLATE NOCASE, h.name COLLATE NOCASE, h.id`, t.now.Unix(), competitionID)
 	if err != nil {
@@ -93,7 +93,7 @@ func (t *Tx) Challenges(competitionID string) ([]model.ChallengeSummary, error) 
 	if err != nil {
 		return nil, err
 	}
-	byID := map[string]*model.ChallengeSummary{}
+	byID := map[string]*model.BoardChallenge{}
 	for i := range challenges {
 		challenges[i].Claims = []model.Claim{}
 		byID[challenges[i].ID] = &challenges[i]
@@ -101,7 +101,7 @@ func (t *Tx) Challenges(competitionID string) ([]model.ChallengeSummary, error) 
 	for _, claim := range claims {
 		byID[claim.ChallengeID].Claims = append(byID[claim.ChallengeID].Claims, claim)
 	}
-	return challenges, nil
+	return challenges, t.countFindings(competitionID, byID)
 }
 
 func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {

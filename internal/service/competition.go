@@ -154,9 +154,9 @@ func recordDeletedChallenges(tx *store.Tx, actor Actor, competition model.Compet
 	if err != nil {
 		return err
 	}
-	for _, summary := range challenges {
+	for _, deleted := range challenges {
 		challenge := model.Challenge{
-			ChallengeSummary: summary, TeamID: competition.TeamID, CompetitionID: competition.ID,
+			ChallengeSummary: deleted.ChallengeSummary, TeamID: competition.TeamID, CompetitionID: competition.ID,
 		}
 		if err := recordDeletedChallenge(tx, actor, challenge); err != nil {
 			return err

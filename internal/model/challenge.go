@@ -29,9 +29,15 @@ type ChallengeSummary struct {
 }
 
 type Board struct {
-	Cursor      int64              `json:"cursor"`
-	Competition BoardCompetition   `json:"competition"`
-	Challenges  []ChallengeSummary `json:"challenges"`
+	Cursor      int64            `json:"cursor"`
+	Competition BoardCompetition `json:"competition"`
+	Challenges  []BoardChallenge `json:"challenges"`
+}
+
+type BoardChallenge struct {
+	ChallengeSummary
+	Findings    FindingCounts `json:"findings"`
+	LastFinding *FindingTitle `json:"last_finding" doc:"The newest finding that is not closed, null when there is none"`
 }
 
 type BoardCompetition struct {

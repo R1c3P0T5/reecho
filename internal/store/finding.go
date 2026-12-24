@@ -119,3 +119,30 @@ func scanFinding(row scanner, f *model.Finding) error {
 	}
 	return json.Unmarshal(basedOn, &f.BasedOn)
 }
+
+// countFindings sets the counts and the last finding of the given challenges of the competition.
+func (t *Tx) countFindings(competitionID string, challenges map[string]*model.BoardChallenge) error {
+	counted, err := list(t, func(row scanner, c *model.BoardChallenge) error {
+		var number *int64
+		var title *string
+		err := row.Scan(&c.ID, &c.Findings.Open, &c.Findings.Confirmed, &c.Findings.Closed, &number, &title)
+		if number != nil {
+			c.LastFinding = &model.FindingTitle{Number: *number, Title: *title}
+		}
+		return err
+	}, `SELECT counted.challenge_id, counted.open, counted.confirmed, counted.closed, last.number, last.title
+		FROM (
+			SELECT f.challenge_id, count(*) FILTER (WHERE f.status = 'open') AS open,
+				count(*) FILTER (WHERE f.status = 'confirmed') AS confirmed,
+				count(*) FILTER (WHERE f.status = 'closed') AS closed,
+				max(f.number) FILTER (WHERE f.status <> 'closed') AS newest
+			FROM findings f JOIN challenges h ON h.id = f.challenge_id
+			WHERE h.competition_id = ? GROUP BY f.challenge_id
+		) counted
+		LEFT JOIN findings last ON last.challenge_id = counted.challenge_id AND last.number = counted.newest`,
+		competitionID)
+	for _, c := range counted {
+		challenges[c.ID].Findings, challenges[c.ID].LastFinding = c.Findings, c.LastFinding
+	}
+	return err
+}
