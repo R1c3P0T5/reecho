@@ -40,6 +40,7 @@ type BoardChallenge struct {
 	ChallengeSummary
 	Findings    FindingCounts `json:"findings"`
 	LastFinding *FindingTitle `json:"last_finding" doc:"The newest finding that is not closed, null when there is none"`
+	Flags       FlagCounts    `json:"flags"`
 }
 
 type BoardCompetition struct {

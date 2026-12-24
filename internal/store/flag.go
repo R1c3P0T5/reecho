@@ -88,3 +88,35 @@ func scanFlag(row scanner, f *model.Flag, more ...any) error {
 	}
 	return json.Unmarshal(basedOn, &f.BasedOn)
 }
+
+// unsubmittedSince is when an unsubmitted flag was last judged, or saved when it never was.
+func unsubmittedSince(alias string) string {
+	return "coalesce((SELECT max(at) FROM flag_judgments WHERE flag_id = " + alias + ".id), " + alias + ".at)"
+}
+
+// countFlags sets the counts of the given challenges of the competition.
+func (t *Tx) countFlags(competitionID string, challenges map[string]*model.BoardChallenge) error {
+	counted, err := list(t, func(row scanner, c *model.BoardChallenge) error {
+		var userID, userName *string
+		var actor model.Actor
+		var at *int64
+		err := row.Scan(&c.ID, &c.Flags.Unsubmitted, &c.Flags.Accepted, &userID, &userName, agentColumn{&actor}, &at)
+		if userID != nil {
+			actor.User = model.UserIdentity{ID: *userID, Name: *userName}
+			c.Flags.OldestUnsubmitted = &model.UnsubmittedFlag{Actor: actor, At: time.Unix(*at, 0).UTC()}
+		}
+		return err
+	}, `SELECT counts.challenge_id, counts.unsubmitted, counts.accepted, u.id, u.name, `+agentOf("oldest")+`, `+unsubmittedSince("oldest")+`
+		FROM (SELECT fl.challenge_id, count(*) FILTER (WHERE fl.status = 'unsubmitted') AS unsubmitted,
+				count(*) FILTER (WHERE fl.status = 'accepted') AS accepted
+			FROM flags fl JOIN challenges h ON h.id = fl.challenge_id
+			WHERE h.competition_id = ? GROUP BY fl.challenge_id) counts
+		LEFT JOIN flags oldest ON oldest.id =
+			(SELECT fl.id FROM flags fl WHERE fl.challenge_id = counts.challenge_id AND fl.status = 'unsubmitted'
+				ORDER BY `+unsubmittedSince("fl")+`, fl.rowid LIMIT 1)
+		LEFT JOIN users u ON u.id = oldest.user_id`, competitionID)
+	for _, c := range counted {
+		challenges[c.ID].Flags = c.Flags
+	}
+	return err
+}

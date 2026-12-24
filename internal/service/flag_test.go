@@ -395,3 +395,50 @@ func TestFlagJudgmentHistory(t *testing.T) {
 		t.Errorf("the judgments are %q, want %q", got, want)
 	}
 }
+
+func TestBoardFlagCounts(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	start := s.store.Now()
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	laptop := agentOf(t, s, captain, teamID, "laptop")
+	challenge := createChallenge(t, s, captain, teamID)
+	for _, name := range []string{"Judged", "None"} {
+		addChallenge(t, s, captain, challenge.CompetitionID, name)
+	}
+	judge := func(flag model.Flag, from, to model.FlagStatus) {
+		t.Helper()
+		if _, err := s.JudgeFlag(t.Context(), captain, flag.ID, from, to, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	returned := saveFlag(t, s, captain, challenge.ID, "EOF{returned}")
+	judge(returned, "unsubmitted", "rejected")
+	setClock(time.Minute)
+	saveFlag(t, s, laptop, challenge.ID, "EOF{oldest}")
+	judge(saveFlag(t, s, captain, challenge.ID, "EOF{accepted}"), "unsubmitted", "accepted")
+	setClock(time.Hour)
+	judge(returned, "rejected", "unsubmitted")
+	saveFlag(t, s, captain, createChallenge(t, s, captain, teamID).ID, "EOF{elsewhere}")
+
+	board, err := s.Board(t.Context(), captain, challenge.CompetitionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	judge(saveFlag(t, s, captain, board.Challenges[1].ID, "EOF{judged}"), "unsubmitted", "rejected")
+	if board, err = s.Board(t.Context(), captain, challenge.CompetitionID); err != nil {
+		t.Fatal(err)
+	}
+	flags := board.Challenges[0].Flags
+	oldest := flags.OldestUnsubmitted
+	if flags.Unsubmitted != 2 || flags.Accepted != 1 || oldest == nil ||
+		nameOf(oldest.Actor) != "captain / laptop" || !oldest.At.Equal(start.Add(time.Minute)) {
+		t.Errorf("the board counts %+v with the oldest %+v", flags, oldest)
+	}
+	for _, other := range board.Challenges[1:] {
+		if other.Flags != (model.FlagCounts{}) {
+			t.Errorf("%s without unsubmitted flags has %+v", other.Name, other.Flags)
+		}
+	}
+}
