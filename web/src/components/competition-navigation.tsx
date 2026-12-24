@@ -1,4 +1,9 @@
-import { Columns3Icon, InfoIcon, TrophyIcon } from "lucide-react"
+import {
+  Columns3Icon,
+  InfoIcon,
+  LayoutDashboardIcon,
+  TrophyIcon,
+} from "lucide-react"
 import { NavLink } from "react-router"
 
 import type { Board, Competition, Membership } from "@/api"
@@ -44,6 +49,15 @@ export function CompetitionNavigation({
                 Icon={Columns3Icon}
                 label={text.board}
                 render={<NavLink to={`/competitions/${competition.id}`} end />}
+              />
+            </li>
+            <li>
+              <SidebarItem
+                Icon={LayoutDashboardIcon}
+                label={text.dashboard.title}
+                render={
+                  <NavLink to={`/competitions/${competition.id}/dashboard`} />
+                }
               />
             </li>
             <li>
