@@ -1,5 +1,7 @@
 import { useState } from "react"
 
+import { storeChoice } from "@/stored-choice"
+
 export type Theme = "light" | "dark" | "system"
 
 export function useTheme() {
@@ -11,11 +13,7 @@ export function useTheme() {
   function changeTheme(next: Theme) {
     document.documentElement.dataset.theme = next
     setTheme(next)
-    try {
-      localStorage.setItem("theme", next)
-    } catch {
-      // Browsers can block storage.
-    }
+    storeChoice("theme", next)
   }
 
   return [theme, changeTheme] as const
