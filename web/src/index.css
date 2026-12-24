@@ -83,4 +83,23 @@
   body {
     @apply bg-background text-foreground text-sm leading-[1.55];
   }
+
+  /* Clips the browser's autofill color away. */
+  input:autofill {
+    background-clip: text;
+    -webkit-text-fill-color: var(--foreground);
+  }
+
+  /* Edge draws its own buttons in password fields. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+
+  @media (width < 48rem) {
+    button,
+    [data-slot="input"] {
+      @apply min-h-10 min-w-10;
+    }
+  }
 }

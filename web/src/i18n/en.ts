@@ -1,4 +1,50 @@
+import { minPasswordLength } from "@/api"
+
 export const en = {
+  loading: "Loading",
+  retry: "Try again",
+  logIn: "Log in",
+  loggingIn: "Logging in",
+  logInTo: (host: string) => `Log in to ${host}`,
+  logOut: "Log out",
+  logOutFailed: "Could not log out.",
+  sessionEnded: "Your session has ended. Log in again.",
+  sessionFailed: "Could not open Reecho",
+  name: "Name",
+  nameMissing: "Enter your name.",
+  passwordMissing: "Enter your password.",
+  currentPasswordMissing: "Enter your current password.",
+  passwordTooShort: `Use at least ${minPasswordLength} characters.`,
+  password: "Password",
+  currentPassword: "Current password",
+  newPassword: "New password",
+  newPasswordHint: `At least ${minPasswordLength} characters.`,
+  show: "Show",
+  hide: "Hide",
+  showPassword: (label: string) => `Show ${label.toLowerCase()}`,
+  hidePassword: (label: string) => `Hide ${label.toLowerCase()}`,
+  saving: "Saving",
+  requiredChange: {
+    title: "Set a new password",
+    reason: "This password is temporary. Replace it to continue.",
+    submit: "Save and continue",
+  },
+  noAnswer: (host: string) =>
+    `No answer from ${host}. Check that Reecho is running.`,
+  unexpectedAnswer: (httpStatus: number) =>
+    `Unexpected answer, HTTP ${httpStatus}. Check the Reecho or proxy log.`,
+  // Keys are server error codes.
+  errors: {
+    wrong_credentials: "Wrong name or password.",
+    wrong_password: "The current password is wrong.",
+    invalid_password: `The password is too short or too long. Use at least ${minPasswordLength} characters and at most 1024 bytes.`,
+    password_reused: "Choose a password that differs from the current one.",
+    too_many_requests: "Too many attempts. Wait a minute, then try again.",
+    busy: "The server is busy. Try again in a moment.",
+    forbidden:
+      "The server took this for a request from another site. Check that the proxy keeps the Host header.",
+  },
+  account: "Account",
   serverStatus: {
     checking: {
       title: "Checking the server",
