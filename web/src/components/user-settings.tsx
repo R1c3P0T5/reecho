@@ -5,6 +5,7 @@ import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
 import { RenameUser } from "@/components/rename-user"
 import { UntrustedText } from "@/components/untrusted-text"
+import { agentsHeadingId } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
 type Props = { user: User; onRenamed: (user: User) => void }
@@ -31,7 +32,10 @@ export function UserSettings({ user, onRenamed }: Props) {
         </section>
         <OwnTeams teams={user.teams} />
         {user.teams.length > 0 && <OwnAgents user={user} />}
-        <ChangePassword userName={user.name} />
+        <ChangePassword
+          userName={user.name}
+          agentListId={user.teams.length > 0 ? agentsHeadingId : undefined}
+        />
       </div>
     </>
   )

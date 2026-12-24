@@ -3,7 +3,13 @@ import { useState } from "react"
 import { PasswordForm } from "@/components/password-form"
 import { useText } from "@/i18n/language"
 
-export function ChangePassword({ userName }: { userName: string }) {
+type Props = {
+  userName: string
+  /** Unset for a user who can have no agent tokens. */
+  agentListId?: string
+}
+
+export function ChangePassword({ userName, agentListId }: Props) {
   const text = useText()
   const [changed, setChanged] = useState(false)
   return (
@@ -14,6 +20,17 @@ export function ChangePassword({ userName }: { userName: string }) {
       <div>
         <h2 className="font-medium">{text.password}</h2>
         <p className="text-muted-foreground">{text.passwordChangeEffect}</p>
+        {agentListId && (
+          <p className="text-pretty text-muted-foreground">
+            {text.agentTokensKept}{" "}
+            <a
+              href={`#${agentListId}`}
+              className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {text.reviewAgentTokens}
+            </a>
+          </p>
+        )}
       </div>
       <PasswordForm
         userName={userName}

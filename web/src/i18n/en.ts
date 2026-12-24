@@ -94,6 +94,8 @@ export const en = {
     "You log in with this name. Everything you did will show the new one, and others can take the old one.",
   changePassword: "Change password",
   passwordChangeEffect: "Changing it logs you out everywhere else.",
+  agentTokensKept: "Agent tokens keep working.",
+  reviewAgentTokens: "Review agent tokens",
   passwordChanged: "Password changed. You are logged out everywhere else.",
   close: "Close",
   menu: "Menu",
