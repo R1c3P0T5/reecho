@@ -96,7 +96,7 @@ pnpm --dir web install
 
 | Command | Purpose |
 | --- | --- |
-| `uv run pre-commit run --all-files` | Run the formatters, linters and type checker |
+| `uv run pre-commit run --all-files` | Run the formatters, linters, type checker and secret scan |
 | `go test ./...` | Run the tests |
 | `pnpm --dir web dev` | Serve the frontend with live reload |
 

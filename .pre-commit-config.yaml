@@ -24,6 +24,10 @@ repos:
     rev: v8.30.1
     hooks:
       - id: gitleaks
+      # The hook above sees only staged changes, and CI has none.
+      - id: gitleaks
+        name: Detect hardcoded secrets in the commit history
+        entry: gitleaks git --redact --verbose
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.8
