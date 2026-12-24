@@ -1,12 +1,10 @@
-import { Field } from "@base-ui/react/field"
 import { Form } from "@base-ui/react/form"
 
 import type { ClaimDetails } from "@/api"
 import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
-import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
-import { Textarea } from "@/components/ui/textarea"
+import { NoteField, oneLine } from "@/components/note-field"
 import { WorkMinutesField } from "@/components/work-minutes-field"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useSubmit } from "@/hooks/use-submit"
@@ -19,9 +17,7 @@ export function ClaimForm({
 }) {
   const text = useText()
   const { submit, failure, pending } = useSubmit<ClaimDetails>(
-    ({ note, minutes }) =>
-      // The server refuses line breaks.
-      onSubmit({ note: note.trim().replace(/\s+/g, " "), minutes })
+    ({ note, minutes }) => onSubmit({ note: oneLine(note), minutes })
   )
   const fieldErrors = useFieldErrors(failure, {
     invalid_claim_note: "note",
@@ -34,16 +30,11 @@ export function ClaimForm({
       className="flex flex-col gap-4"
     >
       <FormFields pending={pending}>
-        <FormField
-          name="note"
+        <NoteField
           label={text.workNote}
           hint={text.workNoteHint}
-          validate={(note) =>
-            String(note).trim() ? null : text.workNoteMissing
-          }
-        >
-          <Field.Control defaultValue="" aria-required render={<Textarea />} />
-        </FormField>
+          missing={text.workNoteMissing}
+        />
         <WorkMinutesField name="minutes" />
       </FormFields>
       {failure && !fieldErrors && !pending && (
