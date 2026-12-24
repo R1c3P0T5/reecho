@@ -93,6 +93,38 @@ func TestPasswordChangeRequiredBlocksActions(t *testing.T) {
 	}
 }
 
+func TestWriteAfterSessionEndRefused(t *testing.T) {
+	s := openEmptyService(t)
+	captain, guest := addUser(t, s, "captain"), addUser(t, s, "guest")
+	teamID := addTeam(t, s, captain)
+	invite := addInvite(t, s, captain, teamID)
+	for _, name := range []string{"captain", "guest"} {
+		if err := s.ResetPassword(t.Context(), name, firstPassword); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Both requests authenticated before the reset.
+	for operation, write := range map[string]func() error{
+		"create invite": func() error {
+			_, _, err := s.CreateInvite(t.Context(), captain,
+				model.Invite{TeamID: teamID, UsesLeft: 1, ExpiresAt: time.Now().Add(time.Hour)})
+			return err
+		},
+		"create team": func() error {
+			_, err := s.CreateTeam(t.Context(), captain, model.Team{Handle: "second", Name: "Second"})
+			return err
+		},
+		"join team": func() error {
+			_, err := s.JoinTeam(t.Context(), guest, invite)
+			return err
+		},
+	} {
+		if err := write(); !errors.Is(err, ErrUnauthenticated) {
+			t.Errorf("%s after the end of the session got %v", operation, err)
+		}
+	}
+}
+
 func TestNewPasswordEndsSessions(t *testing.T) {
 	const changedPassword, resetPassword = "second correct horse", "third correct horse"
 	s := openServiceWithAdmin(t)

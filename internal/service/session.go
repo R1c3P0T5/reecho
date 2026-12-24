@@ -146,6 +146,15 @@ func (s *Service) Authenticate(ctx context.Context, sessionToken, address string
 	return actor, err
 }
 
+// currentUser reads the session again, because it can end after the request has started.
+func currentUser(tx *store.Tx, actor Actor) (model.User, error) {
+	user, err := tx.UserBySession(actor.tokenHash, tx.Now())
+	if errors.Is(err, store.ErrNotFound) {
+		return model.User{}, ErrUnauthenticated
+	}
+	return user, err
+}
+
 func (s *Service) Me(ctx context.Context, actor Actor) (account model.Account, err error) {
 	if err := authorize(actor, viewSelf, noRole); err != nil {
 		return model.Account{}, err

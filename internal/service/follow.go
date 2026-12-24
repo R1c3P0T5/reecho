@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"iter"
 	"sync"
@@ -100,12 +99,8 @@ func (s *Service) eventsSince(
 	return batch, err
 }
 
-// authorizeFollower reads the session again, because it can end while the actor follows.
 func authorizeFollower(tx *store.Tx, actor Actor, teamID string) error {
-	user, err := tx.UserBySession(actor.tokenHash, tx.Now())
-	if errors.Is(err, store.ErrNotFound) {
-		return ErrUnauthenticated
-	}
+	user, err := currentUser(tx, actor)
 	if err != nil {
 		return err
 	}

@@ -106,10 +106,16 @@ func authorizeInTeam(tx *store.Tx, actor Actor, act action, teamID string) error
 	return authorize(actor, act, role)
 }
 
-// writeAs lets nobody without a login wait for the write lock. fn still authorizes the actor.
+// writeAs lets nobody without a login wait for the write lock, and nobody write after the end of the session.
+// fn still authorizes the actor.
 func (s *Service) writeAs(ctx context.Context, actor Actor, fn func(*store.Tx) error) error {
 	if !actor.LoggedIn() {
 		return ErrUnauthenticated
 	}
-	return s.write(ctx, fn)
+	return s.write(ctx, func(tx *store.Tx) error {
+		if _, err := currentUser(tx, actor); err != nil {
+			return err
+		}
+		return fn(tx)
+	})
 }
