@@ -1,0 +1,114 @@
+import type { KeyboardEvent, ReactNode } from "react"
+
+import { ClaimBlock } from "@/components/claim-block"
+import { lineTop, TimeRow } from "@/components/time-row"
+import { type TimeScale, useTimeScale } from "@/hooks/use-time-scale"
+import { packLines } from "@/pack-lines"
+import type { TimedClaim } from "@/timed-claim"
+
+const leastWidth = 4
+/** A finger hits it. */
+const leastTargetWidth = 24
+/** From here on, a title is readable inside its block. */
+const readableTitleWidth = 160
+/** For the time left and enough of the title behind a short block. */
+const leastOutsideSpace = 160
+const timeLeftSpace = 128
+
+type Props = {
+  label: ReactNode
+  /** Names whose work it is to a screen reader. */
+  actorName: string
+  /** The oldest first. */
+  claims: TimedClaim[]
+  /** Stands on lines of its own, below the claims. */
+  agentClaims?: TimedClaim[]
+}
+
+/** The work of one actor. Work at the same time goes on further lines. */
+export function ClaimRow({
+  label,
+  actorName,
+  claims,
+  agentClaims = [],
+}: Props) {
+  const scale = useTimeScale()
+  const own = arrangeClaims(claims, scale)
+  const ownLineCount = Math.max(1, own.lineCount)
+  const agents = arrangeClaims(agentClaims, scale)
+  const blocks = [
+    ...own.blocks,
+    ...agents.blocks.map((block) => ({
+      ...block,
+      line: block.line + ownLineCount,
+    })),
+  ]
+  return (
+    <TimeRow label={label} lineCount={ownLineCount + agents.lineCount}>
+      {blocks.length > 0 && (
+        <ul onKeyDown={moveBetweenBlocks}>
+          {blocks.map(({ line, ...block }, at) => (
+            <ClaimBlock
+              key={block.timed.claim.id}
+              {...block}
+              actorName={actorName}
+              top={lineTop(line)}
+              isTabStop={at === blocks.length - 1}
+            />
+          ))}
+        </ul>
+      )}
+    </TimeRow>
+  )
+}
+
+function arrangeClaims(claims: TimedClaim[], scale: TimeScale) {
+  const blocks = claims
+    .filter(({ end }) => end > scale.from)
+    .map((claim) => placeClaim(claim, scale))
+  const { placed, lineCount } = packLines(blocks, (block) => [
+    block.targetLeft,
+    Math.max(block.targetLeft + block.targetWidth, endOf(block, scale.width)),
+  ])
+  return {
+    blocks: placed.map(({ item, line }) => ({ ...item, line })),
+    lineCount,
+  }
+}
+
+function placeClaim(
+  timed: TimedClaim,
+  { x, until, width: rowWidth }: TimeScale
+) {
+  const left = Math.max(0, x(timed.start))
+  const width = Math.max(leastWidth, x(Math.min(timed.end, until)) - left)
+  const isTitledOutside =
+    timed.isRunning &&
+    width < readableTitleWidth &&
+    rowWidth - left - width > leastOutsideSpace
+  const targetWidth = Math.max(leastTargetWidth, width)
+  const centered = left - (targetWidth - width) / 2
+  const targetLeft = Math.max(0, Math.min(centered, rowWidth - targetWidth))
+  return { timed, left, width, targetLeft, targetWidth, isTitledOutside }
+}
+
+/** Where the text behind a block ends. */
+function endOf(
+  { timed, left, width, isTitledOutside }: ReturnType<typeof placeClaim>,
+  rowWidth: number
+) {
+  if (isTitledOutside) return rowWidth
+  return left + width + (timed.isRunning ? timeLeftSpace : 1)
+}
+
+/** A row is one stop for the Tab key, and the arrow keys lead through its blocks. */
+function moveBetweenBlocks(event: KeyboardEvent<HTMLUListElement>) {
+  const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+  if (!direction) return
+  event.preventDefault()
+  const blocks = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>("button"),
+  ]
+  const at = blocks.indexOf(document.activeElement as HTMLElement)
+  blocks[at + direction]?.focus()
+}

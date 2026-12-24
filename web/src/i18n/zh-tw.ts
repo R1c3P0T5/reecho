@@ -468,5 +468,18 @@ export const zhTW: Text = {
     tooLong: (bytes, maxBytes) =>
       `內容太長：${bytes.toLocaleString("zh-TW")} 位元組，上限 ${maxBytes.toLocaleString("zh-TW")}。`,
   },
+  agentOf: (agent, owner) => `${owner} 的 agent ${agent}`,
+  timeRows: {
+    now: (clock) => `現在 ${clock}`,
+    end: (clock) => `結束 ${clock}`,
+    timeShown: "顯示的時間",
+    lastHours: (hours) => `${hours} 小時`,
+    wholeTime: "全部",
+    runningClaim: (start, left) => `${start} 開始，剩餘 ${left}`,
+    endedClaim: (start, length) => `${start} 開始，共 ${length}`,
+    workDetails: "處理詳情",
+    agent: (agent) => `Agent ${agent}`,
+    agentsOf: (owner, count) => `${owner} 的 ${count} 個 agent`,
+  },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

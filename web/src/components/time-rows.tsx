@@ -1,0 +1,83 @@
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react"
+
+import { ClaimPopover } from "@/components/claim-popover"
+import { ClaimTooltip } from "@/components/claim-tooltip"
+import { TimeAxis } from "@/components/time-axis"
+import { type TimeScale, TimeScaleContext } from "@/hooks/use-time-scale"
+import { useWidth } from "@/hooks/use-width"
+import { timeTicks } from "@/time-ticks"
+
+const hourMs = 3_600_000
+/** The time left and a title stand behind the last block, and half the label behind the end. */
+const spaceAfterNow = 200
+const spaceAfterEnd = 56
+const tickSpace = 72
+
+type Props = {
+  /** How far back the rows go. Infinity goes back to the first of `times`. */
+  hours: number
+  /** The times in the rows that need room, also those after the present. */
+  times: number[]
+  /** Now, or the end once the competition is over. */
+  present: number
+  isNow: boolean
+  /** MemberRows, or other list items with a TimeRow. */
+  children: ReactNode
+}
+
+/** Rows on one time axis. They scroll sideways where the time has no space. */
+export function TimeRows({ hours, times, present, isNow, children }: Props) {
+  const scroller = useRef<HTMLDivElement>(null)
+  const [plot, width] = useWidth()
+
+  const from = Number.isFinite(hours)
+    ? present - hours * hourMs
+    : Math.min(present - hourMs, ...times)
+  const latest = Math.max(present, ...times)
+  // What lies ahead takes a quarter of the rows at most.
+  const until = isNow
+    ? Math.min(latest, present + (present - from) / 3)
+    : latest
+  const scale: TimeScale = useMemo(() => {
+    const endSpace = isNow || until > present ? spaceAfterNow : spaceAfterEnd
+    const perMs = Math.max(1, width - endSpace) / (until - from)
+    return {
+      from,
+      present,
+      until,
+      width,
+      ticks: timeTicks(from, from + width / perMs, width / tickSpace),
+      x: (time) => (time - from) * perMs,
+    }
+  }, [from, isNow, present, until, width])
+
+  // Starts at the present, or at the first block once the competition is over.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only another width or range sets the position again
+  useLayoutEffect(() => {
+    const area = scroller.current
+    area?.scrollTo({
+      left: isNow ? scale.x(present) - area.clientWidth * 0.15 : 0,
+    })
+  }, [width, hours])
+
+  return (
+    <div
+      ref={scroller}
+      className="scroll-pl-44 overflow-x-auto border-input/70 border-b"
+    >
+      <TimeScaleContext value={scale}>
+        <div className="group/rows isolate grid min-w-176 [--branch-left:--spacing(7.75)] grid-cols-[8rem_minmax(0,1fr)] text-[13px] has-data-agents-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-agents-toggle:grid-cols-[11rem_minmax(0,1fr)]">
+          <span className="sticky left-0 z-10 bg-background" />
+          <div ref={plot} className="overflow-hidden">
+            {width > 0 && <TimeAxis isNow={isNow} />}
+          </div>
+          <ul className="contents *:col-span-full *:grid *:grid-cols-subgrid *:border-input/70 *:border-t">
+            {width > 0 && children}
+          </ul>
+        </div>
+      </TimeScaleContext>
+      <ClaimTooltip />
+      <ClaimPopover />
+    </div>
+  )
+}
