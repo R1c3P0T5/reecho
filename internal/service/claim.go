@@ -29,9 +29,9 @@ var (
 	ErrChallengeFinished = errors.New("the challenge is solved or closed")
 )
 
-// ClaimWork renews the claim that the actor already has on the challenge, where nil keeps its note or minutes.
+// ClaimWork renews the claim that the actor already has on the challenge, where nil keeps its note, finding or minutes.
 func (s *Service) ClaimWork(
-	ctx context.Context, actor Actor, challengeID string, note *string, minutes *int64,
+	ctx context.Context, actor Actor, challengeID string, note *string, finding **int64, minutes *int64,
 ) (claimed model.ClaimedWork, renewed bool, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
@@ -40,6 +40,9 @@ func (s *Service) ClaimWork(
 		}
 		if isFinished(challenge.State) {
 			return ErrChallengeFinished
+		}
+		if finding != nil && *finding != nil && !hasFinding(challenge, **finding) {
+			return ErrFindingNotFound
 		}
 		// write ends a bounded number, and the table allows one claim that has not ended for each user and challenge.
 		expired, err := tx.ExpiredClaimsOn(challengeID)
@@ -61,6 +64,10 @@ func (s *Service) ClaimWork(
 		if renewed = own >= 0; renewed {
 			claim = challenge.Claims[own]
 		}
+		if finding != nil && !equalPointee(*finding, claim.Finding) {
+			// The note was about other work.
+			claim.Finding, claim.Note = *finding, ""
+		}
 		if err := setClaimTerms(&claim, note, minutes, tx.Now()); err != nil {
 			return err
 		}
@@ -81,6 +88,7 @@ func (s *Service) ClaimWork(
 			return err
 		}
 
+		claimed.DeadEnds = deadEnds(challenge)
 		claims, err := tx.Claims(challengeID)
 		claimed.OtherClaims = []model.Claim{}
 		for _, c := range claims {
@@ -110,6 +118,26 @@ func setClaimTerms(claim *model.Claim, note *string, minutes *int64, now time.Ti
 	}
 	claim.ExpiresAt = now.Add(time.Duration(claim.Minutes) * time.Minute)
 	return nil
+}
+
+func equalPointee[T comparable](a, b *T) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
+}
+
+func deadEnds(challenge model.Challenge) []model.DeadEnd {
+	found := []model.DeadEnd{}
+	for _, finding := range challenge.Findings {
+		if isClosedAs(finding, model.ReasonDeadEnd) {
+			found = append(found, model.DeadEnd{
+				FindingTitle: model.FindingTitle{Number: finding.Number, Title: finding.Title},
+				Note:         finding.Verdicts[len(finding.Verdicts)-1].Note,
+			})
+		}
+	}
+	return found
 }
 
 func startClaimedChallenge(tx *store.Tx, actor Actor, challenge model.Challenge) error {

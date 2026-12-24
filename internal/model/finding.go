@@ -62,6 +62,12 @@ type FindingTitle struct {
 	Title  string `json:"title"`
 }
 
+// DeadEnd is a finding that was tried and does not work.
+type DeadEnd struct {
+	FindingTitle
+	Note string `json:"note" doc:"The note of the verdict that closed it"`
+}
+
 // FindingEdit changes only the fields that are not nil.
 type FindingEdit struct {
 	// Version is the one that the edit is based on.

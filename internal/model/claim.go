@@ -18,6 +18,7 @@ type Claim struct {
 	ChallengeID   string          `json:"-"`
 	Actor         Actor           `json:"actor"`
 	Note          string          `json:"note"`
+	Finding       *int64          `json:"finding" doc:"The number of the finding that the work is about, null for the challenge as a whole"`
 	Minutes       int64           `json:"minutes" doc:"The time that a renewal gives"`
 	StartedAt     time.Time       `json:"started_at"`
 	ExpiresAt     time.Time       `json:"expires_at"`
@@ -26,8 +27,9 @@ type Claim struct {
 	Result        string          `json:"result" doc:"What the actor reported on release"`
 }
 
-// ClaimedWork is a claim with the active claims of the others on the same challenge.
+// ClaimedWork is a claim with what to know before the work: the active claims of the others and the dead ends.
 type ClaimedWork struct {
-	Claim       Claim   `json:"claim"`
-	OtherClaims []Claim `json:"other_claims"`
+	Claim       Claim     `json:"claim"`
+	OtherClaims []Claim   `json:"other_claims"`
+	DeadEnds    []DeadEnd `json:"dead_end" doc:"What was tried on the challenge and does not work"`
 }

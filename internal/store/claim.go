@@ -8,7 +8,7 @@ import (
 
 // The first parameter is the time of the transaction, which ends a claim past its time that no write has ended yet.
 const selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name,
-	cl.note, cl.minutes, cl.started_at, cl.expires_at,
+	cl.note, cl.finding, cl.minutes, cl.started_at, cl.expires_at,
 	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, cl.expires_at, cl.ended_at),
 	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, 'expired', cl.end_reason), cl.result
 	FROM claims cl
@@ -18,14 +18,14 @@ const selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.na
 
 func (t *Tx) CreateClaim(c model.Claim) (id string, err error) {
 	id = newID()
-	return id, t.exec(`INSERT INTO claims (id, challenge_id, user_id, note, minutes, started_at, expires_at, result)
-		VALUES (?, ?, ?, ?, ?, ?, ?, '')`,
-		id, c.ChallengeID, c.Actor.User.ID, c.Note, c.Minutes, c.StartedAt.Unix(), c.ExpiresAt.Unix())
+	return id, t.exec(`INSERT INTO claims (id, challenge_id, user_id, note, finding, minutes, started_at, expires_at, result)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')`,
+		id, c.ChallengeID, c.Actor.User.ID, c.Note, c.Finding, c.Minutes, c.StartedAt.Unix(), c.ExpiresAt.Unix())
 }
 
 func (t *Tx) UpdateClaim(c model.Claim) error {
-	return t.exec("UPDATE claims SET note = ?, minutes = ?, expires_at = ? WHERE id = ?",
-		c.Note, c.Minutes, c.ExpiresAt.Unix(), c.ID)
+	return t.exec("UPDATE claims SET note = ?, finding = ?, minutes = ?, expires_at = ? WHERE id = ?",
+		c.Note, c.Finding, c.Minutes, c.ExpiresAt.Unix(), c.ID)
 }
 
 // RestartClaim gives the active claim of the user on the challenge its minutes again.
@@ -88,7 +88,7 @@ func scanClaim(row scanner, c *model.Claim) error {
 	var startedAt, expiresAt int64
 	var endedAt *int64
 	err := row.Scan(&c.ID, &c.TeamID, &c.CompetitionID, &c.ChallengeID, &c.Actor.User.ID, &c.Actor.User.Name,
-		&c.Note, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result)
+		&c.Note, &c.Finding, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result)
 	if err != nil {
 		return err
 	}

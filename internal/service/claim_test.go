@@ -22,7 +22,7 @@ func addMember(t *testing.T, s *Service, captain Actor, teamID, name string) Act
 
 func claimWork(t *testing.T, s *Service, actor Actor, challengeID, note string) model.Claim {
 	t.Helper()
-	claimed, _, err := s.ClaimWork(t.Context(), actor, challengeID, &note, nil)
+	claimed, _, err := s.ClaimWork(t.Context(), actor, challengeID, &note, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestExpiredClaimEndsOnce(t *testing.T) {
 	challenge := createChallenge(t, s, captain, teamID)
 	expired := claimWork(t, s, captain, challenge.ID, "Leak libc")
 	long := int64(60)
-	active, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, &long)
+	active, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil, &long)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestWriteReadsClockOnce(t *testing.T) {
 		next = next.Add(2 * time.Second)
 		return now
 	}
-	if _, renewed, err := s.ClaimWork(t.Context(), captain, challenge.ID, nil, nil); err != nil || !renewed {
+	if _, renewed, err := s.ClaimWork(t.Context(), captain, challenge.ID, nil, nil, nil); err != nil || !renewed {
 		t.Errorf("a claim on the last second of the own one got renewed %t, %v", renewed, err)
 	}
 }
@@ -179,10 +179,10 @@ func TestReleaseClaim(t *testing.T) {
 		t.Fatal(err)
 	}
 	note, minutes := "Leak libc", int64(120)
-	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, &note, &minutes); err != nil {
+	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, &note, nil, &minutes); err != nil {
 		t.Fatal(err)
 	}
-	claimed, renewed, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil)
+	claimed, renewed, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil, nil)
 	if claim := claimed.Claim; err != nil || !renewed || claim.Note != note || claim.Minutes != minutes {
 		t.Fatalf("a second claim without fields got %+v, renewed %t, %v", claim, renewed, err)
 	}
@@ -242,7 +242,7 @@ func TestFinishedChallengeEndsClaims(t *testing.T) {
 			t.Errorf("the claim of %s on the solved challenge is %+v", claim.Actor.User.Name, claim)
 		}
 	}
-	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil); !errors.Is(err, ErrChallengeFinished) {
+	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil, nil); !errors.Is(err, ErrChallengeFinished) {
 		t.Errorf("a claim on the solved challenge got %v", err)
 	}
 }
@@ -342,6 +342,84 @@ func TestRemovedMemberClaimsEndInThatTeam(t *testing.T) {
 		claims := board.Challenges[0].Claims
 		if len(claims) != want || claims[want-1].Actor.User.ID != captain.user.ID {
 			t.Errorf("the board of team %d shows claims %+v, want %d with the captain's last", i+1, claims, want)
+		}
+	}
+}
+
+func TestClaimOnFinding(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := createChallenge(t, s, captain, teamID)
+	for number, reason := range []*model.CloseReason{new(model.ReasonDeadEnd), new(model.CloseReason("invalid")), nil} {
+		addFinding(t, s, captain, challenge.ID, "Leaks a pointer")
+		if reason == nil {
+			continue
+		}
+		verdict := model.Verdict{Finding: int64(number + 1), Status: model.FindingClosed, Reason: reason, Note: "Filtered"}
+		if _, err := s.JudgeFinding(t.Context(), captain, challenge.ID, 1, verdict); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, new(new(int64(4))), nil); !errors.Is(err, ErrFindingNotFound) {
+		t.Errorf("a claim on a missing finding got %v", err)
+	}
+	for _, finding := range []int64{3, 2} {
+		claimed, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, new(&finding), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := claimed.Claim.Finding; got == nil || *got != finding {
+			t.Errorf("the claim on finding %d has finding %v", finding, got)
+		}
+		if len(claimed.DeadEnds) != 1 || claimed.DeadEnds[0].Number != 1 || claimed.DeadEnds[0].Note != "Filtered" {
+			t.Errorf("the dead ends are %+v, want finding 1 with its note", claimed.DeadEnds)
+		}
+	}
+	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, new((*int64)(nil)), nil); err != nil {
+		t.Fatal(err)
+	}
+	addFinding(t, s, member, challenge.ID, "Restarts the claim")
+	board, err := s.Board(t.Context(), captain, challenge.CompetitionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if claims := board.Challenges[0].Claims; len(claims) != 1 || claims[0].Finding != nil {
+		t.Errorf("the board shows %+v, want one claim on the whole challenge", claims)
+	}
+}
+
+func TestClaimOnOtherWorkClearsNote(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	first := addFinding(t, s, captain, challenge.ID, "Leaks a pointer").Number
+	second := addFinding(t, s, captain, challenge.ID, "Overflows the heap").Number
+	whole := new((*int64)(nil))
+	for _, step := range []struct {
+		note        *string
+		finding     **int64
+		wantNote    string
+		wantFinding *int64
+	}{
+		{new("Whole challenge"), nil, "Whole challenge", nil},
+		{nil, whole, "Whole challenge", nil},
+		{nil, new(&first), "", &first},
+		{new("Leak libc"), new(&first), "Leak libc", &first},
+		{nil, new(&first), "Leak libc", &first},
+		{nil, nil, "Leak libc", &first},
+		{nil, new(&second), "", &second},
+		{new("Groom the heap"), new(&first), "Groom the heap", &first},
+		{nil, whole, "", nil},
+	} {
+		claimed, _, err := s.ClaimWork(t.Context(), captain, challenge.ID, step.note, step.finding, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := claimed.Claim; got.Note != step.wantNote || !equalPointee(got.Finding, step.wantFinding) {
+			t.Errorf("the claim has note %q and finding %v, want %q and %v", got.Note, got.Finding, step.wantNote, step.wantFinding)
 		}
 	}
 }
