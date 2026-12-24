@@ -1,11 +1,49 @@
 package mcpserver
 
 import (
+	"context"
+	"encoding/json"
+	"errors"
 	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
+
+type claimWorkInput struct {
+	Challenge string         `json:"challenge" jsonschema:"The ID of the challenge"`
+	Note      *string        `json:"note,omitempty" jsonschema:"One line on what you are about to try. When absent, a renewed claim keeps its note, unless its finding changes. Never a flag"`
+	Finding   claimedFinding `json:"finding,omitzero" jsonschema:"The number of the finding that you follow up, null for the whole challenge. When absent, a renewed claim keeps its finding"`
+	Minutes   *int64         `json:"minutes,omitempty" jsonschema:"The time until the claim expires, from 5 to 240. When absent, 30 or what the renewed claim has"`
+}
+
+// claimedFinding tells null, the challenge as a whole, from an absent finding.
+type claimedFinding struct{ number **int64 }
+
+func (f *claimedFinding) UnmarshalJSON(data []byte) error {
+	f.number = new(*int64)
+	return json.Unmarshal(data, f.number)
+}
+
+type releaseClaimInput struct {
+	Claim  string `json:"claim" jsonschema:"The ID of the claim, from claim_work"`
+	Result string `json:"result,omitempty" jsonschema:"One line on how the work went. Never a flag"`
+}
+
+type claimedWork struct {
+	Claim       claim     `json:"claim"`
+	Renewed     bool      `json:"renewed"`
+	OtherClaims []claim   `json:"other_claims"`
+	DeadEnds    []deadEnd `json:"dead_ends"`
+}
+
+type deadEnd struct {
+	Number int64         `json:"number"`
+	Title  untrustedText `json:"title"`
+	Note   untrustedText `json:"note"`
+}
 
 type claim struct {
 	ID string `json:"id"`
@@ -16,6 +54,41 @@ type claim struct {
 	EndedAt   *time.Time     `json:"ended_at,omitempty"`
 	EndReason string         `json:"end_reason,omitempty"`
 	Result    *untrustedText `json:"result,omitempty"`
+}
+
+func (t tools) addClaims(server *mcp.Server) {
+	addTool(t, server, mcp.Tool{
+		Name: "claim_work",
+		Description: "Tell the team that you work on a challenge, before you start. An open challenge moves to doing. " +
+			"Call it again to renew the claim: each write on the challenge renews it too. " +
+			"When you move it to another finding, give a new note, because the old one is cleared. " +
+			"The result lists what others work on and what does not work.",
+		Annotations: changes,
+	}, t.claimWork)
+	addTool(t, server, mcp.Tool{
+		Name:        "release_claim",
+		Description: "End your claim when you stop the work, whether it succeeded or not. Report what you learned with add_finding first.",
+		Annotations: repeatableChanges,
+	}, t.releaseClaim)
+}
+
+func (t tools) claimWork(ctx context.Context, actor service.Actor, input claimWorkInput) (claimedWork, error) {
+	claimed, renewed, err := t.service.ClaimWork(ctx, actor, input.Challenge, input.Note, input.Finding.number, input.Minutes)
+	shown := claimedWork{
+		Claim: newClaim(actor, claimed.Claim), Renewed: renewed, OtherClaims: activeClaims(actor, claimed.OtherClaims), DeadEnds: []deadEnd{},
+	}
+	for _, d := range claimed.DeadEnds {
+		shown.DeadEnds = append(shown.DeadEnds, deadEnd{Number: d.Number, Title: untrusted(d.Title), Note: untrusted(d.Note)})
+	}
+	return shown, err
+}
+
+func (t tools) releaseClaim(ctx context.Context, actor service.Actor, input releaseClaimInput) (claim, error) {
+	released, err := t.service.ReleaseClaim(ctx, actor, input.Claim, input.Result)
+	if errors.Is(err, service.ErrForbidden) {
+		err = explained{err, "the claim is of someone else, and only they or a captain can release it"}
+	}
+	return newClaim(actor, released), err
 }
 
 func newClaim(actor service.Actor, c model.Claim) claim {

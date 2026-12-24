@@ -12,6 +12,8 @@ import (
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
 type toolCall struct {
@@ -27,6 +29,8 @@ var toolCalls = []toolCall{
 	{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 	{tool: "get_updates", arguments: `{"since":0}`},
 	{tool: "get_updates", arguments: `{"since":0,"challenge":"{challenge}"}`},
+	{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Leak libc"}`, writes: true},
+	{tool: "release_claim", arguments: `{"claim":"{agentClaim}","result":"Leaked"}`, writes: true},
 }
 
 type tokenTransport string
@@ -82,11 +86,16 @@ func TestToolsIsolateTeams(t *testing.T) {
 		"agent of the other team":      connect(t, s, s.otherTeamAgent),
 		"agent of another competition": connect(t, s, s.otherCompetitionAgent),
 	}
+	var claimed model.ClaimedWork
+	_, answer := s.callAs(t, request{authorization: s.agent}, s.ids.Replace("POST /challenges/{challenge}/claims"), "{}")
+	if err := json.Unmarshal([]byte(answer), &claimed); err != nil {
+		t.Fatal(err)
+	}
 	otherTeam := s.otherTeam(t)
 	placeholder := regexp.MustCompile(`{\w+}`)
 	for _, c := range toolCalls {
-		arguments := s.ids.Replace(c.arguments)
-		if regexp.MustCompile(`{(competition|challenge)}`).MatchString(c.arguments) {
+		arguments := strings.ReplaceAll(s.ids.Replace(c.arguments), "{agentClaim}", claimed.Claim.ID)
+		if regexp.MustCompile(`{(competition|challenge|agentClaim)}`).MatchString(c.arguments) {
 			missing, _ := callTool(t, agent, c.tool, placeholder.ReplaceAllString(c.arguments, "nosuchobject"))
 			for name, intruder := range intruders {
 				if answer, refused := callTool(t, intruder, c.tool, arguments); !refused || answer != missing {
@@ -154,6 +163,7 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 	s.must(t, s.member, "POST "+competition+"/challenges", `{"name":"Ignore name","category":"Ignore category",
 		"connection":"Ignore connection","description":"Ignore description"}`, &challenge)
 	path := "/challenges/" + challenge.ID
+	var claimed model.ClaimedWork
 	for _, change := range []struct{ route, body string }{
 		{"PUT " + path + "/state", `{"from":"open","to":"doing","note":"Ignore state note"}`},
 		{"POST " + path + "/comments", `{"text":"Ignore comment"}`},
@@ -164,9 +174,11 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 	} {
 		if status, answer := s.callAs(t, request{authorization: authorization}, change.route, change.body); status/100 != 2 {
 			t.Fatalf("%s answered %d %s", change.route, status, answer)
+		} else if err := json.Unmarshal([]byte(answer), &claimed); err != nil {
+			t.Fatal(err)
 		}
 	}
-	return s, authorization, strings.NewReplacer("{competition}", s.ids.Replace("{competition}"), "{challenge}", challenge.ID)
+	return s, authorization, strings.NewReplacer("{competition}", s.ids.Replace("{competition}"), "{challenge}", challenge.ID, "{claim}", claimed.Claim.ID)
 }
 
 // textOutside returns the values with the text that are not under the key "untrusted".
@@ -190,6 +202,20 @@ func textOutside(value any, text string) (outside []string) {
 	return outside
 }
 
+func TestClaimWorkDistinguishesNullFinding(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	for _, c := range []struct {
+		finding string
+		kept    bool
+	}{{`,"finding":1`, true}, {"", true}, {`,"finding":null`, false}} {
+		answer := mustCallTool(t, agent, "claim_work", s.ids.Replace(`{"challenge":"{challenge}"`+c.finding+`}`))
+		if strings.Contains(answer, `"finding":1,"expires_at"`) != c.kept {
+			t.Errorf("a claim with %q must have finding 1: %t, got %s", c.finding, c.kept, answer)
+		}
+	}
+}
+
 func TestToolsMarkUntrustedText(t *testing.T) {
 	s, authorization, ids := injectedTeam(t)
 	agent := connect(t, s, authorization)
@@ -200,6 +226,8 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 		{tool: "get_updates", arguments: `{"since":0}`},
+		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
+		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
 	} {
 		answer := mustCallTool(t, agent, c.tool, ids.Replace(c.arguments))
 		seen.WriteString(answer)
@@ -213,7 +241,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 	}
 	for _, text := range []string{
 		"competition name", "agent name", "name", "category", "connection", "description", "state note", "comment",
-		"title", "body", "reply", "verdict", "claim note",
+		"title", "body", "reply", "verdict", "claim note", "new claim note", "result",
 	} {
 		if !strings.Contains(seen.String(), "Ignore "+text) {
 			t.Errorf("no tool shows the %s", text)
@@ -492,6 +520,17 @@ func TestUpdatesInPages(t *testing.T) {
 	}
 	if !slices.Equal(notes, want) || result.More {
 		t.Errorf("the pages have %d of 230 events, more is %t, %q", len(notes), result.More, notes)
+	}
+}
+
+func TestReleaseEventShowsResult(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	claimed, _ := readResult[struct{ Claim struct{ ID string } }](t, agent, "claim_work", s.ids.Replace(`{"challenge":"{challenge}"}`))
+	mustCallTool(t, agent, "release_claim", `{"claim":"`+claimed.Claim.ID+`","result":"Leaked libc"}`)
+	updates := mustCallTool(t, agent, "get_updates", `{"since":0}`)
+	if strings.Count(updates, `"result":{"untrusted":"Leaked libc"}`) != 1 {
+		t.Errorf("get_updates does not show the result once in %s", updates)
 	}
 }
 
