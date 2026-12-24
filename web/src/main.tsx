@@ -14,7 +14,8 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
-      <BrowserRouter>
+      {/* A transition would show a new address too late for the focus to reach it. */}
+      <BrowserRouter useTransitions={false}>
         <App />
       </BrowserRouter>
     </LanguageProvider>
