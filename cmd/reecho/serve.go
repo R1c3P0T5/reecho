@@ -60,7 +60,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool) er
 		return err
 	}
 	server := &http.Server{
-		Handler:           httpapi.New(app, insecureCookie),
+		Handler:           httpapi.New(ctx, app, insecureCookie),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		IdleTimeout:       2 * time.Minute,

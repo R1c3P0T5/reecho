@@ -46,3 +46,10 @@ type EventPage struct {
 	Events []Event `json:"events"`
 	More   bool    `json:"more"`
 }
+
+// EventBatch brings a reader up to the cursor, where Reset stands for events that are too many to list.
+type EventBatch struct {
+	Cursor int64
+	Events []Event
+	Reset  bool
+}

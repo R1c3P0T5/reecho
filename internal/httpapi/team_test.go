@@ -216,6 +216,7 @@ func TestTeamRoutesAreComplete(t *testing.T) {
 	for _, r := range teamRoutes {
 		known[r.route] = true
 	}
+	known[teamStreamRoute] = true
 	var document struct {
 		Paths map[string]map[string]any `json:"paths"`
 	}
