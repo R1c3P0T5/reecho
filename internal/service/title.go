@@ -14,12 +14,20 @@ var ErrInvalidTitle = fmt.Errorf(
 	maxTitleCharacters)
 
 func trimTitle(title string) (string, error) {
-	title = strings.TrimSpace(title)
-	if utf8.RuneCountInString(title) > maxTitleCharacters ||
-		!strings.ContainsFunc(title, isVisible) || strings.ContainsFunc(title, isControl) {
+	title, err := trimLine(title, maxTitleCharacters, ErrInvalidTitle)
+	if err == nil && !strings.ContainsFunc(title, isVisible) {
 		return "", ErrInvalidTitle
 	}
-	return title, nil
+	return title, err
+}
+
+// trimLine accepts empty text.
+func trimLine(text string, maxCharacters int, invalid error) (string, error) {
+	text = strings.TrimSpace(text)
+	if utf8.RuneCountInString(text) > maxCharacters || strings.ContainsFunc(text, isControl) {
+		return "", invalid
+	}
+	return text, nil
 }
 
 func isControl(r rune) bool {
