@@ -18,6 +18,24 @@ var (
 
 var namePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{1,32}$`)
 
+// checkName accepts a name that the user with the given ID already has.
+func checkName(tx *store.Tx, name, ownID string) error {
+	if !namePattern.MatchString(name) {
+		return ErrInvalidName
+	}
+	owner, _, err := tx.UserByName(name)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if owner.ID != ownID {
+		return ErrNameTaken
+	}
+	return nil
+}
+
 // CreateFirstUser reports false and changes nothing when a user exists.
 func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (created bool, err error) {
 	err = s.write(ctx, func(tx *store.Tx) error {
