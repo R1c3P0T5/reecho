@@ -3,6 +3,7 @@ import { useLocation } from "react-router"
 
 import type { User } from "@/api"
 import { AccountMenu } from "@/components/account-menu"
+import { LateFailureNotice } from "@/components/late-failure-notice"
 import { LogOutFailure } from "@/components/log-out-failure"
 import { NoticeStack } from "@/components/notice-stack"
 import { Sidebar } from "@/components/sidebar"
@@ -43,7 +44,10 @@ export function Frame({ user, onLeave, navigation, children }: Props) {
           accountMenu={accountMenu}
         />
         <main className="min-w-0 flex-1">
-          <NoticeStack>{children}</NoticeStack>
+          <NoticeStack>
+            {children}
+            <LateFailureNotice />
+          </NoticeStack>
         </main>
         {failure && (
           <LogOutFailure failure={failure} onRetry={logOut} onClose={dismiss} />

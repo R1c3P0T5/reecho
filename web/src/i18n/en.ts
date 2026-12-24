@@ -457,6 +457,8 @@ export const en = {
   notMoved: "Could not move it.",
   movedByOthers: (state: string) =>
     `Not moved: someone else moved it first. It is now in ${state}.`,
+  notSavedAfterChange:
+    "Your changes were not saved: someone else changed it first.",
   challengeDeleted: "Not moved: someone else deleted this challenge.",
   stateNote: {
     hint: "The whole team can read this later. Do not put a flag in it.",

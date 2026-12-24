@@ -7,6 +7,7 @@ import { EditConflict } from "@/components/edit-conflict"
 import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
 import { useChallengeEdit } from "@/hooks/use-challenge-edit"
+import { useLateFailure } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -45,7 +46,17 @@ function Edit({
   onDone,
 }: Props & { onDone: () => void }) {
   const text = useText()
-  const { base, details, conflict, save } = useChallengeEdit(challenge, onSave)
+  const takeOverLate = useLateFailure()
+  const { base, details, conflict, save } = useChallengeEdit(
+    challenge,
+    async (version, changes) => {
+      try {
+        await onSave(version, changes)
+      } catch (error) {
+        if (!takeOverLate(challenge, error)) throw error
+      }
+    }
+  )
   return (
     <>
       {conflict && <EditConflict key={base.version} conflict={conflict} />}

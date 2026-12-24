@@ -7,6 +7,7 @@ import { ChallengeForm } from "@/components/challenge-form"
 import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
 import { cardOrHeading } from "@/hooks/use-card-focus"
+import { useLateFailure } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -17,11 +18,16 @@ type Props = {
 export function NewChallenge({ challenges, onCreate }: Props) {
   const text = useText()
   const [open, setOpen] = useState(false)
+  const takeOverLate = useLateFailure()
   const created = useRef<string>(undefined)
 
   async function create(details: ChallengeDetails) {
-    created.current = (await onCreate(details)).id
-    setOpen(false)
+    try {
+      created.current = (await onCreate(details)).id
+      setOpen(false)
+    } catch (error) {
+      if (!takeOverLate(details, error)) throw error
+    }
   }
 
   /** Forgets the card, so that a cancelled dialog later does not focus it again. */

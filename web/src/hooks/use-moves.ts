@@ -6,6 +6,7 @@ import {
   isGone,
   type RequestError,
 } from "@/api"
+import { type FailedChange, useLateFailure } from "@/hooks/use-late-failure"
 
 export type NotedState = "stuck" | "closed"
 
@@ -19,7 +20,6 @@ type Question = {
   /** Whether the server refused the move because the challenge had changed. */
   hasConflict: boolean
 }
-type FailedMove = { challenge: Challenge; failure: RequestError }
 
 /** Asks for a note where the state has one, and moves the challenge at once otherwise. */
 export function useMoves(
@@ -32,7 +32,8 @@ export function useMoves(
   ) => Promise<void>
 ) {
   const [question, setQuestion] = useState<Question>()
-  const [failed, setFailed] = useState<FailedMove>()
+  const [failed, setFailed] = useState<FailedChange>()
+  const takeOverLate = useLateFailure()
 
   const latest = (moved: Challenge) =>
     challenges.find(({ id }) => id === moved.id)
@@ -49,6 +50,7 @@ export function useMoves(
     try {
       await move(challenge, to)
     } catch (error) {
+      if (takeOverLate(challenge, error)) return
       setFailed({ challenge, failure: error as RequestError })
     }
   }
@@ -59,6 +61,7 @@ export function useMoves(
     try {
       await move(asked, question.to, note)
     } catch (error) {
+      if (takeOverLate(asked, error)) return
       const { code } = error as RequestError
       if (code === "state_changed") {
         setQuestion((current) => current && { ...current, hasConflict: true })

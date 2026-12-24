@@ -8,6 +8,7 @@ import {
   ClaimControlContext,
   type ElementToFocus,
 } from "@/hooks/use-claim-control"
+import { type FailedChange, useLateFailure } from "@/hooks/use-late-failure"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { describeFailure } from "@/i18n/describe-failure"
 import { useText } from "@/i18n/language"
@@ -35,10 +36,8 @@ export function ClaimControls({
     elementToFocus: ElementToFocus
     open: boolean
   }>()
-  const [failed, setFailed] = useState<{
-    challenge: Challenge
-    failure: RequestError
-  }>()
+  const [failed, setFailed] = useState<FailedChange>()
+  const takeOverLate = useLateFailure()
   const [outcome, setOutcome] = useState("")
 
   const openClaimDialog = useStableCallback(
@@ -59,6 +58,7 @@ export function ClaimControls({
       await request
       setOutcome(describe(visibleText(challenge.name)))
     } catch (error) {
+      if (takeOverLate(challenge, error)) return
       setFailed({ challenge, failure: error as RequestError })
     }
   }
@@ -72,6 +72,14 @@ export function ClaimControls({
     () => ({ openClaimDialog, renew, release }),
     [openClaimDialog, renew, release]
   )
+
+  async function claim(challenge: Challenge, work: ClaimDetails) {
+    try {
+      await onClaim(challenge, work)
+    } catch (error) {
+      if (!takeOverLate(challenge, error)) throw error
+    }
+  }
 
   // The dialog lists the claims of the others as they change.
   const claimTarget =
@@ -90,7 +98,7 @@ export function ClaimControls({
           open={asked.open}
           // The closing dialog still shows the challenge.
           onClose={() => setAsked({ ...asked, open: false })}
-          onSubmit={(work) => onClaim(claimTarget, work)}
+          onSubmit={(work) => claim(claimTarget, work)}
         />
       )}
       {failed && (
