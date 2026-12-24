@@ -5,6 +5,7 @@ import { TaskState } from "@/components/task-state"
 import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
 import { visibleLines } from "@/visible-text"
+import { webAddress } from "@/web-address"
 
 function decodeCharacterReferences(text: string) {
   return text.replace(
@@ -12,11 +13,6 @@ function decodeCharacterReferences(text: string) {
     (reference) =>
       new DOMParser().parseFromString(reference, "text/html").body.textContent
   )
-}
-
-function webAddress(address: string) {
-  const url = URL.parse(address)
-  return url && /^https?:$/.test(url.protocol) ? url : null
 }
 
 function showsHost(text: string, { origin, host }: URL) {
