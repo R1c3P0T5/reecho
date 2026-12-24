@@ -19,7 +19,7 @@ const (
 
 func newServer(t *testing.T) http.Handler {
 	t.Helper()
-	return New(newService(t), false)
+	return New(t.Context(), newService(t), false)
 }
 
 func newService(t *testing.T) *service.Service {

@@ -29,7 +29,7 @@ func TestSystemLogIsForAdministrators(t *testing.T) {
 func TestAccountOperationsLeaveEvents(t *testing.T) {
 	const newPassword = "second horse"
 	service := newService(t)
-	s := teamServer{Handler: New(service, false)}
+	s := teamServer{Handler: New(t.Context(), service, false)}
 	refused := func(by *http.Cookie, route, body string) {
 		t.Helper()
 		if status, answer := s.call(t, by, route, body); status != http.StatusUnauthorized && status != http.StatusForbidden {

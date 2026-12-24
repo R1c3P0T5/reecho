@@ -32,6 +32,7 @@ var noLogin = []map[string][]string{}
 type v1 struct {
 	service        *service.Service
 	insecureCookie bool
+	stopping       context.Context
 }
 
 type accountOutput struct {
@@ -68,7 +69,7 @@ type changeNameInput struct {
 	}
 }
 
-func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
+func registerV1(stopping context.Context, router chi.Router, s *service.Service, insecureCookie bool) {
 	config := huma.DefaultConfig("reecho", "1")
 	config.Servers = []*huma.Server{{URL: "/api/v1"}}
 	config.OpenAPIPath, config.DocsPath, config.SchemasPath = "", "", ""
@@ -79,7 +80,7 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 	}
 	config.Security = []map[string][]string{{"session": {}}}
 	api := humachi.New(router, config)
-	handlers := v1{s, insecureCookie}
+	handlers := v1{s, insecureCookie, stopping}
 	limitAttempts := huma.Middlewares{limitAttemptsPerClient(api)}
 
 	huma.Register(api, huma.Operation{
@@ -135,6 +136,7 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 	handlers.registerClaims(api)
 	handlers.registerEvents(api)
 	handlers.registerSystemLog(api)
+	handlers.registerStream(api)
 
 	router.Get("/openapi.json", serveDocument(api.OpenAPI()))
 }

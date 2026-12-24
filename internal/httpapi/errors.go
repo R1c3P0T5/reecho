@@ -33,6 +33,7 @@ var serviceErrors = []struct {
 	{service.ErrAlreadyMember, http.StatusConflict, "already_member"},
 	{service.ErrNameTaken, http.StatusConflict, "name_taken"},
 	{service.ErrLoggedIn, http.StatusConflict, "already_logged_in"},
+	{service.ErrTooManyStreams, http.StatusTooManyRequests, "too_many_streams"},
 	{service.ErrInvalidName, http.StatusUnprocessableEntity, "invalid_name"},
 	{service.ErrInvalidHandle, http.StatusUnprocessableEntity, "invalid_handle"},
 	{service.ErrHandleTaken, http.StatusConflict, "handle_taken"},

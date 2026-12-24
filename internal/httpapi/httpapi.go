@@ -13,7 +13,8 @@ import (
 	"github.com/R1c3P0T5/reecho/web"
 )
 
-func New(s *service.Service, insecureCookie bool) http.Handler {
+// New returns a handler whose streams end with stopping, because a graceful stop waits for every response.
+func New(stopping context.Context, s *service.Service, insecureCookie bool) http.Handler {
 	router := chi.NewRouter()
 	router.Use(
 		middleware.SetHeader("Content-Security-Policy", contentSecurityPolicy),
@@ -27,7 +28,7 @@ func New(s *service.Service, insecureCookie bool) http.Handler {
 		api.NotFound(notFound)
 		api.MethodNotAllowed(methodNotAllowed(router))
 		api.With(identifyClient, authenticate(s, sessionCookieName(insecureCookie))).Route("/v1", func(v1 chi.Router) {
-			registerV1(v1, s, insecureCookie)
+			registerV1(stopping, v1, s, insecureCookie)
 		})
 	})
 	return router

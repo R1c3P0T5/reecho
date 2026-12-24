@@ -1,0 +1,175 @@
+package httpapi
+
+import (
+	"bufio"
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+const teamStreamRoute = "GET /teams/{team}/stream"
+
+// Far below heartbeatInterval, which would hide a missed signal.
+const streamPatience = 5 * time.Second
+
+// listen closes the server after the streams, because closing waits for them.
+func listen(t *testing.T, handler http.Handler) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(handler)
+	t.Cleanup(server.Close)
+	return server
+}
+
+// openStream returns the lines of the stream. The channel closes when the server ends the stream.
+func openStream(t *testing.T, server *httptest.Server, cookie *http.Cookie, path string) <-chan string {
+	t.Helper()
+	return reconnectStream(t, server, cookie, path, "")
+}
+
+func reconnectStream(t *testing.T, server *httptest.Server, cookie *http.Cookie, path, lastEventID string) <-chan string {
+	t.Helper()
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL+"/api/v1"+path, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.AddCookie(cookie)
+	if lastEventID != "" {
+		request.Header.Set("Last-Event-ID", lastEventID)
+	}
+	response, err := server.Client().Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = response.Body.Close() })
+	if response.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(response.Body)
+		t.Fatalf("the stream answered %d %s", response.StatusCode, body)
+	}
+	lines := make(chan string, 1000)
+	go func() {
+		defer close(lines)
+		for scanner := bufio.NewScanner(response.Body); scanner.Scan(); {
+			lines <- scanner.Text()
+		}
+	}()
+	return lines
+}
+
+// readUntil returns the lines up to the one with the text.
+func readUntil(t *testing.T, lines <-chan string, text string) string {
+	t.Helper()
+	timeout := time.After(streamPatience)
+	var seen strings.Builder
+	for {
+		select {
+		case line, open := <-lines:
+			if !open {
+				t.Fatalf("the stream ended before %q, after %s", text, &seen)
+			}
+			seen.WriteString(line + "\n")
+			if strings.Contains(line, text) {
+				return seen.String()
+			}
+		case <-timeout:
+			t.Fatalf("the stream did not send %q, only %s", text, &seen)
+		}
+	}
+}
+
+func waitForEnd(t *testing.T, lines <-chan string) {
+	t.Helper()
+	timeout := time.After(streamPatience)
+	for {
+		select {
+		case _, open := <-lines:
+			if !open {
+				return
+			}
+		case <-timeout:
+			t.Fatal("the stream is still open")
+		}
+	}
+}
+
+func TestStreamKeepsToItsTeam(t *testing.T) {
+	s := newTeamServer(t)
+	server := listen(t, s)
+	path := s.ids.Replace("/teams/{team}/stream")
+
+	_, notFound := s.call(t, s.captain, "GET /teams/nosuchobject/stream", "")
+	for name, cookie := range map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin} {
+		if status, answer := s.call(t, cookie, "GET "+path, ""); status != http.StatusNotFound || answer != notFound {
+			t.Errorf("%s got %d %s, want 404 %s", name, status, answer, notFound)
+		}
+	}
+	if status, _ := s.call(t, nil, "GET "+path, ""); status != http.StatusUnauthorized {
+		t.Errorf("a stream without a session got %d", status)
+	}
+
+	member := openStream(t, server, s.member, path+"?since=0")
+	removed := openStream(t, server, s.teammate, path+"?since=0")
+	readUntil(t, removed, `"assigned"`)
+	s.must(t, s.captain, s.ids.Replace("DELETE /teams/{team}/members/{user}"), "", nil)
+	waitForEnd(t, removed)
+
+	s.must(t, s.captain, s.ids.Replace("DELETE /challenges/{challenge}"), "", nil)
+	// Only the other team has events of the administrator.
+	if seen := readUntil(t, member, `"challenge_deleted"`); strings.Contains(seen, `"admin"`) {
+		t.Errorf("the stream shows events of the other team in %s", seen)
+	}
+}
+
+func TestLogOutEndsStream(t *testing.T) {
+	s := newTeamServer(t)
+	server := listen(t, s)
+	stream := openStream(t, server, s.member, s.ids.Replace("/teams/{team}/stream?since=0"))
+	readUntil(t, stream, `"assigned"`)
+	s.must(t, s.member, "DELETE /session", "", nil)
+	// The session is checked at the next event or heartbeat.
+	s.must(t, s.captain, s.ids.Replace("DELETE /challenges/{challenge}"), "", nil)
+	waitForEnd(t, stream)
+}
+
+func TestStopEndsStreams(t *testing.T) {
+	stopping, stop := context.WithCancel(t.Context())
+	defer stop()
+	s := teamServer{Handler: New(stopping, newService(t), false)}
+	s.admin = logIn(t, s, adminLogin)
+	s.must(t, s.admin, "PUT /me/password", `{"current_password":"`+adminPassword+`","new_password":"second horse"}`, nil)
+	var team model.Team
+	s.must(t, s.admin, "POST /teams", `{"handle":"team","name":"Team"}`, &team)
+	server := listen(t, s)
+	stream := openStream(t, server, s.admin, "/teams/"+team.ID+"/stream?since=0")
+	readUntil(t, stream, "member_changed")
+
+	stop()
+	deadline, cancel := context.WithTimeout(t.Context(), streamPatience)
+	defer cancel()
+	if err := server.Config.Shutdown(deadline); err != nil {
+		t.Errorf("stop with an open stream, %v", err)
+	}
+}
+
+func TestStreamStartsWhereReaderIs(t *testing.T) {
+	s := newTeamServer(t)
+	server := listen(t, s)
+	path := s.ids.Replace("/teams/{team}/stream")
+	fromNow := openStream(t, server, s.member, path)
+	// The last event has a lower seq, so this reader is ahead only by its header.
+	reconnected := reconnectStream(t, server, s.member, path+"?since=0", "1000000")
+	if seen := readUntil(t, reconnected, "data:"); !strings.Contains(seen, "event: reset") {
+		t.Errorf("a reconnection with since sent %s, want a reset for its Last-Event-ID", seen)
+	}
+	// The comment shows that the first stream has read the log.
+	readUntil(t, fromNow, ":")
+	s.must(t, s.captain, s.ids.Replace("DELETE /challenges/{challenge}"), "", nil)
+	if seen := readUntil(t, fromNow, `"challenge_deleted"`); strings.Contains(seen, `"assigned"`) {
+		t.Errorf("a stream without since sent earlier events: %s", seen)
+	}
+}
