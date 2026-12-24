@@ -57,10 +57,11 @@ export function BoardColumns({
   const { drag, draggedCard, handle } = useCardDrag(drop)
   // A card must not change its place under the pointer.
   const challenges = useFrozenValue(matching, drag !== undefined)
-  const { shownState, show, follow, closedIsFolded, setClosedIsFolded } = view
+  const { shownState, show, follow, foldedStates, fold, unfold } = view
   const [outcome, setOutcome] = useState("")
   const columns = useRef<HTMLElement>(null)
   const scrollsSideways = useScrollsSideways(columns)
+  const closedIsFolded = foldedStates.includes("closed")
   // The unfolded column needs more room than the collapsed one had.
   useLayoutEffect(() => {
     if (closedIsFolded) return
@@ -89,7 +90,7 @@ export function BoardColumns({
 
   async function move(challenge: Challenge, to: ChallengeState, note?: string) {
     const { id } = challenge
-    if (to === "closed") setClosedIsFolded(false)
+    unfold(to)
     follow(id)
     focusCard(id)
     landCard(id)
@@ -179,13 +180,13 @@ export function BoardColumns({
               )}
             >
               {challengeStates.map((state) =>
-                state === "closed" && closedIsFolded ? (
+                foldedStates.includes(state) ? (
                   <CollapsedColumn
                     key={state}
                     state={state}
                     count={challengesIn(state, challenges).length}
                     isTarget={target === state}
-                    onExpand={() => setClosedIsFolded(false)}
+                    onExpand={() => unfold(state)}
                   />
                 ) : (
                   <BoardColumn
@@ -194,9 +195,7 @@ export function BoardColumns({
                     count={challengesIn(state, challenges).length}
                     isShown={shownState === state}
                     onCollapse={
-                      state === "closed"
-                        ? () => setClosedIsFolded(true)
-                        : undefined
+                      state === "closed" ? () => fold(state) : undefined
                     }
                   >
                     {cardsIn(state).map((challenge) =>
