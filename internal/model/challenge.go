@@ -70,16 +70,22 @@ type BoardCompetition struct {
 // but not with the points.
 type Challenge struct {
 	ChallengeSummary
-	TeamID        string    `json:"-"`
-	CompetitionID string    `json:"competition"`
-	Description   string    `json:"description"`
-	Findings      []Finding `json:"findings"`
-	Comments      []Comment `json:"comments" doc:"Those on the challenge itself, oldest first"`
-	Flags         []Flag    `json:"flags" doc:"Without their text, oldest first"`
-	Hints         []Hint    `json:"hints"`
-	Files         []File    `json:"files"`
-	Version       int64     `json:"version"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	TeamID string `json:"-"`
+	// PreviousCTFdURL is the address of the CTFd that managed the challenge until its connection went, or empty.
+	PreviousCTFdURL string `json:"-"`
+	// PreviousCTFdID is the ID that the challenge had there. No two challenges of a competition have the same.
+	PreviousCTFdID *int64 `json:"-"`
+	// SolvedOnPreviousCTFd is what that CTFd last reported.
+	SolvedOnPreviousCTFd bool      `json:"-"`
+	CompetitionID        string    `json:"competition"`
+	Description          string    `json:"description"`
+	Findings             []Finding `json:"findings"`
+	Comments             []Comment `json:"comments" doc:"Those on the challenge itself, oldest first"`
+	Flags                []Flag    `json:"flags" doc:"Without their text, oldest first"`
+	Hints                []Hint    `json:"hints"`
+	Files                []File    `json:"files"`
+	Version              int64     `json:"version"`
+	UpdatedAt            time.Time `json:"updated_at"`
 }
 
 // Hint is a hint on CTFd.

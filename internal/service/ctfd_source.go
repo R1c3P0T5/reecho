@@ -189,11 +189,11 @@ func (s *Service) DeleteCTFdSource(ctx context.Context, actor Actor, competition
 // unlinkChallenges hands the challenges that CTFd managed to the team. A locked one without content
 // that no user has changed would come back as a second "???".
 func unlinkChallenges(tx *store.Tx, actor Actor, competition model.Competition, from string) error {
-	managed, err := tx.CTFdChallenges(competition.ID)
+	challenges, err := tx.ChallengesWithoutFindings(competition.ID)
 	if err != nil {
 		return err
 	}
-	for _, challenge := range managed {
+	for _, challenge := range challenges {
 		// CTFd can lock a challenge again that a sync has read.
 		hasContent := challenge.Description != "" || challenge.Connection != "" || len(challenge.Hints)+len(challenge.Files) > 0
 		if !challenge.Locked || hasContent {
