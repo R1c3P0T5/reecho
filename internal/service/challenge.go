@@ -1,0 +1,209 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
+
+const (
+	maxChallengeNameCharacters = 100
+	maxCategoryCharacters      = 100
+	maxConnectionCharacters    = 500
+	maxDescriptionBytes        = 64 * 1024
+	maxPoints                  = 1_000_000
+)
+
+var (
+	ErrInvalidChallengeName = fmt.Errorf(
+		"the challenge name must have 1 to %d characters, a visible one among them, and no line breaks or control characters",
+		maxChallengeNameCharacters)
+	ErrInvalidCategory = fmt.Errorf(
+		"the category must have at most %d characters and no line breaks or control characters", maxCategoryCharacters)
+	ErrInvalidConnection = fmt.Errorf(
+		"the connection must have at most %d characters and no line breaks or control characters", maxConnectionCharacters)
+	ErrInvalidDescription = fmt.Errorf("the description must have at most %d bytes", maxDescriptionBytes)
+	ErrInvalidPoints      = fmt.Errorf("the points must be from 0 to %d", maxPoints)
+	ErrVersionConflict    = errors.New("the challenge has changed since this version")
+)
+
+func (s *Service) Challenge(
+	ctx context.Context, actor Actor, challengeID string,
+) (challenge model.Challenge, cursor int64, err error) {
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		if challenge, err = authorizeChallenge(tx, actor, viewTeam, challengeID); err != nil {
+			return err
+		}
+		cursor, err = tx.LastSeq(challenge.TeamID)
+		return err
+	})
+	return challenge, cursor, err
+}
+
+// CreateChallenge uses the competition, name, category, points, connection and description of the draft.
+func (s *Service) CreateChallenge(
+	ctx context.Context, actor Actor, draft model.Challenge,
+) (created model.Challenge, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		competition, err := authorizeCompetition(tx, actor, editChallenges, draft.CompetitionID)
+		if err != nil {
+			return err
+		}
+		if err := validateChallenge(&draft); err != nil {
+			return err
+		}
+		draft.TeamID = competition.TeamID
+		draft.State, draft.StateSince, draft.StateNote = model.StateOpen, time.Now(), ""
+		draft.Version = 1
+		if draft.ID, err = tx.CreateChallenge(draft); err != nil {
+			return err
+		}
+		if err := tx.AddRevision(draft.ID, []string{}, actor.user.ID, time.Now()); err != nil {
+			return err
+		}
+		if err := recordChallenge(tx, actor, draft, model.EventChallengeAdded, model.EventData{"name": draft.Name}); err != nil {
+			return err
+		}
+		created, err = tx.Challenge(draft.ID)
+		return err
+	})
+	return created, err
+}
+
+func (s *Service) EditChallenge(
+	ctx context.Context, actor Actor, challengeID string, edit model.ChallengeEdit,
+) (challenge model.Challenge, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		current, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		if err != nil {
+			return err
+		}
+		if edit.Version != current.Version {
+			return ErrVersionConflict
+		}
+		edited := applyEdit(current, edit)
+		if err := validateChallenge(&edited); err != nil {
+			return err
+		}
+		if err := saveEdit(tx, actor, current, edited); err != nil {
+			return err
+		}
+		challenge, err = tx.Challenge(challengeID)
+		return err
+	})
+	return challenge, err
+}
+
+func applyEdit(challenge model.Challenge, edit model.ChallengeEdit) model.Challenge {
+	setIfGiven(&challenge.Name, edit.Name)
+	setIfGiven(&challenge.Category, edit.Category)
+	setIfGiven(&challenge.Description, edit.Description)
+	setIfGiven(&challenge.Connection, edit.Connection)
+	setIfGiven(&challenge.Points, edit.Points)
+	return challenge
+}
+
+func setIfGiven[T any](field, value *T) {
+	if value != nil {
+		*field = *value
+	}
+}
+
+// saveEdit adds a revision unless only the points differ.
+func saveEdit(tx *store.Tx, actor Actor, current, edited model.Challenge) error {
+	revised := revisedFields(current, edited)
+	changed := changedFields([]fieldChange{
+		{"name", current.Name, edited.Name},
+		{"category", current.Category, edited.Category},
+		{"connection", current.Connection, edited.Connection},
+		{"points", current.Points, edited.Points},
+	})
+	if current.Description != edited.Description {
+		// The revisions keep the text.
+		changed["description"] = model.EventData{}
+	}
+	if len(changed) == 0 {
+		return nil
+	}
+
+	if len(revised) > 0 {
+		edited.Version++
+	}
+	if err := tx.UpdateChallenge(edited); err != nil {
+		return err
+	}
+	if len(revised) > 0 {
+		if err := tx.AddRevision(edited.ID, revised, actor.user.ID, time.Now()); err != nil {
+			return err
+		}
+	}
+	return recordChallenge(tx, actor, edited, model.EventChallengeUpdated,
+		model.EventData{"version": edited.Version, "changed": changed})
+}
+
+func revisedFields(before, after model.Challenge) (fields []string) {
+	for _, field := range []struct{ name, before, after string }{
+		{"name", before.Name, after.Name},
+		{"category", before.Category, after.Category},
+		{"description", before.Description, after.Description},
+		{"connection", before.Connection, after.Connection},
+	} {
+		if field.before != field.after {
+			fields = append(fields, field.name)
+		}
+	}
+	return fields
+}
+
+func (s *Service) DeleteChallenge(ctx context.Context, actor Actor, challengeID string) error {
+	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		challenge, err := authorizeChallenge(tx, actor, deleteChallenge, challengeID)
+		if err != nil {
+			return err
+		}
+		if err := tx.DeleteChallenge(challengeID); err != nil {
+			return err
+		}
+		return recordDeletedChallenge(tx, actor, challenge)
+	})
+}
+
+func authorizeChallenge(
+	tx *store.Tx, actor Actor, act action, challengeID string,
+) (challenge model.Challenge, err error) {
+	challenge, err = tx.Challenge(challengeID)
+	if errors.Is(err, store.ErrNotFound) {
+		return model.Challenge{}, authorize(actor, act, noRole)
+	}
+	if err != nil {
+		return model.Challenge{}, err
+	}
+	return challenge, authorizeInTeam(tx, actor, act, challenge.TeamID)
+}
+
+func validateChallenge(c *model.Challenge) (err error) {
+	if c.Name, err = trimLine(c.Name, maxChallengeNameCharacters, ErrInvalidChallengeName); err != nil {
+		return err
+	}
+	if !strings.ContainsFunc(c.Name, isVisible) {
+		return ErrInvalidChallengeName
+	}
+	if c.Category, err = trimLine(c.Category, maxCategoryCharacters, ErrInvalidCategory); err != nil {
+		return err
+	}
+	if c.Connection, err = trimLine(c.Connection, maxConnectionCharacters, ErrInvalidConnection); err != nil {
+		return err
+	}
+	if len(c.Description) > maxDescriptionBytes {
+		return ErrInvalidDescription
+	}
+	if c.Points != nil && (*c.Points < 0 || *c.Points > maxPoints) {
+		return ErrInvalidPoints
+	}
+	return nil
+}
