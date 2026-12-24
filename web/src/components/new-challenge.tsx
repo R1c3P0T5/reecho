@@ -2,7 +2,7 @@ import { PlusIcon } from "lucide-react"
 import { useRef, useState } from "react"
 
 import type { Challenge, ChallengeDetails } from "@/api"
-import { categoriesOf, knownCategory } from "@/categories"
+import { categoriesOf } from "@/categories"
 import { ChallengeForm } from "@/components/challenge-form"
 import { TitledDialog } from "@/components/titled-dialog"
 import { Button } from "@/components/ui/button"
@@ -18,11 +18,9 @@ export function NewChallenge({ challenges, onCreate }: Props) {
   const text = useText()
   const [open, setOpen] = useState(false)
   const created = useRef<string>(undefined)
-  const categories = categoriesOf(challenges)
 
   async function create(details: ChallengeDetails) {
-    const category = knownCategory(details.category.trim(), categories)
-    created.current = (await onCreate({ ...details, category })).id
+    created.current = (await onCreate(details)).id
     setOpen(false)
   }
 
@@ -46,7 +44,12 @@ export function NewChallenge({ challenges, onCreate }: Props) {
         elementToFocus={takeCreatedCard}
         className="sm:max-w-2xl"
       >
-        <ChallengeForm categories={categories} onSubmit={create} />
+        <ChallengeForm
+          categories={categoriesOf(challenges)}
+          submitLabel={text.create}
+          pendingLabel={text.creating}
+          onSubmit={create}
+        />
       </TitledDialog>
     </>
   )
