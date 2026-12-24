@@ -26,7 +26,12 @@ func addUser(t *testing.T, s *Service, name string) Actor {
 
 func addTeam(t *testing.T, s *Service, captain Actor) (teamID string) {
 	t.Helper()
-	team, err := s.CreateTeam(t.Context(), captain, model.Team{Handle: "team", Name: "Team"})
+	return addTeamWithHandle(t, s, captain, "team")
+}
+
+func addTeamWithHandle(t *testing.T, s *Service, captain Actor, handle string) (teamID string) {
+	t.Helper()
+	team, err := s.CreateTeam(t.Context(), captain, model.Team{Handle: handle, Name: "Team"})
 	if err != nil {
 		t.Fatal(err)
 	}

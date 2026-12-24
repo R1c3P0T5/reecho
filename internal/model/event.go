@@ -1,0 +1,38 @@
+package model
+
+import "time"
+
+type EventType string
+
+const (
+	EventTeamChanged        EventType = "team_changed"
+	EventInviteAdded        EventType = "invite_added"
+	EventInviteDeleted      EventType = "invite_deleted"
+	EventMemberChanged      EventType = "member_changed"
+	EventCompetitionChanged EventType = "competition_changed"
+)
+
+// EventData holds IDs and short values, never full text.
+type EventData map[string]any
+
+type Event struct {
+	Seq           int64      `json:"seq"`
+	TeamID        string     `json:"-"`
+	Type          EventType  `json:"type"`
+	CompetitionID *string    `json:"competition"`
+	ChallengeID   *string    `json:"challenge"`
+	Actor         EventActor `json:"actor"`
+	Data          EventData  `json:"data"`
+	At            time.Time  `json:"at"`
+}
+
+type EventActor struct {
+	User UserIdentity `json:"user"`
+}
+
+// EventPage runs from the oldest event to the newest. The next page starts after the cursor.
+type EventPage struct {
+	Cursor int64   `json:"cursor"`
+	Events []Event `json:"events"`
+	More   bool    `json:"more"`
+}

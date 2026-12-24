@@ -1,0 +1,151 @@
+package service
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+func eventsAfter(t *testing.T, s *Service, actor Actor, teamID string, since int64) []model.Event {
+	t.Helper()
+	page, err := s.TeamEvents(t.Context(), actor, teamID, since, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return page.Events
+}
+
+func TestReaderSeesEveryEventOnce(t *testing.T) {
+	const writers, writes = 4, 25
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	otherTeamID := addTeamWithHandle(t, s, captain, "others")
+
+	var writing sync.WaitGroup
+	for writer := range writers {
+		writing.Go(func() {
+			for i := range writes {
+				for _, id := range []string{teamID, otherTeamID} {
+					draft := model.Competition{TeamID: id, Name: fmt.Sprintf("CTF %d.%d", writer, i)}
+					if _, err := s.CreateCompetition(t.Context(), captain, draft); err != nil {
+						t.Error(err)
+					}
+				}
+			}
+		})
+	}
+	done := make(chan struct{})
+	go func() { writing.Wait(); close(done) }()
+
+	readAll := func(isWriting func() bool) {
+		t.Helper()
+		var cursor, seen int64
+		for more := true; more; {
+			more = isWriting()
+			page, err := s.TeamEvents(t.Context(), captain, teamID, cursor, 7)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, event := range page.Events {
+				if seen++; event.Seq != seen {
+					t.Fatalf("event %d has seq %d", seen, event.Seq)
+				}
+			}
+			cursor = page.Cursor
+			more = more || page.More
+		}
+		// The first events are the team and its captain.
+		if want := int64(2 + writers*writes); seen != want || cursor != want {
+			t.Errorf("read %d events up to cursor %d, want %d", seen, cursor, want)
+		}
+	}
+	readAll(func() bool {
+		select {
+		case <-done:
+			return false
+		default:
+			return true
+		}
+	})
+	// A reader that starts late needs many pages.
+	readAll(func() bool { return false })
+}
+
+func TestEachChangeAddsItsEvent(t *testing.T) {
+	s := openEmptyService(t)
+	captain, member := addUser(t, s, "captain"), addUser(t, s, "member")
+	othersID := addTeamWithHandle(t, s, member, "others")
+	teamID := addTeam(t, s, captain)
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	expiresAt := time.Now().Add(time.Hour).UTC().Truncate(time.Second)
+	club, token, err := s.CreateInvite(t.Context(), captain,
+		model.Invite{TeamID: teamID, Name: "Club", ExpiresAt: expiresAt, UsesLeft: 1})
+	must(err)
+	_, err = s.JoinTeam(t.Context(), member, token)
+	must(err)
+	unused, _, err := s.CreateInvite(t.Context(), captain,
+		model.Invite{TeamID: teamID, Name: "Unused", ExpiresAt: expiresAt, UsesLeft: 2})
+	must(err)
+	must(s.DeleteInvite(t.Context(), captain, unused.ID))
+	competition, err := s.CreateCompetition(t.Context(), captain, model.Competition{TeamID: teamID, Name: "CTF"})
+	must(err)
+	competition.StartsAt = new(time.Unix(1_000_000_000, 0))
+	// The second round changes nothing.
+	for range 2 {
+		// Both are captains there already, unlike the member in the team.
+		_, err = s.SetMemberRole(t.Context(), member, othersID, member.user.ID, model.RoleCaptain)
+		must(err)
+		_, err = s.SetMemberRole(t.Context(), captain, teamID, captain.user.ID, model.RoleCaptain)
+		must(err)
+		_, err = s.UpdateTeam(t.Context(), captain, teamID, model.TeamEdit{Handle: new("renamed"), Name: new("Renamed")})
+		must(err)
+		_, err = s.SetMemberRole(t.Context(), captain, teamID, member.user.ID, model.RoleCaptain)
+		must(err)
+		_, err = s.UpdateCompetition(t.Context(), captain, competition)
+		must(err)
+	}
+	must(s.DeleteCompetition(t.Context(), captain, competition.ID))
+	must(s.RemoveMember(t.Context(), captain, teamID, member.user.ID))
+
+	expiry := expiresAt.Format(time.RFC3339)
+	want := []string{
+		`team_changed {"changed":{"handle":{"from":null,"to":"team"},"name":{"from":null,"to":"Team"}}}`,
+		`member_changed {"from":null,"to":"captain","user":"CAPTAIN"}`,
+		`invite_added {"expires_at":"` + expiry + `","invite":"CLUB","name":"Club","uses":1}`,
+		`member_changed {"from":null,"invite":"CLUB","invite_name":"Club","invited_by":"CAPTAIN","to":"member","user":"MEMBER"}`,
+		`invite_added {"expires_at":"` + expiry + `","invite":"UNUSED","name":"Unused","uses":2}`,
+		`invite_deleted {"invite":"UNUSED","name":"Unused"}`,
+		`competition_changed {"change":"added","name":"CTF"}`,
+		`team_changed {"changed":{"handle":{"from":"team","to":"renamed"},"name":{"from":"Team","to":"Renamed"}}}`,
+		`member_changed {"from":"member","to":"captain","user":"MEMBER"}`,
+		`competition_changed {"change":"updated","changed":{"starts_at":{"from":null,"to":"2001-09-09T01:46:40Z"}}}`,
+		`competition_changed {"change":"deleted","name":"CTF"}`,
+		`member_changed {"from":"captain","name":"member","to":null,"user":"MEMBER"}`,
+	}
+	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED")
+	var got []string
+	for _, event := range eventsAfter(t, s, captain, teamID, 0) {
+		data, err := json.Marshal(event.Data)
+		must(err)
+		got = append(got, string(event.Type)+" "+ids.Replace(string(data)))
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("the events are\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if events := eventsAfter(t, s, member, othersID, 0); len(events) != 2 {
+		t.Errorf("the other team has %d events, want its name and its captain", len(events))
+	}
+}

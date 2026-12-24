@@ -17,16 +17,30 @@ func (s *Service) SetMemberRole(
 		if err := authorizeInTeam(tx, actor, manageMembers, teamID); err != nil {
 			return err
 		}
-		if err := tx.SetMemberRole(teamID, userID, role); err != nil {
+		member, err := tx.Member(teamID, userID)
+		if err != nil {
 			return err
 		}
-		if err := requireCaptain(tx, teamID); err != nil {
-			return err
+		if member.Role != role {
+			if err := changeRole(tx, actor, teamID, member, role); err != nil {
+				return err
+			}
 		}
 		team, err = tx.Team(teamID)
 		return err
 	})
 	return team, err
+}
+
+func changeRole(tx *store.Tx, actor Actor, teamID string, member model.Member, role model.Role) error {
+	if err := tx.SetMemberRole(teamID, member.ID, role); err != nil {
+		return err
+	}
+	changed := model.EventData{"user": member.ID, "from": member.Role, "to": role}
+	if err := recordMember(tx, actor, teamID, changed); err != nil {
+		return err
+	}
+	return requireCaptain(tx, teamID)
 }
 
 func (s *Service) RemoveMember(ctx context.Context, actor Actor, teamID, userID string) error {
@@ -38,7 +52,16 @@ func (s *Service) RemoveMember(ctx context.Context, actor Actor, teamID, userID 
 		if err := authorizeInTeam(tx, actor, act, teamID); err != nil {
 			return err
 		}
+		member, err := tx.Member(teamID, userID)
+		if err != nil {
+			return err
+		}
 		if err := tx.RemoveMember(teamID, userID); err != nil {
+			return err
+		}
+		// The team no longer lists the member, so the event keeps the name.
+		removed := model.EventData{"user": userID, "name": member.Name, "from": member.Role, "to": nil}
+		if err := recordMember(tx, actor, teamID, removed); err != nil {
 			return err
 		}
 		return requireCaptain(tx, teamID)

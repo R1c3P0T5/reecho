@@ -33,6 +33,14 @@ func (s *Service) CreateTeam(ctx context.Context, actor Actor, draft model.Team)
 		if err := tx.AddMember(id, actor.user.ID, model.RoleCaptain, nil); err != nil {
 			return err
 		}
+		added := changedFields([]fieldChange{{"name", nil, draft.Name}, {"handle", nil, draft.Handle}})
+		if err := recordTeam(tx, actor, id, added); err != nil {
+			return err
+		}
+		joined := model.EventData{"user": actor.user.ID, "from": nil, "to": model.RoleCaptain}
+		if err := recordMember(tx, actor, id, joined); err != nil {
+			return err
+		}
 		team, err = tx.Team(id)
 		return err
 	})
@@ -60,6 +68,7 @@ func (s *Service) UpdateTeam(
 		if team, err = tx.Team(teamID); err != nil {
 			return err
 		}
+		current := team
 		if edit.Name != nil {
 			if team.Name, err = trimTitle(*edit.Name); err != nil {
 				return err
@@ -71,7 +80,17 @@ func (s *Service) UpdateTeam(
 				return err
 			}
 		}
-		return tx.UpdateTeam(team)
+		changed := changedFields([]fieldChange{
+			{"name", current.Name, team.Name},
+			{"handle", current.Handle, team.Handle},
+		})
+		if len(changed) == 0 {
+			return nil
+		}
+		if err := tx.UpdateTeam(team); err != nil {
+			return err
+		}
+		return recordTeam(tx, actor, teamID, changed)
 	})
 	return team, err
 }
