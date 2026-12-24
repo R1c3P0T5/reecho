@@ -112,3 +112,8 @@ export const createTeam = (name: string) =>
 
 export const getCompetitions = (teamId: number) =>
   requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)
+
+export const createCompetition = (
+  teamId: number,
+  details: CompetitionDetails
+) => requestJson<Competition>("POST", `/teams/${teamId}/competitions`, details)

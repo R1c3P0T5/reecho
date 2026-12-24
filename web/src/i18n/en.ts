@@ -41,6 +41,8 @@ export const en = {
     password_reused: "Choose a password that differs from the current one.",
     invalid_title:
       "Use 1 to 64 characters. At least one must be visible, and none may be a control character.",
+    invalid_times: "The end must be after the start.",
+    not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
     forbidden:
@@ -93,7 +95,12 @@ export const en = {
   newTeam: "New team",
   teamName: "Team name",
   teamNameMissing: "Enter a team name.",
+  newCompetition: "New competition",
+  competitionName: "Competition name",
+  competitionNameMissing: "Enter a competition name.",
   dateTimeUnreadable: "Enter a date and time such as 2026-12-24 18:00.",
+  timesHint: (timeZone: string) =>
+    `Times are in ${timeZone}. Leave them empty while they are not known.`,
   openCalendar: (label: string) => `Choose a date for ${label.toLowerCase()}`,
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
