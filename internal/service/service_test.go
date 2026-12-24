@@ -88,6 +88,9 @@ func TestPasswordChangeRequiredBlocksActions(t *testing.T) {
 	if err := authorize(actor, createTeam, noRole); !errors.Is(err, ErrPasswordChangeRequired) {
 		t.Errorf("an action before the password change got %v", err)
 	}
+	if _, err := new(Service).ChangeName(t.Context(), actor, "renamed", ""); !errors.Is(err, ErrPasswordChangeRequired) {
+		t.Errorf("a name change before the password change got %v", err)
+	}
 }
 
 func TestNewPasswordEndsSessions(t *testing.T) {

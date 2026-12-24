@@ -132,6 +132,70 @@ func (s *Service) replacePassword(ctx context.Context, actor Actor, currentPassw
 	})
 }
 
+// ChangeName keeps every session of the actor.
+func (s *Service) ChangeName(
+	ctx context.Context, actor Actor, name, currentPassword string,
+) (account model.Account, err error) {
+	if err := authorize(actor, changeOwnName, noRole); err != nil {
+		return model.Account{}, err
+	}
+	if name == actor.user.Name {
+		return s.Me(ctx, actor)
+	}
+	// Checked later, a refused name would reveal unrecorded whether the password is right.
+	err = s.store.Read(ctx, func(tx *store.Tx) error { return checkName(tx, name, actor.user.ID) })
+	if err != nil {
+		return model.Account{}, err
+	}
+	account, err = s.replaceName(ctx, actor, name, currentPassword)
+	if errors.Is(err, ErrWrongPassword) {
+		err = s.recordRefusal(ctx, actor, model.EventNameChangeFailed, actor.user, err)
+	}
+	return account, err
+}
+
+func (s *Service) replaceName(
+	ctx context.Context, actor Actor, name, currentPassword string,
+) (account model.Account, err error) {
+	checkedHash, err := s.checkOwnPassword(ctx, actor, currentPassword)
+	if err != nil {
+		return model.Account{}, err
+	}
+	err = s.write(ctx, func(tx *store.Tx) error {
+		if err := requirePasswordHash(tx, actor, checkedHash); err != nil {
+			return err
+		}
+		if err := checkName(tx, name, actor.user.ID); err != nil {
+			return err
+		}
+		// Another request can have changed the name since the login check.
+		oldName, err := tx.UserName(actor.user.ID)
+		if err != nil {
+			return err
+		}
+		if oldName != name {
+			if err := renameUser(tx, actor, oldName, name); err != nil {
+				return err
+			}
+		}
+		renamed := actor.user
+		renamed.Name = name
+		account, err = accountOf(tx, renamed)
+		return err
+	})
+	return account, err
+}
+
+func renameUser(tx *store.Tx, actor Actor, oldName, newName string) error {
+	if err := tx.SetUserName(actor.user.ID, newName); err != nil {
+		return err
+	}
+	return recordSystem(tx, actor, model.SystemEvent{
+		Type: model.EventNameChanged, Subject: identity(actor.user),
+		Data: model.EventData{"from": oldName, "to": newName},
+	})
+}
+
 func (s *Service) checkOwnPassword(ctx context.Context, actor Actor, password string) (checkedHash string, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		checkedHash, err = tx.PasswordHash(actor.user.ID)

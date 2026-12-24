@@ -21,6 +21,7 @@ type action string
 const (
 	viewSelf          action = "view self"
 	changeOwnPassword action = "change own password"
+	changeOwnName     action = "change own name"
 	createTeam        action = "create team"
 	viewTeam          action = "view team"
 	leaveTeam         action = "leave team"
@@ -52,6 +53,7 @@ var permissions = map[action]struct {
 }{
 	viewSelf:          {allowed: users, beforePasswordChange: true},
 	changeOwnPassword: {allowed: users, beforePasswordChange: true},
+	changeOwnName:     {allowed: users},
 	createTeam:        {allowed: users},
 	viewTeam:          {allowed: members},
 	leaveTeam:         {allowed: members},

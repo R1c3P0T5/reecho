@@ -12,6 +12,8 @@ const (
 	EventPasswordChanged      SystemEventType = "password_changed"
 	EventPasswordChangeFailed SystemEventType = "password_change_failed"
 	EventPasswordReset        SystemEventType = "password_reset"
+	EventNameChanged          SystemEventType = "name_changed"
+	EventNameChangeFailed     SystemEventType = "name_change_failed"
 )
 
 // SystemEvent belongs to no team.

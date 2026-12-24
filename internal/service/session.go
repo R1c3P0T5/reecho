@@ -51,6 +51,10 @@ func (s *Service) completeLogIn(
 ) (session Session, account model.Account, err error) {
 	err = s.write(ctx, func(tx *store.Tx) error {
 		user, latestHash, err := tx.UserByName(name)
+		// The account got another name after the check.
+		if errors.Is(err, store.ErrNotFound) {
+			return ErrWrongCredentials
+		}
 		if err != nil {
 			return err
 		}

@@ -51,11 +51,14 @@ func TestAccountOperationsLeaveEvents(t *testing.T) {
 	var team model.Team
 	s.must(t, s.admin, "POST /teams", `{"handle":"team","name":"Team"}`, &team)
 	s.member = s.signUp(t, s.invite(t, s.admin, team.ID, 1).Token, "member")
+	refused(nil, "PUT /me/name", `{"name":"renamed","current_password":"correct horse"}`)
+	refused(s.member, "PUT /me/name", `{"name":"renamed","current_password":"typed password"}`)
+	s.must(t, s.member, "PUT /me/name", `{"name":"renamed","current_password":"correct horse"}`, nil)
 	// Only the first logout ends a session.
 	for range 2 {
 		s.must(t, s.member, "DELETE /session", "", nil)
 	}
-	if err := service.ResetPassword(t.Context(), "member", newPassword); err != nil {
+	if err := service.ResetPassword(t.Context(), "renamed", newPassword); err != nil {
 		t.Fatal(err)
 	}
 
@@ -67,20 +70,24 @@ func TestAccountOperationsLeaveEvents(t *testing.T) {
 		if e.Address != nil {
 			address = *e.Address
 		}
-		got = append(got, fmt.Sprintf("%s %s %s %s %s", e.Type, nameOf(e.Actor), nameOf(e.Subject), nameOf(e.InvitedBy), address))
+		got = append(got, fmt.Sprintf("%s %s %s %s %s %v",
+			e.Type, nameOf(e.Actor), nameOf(e.Subject), nameOf(e.InvitedBy), address, e.Data))
 	}
+	// Every event shows the current name.
 	want := []string{
-		"account_created - admin - -",
-		"login_failed - admin - 192.0.2.1",
-		"login_failed - admin - 198.51.100.1",
-		"login_failed - admin - 127.0.0.1",
-		"login_failed - - - 192.0.2.1",
-		"logged_in admin admin - 192.0.2.1",
-		"password_change_failed admin admin - 192.0.2.1",
-		"password_changed admin admin - 192.0.2.1",
-		"account_created member member admin 192.0.2.1",
-		"logged_out member member - 192.0.2.1",
-		"password_reset - member - -",
+		"account_created - admin - - map[]",
+		"login_failed - admin - 192.0.2.1 map[]",
+		"login_failed - admin - 198.51.100.1 map[]",
+		"login_failed - admin - 127.0.0.1 map[]",
+		"login_failed - - - 192.0.2.1 map[]",
+		"logged_in admin admin - 192.0.2.1 map[]",
+		"password_change_failed admin admin - 192.0.2.1 map[]",
+		"password_changed admin admin - 192.0.2.1 map[]",
+		"account_created renamed renamed admin 192.0.2.1 map[]",
+		"name_change_failed renamed renamed - 192.0.2.1 map[]",
+		"name_changed renamed renamed - 192.0.2.1 map[from:member to:renamed]",
+		"logged_out renamed renamed - 192.0.2.1 map[]",
+		"password_reset - renamed - - map[]",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("the system log holds\n%q, want\n%q", got, want)

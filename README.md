@@ -55,7 +55,8 @@ EOF
 
 A session lasts 30 days.
 A password change ends every other session, and `DELETE /api/v1/session` ends the current one.
-The system log keeps the client address of each login and password change, failed ones included, and of each sign-up and logout.
+`PUT /api/v1/me/name` changes the login name, takes the current password and keeps every session.
+The system log keeps the client address of each login, password change and name change, failed ones included, and of each sign-up and logout.
 The address is cleared at the first event or server start after 180 days.
 `/api/v1/openapi.json` describes every endpoint.
 
@@ -72,7 +73,7 @@ A reset ends every session of the account, and the password must be changed at t
 
 ### Behind a reverse proxy
 
-Each client address gets 20 attempts a minute, counted together, to log in, change a password, or look up or accept an invite.
+Each client address gets 20 attempts a minute, counted together, to log in, change a password or name, or look up or accept an invite.
 Reecho reads the client address from `X-Forwarded-For` only when the proxy connects from a loopback address:
 
 | Proxy | Limit applies to |
