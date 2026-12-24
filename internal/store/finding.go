@@ -30,13 +30,13 @@ func (t *Tx) UpdateFinding(challengeID string, f model.Finding) error {
 		f.Title, f.Body, string(basedOn), f.Status, f.Version, challengeID, f.Number)
 }
 
-// AddFindingRevision copies the finding as it is now, before the edit of the user.
-func (t *Tx) AddFindingRevision(challengeID string, number int64, userID string, at time.Time) error {
+// AddFindingRevision copies the finding as it is now, before the edit.
+func (t *Tx) AddFindingRevision(challengeID string, number int64, editor model.Actor, at time.Time) error {
 	return t.exec(`INSERT INTO finding_revisions
 		(challenge_id, finding, version, title, body, based_on, user_id, at)
 		SELECT challenge_id, number, version, title, body, based_on, ?, ?
 		FROM findings WHERE challenge_id = ? AND number = ?`,
-		userID, at.Unix(), challengeID, number)
+		editor.User.ID, at.Unix(), challengeID, number)
 }
 
 // FindingRevisions returns the replaced versions of the finding, oldest first.

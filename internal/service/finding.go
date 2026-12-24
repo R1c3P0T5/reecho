@@ -43,12 +43,12 @@ func (s *Service) AddFinding(
 		if err := validateFinding(&draft); err != nil {
 			return err
 		}
-		draft.Actor.User.ID, draft.At = actor.user.ID, tx.Now()
+		draft.Actor, draft.At = actor.author(), tx.Now()
 		draft.Status, draft.Version = model.FindingOpen, 1
 		if err := tx.CreateFinding(challenge, draft); err != nil {
 			return err
 		}
-		if err := tx.RestartClaim(challenge.ID, actor.user.ID); err != nil {
+		if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
 			return err
 		}
 		if err := recordFinding(tx, actor, challenge, model.EventFindingAdded, draft.Number); err != nil {
@@ -89,14 +89,14 @@ func (s *Service) EditFinding(
 			return nil
 		}
 
-		if err := tx.AddFindingRevision(challengeID, number, actor.user.ID, tx.Now()); err != nil {
+		if err := tx.AddFindingRevision(challengeID, number, actor.author(), tx.Now()); err != nil {
 			return err
 		}
 		finding.Version++
 		if err := tx.UpdateFinding(challengeID, finding); err != nil {
 			return err
 		}
-		if err := tx.RestartClaim(challenge.ID, actor.user.ID); err != nil {
+		if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
 			return err
 		}
 		if err := recordFinding(tx, actor, challenge, model.EventFindingEdited, number); err != nil {

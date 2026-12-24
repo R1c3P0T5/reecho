@@ -40,7 +40,7 @@ func (t *Tx) DeleteChallenge(challengeID string) error {
 }
 
 // AddRevision copies the challenge as it is now.
-func (t *Tx) AddRevision(challengeID string, changed []string, userID string, at time.Time) error {
+func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Actor, at time.Time) error {
 	encoded, err := json.Marshal(changed)
 	if err != nil {
 		return err
@@ -48,7 +48,7 @@ func (t *Tx) AddRevision(challengeID string, changed []string, userID string, at
 	return t.exec(`INSERT INTO challenge_revisions
 		(challenge_id, version, name, category, description, connection, changed, user_id, at)
 		SELECT id, version, name, category, description, connection, ?, ?, ? FROM challenges WHERE id = ?`,
-		string(encoded), userID, at.Unix(), challengeID)
+		string(encoded), editor.User.ID, at.Unix(), challengeID)
 }
 
 // Challenge returns the challenge with all its findings and comments.

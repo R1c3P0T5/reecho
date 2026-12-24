@@ -46,7 +46,7 @@ func (s *Service) JudgeFinding(
 			return err
 		}
 
-		verdict.Actor.User.ID, verdict.At = actor.user.ID, tx.Now()
+		verdict.Actor, verdict.At = actor.author(), tx.Now()
 		judged := current
 		judged.Status = verdict.Status
 		judged.Version++
@@ -60,7 +60,7 @@ func (s *Service) JudgeFinding(
 		if verdict.Reason != nil {
 			data["reason"] = *verdict.Reason
 		}
-		if err := tx.RestartClaim(challengeID, actor.user.ID); err != nil {
+		if err := tx.RestartClaim(challengeID, actor.author()); err != nil {
 			return err
 		}
 		if err := recordChallenge(tx, actor, challenge, model.EventFindingJudged, data); err != nil {

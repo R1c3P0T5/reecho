@@ -83,7 +83,7 @@ func (s *Service) CreateChallenge(
 		if draft.ID, err = tx.CreateChallenge(draft); err != nil {
 			return err
 		}
-		if err := tx.AddRevision(draft.ID, []string{}, actor.user.ID, tx.Now()); err != nil {
+		if err := tx.AddRevision(draft.ID, []string{}, actor.author(), tx.Now()); err != nil {
 			return err
 		}
 		if err := recordChallenge(tx, actor, draft, model.EventChallengeAdded, model.EventData{"name": draft.Name}); err != nil {
@@ -158,11 +158,11 @@ func saveEdit(tx *store.Tx, actor Actor, current, edited model.Challenge) error 
 		return err
 	}
 	if len(revised) > 0 {
-		if err := tx.AddRevision(edited.ID, revised, actor.user.ID, tx.Now()); err != nil {
+		if err := tx.AddRevision(edited.ID, revised, actor.author(), tx.Now()); err != nil {
 			return err
 		}
 	}
-	if err := tx.RestartClaim(edited.ID, actor.user.ID); err != nil {
+	if err := tx.RestartClaim(edited.ID, actor.author()); err != nil {
 		return err
 	}
 	return recordChallenge(tx, actor, edited, model.EventChallengeUpdated,
