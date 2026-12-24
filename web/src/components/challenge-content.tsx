@@ -29,7 +29,7 @@ export function ChallengeContent({ teamId, challenge, control }: Props) {
   const text = useText()
   const descriptionId = useId()
   const { isDeleted, refresh, refreshFailure, hasSeen } = control
-  useTeamEvents(teamId, boardEvents, refresh, hasSeen)
+  useTeamEvents(teamId, boardEvents, refresh, hasSeen, challenge.id)
   const isWide = useIsWide()
   const connection = challenge.connection && (
     <Connection connection={challenge.connection} />

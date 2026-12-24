@@ -65,12 +65,15 @@ function refetchOn(
   types: readonly TeamEventType[],
   refetch: () => Promise<void>,
   hasSeen: HasSeen,
-  subscribe: Subscribe
+  subscribe: Subscribe,
+  challengeId?: string
 ) {
   const { request, stop } = throttleRefetch(refetch, hasSeen)
-  const unsubscribe = subscribe(({ type, seq }) => {
+  const unsubscribe = subscribe(({ type, seq, challenge }) => {
+    const isOtherChallenge =
+      challengeId && challenge && challenge !== challengeId
     const isAny = type === "reset" || type === "opened"
-    if (isAny || types.includes(type)) request(seq)
+    if (isAny || (types.includes(type) && !isOtherChallenge)) request(seq)
   })
   return () => {
     unsubscribe()
@@ -82,23 +85,30 @@ function refetchOn(
  * `types` and `refetch` must be the same on every render.
  * `hasSeen` tells whether the data on the page already covers an event.
  * Without it, the data must be requested when the component mounts.
+ * With `challengeId`, the events of other challenges do not count.
  */
 export function useTeamEvents(
   teamId: string,
   types: readonly TeamEventType[],
   refetch: () => Promise<void>,
-  hasSeen?: HasSeen
+  hasSeen?: HasSeen,
+  challengeId?: string
 ) {
   const knowsPosition = hasSeen !== undefined
   const hasSeenNow = useStableCallback(hasSeen ?? seenNothing)
   useEffect(
     () =>
-      refetchOn(types, refetch, hasSeenNow, (listener) =>
-        knowsPosition
-          ? followTeam(teamId, listener)
-          : onTeamEvent(teamId, listener)
+      refetchOn(
+        types,
+        refetch,
+        hasSeenNow,
+        (listener) =>
+          knowsPosition
+            ? followTeam(teamId, listener)
+            : onTeamEvent(teamId, listener),
+        challengeId
       ),
-    [teamId, types, refetch, knowsPosition, hasSeenNow]
+    [teamId, types, refetch, knowsPosition, hasSeenNow, challengeId]
   )
 }
 
