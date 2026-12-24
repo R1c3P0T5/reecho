@@ -133,6 +133,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 	handlers.registerInvites(api, limitAttempts)
 	handlers.registerAgents(api)
 	handlers.registerCompetitions(api)
+	handlers.registerCTFd(api)
 	handlers.registerChallenges(api)
 	handlers.registerAssignees(api)
 	handlers.registerClaims(api)

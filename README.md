@@ -6,7 +6,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 Early development.
 The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board, findings and comments and, for system administrators, the system log, in English and Traditional Chinese.
-Flags and competition details such as the website and rules are available only through the API.
+Flags, CTFd connections, and competition details such as the website and rules are available only through the API.
 Agents also reach challenges, findings, flags and the event log through MCP.
 
 ## Installing
@@ -55,8 +55,9 @@ Without the frontend, `go build` still works and the server answers page request
 | Flag | Variable | Default | Value |
 | --- | --- | --- | --- |
 | `--addr` | `REECHO_ADDR` | `127.0.0.1:8080` | Address to listen on |
-| `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database |
+| `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database and the server key |
 | `--insecure-cookie` | | off | Send the session cookie over plain HTTP, for development only |
+| `--ctfd-network` | `REECHO_CTFD_NETWORKS` | none | Network that holds a CTFd at addresses that are not public, repeatable; the variable separates networks with spaces |
 
 Serve Reecho over HTTPS: browsers do not send the session cookie over plain HTTP, except some for `localhost`.
 
@@ -107,7 +108,7 @@ A member can have at most 20 active agents in a team.
 `read_only`, `competition` and `expires_at` limit it further.
 The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
-An agent reads what its owner reads in the team, and writes challenges, claims, findings, comments and flags.
+An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments and flags.
 It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, or manage the team, its competitions or assignees.
 `DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
 The active claims of the agent end with it.
@@ -170,11 +171,30 @@ Run this on the server, with the same data directory as `reecho serve`:
 It asks for the new password, or reads one line from standard input when that is not a terminal.
 A reset ends every session of the account and revokes its agents, and the password must be changed at the next login.
 
+### CTFd
+
+A captain connects a competition to its CTFd with `PUT /api/v1/competitions/{competition}/ctfd`.
+The body holds the address and an access token, or the value of the session cookie of a logged-in browser where the platform gives no token.
+Reecho asks CTFd for the account of the credential, and stores the connection only if CTFd accepts it.
+`GET` on the same path answers with the connection as `source`, `null` without one, and with `server_key_missing`.
+
+The credential is encrypted with `server.key` in the data directory and never returned.
+Keep that file apart from backups of the database.
+If it is lost while credentials are stored, Reecho logs that, uses none of them, and creates no new key until those connections are removed.
+
+Reecho connects only to public addresses.
+For a CTFd on a private network, name the network:
+
+```sh
+./reecho serve --ctfd-network 10.13.0.0/16
+```
+
 ### Backing up
 
 All data is in `reecho.db` in the data directory, which is `data` in the commands below.
 While the server runs, and after a crash, the latest changes are in `reecho.db-wal` beside it.
 A clean stop moves them into `reecho.db`.
+The credentials of CTFd connections in it are encrypted with `server.key` in the same directory, so keep a copy of that file too, but not with the backups.
 
 Copy the database with the [SQLite command-line tool](https://sqlite.org/cli.html), as the user that runs the server.
 This works while the server runs, while it is stopped and after a crash:
@@ -196,8 +216,10 @@ Stop the server and start again from an empty data directory, because a `reecho.
 mv data data-replaced
 mkdir -m 700 data
 cp reecho-backup.db data/reecho.db
-./reecho serve
 ```
+
+If the backup holds CTFd connections, copy their `server.key` into `data` too, with mode 600.
+Then start the server.
 
 Passwords, sessions and agent tokens return to their state at the backup: a session ended or a token revoked since then works again.
 

@@ -29,6 +29,7 @@ const (
 	EventAgentRevoked       EventType = "agent_revoked"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
+	EventCTFdSourceChanged  EventType = "ctfd_source_changed"
 )
 
 // EventData holds IDs and short values, never full text.

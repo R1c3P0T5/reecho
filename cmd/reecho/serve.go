@@ -9,7 +9,10 @@ import (
 	stdlog "log"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -24,12 +27,13 @@ const shutdownTimeout = 10 * time.Second
 func serveCommand() *cobra.Command {
 	var address, dataDir string
 	var insecureCookie bool
+	var ctfdNetworks []string
 	command := &cobra.Command{
 		Use:   "serve",
 		Short: "Run the server",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return serve(cmd.Context(), address, dataDir, insecureCookie)
+			return serve(cmd.Context(), address, dataDir, insecureCookie, ctfdNetworks)
 		},
 	}
 	command.Flags().StringVar(&address, "addr", cmp.Or(os.Getenv("REECHO_ADDR"), "127.0.0.1:8080"),
@@ -37,16 +41,26 @@ func serveCommand() *cobra.Command {
 	addDataDirFlag(command, &dataDir)
 	command.Flags().BoolVar(&insecureCookie, "insecure-cookie", false,
 		"let browsers send the session cookie over plain HTTP, for development only")
+	command.Flags().StringSliceVar(&ctfdNetworks, "ctfd-network", strings.Fields(os.Getenv("REECHO_CTFD_NETWORKS")),
+		"network such as 10.0.0.0/8 that holds a CTFd at addresses that are not public, repeatable, "+
+			"or set REECHO_CTFD_NETWORKS to a list separated by spaces")
 	return command
 }
 
-func serve(ctx context.Context, address, dataDir string, insecureCookie bool) error {
+func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ctfdNetworks []string) error {
 	log.Info("", "reecho %s", version())
 
 	if insecureCookie {
 		log.Warn("serve", "the session cookie is sent over plain HTTP")
 	}
-	app, err := openService(ctx, dataDir)
+	networks, err := parseNetworks(ctfdNetworks)
+	if err != nil {
+		return err
+	}
+	if len(networks) > 0 {
+		log.Warn("serve", "CTFd connections may reach the non-public networks %s", strings.Join(ctfdNetworks, ", "))
+	}
+	app, err := openService(ctx, dataDir, networks)
 	if err != nil {
 		return err
 	}
@@ -78,6 +92,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool) er
 	}
 
 	log.Info("", "stopping")
+	app.Stop()
 	deadline, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
 	defer cancel()
 	if err := server.Shutdown(deadline); err != nil {
@@ -87,11 +102,27 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool) er
 	return nil
 }
 
-func openService(ctx context.Context, dir string) (*service.Service, error) {
+func openService(ctx context.Context, dir string, ctfdNetworks []netip.Prefix) (*service.Service, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return service.Open(ctx, service.Config{DatabasePath: databasePath(dir)})
+	return service.Open(ctx, service.Config{
+		DatabasePath: databasePath(dir),
+		KeyPath:      filepath.Join(dir, "server.key"),
+		CTFdNetworks: ctfdNetworks,
+	})
+}
+
+func parseNetworks(texts []string) ([]netip.Prefix, error) {
+	networks := make([]netip.Prefix, 0, len(texts))
+	for _, text := range texts {
+		network, err := netip.ParsePrefix(text)
+		if err != nil {
+			return nil, fmt.Errorf("read network %q of --ctfd-network, %w", text, err)
+		}
+		networks = append(networks, network.Masked())
+	}
+	return networks, nil
 }
 
 type serverErrorWriter struct{}

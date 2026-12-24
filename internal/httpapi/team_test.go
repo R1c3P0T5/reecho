@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/R1c3P0T5/reecho/internal/ctfd/ctfdtest"
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
@@ -65,6 +66,9 @@ var teamRoutes = []struct {
 	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`, noAgents: true},
 	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`, noAgents: true},
 	{route: "GET /competitions/{competition}"},
+	{route: "PUT /competitions/{competition}/ctfd", body: ctfdBody("{ctfd}"), captainOnly: true},
+	{route: "GET /competitions/{competition}/ctfd", noAgents: true},
+	{route: "DELETE /competitions/{competition}/ctfd", captainOnly: true},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "GET /competitions/{competition}/claims"},
 	{route: "GET /competitions/{competition}/changes"},
@@ -77,7 +81,8 @@ var teamRoutes = []struct {
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
 }
 
-// teamServer has a team with a captain, two members and one of each object. The claim and the agent are the member's.
+// teamServer has a team with a captain, two members and one of each object but a CTFd connection.
+// The claim and the agent are the member's.
 // Everyone is in another team, whose captain is the system administrator.
 type teamServer struct {
 	http.Handler
@@ -113,6 +118,9 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/flags", `{"text":"Others flag"}`, nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
 	s.otherTeamAgent = s.addAgent(t, s.captain, other.ID, `{"name":"Others tablet"}`)
+	ctfd := ctfdtest.NewServer()
+	t.Cleanup(ctfd.Close)
+	s.must(t, s.admin, "PUT /competitions/"+otherCompetition.ID+"/ctfd", ctfdBody(ctfd.URL+"/Others"), nil)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)
@@ -149,9 +157,13 @@ func newTeamServer(t *testing.T) teamServer {
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
-		"{finding}", "1", "{verdict}", "3", "{agent}", agent.ID, "{flag}", flag.ID,
+		"{finding}", "1", "{verdict}", "3", "{agent}", agent.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
 	)
 	return s
+}
+
+func ctfdBody(url string) string {
+	return `{"url":"` + url + `","credential_kind":"token","credential":"` + ctfdtest.Token + `"}`
 }
 
 func inviteBody(uses int) string {
@@ -220,6 +232,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 		"/challenges/{challenge}/flags",
 		"/competitions/{competition}", "/competitions/{competition}/board",
 		"/competitions/{competition}/claims", "/competitions/{competition}/changes",
+		"/competitions/{competition}/ctfd",
 	} {
 		status, answer := s.call(t, s.admin, "GET "+s.otherIDs.Replace(path), "")
 		if status != http.StatusOK {
@@ -242,6 +255,7 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
 		missing := placeholder.ReplaceAllString(numbers.Replace(r.route), "nosuchobject")
+		r.body = s.ids.Replace(r.body)
 		_, notFound := s.call(t, s.captain, missing, r.body)
 		intruders := map[string]request{
 			"outsider": {cookie: s.outsider}, "administrator": {cookie: s.admin}, "agent of the other team": {authorization: s.otherTeamAgent},

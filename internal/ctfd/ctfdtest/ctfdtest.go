@@ -49,6 +49,7 @@ type Server struct {
 	pageSize   int
 	override   func(http.ResponseWriter, *http.Request) bool
 	opened     map[int64]int
+	requests   int
 	writes     []string
 }
 
@@ -85,6 +86,12 @@ func (s *Server) Opened(id int64) int {
 	return s.opened[id]
 }
 
+func (s *Server) Requests() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.requests
+}
+
 // Writes lists the requests that would change CTFd.
 func (s *Server) Writes() []string {
 	s.mu.Lock()
@@ -95,6 +102,7 @@ func (s *Server) Writes() []string {
 func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.requests++
 	if r.Method != http.MethodGet {
 		s.writes = append(s.writes, r.Method+" "+r.URL.Path)
 	}
@@ -115,7 +123,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	path := strings.TrimPrefix(r.URL.Path, "/api/v1")
+	// CTFd can be served below a path.
+	_, path, _ := strings.Cut(r.URL.Path, "/api/v1")
 	switch {
 	case r.Method != http.MethodGet:
 		refuse(w, http.StatusForbidden)

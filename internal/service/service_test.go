@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"net/netip"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
@@ -16,7 +17,11 @@ const firstPassword = "first correct horse"
 
 func openService(t *testing.T, path string) *Service {
 	t.Helper()
-	s, err := Open(t.Context(), Config{DatabasePath: path})
+	s, err := Open(t.Context(), Config{
+		DatabasePath: path,
+		KeyPath:      filepath.Join(filepath.Dir(path), "server.key"),
+		CTFdNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
