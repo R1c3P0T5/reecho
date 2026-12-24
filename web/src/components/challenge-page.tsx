@@ -20,7 +20,7 @@ export function ChallengePage({ user, onLeave }: Props) {
       {({ challenge, competition }) => (
         <ChallengeContent
           key={challenge.id}
-          teamId={competition.team}
+          competition={competition}
           challenge={challenge}
           control={control}
         />

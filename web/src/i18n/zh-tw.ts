@@ -324,6 +324,8 @@ export const zhTW: Text = {
     consequence: "全隊都會看不到這道題目和它的動態，而且無法復原。",
   },
   activity: "動態",
+  timeline: "時間圖",
+  resultWas: (result) => `結果：${result}`,
   showOlder: "顯示更早的動態",
   labelled: (label) => `${label}：`,
   events: {
