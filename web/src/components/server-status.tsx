@@ -23,14 +23,14 @@ function describe(status: Status) {
         variant: "destructive" as const,
         icon: <TriangleAlertIcon />,
         title: "Server has a problem",
-        detail: `/healthz answered with HTTP ${status.httpStatus}. Check the log of reecho or of its proxy.`,
+        detail: `/healthz answered with HTTP ${status.httpStatus}. Check the log of Reecho or of its proxy.`,
       }
     case "unreachable":
       return {
         variant: "destructive" as const,
         icon: <TriangleAlertIcon />,
         title: "Server is unreachable",
-        detail: `Check that reecho is running at ${location.host}. This page keeps trying.`,
+        detail: `Check that Reecho is running at ${location.host}. This page keeps trying.`,
       }
   }
 }

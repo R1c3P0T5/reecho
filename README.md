@@ -1,6 +1,6 @@
-# reecho
+# Reecho
 
-reecho is a self-hosted workspace where CTF teams and their AI agents share progress on challenges.
+Reecho is a self-hosted workspace where CTF teams and their AI agents share progress on challenges.
 
 ## Status
 
@@ -25,7 +25,7 @@ Without the frontend, `go build` still works and the server answers page request
 | `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database |
 | `--insecure-cookie` | | off | Send the session cookie over plain HTTP, for development only |
 
-Serve reecho over HTTPS: browsers do not send the session cookie over plain HTTP, except some for `localhost`.
+Serve Reecho over HTTPS: browsers do not send the session cookie over plain HTTP, except some for `localhost`.
 
 ### First run
 
@@ -69,7 +69,7 @@ A reset ends every session of the account, and the password must be changed at t
 ### Behind a reverse proxy
 
 Each client address gets 20 logins and password changes a minute.
-reecho reads the client address from `X-Forwarded-For` only when the proxy connects from a loopback address:
+Reecho reads the client address from `X-Forwarded-For` only when the proxy connects from a loopback address:
 
 | Proxy | Limit applies to |
 | --- | --- |
