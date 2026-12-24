@@ -387,6 +387,9 @@ export const renewClaim = (id: string) =>
 export const releaseClaim = (id: string) =>
   requestJson<Claim>("POST", `/claims/${id}/release`)
 
+export const deleteChallenge = (id: string) =>
+  requestDeletion(`/challenges/${id}`)
+
 export const assignChallenge = (id: string, userId: string) =>
   request("PUT", `/challenges/${id}/assignees/${userId}`)
 
