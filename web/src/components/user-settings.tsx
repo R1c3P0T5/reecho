@@ -20,7 +20,7 @@ export function UserSettings({ user }: { user: User }) {
             <UntrustedText>{user.name}</UntrustedText>
           </dd>
           <dt className="text-muted-foreground">{text.role}</dt>
-          <dd>{user.is_admin ? text.administrator : text.member}</dd>
+          <dd>{user.is_admin ? text.administrator : text.user}</dd>
         </dl>
       </section>
       <section

@@ -54,7 +54,7 @@ export const zhTW: Text = {
   accountOf: (user) => `帳號 ${user}`,
   role: "身分",
   administrator: "系統管理員",
-  member: "使用者",
+  user: "使用者",
   userSettings: "個人設定",
   mainNavigation: "主要導覽",
   pageNotFound: {

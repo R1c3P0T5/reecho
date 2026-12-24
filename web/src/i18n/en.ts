@@ -55,7 +55,7 @@ export const en = {
   accountOf: (user: string) => `Account of ${user}`,
   role: "Role",
   administrator: "System administrator",
-  member: "User",
+  user: "User",
   userSettings: "Your settings",
   mainNavigation: "Main",
   pageNotFound: {
