@@ -16,6 +16,7 @@ import {
 } from "@/api"
 import { withClaim, withStartedWork } from "@/claims"
 import { useLoaded } from "@/hooks/use-loaded"
+import { serverNow } from "@/server-clock"
 
 export function useBoard(competitionId: string) {
   const { loaded, refreshFailure, refresh, retry, change } = useLoaded(
@@ -59,7 +60,7 @@ export function useBoard(competitionId: string) {
       ...challenge,
       state: to,
       state_note: note,
-      state_since: new Date().toISOString(),
+      state_since: new Date(serverNow()).toISOString(),
     }
     setMoving((all) => [...all, expected])
     try {

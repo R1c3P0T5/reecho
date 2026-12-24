@@ -27,6 +27,7 @@ import { useMoves } from "@/hooks/use-moves"
 import { useScrollsSideways } from "@/hooks/use-scrolls-sideways"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { useText } from "@/i18n/language"
+import { serverNow } from "@/server-clock"
 import { visibleText } from "@/visible-text"
 
 type Props = {
@@ -106,7 +107,11 @@ export function BoardColumns({
 
   function cardsIn(state: ChallengeState) {
     if (!dragged || target !== state) return challengesIn(state, challenges)
-    const moved = { ...dragged, state, state_since: new Date().toISOString() }
+    const moved = {
+      ...dragged,
+      state,
+      state_since: new Date(serverNow()).toISOString(),
+    }
     const others = challenges.filter(({ id }) => id !== dragged.id)
     return challengesIn(state, [...others, moved])
   }
