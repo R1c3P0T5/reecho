@@ -1,0 +1,107 @@
+const mouseTolerance = 6
+const touchTolerance = 8
+/** Shorter than the long press that opens a context menu. */
+const touchHoldMs = 220
+
+const scrollEdge = 48
+const scrollStep = 10
+
+export type Position = { x: number; y: number }
+
+type Drag = {
+  /** The press has become a drag. */
+  onLift: () => void
+  /** Runs on every frame of the drag, because the page can scroll under a pointer at rest. */
+  onFrame: (position: Position, moved: Position) => void
+  onDrop: (position: Position) => void
+  onCancel: () => void
+}
+
+// Safari on iOS ignores preventDefault() in listeners added after the touch
+// began, unless one that is not passive was there before.
+addEventListener("touchmove", () => {}, { passive: false })
+
+/** Turns a press into a drag once a mouse moves or a finger rests. Returns a function that cancels it. */
+export function followPress(press: PointerEvent, drag: Drag) {
+  const isMouse = press.pointerType === "mouse"
+  const start = { x: press.clientX, y: press.clientY }
+  let position = start
+  let lifted = false
+  let frame = 0
+  const hold = isMouse ? undefined : setTimeout(lift, touchHoldMs)
+  const listeners = new AbortController()
+  const { signal } = listeners
+
+  function lift() {
+    lifted = true
+    drag.onLift()
+    follow()
+  }
+
+  function follow() {
+    scrollNearEdge(position)
+    drag.onFrame(position, {
+      x: position.x - start.x,
+      y: position.y - start.y,
+    })
+    frame = requestAnimationFrame(follow)
+  }
+
+  function stop() {
+    listeners.abort()
+    clearTimeout(hold)
+    cancelAnimationFrame(frame)
+  }
+
+  function cancel() {
+    if (signal.aborted) return
+    stop()
+    if (lifted) drag.onCancel()
+  }
+
+  function move(event: PointerEvent) {
+    if (event.pointerId !== press.pointerId) return
+    position = { x: event.clientX, y: event.clientY }
+    if (lifted) return
+    const distance = Math.hypot(position.x - start.x, position.y - start.y)
+    if (isMouse && distance > mouseTolerance) lift()
+    // The finger scrolls.
+    if (!isMouse && distance > touchTolerance) cancel()
+  }
+
+  function release(event: PointerEvent) {
+    if (event.pointerId !== press.pointerId) return
+    stop()
+    if (lifted) drag.onDrop({ x: event.clientX, y: event.clientY })
+  }
+
+  function keepFromScrolling(event: Event) {
+    if (lifted) event.preventDefault()
+  }
+
+  addEventListener("pointermove", move, { signal })
+  addEventListener("pointerup", release, { signal })
+  addEventListener("pointercancel", cancel, { signal })
+  addEventListener("blur", cancel, { signal })
+  addEventListener("touchmove", keepFromScrolling, { signal, passive: false })
+  addEventListener("contextmenu", keepFromScrolling, { signal })
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape") cancel()
+    },
+    { signal }
+  )
+  return cancel
+}
+
+/** Scrolls the nearest [data-drag-scroll] sideways while the pointer is at its edge. */
+function scrollNearEdge({ x, y }: Position) {
+  const area = document
+    .elementFromPoint(x, y)
+    ?.closest<HTMLElement>("[data-drag-scroll]")
+  if (!area) return
+  const { left, right } = area.getBoundingClientRect()
+  if (x < left + scrollEdge) area.scrollLeft -= scrollStep
+  if (x > right - scrollEdge) area.scrollLeft += scrollStep
+}

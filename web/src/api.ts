@@ -294,6 +294,11 @@ export const deleteCompetition = (id: string) =>
 export const getBoard = (competitionId: string) =>
   requestJson<Board>("GET", `/competitions/${competitionId}/board`)
 
+export const moveChallenge = (
+  id: string,
+  move: { from: ChallengeState; to: ChallengeState; note: string }
+) => requestJson<Challenge>("PUT", `/challenges/${id}/state`, move)
+
 export const getInvites = (teamId: string) =>
   requestJson<Invite[]>("GET", `/teams/${teamId}/invites`)
 

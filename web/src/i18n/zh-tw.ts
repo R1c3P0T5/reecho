@@ -58,6 +58,9 @@ export const zhTW: Text = {
     not_found: "這個項目已不存在，或你已不在團隊中。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
+    state_changed: "其他人先移動了這道題目。請確認它目前的狀態後再試。",
+    invalid_state_note: "最多 200 個字元，且不能包含控制字元。",
+    state_note_required: "請輸入原因。",
     forbidden:
       "伺服器將這個請求視為來自其他網站。請確認 proxy 保留了 Host 標頭。",
   },
@@ -304,6 +307,35 @@ export const zhTW: Text = {
   assignees: "負責人",
   collapseColumn: (state) => `收合「${state}」`,
   expandColumn: (state, count) => `展開「${state}」，${count} 題`,
+  moveTo: "移到",
+  moving: "移動中",
+  cardKeys:
+    "按空白鍵拿起卡片，用左右方向鍵選擇狀態，再按空白鍵放下。按 Esc 取消。",
+  cardLifted: (challenge, state) =>
+    state
+      ? `${challenge}：移到「${state}」上方。`
+      : `${challenge}：不在任何狀態上方。`,
+  cardMoved: (challenge, state) => `${challenge} 已移到「${state}」。`,
+  cardReturned: (challenge) => `${challenge} 已回到原位。`,
+  notMoved: "無法移動。",
+  movedByOthers: (state) =>
+    `沒有移動：其他人已先移動這道題目，目前在「${state}」。`,
+  challengeDeleted: "沒有移動：其他人已刪除這道題目。",
+  stateNote: {
+    hint: "全隊之後都看得到這段說明，請不要填入 flag。",
+    stuck: {
+      title: "標記為卡住",
+      label: "卡住的原因與需要的協助（選填）",
+      action: "移到「卡住」",
+      missing: undefined,
+    },
+    closed: {
+      title: "關閉題目",
+      label: "關閉原因",
+      action: "關閉題目",
+      missing: "請輸入原因。",
+    },
+  },
   toReecho: "前往 Reecho",
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }
