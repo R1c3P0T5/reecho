@@ -47,27 +47,32 @@ func (s *Service) MoveChallenge(
 			return ErrStateChanged
 		}
 
-		since := challenge.StateSince
-		if to != from {
-			since = tx.Now()
-		}
-		if err := tx.SetChallengeState(challengeID, to, since, note); err != nil {
-			return err
-		}
 		if err := tx.RestartClaim(challengeID, actor.author()); err != nil {
 			return err
 		}
-		if isFinished(to) {
-			if err := tx.EndClaims(challengeID, model.ClaimEndReason(to)); err != nil {
-				return err
-			}
-		}
-		moved := model.EventData{"from": from, "to": to, "note": note}
-		if err := recordChallenge(tx, actor, challenge, model.EventChallengeMoved, moved); err != nil {
+		if err := changeState(tx, actor, challenge, to, note); err != nil {
 			return err
 		}
 		challenge, err = tx.Challenge(challengeID)
 		return err
 	})
 	return challenge, err
+}
+
+// changeState replaces the state note, and ends the claims on a challenge that becomes solved or closed.
+func changeState(tx *store.Tx, actor Actor, challenge model.Challenge, to model.ChallengeState, note string) error {
+	since := challenge.StateSince
+	if to != challenge.State {
+		since = tx.Now()
+	}
+	if err := tx.SetChallengeState(challenge.ID, to, since, note); err != nil {
+		return err
+	}
+	if isFinished(to) {
+		if err := tx.EndClaims(challenge.ID, model.ClaimEndReason(to)); err != nil {
+			return err
+		}
+	}
+	return recordChallenge(tx, actor, challenge, model.EventChallengeMoved,
+		model.EventData{"from": challenge.State, "to": to, "note": note})
 }

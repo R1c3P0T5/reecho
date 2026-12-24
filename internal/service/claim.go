@@ -83,8 +83,10 @@ func (s *Service) ClaimWork(
 		if err := recordClaim(tx, actor, claim, change); err != nil {
 			return err
 		}
-		if err := startClaimedChallenge(tx, actor, challenge); err != nil {
-			return err
+		if challenge.State == model.StateOpen {
+			if err := changeState(tx, actor, challenge, model.StateDoing, ""); err != nil {
+				return err
+			}
 		}
 
 		claimed.DeadEnds = deadEnds(challenge)
@@ -137,17 +139,6 @@ func deadEnds(challenge model.Challenge) []model.DeadEnd {
 		}
 	}
 	return found
-}
-
-func startClaimedChallenge(tx *store.Tx, actor Actor, challenge model.Challenge) error {
-	if challenge.State != model.StateOpen {
-		return nil
-	}
-	if err := tx.SetChallengeState(challenge.ID, model.StateDoing, tx.Now(), ""); err != nil {
-		return err
-	}
-	return recordChallenge(tx, actor, challenge, model.EventChallengeMoved,
-		model.EventData{"from": model.StateOpen, "to": model.StateDoing, "note": ""})
 }
 
 // RenewClaim restarts the time of the actor's own claim.
