@@ -3,6 +3,7 @@ import { useId, useState } from "react"
 import type { BoardCompetition, Claim, FullChallenge } from "@/api"
 import { claimsByMember } from "@/claims"
 import { nowOrEnd } from "@/competition-phase"
+import { FindingMarks } from "@/components/finding-marks"
 import { MemberRows } from "@/components/member-rows"
 import { TimeRange } from "@/components/time-range"
 import { TimeRows } from "@/components/time-rows"
@@ -12,14 +13,17 @@ import { type TimedClaim, timesOfClaim } from "@/timed-claim"
 
 type Props = { competition: BoardCompetition; challenge: FullChallenge }
 
-/** When members and their agents worked on a challenge. */
+/** When members and their agents worked on a challenge, and when its findings came. */
 export function ChallengeTimeline({ competition, challenge }: Props) {
   const text = useText()
   const headingId = useId()
   const [hours, setHours] = useState(Number.POSITIVE_INFINITY)
   const clock = useNow()
-  const { claims, state } = challenge
-  const starts = claims.map(({ started_at }) => Date.parse(started_at))
+  const { claims, findings, state } = challenge
+  const starts = [
+    ...claims.map(({ started_at }) => Date.parse(started_at)),
+    ...findings.map(({ at }) => Date.parse(at)),
+  ]
   // The clock can lag behind what just happened.
   const now = Math.max(clock, ...starts)
   const present = nowOrEnd(competition, now)
@@ -62,6 +66,7 @@ export function ChallengeTimeline({ competition, challenge }: Props) {
             }))}
           />
         ))}
+        {findings.length > 0 && <FindingMarks findings={findings} />}
       </TimeRows>
     </section>
   )
