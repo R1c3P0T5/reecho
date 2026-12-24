@@ -24,6 +24,16 @@ func (s *Service) Competitions(
 	return competitions, err
 }
 
+func (s *Service) Competition(
+	ctx context.Context, actor Actor, competitionID string,
+) (competition model.Competition, err error) {
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		competition, err = authorizeCompetition(tx, actor, viewTeam, competitionID)
+		return err
+	})
+	return competition, err
+}
+
 // CreateCompetition ignores the ID of the draft.
 func (s *Service) CreateCompetition(
 	ctx context.Context, actor Actor, draft model.Competition,
@@ -57,11 +67,7 @@ func (s *Service) UpdateCompetition(
 		if err != nil {
 			return err
 		}
-		edited := current
-		edited.Name, edited.StartsAt, edited.EndsAt = edit.Name, edit.StartsAt, edit.EndsAt
-		if edit.Handle != nil {
-			edited.Handle = *edit.Handle
-		}
+		edited := applyCompetitionEdit(current, edit)
 		if err := checkCompetition(tx, &edited); err != nil {
 			return err
 		}
@@ -71,18 +77,50 @@ func (s *Service) UpdateCompetition(
 		if updated, err = tx.Competition(competitionID); err != nil {
 			return err
 		}
-		changed := changedFields([]fieldChange{
-			{"handle", current.Handle, updated.Handle},
-			{"name", current.Name, updated.Name},
-			{"starts_at", current.StartsAt, updated.StartsAt},
-			{"ends_at", current.EndsAt, updated.EndsAt},
-		})
+		changed := changedCompetitionFields(current, updated)
 		if len(changed) == 0 {
 			return nil
 		}
 		return recordCompetition(tx, actor, updated, model.EventData{"change": "updated", "changed": changed})
 	})
 	return updated, err
+}
+
+func applyCompetitionEdit(competition model.Competition, edit model.CompetitionEdit) model.Competition {
+	competition.Name, competition.StartsAt, competition.EndsAt = edit.Name, edit.StartsAt, edit.EndsAt
+	setIfGiven(&competition.Handle, edit.Handle)
+	setIfGiven(&competition.Format, edit.Format)
+	setIfGiven(&competition.Website, edit.Website)
+	setIfGiven(&competition.CTFtimeURL, edit.CTFtimeURL)
+	setIfGiven(&competition.Weight, edit.Weight)
+	setIfGiven(&competition.TeamSize, edit.TeamSize)
+	setIfGiven(&competition.FlagFormat, edit.FlagFormat)
+	setIfGiven(&competition.Links, edit.Links)
+	setIfGiven(&competition.Description, edit.Description)
+	return competition
+}
+
+func changedCompetitionFields(before, after model.Competition) model.EventData {
+	changed := changedFields([]fieldChange{
+		{"handle", before.Handle, after.Handle},
+		{"name", before.Name, after.Name},
+		{"starts_at", before.StartsAt, after.StartsAt},
+		{"ends_at", before.EndsAt, after.EndsAt},
+		{"format", before.Format, after.Format},
+		{"ctftime_url", before.CTFtimeURL, after.CTFtimeURL},
+		{"weight", before.Weight, after.Weight},
+		{"team_size", before.TeamSize, after.TeamSize},
+	})
+	// The event only names the fields that can hold long text or, by mistake, a flag.
+	for name := range changedFields([]fieldChange{
+		{"website", before.Website, after.Website},
+		{"flag_format", before.FlagFormat, after.FlagFormat},
+		{"links", before.Links, after.Links},
+		{"description", before.Description, after.Description},
+	}) {
+		changed[name] = model.EventData{}
+	}
+	return changed
 }
 
 func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitionID string) error {
@@ -150,7 +188,7 @@ func checkCompetition(tx *store.Tx, c *model.Competition) (err error) {
 	if c.StartsAt != nil && c.EndsAt != nil && c.EndsAt.Unix() <= c.StartsAt.Unix() {
 		return ErrInvalidTimes
 	}
-	return nil
+	return checkCompetitionDetails(c)
 }
 
 // An offset can move a valid time outside the years that time.Time encodes as JSON.

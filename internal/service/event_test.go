@@ -123,6 +123,10 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		must(err)
 		_, err = s.UpdateCompetition(t.Context(), captain, competition.ID, model.CompetitionEdit{
 			Handle: new("quals"), Name: "CTF", StartsAt: new(time.Unix(1_000_000_000, 0)),
+			Format: new(model.FormatOther), Website: new("https://ctf.example"),
+			CTFtimeURL: new("https://ctftime.org/event/1234/"), Weight: new(new(24.85)), TeamSize: new(new(int64(4))),
+			FlagFormat: new("CTF{...}"), Description: new("Rules"),
+			Links: new([]model.CompetitionLink{{Label: "Chat", URL: "https://chat.example"}}),
 		})
 		must(err)
 		challenge, err = s.EditChallenge(t.Context(), captain, challenge.ID,
@@ -154,8 +158,11 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`challenge_added {"name":"Baby pwn"}`,
 		`team_changed {"changed":{"handle":{"from":"team","to":"renamed"},"name":{"from":"Team","to":"Renamed"}}}`,
 		`member_changed {"from":"member","to":"captain","user":"MEMBER"}`,
-		`competition_changed {"change":"updated","changed":{"handle":{"from":"ctf","to":"quals"},` +
-			`"starts_at":{"from":null,"to":"2001-09-09T01:46:40Z"}}}`,
+		`competition_changed {"change":"updated","changed":{` +
+			`"ctftime_url":{"from":"","to":"https://ctftime.org/event/1234/"},"description":{},"flag_format":{},` +
+			`"format":{"from":"","to":"other"},"handle":{"from":"ctf","to":"quals"},"links":{},` +
+			`"starts_at":{"from":null,"to":"2001-09-09T01:46:40Z"},"team_size":{"from":null,"to":4},` +
+			`"website":{},"weight":{"from":null,"to":24.85}}}`,
 		`challenge_updated {"changed":{"category":{"from":"","to":"pwn"},` +
 			`"connection":{"from":"","to":"nc host.example 1"},"description":{},` +
 			`"name":{"from":"Baby pwn","to":"Papa pwn"},"points":{"from":null,"to":100}},"version":2}`,

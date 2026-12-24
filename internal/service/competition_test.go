@@ -48,3 +48,48 @@ func TestCompetitionHandleIsUniqueWithinTeam(t *testing.T) {
 		}
 	}
 }
+
+func TestWebAddressesOfCompetition(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	draft := model.Competition{CompetitionSummary: model.CompetitionSummary{
+		TeamID: addTeam(t, s, captain), Handle: "ctf", Name: "CTF",
+	}}
+	for _, address := range []string{
+		"javascript:alert(1)", "data:text/html,x", "//ctf.example", "https:ctf.example", "https://", "https://:443",
+		"https://ctf.example@evil.example", "https://ctf.example/\u202egpj", "https://ctf.example/a b",
+	} {
+		withWebsite, withLink := draft, draft
+		withWebsite.Website = address
+		withLink.Links = []model.CompetitionLink{{Label: "Rules", URL: address}}
+		if _, err := s.CreateCompetition(t.Context(), captain, withWebsite); !errors.Is(err, ErrInvalidWebsite) {
+			t.Errorf("the website %q got %v", address, err)
+		}
+		if _, err := s.CreateCompetition(t.Context(), captain, withLink); !errors.Is(err, ErrInvalidLinks) {
+			t.Errorf("the link %q got %v", address, err)
+		}
+	}
+}
+
+func TestCTFtimeURLIsEventAddress(t *testing.T) {
+	const event = "https://ctftime.org/event/1234/"
+	for address, want := range map[string]string{
+		"":                               "",
+		"https://ctftime.org/event/1234": event,
+		" http://www.CTFtime.org/event/1234/tasks/?a=b#c ": event,
+		"https://ctftime.org/ctf/1234":                     "refused",
+		"https://ctftime.org/event/list/":                  "refused",
+		"https://ctftime.org/event/1234x":                  "refused",
+		"https://ctftime.org.evil.example/event/1234":      "refused",
+		"https://ctftime.org@evil.example/event/1234":      "refused",
+		"javascript://ctftime.org/event/1234":              "refused",
+	} {
+		got, err := normalizeCTFtimeURL(address)
+		if errors.Is(err, ErrInvalidCTFtimeURL) {
+			got = "refused"
+		}
+		if got != want {
+			t.Errorf("%q became %q, want %q", address, got, want)
+		}
+	}
+}

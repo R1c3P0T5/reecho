@@ -70,24 +70,55 @@ type InviteLookup struct {
 
 // CompetitionSummary is what a list of competitions shows.
 type CompetitionSummary struct {
-	ID       string     `json:"id"`
-	TeamID   string     `json:"team_id"`
-	Handle   string     `json:"handle"`
-	Name     string     `json:"name"`
-	StartsAt *time.Time `json:"starts_at"`
-	EndsAt   *time.Time `json:"ends_at"`
-	Solved   int        `json:"solved"`
-	Total    int        `json:"total"`
+	ID       string            `json:"id"`
+	TeamID   string            `json:"team_id"`
+	Handle   string            `json:"handle"`
+	Name     string            `json:"name"`
+	StartsAt *time.Time        `json:"starts_at"`
+	EndsAt   *time.Time        `json:"ends_at"`
+	Format   CompetitionFormat `json:"format" doc:"jeopardy, attack_defense, other, or empty while unknown"`
+	Solved   int               `json:"solved"`
+	Total    int               `json:"total"`
 }
 
 type Competition struct {
 	CompetitionSummary
+	Website     string            `json:"website"`
+	CTFtimeURL  string            `json:"ctftime_url" doc:"https://ctftime.org/event/<number>/ or empty"`
+	Weight      *float64          `json:"weight" doc:"The rating weight on CTFtime, with at most two decimals"`
+	FlagFormat  string            `json:"flag_format" doc:"Text for people, not a pattern"`
+	TeamSize    *int64            `json:"team_size" doc:"The most members of a team, or null without a limit"`
+	Links       []CompetitionLink `json:"links"`
+	Description string            `json:"description"`
 }
 
-// CompetitionEdit changes the handle only if it is not nil, and always the rest.
+type CompetitionFormat string
+
+const (
+	FormatJeopardy      CompetitionFormat = "jeopardy"
+	FormatAttackDefense CompetitionFormat = "attack_defense"
+	FormatOther         CompetitionFormat = "other"
+)
+
+type CompetitionLink struct {
+	Label string `json:"label"`
+	URL   string `json:"url"`
+}
+
+// CompetitionEdit always changes the name and the times, and the other fields only if they are not nil.
 type CompetitionEdit struct {
-	Handle   *string
 	Name     string
 	StartsAt *time.Time
 	EndsAt   *time.Time
+
+	Handle     *string
+	Format     *CompetitionFormat
+	Website    *string
+	CTFtimeURL *string
+	// A pointer to nil clears the weight or the team size.
+	Weight      **float64
+	TeamSize    **int64
+	FlagFormat  *string
+	Links       *[]CompetitionLink
+	Description *string
 }
