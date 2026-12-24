@@ -319,6 +319,10 @@ export const zhTW: Text = {
   anyAssignee: "所有人",
   clearFilters: "清除篩選",
   newChallenge: "新增題目",
+  deleteChallenge: {
+    title: "刪除這道題目？",
+    consequence: "全隊都會看不到這道題目和它的動態，而且無法復原。",
+  },
   editChallenge: "編輯題目",
   editConflict: {
     title: "你編輯時，其他人修改了這道題目",

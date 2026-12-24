@@ -5,6 +5,7 @@ import type { FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
 import { categoriesOf } from "@/categories"
 import { Assignees } from "@/components/assignees"
+import { ChallengeActions } from "@/components/challenge-actions"
 import { EditChallenge } from "@/components/edit-challenge"
 import { PageHeading } from "@/components/page-heading"
 import { StateMenu } from "@/components/state-menu"
@@ -28,7 +29,10 @@ export function ChallengeHeader({ challenge, control }: Props) {
         <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
         {text.board}
       </Link>
-      <PageHeading>{name}</PageHeading>
+      <div className="flex items-start justify-between gap-4">
+        <PageHeading>{name}</PageHeading>
+        <ChallengeActions challenge={challenge} />
+      </div>
       <div className="wrap-anywhere flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground">
         <StateMenu challenge={challenge} onMove={control.move} />
         <TimeSince time={state_since} phrase={text.forAge} />

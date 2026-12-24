@@ -336,6 +336,11 @@ export const en = {
   anyAssignee: "Everyone",
   clearFilters: "Clear filters",
   newChallenge: "New challenge",
+  deleteChallenge: {
+    title: "Delete this challenge?",
+    consequence:
+      "It disappears for the whole team, with its activity. This cannot be undone.",
+  },
   editChallenge: "Edit challenge",
   editConflict: {
     title: "Someone else changed this challenge while you were editing",
