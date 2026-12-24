@@ -22,17 +22,17 @@ const (
 type EventData map[string]any
 
 type Event struct {
-	Seq           int64      `json:"seq"`
-	TeamID        string     `json:"-"`
-	Type          EventType  `json:"type"`
-	CompetitionID *string    `json:"competition"`
-	ChallengeID   *string    `json:"challenge"`
-	Actor         EventActor `json:"actor"`
-	Data          EventData  `json:"data"`
-	At            time.Time  `json:"at"`
+	Seq           int64     `json:"seq"`
+	TeamID        string    `json:"-"`
+	Type          EventType `json:"type"`
+	CompetitionID *string   `json:"competition"`
+	ChallengeID   *string   `json:"challenge"`
+	Actor         Actor     `json:"actor"`
+	Data          EventData `json:"data"`
+	At            time.Time `json:"at"`
 }
 
-type EventActor struct {
+type Actor struct {
 	User UserIdentity `json:"user"`
 }
 
