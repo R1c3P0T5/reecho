@@ -5,7 +5,10 @@ import { MemberItem } from "@/components/member-item"
 import { WhenLoaded } from "@/components/when-loaded"
 import { membersHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
+import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
+
+const memberEvents = ["member_changed"] as const
 
 type Props = {
   team: Membership
@@ -15,7 +18,8 @@ type Props = {
 
 export function TeamMembers({ team, userId, onOwnRoleChanged }: Props) {
   const text = useText()
-  const { loaded, reload, retry } = useLoaded(getTeam, team.id)
+  const { loaded, reload, refresh, retry } = useLoaded(getTeam, team.id)
+  useTeamEvents(team.id, memberEvents, refresh)
   const ownRole =
     loaded.state === "loaded"
       ? loaded.value.members.find(({ id }) => id === userId)?.role
