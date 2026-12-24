@@ -5,12 +5,16 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
+import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
+
+const competitionEvents = ["competition_changed"] as const
 
 export function TeamCompetitions({ team }: { team: Membership }) {
   const text = useText()
   const headingId = itemId("team", team.id)
-  const { loaded, reload, retry } = useLoaded(getCompetitions, team.id)
+  const { loaded, reload, refresh, retry } = useLoaded(getCompetitions, team.id)
+  useTeamEvents(team.id, competitionEvents, refresh)
 
   return (
     <section

@@ -30,6 +30,16 @@ export function useLoaded<Argument, Value>(
     if (request === latest.current) setLoaded(next)
   }, [load, argument])
 
+  /** Reloads after a change by someone else. A failure keeps the old value. */
+  const refresh = useCallback(async () => {
+    const request = ++latest.current
+    const next = await settle(load(argument))
+    if (request !== latest.current) return
+    setLoaded((current) =>
+      next.state === "failed" && current.state === "loaded" ? current : next
+    )
+  }, [load, argument])
+
   const retry = useCallback(() => {
     setLoaded({ state: "loading" })
     reload()
@@ -37,5 +47,5 @@ export function useLoaded<Argument, Value>(
 
   useEffect(retry, [retry])
 
-  return { loaded, reload, retry }
+  return { loaded, reload, refresh, retry }
 }

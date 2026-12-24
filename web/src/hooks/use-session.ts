@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { getMe, onSessionError, type RequestError, type User } from "@/api"
+import { useAnyTeamEvents } from "@/hooks/use-team-events"
+
+const membershipEvents = ["team_changed", "member_changed"] as const
 
 type Session =
   | { state: "checking" }
@@ -39,8 +42,10 @@ export function useSession() {
     }
   }, [])
 
+  /** Asks for the user and their teams after a change by someone else. */
+  const recheck = useCallback(() => check("keep page"), [check])
+
   useEffect(() => {
-    const recheck = () => check("keep page")
     onSessionError((code) => {
       if (code === "unauthenticated") otherTabs.postMessage(code)
       recheck()
@@ -52,7 +57,9 @@ export function useSession() {
       otherTabs.removeEventListener("message", recheck)
       removeEventListener("focus", recheck)
     }
-  }, [check])
+  }, [recheck])
+
+  useAnyTeamEvents(membershipEvents, recheck)
 
   function replace(next: Session) {
     latestCheck.current++
