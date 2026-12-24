@@ -20,8 +20,9 @@ var ErrNotFound = errors.New("not found")
 
 // Store writes through one connection, so write transactions run one at a time.
 type Store struct {
-	read  *sql.DB
-	write *sql.DB
+	read     *sql.DB
+	write    *sql.DB
+	watchers watchers
 	// Now is the clock, which tests replace.
 	Now func() time.Time
 }
@@ -30,6 +31,8 @@ type Tx struct {
 	ctx context.Context
 	tx  *sql.Tx
 	now time.Time
+	// teamsWithEvents are signaled after the commit.
+	teamsWithEvents []string
 }
 
 func Open(ctx context.Context, path string) (*Store, error) {
@@ -50,7 +53,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if err != nil {
 		return nil, errors.Join(err, write.Close())
 	}
-	return &Store{read: read, write: write, Now: time.Now}, nil
+	return &Store{read: read, write: write, watchers: newWatchers(), Now: time.Now}, nil
 }
 
 func connect(path string, connections int, options url.Values) (*sql.DB, error) {
@@ -94,7 +97,16 @@ func (s *Store) Read(ctx context.Context, fn func(*Tx) error) error {
 }
 
 func (s *Store) Write(ctx context.Context, fn func(*Tx) error) error {
-	return transact(ctx, s.write, s.Now, fn)
+	var changed []string
+	err := transact(ctx, s.write, s.Now, func(tx *Tx) error {
+		err := fn(tx)
+		changed = tx.teamsWithEvents
+		return err
+	})
+	if err == nil {
+		s.watchers.signal(changed)
+	}
+	return err
 }
 
 func transact(ctx context.Context, db *sql.DB, now func() time.Time, fn func(*Tx) error) error {

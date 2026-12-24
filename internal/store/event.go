@@ -16,6 +16,7 @@ func (t *Tx) AddEvent(e model.Event) error {
 	if err != nil {
 		return err
 	}
+	t.teamsWithEvents = append(t.teamsWithEvents, e.TeamID)
 	return t.exec(`INSERT INTO events
 		(team_id, seq, type, competition_id, challenge_id, user_id, data, at)
 		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7)`,
