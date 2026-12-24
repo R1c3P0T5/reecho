@@ -4,14 +4,23 @@ export type TeamEventType =
   | "invite_added"
   | "invite_deleted"
   | "competition_changed"
+  | "challenge_added"
+  | "challenge_updated"
+  | "challenge_moved"
+  | "challenge_deleted"
+  | "assigned"
+  | "unassigned"
   /** Stands for events that were not sent one by one. */
   | "reset"
+
+/** `seq` is unset when the page may lack any event. */
+export type TeamEvent = { type: TeamEventType; seq?: number }
 
 export type TabReport = { teamIds: string[]; visible: boolean }
 
 export type Tab = {
   teamIds: string[]
-  notify: (teamId: string, type: TeamEventType) => void
+  notify: (teamId: string, event: TeamEvent) => void
   /** Visible now or a moment ago. */
   active: boolean
   hideTimer?: ReturnType<typeof setTimeout>
@@ -67,7 +76,7 @@ export class TeamStreams {
 
     const unstreamedTeamIds = teamIds.filter((id) => !this.#closeStream.has(id))
     for (const id of visible ? [...late, ...unstreamedTeamIds] : late) {
-      tab.notify(id, "reset")
+      tab.notify(id, { type: "reset" })
     }
   }
 
@@ -87,9 +96,9 @@ export class TeamStreams {
     }
   }
 
-  #notifyTabs(teamId: string, type: TeamEventType) {
+  #notifyTabs(teamId: string, event: TeamEvent) {
     for (const tab of this.#tabs) {
-      if (tab.teamIds.includes(teamId)) tab.notify(teamId, type)
+      if (tab.teamIds.includes(teamId)) tab.notify(teamId, event)
     }
   }
 
@@ -100,7 +109,7 @@ export class TeamStreams {
 
     const receive = (type: TeamEventType, seq: string) => {
       this.#lastSeqs.set(teamId, seq)
-      this.#notifyTabs(teamId, type)
+      this.#notifyTabs(teamId, { type, seq: Number(seq) })
     }
     const connect = () => {
       const since = this.#lastSeqs.get(teamId) ?? 0
@@ -119,7 +128,7 @@ export class TeamStreams {
         retryTimer = setTimeout(connect, retryMs)
         retryMs = Math.min(retryMs * 2, lastRetryMs)
         // An event source hides the status. The next request for the data shows it.
-        this.#notifyTabs(teamId, "reset")
+        this.#notifyTabs(teamId, { type: "reset" })
       }
     }
 

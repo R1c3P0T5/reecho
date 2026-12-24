@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import type { RequestError } from "@/api"
+import { isGone, type RequestError } from "@/api"
 
 export type Loaded<Value> =
   | { state: "loading" }
@@ -35,6 +35,7 @@ export function useLoaded<Argument, Value>(
   argument: Argument
 ) {
   const [loaded, setLoaded] = useState<Loaded<Value>>({ state: "loading" })
+  const [refreshFailure, setRefreshFailure] = useState<RequestError>()
   const source = useMemo(
     () => newSource(() => load(argument)),
     [load, argument]
@@ -65,16 +66,27 @@ export function useLoaded<Argument, Value>(
   )
 
   /** Keeps the old value on the page until the new one arrives. */
-  const reload = useCallback(() => request(setLoaded), [request])
+  const reload = useCallback(
+    () =>
+      request((next) => {
+        setRefreshFailure(undefined)
+        setLoaded(next)
+      }),
+    [request]
+  )
 
-  /** Reloads after a change by someone else. A failure keeps the old value. */
+  /** Reloads after a change by someone else. A failure keeps the old value, unless the object is gone. */
   const refresh = useCallback(
     () =>
-      request((next) =>
+      request((next) => {
+        const failure = next.state === "failed" ? next.failure : undefined
+        setRefreshFailure(failure)
         setLoaded((current) =>
-          next.state === "failed" && current.state === "loaded" ? current : next
+          failure && !isGone(failure) && current.state === "loaded"
+            ? current
+            : next
         )
-      ),
+      }),
     [request]
   )
 
@@ -116,5 +128,5 @@ export function useLoaded<Argument, Value>(
     }
   }, [source, retry])
 
-  return { loaded, reload, refresh, retry, change }
+  return { loaded, refreshFailure, reload, refresh, retry, change }
 }

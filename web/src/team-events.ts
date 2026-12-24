@@ -1,7 +1,7 @@
-import { type TabReport, type TeamEventType, TeamStreams } from "@/team-streams"
+import { type TabReport, type TeamEvent, TeamStreams } from "@/team-streams"
 import type { TabMessage } from "@/team-streams-worker"
 
-type Listener = (type: TeamEventType) => void
+type Listener = (event: TeamEvent) => void
 
 const listenersOfTeam = new Map<string, Set<Listener>>()
 const anyTeamListeners = new Set<Listener>()
@@ -28,10 +28,10 @@ export function onTeamEvent(teamId: string, listener: Listener) {
   }
 }
 
-function notify(teamId: string, type: TeamEventType) {
+function notify(teamId: string, event: TeamEvent) {
   const listeners = listenersOfTeam.get(teamId)
   if (!listeners) return
-  for (const listener of [...listeners, ...anyTeamListeners]) listener(type)
+  for (const listener of [...listeners, ...anyTeamListeners]) listener(event)
 }
 
 /** Sends one report for all listeners that a change of page removes and adds. */
@@ -70,7 +70,7 @@ function connectToWorker() {
     { type: "module" }
   )
   const send = (message: TabMessage) => worker.port.postMessage(message)
-  worker.port.onmessage = ({ data: [teamId, type] }) => notify(teamId, type)
+  worker.port.onmessage = ({ data: [teamId, event] }) => notify(teamId, event)
   worker.onerror = () => {
     sendReport = streamInThisTab()
     report()
