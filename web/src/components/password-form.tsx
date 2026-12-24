@@ -2,7 +2,7 @@ import { Form } from "@base-ui/react/form"
 import { type ReactNode, useMemo, useRef } from "react"
 
 import { changePassword, minPasswordLength } from "@/api"
-import { FormFailure } from "@/components/form-failure"
+import { FailureMessage } from "@/components/failure-message"
 import { PasswordField } from "@/components/password-field"
 import { SubmitButton } from "@/components/submit-button"
 import { useSubmit } from "@/hooks/use-submit"
@@ -76,7 +76,9 @@ export function PasswordForm({
         validate={validateNext}
         autoComplete="new-password"
       />
-      {failure && !fieldErrors && !pending && <FormFailure failure={failure} />}
+      {failure && !fieldErrors && !pending && (
+        <FailureMessage failure={failure} />
+      )}
       <div className="flex flex-col gap-2">
         <SubmitButton
           label={submitLabel}
