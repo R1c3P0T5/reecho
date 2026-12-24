@@ -94,6 +94,11 @@ var refusals = []struct {
 	{ErrInvalidPassword, Invalid, "invalid_password"},
 	{ErrPasswordReused, Invalid, "password_reused"},
 	{ErrBusy, Unavailable, "busy"},
+	{ErrInvalidCTFdURL, Invalid, "invalid_ctfd_url"},
+	{ErrInvalidCTFdCredential, Invalid, "invalid_ctfd_credential"},
+	{ErrCTFdSourceNotFound, NotFound, "ctfd_source_not_found"},
+	{ErrServerKeyMissing, Unavailable, "server_key_missing"},
+	{ErrStopping, Unavailable, "server_stopping"},
 }
 
 // RefusalOf returns false for a failure of the server, whose text can hold private data.

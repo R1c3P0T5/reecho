@@ -4,6 +4,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -24,7 +25,12 @@ func newServer(t *testing.T) http.Handler {
 
 func newService(t *testing.T) *service.Service {
 	t.Helper()
-	s, err := service.Open(t.Context(), service.Config{DatabasePath: filepath.Join(t.TempDir(), "reecho.db")})
+	directory := t.TempDir()
+	s, err := service.Open(t.Context(), service.Config{
+		DatabasePath: filepath.Join(directory, "reecho.db"),
+		KeyPath:      filepath.Join(directory, "server.key"),
+		CTFdNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,76 @@
+package httpapi
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+type setCTFdSourceInput struct {
+	CompetitionID string `path:"competition"`
+	Body          struct {
+		URL            string                   `json:"url" doc:"Address of the CTFd front page"`
+		CredentialKind model.CTFdCredentialKind `json:"credential_kind" enum:"token,session"`
+		Credential     string                   `json:"credential" doc:"The access token, or the value of the session cookie of a logged-in browser. Stored encrypted and never returned"`
+	}
+}
+
+type ctfdSourceOutput struct {
+	Body model.CTFdSource
+}
+
+type ctfdOverviewOutput struct {
+	Body model.CTFdOverview
+}
+
+func (v v1) registerCTFd(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "get-ctfd-overview",
+		Method:      http.MethodGet,
+		Path:        "/competitions/{competition}/ctfd",
+		Summary:     "Get the CTFd connection of a competition, and whether the server can store one",
+		Errors:      teamErrors,
+	}, v.ctfdOverview)
+	huma.Register(api, huma.Operation{
+		OperationID:  "set-ctfd-source",
+		Method:       http.MethodPut,
+		Path:         "/competitions/{competition}/ctfd",
+		Summary:      "Set or replace the CTFd connection of a competition, after CTFd accepts the credential",
+		MaxBodyBytes: maxCredentialsBytes,
+		Errors:       append([]int{http.StatusServiceUnavailable}, teamErrors...),
+	}, v.setCTFdSource)
+	huma.Register(api, huma.Operation{
+		OperationID: "delete-ctfd-source",
+		Method:      http.MethodDelete,
+		Path:        "/competitions/{competition}/ctfd",
+		Summary:     "Remove the CTFd connection of a competition",
+		Errors:      teamErrors,
+	}, v.deleteCTFdSource)
+}
+
+func (v v1) ctfdOverview(ctx context.Context, input *competitionInput) (*ctfdOverviewOutput, error) {
+	overview, err := v.service.CTFdOverview(ctx, actorFrom(ctx), input.CompetitionID)
+	if err != nil {
+		return nil, err
+	}
+	return &ctfdOverviewOutput{Body: overview}, nil
+}
+
+func (v v1) setCTFdSource(ctx context.Context, input *setCTFdSourceInput) (*ctfdSourceOutput, error) {
+	source, err := v.service.SetCTFdSource(ctx, actorFrom(ctx), input.CompetitionID, model.CTFdSourceInput{
+		URL:            input.Body.URL,
+		CredentialKind: input.Body.CredentialKind,
+		Credential:     input.Body.Credential,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &ctfdSourceOutput{Body: source}, nil
+}
+
+func (v v1) deleteCTFdSource(ctx context.Context, input *competitionInput) (*struct{}, error) {
+	return nil, v.service.DeleteCTFdSource(ctx, actorFrom(ctx), input.CompetitionID)
+}
