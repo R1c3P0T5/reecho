@@ -42,3 +42,16 @@ CREATE TABLE finding_verdicts (
     CHECK ((status = 'closed') = (reason IS NOT NULL)),
     CHECK ((reason IS 'duplicate') = (duplicate_of IS NOT NULL))
 ) STRICT;
+
+-- The number orders the comments, because two can have the same time.
+CREATE TABLE comments (
+    id           TEXT    PRIMARY KEY CHECK (length(id) = 12),
+    challenge_id TEXT    NOT NULL REFERENCES challenges (id) ON DELETE CASCADE,
+    number       INTEGER NOT NULL,
+    finding      INTEGER, -- NULL for a comment on the challenge
+    text         TEXT    NOT NULL,
+    user_id      TEXT    NOT NULL REFERENCES users (id),
+    at           INTEGER NOT NULL,
+    UNIQUE (challenge_id, number),
+    FOREIGN KEY (challenge_id, finding) REFERENCES findings (challenge_id, number) ON DELETE CASCADE
+) STRICT;

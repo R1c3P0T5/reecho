@@ -66,7 +66,18 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 	if challenge.Claims, err = t.Claims(challengeID); err != nil {
 		return challenge, err
 	}
-	challenge.Findings, err = t.findings(challengeID)
+	if challenge.Findings, err = t.findings(challengeID); err != nil {
+		return challenge, err
+	}
+	comments, err := t.comments(challengeID)
+	challenge.Comments = []model.Comment{}
+	for _, comment := range comments {
+		discussion := &challenge.Comments
+		if comment.Finding != nil {
+			discussion = &challenge.Findings[*comment.Finding-1].Comments
+		}
+		*discussion = append(*discussion, comment)
+	}
 	return challenge, err
 }
 
