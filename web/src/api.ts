@@ -122,6 +122,17 @@ export const changePassword = (current: string, next: string) =>
 export const createTeam = (name: string) =>
   requestJson<Team>("POST", "/teams", { name })
 
+export const getTeam = (id: number) => requestJson<Team>("GET", `/teams/${id}`)
+
+export const renameTeam = (id: number, name: string) =>
+  requestJson<Team>("PATCH", `/teams/${id}`, { name })
+
+export const changeRole = (teamId: number, userId: number, role: Role) =>
+  requestJson<Team>("PATCH", `/teams/${teamId}/members/${userId}`, { role })
+
+export const removeMember = (teamId: number, userId: number) =>
+  requestDeletion(`/teams/${teamId}/members/${userId}`)
+
 export const getCompetitions = (teamId: number) =>
   requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)
 

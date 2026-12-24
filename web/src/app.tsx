@@ -7,6 +7,7 @@ import { PageNotFound } from "@/components/page-not-found"
 import { RequiredPasswordChange } from "@/components/required-password-change"
 import { SessionCheck } from "@/components/session-check"
 import { SessionFailure } from "@/components/session-failure"
+import { TeamSettings } from "@/components/team-settings"
 import { UserSettings } from "@/components/user-settings"
 import { useSession } from "@/hooks/use-session"
 
@@ -38,6 +39,10 @@ export function App() {
         <Route
           index
           element={<Competitions teams={user.teams} onTeamCreated={refresh} />}
+        />
+        <Route
+          path="teams/:team/settings"
+          element={<TeamSettings user={user} onTeamsChanged={refresh} />}
         />
         <Route path="settings" element={<UserSettings user={user} />} />
         <Route path="*" element={<PageNotFound />} />

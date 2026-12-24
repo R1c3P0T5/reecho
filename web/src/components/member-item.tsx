@@ -1,0 +1,46 @@
+import type { Member, Membership } from "@/api"
+import { MemberActions } from "@/components/member-actions"
+import { UntrustedText } from "@/components/untrusted-text"
+import { itemId } from "@/hooks/use-item-to-focus"
+import { useText } from "@/i18n/language"
+
+type Props = {
+  member: Member
+  team: Membership
+  isYou: boolean
+  onChanged: () => Promise<void>
+}
+
+export function MemberItem({ member, team, isYou, onChanged }: Props) {
+  const text = useText()
+  return (
+    <li
+      id={itemId("member", member.id)}
+      tabIndex={-1}
+      className="outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset grid min-h-12 grid-cols-[minmax(0,1fr)_5rem_auto] items-center gap-x-4 py-2"
+    >
+      <div className="wrap-anywhere">
+        <p>
+          <UntrustedText>{member.name}</UntrustedText>
+          {isYou && <span className="text-muted-foreground">{text.you}</span>}
+        </p>
+        {member.invited_by && (
+          <p className="text-muted-foreground">
+            <UntrustedText>
+              {text.invitedBy(member.invited_by.name)}
+            </UntrustedText>
+          </p>
+        )}
+      </div>
+      <p className="text-muted-foreground">{text.roles[member.role]}</p>
+      {team.role === "captain" && (
+        <MemberActions
+          member={member}
+          teamId={team.id}
+          isYou={isYou}
+          onChanged={onChanged}
+        />
+      )}
+    </li>
+  )
+}

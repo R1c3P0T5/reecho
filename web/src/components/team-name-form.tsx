@@ -8,12 +8,18 @@ import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
 
 type Props = {
+  currentName?: string
   submitLabel: string
   pendingLabel: string
   onSubmit: (name: string) => Promise<void>
 }
 
-export function TeamNameForm({ submitLabel, pendingLabel, onSubmit }: Props) {
+export function TeamNameForm({
+  currentName,
+  submitLabel,
+  pendingLabel,
+  onSubmit,
+}: Props) {
   const text = useText()
   const { submit, failure, pending } = useSubmit<{ name: string }>(({ name }) =>
     onSubmit(name)
@@ -25,7 +31,11 @@ export function TeamNameForm({ submitLabel, pendingLabel, onSubmit }: Props) {
       onFormSubmit={submit}
       className="flex flex-col gap-4"
     >
-      <NameField label={text.teamName} missing={text.teamNameMissing} />
+      <NameField
+        label={text.teamName}
+        missing={text.teamNameMissing}
+        defaultValue={currentName}
+      />
       {failure && !fieldErrors && !pending && (
         <FailureMessage failure={failure} />
       )}

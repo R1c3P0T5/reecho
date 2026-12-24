@@ -42,6 +42,7 @@ export const zhTW: Text = {
       "請使用 1 到 64 個字元，至少一個看得見，且不能包含控制字元。",
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
+    last_captain: "團隊至少要有一位隊長，請先將其他隊員設為隊長。",
     not_found: "這個項目已不存在，或你已不在團隊中。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
@@ -109,6 +110,41 @@ export const zhTW: Text = {
   deleteCompetition: {
     title: "刪除這場比賽？",
     consequence: "整個團隊都會看不到這場比賽，而且無法復原。",
+  },
+  teamSettings: "團隊設定",
+  rename: "重新命名",
+  renameTeam: "重新命名團隊",
+  members: "成員",
+  you: "（你）",
+  roles: { captain: "隊長", member: "隊員" },
+  invitedBy: (user) => `由 ${user} 邀請`,
+  makeCaptain: {
+    title: "將這位隊員設為隊長？",
+    consequence: "隊長可以管理成員與邀請，也可以刪除比賽。",
+    action: "設為隊長",
+  },
+  makeMember: {
+    title: "將這位隊長改為隊員？",
+    consequence: "對方仍在團隊中，但不能再管理成員與邀請，也不能刪除比賽。",
+    action: "改為隊員",
+  },
+  stepDown: {
+    title: "卸任隊長？",
+    consequence: "你仍在團隊中，但只有其他隊長能再將你設為隊長。",
+    action: "卸任隊長",
+  },
+  removeMember: {
+    title: "將這位成員移出團隊？",
+    consequence:
+      "對方會立即失去團隊內所有內容的存取權，但仍可用有效的邀請再次加入。",
+    action: "移出團隊",
+    pending: "移出中",
+  },
+  leaveTeam: {
+    title: "離開這個團隊？",
+    consequence: "你會立即失去團隊內所有內容的存取權，要有邀請才能再加入。",
+    action: "離開團隊",
+    pending: "離開中",
   },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }
