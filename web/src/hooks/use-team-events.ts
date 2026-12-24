@@ -10,6 +10,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 type HasSeen = (seq: number) => boolean
 
+const seenNothing = () => false
+
 /** Merges the requests that come while a refetch runs or shortly after it. */
 function throttleRefetch(refetch: () => Promise<void>, hasSeen: HasSeen) {
   let busy = false
@@ -50,15 +52,14 @@ function refetchOn(
 ) {
   const { request, stop } = throttleRefetch(refetch, hasSeen)
   const unsubscribe = subscribe(({ type, seq }) => {
-    if (type === "reset" || types.includes(type)) request(seq)
+    const isAny = type === "reset" || type === "opened"
+    if (isAny || types.includes(type)) request(seq)
   })
   return () => {
     unsubscribe()
     stop()
   }
 }
-
-const seenNothing = () => false
 
 /**
  * `types` and `refetch` must be the same on every render.
