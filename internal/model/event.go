@@ -30,6 +30,9 @@ const (
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
 	EventCTFdSourceChanged  EventType = "ctfd_source_changed"
+	EventCTFdSyncRequested  EventType = "ctfd_sync_requested"
+	EventHintsUnlocked      EventType = "hints_unlocked"
+	EventPointsChanged      EventType = "points_changed"
 )
 
 // EventData holds IDs and short values, never full text.
@@ -50,9 +53,11 @@ type Event struct {
 	ClaimResult *string          `json:"-"`
 }
 
+// Actor is a user, or the system that made the change without one.
 type Actor struct {
-	User  UserIdentity   `json:"user"`
-	Agent *AgentIdentity `json:"agent" doc:"The agent that acted for the user, null when the user acted"`
+	User   UserIdentity   `json:"user,omitzero"`
+	Agent  *AgentIdentity `json:"agent" doc:"The agent that acted for the user, null when the user or the system acted"`
+	System System         `json:"system,omitempty" enum:"ctfd"`
 }
 
 type AgentIdentity struct {
@@ -74,6 +79,10 @@ func (a Actor) AgentID() *string {
 	}
 	return &a.Agent.ID
 }
+
+type System string
+
+const SystemCTFd System = "ctfd"
 
 // EventPage runs from the oldest event to the newest. The next page starts after the cursor.
 type EventPage struct {

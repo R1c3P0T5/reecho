@@ -85,6 +85,7 @@ func (s *Service) CTFdOverview(
 }
 
 // SetCTFdSource reads the account from CTFd first, and stores nothing unless CTFd accepts the credential.
+// The challenges that came from another address become challenges of the team.
 func (s *Service) SetCTFdSource(
 	ctx context.Context, actor Actor, competitionID string, input model.CTFdSourceInput,
 ) (source model.CTFdSource, err error) {
@@ -128,10 +129,16 @@ func (s *Service) SetCTFdSource(
 			return err
 		}
 		change := "replaced"
-		if _, err := tx.CTFdSource(competitionID); errors.Is(err, store.ErrNotFound) {
+		current, err := tx.CTFdSource(competitionID)
+		if errors.Is(err, store.ErrNotFound) {
 			change = "set"
 		} else if err != nil {
 			return err
+		}
+		if change == "replaced" && !sameCTFd(current.URL, source.URL) {
+			if err := unlinkChallenges(tx, actor, competition, current.URL); err != nil {
+				return err
+			}
 		}
 		if err := tx.ReplaceCTFdSource(source, s.key.Seal(input.Credential, credentialOwner(source))); err != nil {
 			return err
@@ -143,6 +150,7 @@ func (s *Service) SetCTFdSource(
 	return source, err
 }
 
+// DeleteCTFdSource keeps the challenges that CTFd managed, as challenges of the team.
 func (s *Service) DeleteCTFdSource(ctx context.Context, actor Actor, competitionID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		competition, err := authorizeCompetition(tx, actor, manageCTFd, competitionID)
@@ -153,11 +161,50 @@ func (s *Service) DeleteCTFdSource(ctx context.Context, actor Actor, competition
 		if err != nil {
 			return err
 		}
+		if err := unlinkChallenges(tx, actor, competition, source.URL); err != nil {
+			return err
+		}
 		if err := tx.DeleteCTFdSource(competitionID); err != nil {
 			return err
 		}
 		return recordCTFdSource(tx, actor, competition, model.EventData{"change": "removed", "url": source.URL})
 	})
+}
+
+// unlinkChallenges hands the challenges that CTFd managed to the team. A locked one without content
+// that no user has changed would come back as a second "???".
+func unlinkChallenges(tx *store.Tx, actor Actor, competition model.Competition, from string) error {
+	managed, err := tx.CTFdChallenges(competition.ID)
+	if err != nil {
+		return err
+	}
+	for _, challenge := range managed {
+		// CTFd can lock a challenge again that a sync has read.
+		hasContent := challenge.Description != "" || challenge.Connection != "" || len(challenge.Hints)+len(challenge.Files) > 0
+		if !challenge.Locked || hasContent {
+			continue
+		}
+		if changedByUser, err := tx.HasEventsOfUsers(challenge.ID); err != nil || changedByUser {
+			if err != nil {
+				return err
+			}
+			continue
+		}
+		if err := tx.DeleteChallenge(challenge.ID); err != nil {
+			return err
+		}
+		if err := recordDeletedChallenge(tx, actor, challenge); err != nil {
+			return err
+		}
+	}
+	return tx.UnlinkCTFdChallenges(competition.ID, from)
+}
+
+// sameCTFd takes two normalized addresses. One host over http and over https is one CTFd.
+func sameCTFd(a, b string) bool {
+	_, a, _ = strings.Cut(a, "://")
+	_, b, _ = strings.Cut(b, "://")
+	return a == b
 }
 
 func ctfdSource(tx *store.Tx, competitionID string) (model.CTFdSource, error) {

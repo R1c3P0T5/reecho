@@ -109,7 +109,7 @@ A member can have at most 20 active agents in a team.
 The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
 An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments and flags.
-It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, or manage the team, its competitions or assignees.
+It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, or manage the team, its competitions or assignees.
 `DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
 The active claims of the agent end with it.
 
@@ -181,6 +181,18 @@ Reecho asks CTFd for the account of the credential, and stores the connection on
 The credential is encrypted with `server.key` in the data directory and never returned.
 Keep that file apart from backups of the database.
 If it is lost while credentials are stored, Reecho logs that, uses none of them, and creates no new key until those connections are removed.
+
+`POST /api/v1/competitions/{competition}/ctfd/sync` reads the challenges: name, category, points, description, connection, hints with the content of those already unlocked, names of the files, and whether the account has solved them.
+Reecho only reads: it submits no flag and unlocks no hint.
+CTFd records that the account opened every challenge that a sync reads.
+
+Only a sync changes those fields of a synced challenge.
+State, assignees, claims, findings, flags and comments stay with the team, except that a sync moves a challenge to `solved` and ends its claims when CTFd first reports it solved.
+A sync judges no flag, and while CTFd reports the solve, setting an accepted flag back to `unsubmitted` leaves the challenge in `solved`.
+A challenge that CTFd no longer lists is kept and marked.
+A challenge that CTFd lists but fails to show is skipped and counted, and the next sync tries it again.
+Removing the connection, or moving it to another CTFd, turns its challenges into challenges of the team and deletes the locked ones that have no content and that nobody has changed.
+Another spelling of the address, or `https` in place of `http`, is the same CTFd.
 
 Reecho connects only to public addresses.
 For a CTFd on a private network, name the network:

@@ -67,16 +67,21 @@ func characterStart(text string, position int) int {
 }
 
 type authorship struct {
-	Actor untrustedText `json:"actor"`
-	IsOwn bool          `json:"is_own,omitempty"`
+	// Actor is nil for a change that the system made.
+	Actor  *untrustedText `json:"actor,omitempty"`
+	System model.System   `json:"system,omitempty"`
+	IsOwn  bool           `json:"is_own,omitempty"`
 }
 
 func authorshipOf(reader service.Actor, author model.Actor) authorship {
+	if author.System != "" {
+		return authorship{System: author.System}
+	}
 	name := author.User.Name
 	if author.Agent != nil {
 		name += " / " + author.Agent.Name
 	}
-	return authorship{Actor: untrusted(name), IsOwn: reader.Wrote(author)}
+	return authorship{Actor: new(untrusted(name)), IsOwn: reader.Wrote(author)}
 }
 
 // titleOf hides the title of a refuted or repeated finding.

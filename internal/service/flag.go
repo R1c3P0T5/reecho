@@ -159,7 +159,7 @@ func (s *Service) JudgeFlag(
 		if err != nil {
 			return err
 		}
-		if state := stateAfterJudgment(challenge.State, from, to, flags); state != challenge.State {
+		if state := stateAfterJudgment(challenge, from, to, flags); state != challenge.State {
 			if err := changeState(tx, actor, challenge, state, ""); err != nil {
 				return err
 			}
@@ -179,8 +179,9 @@ func isFlagTransition(from, to model.FlagStatus) bool {
 
 // stateAfterJudgment takes the flags of the challenge with the judged one in its new status.
 func stateAfterJudgment(
-	state model.ChallengeState, from, to model.FlagStatus, flags []model.Flag,
+	challenge model.Challenge, from, to model.FlagStatus, flags []model.Flag,
 ) model.ChallengeState {
+	state := challenge.State
 	hasFlag := func(status model.FlagStatus) bool {
 		return slices.ContainsFunc(flags, func(f model.Flag) bool { return f.Status == status })
 	}
@@ -191,8 +192,8 @@ func stateAfterJudgment(
 		return model.StateDoing
 	case to == model.FlagRejected || state == model.StateClosed || hasFlag(model.FlagAccepted):
 		return state
-	case from == model.FlagRejected && state == model.StateSolved:
-		// The rejected flag did not solve the challenge.
+	case state == model.StateSolved && (from == model.FlagRejected || challenge.SolvedOnCTFd):
+		// Something other than this flag solved the challenge.
 		return state
 	}
 	return model.StateReview

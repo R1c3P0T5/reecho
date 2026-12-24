@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/netip"
+	"sync"
 
 	"github.com/R1c3P0T5/reecho/internal/ctfd"
 	"github.com/R1c3P0T5/reecho/internal/outbound"
@@ -21,7 +22,9 @@ type Service struct {
 	// key is nil without a key path, and when the key is lost.
 	key  *serverkey.Key
 	ctfd *ctfd.Client
-	// running ends when the server stops, and with it every credential check that a request waits for.
+	// syncing holds the IDs of the competitions that a sync is reading from CTFd.
+	syncing sync.Map
+	// running ends when the server stops, and with it every sync and credential check that a request waits for.
 	running context.Context
 	stop    context.CancelFunc
 }
@@ -84,7 +87,7 @@ func (s *Service) whileRunning(ctx context.Context, fn func(context.Context) err
 	return err
 }
 
-// Stop ends the credential checks that requests wait for. The server calls it before it waits for its requests.
+// Stop ends the syncs and credential checks that requests wait for. The server calls it before it waits for its requests.
 func (s *Service) Stop() {
 	s.stop()
 }

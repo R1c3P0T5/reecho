@@ -51,6 +51,7 @@ var refusals = []struct {
 	{ErrInvalidDescription, Invalid, "invalid_description"},
 	{ErrInvalidPoints, Invalid, "invalid_points"},
 	{ErrVersionConflict, Conflict, "version_conflict"},
+	{ErrManagedByCTFd, Conflict, "managed_by_ctfd"},
 	{ErrInvalidStateNote, Invalid, "invalid_state_note"},
 	{ErrStateNoteRequired, Invalid, "state_note_required"},
 	{ErrNotAMember, Invalid, "not_a_member"},
@@ -97,6 +98,8 @@ var refusals = []struct {
 	{ErrInvalidCTFdURL, Invalid, "invalid_ctfd_url"},
 	{ErrInvalidCTFdCredential, Invalid, "invalid_ctfd_credential"},
 	{ErrCTFdSourceNotFound, NotFound, "ctfd_source_not_found"},
+	{ErrCTFdSourceChanged, Conflict, "ctfd_source_changed"},
+	{ErrCTFdSyncRunning, Conflict, "ctfd_sync_running"},
 	{ErrServerKeyMissing, Unavailable, "server_key_missing"},
 	{ErrStopping, Unavailable, "server_stopping"},
 }
