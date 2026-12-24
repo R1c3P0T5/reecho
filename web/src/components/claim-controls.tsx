@@ -1,0 +1,97 @@
+import { type ReactNode, useMemo, useState } from "react"
+
+import type { Challenge, Claim, ClaimDetails, RequestError } from "@/api"
+import { ChallengeNotice } from "@/components/challenge-notice"
+import { ClaimDialog } from "@/components/claim-dialog"
+import {
+  type ClaimControl,
+  ClaimControlContext,
+} from "@/hooks/use-claim-control"
+import { useStableCallback } from "@/hooks/use-stable-callback"
+import { describeFailure } from "@/i18n/describe-failure"
+import { useText } from "@/i18n/language"
+import { visibleText } from "@/visible-text"
+
+type Props = {
+  challenges: Challenge[]
+  onClaim: (challenge: Challenge, work: ClaimDetails) => Promise<void>
+  onRenew: (challenge: Challenge, claim: Claim) => Promise<void>
+  onRelease: (challenge: Challenge, claim: Claim) => Promise<void>
+  children: ReactNode
+}
+
+/** Gives the menus below it the actions about work, with their dialog and their failures. */
+export function ClaimControls({
+  challenges,
+  onClaim,
+  onRenew,
+  onRelease,
+  children,
+}: Props) {
+  const text = useText()
+  const [asked, setAsked] = useState<{ challenge: Challenge; open: boolean }>()
+  const [failed, setFailed] = useState<{
+    challenge: Challenge
+    failure: RequestError
+  }>()
+  const [outcome, setOutcome] = useState("")
+
+  const openClaimDialog = useStableCallback((challenge: Challenge) => {
+    setFailed(undefined)
+    setAsked({ challenge, open: true })
+  })
+
+  async function change(
+    challenge: Challenge,
+    request: Promise<void>,
+    describe: (challenge: string) => string
+  ) {
+    setFailed(undefined)
+    setOutcome("")
+    try {
+      await request
+      setOutcome(describe(visibleText(challenge.name)))
+    } catch (error) {
+      setFailed({ challenge, failure: error as RequestError })
+    }
+  }
+  const renew = useStableCallback((challenge: Challenge, claim: Claim) => {
+    change(challenge, onRenew(challenge, claim), text.workRenewed)
+  })
+  const release = useStableCallback((challenge: Challenge, claim: Claim) => {
+    change(challenge, onRelease(challenge, claim), text.workEnded)
+  })
+  const control: ClaimControl = useMemo(
+    () => ({ openClaimDialog, renew, release }),
+    [openClaimDialog, renew, release]
+  )
+
+  // The dialog lists the claims of the others as they change.
+  const claimTarget =
+    asked &&
+    (challenges.find(({ id }) => id === asked.challenge.id) ?? asked.challenge)
+  return (
+    <ClaimControlContext value={control}>
+      {children}
+      <p aria-live="polite" className="sr-only">
+        {outcome}
+      </p>
+      {asked && claimTarget && (
+        <ClaimDialog
+          challenge={claimTarget}
+          open={asked.open}
+          // The closing dialog still shows the challenge.
+          onClose={() => setAsked({ ...asked, open: false })}
+          onSubmit={(work) => onClaim(claimTarget, work)}
+        />
+      )}
+      {failed && (
+        <ChallengeNotice
+          challengeName={failed.challenge.name}
+          message={describeFailure(failed.failure, text)}
+          onDismiss={() => setFailed(undefined)}
+        />
+      )}
+    </ClaimControlContext>
+  )
+}

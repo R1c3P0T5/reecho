@@ -147,6 +147,20 @@ export const challengeStates = [
 ] as const
 export type ChallengeState = (typeof challengeStates)[number]
 
+/** Says that a member works on a challenge until it expires or ends. */
+export type Claim = {
+  id: string
+  actor: { user: UserIdentity }
+  note: string
+  /** The time that a renewal gives. */
+  minutes: number
+  started_at: string
+  expires_at: string
+  ended_at: string | null
+}
+
+export type ClaimDetails = { note: string; minutes: number }
+
 export type Challenge = {
   id: string
   name: string
@@ -159,6 +173,8 @@ export type Challenge = {
   state_note: string
   /** IDs of members. */
   assignees: string[]
+  /** The answer to a move holds the ended ones too. */
+  claims: Claim[]
   last_change_at: string
 }
 
@@ -323,6 +339,17 @@ export const moveChallenge = (
   id: string,
   move: { from: ChallengeState; to: ChallengeState; note: string }
 ) => requestJson<Challenge>("PUT", `/challenges/${id}/state`, move)
+
+export const claimWork = async (challengeId: string, work: ClaimDetails) => {
+  const path = `/challenges/${challengeId}/claims`
+  return (await requestJson<{ claim: Claim }>("POST", path, work)).claim
+}
+
+export const renewClaim = (id: string) =>
+  requestJson<Claim>("POST", `/claims/${id}/renew`)
+
+export const releaseClaim = (id: string) =>
+  requestJson<Claim>("POST", `/claims/${id}/release`)
 
 export const getInvites = (teamId: string) =>
   requestJson<Invite[]>("GET", `/teams/${teamId}/invites`)

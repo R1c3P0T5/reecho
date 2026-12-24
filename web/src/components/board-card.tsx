@@ -4,6 +4,7 @@ import { memo } from "react"
 import type { Challenge, ChallengeState } from "@/api"
 import { ActionsMenu } from "@/components/actions-menu"
 import { ChallengeCard } from "@/components/challenge-card"
+import { ClaimActions } from "@/components/claim-actions"
 import { MoveActions } from "@/components/move-actions"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { DragHandle } from "@/hooks/use-card-drag"
@@ -45,6 +46,7 @@ export const BoardCard = memo(function BoardCard({
       />
       <div className="absolute top-1 right-1 text-muted-foreground max-md:top-0 max-md:right-0">
         <ActionsMenu itemName={challenge.name}>
+          <ClaimActions challenge={challenge} />
           <MoveActions
             from={challenge.state}
             onMove={(to) => onMove(challenge, to)}

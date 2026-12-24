@@ -9,6 +9,7 @@ import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useBoard } from "@/hooks/use-board"
+import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
 
 type Props = { user: User; onLeave: () => void }
 
@@ -37,16 +38,25 @@ export function CompetitionPages({ user, onLeave }: Props) {
           className="not-has-[h1]:p-4"
         >
           {({ competition }) => (
-            <MembersLoader teamId={competition.team}>
-              <Board
-                key={competition.id}
-                teamId={competition.team}
-                board={board}
-              />
-            </MembersLoader>
+            <ViewerContext value={viewerIn(competition.team, user)}>
+              <MembersLoader teamId={competition.team}>
+                <Board
+                  key={competition.id}
+                  teamId={competition.team}
+                  board={board}
+                />
+              </MembersLoader>
+            </ViewerContext>
           )}
         </WhenLoaded>
       )}
     </Frame>
   )
 }
+
+const viewerIn = (teamId: string, { id, teams }: User): Viewer => ({
+  id,
+  isCaptain: teams.some(
+    (team) => team.id === teamId && team.role === "captain"
+  ),
+})
