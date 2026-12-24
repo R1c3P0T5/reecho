@@ -55,3 +55,6 @@ CREATE TABLE comments (
     UNIQUE (challenge_id, number),
     FOREIGN KEY (challenge_id, finding) REFERENCES findings (challenge_id, number) ON DELETE CASCADE
 ) STRICT;
+
+-- NULL for a claim on the challenge as a whole.
+ALTER TABLE claims ADD COLUMN finding INTEGER;

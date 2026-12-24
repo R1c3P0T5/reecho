@@ -12,8 +12,9 @@ import (
 type claimWorkInput struct {
 	ChallengeID string `path:"challenge"`
 	Body        *struct {
-		Note    *string `json:"note,omitempty" doc:"One line on what the work is, kept from the renewed claim when absent. Kept with the claim, so it must not hold a flag"`
-		Minutes *int64  `json:"minutes,omitempty" doc:"The time until the claim expires: when absent, that of the renewed claim, or 30"`
+		Note    *string             `json:"note,omitempty" doc:"One line on what the work is. When absent, that of the renewed claim, unless its finding changes. Kept with the claim, so it must not hold a flag"`
+		Finding nullableEdit[int64] `json:"finding,omitzero" doc:"The number of the finding that the work is about, null for the challenge as a whole. When absent, that of the renewed claim, or null"`
+		Minutes *int64              `json:"minutes,omitempty" doc:"The time until the claim expires: when absent, that of the renewed claim, or 30"`
 	}
 }
 
@@ -66,11 +67,12 @@ func (v v1) registerClaims(api huma.API) {
 
 func (v v1) claimWork(ctx context.Context, input *claimWorkInput) (*claimedWorkOutput, error) {
 	var note *string
+	var finding **int64
 	var minutes *int64
 	if input.Body != nil {
-		note, minutes = input.Body.Note, input.Body.Minutes
+		note, finding, minutes = input.Body.Note, input.Body.Finding.value, input.Body.Minutes
 	}
-	claimed, renewed, err := v.service.ClaimWork(ctx, actorFrom(ctx), input.ChallengeID, note, minutes)
+	claimed, renewed, err := v.service.ClaimWork(ctx, actorFrom(ctx), input.ChallengeID, note, finding, minutes)
 	if err != nil {
 		return nil, err
 	}
