@@ -34,6 +34,18 @@ type editFindingInput struct {
 	}
 }
 
+type judgeFindingInput struct {
+	ChallengeID string `path:"challenge"`
+	Number      int64  `path:"finding"`
+	Body        struct {
+		Version     int64               `json:"version" doc:"The version that the verdict is about"`
+		Status      model.FindingStatus `json:"status" enum:"open,confirmed,closed"`
+		Reason      *model.CloseReason  `json:"reason,omitempty" enum:"dead_end,invalid,duplicate" doc:"Required to close"`
+		DuplicateOf *int64              `json:"duplicate_of,omitempty" doc:"The number of the original finding, required for a duplicate"`
+		Note        string              `json:"note" doc:"One line that says why"`
+	}
+}
+
 type findingOutput struct {
 	Body model.Finding
 }
@@ -65,6 +77,14 @@ func (v v1) registerFindings(api huma.API) {
 		Summary:     "List the content that each edit of a finding replaced, oldest first",
 		Errors:      teamErrors,
 	}, v.findingRevisions)
+	huma.Register(api, huma.Operation{
+		OperationID:   "judge-finding",
+		Method:        http.MethodPost,
+		Path:          "/challenges/{challenge}/findings/{finding}/verdicts",
+		Summary:       "Confirm, close, overturn or reopen a finding",
+		DefaultStatus: http.StatusCreated,
+		Errors:        challengeWriteErrors,
+	}, v.judgeFinding)
 }
 
 func (v v1) addFinding(ctx context.Context, input *addFindingInput) (*findingOutput, error) {
@@ -94,4 +114,19 @@ func (v v1) findingRevisions(ctx context.Context, input *findingInput) (*finding
 		return nil, err
 	}
 	return &findingRevisionsOutput{Body: revisions}, nil
+}
+
+func (v v1) judgeFinding(ctx context.Context, input *judgeFindingInput) (*findingOutput, error) {
+	body := input.Body
+	finding, err := v.service.JudgeFinding(ctx, actorFrom(ctx), input.ChallengeID, body.Version, model.Verdict{
+		Finding:     input.Number,
+		Status:      body.Status,
+		Reason:      body.Reason,
+		DuplicateOf: body.DuplicateOf,
+		Note:        body.Note,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &findingOutput{Body: finding}, nil
 }

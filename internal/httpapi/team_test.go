@@ -44,6 +44,10 @@ var teamRoutes = []struct {
 	{route: "POST /challenges/{challenge}/findings", body: `{"title":"Second leak","based_on":[1]}`},
 	{route: "PATCH /challenges/{challenge}/findings/{finding}", body: `{"version":1,"title":"Leaks the stack"}`},
 	{route: "GET /challenges/{challenge}/findings/{finding}/revisions"},
+	{
+		route: "POST /challenges/{challenge}/findings/{finding}/verdicts",
+		body:  `{"version":2,"status":"confirmed","note":"Seen"}`,
+	},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
@@ -90,6 +94,8 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/claims", `{"note":"Others leak"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/findings", `{"title":"Others leak"}`, nil)
 	s.must(t, s.admin, "PATCH /challenges/"+otherChallenge.ID+"/findings/1", `{"version":1,"title":"Others leak 2"}`, nil)
+	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/findings/1/verdicts",
+		`{"version":2,"status":"confirmed","note":"Others saw it"}`, nil)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)

@@ -111,13 +111,21 @@ func TestFindingFromBeforeUpdate(t *testing.T) {
 		}
 	}
 	addFinding(t, s, captain, challenge.ID, "Leaks a pointer")
+	addFinding(t, s, captain, challenge.ID, "Overflows the heap")
+	verdict := model.Verdict{Finding: 2, Status: model.FindingClosed, Reason: new(model.CloseReason("dead_end")), Note: "Tried"}
+	if _, err := s.JudgeFinding(t.Context(), captain, challenge.ID, 1, verdict); err != nil {
+		t.Fatal(err)
+	}
 	edit(model.ChallengeEdit{Version: 1, Description: new("New binary")})
 	addFinding(t, s, captain, challenge.ID, "Still leaks")
 	edit(model.ChallengeEdit{Version: 2, Points: new(new(int64(100)))})
 
-	findings := findingsOf(t, s, captain, challenge.ID)
-	if !findings[0].BeforeUpdate || findings[1].BeforeUpdate {
-		t.Errorf("before the update: %t and %t, want only the first", findings[0].BeforeUpdate, findings[1].BeforeUpdate)
+	var got []bool
+	for _, finding := range findingsOf(t, s, captain, challenge.ID) {
+		got = append(got, finding.BeforeUpdate)
+	}
+	if want := []bool{true, false, false}; !slices.Equal(got, want) {
+		t.Errorf("before the update: %v, want %v with the second one closed", got, want)
 	}
 }
 
