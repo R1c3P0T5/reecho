@@ -70,7 +70,9 @@ async function updateNames(teamId: string, { users, competitions }: TeamNames) {
   for (const { id, name } of currentCompetitions) competitions.set(id, name)
 }
 
-const isChallengeEvent = ({ challenge }: TeamEvent) => challenge !== null
+/** Points of many challenges change in one event, which names none of them. */
+const isChallengeEvent = ({ type, challenge }: TeamEvent) =>
+  challenge !== null || type === "points_changed"
 
 /** Leaves out what happened to challenges, which can be hundreds of events in a row. */
 async function loadEventsUpTo(

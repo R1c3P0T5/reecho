@@ -13,6 +13,8 @@ const activityEvents = [
   "competition_changed",
   "agent_added",
   "agent_revoked",
+  "ctfd_source_changed",
+  "ctfd_sync_requested",
 ] as const
 
 /** Gives the events of the team since the activity was loaded, newest first. */

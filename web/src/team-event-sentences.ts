@@ -69,9 +69,25 @@ export function describeTeamEvent(
         { ...names, competition: competitions.get(competition ?? "") },
         data
       )
+    case "ctfd_source_changed":
+      return {
+        sentences: [ctfdSourceChanges[data.change ?? ""] ?? "unknown"],
+        names: { ...names, competition: competitions.get(competition ?? "") },
+      }
+    case "ctfd_sync_requested":
+      return {
+        sentences: ["ctfdSyncRequested"],
+        names: { ...names, competition: competitions.get(competition ?? "") },
+      }
     default:
       return { sentences: ["unknown"], names }
   }
+}
+
+const ctfdSourceChanges: Record<string, Sentence | undefined> = {
+  set: "ctfdConnected",
+  replaced: "ctfdConnectionChanged",
+  removed: "ctfdDisconnected",
 }
 
 function describeTeamChange(
