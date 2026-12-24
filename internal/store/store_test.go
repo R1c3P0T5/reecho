@@ -1,6 +1,8 @@
 package store
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"sync"
@@ -82,5 +84,23 @@ func TestWriteWaitsForOtherProcess(t *testing.T) {
 	}
 	if n != 2*rounds {
 		t.Errorf("counter is %d, want %d", n, 2*rounds)
+	}
+}
+
+func TestWriteReportsEndedContext(t *testing.T) {
+	s, err := Open(t.Context(), filepath.Join(t.TempDir(), "reecho.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	ctx, cancel := context.WithCancel(t.Context())
+	err = s.Write(ctx, func(tx *Tx) error {
+		cancel()
+		// database/sql does this by itself soon after the context ends.
+		_ = tx.tx.Rollback()
+		return nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("a write whose context ended got %v", err)
 	}
 }
