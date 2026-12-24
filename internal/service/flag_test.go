@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -309,6 +310,43 @@ func TestJudgeFlagStateChange(t *testing.T) {
 		if got := eventTypes(eventsAfter(t, s, captain, teamID, before)); !slices.Equal(got, want) {
 			t.Errorf("%+v added the events %v, want %v", c, got, want)
 		}
+	}
+}
+
+func TestJudgeFlagClaimRestart(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	flag := saveFlag(t, s, captain, challenge.ID, "EOF{leak}")
+	started := claimWork(t, s, captain, challenge.ID, "Leak libc")
+	setClock(20 * time.Minute)
+	if _, err := s.JudgeFlag(t.Context(), captain, flag.ID, "unsubmitted", "rejected", ""); err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := started.ExpiresAt.Add(20 * time.Minute); !got.Claims[0].ExpiresAt.Equal(want) {
+		t.Errorf("the claim expires at %v, want %v", got.Claims[0].ExpiresAt, want)
+	}
+}
+
+// A note can hold a flag.
+func TestFlagJudgedEventData(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	flag := saveFlag(t, s, captain, createChallenge(t, s, captain, teamID).ID, "EOF{leak}")
+	before := lastSeq(t, s, captain, teamID)
+	if _, err := s.JudgeFlag(t.Context(), captain, flag.ID, "unsubmitted", "rejected", "Try EOF{heap}"); err != nil {
+		t.Fatal(err)
+	}
+	judged := eventsAfter(t, s, captain, teamID, before)[0]
+	want := model.EventData{"flag": flag.ID, "from": "unsubmitted", "to": "rejected"}
+	if judged.Type != model.EventFlagJudged || !maps.Equal(judged.Data, want) {
+		t.Errorf("the judgment added the event %s with %v, want %v", judged.Type, judged.Data, want)
 	}
 }
 
