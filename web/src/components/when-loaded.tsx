@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { type ReactNode, useRef } from "react"
 
 import { FailureMessage } from "@/components/failure-message"
@@ -9,10 +10,16 @@ import { useText } from "@/i18n/language"
 type Props<Value> = {
   loaded: Loaded<Value>
   onRetry: () => void
+  className?: string
   children: (value: Value) => ReactNode
 }
 
-export function WhenLoaded<Value>({ loaded, onRetry, children }: Props<Value>) {
+export function WhenLoaded<Value>({
+  loaded,
+  onRetry,
+  className,
+  children,
+}: Props<Value>) {
   const text = useText()
   const container = useRef<HTMLDivElement>(null)
 
@@ -23,7 +30,11 @@ export function WhenLoaded<Value>({ loaded, onRetry, children }: Props<Value>) {
   }
 
   return (
-    <div ref={container} tabIndex={-1} className="outline-none">
+    <div
+      ref={container}
+      tabIndex={-1}
+      className={cn("outline-none", className)}
+    >
       {loaded.state === "loading" && (
         <p
           role="status"
