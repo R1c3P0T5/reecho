@@ -467,6 +467,10 @@ export const en = {
       missing: "Enter a reason." as string | undefined,
     },
   },
+  renderFailure: {
+    title: "Could not show this page",
+    detail: "The page ran into an error. The browser console has the details.",
+  },
   toReecho: "Go to Reecho",
   markdown: {
     image: "Image",

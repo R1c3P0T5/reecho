@@ -1,8 +1,10 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-import { BrowserRouter } from "react-router"
+import { createBrowserRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
 
 import { App } from "@/app"
+import { RenderFailure } from "@/components/render-failure"
 import { LanguageProvider } from "@/i18n/language"
 import "@/index.css"
 
@@ -11,13 +13,16 @@ if (!root) {
   throw new Error("missing #root")
 }
 
+// Only a router of this kind can hold a navigation back.
+const router = createBrowserRouter([
+  { path: "*", element: <App />, errorElement: <RenderFailure /> },
+])
+
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
       {/* A transition would show a new address too late for the focus to reach it. */}
-      <BrowserRouter useTransitions={false}>
-        <App />
-      </BrowserRouter>
+      <RouterProvider router={router} useTransitions={false} />
     </LanguageProvider>
   </StrictMode>
 )
