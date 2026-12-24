@@ -19,6 +19,11 @@ const (
 
 func newServer(t *testing.T) http.Handler {
 	t.Helper()
+	return New(newService(t), false)
+}
+
+func newService(t *testing.T) *service.Service {
+	t.Helper()
 	s, err := service.Open(t.Context(), filepath.Join(t.TempDir(), "reecho.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -27,7 +32,7 @@ func newServer(t *testing.T) http.Handler {
 	if _, err := s.CreateFirstUser(t.Context(), "admin", adminPassword); err != nil {
 		t.Fatal(err)
 	}
-	return New(s, false)
+	return s
 }
 
 type request struct {
@@ -119,12 +124,18 @@ func TestLoginLimitCountsClients(t *testing.T) {
 			method: http.MethodPost, path: "/api/v1/session", body: "{", peer: peer, forwardedFor: forwardedFor,
 		}).Code
 	}
-	for range passwordAttemptsPerMinute {
+	for range attemptsPerMinute {
 		attempt(proxy, "198.51.100.1")
 		attempt(remote, "")
 	}
 	if code := attempt(proxy, "198.51.100.1"); code != http.StatusTooManyRequests {
 		t.Errorf("a client behind the proxy got %d after the limit", code)
+	}
+	for _, path := range []string{"/invites/lookup", "/invites/accept"} {
+		response := send(t, server, request{method: http.MethodPost, path: "/api/v1" + path, body: "{}", peer: remote})
+		if response.Code != http.StatusTooManyRequests {
+			t.Errorf("%s got %d after the limit", path, response.Code)
+		}
 	}
 	if code := attempt(proxy, "198.51.100.2"); code == http.StatusTooManyRequests {
 		t.Error("one client behind the proxy locked out another")

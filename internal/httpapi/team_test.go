@@ -1,0 +1,199 @@
+package httpapi
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+// Routes that name no object of a team.
+var routesOutsideTeams = map[string]bool{
+	"POST /session":        true,
+	"DELETE /session":      true,
+	"GET /me":              true,
+	"PUT /me/password":     true,
+	"POST /teams":          true,
+	"POST /invites/lookup": true,
+	"POST /invites/accept": true,
+}
+
+// The order matters, because the requests of the team succeed.
+var teamRoutes = []struct {
+	route       string
+	body        string
+	captainOnly bool
+}{
+	{route: "GET /teams/{team}"},
+	{route: "PATCH /teams/{team}", body: `{"name":"Renamed"}`, captainOnly: true},
+	{route: "GET /teams/{team}/invites", captainOnly: true},
+	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
+	{route: "DELETE /invites/{invite}", captainOnly: true},
+}
+
+// teamServer has a team with a captain, a member and one of each object.
+// Everyone is in another team, whose captain is the system administrator.
+type teamServer struct {
+	http.Handler
+	admin, outsider, captain, member *http.Cookie
+	ids                              *strings.Replacer
+	otherTeamID                      int64
+}
+
+func newTeamServer(t *testing.T) teamServer {
+	t.Helper()
+	s := teamServer{Handler: newServer(t)}
+	s.admin = logIn(t, s, adminLogin)
+	s.must(t, s.admin, "PUT /me/password", `{"current_password":"`+adminPassword+`","new_password":"second horse"}`, nil)
+
+	var other, team model.Team
+	s.must(t, s.admin, "POST /teams", `{"name":"Others"}`, &other)
+	invite := s.invite(t, s.admin, other.ID, 4)
+	s.outsider = s.signUp(t, invite.Token, "outsider")
+	s.captain = s.signUp(t, invite.Token, "captain")
+	s.member = s.signUp(t, invite.Token, "member")
+	s.otherTeamID = other.ID
+	// Keeps the ID of the next invite apart from the ID of its team.
+	s.invite(t, s.admin, other.ID, 1)
+
+	s.must(t, s.captain, "POST /teams", `{"name":"Team"}`, &team)
+	invite = s.invite(t, s.captain, team.ID, 2)
+	s.must(t, s.member, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, nil)
+
+	s.ids = strings.NewReplacer("{team}", fmt.Sprint(team.ID), "{invite}", fmt.Sprint(invite.ID))
+	return s
+}
+
+func inviteBody(uses int) string {
+	return fmt.Sprintf(`{"uses":%d,"expires_at":%q}`, uses, time.Now().Add(time.Hour).Format(time.RFC3339))
+}
+
+func (s teamServer) invite(t *testing.T, by *http.Cookie, teamID int64, uses int) (invite createdInvite) {
+	t.Helper()
+	s.must(t, by, fmt.Sprintf("POST /teams/%d/invites", teamID), inviteBody(uses), &invite)
+	return invite
+}
+
+func (s teamServer) signUp(t *testing.T, token, name string) *http.Cookie {
+	t.Helper()
+	body := `{"token":"` + token + `","name":"` + name + `","password":"correct horse"}`
+	response := send(t, s, request{method: http.MethodPost, path: "/api/v1/invites/accept", body: body})
+	if response.Code != http.StatusOK {
+		t.Fatalf("sign up of %s answered %d %s", name, response.Code, response.Body)
+	}
+	return response.Result().Cookies()[0]
+}
+
+func (s teamServer) call(t *testing.T, by *http.Cookie, route, body string) (status int, answer string) {
+	t.Helper()
+	method, path, _ := strings.Cut(route, " ")
+	response := send(t, s, request{method: method, path: "/api/v1" + path, body: body, cookie: by})
+	return response.Code, response.Body.String()
+}
+
+func (s teamServer) must(t *testing.T, by *http.Cookie, route, body string, result any) {
+	t.Helper()
+	status, answer := s.call(t, by, route, body)
+	if status/100 != 2 {
+		t.Fatalf("%s answered %d %s", route, status, answer)
+	}
+	if result == nil {
+		return
+	}
+	if err := json.Unmarshal([]byte(answer), result); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// otherTeam returns everything that the captain of the other team sees.
+func (s teamServer) otherTeam(t *testing.T) string {
+	t.Helper()
+	var seen strings.Builder
+	for _, path := range []string{"", "/invites"} {
+		status, answer := s.call(t, s.admin, fmt.Sprintf("GET /teams/%d%s", s.otherTeamID, path), "")
+		if status != http.StatusOK {
+			t.Fatalf("the other team answered %d %s", status, answer)
+		}
+		seen.WriteString(answer)
+	}
+	return seen.String()
+}
+
+func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
+	s := newTeamServer(t)
+	otherTeam := s.otherTeam(t)
+	missing := strings.NewReplacer("{team}", "999", "{invite}", "999")
+	for _, r := range teamRoutes {
+		route := s.ids.Replace(r.route)
+		_, notFound := s.call(t, s.captain, missing.Replace(r.route), r.body)
+		for name, cookie := range map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin} {
+			if status, answer := s.call(t, cookie, route, r.body); status != http.StatusNotFound || answer != notFound {
+				t.Errorf("%s: %s got %d %s, want 404 %s", r.route, name, status, answer, notFound)
+			}
+		}
+		for _, path := range []string{route, missing.Replace(r.route)} {
+			if status, _ := s.call(t, nil, path, r.body); status != http.StatusUnauthorized {
+				t.Errorf("%s without a session got %d", path, status)
+			}
+		}
+
+		allowed := s.member
+		if r.captainOnly {
+			allowed = s.captain
+			if status, _ := s.call(t, s.member, route, r.body); status != http.StatusForbidden {
+				t.Errorf("%s: member got %d, want 403", r.route, status)
+			}
+		}
+		if status, answer := s.call(t, allowed, route, r.body); status/100 != 2 {
+			t.Errorf("%s: allowed role got %d %s", r.route, status, answer)
+		}
+		if got := s.otherTeam(t); got != otherTeam {
+			t.Fatalf("%s changed the other team from %s to %s", r.route, otherTeam, got)
+		}
+	}
+}
+
+func TestTeamRoutesAreComplete(t *testing.T) {
+	known := map[string]bool{}
+	for _, r := range teamRoutes {
+		known[r.route] = true
+	}
+	var document struct {
+		Paths map[string]map[string]any `json:"paths"`
+	}
+	response := send(t, newServer(t), request{method: http.MethodGet, path: "/api/v1/openapi.json"})
+	if err := json.Unmarshal(response.Body.Bytes(), &document); err != nil || len(document.Paths) == 0 {
+		t.Fatalf("read the API document, %v", err)
+	}
+	for path, operations := range document.Paths {
+		for method := range operations {
+			route := strings.ToUpper(method) + " " + path
+			if !known[route] && !routesOutsideTeams[route] {
+				t.Errorf("%s is not in teamRoutes", route)
+			}
+		}
+	}
+}
+
+func TestAcceptAfterLogout(t *testing.T) {
+	response := send(t, newServer(t), request{method: http.MethodPost, path: "/api/v1/invites/accept", body: `{"token":"any"}`})
+	if response.Code != http.StatusUnauthorized {
+		t.Errorf("accept without a session or a new account got %d %s", response.Code, response.Body)
+	}
+}
+
+func TestNewAccountNeedsLogout(t *testing.T) {
+	server := newServer(t)
+	response := send(t, server, request{
+		method: http.MethodPost, path: "/api/v1/invites/accept",
+		body:   `{"token":"any","name":"guest","password":"correct horse"}`,
+		cookie: logIn(t, server, adminLogin),
+	})
+	if response.Code != http.StatusConflict {
+		t.Errorf("a new account during another login got %d %s", response.Code, response.Body)
+	}
+}

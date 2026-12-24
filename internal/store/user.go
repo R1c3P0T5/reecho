@@ -8,9 +8,11 @@ func (t *Tx) HasUsers() (bool, error) {
 	return found, err
 }
 
-func (t *Tx) CreateUser(user model.User, passwordHash string) error {
-	return t.exec(`INSERT INTO users (name, password_hash, password_change_required, is_admin)
-		VALUES (?, ?, ?, ?)`, user.Name, passwordHash, user.PasswordChangeRequired, user.IsAdmin)
+func (t *Tx) CreateUser(user model.User, passwordHash string) (id int64, err error) {
+	err = t.row(`INSERT INTO users (name, password_hash, password_change_required, is_admin)
+		VALUES (?, ?, ?, ?) RETURNING id`,
+		user.Name, passwordHash, user.PasswordChangeRequired, user.IsAdmin).Scan(&id)
+	return id, err
 }
 
 func (t *Tx) UserByName(name string) (user model.User, passwordHash string, err error) {
