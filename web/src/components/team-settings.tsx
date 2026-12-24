@@ -1,5 +1,5 @@
 import { Fragment } from "react"
-import { useLocation, useNavigate, useParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 
 import type { User } from "@/api"
 import { EditTeam } from "@/components/edit-team"
@@ -8,8 +8,9 @@ import { PageHeading } from "@/components/page-heading"
 import { PageNotFound } from "@/components/page-not-found"
 import { TeamInvites } from "@/components/team-invites"
 import { TeamMembers } from "@/components/team-members"
+import { useTeamByHandle } from "@/hooks/use-team-by-handle"
 import { useText } from "@/i18n/language"
-import { isSameHandle, teamSettingsPath } from "@/team-handle"
+import { teamSettingsPath } from "@/team-handle"
 
 type Props = { user: User; onTeamsChanged: () => Promise<void> }
 
@@ -17,11 +18,7 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
   const text = useText()
   const { handle = "" } = useParams()
   const navigate = useNavigate()
-  const { state } = useLocation()
-  // Right after an edit, the teams known here still have the old handle.
-  const team =
-    user.teams.find((team) => isSameHandle(team.handle, handle)) ??
-    user.teams.find((team) => team.id === state?.editedTeamId)
+  const team = useTeamByHandle(user.teams, handle)
   if (!team) return <PageNotFound />
   const isCaptain = team.role === "captain"
 
