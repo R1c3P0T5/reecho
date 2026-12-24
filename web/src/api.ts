@@ -135,6 +135,35 @@ export const teamEventsPerPage = 200
 /** Newest first. */
 export type SystemLog = { events: SystemEvent[]; more: boolean }
 
+export const challengeStates = [
+  "open",
+  "doing",
+  "stuck",
+  "review",
+  "solved",
+  "closed",
+] as const
+export type ChallengeState = (typeof challengeStates)[number]
+
+export type Challenge = {
+  id: string
+  name: string
+  /** Empty when nobody gave one. */
+  category: string
+  points: number | null
+  connection: string
+  state: ChallengeState
+  state_since: string
+  state_note: string
+  /** IDs of members. */
+  assignees: string[]
+  last_change_at: string
+}
+
+export type BoardCompetition = Omit<Competition, "solved" | "total" | "version">
+
+export type Board = { competition: BoardCompetition; challenges: Challenge[] }
+
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
   readonly status?: number
@@ -261,6 +290,9 @@ export const updateCompetition = (
 
 export const deleteCompetition = (id: string) =>
   requestDeletion(`/competitions/${id}`)
+
+export const getBoard = (competitionId: string) =>
+  requestJson<Board>("GET", `/competitions/${competitionId}/board`)
 
 export const getInvites = (teamId: string) =>
   requestJson<Invite[]>("GET", `/teams/${teamId}/invites`)

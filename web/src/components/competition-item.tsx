@@ -1,4 +1,5 @@
 import { cn } from "cn"
+import { Link } from "react-router"
 
 import type { Competition, Membership } from "@/api"
 import { phaseOf } from "@/competition-phase"
@@ -28,7 +29,12 @@ export function CompetitionItem({ competition, team, onChanged }: Props) {
     >
       <div className="wrap-anywhere xl:contents">
         <p className="font-medium">
-          <UntrustedText>{competition.name}</UntrustedText>
+          <Link
+            to={`/competitions/${competition.id}`}
+            className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <UntrustedText>{competition.name}</UntrustedText>
+          </Link>
         </p>
         <p className="text-muted-foreground">
           <span className="sr-only">{text.handle} </span>
