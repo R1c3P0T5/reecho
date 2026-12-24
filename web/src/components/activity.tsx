@@ -34,7 +34,7 @@ export function Activity({ challenge }: { challenge: FullChallenge }) {
                     key={event.seq}
                     ref={event.seq === firstOlder ? focus : undefined}
                     event={event}
-                    claims={challenge.claims}
+                    challenge={challenge}
                   />
                 )
               )}
