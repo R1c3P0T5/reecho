@@ -274,11 +274,13 @@ export const zhTW: Text = {
     title: "邀請已建立",
     detail: "請現在複製連結，之後無法再次顯示。拿到連結的人都能加入團隊。",
     link: "邀請連結",
+  },
+  copyField: {
     copy: "複製",
     copied: "已複製。",
     copyFailed: "無法複製。文字已選取，請手動複製。",
-    done: "完成",
   },
+  done: "完成",
   deleteInvite: {
     title: "刪除這個邀請？",
     consequence: "連結會失效，已加入的成員不受影響。",

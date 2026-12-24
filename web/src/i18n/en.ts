@@ -290,11 +290,13 @@ export const en = {
     detail:
       "Copy the link now: it cannot be shown again. Anyone who has it can join the team.",
     link: "Invite link",
+  },
+  copyField: {
     copy: "Copy",
     copied: "Copied.",
     copyFailed: "Could not copy. The text is selected; copy it manually.",
-    done: "Done",
   },
+  done: "Done",
   deleteInvite: {
     title: "Delete this invite?",
     consequence: "Its link stops working. Members who already joined stay.",
