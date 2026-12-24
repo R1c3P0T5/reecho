@@ -19,6 +19,7 @@ type ChallengeSummary struct {
 	State        ChallengeState `json:"state"`
 	StateSince   time.Time      `json:"state_since"`
 	StateNote    string         `json:"state_note"`
+	Assignees    []string       `json:"assignees"`
 	LastChangeAt time.Time      `json:"last_change_at"`
 }
 

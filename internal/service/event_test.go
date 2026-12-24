@@ -102,6 +102,10 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	must(s.DeleteInvite(t.Context(), captain, unused.ID))
 	competition, err := s.CreateCompetition(t.Context(), captain, model.Competition{TeamID: teamID, Name: "CTF"})
 	must(err)
+	draft := model.Challenge{CompetitionID: competition.ID}
+	draft.Name = "Baby pwn"
+	challenge, err := s.CreateChallenge(t.Context(), captain, draft)
+	must(err)
 	competition.StartsAt = new(time.Unix(1_000_000_000, 0))
 	// The second round changes nothing.
 	for range 2 {
@@ -116,7 +120,20 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		must(err)
 		_, err = s.UpdateCompetition(t.Context(), captain, competition)
 		must(err)
+		challenge, err = s.EditChallenge(t.Context(), captain, challenge.ID,
+			model.ChallengeEdit{
+				Version: challenge.Version, Name: new("Papa pwn"), Category: new("pwn"), Description: new("Get a shell"),
+				Connection: new("nc host.example 1"), Points: new(new(int64(100))),
+			})
+		must(err)
+		_, err = s.MoveChallenge(t.Context(), captain, challenge.ID, model.StateOpen, model.StateClosed, "Broken")
+		must(err)
+		must(s.Assign(t.Context(), captain, challenge.ID, member.user.ID))
 	}
+	for range 2 {
+		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
+	}
+	must(s.DeleteChallenge(t.Context(), captain, challenge.ID))
 	must(s.DeleteCompetition(t.Context(), captain, competition.ID))
 	must(s.RemoveMember(t.Context(), captain, teamID, member.user.ID))
 
@@ -129,15 +146,28 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`invite_added {"expires_at":"` + expiry + `","invite":"UNUSED","name":"Unused","uses":2}`,
 		`invite_deleted {"invite":"UNUSED","name":"Unused"}`,
 		`competition_changed {"change":"added","name":"CTF"}`,
+		`challenge_added {"name":"Baby pwn"}`,
 		`team_changed {"changed":{"handle":{"from":"team","to":"renamed"},"name":{"from":"Team","to":"Renamed"}}}`,
 		`member_changed {"from":"member","to":"captain","user":"MEMBER"}`,
 		`competition_changed {"change":"updated","changed":{"starts_at":{"from":null,"to":"2001-09-09T01:46:40Z"}}}`,
+		`challenge_updated {"changed":{"category":{"from":"","to":"pwn"},` +
+			`"connection":{"from":"","to":"nc host.example 1"},"description":{},` +
+			`"name":{"from":"Baby pwn","to":"Papa pwn"},"points":{"from":null,"to":100}},"version":2}`,
+		`challenge_moved {"from":"open","note":"Broken","to":"closed"}`,
+		`assigned {"user":"MEMBER"}`,
+		`unassigned {"user":"MEMBER"}`,
+		`challenge_deleted {"name":"Papa pwn"}`,
 		`competition_changed {"change":"deleted","name":"CTF"}`,
 		`member_changed {"from":"captain","name":"member","to":null,"user":"MEMBER"}`,
 	}
 	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED")
 	var got []string
 	for _, event := range eventsAfter(t, s, captain, teamID, 0) {
+		for id, column := range map[string]*string{competition.ID: event.CompetitionID, challenge.ID: event.ChallengeID} {
+			if column != nil && *column != id {
+				t.Errorf("%s names the object %s, want %s", event.Type, *column, id)
+			}
+		}
 		data, err := json.Marshal(event.Data)
 		must(err)
 		got = append(got, string(event.Type)+" "+ids.Replace(string(data)))

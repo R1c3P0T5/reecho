@@ -8,6 +8,8 @@ import (
 )
 
 const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.state, h.state_since, h.state_note,
+	(SELECT json_group_array(u.id ORDER BY u.name)
+		FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.challenge_id = h.id),
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1)`
 
 func (t *Tx) CreateChallenge(c model.Challenge) (id string, err error) {
@@ -67,9 +69,14 @@ func (t *Tx) Challenges(competitionID string) ([]model.ChallengeSummary, error) 
 
 func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 	var stateSince, lastChangeAt int64
+	var assignees []byte
 	err := row.Scan(append([]any{
-		&c.ID, &c.Name, &c.Category, &c.Points, &c.Connection, &c.State, &stateSince, &c.StateNote, &lastChangeAt,
+		&c.ID, &c.Name, &c.Category, &c.Points, &c.Connection,
+		&c.State, &stateSince, &c.StateNote, &assignees, &lastChangeAt,
 	}, more...)...)
+	if err != nil {
+		return err
+	}
 	c.StateSince, c.LastChangeAt = time.Unix(stateSince, 0).UTC(), time.Unix(lastChangeAt, 0).UTC()
-	return err
+	return json.Unmarshal(assignees, &c.Assignees)
 }
