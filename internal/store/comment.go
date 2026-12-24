@@ -19,8 +19,11 @@ func (t *Tx) CountComments(challengeID string) (count int, err error) {
 	return count, err
 }
 
+// In place of the number of the one finding to read the comments on.
+const everyComment int64 = 0
+
 // comments returns those on the challenge and on its findings, oldest first.
-func (t *Tx) comments(challengeID string) ([]model.Comment, error) {
+func (t *Tx) comments(challengeID string, finding int64) ([]model.Comment, error) {
 	return list(t, func(row scanner, c *model.Comment) error {
 		var at int64
 		err := row.Scan(&c.ID, &c.Finding, &c.Text, &c.Actor.User.ID, &c.Actor.User.Name, &at)
@@ -28,5 +31,5 @@ func (t *Tx) comments(challengeID string) ([]model.Comment, error) {
 		return err
 	}, `SELECT m.id, m.finding, m.text, u.id, u.name, m.at
 		FROM comments m JOIN users u ON u.id = m.user_id
-		WHERE m.challenge_id = ? ORDER BY m.number`, challengeID)
+		WHERE m.challenge_id = ?1 AND (?2 = 0 OR m.finding = ?2) ORDER BY m.number`, challengeID, finding)
 }

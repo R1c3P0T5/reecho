@@ -34,7 +34,10 @@ func (s *Service) Challenge(
 	ctx context.Context, actor Actor, challengeID string,
 ) (challenge model.Challenge, cursor int64, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
-		if challenge, err = authorizeChallenge(tx, actor, viewTeam, challengeID); err != nil {
+		if _, err = authorizeChallenge(tx, actor, viewTeam, challengeID); err != nil {
+			return err
+		}
+		if challenge, err = tx.Challenge(challengeID); err != nil {
 			return err
 		}
 		cursor, err = tx.LastSeq(challenge.TeamID)
@@ -196,7 +199,7 @@ func (s *Service) DeleteChallenge(ctx context.Context, actor Actor, challengeID 
 func authorizeChallenge(
 	tx *store.Tx, actor Actor, act action, challengeID string,
 ) (challenge model.Challenge, err error) {
-	challenge, err = tx.Challenge(challengeID)
+	challenge, err = tx.ChallengeWithoutFindings(challengeID)
 	if errors.Is(err, store.ErrNotFound) {
 		return model.Challenge{}, authorize(actor, act, noRole)
 	}

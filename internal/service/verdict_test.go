@@ -155,3 +155,27 @@ func TestUndoneVerdictCountsForNothing(t *testing.T) {
 		t.Errorf("an undo that makes two findings duplicates of each other got %v", err)
 	}
 }
+
+func TestEditAndVerdictKeepBody(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	draft := model.Finding{Title: "Leaks a pointer", Body: "With `%p`"}
+	if _, err := s.AddFinding(t.Context(), captain, challenge.ID, draft); err != nil {
+		t.Fatal(err)
+	}
+	edit := model.FindingEdit{Version: 1, Title: new("Leaks the stack")}
+	if _, err := s.EditFinding(t.Context(), captain, challenge.ID, 1, edit); err != nil {
+		t.Fatal(err)
+	}
+	verdict := model.Verdict{Finding: 1, Status: model.FindingConfirmed, Note: "Seen"}
+	if _, err := s.JudgeFinding(t.Context(), captain, challenge.ID, 2, verdict); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.UndoVerdict(t.Context(), captain, challenge.ID, 1, 3); err != nil {
+		t.Fatal(err)
+	}
+	if got := findingsOf(t, s, captain, challenge.ID)[0].Body; got != draft.Body {
+		t.Errorf("the body after an edit, a verdict and its undoing is %q", got)
+	}
+}

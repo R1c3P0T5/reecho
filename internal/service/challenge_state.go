@@ -35,7 +35,8 @@ func (s *Service) MoveChallenge(
 			return ErrReasonRequired
 		}
 		if challenge.State == to && challenge.StateNote == note {
-			return nil
+			challenge, err = tx.Challenge(challengeID)
+			return err
 		}
 		if challenge.State != from {
 			return ErrStateChanged

@@ -94,9 +94,35 @@ func (t *Tx) verdicts(challengeID string) ([]model.Verdict, error) {
 		WHERE v.challenge_id = ? ORDER BY v.finding, v.version`, challengeID)
 }
 
+// FindingsWithoutBodies returns what the rules about the findings of a challenge need.
+func (t *Tx) FindingsWithoutBodies(challengeID string) ([]model.Finding, error) {
+	return t.findings(challengeID, noBody)
+}
+
+// Finding returns the finding with its comments.
+func (t *Tx) Finding(challengeID string, number int64) (finding model.Finding, err error) {
+	findings, err := t.findings(challengeID, number)
+	if err != nil {
+		return finding, err
+	}
+	if number < 1 || number > int64(len(findings)) {
+		return finding, ErrNotFound
+	}
+	finding = findings[number-1]
+	comments, err := t.comments(challengeID, number)
+	finding.Comments = append(finding.Comments, comments...)
+	return finding, err
+}
+
+// In place of the number of the one finding to read the body of.
+const (
+	everyBody int64 = 0
+	noBody    int64 = -1
+)
+
 // findings returns the findings by number, which runs from 1 without gaps because none is ever deleted.
-func (t *Tx) findings(challengeID string) ([]model.Finding, error) {
-	findings, err := list(t, scanFinding, `SELECT f.number, f.title, f.body, f.based_on, u.id, u.name, f.at, f.status, f.version,
+func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, error) {
+	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on, u.id, u.name, f.at, f.status, f.version,
 			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, r.at,
 			f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
 				WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)
@@ -106,7 +132,7 @@ func (t *Tx) findings(challengeID string) ([]model.Finding, error) {
 		LEFT JOIN finding_revisions r ON r.challenge_id = f.challenge_id AND r.finding = f.number AND r.version =
 			(SELECT max(version) FROM finding_revisions WHERE challenge_id = f.challenge_id AND finding = f.number)
 		LEFT JOIN users editor ON editor.id = r.user_id
-		WHERE f.challenge_id = ? ORDER BY f.number`, challengeID)
+		WHERE f.challenge_id = ?1 ORDER BY f.number`, challengeID, withBody)
 	if err != nil {
 		return nil, err
 	}

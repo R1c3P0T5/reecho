@@ -34,7 +34,7 @@ func (s *Service) ClaimWork(
 	ctx context.Context, actor Actor, challengeID string, note *string, finding **int64, minutes *int64,
 ) (claimed model.ClaimedWork, renewed bool, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		challenge, err := authorizeFindings(tx, actor, editChallenges, challengeID)
 		if err != nil {
 			return err
 		}

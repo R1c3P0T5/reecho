@@ -29,7 +29,7 @@ func (s *Service) Comment(
 	ctx context.Context, actor Actor, challengeID string, finding *int64, text string,
 ) (comment model.Comment, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		challenge, err := authorizeFindings(tx, actor, editChallenges, challengeID)
 		if err != nil {
 			return err
 		}
