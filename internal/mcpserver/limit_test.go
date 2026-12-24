@@ -38,3 +38,15 @@ func TestOmittedDeadEndsListed(t *testing.T) {
 		}
 	}
 }
+
+func TestAcceptedFlagBehindNewerFlagsShown(t *testing.T) {
+	flags := make([]flag, 200)
+	for i := range flags {
+		flags[i] = flag{ID: "newer", Status: model.FlagRejected}
+	}
+	flags[1] = flag{ID: "accepted", Status: model.FlagAccepted}
+	shown, omitted := latestFlags(flags)
+	if shown[0].ID != "accepted" || omitted == nil || omitted.Count != len(flags)-len(shown)+1 {
+		t.Errorf("got %d flags from %+v on, omitted %+v", len(shown), shown[0], omitted)
+	}
+}

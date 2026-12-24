@@ -133,7 +133,7 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
 	}
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
-	shown.Flags, shown.OmittedFlags = latestEntries(newFlags(c.Flags), maxFlagsBytes, readFlagsHint)
+	shown.Flags, shown.OmittedFlags = latestFlags(newFlags(c.Flags))
 	comments := newComments(actor, c.Comments)
 	first := firstWithin(comments, maxCommentsBytes)
 	shown.Comments, shown.OmittedComments = comments[first:], omittedBefore(first, readChallengeCommentsHint)

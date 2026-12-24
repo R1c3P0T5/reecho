@@ -109,6 +109,18 @@ func withoutText(shown *untrustedText, text string) *untrustedText {
 	return &untrustedText{FullLength: len(text), FullTextHint: readFindingHint}
 }
 
+// latestFlags adds the older accepted flags. They stay in the count, which is a position for get_flags.
+func latestFlags(flags []flag) (shown []flag, omitted *omittedEntries) {
+	latest, omitted := latestEntries(flags, maxFlagsBytes, readFlagsHint)
+	shown = []flag{}
+	for _, older := range flags[:len(flags)-len(latest)] {
+		if older.Status == model.FlagAccepted {
+			shown = append(shown, older)
+		}
+	}
+	return append(shown, latest...), omitted
+}
+
 func entriesBefore[T any](entries []T, count int) []T {
 	return entries[:min(max(count, 0), len(entries))]
 }
