@@ -799,6 +799,9 @@ export const en = {
       closed: "Challenge closed",
       left: "Left the team",
     },
+    pointsByCategory: "Points by category",
+    noCategory: "No category",
+    noPoints: "No challenge has points.",
   },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
