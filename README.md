@@ -4,7 +4,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 
 ## Status
 
-Early development: accounts, a login API and a server status page.
+Early development: accounts, login and a server status page, in English and Traditional Chinese.
 
 ## Running
 
@@ -40,7 +40,7 @@ The password must be changed at the first login.
 
 ### Logging in
 
-Log in, then change the password:
+Open the server in a browser, or use the API to log in and change the password:
 
 ```sh
 curl --cookie-jar cookies.txt --json @- http://127.0.0.1:8080/api/v1/session <<'EOF'

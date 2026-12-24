@@ -1,0 +1,79 @@
+// Exceeds the server's 8-second wait before it answers busy.
+const requestTimeoutMs = 20_000
+
+export const minPasswordLength = 8
+
+const sessionErrorCodes = [
+  "unauthenticated",
+  "password_change_required",
+] as const
+export type SessionErrorCode = (typeof sessionErrorCodes)[number]
+
+export type User = {
+  id: number
+  name: string
+  is_admin: boolean
+  password_change_required: boolean
+}
+
+export class RequestError extends Error {
+  /** Unset when no answer arrived. */
+  readonly status?: number
+  /** Unset when the answer is not from Reecho. */
+  readonly code?: string
+
+  constructor(status?: number, code?: string) {
+    super(code ?? `HTTP ${status ?? "request failed"}`)
+    this.status = status
+    this.code = code
+  }
+}
+
+let sessionErrorListener = (_code: SessionErrorCode) => {}
+
+export function onSessionError(listener: typeof sessionErrorListener) {
+  sessionErrorListener = listener
+}
+
+async function request(method: string, path: string, body?: unknown) {
+  let response: Response
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(requestTimeoutMs),
+    })
+  } catch {
+    throw new RequestError()
+  }
+  if (response.ok) return response
+  // A proxy answers errors in its own format.
+  const answer = await response.json().catch(() => undefined)
+  const code = answer?.error?.code
+  if (sessionErrorCodes.includes(code)) sessionErrorListener(code)
+  throw new RequestError(response.status, code)
+}
+
+async function requestUser(method: string, path: string, body?: unknown) {
+  const response = await request(method, path, body)
+  try {
+    return (await response.json()) as User
+  } catch {
+    throw new RequestError(response.status)
+  }
+}
+
+export const getMe = () => requestUser("GET", "/me")
+
+export const logIn = (name: string, password: string) =>
+  requestUser("POST", "/session", { name, password })
+
+export const logOut = () => request("DELETE", "/session")
+
+export const changePassword = (current: string, next: string) =>
+  request("PUT", "/me/password", {
+    current_password: current,
+    new_password: next,
+  })
