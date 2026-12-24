@@ -1,7 +1,7 @@
-import { CheckIcon, CopyIcon } from "lucide-react"
 import { useRef } from "react"
 
-import { Button } from "@/components/ui/button"
+import { CopyButton } from "@/components/copy-button"
+import { CopyStatus } from "@/components/copy-status"
 import { useCopy } from "@/hooks/use-copy"
 import { useText } from "@/i18n/language"
 import { visibleLines } from "@/visible-text"
@@ -25,24 +25,15 @@ export function CodeBlock({ code }: { code: string }) {
         >
           <code ref={codeElement}>{visibleLines(code)}</code>
         </pre>
-        <Button
-          variant="ghost"
+        <CopyButton
+          label={text.copyCode}
+          outcome={outcome}
+          onCopy={copy}
           size="icon-sm"
-          aria-label={text.copyCode}
-          onClick={copy}
           className="m-1"
-        >
-          {outcome === "copied" ? <CheckIcon /> : <CopyIcon />}
-        </Button>
+        />
       </div>
-      <p
-        role="status"
-        className={
-          outcome === "copyFailed" ? "mt-1 text-muted-foreground" : "sr-only"
-        }
-      >
-        {outcome && text[outcome]}
-      </p>
+      <CopyStatus outcome={outcome} whenFailed={text.copyFailed} />
     </div>
   )
 }

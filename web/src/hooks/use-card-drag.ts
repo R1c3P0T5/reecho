@@ -19,7 +19,7 @@ export type CardDrag = {
   origin?: DOMRect
 }
 
-/** The events of the button that a card is dragged by. */
+/** The events of the link that a card is dragged by. */
 export type DragHandle = {
   onPress: (event: PointerEvent, challenge: Challenge) => void
   onKey: (event: KeyboardEvent, challenge: Challenge) => void

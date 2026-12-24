@@ -2,6 +2,7 @@ import type { MarkedToken, Token, Tokens } from "marked"
 
 import { OutsideLink } from "@/components/outside-link"
 import { TaskState } from "@/components/task-state"
+import { WebLink } from "@/components/web-link"
 import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
 import { visibleLines } from "@/visible-text"
@@ -15,10 +16,6 @@ function decodeCharacterReferences(text: string) {
   )
 }
 
-function showsHost(text: string, { origin, host }: URL) {
-  return [origin, host].some((start) => `${text}/`.startsWith(`${start}/`))
-}
-
 function Link({ link }: { link: Tokens.Link }) {
   const url = webAddress(
     link.autolink ? link.href : decodeCharacterReferences(link.href)
@@ -30,12 +27,9 @@ function Link({ link }: { link: Tokens.Link }) {
   )
   if (!url) return content
   return (
-    <>
-      <OutsideLink url={url}>{content}</OutsideLink>
-      {!showsHost(link.text, url) && (
-        <span className="text-muted-foreground"> ({url.host})</span>
-      )}
-    </>
+    <WebLink url={url} text={link.text}>
+      {content}
+    </WebLink>
   )
 }
 

@@ -342,6 +342,15 @@ export const en = {
   connection: "Connection",
   connectionHint: "Such as nc example.com 1337 or an address.",
   description: "Description",
+  noDescription: "No description yet.",
+  copyConnection: "Copy connection",
+  connectionNotCopied:
+    "Could not copy. The text is selected; copy it manually.",
+  pointCount: (points: number) =>
+    `${points} ${points === 1 ? "point" : "points"}`,
+  forAge: (age: string) => `for ${age}`,
+  challengeGone:
+    "This challenge no longer exists, or you are no longer in the team. Changes cannot be saved.",
   noCards: "None",
   challengeStates: "States",
   states: {
@@ -376,7 +385,7 @@ export const en = {
   moveTo: "Move to",
   moving: "Moving",
   cardKeys:
-    "Press Space to pick up the card, the left and right arrow keys to choose a state, and Space to put it down. Escape cancels.",
+    "Press Enter to open the challenge. Press Space to pick up the card, the left and right arrow keys to choose a state, and Space to put it down. Escape cancels.",
   cardLifted: (challenge: string, state?: string) =>
     state ? `${challenge}: over ${state}.` : `${challenge}: over no state.`,
   cardMoved: (challenge: string, state: string) =>

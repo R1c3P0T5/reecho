@@ -325,6 +325,12 @@ export const zhTW: Text = {
   connection: "連線資訊",
   connectionHint: "例如 nc example.com 1337 或網址。",
   description: "敘述",
+  noDescription: "尚無敘述。",
+  copyConnection: "複製連線資訊",
+  connectionNotCopied: "無法複製。文字已選取，請手動複製。",
+  pointCount: (points) => `${points} 分`,
+  forAge: (age) => `已 ${age}`,
+  challengeGone: "這道題目已不存在，或你已不在團隊中。變更無法儲存。",
   noCards: "無",
   challengeStates: "狀態",
   states: {
@@ -359,7 +365,7 @@ export const zhTW: Text = {
   moveTo: "移到",
   moving: "移動中",
   cardKeys:
-    "按空白鍵拿起卡片，用左右方向鍵選擇狀態，再按空白鍵放下。按 Esc 取消。",
+    "按 Enter 開啟題目。按空白鍵拿起卡片，用左右方向鍵選擇狀態，再按空白鍵放下。按 Esc 取消。",
   cardLifted: (challenge, state) =>
     state
       ? `${challenge}：移到「${state}」上方。`

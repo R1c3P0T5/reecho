@@ -48,6 +48,7 @@ export function followPress(press: PointerEvent, drag: Drag) {
   }
 
   function stop() {
+    if (lifted) ignoreClickOfPress()
     listeners.abort()
     clearTimeout(hold)
     cancelAnimationFrame(frame)
@@ -93,6 +94,24 @@ export function followPress(press: PointerEvent, drag: Drag) {
     { signal }
   )
   return cancel
+}
+
+/** The release after a drag also clicks, where the pressed element is under the pointer again. */
+function ignoreClickOfPress() {
+  const listeners = new AbortController()
+  const { signal } = listeners
+  addEventListener(
+    "click",
+    (event) => {
+      // The keyboard clicks without a press.
+      if (event.detail > 0) event.preventDefault()
+    },
+    { signal, capture: true }
+  )
+  addEventListener("pointerdown", () => listeners.abort(), {
+    signal,
+    capture: true,
+  })
 }
 
 /** Scrolls the nearest [data-drag-scroll] sideways while the pointer is at its edge. */
