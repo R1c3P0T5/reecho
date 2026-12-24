@@ -84,12 +84,31 @@ func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitio
 		if err != nil {
 			return err
 		}
-		if err := tx.DeleteCompetition(competitionID); err != nil {
+		deleted := model.EventData{"change": "deleted", "name": competition.Name}
+		if err := recordCompetition(tx, actor, competition, deleted); err != nil {
 			return err
 		}
-		deleted := model.EventData{"change": "deleted", "name": competition.Name}
-		return recordCompetition(tx, actor, competition, deleted)
+		if err := recordDeletedChallenges(tx, actor, competition); err != nil {
+			return err
+		}
+		return tx.DeleteCompetition(competitionID)
 	})
+}
+
+func recordDeletedChallenges(tx *store.Tx, actor Actor, competition model.Competition) error {
+	challenges, err := tx.Challenges(competition.ID)
+	if err != nil {
+		return err
+	}
+	for _, summary := range challenges {
+		challenge := model.Challenge{
+			ChallengeSummary: summary, TeamID: competition.TeamID, CompetitionID: competition.ID,
+		}
+		if err := recordDeletedChallenge(tx, actor, challenge); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func authorizeCompetition(

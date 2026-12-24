@@ -14,7 +14,7 @@ import (
 
 func eventsAfter(t *testing.T, s *Service, actor Actor, teamID string, since int64) []model.Event {
 	t.Helper()
-	page, err := s.TeamEvents(t.Context(), actor, teamID, since, 1000)
+	page, err := s.TeamEvents(t.Context(), actor, teamID, "", since, 1000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,7 +49,7 @@ func TestReaderSeesEveryEventOnce(t *testing.T) {
 		var cursor, seen int64
 		for more := true; more; {
 			more = isWriting()
-			page, err := s.TeamEvents(t.Context(), captain, teamID, cursor, 7)
+			page, err := s.TeamEvents(t.Context(), captain, teamID, "", cursor, 7)
 			if err != nil {
 				t.Fatal(err)
 			}

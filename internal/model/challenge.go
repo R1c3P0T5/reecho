@@ -1,0 +1,44 @@
+package model
+
+import "time"
+
+type ChallengeState string
+
+const (
+	StateOpen ChallengeState = "open"
+)
+
+// ChallengeSummary is what a list of challenges shows.
+type ChallengeSummary struct {
+	ID           string         `json:"id"`
+	Name         string         `json:"name"`
+	Category     string         `json:"category"`
+	Points       *int64         `json:"points"`
+	Connection   string         `json:"connection"`
+	State        ChallengeState `json:"state"`
+	StateSince   time.Time      `json:"state_since"`
+	StateNote    string         `json:"state_note"`
+	LastChangeAt time.Time      `json:"last_change_at"`
+}
+
+// Challenge has a version that changes with the name, category, description and connection, but not with the points.
+type Challenge struct {
+	ChallengeSummary
+	TeamID        string    `json:"-"`
+	CompetitionID string    `json:"competition_id"`
+	Description   string    `json:"description"`
+	Version       int64     `json:"version"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
+// ChallengeEdit changes only the fields that are not nil.
+type ChallengeEdit struct {
+	// Version is the one that the edit is based on.
+	Version     int64
+	Name        *string
+	Category    *string
+	Description *string
+	Connection  *string
+	// A pointer to nil clears the points.
+	Points **int64
+}

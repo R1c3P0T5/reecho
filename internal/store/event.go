@@ -33,6 +33,17 @@ func (t *Tx) EventsAfter(teamID string, seq int64, limit int) ([]model.Event, er
 		teamID, seq, limit)
 }
 
+// The unary plus keeps SQLite from reading the whole log of the team through the primary key.
+func (t *Tx) ChallengeEventsAfter(teamID, challengeID string, seq int64, limit int) ([]model.Event, error) {
+	return list(t, scanEvent, selectEvents+`WHERE +e.team_id = ? AND e.challenge_id = ? AND e.seq > ?
+		ORDER BY e.seq LIMIT ?`, teamID, challengeID, seq, limit)
+}
+
+func (t *Tx) ChallengeEventsBefore(challengeID string, seq int64, limit int) ([]model.Event, error) {
+	return list(t, scanEvent, selectEvents+"WHERE e.challenge_id = ? AND e.seq < ? ORDER BY e.seq DESC LIMIT ?",
+		challengeID, seq, limit)
+}
+
 func scanEvent(row scanner, e *model.Event) error {
 	var data []byte
 	var at int64

@@ -37,9 +37,15 @@ var teamRoutes = []struct {
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
+	{route: "GET /teams/{team}/events?challenge={otherChallenge}"},
 	{route: "GET /teams/{team}/competitions"},
 	{route: "POST /teams/{team}/competitions", body: `{"name":"CTF"}`},
 	{route: "PATCH /competitions/{competition}", body: `{"name":"Renamed","starts_at":null,"ends_at":null}`},
+	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
+	{route: "GET /challenges/{challenge}"},
+	{route: "PATCH /challenges/{challenge}", body: `{"version":1,"name":"Baby pwn 2"}`},
+	{route: "GET /challenges/{challenge}/events"},
+	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
 }
 
@@ -48,8 +54,7 @@ var teamRoutes = []struct {
 type teamServer struct {
 	http.Handler
 	admin, outsider, captain, member, teammate *http.Cookie
-	ids                                        *strings.Replacer
-	otherTeamID                                string
+	ids, otherIDs                              *strings.Replacer
 }
 
 func newTeamServer(t *testing.T) teamServer {
@@ -65,8 +70,13 @@ func newTeamServer(t *testing.T) teamServer {
 	s.captain = s.signUp(t, invite.Token, "captain")
 	s.member = s.signUp(t, invite.Token, "member")
 	s.teammate = s.signUp(t, invite.Token, "teammate")
-	s.otherTeamID = other.ID
-	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"name":"Others CTF"}`, nil)
+	var otherCompetition model.Competition
+	var otherChallenge model.Challenge
+	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"name":"Others CTF"}`, &otherCompetition)
+	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/challenges", `{"name":"Others pwn"}`, &otherChallenge)
+	s.otherIDs = strings.NewReplacer(
+		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
+	)
 
 	s.must(t, s.captain, "POST /teams", `{"handle":"team","name":"Team"}`, &team)
 	invite = s.invite(t, s.captain, team.ID, 3)
@@ -76,9 +86,12 @@ func newTeamServer(t *testing.T) teamServer {
 
 	var competition model.Competition
 	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"name":"CTF"}`, &competition)
+	var challenge model.Challenge
+	s.must(t, s.member, "POST /competitions/"+competition.ID+"/challenges", `{"name":"Baby pwn"}`, &challenge)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
+		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID,
 	)
 	return s
 }
@@ -128,8 +141,11 @@ func (s teamServer) must(t *testing.T, by *http.Cookie, route, body string, resu
 func (s teamServer) otherTeam(t *testing.T) string {
 	t.Helper()
 	var seen strings.Builder
-	for _, path := range []string{"", "/invites", "/competitions", "/events"} {
-		status, answer := s.call(t, s.admin, "GET /teams/"+s.otherTeamID+path, "")
+	for _, path := range []string{
+		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/competitions", "/teams/{team}/events",
+		"/challenges/{challenge}",
+	} {
+		status, answer := s.call(t, s.admin, "GET "+s.otherIDs.Replace(path), "")
 		if status != http.StatusOK {
 			t.Fatalf("the other team answered %d %s", status, answer)
 		}
