@@ -728,5 +728,15 @@ export const zhTW: Text = {
     agent: (agent) => `Agent ${agent}`,
     agentsOf: (owner, count) => `${owner} 的 ${count} 個 agent`,
   },
+  dashboard: {
+    title: "Dashboard",
+    addOnBoard: "到看板新增",
+    points: "已得分數",
+    part: (part, whole) => `${part} / ${whole}`,
+    showAll: (count) => `顯示全部 ${count} 項`,
+    showLess: "收合",
+    unclaimedFor: "無人處理已",
+    noUnclaimed: "沒有無人處理的題目。",
+  },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

@@ -774,6 +774,16 @@ export const en = {
     agentsOf: (owner: string, count: number) =>
       count === 1 ? `1 agent of ${owner}` : `${count} agents of ${owner}`,
   },
+  dashboard: {
+    title: "Dashboard",
+    addOnBoard: "Add one on the board",
+    points: "Points solved",
+    part: (part: string, whole: string) => `${part} of ${whole}`,
+    showAll: (count: number) => `Show all ${count}`,
+    showLess: "Show less",
+    unclaimedFor: "Unclaimed for",
+    noUnclaimed: "No unclaimed challenges.",
+  },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
 

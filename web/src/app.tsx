@@ -6,6 +6,7 @@ import { BoardPage } from "@/components/board-page"
 import { ChallengePage } from "@/components/challenge-page"
 import { CompetitionInformationPage } from "@/components/competition-information-page"
 import { Competitions } from "@/components/competitions"
+import { DashboardPage } from "@/components/dashboard-page"
 import { InvitePage } from "@/components/invite-page"
 import { Login } from "@/components/login"
 import { MainFrame } from "@/components/main-frame"
@@ -64,6 +65,10 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           <Route
             path="challenges/:challenge"
             element={<ChallengePage user={user} onLeave={leave} />}
+          />
+          <Route
+            path="competitions/:competition/dashboard"
+            element={<DashboardPage user={user} onLeave={leave} />}
           />
           <Route element={<MainFrame user={user} onLeave={leave} />}>
             <Route

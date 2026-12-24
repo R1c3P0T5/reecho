@@ -220,6 +220,8 @@ export type Challenge = {
   assignees: string[]
   /** The page of a challenge has the ended ones too, the board only those that run. */
   claims: Claim[]
+  /** Null when no claim has ended. */
+  last_claim_ended_at: string | null
   last_change_at: string
 }
 
