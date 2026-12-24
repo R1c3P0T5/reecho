@@ -24,7 +24,7 @@ var (
 	ErrInvalidBasedOn     = fmt.Errorf(
 		"a finding can build only on earlier findings of the same challenge, and on at most %d", maxBasedOn)
 	ErrTooManyFindings = fmt.Errorf("a challenge can have at most %d findings", maxFindingsOfChallenge)
-	ErrFindingJudged   = errors.New("only an open finding can be edited")
+	ErrFindingNotOpen  = errors.New("only an open finding can be edited")
 )
 
 // AddFinding uses the title, body and based_on of the draft.
@@ -70,7 +70,7 @@ func (s *Service) EditFinding(
 			return err
 		}
 		if current.Status != model.FindingOpen {
-			return ErrFindingJudged
+			return ErrFindingNotOpen
 		}
 		if edit.Version != current.Version {
 			return ErrVersionConflict
