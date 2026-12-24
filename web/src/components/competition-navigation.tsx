@@ -1,17 +1,24 @@
 import { Columns3Icon, TrophyIcon } from "lucide-react"
 import { NavLink } from "react-router"
 
-import type { BoardCompetition } from "@/api"
+import type { BoardCompetition, Competition, Membership } from "@/api"
 import { CurrentCompetition } from "@/components/current-competition"
+import { SidebarCompetitions } from "@/components/sidebar-competitions"
 import { SidebarItem } from "@/components/sidebar-item"
 import { useText } from "@/i18n/language"
 
-/** `competition` is unset until it is loaded. */
+type Props = {
+  /** Unset until it is loaded. */
+  competition?: BoardCompetition
+  competitions: Competition[]
+  teams: Membership[]
+}
+
 export function CompetitionNavigation({
   competition,
-}: {
-  competition?: BoardCompetition
-}) {
+  competitions,
+  teams,
+}: Props) {
   const text = useText()
   return (
     <nav
@@ -35,6 +42,13 @@ export function CompetitionNavigation({
               />
             </li>
           </ul>
+          <SidebarCompetitions
+            title={text.otherCompetitions}
+            competitions={competitions.filter(
+              ({ id }) => id !== competition.id
+            )}
+            teams={teams}
+          />
         </>
       )}
     </nav>
