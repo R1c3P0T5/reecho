@@ -1,25 +1,29 @@
 import { Columns3Icon, TrophyIcon } from "lucide-react"
 import { NavLink } from "react-router"
 
-import type { BoardCompetition, Competition, Membership } from "@/api"
+import type { Board, Competition, Membership } from "@/api"
 import { CurrentCompetition } from "@/components/current-competition"
+import { OwnChallenges } from "@/components/own-challenges"
 import { SidebarCompetitions } from "@/components/sidebar-competitions"
 import { SidebarItem } from "@/components/sidebar-item"
 import { useText } from "@/i18n/language"
 
 type Props = {
   /** Unset until it is loaded. */
-  competition?: BoardCompetition
+  board?: Pick<Board, "competition" | "challenges">
+  userId: string
   competitions: Competition[]
   teams: Membership[]
 }
 
 export function CompetitionNavigation({
-  competition,
+  board,
+  userId,
   competitions,
   teams,
 }: Props) {
   const text = useText()
+  const competition = board?.competition
   return (
     <nav
       aria-label={text.mainNavigation}
@@ -30,7 +34,7 @@ export function CompetitionNavigation({
         label={text.allCompetitions}
         render={<NavLink to="/" end />}
       />
-      {competition && (
+      {board && competition && (
         <>
           <CurrentCompetition competition={competition} />
           <ul>
@@ -42,6 +46,7 @@ export function CompetitionNavigation({
               />
             </li>
           </ul>
+          <OwnChallenges challenges={board.challenges} userId={userId} />
           <SidebarCompetitions
             title={text.otherCompetitions}
             competitions={competitions.filter(

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { type BoardCompetition, isGone, type User } from "@/api"
+import { type Board, isGone, type User } from "@/api"
 import { CompetitionNavigation } from "@/components/competition-navigation"
 import { Frame } from "@/components/frame"
 import { MembersLoader } from "@/components/members-loader"
@@ -21,10 +21,8 @@ type Props<Content> = {
 
 /** Surrounds a page of a competition. */
 export function CompetitionFrame<
-  Content extends { competition: BoardCompetition },
+  Content extends Pick<Board, "competition" | "challenges">,
 >({ user, onLeave, loaded, onRetry, children }: Props<Content>) {
-  const competition =
-    loaded.state === "loaded" ? loaded.value.competition : undefined
   const competitions = useCompetitions()
   const isMissing = loaded.state === "failed" && isGone(loaded.failure)
 
@@ -34,7 +32,8 @@ export function CompetitionFrame<
       onLeave={onLeave}
       navigation={
         <CompetitionNavigation
-          competition={competition}
+          board={loaded.state === "loaded" ? loaded.value : undefined}
+          userId={user.id}
           competitions={competitions}
           teams={user.teams}
         />

@@ -598,6 +598,8 @@ export const en = {
   workingNow: "Working now",
   moreWorking: (count: number) => `+${count} more working`,
   stuckFor: (age: string) => `Stuck for ${age}`,
+  agentsAtWork: (names: string) => `Agent: ${names}`,
+  ownChallenges: "Your challenges",
   unclaimed: "Unclaimed",
   startWork: "Start work",
   renewWork: (time: string) => `Renew for ${time}`,

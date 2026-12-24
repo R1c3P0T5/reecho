@@ -1,0 +1,72 @@
+import { NavLink } from "react-router"
+
+import type { Challenge, Claim } from "@/api"
+import { activeClaims } from "@/claims"
+import { SidebarItem } from "@/components/sidebar-item"
+import { SidebarSection } from "@/components/sidebar-section"
+import { stateColor, stateIcons } from "@/components/state-label"
+import { useNow } from "@/hooks/use-now"
+import type { Text } from "@/i18n/en"
+import { useText } from "@/i18n/language"
+import { visibleText } from "@/visible-text"
+
+const maxShown = 8
+
+type Props = { challenges: Challenge[]; userId: string }
+
+/** The unfinished challenges that a member or an agent of theirs works on, then those assigned to the member. */
+export function OwnChallenges({ challenges, userId }: Props) {
+  const text = useText()
+  const now = useNow()
+  const unfinished = challenges.filter(
+    ({ state }) => state !== "solved" && state !== "closed"
+  )
+  const withClaims = unfinished.map((challenge) => ({
+    challenge,
+    claims: activeClaims(challenge.claims, now).filter(
+      ({ actor }) => actor.user.id === userId
+    ),
+  }))
+  const own = [
+    ...withClaims.filter(({ claims }) => claims.length > 0),
+    ...withClaims.filter(
+      ({ challenge, claims }) =>
+        challenge.assignees.includes(userId) && claims.length === 0
+    ),
+  ].slice(0, maxShown)
+  if (own.length === 0) return null
+
+  return (
+    <SidebarSection title={text.ownChallenges}>
+      {own.map(({ challenge: { id, name, state }, claims }) => {
+        const work = describeAgentWork(claims, text)
+        return (
+          <li key={id}>
+            <SidebarItem
+              Icon={stateIcons[state]}
+              iconColor={stateColor[state]}
+              label={name}
+              detail={work}
+              render={
+                <NavLink
+                  to={`/challenges/${id}`}
+                  aria-label={[name, text.states[state], work]
+                    .filter((part) => part !== undefined)
+                    .map(visibleText)
+                    .join(", ")}
+                />
+              }
+            />
+          </li>
+        )
+      })}
+    </SidebarSection>
+  )
+}
+
+/** Names the agents where the member does not work on the challenge as well. */
+function describeAgentWork(claims: Claim[], text: Text) {
+  const agents = claims.flatMap(({ actor: { agent } }) => agent?.name ?? [])
+  if (agents.length === 0 || agents.length < claims.length) return
+  return text.agentsAtWork(agents.join(text.listSeparator))
+}

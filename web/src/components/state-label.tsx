@@ -13,7 +13,7 @@ import {
 import type { ChallengeState } from "@/api"
 import { useText } from "@/i18n/language"
 
-const icons: Record<ChallengeState, LucideIcon> = {
+export const stateIcons: Record<ChallengeState, LucideIcon> = {
   open: CircleIcon,
   doing: CircleDotIcon,
   stuck: CircleAlertIcon,
@@ -34,7 +34,7 @@ export const stateColor: Record<ChallengeState, string> = {
 type StateIconProps = LucideProps & { state: ChallengeState }
 
 export function StateIcon({ state, className, ...props }: StateIconProps) {
-  const Icon = icons[state]
+  const Icon = stateIcons[state]
   return (
     <Icon
       className={cn("size-3.5 shrink-0", stateColor[state], className)}

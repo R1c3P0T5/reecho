@@ -569,6 +569,8 @@ export const zhTW: Text = {
   workingNow: "正在處理",
   moreWorking: (count) => `另有 ${count} 人正在處理`,
   stuckFor: (age) => `卡住 ${age}`,
+  agentsAtWork: (names) => `Agent：${names}`,
+  ownChallenges: "你的題目",
   unclaimed: "無人處理",
   startWork: "開始處理",
   renewWork: (time) => `續期 ${time}`,
