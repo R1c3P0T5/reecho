@@ -1,7 +1,11 @@
 import { cn } from "cn"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 
-import { type Challenge, type ChallengeState, challengeStates } from "@/api"
+import {
+  type BoardChallenge,
+  type ChallengeState,
+  challengeStates,
+} from "@/api"
 import { challengesIn } from "@/board-order"
 import { BoardCard } from "@/components/board-card"
 import { BoardColumn } from "@/components/board-column"
@@ -31,12 +35,12 @@ import { serverNow } from "@/server-clock"
 import { visibleText } from "@/visible-text"
 
 type Props = {
-  challenges: Challenge[]
+  challenges: BoardChallenge[]
   /** Those that the filter lets through. */
-  matching: Challenge[]
+  matching: BoardChallenge[]
   view: BoardView
   onMove: (
-    challenge: Challenge,
+    challenge: BoardChallenge,
     to: ChallengeState,
     note?: string
   ) => Promise<void>
@@ -71,7 +75,11 @@ export function BoardColumns({
   const target =
     dragged && drag?.over !== dragged.state ? drag?.over : undefined
 
-  async function move(challenge: Challenge, to: ChallengeState, note?: string) {
+  async function move(
+    challenge: BoardChallenge,
+    to: ChallengeState,
+    note?: string
+  ) {
     const { id } = challenge
     follow(id)
     focusCard(id)
@@ -90,7 +98,7 @@ export function BoardColumns({
     }
   }
 
-  function startMove(challenge: Challenge, to: ChallengeState) {
+  function startMove(challenge: BoardChallenge, to: ChallengeState) {
     setOutcome("")
     return requestMove(challenge, to)
   }

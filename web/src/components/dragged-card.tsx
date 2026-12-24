@@ -1,12 +1,12 @@
 import type { Ref } from "react"
 
-import type { Challenge } from "@/api"
+import type { BoardChallenge } from "@/api"
 import { ChallengeCard } from "@/components/challenge-card"
 import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = {
   ref: Ref<HTMLDivElement>
-  challenge: Challenge
+  challenge: BoardChallenge
   /** Where the pointer picked it up. */
   from: DOMRect
 }

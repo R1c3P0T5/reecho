@@ -1,4 +1,4 @@
-import type { Challenge } from "@/api"
+import type { BoardChallenge } from "@/api"
 import { isSameCategory } from "@/categories"
 import { isUnclaimed } from "@/claims"
 
@@ -21,7 +21,7 @@ export const isFiltering = (filter: BoardFilter) =>
   Object.values(filter).some(Boolean)
 
 export function filterChallenges(
-  challenges: Challenge[],
+  challenges: BoardChallenge[],
   { text, category, assignee, unclaimed }: BoardFilter,
   now: number
 ) {

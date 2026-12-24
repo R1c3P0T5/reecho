@@ -1,4 +1,5 @@
 import type {
+  BoardChallenge,
   Comment,
   Finding,
   FindingStatus,
@@ -63,6 +64,21 @@ export const deadEndsOf = (findings: Finding[]) =>
     ({ status, verdicts }) =>
       status === "closed" && effectiveVerdict(verdicts)?.reason === "dead_end"
   )
+
+/** Sums up the findings, as the board has them. */
+export function forBoard(challenge: FullChallenge): BoardChallenge {
+  const { findings } = challenge
+  const count = (status: FindingStatus) => withStatus(findings, status).length
+  return {
+    ...challenge,
+    findings: {
+      open: count("open"),
+      confirmed: count("confirmed"),
+      closed: count("closed"),
+    },
+    last_finding: notClosed(findings).at(-1) ?? null,
+  }
+}
 
 /** The findings that build on this one. */
 export const followersOf = ({ number }: Finding, findings: Finding[]) =>

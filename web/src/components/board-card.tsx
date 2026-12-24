@@ -2,7 +2,7 @@ import { cn } from "cn"
 import { memo } from "react"
 import { Link, useLocation } from "react-router"
 
-import type { Challenge, ChallengeState } from "@/api"
+import type { BoardChallenge, ChallengeState } from "@/api"
 import { fromBoard } from "@/board-address"
 import { ActionsMenu } from "@/components/actions-menu"
 import { ChallengeCard } from "@/components/challenge-card"
@@ -13,11 +13,11 @@ import type { DragHandle } from "@/hooks/use-card-drag"
 import { cardHandleId } from "@/hooks/use-card-focus"
 
 type Props = {
-  challenge: Challenge
+  challenge: BoardChallenge
   /** Whether it is being dragged. */
   isLifted: boolean
   handle: DragHandle
-  onMove: (challenge: Challenge, to: ChallengeState) => void
+  onMove: (challenge: BoardChallenge, to: ChallengeState) => void
 }
 
 /** Memoized, because a drag renders the board at every column that it crosses. */

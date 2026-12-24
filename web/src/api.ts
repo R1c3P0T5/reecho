@@ -282,13 +282,20 @@ export type ChallengeDetails = {
   description: string
 }
 
+/** A challenge as the board shows it. */
+export type BoardChallenge = Challenge & {
+  /** How many there are of each status. */
+  findings: Record<FindingStatus, number>
+  last_finding: Pick<Finding, "number" | "title"> | null
+}
+
 export type BoardCompetition = Omit<Competition, "solved" | "total" | "version">
 
 export type Board = {
   /** The last event that the answer covers. */
   cursor: number
   competition: BoardCompetition
-  challenges: Challenge[]
+  challenges: BoardChallenge[]
 }
 
 type Change<Value> = { from: Value; to: Value }
@@ -506,7 +513,7 @@ export const createChallenge = (
   competitionId: string,
   details: ChallengeDetails
 ) =>
-  requestJson<Challenge>(
+  requestJson<FullChallenge>(
     "POST",
     `/competitions/${competitionId}/challenges`,
     details
