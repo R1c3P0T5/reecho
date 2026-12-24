@@ -35,7 +35,7 @@ export function EditCompetition({
     } catch (error) {
       if (isGone(error)) {
         // This dialog goes together with the competition.
-        setItemToFocus(itemId("team", competition.team_id))
+        setItemToFocus(itemId("team", competition.team))
         await onSaved()
       }
       // The next edit then starts from the newer version.

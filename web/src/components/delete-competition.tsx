@@ -22,7 +22,7 @@ export function DeleteCompetition({
   async function confirm() {
     await deleteCompetition(competition.id)
     // This dialog goes together with the competition.
-    setItemToFocus(itemId("team", competition.team_id))
+    setItemToFocus(itemId("team", competition.team))
     await onDeleted()
   }
 

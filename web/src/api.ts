@@ -75,7 +75,7 @@ export type CompetitionDetails = {
 /** Solved and total count challenges. */
 export type Competition = CompetitionDetails & {
   id: string
-  team_id: string
+  team: string
   solved: number
   total: number
   version: number
