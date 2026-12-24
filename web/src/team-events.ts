@@ -77,18 +77,24 @@ function connectToWorker() {
     new URL("./team-streams-worker.ts", import.meta.url),
     { type: "module" }
   )
-  const send = (message: TabMessage) => worker.port.postMessage(message)
   worker.port.onmessage = ({ data: [teamId, event] }) => notify(teamId, event)
   worker.onerror = () => {
     sendReport = streamInThisTab()
     report()
   }
   const lock = `reecho-tab-${crypto.randomUUID()}`
-  navigator.locks.request(lock, () => {
-    send({ lock })
-    return new Promise(() => {})
+  // The worker takes the lock for free when it asks before the tab holds it.
+  const locked = new Promise<void>((resolve) => {
+    navigator.locks.request(lock, () => {
+      resolve()
+      return new Promise(() => {})
+    })
   })
-  return send
+  return async (report: TabReport) => {
+    await locked
+    const message: TabMessage = { lock, report }
+    worker.port.postMessage(message)
+  }
 }
 
 function streamInThisTab() {

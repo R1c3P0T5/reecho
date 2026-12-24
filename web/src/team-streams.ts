@@ -29,6 +29,8 @@ export type TeamEvent = {
   type: TeamEventType
   /** Unset when the page may lack any event. */
   seq?: number
+  /** The ID of the challenge that the event is about. */
+  challenge?: string | null
 }
 
 export type TabReport = { teamIds: string[]; visible: boolean }
@@ -152,8 +154,8 @@ export class TeamStreams {
         retryMs = firstRetryMs
       }
       source.onmessage = ({ data, lastEventId }) => {
-        const { type } = JSON.parse(data)
-        receive({ type }, lastEventId)
+        const { type, challenge } = JSON.parse(data)
+        receive({ type, challenge }, lastEventId)
       }
       source.addEventListener("reset", ({ lastEventId }) =>
         receive(
