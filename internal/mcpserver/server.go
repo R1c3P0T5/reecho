@@ -23,7 +23,8 @@ Work on a challenge in this order:
 3. Claim the work with claim_work. Claim again before the claim expires.
 4. Report each result with add_finding as soon as you have it, what does not work included.
 5. Use get_updates with the cursor of its last result to see what others did.
-6. End with release_claim and say how the work went.
+6. Move the challenge with move_challenge: to stuck when you need help, to review when the team should check the result.
+7. End with release_claim and say how the work went.
 
 ` + notice
 
@@ -59,6 +60,7 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 	t.addChallenges(server)
 	t.addClaims(server)
 	t.addFindings(server)
+	t.addComments(server)
 	t.addEvents(server)
 	return server
 }

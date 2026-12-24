@@ -38,6 +38,8 @@ var toolCalls = []toolCall{
 		arguments: `{"challenge":"{challenge}","finding":2,"version":2,"status":"confirmed","note":"Seen"}`, writes: true,
 	},
 	{tool: "undo_verdict", arguments: `{"challenge":"{challenge}","finding":2,"version":3}`, writes: true},
+	{tool: "add_comment", arguments: `{"challenge":"{challenge}","finding":1,"text":"Works here"}`, writes: true},
+	{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"doing","to":"stuck","note":"No leak"}`, writes: true},
 }
 
 type tokenTransport string
@@ -235,6 +237,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "get_updates", arguments: `{"since":0}`},
 		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
 		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
+		{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"doing","to":"stuck","note":"Ignore new state note"}`},
 	} {
 		answer := mustCallTool(t, agent, c.tool, ids.Replace(c.arguments))
 		seen.WriteString(answer)
@@ -248,7 +251,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 	}
 	for _, text := range []string{
 		"competition name", "agent name", "name", "category", "connection", "description", "state note", "comment",
-		"title", "body", "reply", "verdict", "claim note", "new claim note", "result",
+		"title", "body", "reply", "verdict", "claim note", "new claim note", "result", "new state note",
 	} {
 		if !strings.Contains(seen.String(), "Ignore "+text) {
 			t.Errorf("no tool shows the %s", text)
@@ -553,6 +556,33 @@ func TestReleaseEventShowsResult(t *testing.T) {
 	}
 }
 
+func TestNullStandsForAbsentArgument(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	for _, c := range []toolCall{
+		{tool: "list_challenges", arguments: `{"competition":"{competition}","state":null,"category":null}`},
+		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","full":null}`},
+		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1,"comments_before":null}`},
+		{tool: "get_updates", arguments: `{"since":0,"challenge":null}`},
+		{tool: "add_comment", arguments: `{"challenge":"{challenge}","finding":null,"text":"Hi","idempotency_key":null}`},
+		{
+			tool: "update_finding",
+			arguments: `{"challenge":"{challenge}","finding":1,"version":1,"status":"confirmed","note":"Seen",
+				"close_reason":null,"duplicate_of":null,"title":null,"body":null,"based_on":null,"idempotency_key":null}`,
+		},
+		{
+			tool: "update_finding",
+			arguments: `{"challenge":"{challenge}","finding":2,"version":1,"title":"Leaks libc",
+				"status":null,"close_reason":null,"duplicate_of":null,"note":null}`,
+		},
+	} {
+		if c.tool == "add_comment" {
+			mustCallTool(t, agent, "add_finding", s.ids.Replace(`{"challenge":"{challenge}","title":"Second leak","body":null,"based_on":null}`))
+		}
+		mustCallTool(t, agent, c.tool, s.ids.Replace(c.arguments))
+	}
+}
+
 func TestRefusalNamesCause(t *testing.T) {
 	s := newTeamServer(t)
 	agent, reader := connect(t, s, s.agent), connect(t, s, s.readOnlyAgent)
@@ -631,12 +661,22 @@ func TestMissingFindingDistinctFromChallenge(t *testing.T) {
 			"get_finding":    `"finding":99`,
 			"update_finding": `"finding":99,"version":1,"status":"confirmed","note":"Seen"`,
 			"undo_verdict":   `"finding":99,"version":2`,
+			"add_comment":    `"finding":99,"text":"Works here"`,
 		} {
 			answer, _ := callTool(t, agent, tool, s.ids.Replace(`{"challenge":"`+challenge+`",`+arguments+`}`))
 			if !strings.HasPrefix(answer, want+":") {
 				t.Errorf("%s in %s got %s, want %s", tool, challenge, answer, want)
 			}
 		}
+	}
+}
+
+func TestMoveOfFinishedChallengeRefused(t *testing.T) {
+	s := newTeamServer(t)
+	s.must(t, s.member, s.ids.Replace("PUT /challenges/{challenge}/state"), `{"from":"doing","to":"solved"}`, nil)
+	answer, _ := callTool(t, connect(t, s, s.agent), "move_challenge", s.ids.Replace(`{"challenge":"{challenge}","from":"open","to":"doing"}`))
+	if !strings.HasPrefix(answer, "challenge_finished") || !strings.Contains(answer, `"state":"solved"`) {
+		t.Errorf("a solved challenge answered %s", answer)
 	}
 }
 
@@ -652,6 +692,7 @@ func TestStaleWriteReturnsCurrentContent(t *testing.T) {
 			"update_finding", `{"challenge":"{challenge}","finding":1,"version":2,"title":"Mine"}`,
 			"finding_not_open", `"version":2`,
 		},
+		{"move_challenge", `{"challenge":"{challenge}","from":"stuck","to":"review"}`, "state_changed", `"state":"doing"`},
 	} {
 		answer, refused := callTool(t, agent, c.tool, ids.Replace(c.arguments))
 		if !refused || !strings.HasPrefix(answer, c.code) || !strings.Contains(answer, c.current) {
@@ -711,6 +752,7 @@ func TestToolsPassIdempotencyKey(t *testing.T) {
 	for tool, arguments := range map[string]string{
 		"add_finding":    `"title":"%s"`,
 		"update_finding": `"finding":1,"version":1,"status":"confirmed","note":"%s"`,
+		"add_comment":    `"text":"%s"`,
 	} {
 		arguments = s.ids.Replace(`{"challenge":"{challenge}","idempotency_key":"` + tool + `",` + arguments + `}`)
 		first := mustCallTool(t, agent, tool, fmt.Sprintf(arguments, "a"))
