@@ -6,8 +6,10 @@ import type {
 } from "@/api"
 import { changesBoard } from "@/board-events"
 import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
+import { competitionCTFdPath } from "@/competition-path"
 import { BoardColumns } from "@/components/board-columns"
 import { BoardFilters } from "@/components/board-filters"
+import { ButtonLink } from "@/components/button-link"
 import { ClaimControls } from "@/components/claim-controls"
 import { NewChallenge } from "@/components/new-challenge"
 import { PageHeading } from "@/components/page-heading"
@@ -17,6 +19,7 @@ import { useBoardFilter } from "@/hooks/use-board-filter"
 import { useBoardView } from "@/hooks/use-board-view"
 import { useNow } from "@/hooks/use-now"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
+import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -26,6 +29,7 @@ type Props = {
 
 export function Board({ competition, board }: Props) {
   const text = useText()
+  const { isCaptain } = useViewer()
   const { challenges, refresh, refreshFailure, hasSeen, create, move } = board
   useMatchingTeamEvents(
     competition.team,
@@ -84,11 +88,18 @@ export function Board({ competition, board }: Props) {
             view={view}
             onMove={move}
             whenEmpty={
-              <p role="status" className="text-muted-foreground">
-                {challenges.length > 0
-                  ? text.noMatchingChallenges
-                  : text.noChallenges}
-              </p>
+              <div className="flex flex-col items-start gap-4">
+                <p role="status" className="text-muted-foreground">
+                  {challenges.length > 0
+                    ? text.noMatchingChallenges
+                    : text.noChallenges}
+                </p>
+                {challenges.length === 0 && isCaptain && (
+                  <ButtonLink to={competitionCTFdPath(competition.id)}>
+                    {text.ctfd.title}
+                  </ButtonLink>
+                )}
+              </div>
             }
           />
         </ClaimControls>

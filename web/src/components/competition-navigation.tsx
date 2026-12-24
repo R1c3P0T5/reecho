@@ -1,4 +1,5 @@
 import {
+  CableIcon,
   Columns3Icon,
   InfoIcon,
   LayoutDashboardIcon,
@@ -8,6 +9,7 @@ import { NavLink } from "react-router"
 
 import type { Board, Competition, Membership } from "@/api"
 import {
+  competitionCTFdPath,
   competitionDashboardPath,
   competitionInformationPath,
 } from "@/competition-path"
@@ -70,6 +72,13 @@ export function CompetitionNavigation({
                 render={
                   <NavLink to={competitionInformationPath(competition.id)} />
                 }
+              />
+            </li>
+            <li>
+              <SidebarItem
+                Icon={CableIcon}
+                label={text.ctfd.title}
+                render={<NavLink to={competitionCTFdPath(competition.id)} />}
               />
             </li>
           </ul>

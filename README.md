@@ -5,9 +5,9 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development.
-The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board, findings, comments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
+The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings, comments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
-CTFd connections, and saving, reading and judging flags, are available only through the API.
+Saving, reading and judging flags are available only through the API.
 Agents also reach challenges, findings, flags and the event log through MCP.
 
 ## Installing
@@ -174,7 +174,7 @@ A reset ends every session of the account and revokes its agents, and the passwo
 
 ### CTFd
 
-A captain connects a competition to its CTFd with `PUT /api/v1/competitions/{competition}/ctfd`.
+A captain connects a competition to its CTFd on the page "CTFd connection" of the competition, or with `PUT /api/v1/competitions/{competition}/ctfd`.
 The body holds the address and an access token, or the value of the session cookie of a logged-in browser where the platform gives no token.
 Reecho asks CTFd for the account of the credential, and stores the connection only if CTFd accepts it.
 `GET` on the same path answers with the connection as `source`, `null` without one, and with `server_key_missing`.

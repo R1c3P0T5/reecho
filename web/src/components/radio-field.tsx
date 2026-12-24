@@ -9,6 +9,7 @@ type Props<Value> = {
   label: string
   options: { value: Value; label: string }[]
   defaultValue: Value
+  onChange?: (value: Value) => void
 }
 
 export function RadioField<Value extends string | number>({
@@ -16,11 +17,18 @@ export function RadioField<Value extends string | number>({
   label,
   options,
   defaultValue,
+  onChange,
 }: Props<Value>) {
   return (
     <Field.Root name={name} className="flex flex-col gap-2">
       <Fieldset.Root
-        render={<RadioGroup defaultValue={defaultValue} className="gap-2" />}
+        render={
+          <RadioGroup
+            defaultValue={defaultValue}
+            onValueChange={(value) => onChange?.(value as Value)}
+            className="gap-2"
+          />
+        }
       >
         <Fieldset.Legend className="font-medium">{label}</Fieldset.Legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

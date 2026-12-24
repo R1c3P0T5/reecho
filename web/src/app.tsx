@@ -6,7 +6,9 @@ import { BoardPage } from "@/components/board-page"
 import { ChallengePage } from "@/components/challenge-page"
 import { CompetitionInformationPage } from "@/components/competition-information-page"
 import { Competitions } from "@/components/competitions"
+import { CTFdConnectionPage } from "@/components/ctfd-connection-page"
 import { DashboardPage } from "@/components/dashboard-page"
+import { EditCTFdPage } from "@/components/edit-ctfd-page"
 import { InvitePage } from "@/components/invite-page"
 import { Login } from "@/components/login"
 import { MainFrame } from "@/components/main-frame"
@@ -61,6 +63,14 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           <Route
             path="competitions/:competition/information"
             element={<CompetitionInformationPage user={user} onLeave={leave} />}
+          />
+          <Route
+            path="competitions/:competition/ctfd"
+            element={<CTFdConnectionPage user={user} onLeave={leave} />}
+          />
+          <Route
+            path="competitions/:competition/ctfd/edit"
+            element={<EditCTFdPage user={user} onLeave={leave} />}
           />
           <Route
             path="challenges/:challenge"
