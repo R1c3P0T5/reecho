@@ -311,6 +311,13 @@ export const en = {
   noChallenges: "No challenges yet.",
   sentences: (first: string, second: string) => `${first} ${second}`,
   notRefreshed: "Could not refresh. This may be out of date.",
+  noMatchingChallenges: "No challenge matches the filters.",
+  searchChallenges: "Search name or category",
+  category: "Category",
+  anyCategory: "All categories",
+  assignee: "Assignee",
+  anyAssignee: "Everyone",
+  clearFilters: "Clear filters",
   noCards: "None",
   challengeStates: "States",
   states: {

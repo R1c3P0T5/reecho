@@ -33,6 +33,8 @@ import { visibleText } from "@/visible-text"
 
 type Props = {
   challenges: Challenge[]
+  /** Those that the filter lets through. */
+  matching: Challenge[]
   onMove: (
     challenge: Challenge,
     to: ChallengeState,
@@ -42,11 +44,16 @@ type Props = {
   whenEmpty: ReactNode
 }
 
-export function BoardColumns({ challenges: latest, onMove, whenEmpty }: Props) {
+export function BoardColumns({
+  challenges: all,
+  matching,
+  onMove,
+  whenEmpty,
+}: Props) {
   const text = useText()
   const { drag, draggedCard, handle } = useCardDrag(drop)
   // A card must not change its place under the pointer.
-  const challenges = useFrozenValue(latest, drag !== undefined)
+  const challenges = useFrozenValue(matching, drag !== undefined)
   const { shownState, show, follow, closedIsFolded, setClosedIsFolded } =
     useBoardView(challenges)
   const [outcome, setOutcome] = useState("")
@@ -71,6 +78,7 @@ export function BoardColumns({ challenges: latest, onMove, whenEmpty }: Props) {
   const moveFromMenu = useStableCallback(startMove)
 
   const find = (id?: string) => challenges.find((each) => each.id === id)
+  const latest = ({ id }: Challenge) => all.find((each) => each.id === id)
   const dragged = find(drag?.challengeId)
   const target =
     dragged && drag?.over !== dragged.state ? drag?.over : undefined
@@ -123,7 +131,7 @@ export function BoardColumns({ challenges: latest, onMove, whenEmpty }: Props) {
 
   // It keeps the state that the user saw, so that the server refuses a move that another member changed.
   const asked = question?.hasConflict
-    ? (find(question.challenge.id) ?? question.challenge)
+    ? (latest(question.challenge) ?? question.challenge)
     : question?.challenge
   return (
     <>
@@ -223,7 +231,7 @@ export function BoardColumns({ challenges: latest, onMove, whenEmpty }: Props) {
       {failed && (
         <MoveFailure
           challengeName={failed.challenge.name}
-          currentState={find(failed.challenge.id)?.state}
+          currentState={latest(failed.challenge)?.state}
           failure={failed.failure}
           onDismiss={dismissFailure}
         />
