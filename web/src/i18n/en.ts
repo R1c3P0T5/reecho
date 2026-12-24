@@ -86,6 +86,33 @@ export const en = {
     detail:
       "There is no page at this address, or it belongs to a team that you are not in.",
   },
+  systemLog: {
+    title: "System log",
+    detail:
+      "What happened to the accounts on this server, under their current names. Each client address is cleared after 180 days, and commands on the server have none.",
+    empty: "Nothing recorded yet.",
+    showOlder: "Show older entries",
+    address: "Client address",
+    // {actor}, {subject}, {inviter}, {from} and {to} stand for names.
+    sentences: {
+      accountCreated: "The account {subject} was created on the server",
+      signedUp: "{subject} signed up, invited by {inviter}",
+      loggedIn: "{subject} logged in",
+      loginRefused: "Login as {subject} refused: wrong password",
+      unknownLoginRefused: "Login refused: no account had the name entered",
+      loggedOut: "{subject} logged out",
+      passwordChanged: "{subject} changed their password",
+      passwordChangeRefused:
+        "Password change by {subject} refused: wrong current password",
+      passwordReset: "The password of {subject} was reset on the server",
+      renamed: "{from} changed their name to {to}",
+      renameRefused: "Name change by {subject} refused: wrong password",
+      unknownAbout: "Something that this page cannot name, about {subject}",
+      unknown: "Something that this page cannot name",
+      nowNamed: ", now {subject}",
+      doneBy: " (by {actor})",
+    },
+  },
   language: "Language",
   sidebar: {
     label: "Sidebar",

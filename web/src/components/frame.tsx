@@ -18,7 +18,9 @@ export function Frame({ user, onLeave }: Props) {
   const [menuOpenAt, setMenuOpenAt] = useState<string>()
   const { logOut, failure, dismiss } = useLogOut(onLeave)
 
-  const navigation = <MainNavigation teams={user.teams} />
+  const navigation = (
+    <MainNavigation teams={user.teams} isAdministrator={user.is_admin} />
+  )
   const accountMenu = (
     <AccountMenu
       user={user}
