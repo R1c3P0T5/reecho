@@ -1,10 +1,11 @@
 import { Form } from "@base-ui/react/form"
-import { type ReactNode, useMemo, useRef } from "react"
+import { type ReactNode, useRef } from "react"
 
 import { changePassword, minPasswordLength } from "@/api"
 import { FailureMessage } from "@/components/failure-message"
 import { PasswordField } from "@/components/password-field"
 import { SubmitButton } from "@/components/submit-button"
+import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
 
@@ -34,12 +35,10 @@ export function PasswordForm({
       onChanged()
     }
   )
-  // The form focuses the wrong field whenever this object changes.
-  const fieldErrors = useMemo((): Record<string, string> | undefined => {
-    const { wrong_password, invalid_password } = text.errors
-    if (failure?.code === "wrong_password") return { current: wrong_password }
-    if (failure?.code === "invalid_password") return { next: invalid_password }
-  }, [failure, text])
+  const fieldErrors = useFieldErrors(failure, {
+    wrong_password: "current",
+    invalid_password: "next",
+  })
 
   function validateNext(next: unknown, { current }: Partial<Passwords>) {
     if ([...String(next)].length < minPasswordLength)
