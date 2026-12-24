@@ -39,6 +39,8 @@ export function NewAgent({ teams, onCreated }: Props) {
         onOpenChange={setOpen}
         elementToFocus={takeItemToFocus}
         onClosed={() => setToken(undefined)}
+        // The configuration has long lines.
+        className={token && "sm:max-w-lg"}
       >
         {token ? (
           <AgentToken token={token} />

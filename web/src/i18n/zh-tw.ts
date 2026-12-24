@@ -322,6 +322,10 @@ export const zhTW: Text = {
       "請現在複製 token，之後無法再次顯示。拿到 token 的人都能在團隊中以你的名義行動。",
     token: "Agent token",
   },
+  mcpConfiguration: {
+    title: "MCP 設定",
+    hint: "適用於 Claude Code、Cursor 與 Gemini CLI，其他用戶端的格式可能不同。其中含有 token。",
+  },
   revoke: "撤銷",
   revoking: "撤銷中",
   revokeAgent: {
