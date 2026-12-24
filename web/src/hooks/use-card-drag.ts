@@ -7,7 +7,11 @@ import {
   useState,
 } from "react"
 
-import { type Challenge, type ChallengeState, challengeStates } from "@/api"
+import {
+  type BoardChallenge,
+  type ChallengeState,
+  challengeStates,
+} from "@/api"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { followPress, type Position } from "@/pointer-drag"
 
@@ -21,9 +25,9 @@ export type CardDrag = {
 
 /** The events of the link that a card is dragged by. */
 export type DragHandle = {
-  onPress: (event: PointerEvent, challenge: Challenge) => void
-  onKey: (event: KeyboardEvent, challenge: Challenge) => void
-  onBlur: (challenge: Challenge) => void
+  onPress: (event: PointerEvent, challenge: BoardChallenge) => void
+  onKey: (event: KeyboardEvent, challenge: BoardChallenge) => void
+  onBlur: (challenge: BoardChallenge) => void
 }
 
 /** The up and down arrows do nothing, but would scroll the board under a held card. */
@@ -62,7 +66,7 @@ export function useCardDrag(
   }
 
   const onPress = useStableCallback(
-    (event: PointerEvent, { id }: Challenge) => {
+    (event: PointerEvent, { id }: BoardChallenge) => {
       if (event.button !== 0 || !event.isPrimary) return
       const card = event.currentTarget.closest("li")
       if (!card) return
@@ -89,7 +93,7 @@ export function useCardDrag(
     drag?.challengeId === id && !drag.origin
 
   const onKey = useStableCallback(
-    (event: KeyboardEvent, { id, state }: Challenge) => {
+    (event: KeyboardEvent, { id, state }: BoardChallenge) => {
       if (!drag || !isHeldByKeyboard(id)) {
         if (event.key !== " " || drag) return
         event.preventDefault()
@@ -107,7 +111,7 @@ export function useCardDrag(
     }
   )
 
-  const onBlur = useStableCallback(({ id }: Challenge) => {
+  const onBlur = useStableCallback(({ id }: BoardChallenge) => {
     if (isHeldByKeyboard(id)) finish(id)
   })
 

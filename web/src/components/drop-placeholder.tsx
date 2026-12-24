@@ -1,12 +1,12 @@
 import { cn } from "cn"
 
-import type { Challenge } from "@/api"
+import type { BoardChallenge } from "@/api"
 import { ChallengeCard } from "@/components/challenge-card"
 import { stateColor } from "@/components/state-label"
 import { UntrustedText } from "@/components/untrusted-text"
 
 /** Marks where the card lands, at the size of the card. */
-export function DropPlaceholder({ challenge }: { challenge: Challenge }) {
+export function DropPlaceholder({ challenge }: { challenge: BoardChallenge }) {
   return (
     <li
       aria-hidden="true"

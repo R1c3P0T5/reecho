@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import {
+  type BoardChallenge,
   type Challenge,
   type ChallengeDetails,
   type ChallengeState,
@@ -11,6 +12,7 @@ import {
   moveChallenge,
 } from "@/api"
 import { claimChanges } from "@/claims"
+import { forBoard } from "@/findings"
 import { covers, useLoaded } from "@/hooks/use-loaded"
 import { serverNow } from "@/server-clock"
 
@@ -20,12 +22,12 @@ export function useBoard(competitionId: string) {
     competitionId
   )
   /** Challenges as they will be once the server confirms their move. */
-  const [moving, setMoving] = useState<readonly Challenge[]>([])
+  const [moving, setMoving] = useState<readonly BoardChallenge[]>([])
 
   async function changeChallenge<Answer>(
     id: string,
     request: Promise<Answer>,
-    apply: (challenge: Challenge, answer: Answer) => Challenge
+    apply: (challenge: BoardChallenge, answer: Answer) => BoardChallenge
   ) {
     try {
       await change(request, (board, answer) => ({
@@ -42,7 +44,7 @@ export function useBoard(competitionId: string) {
 
   async function create(details: ChallengeDetails) {
     return change(
-      createChallenge(competitionId, details),
+      createChallenge(competitionId, details).then(forBoard),
       (board, created) => ({
         ...board,
         challenges: [...board.challenges, created],
@@ -50,7 +52,11 @@ export function useBoard(competitionId: string) {
     )
   }
 
-  async function move(challenge: Challenge, to: ChallengeState, note = "") {
+  async function move(
+    challenge: BoardChallenge,
+    to: ChallengeState,
+    note = ""
+  ) {
     const { id, state: from } = challenge
     const expected = {
       ...challenge,
@@ -63,7 +69,7 @@ export function useBoard(competitionId: string) {
       await changeChallenge(
         id,
         moveChallenge(id, { from, to, note }),
-        (_, moved) => moved
+        (_, moved) => forBoard(moved)
       )
     } finally {
       setMoving((all) => all.filter((each) => each !== expected))
@@ -72,7 +78,7 @@ export function useBoard(competitionId: string) {
 
   const changeClaim = (
     request: Promise<Claim>,
-    apply: (challenge: Challenge, claim: Claim) => Challenge,
+    apply: (challenge: BoardChallenge, claim: Claim) => BoardChallenge,
     { id }: Challenge
   ) => changeChallenge(id, request, apply)
 

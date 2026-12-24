@@ -1,23 +1,11 @@
 import { cn } from "cn"
-import {
-  CircleCheckIcon,
-  CircleIcon,
-  CircleSlashIcon,
-  type LucideIcon,
-} from "lucide-react"
 
 import type { FindingStatus } from "@/api"
+import { FindingStatusIcon } from "@/components/finding-status-icon"
 import { useText } from "@/i18n/language"
-
-const icons: Record<FindingStatus, LucideIcon> = {
-  open: CircleIcon,
-  confirmed: CircleCheckIcon,
-  closed: CircleSlashIcon,
-}
 
 export function FindingStatusLabel({ status }: { status: FindingStatus }) {
   const text = useText()
-  const Icon = icons[status]
   return (
     <span
       className={cn(
@@ -25,7 +13,7 @@ export function FindingStatusLabel({ status }: { status: FindingStatus }) {
         status === "confirmed" ? "text-solved" : "text-muted-foreground"
       )}
     >
-      <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      <FindingStatusIcon status={status} />
       {text.findingStatuses[status]}
     </span>
   )

@@ -1,12 +1,12 @@
 import { useState } from "react"
 
-import type { Challenge, ChallengeState } from "@/api"
+import type { BoardChallenge, ChallengeState } from "@/api"
 
 /** Work in progress first. */
 const openingStates: ChallengeState[] = ["doing", "stuck", "review", "open"]
 
 /** Which column a phone shows, because it has room for one. */
-export function useBoardView(challenges: Challenge[]) {
+export function useBoardView(challenges: BoardChallenge[]) {
   const [chosenState, setChosenState] = useState<ChallengeState>()
   const [followedId, setFollowedId] = useState<string>()
 

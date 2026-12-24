@@ -6,44 +6,40 @@ import {
   isGone,
   type RequestError,
 } from "@/api"
-import { type FailedChange, useLateFailure } from "@/hooks/use-late-failure"
+import { useLateFailure } from "@/hooks/use-late-failure"
 
 export type NotedState = "stuck" | "closed"
 
 const takesNote = (state: ChallengeState): state is NotedState =>
   state === "stuck" || state === "closed"
 
-type Question = {
-  challenge: Challenge
+type Question<Kind> = {
+  challenge: Kind
   to: NotedState
   open: boolean
   /** Whether the server refused the move because the challenge had changed. */
   hasConflict: boolean
 }
+type FailedMove<Kind> = { challenge: Kind; failure: RequestError }
 
 /** Asks for a note where the state has one, and moves the challenge at once otherwise. */
-export function useMoves(
+export function useMoves<Kind extends Challenge>(
   /** The challenges as they are now. */
-  challenges: Challenge[],
-  move: (
-    challenge: Challenge,
-    to: ChallengeState,
-    note?: string
-  ) => Promise<void>
+  challenges: Kind[],
+  move: (challenge: Kind, to: ChallengeState, note?: string) => Promise<void>
 ) {
-  const [question, setQuestion] = useState<Question>()
-  const [failed, setFailed] = useState<FailedChange>()
+  const [question, setQuestion] = useState<Question<Kind>>()
+  const [failed, setFailed] = useState<FailedMove<Kind>>()
   const takeOverLate = useLateFailure()
 
-  const latest = (moved: Challenge) =>
-    challenges.find(({ id }) => id === moved.id)
+  const latest = (moved: Kind) => challenges.find(({ id }) => id === moved.id)
 
   // It keeps the state that the user saw, so that the server refuses a move that another member changed.
   const asked = question?.hasConflict
     ? (latest(question.challenge) ?? question.challenge)
     : question?.challenge
 
-  async function requestMove(challenge: Challenge, to: ChallengeState) {
+  async function requestMove(challenge: Kind, to: ChallengeState) {
     setFailed(undefined)
     if (takesNote(to))
       return setQuestion({ challenge, to, open: true, hasConflict: false })
