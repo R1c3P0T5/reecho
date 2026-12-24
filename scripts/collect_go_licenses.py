@@ -6,8 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-LICENSE = re.compile(r"(?:un)?licen[sc]e|copying", re.IGNORECASE)
-NOTICE = re.compile(r"(?:un)?licen[sc]e|copying|copyright|notice|patents", re.IGNORECASE)
+LICENSE = re.compile(r"licen[sc]e|copying", re.IGNORECASE)
+NOTICE = re.compile(r"licen[sc]e|copying|copyright|notice|patents", re.IGNORECASE)
 
 
 def go(*args: str) -> str:
@@ -27,7 +27,7 @@ def module_notices(directory: Path) -> list[Path]:
     return sorted(
         path
         for path in directory.rglob("*")
-        if NOTICE.match(path.name)
+        if NOTICE.search(path.name)
         and path.suffix != ".go"
         and path.is_file()
         and "testdata" not in path.relative_to(directory).parts
@@ -49,7 +49,7 @@ def main(argv: list[str]) -> int:
     unlicensed = []
     for title, directory in linked_modules(binary):
         notices = module_notices(directory)
-        if not any(LICENSE.match(notice.name) for notice in notices if notice.parent == directory):
+        if not any(LICENSE.search(notice.name) for notice in notices if notice.parent == directory):
             unlicensed.append(title)
         sections.append(section(title, directory, notices))
 
