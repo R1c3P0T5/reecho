@@ -1,29 +1,19 @@
-import { useId, useRef, useState } from "react"
+import { useId, useRef } from "react"
 
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogDescription } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useCopy } from "@/hooks/use-copy"
 import { useText } from "@/i18n/language"
 
 export function InviteLink({ token }: { token: string }) {
   const text = useText().inviteCreated
   const inputId = useId()
   const input = useRef<HTMLInputElement>(null)
-  const [outcome, setOutcome] = useState<"copied" | "copyFailed">()
   // The fragment never reaches a server or its log.
   const link = `${location.origin}/invite#${token}`
-
-  async function copy() {
-    try {
-      // Browsers offer the clipboard only over HTTPS and on localhost.
-      await navigator.clipboard.writeText(link)
-      setOutcome("copied")
-    } catch {
-      input.current?.select()
-      setOutcome("copyFailed")
-    }
-  }
+  const { copy, outcome } = useCopy(link, () => input.current?.select())
 
   return (
     <div className="flex flex-col gap-4">
