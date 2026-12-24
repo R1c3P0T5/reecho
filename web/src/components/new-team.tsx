@@ -1,5 +1,5 @@
-import { createTeam } from "@/api"
-import { TeamNameForm } from "@/components/team-name-form"
+import { createTeam, type TeamDetails } from "@/api"
+import { TeamForm } from "@/components/team-form"
 import { TitledDialog } from "@/components/titled-dialog"
 import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
@@ -14,8 +14,8 @@ export function NewTeam({ open, onOpenChange, onCreated }: Props) {
   const text = useText()
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
 
-  async function create(name: string) {
-    const team = await createTeam(name)
+  async function create(details: TeamDetails) {
+    const team = await createTeam(details)
     await onCreated()
     setItemToFocus(itemId("team", team.id))
     onOpenChange(false)
@@ -28,7 +28,7 @@ export function NewTeam({ open, onOpenChange, onCreated }: Props) {
       onOpenChange={onOpenChange}
       elementToFocus={takeItemToFocus}
     >
-      <TeamNameForm
+      <TeamForm
         submitLabel={text.create}
         pendingLabel={text.creating}
         onSubmit={create}

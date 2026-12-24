@@ -17,7 +17,7 @@ export function FormField({ name, label, hint, validate, children }: Props) {
       <Field.Label render={<Label />}>{label}</Field.Label>
       {children}
       {hint && (
-        <Field.Description className="text-muted-foreground data-invalid:hidden">
+        <Field.Description className="wrap-anywhere text-muted-foreground data-invalid:hidden">
           {hint}
         </Field.Description>
       )}

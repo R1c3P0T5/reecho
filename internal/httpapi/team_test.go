@@ -30,7 +30,7 @@ var teamRoutes = []struct {
 	captainOnly bool
 }{
 	{route: "GET /teams/{team}"},
-	{route: "PATCH /teams/{team}", body: `{"name":"Renamed"}`, captainOnly: true},
+	{route: "PATCH /teams/{team}", body: `{"handle":"renamed","name":"Renamed"}`, captainOnly: true},
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},
@@ -58,7 +58,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.admin, "PUT /me/password", `{"current_password":"`+adminPassword+`","new_password":"second horse"}`, nil)
 
 	var other, team model.Team
-	s.must(t, s.admin, "POST /teams", `{"name":"Others"}`, &other)
+	s.must(t, s.admin, "POST /teams", `{"handle":"others","name":"Others"}`, &other)
 	invite := s.invite(t, s.admin, other.ID, 5)
 	s.outsider = s.signUp(t, invite.Token, "outsider")
 	s.captain = s.signUp(t, invite.Token, "captain")
@@ -67,7 +67,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.otherTeamID = other.ID
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"name":"CTF"}`, nil)
 
-	s.must(t, s.captain, "POST /teams", `{"name":"Team"}`, &team)
+	s.must(t, s.captain, "POST /teams", `{"handle":"team","name":"Team"}`, &team)
 	invite = s.invite(t, s.captain, team.ID, 3)
 	s.must(t, s.member, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, nil)
 	var teammate model.Account

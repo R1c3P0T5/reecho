@@ -2,20 +2,31 @@ package service
 
 import (
 	"context"
+	"errors"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
-func (s *Service) CreateTeam(ctx context.Context, actor Actor, name string) (team model.Team, err error) {
+var (
+	ErrInvalidHandle = errors.New(
+		"the handle must be 1 to 32 letters, digits, dots, dashes or underscores, and more than one or two dots")
+	ErrHandleTaken = errors.New("another team has this handle")
+)
+
+// CreateTeam takes the handle and the name of the draft.
+func (s *Service) CreateTeam(ctx context.Context, actor Actor, draft model.Team) (team model.Team, err error) {
 	if err := authorize(actor, createTeam, noRole); err != nil {
 		return model.Team{}, err
 	}
-	if name, err = trimTitle(name); err != nil {
+	if draft.Name, err = trimTitle(draft.Name); err != nil {
 		return model.Team{}, err
 	}
 	err = s.store.Write(ctx, func(tx *store.Tx) error {
-		id, err := tx.CreateTeam(name)
+		if err := checkHandle(tx, draft); err != nil {
+			return err
+		}
+		id, err := tx.CreateTeam(draft)
 		if err != nil {
 			return err
 		}
@@ -39,20 +50,46 @@ func (s *Service) Team(ctx context.Context, actor Actor, teamID string) (team mo
 	return team, err
 }
 
-func (s *Service) RenameTeam(ctx context.Context, actor Actor, teamID string, name string) (team model.Team, err error) {
+func (s *Service) UpdateTeam(
+	ctx context.Context, actor Actor, teamID string, edit model.TeamEdit,
+) (team model.Team, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		if err := authorizeInTeam(tx, actor, renameTeam, teamID); err != nil {
+		if err := authorizeInTeam(tx, actor, editTeam, teamID); err != nil {
 			return err
 		}
-		name, err := trimTitle(name)
-		if err != nil {
+		if team, err = tx.Team(teamID); err != nil {
 			return err
 		}
-		if err := tx.RenameTeam(teamID, name); err != nil {
-			return err
+		if edit.Name != nil {
+			if team.Name, err = trimTitle(*edit.Name); err != nil {
+				return err
+			}
 		}
-		team, err = tx.Team(teamID)
-		return err
+		if edit.Handle != nil {
+			team.Handle = *edit.Handle
+			if err := checkHandle(tx, team); err != nil {
+				return err
+			}
+		}
+		return tx.UpdateTeam(team)
 	})
 	return team, err
+}
+
+func checkHandle(tx *store.Tx, team model.Team) error {
+	// Browsers resolve . and .. in an address.
+	if !namePattern.MatchString(team.Handle) || team.Handle == "." || team.Handle == ".." {
+		return ErrInvalidHandle
+	}
+	owner, err := tx.TeamByHandle(team.Handle)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if owner != team.ID {
+		return ErrHandleTaken
+	}
+	return nil
 }

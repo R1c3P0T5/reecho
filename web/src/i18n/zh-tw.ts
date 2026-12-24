@@ -40,6 +40,9 @@ export const zhTW: Text = {
     password_reused: "新密碼不能與目前的密碼相同。",
     invalid_title:
       "請使用 1 到 64 個字元，至少一個看得見，且不能包含控制字元。",
+    invalid_handle:
+      "請使用 1 到 32 個英文字母、數字、句點、連字號或底線，且不能只有一或兩個句點。",
+    handle_taken: "這個網址名稱已有團隊使用，請換一個。",
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
     last_captain: "團隊至少要有一位隊長，請先將其他隊員設為隊長。",
@@ -101,6 +104,10 @@ export const zhTW: Text = {
   newTeam: "新增團隊",
   teamName: "團隊名稱",
   teamNameMissing: "請輸入團隊名稱。",
+  teamHandle: "網址名稱",
+  teamHandleRule: "1 到 32 個英文字母、數字、句點、連字號或底線。",
+  teamHandleMissing: "請輸入網址名稱。",
+  teamAddress: (handle) => `團隊的網址以 /teams/${handle} 開頭。`,
   save: "儲存",
   edit: "編輯",
   actionsFor: (name) => `${name} 的操作`,

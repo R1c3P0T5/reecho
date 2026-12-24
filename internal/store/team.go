@@ -6,24 +6,29 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-func (t *Tx) CreateTeam(name string) (id string, err error) {
+func (t *Tx) CreateTeam(team model.Team) (id string, err error) {
 	id = newID()
-	return id, t.exec("INSERT INTO teams (id, name) VALUES (?, ?)", id, name)
+	return id, t.exec("INSERT INTO teams (id, handle, name) VALUES (?, ?, ?)", id, team.Handle, team.Name)
 }
 
-func (t *Tx) RenameTeam(teamID, name string) error {
-	return t.exec("UPDATE teams SET name = ? WHERE id = ?", name, teamID)
+func (t *Tx) UpdateTeam(team model.Team) error {
+	return t.exec("UPDATE teams SET handle = ?, name = ? WHERE id = ?", team.Handle, team.Name, team.ID)
 }
 
-func (t *Tx) Team(teamID string) (model.Team, error) {
-	name, err := t.TeamName(teamID)
+func (t *Tx) TeamByHandle(handle string) (teamID string, err error) {
+	err = t.row("SELECT id FROM teams WHERE handle = ?", handle).Scan(&teamID)
+	return teamID, err
+}
+
+func (t *Tx) Team(teamID string) (team model.Team, err error) {
+	err = t.row("SELECT id, handle, name FROM teams WHERE id = ?", teamID).Scan(&team.ID, &team.Handle, &team.Name)
 	if err != nil {
 		return model.Team{}, err
 	}
-	members, err := list(t, scanMember, `SELECT u.id, u.name, m.role, inviter.id, inviter.name
+	team.Members, err = list(t, scanMember, `SELECT u.id, u.name, m.role, inviter.id, inviter.name
 		FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users inviter ON inviter.id = m.invited_by
 		WHERE m.team_id = ? ORDER BY m.role = 'captain' DESC, u.name`, teamID)
-	return model.Team{ID: teamID, Name: name, Members: members}, err
+	return team, err
 }
 
 func scanMember(row scanner, member *model.Member) error {
@@ -42,8 +47,8 @@ func (t *Tx) TeamName(teamID string) (name string, err error) {
 
 func (t *Tx) Memberships(userID string) ([]model.Membership, error) {
 	return list(t, func(row scanner, membership *model.Membership) error {
-		return row.Scan(&membership.TeamID, &membership.TeamName, &membership.Role)
-	}, `SELECT t.id, t.name, m.role
+		return row.Scan(&membership.TeamID, &membership.TeamHandle, &membership.TeamName, &membership.Role)
+	}, `SELECT t.id, t.handle, t.name, m.role
 		FROM memberships m JOIN teams t ON t.id = m.team_id
 		WHERE m.user_id = ? ORDER BY t.name COLLATE NOCASE, t.id`, userID)
 }
