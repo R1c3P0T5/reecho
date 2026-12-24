@@ -17,7 +17,8 @@ type Props = {
 
 export function SidebarMenu({ Icon, label, children, ...props }: Props) {
   return (
-    <DropdownMenu>
+    // A modal menu locks scrolling, which moves the page.
+    <DropdownMenu modal={false}>
       <SidebarItem
         Icon={Icon}
         label={label}

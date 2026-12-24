@@ -15,7 +15,8 @@ type Props = { itemName: string; children: ReactNode }
 export function ActionsMenu({ itemName, children }: Props) {
   const text = useText()
   return (
-    <DropdownMenu>
+    // A modal menu locks scrolling, which moves the page.
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         render={
           <Button
