@@ -184,6 +184,14 @@ export type Challenge = {
   last_change_at: string
 }
 
+/** A challenge as its own page shows it. */
+export type FullChallenge = Challenge & {
+  competition: string
+  description: string
+  /** Changes with every field that an edit can change, except the points. */
+  version: number
+}
+
 export type ChallengeDetails = {
   name: string
   category: string
@@ -340,6 +348,9 @@ export const createChallenge = (
     `/competitions/${competitionId}/challenges`,
     details
   )
+
+export const getChallenge = (id: string) =>
+  requestJson<FullChallenge & Pick<Board, "cursor">>("GET", `/challenges/${id}`)
 
 export const moveChallenge = (
   id: string,

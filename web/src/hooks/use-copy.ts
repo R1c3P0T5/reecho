@@ -1,8 +1,10 @@
 import { useState } from "react"
 
+export type CopyOutcome = "copied" | "copyFailed"
+
 /** Copies the text. Where the browser refuses, `select` lets the user copy it. */
 export function useCopy(text: string, select: () => void) {
-  const [outcome, setOutcome] = useState<"copied" | "copyFailed">()
+  const [outcome, setOutcome] = useState<CopyOutcome>()
 
   async function copy() {
     try {

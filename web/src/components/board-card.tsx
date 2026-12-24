@@ -1,7 +1,9 @@
 import { cn } from "cn"
 import { memo } from "react"
+import { Link, useLocation } from "react-router"
 
 import type { Challenge, ChallengeState } from "@/api"
+import { fromBoard } from "@/board-address"
 import { ActionsMenu } from "@/components/actions-menu"
 import { ChallengeCard } from "@/components/challenge-card"
 import { ClaimActions } from "@/components/claim-actions"
@@ -25,23 +27,27 @@ export const BoardCard = memo(function BoardCard({
   handle,
   onMove,
 }: Props) {
+  const location = useLocation()
   return (
     <li className={cn("relative shrink-0", isLifted && "opacity-35")}>
       <ChallengeCard
         challenge={challenge}
         heading={
           // Covers the whole card, which it drags.
-          <button
+          <Link
             id={cardHandleId(challenge.id)}
-            type="button"
+            to={`/challenges/${challenge.id}`}
+            state={fromBoard(location)}
             aria-describedby="card-keys"
-            className="min-h-0 min-w-0 cursor-grab select-none text-left outline-none [-webkit-touch-callout:none] after:absolute after:inset-0 after:rounded-md hover:after:border hover:after:border-input focus-visible:after:border-2 focus-visible:after:border-ring"
+            // The browser would drag the address.
+            draggable={false}
+            className="select-none text-left outline-none [-webkit-touch-callout:none] after:absolute after:inset-0 after:rounded-md hover:after:border hover:after:border-input focus-visible:after:border-2 focus-visible:after:border-ring"
             onPointerDown={(event) => handle.onPress(event, challenge)}
             onKeyDown={(event) => handle.onKey(event, challenge)}
             onBlur={() => handle.onBlur(challenge)}
           >
             <UntrustedText>{challenge.name}</UntrustedText>
-          </button>
+          </Link>
         }
       />
       <div className="absolute top-1 right-1 text-muted-foreground max-md:top-0 max-md:right-0">
