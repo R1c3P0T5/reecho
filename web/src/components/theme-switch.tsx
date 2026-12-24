@@ -14,12 +14,11 @@ export function ThemeSwitch() {
 
   return (
     <ToggleGroup
-      type="single"
       variant="outline"
       spacing={0}
       aria-label="Theme"
-      value={theme}
-      onValueChange={(value) => value && changeTheme(value as Theme)}
+      value={[theme]}
+      onValueChange={([next]) => next && changeTheme(next as Theme)}
     >
       {themes.map(({ value, label, Icon }) => (
         <ToggleGroupItem
