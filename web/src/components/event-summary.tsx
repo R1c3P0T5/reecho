@@ -1,6 +1,7 @@
 import { actorName, isSameActor } from "@/actors"
 import type { ChallengeEvent, Claim, CloseReason, FindingStatus } from "@/api"
 import type { Field } from "@/challenge-edit"
+import { LinkedText } from "@/components/linked-text"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useLanguage, useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -42,17 +43,29 @@ export function EventSummary({ event, claim }: Props) {
     case "claim_expired":
       return text.events.workExpired
     case "finding_added":
-      return text.events.findingAdded(`#${data.finding}`)
+      return (
+        <LinkedText>{text.events.findingAdded(`#${data.finding}`)}</LinkedText>
+      )
     case "finding_edited":
-      return text.events.findingEdited(`#${data.finding}`)
+      return (
+        <LinkedText>{text.events.findingEdited(`#${data.finding}`)}</LinkedText>
+      )
     case "finding_judged":
-      return text.events.findingJudged[judgementOf(data)](`#${data.finding}`)
+      return (
+        <LinkedText>
+          {text.events.findingJudged[judgementOf(data)](`#${data.finding}`)}
+        </LinkedText>
+      )
     case "verdict_undone":
-      return text.events.verdictUndone(`#${data.finding}`)
+      return (
+        <LinkedText>{text.events.verdictUndone(`#${data.finding}`)}</LinkedText>
+      )
     case "commented":
-      return data.finding
-        ? text.events.commentedOn(`#${data.finding}`)
-        : text.events.commented
+      return data.finding ? (
+        <LinkedText>{text.events.commentedOn(`#${data.finding}`)}</LinkedText>
+      ) : (
+        text.events.commented
+      )
     case "flag_added":
       return text.events.flagAdded
     case "flag_judged":
