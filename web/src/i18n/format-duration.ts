@@ -1,3 +1,4 @@
+import { numberFormatter } from "@/i18n/formatters"
 import type { Language } from "@/i18n/language"
 
 type Unit = "day" | "hour" | "minute"
@@ -5,7 +6,7 @@ type Unit = "day" | "hour" | "minute"
 const minuteMs = 60_000
 
 const formatUnit = (value: number, unit: Unit, language: Language) =>
-  new Intl.NumberFormat(language, {
+  numberFormatter(language, {
     style: "unit",
     unit,
     unitDisplay: "short",
