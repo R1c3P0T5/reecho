@@ -28,6 +28,13 @@ func (t *Tx) UpdateClaim(c model.Claim) error {
 		c.Note, c.Minutes, c.ExpiresAt.Unix(), c.ID)
 }
 
+// RestartClaim gives the active claim of the user on the challenge its minutes again.
+func (t *Tx) RestartClaim(challengeID, userID string) error {
+	return t.exec(`UPDATE claims SET expires_at = ?1 + minutes * 60
+		WHERE challenge_id = ?2 AND user_id = ?3 AND ended_at IS NULL AND expires_at > ?1`,
+		t.now.Unix(), challengeID, userID)
+}
+
 func (t *Tx) EndClaim(claimID string, at time.Time, reason model.ClaimEndReason) error {
 	return t.exec("UPDATE claims SET ended_at = ?, end_reason = ? WHERE id = ?", at.Unix(), reason, claimID)
 }
