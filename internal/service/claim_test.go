@@ -311,3 +311,35 @@ func TestWorkLeavesExpiredClaimToExpire(t *testing.T) {
 		t.Errorf("the expired claim on the solved challenge ended as %s", *reason)
 	}
 }
+
+func TestRemovedMemberClaimsEndInThatTeam(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	member := addUser(t, s, "member")
+	var teams []string
+	var challenges []model.Challenge
+	for _, handle := range []string{"team", "others"} {
+		teamID := addTeamWithHandle(t, s, captain, handle)
+		if _, err := s.JoinTeam(t.Context(), member, addInvite(t, s, captain, teamID)); err != nil {
+			t.Fatal(err)
+		}
+		challenge := createChallenge(t, s, captain, teamID)
+		claimWork(t, s, member, challenge.ID, "Leak libc")
+		claimWork(t, s, captain, challenge.ID, "Read the binary")
+		teams, challenges = append(teams, teamID), append(challenges, challenge)
+	}
+	if err := s.RemoveMember(t.Context(), captain, teams[0], member.user.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	for i, want := range []int{1, 2} {
+		board, err := s.Board(t.Context(), captain, challenges[i].CompetitionID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		claims := board.Challenges[0].Claims
+		if len(claims) != want || claims[want-1].Actor.User.ID != captain.user.ID {
+			t.Errorf("the board of team %d shows claims %+v, want %d with the captain's last", i+1, claims, want)
+		}
+	}
+}

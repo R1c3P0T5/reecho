@@ -49,6 +49,14 @@ func (t *Tx) EndClaims(challengeID string, reason model.ClaimEndReason) error {
 		WHERE challenge_id = ?3 AND ended_at IS NULL AND expires_at > ?1`, t.now.Unix(), reason, challengeID)
 }
 
+// EndClaimsOfUser ends the active claims of the user in the team.
+func (t *Tx) EndClaimsOfUser(teamID, userID string, reason model.ClaimEndReason) error {
+	return t.exec(`UPDATE claims SET ended_at = ?1, end_reason = ?2
+		WHERE user_id = ?3 AND ended_at IS NULL AND expires_at > ?1 AND challenge_id IN (
+			SELECT h.id FROM challenges h JOIN competitions c ON c.id = h.competition_id WHERE c.team_id = ?4)`,
+		t.now.Unix(), reason, userID, teamID)
+}
+
 func (t *Tx) Claim(claimID string) (claim model.Claim, err error) {
 	err = scanClaim(t.row(selectClaims+"WHERE cl.id = ?2", t.now.Unix(), claimID), &claim)
 	return claim, err

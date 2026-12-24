@@ -67,6 +67,9 @@ func (s *Service) RemoveMember(ctx context.Context, actor Actor, teamID, userID 
 		if err := unassignRemovedMember(tx, actor, teamID, userID); err != nil {
 			return err
 		}
+		if err := tx.EndClaimsOfUser(teamID, userID, model.ClaimLeft); err != nil {
+			return err
+		}
 		return requireCaptain(tx, teamID)
 	})
 }

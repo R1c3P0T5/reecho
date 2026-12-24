@@ -7,7 +7,7 @@ CREATE TABLE claims (
     started_at   INTEGER NOT NULL,
     expires_at   INTEGER NOT NULL,
     ended_at     INTEGER,
-    end_reason   TEXT    CHECK (end_reason IN ('released', 'expired', 'solved', 'closed')),
+    end_reason   TEXT    CHECK (end_reason IN ('released', 'expired', 'solved', 'closed', 'left')),
     result       TEXT    NOT NULL,
     CHECK ((ended_at IS NULL) = (end_reason IS NULL))
 ) STRICT;
