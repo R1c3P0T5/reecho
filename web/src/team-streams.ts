@@ -1,3 +1,5 @@
+import type { Actor } from "@/api"
+
 export type TeamEventType =
   | "team_changed"
   | "member_changed"
@@ -36,6 +38,7 @@ export type TeamEvent = {
   competition?: string | null
   /** The ID of the challenge that the event is about. */
   challenge?: string | null
+  actor?: Actor
 }
 
 export type TabReport = { teamIds: string[]; visible: boolean }
@@ -159,8 +162,8 @@ export class TeamStreams {
         retryMs = firstRetryMs
       }
       source.onmessage = ({ data, lastEventId }) => {
-        const { type, competition, challenge } = JSON.parse(data)
-        receive({ type, competition, challenge }, lastEventId)
+        const { type, competition, challenge, actor } = JSON.parse(data)
+        receive({ type, competition, challenge, actor }, lastEventId)
       }
       source.addEventListener("reset", ({ lastEventId }) =>
         receive(

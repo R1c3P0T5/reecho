@@ -6,15 +6,8 @@ const memberEvents: readonly TeamEventType[] = [
   "agent_revoked",
 ]
 
-/** They change nothing of a challenge but its state, its people and what is written about it. */
-const progressEvents: readonly TeamEventType[] = [
-  "challenge_moved",
-  "assigned",
-  "unassigned",
-  "claimed",
-  "claim_renewed",
-  "claim_released",
-  "claim_expired",
+/** They change what is written about a challenge, and restart the claim of their author. */
+const writingEvents: readonly TeamEventType[] = [
   "finding_added",
   "finding_edited",
   "finding_judged",
@@ -32,6 +25,11 @@ export const changesBoard = (event: TeamEvent, competitionId: string) =>
 export const changesChallenge = (event: TeamEvent, challengeId: string) =>
   event.challenge === challengeId || memberEvents.includes(event.type)
 
-/** Whether an event can change the competition or the details of its challenges. */
-export const changesDetails = (event: TeamEvent, competitionId: string) =>
-  event.competition === competitionId && !progressEvents.includes(event.type)
+/** Whether an event can change the competition, its challenges or what the user works on. */
+export const changesOwnWork = (
+  event: TeamEvent,
+  competitionId: string,
+  userId: string
+) =>
+  changesBoard(event, competitionId) &&
+  (!writingEvents.includes(event.type) || event.actor?.user.id === userId)

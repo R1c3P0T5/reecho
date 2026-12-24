@@ -23,7 +23,7 @@ import {
   type VerdictDetails,
 } from "@/api"
 import { claimChanges } from "@/claims"
-import { withComment, withFinding } from "@/findings"
+import { forBoard, withComment, withFinding } from "@/findings"
 import { covers, type Loaded, useLoaded } from "@/hooks/use-loaded"
 
 async function loadChallenge(id: string) {
@@ -47,9 +47,12 @@ function withBoard(
   if (loaded.state !== "loaded") return loaded
   if (board.state !== "loaded") return board
   const { challenge } = loaded.value
-  const { competition, challenges } = board.value
+  const { competition } = board.value
   // The board of the last page stays until the next one is requested.
   if (competition.id !== challenge.competition) return { state: "loading" }
+  const challenges = board.value.challenges.map((each) =>
+    each.id === challenge.id ? forBoard(challenge) : each
+  )
   return { state: "loaded", value: { challenge, competition, challenges } }
 }
 
