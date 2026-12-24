@@ -35,6 +35,10 @@ var teamRoutes = []struct {
 	{route: "DELETE /invites/{invite}", captainOnly: true},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
+	{route: "GET /teams/{team}/competitions"},
+	{route: "POST /teams/{team}/competitions", body: `{"name":"CTF"}`},
+	{route: "PATCH /competitions/{competition}", body: `{"name":"Renamed","starts_at":null,"ends_at":null}`},
+	{route: "DELETE /competitions/{competition}", captainOnly: true},
 }
 
 // teamServer has a team with a captain, two members and one of each object.
@@ -60,8 +64,11 @@ func newTeamServer(t *testing.T) teamServer {
 	s.member = s.signUp(t, invite.Token, "member")
 	s.teammate = s.signUp(t, invite.Token, "teammate")
 	s.otherTeamID = other.ID
-	// Keeps the ID of the next invite apart from the ID of its team.
+	// The other team has enough objects that no two objects of the team share an ID.
 	s.invite(t, s.admin, other.ID, 1)
+	for range 3 {
+		s.must(t, s.admin, fmt.Sprintf("POST /teams/%d/competitions", other.ID), `{"name":"CTF"}`, nil)
+	}
 
 	s.must(t, s.captain, "POST /teams", `{"name":"Team"}`, &team)
 	invite = s.invite(t, s.captain, team.ID, 3)
@@ -69,8 +76,12 @@ func newTeamServer(t *testing.T) teamServer {
 	var teammate model.Account
 	s.must(t, s.teammate, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, &teammate)
 
+	var competition model.Competition
+	s.must(t, s.member, fmt.Sprintf("POST /teams/%d/competitions", team.ID), `{"name":"CTF"}`, &competition)
+
 	s.ids = strings.NewReplacer(
-		"{team}", fmt.Sprint(team.ID), "{user}", fmt.Sprint(teammate.ID), "{invite}", fmt.Sprint(invite.ID),
+		"{team}", fmt.Sprint(team.ID), "{user}", fmt.Sprint(teammate.ID),
+		"{invite}", fmt.Sprint(invite.ID), "{competition}", fmt.Sprint(competition.ID),
 	)
 	return s
 }
@@ -120,7 +131,7 @@ func (s teamServer) must(t *testing.T, by *http.Cookie, route, body string, resu
 func (s teamServer) otherTeam(t *testing.T) string {
 	t.Helper()
 	var seen strings.Builder
-	for _, path := range []string{"", "/invites"} {
+	for _, path := range []string{"", "/invites", "/competitions"} {
 		status, answer := s.call(t, s.admin, fmt.Sprintf("GET /teams/%d%s", s.otherTeamID, path), "")
 		if status != http.StatusOK {
 			t.Fatalf("the other team answered %d %s", status, answer)
@@ -133,7 +144,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
-	missing := strings.NewReplacer("{team}", "999", "{user}", "999", "{invite}", "999")
+	missing := strings.NewReplacer("{team}", "999", "{user}", "999", "{invite}", "999", "{competition}", "999")
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
 		_, notFound := s.call(t, s.captain, missing.Replace(r.route), r.body)
