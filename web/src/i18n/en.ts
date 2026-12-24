@@ -140,6 +140,7 @@ export const en = {
     collapsed: "Always collapsed",
   },
   competitions: "Competitions",
+  recentCompetitions: "Recent competitions",
   toCompetitions: "Go to the competitions",
   noCompetitions: "No competitions yet.",
   phase: {

@@ -5,6 +5,10 @@ type Listener = (event: TeamEvent) => void
 
 const listenersOfTeam = new Map<string, Set<Listener>>()
 const anyTeamListeners = new Set<Listener>()
+/** The position of the last event of each team that reached this tab. */
+const lastSeqs = new Map<string, number>()
+
+export const lastSeqOf = (teamId: string) => lastSeqs.get(teamId)
 
 let sendReport: ((report: TabReport) => void) | undefined
 let reportPending = false
@@ -29,6 +33,7 @@ export function onTeamEvent(teamId: string, listener: Listener) {
 }
 
 function notify(teamId: string, event: TeamEvent) {
+  if (event.seq) lastSeqs.set(teamId, event.seq)
   const listeners = listenersOfTeam.get(teamId)
   if (!listeners) return
   for (const listener of [...listeners, ...anyTeamListeners]) listener(event)
@@ -52,7 +57,10 @@ function report() {
     addEventListener("focus", report)
   }
   sendReport({
-    teamIds: [...listenersOfTeam.keys()],
+    // The sidebar follows every team, so those that the page shows have more listeners.
+    teamIds: [...listenersOfTeam]
+      .sort(([, a], [, b]) => b.size - a.size)
+      .map(([teamId]) => teamId),
     visible: document.visibilityState === "visible",
   })
 }

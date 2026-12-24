@@ -133,6 +133,7 @@ export const zhTW: Text = {
     collapsed: "固定收合",
   },
   competitions: "比賽",
+  recentCompetitions: "最近的比賽",
   toCompetitions: "前往比賽列表",
   noCompetitions: "還沒有比賽。",
   phase: {

@@ -1,15 +1,24 @@
 import { ScrollTextIcon, SettingsIcon, TrophyIcon } from "lucide-react"
 import { NavLink } from "react-router"
 
-import type { Membership } from "@/api"
+import type { Competition, Membership } from "@/api"
+import { SidebarCompetitions } from "@/components/sidebar-competitions"
 import { SidebarItem } from "@/components/sidebar-item"
 import { SidebarSection } from "@/components/sidebar-section"
 import { TeamSidebarItem } from "@/components/team-sidebar-item"
 import { useText } from "@/i18n/language"
 
-type Props = { teams: Membership[]; isAdministrator: boolean }
+type Props = {
+  teams: Membership[]
+  isAdministrator: boolean
+  competitions: Competition[]
+}
 
-export function MainNavigation({ teams, isAdministrator }: Props) {
+export function MainNavigation({
+  teams,
+  isAdministrator,
+  competitions,
+}: Props) {
   const text = useText()
   return (
     <nav
@@ -52,6 +61,11 @@ export function MainNavigation({ teams, isAdministrator }: Props) {
           </li>
         )}
       </ul>
+      <SidebarCompetitions
+        title={text.recentCompetitions}
+        competitions={competitions}
+        teams={teams}
+      />
     </nav>
   )
 }
