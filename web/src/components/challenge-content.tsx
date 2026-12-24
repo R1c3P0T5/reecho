@@ -6,12 +6,14 @@ import { categoriesOf } from "@/categories"
 import { Activity } from "@/components/activity"
 import { ChallengeActions } from "@/components/challenge-actions"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
+import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { ChallengeTimeline } from "@/components/challenge-timeline"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
 import { CurrentWork } from "@/components/current-work"
 import { EditChallenge } from "@/components/edit-challenge"
+import { FindingControls } from "@/components/finding-controls"
 import { Findings } from "@/components/findings"
 import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
@@ -50,9 +52,9 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
     <Connection connection={challenge.connection} />
   )
   const currentWork = (
-    <fieldset disabled={isDeleted} className="min-w-0">
+    <ChallengeFieldset>
       <CurrentWork challenge={challenge} />
-    </fieldset>
+    </ChallengeFieldset>
   )
   const listed = challenge.findings.map(({ number }) => number).join()
   // Every text with a link renders again when the set changes.
@@ -78,7 +80,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
         >
           <div className="page-split border-b pb-8">
             <div className="flex min-w-0 flex-col gap-6">
-              <fieldset disabled={isDeleted} className="min-w-0">
+              <ChallengeFieldset>
                 <ChallengeHeader
                   challenge={challenge}
                   actions={<ChallengeActions challenge={challenge} />}
@@ -93,7 +95,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                   onAssign={control.assign}
                   onUnassign={control.unassign}
                 />
-              </fieldset>
+              </ChallengeFieldset>
               {!isWide && connection}
               <section aria-labelledby={descriptionId}>
                 <h2 id={descriptionId} className="sr-only">
@@ -115,7 +117,15 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                 competition={competition}
                 challenge={challenge}
               />
-              <Findings findings={challenge.findings} />
+              <FindingControls
+                challenge={challenge}
+                onEdit={control.editFinding}
+              >
+                <Findings
+                  findings={challenge.findings}
+                  onAdd={control.addFinding}
+                />
+              </FindingControls>
             </div>
             <aside className="flex min-w-0 flex-col gap-8">
               {isWide && currentWork}

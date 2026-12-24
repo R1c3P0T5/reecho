@@ -1,7 +1,21 @@
-import type { Finding, FindingStatus, Verdict } from "@/api"
+import type { Finding, FindingStatus, FullChallenge, Verdict } from "@/api"
 import type { Text } from "@/i18n/en"
 
 export const findingElementId = (number: number) => `finding-${number}`
+
+export const findingLabel = (finding: Finding | undefined, number: number) =>
+  `#${number} ${finding?.title ?? ""}`
+
+export const withFinding = (
+  challenge: FullChallenge,
+  finding: Finding
+): FullChallenge => ({
+  ...challenge,
+  findings: [
+    ...challenge.findings.filter(({ number }) => number !== finding.number),
+    finding,
+  ].sort((a, b) => a.number - b.number),
+})
 
 /** The findings that build on this one. */
 export const followersOf = ({ number }: Finding, findings: Finding[]) =>

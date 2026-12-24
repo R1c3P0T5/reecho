@@ -32,7 +32,7 @@ export function ConfirmDialog({ open, onOpenChange, ...question }: Props) {
     <AlertDialog open={open} onOpenChange={changeOpen}>
       <AlertDialogContent
         finalFocus={question.elementToFocus}
-        className="p-6 text-sm"
+        className="border border-input p-6 text-sm shadow-xl"
       >
         <DialogLock value={lock}>
           <Question {...question} />

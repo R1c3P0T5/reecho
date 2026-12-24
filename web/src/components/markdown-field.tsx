@@ -15,6 +15,7 @@ type Props = {
   maxBytes: number
   /** The level of the heading that the text belongs to. */
   headingsBelow: number
+  onChange?: (text: string) => void
 }
 
 export function MarkdownField({
@@ -24,6 +25,7 @@ export function MarkdownField({
   missing,
   maxBytes,
   headingsBelow,
+  onChange,
 }: Props) {
   const text = useText().editor
   const [value, setValue] = useState(defaultValue)
@@ -49,7 +51,10 @@ export function MarkdownField({
     >
       <MarkdownEditor
         value={value}
-        onChange={setValue}
+        onChange={(next) => {
+          setValue(next)
+          onChange?.(next)
+        }}
         required={missing !== undefined}
         headingsBelow={headingsBelow}
       />
