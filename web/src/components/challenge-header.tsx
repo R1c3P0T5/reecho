@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router"
 import type { Challenge, ChallengeState, FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
 import { Assignees } from "@/components/assignees"
+import { LinkedNote } from "@/components/linked-note"
 import { PageHeading } from "@/components/page-heading"
 import { StateMenu } from "@/components/state-menu"
 import { TimeSince } from "@/components/time-since"
@@ -66,7 +67,7 @@ export function ChallengeHeader({
       </div>
       {state_note && (
         <p className="wrap-anywhere self-start text-pretty rounded-md bg-card px-3 py-2">
-          <UntrustedText>{state_note}</UntrustedText>
+          <LinkedNote>{state_note}</LinkedNote>
         </p>
       )}
     </header>

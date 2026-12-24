@@ -1,5 +1,6 @@
 import type { MarkedToken, Token, Tokens } from "marked"
 
+import { LinkedText } from "@/components/linked-text"
 import { OutsideLink } from "@/components/outside-link"
 import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
@@ -53,6 +54,10 @@ function ImageName({ image }: { image: Tokens.Image }) {
   return name ? text.imageNamed(name) : text.image
 }
 
+function PlainText({ text, inLink }: { text: string; inLink: boolean }) {
+  return inLink ? text : <LinkedText>{text}</LinkedText>
+}
+
 type Props = {
   tokens: Token[]
   /** A link cannot contain another one. */
@@ -63,8 +68,13 @@ export function MarkdownInline({ tokens, inLink = false }: Props) {
   return inOrder(tokens as MarkedToken[], (token) => {
     switch (token.type) {
       case "text":
-        return visibleLines(
-          token.escaped ? token.text : decodeCharacterReferences(token.text)
+        return (
+          <PlainText
+            text={visibleLines(
+              token.escaped ? token.text : decodeCharacterReferences(token.text)
+            )}
+            inLink={inLink}
+          />
         )
       case "escape":
         return visibleLines(token.text)
