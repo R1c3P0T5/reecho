@@ -35,6 +35,7 @@ export function TeamCompetitions({ team }: { team: Membership }) {
                 <CompetitionItem
                   key={competition.id}
                   competition={competition}
+                  team={team}
                   onChanged={reload}
                 />
               ))}

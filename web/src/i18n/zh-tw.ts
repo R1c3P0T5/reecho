@@ -41,6 +41,7 @@ export const zhTW: Text = {
     invalid_title:
       "請使用 1 到 64 個字元，至少一個看得見，且不能包含控制字元。",
     invalid_times: "結束時間必須晚於開始時間。",
+    action_not_allowed: "只有隊長可以執行這項操作。",
     not_found: "這個項目已不存在，或你已不在團隊中。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
@@ -103,5 +104,11 @@ export const zhTW: Text = {
   dateTimeUnreadable: "請輸入日期與時間，例如 2026-12-24 18:00。",
   timesHint: (timeZone) => `時區為 ${timeZone}。時間未定時可以留空。`,
   openCalendar: (label) => `選擇${label}日期`,
+  delete: "刪除",
+  deleting: "刪除中",
+  deleteCompetition: {
+    title: "刪除這場比賽？",
+    consequence: "整個團隊都會看不到這場比賽，而且無法復原。",
+  },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

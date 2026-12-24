@@ -97,6 +97,15 @@ async function requestJson<T>(method: string, path: string, body?: unknown) {
   }
 }
 
+/** Counts an object that is gone already as deleted. */
+async function requestDeletion(path: string) {
+  try {
+    await request("DELETE", path)
+  } catch (error) {
+    if (!isGone(error)) throw error
+  }
+}
+
 export const getMe = () => requestJson<User>("GET", "/me")
 
 export const logIn = (name: string, password: string) =>
@@ -123,3 +132,6 @@ export const createCompetition = (
 
 export const updateCompetition = (id: number, details: CompetitionDetails) =>
   requestJson<Competition>("PATCH", `/competitions/${id}`, details)
+
+export const deleteCompetition = (id: number) =>
+  requestDeletion(`/competitions/${id}`)
