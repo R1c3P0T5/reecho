@@ -22,22 +22,40 @@ export function CompetitionItem({ competition, team, onChanged }: Props) {
     <li
       id={itemId("competition", competition.id)}
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 lg:grid-cols-[minmax(0,1fr)_6rem_22rem_auto]",
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 lg:grid-cols-[minmax(0,1fr)_6rem_22rem_auto] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_6rem_19rem_7rem_auto]",
         phase === "over" && "text-muted-foreground"
       )}
     >
-      <p className="wrap-anywhere font-medium">
-        <UntrustedText>{competition.name}</UntrustedText>
-      </p>
-      <div className="col-start-1 flex flex-col gap-x-4 sm:flex-row lg:contents">
-        <p className={cn(phase !== "running" && "text-muted-foreground")}>
-          {text.phase[phase]}
+      <div className="wrap-anywhere xl:contents">
+        <p className="font-medium">
+          <UntrustedText>{competition.name}</UntrustedText>
         </p>
         <p className="text-muted-foreground">
-          <CompetitionTimes {...competition} />
+          <span className="sr-only">{text.handle} </span>
+          <UntrustedText>{competition.handle}</UntrustedText>
         </p>
       </div>
-      <div className="col-start-2 row-span-2 row-start-1 lg:col-start-4 lg:row-span-1">
+      <div className="col-start-1 flex flex-col gap-x-4 sm:flex-row lg:contents">
+        <p
+          className={cn(
+            "lg:col-start-2 xl:col-start-3",
+            phase !== "running" && "text-muted-foreground"
+          )}
+        >
+          {text.phase[phase]}
+        </p>
+        {(competition.starts_at || competition.ends_at) && (
+          <p className="text-muted-foreground lg:col-start-3 xl:col-start-4">
+            <CompetitionTimes {...competition} />
+          </p>
+        )}
+        {competition.total > 0 && (
+          <p className="text-right text-muted-foreground tabular-nums max-xl:hidden xl:col-start-5">
+            {text.solvedOf(competition.solved, competition.total)}
+          </p>
+        )}
+      </div>
+      <div className="col-start-2 row-span-2 row-start-1 lg:col-start-4 lg:row-span-1 xl:col-start-6">
         <CompetitionActions
           competition={competition}
           team={team}

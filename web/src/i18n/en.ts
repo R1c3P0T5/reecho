@@ -95,6 +95,7 @@ export const en = {
     running: "Running",
     over: "Ended",
   },
+  solvedOf: (solved: number, total: number) => `${solved} / ${total} solved`,
   starts: "Starts",
   ends: "Ends",
   noTeam: {

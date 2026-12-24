@@ -72,7 +72,13 @@ export type CompetitionDetails = {
   ends_at: string | null
 }
 
-export type Competition = CompetitionDetails & { id: string; team_id: string }
+/** Solved and total count challenges. */
+export type Competition = CompetitionDetails & {
+  id: string
+  team_id: string
+  solved: number
+  total: number
+}
 
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
