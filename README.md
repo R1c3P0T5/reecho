@@ -34,7 +34,7 @@ While the database has no account, `reecho serve` creates a system administrator
 | Variable | Value | Default |
 | --- | --- | --- |
 | `REECHO_ADMIN_NAME` | 1 to 32 letters, digits, dots, dashes or underscores | `admin` |
-| `REECHO_ADMIN_PASSWORD` | 15 characters to 1024 bytes, never printed | Random, printed once to standard output |
+| `REECHO_ADMIN_PASSWORD` | 8 characters to 1024 bytes, never printed | Random, printed once to standard output |
 
 The password must be changed at the first login.
 
@@ -47,7 +47,7 @@ curl --cookie-jar cookies.txt --json @- http://127.0.0.1:8080/api/v1/session <<'
 {"name": "admin", "password": "the password from the first run"}
 EOF
 curl --cookie cookies.txt --request PUT --json @- http://127.0.0.1:8080/api/v1/me/password <<'EOF'
-{"current_password": "the password from the first run", "new_password": "at least 15 characters"}
+{"current_password": "the password from the first run", "new_password": "at least 8 characters"}
 EOF
 ```
 
