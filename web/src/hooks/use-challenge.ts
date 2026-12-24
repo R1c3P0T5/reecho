@@ -66,6 +66,9 @@ export function useChallenge(id: string) {
   const unassign = (userId: string) =>
     show(unassignChallenge(id, userId).then(() => getChallenge(id)))
 
+  const hasSeen = (seq: number) =>
+    loaded.state === "loaded" && loaded.value.cursor >= seq
+
   const shown = isDeleted ? lastLoaded : loaded
   const challenges = shown.state === "loaded" ? shown.value.challenges : []
   return {
@@ -75,6 +78,7 @@ export function useChallenge(id: string) {
     retry,
     refresh,
     refreshFailure: isDeleted ? undefined : refreshFailure,
+    hasSeen,
     edit,
     move,
     assign,

@@ -1,4 +1,5 @@
 import type { FullChallenge } from "@/api"
+import { boardEvents } from "@/board-events"
 import { Activity } from "@/components/activity"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
 import { ChallengeHeader } from "@/components/challenge-header"
@@ -7,13 +8,19 @@ import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
 import type { ChallengeControl } from "@/hooks/use-challenge"
+import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 
-type Props = { challenge: FullChallenge; control: ChallengeControl }
+type Props = {
+  teamId: string
+  challenge: FullChallenge
+  control: ChallengeControl
+}
 
-export function ChallengeContent({ challenge, control }: Props) {
+export function ChallengeContent({ teamId, challenge, control }: Props) {
   const text = useText()
-  const { isDeleted, refresh, refreshFailure } = control
+  const { isDeleted, refresh, refreshFailure, hasSeen } = control
+  useTeamEvents(teamId, boardEvents, refresh, hasSeen)
   return (
     <PageContent>
       {isDeleted && <ChallengeDeleted />}
