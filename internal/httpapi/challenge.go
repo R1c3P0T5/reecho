@@ -73,7 +73,18 @@ type challengeWithCursorOutput struct {
 	}
 }
 
+type boardOutput struct {
+	Body model.Board
+}
+
 func (v v1) registerChallenges(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "get-board",
+		Method:      http.MethodGet,
+		Path:        "/competitions/{competition}/board",
+		Summary:     "Get a competition and all its challenges",
+		Errors:      teamErrors,
+	}, v.board)
 	huma.Register(api, huma.Operation{
 		OperationID:   "create-challenge",
 		Method:        http.MethodPost,
@@ -110,6 +121,14 @@ func (v v1) registerChallenges(api huma.API) {
 		Summary:     "Delete a challenge",
 		Errors:      teamErrors,
 	}, v.deleteChallenge)
+}
+
+func (v v1) board(ctx context.Context, input *competitionInput) (*boardOutput, error) {
+	board, err := v.service.Board(ctx, actorFrom(ctx), input.CompetitionID)
+	if err != nil {
+		return nil, err
+	}
+	return &boardOutput{Body: board}, nil
 }
 
 func (v v1) createChallenge(ctx context.Context, input *createChallengeInput) (*challengeOutput, error) {

@@ -23,6 +23,20 @@ type ChallengeSummary struct {
 	LastChangeAt time.Time      `json:"last_change_at"`
 }
 
+type Board struct {
+	Cursor      int64              `json:"cursor"`
+	Competition BoardCompetition   `json:"competition"`
+	Challenges  []ChallengeSummary `json:"challenges"`
+}
+
+type BoardCompetition struct {
+	ID       string     `json:"id"`
+	TeamID   string     `json:"team_id"`
+	Name     string     `json:"name"`
+	StartsAt *time.Time `json:"starts_at"`
+	EndsAt   *time.Time `json:"ends_at"`
+}
+
 // Challenge has a version that changes with the name, category, description and connection, but not with the points.
 type Challenge struct {
 	ChallengeSummary

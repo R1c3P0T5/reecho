@@ -45,6 +45,25 @@ func (s *Service) Challenge(
 	return challenge, cursor, err
 }
 
+func (s *Service) Board(ctx context.Context, actor Actor, competitionID string) (board model.Board, err error) {
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		competition, err := authorizeCompetition(tx, actor, viewTeam, competitionID)
+		if err != nil {
+			return err
+		}
+		board.Competition = model.BoardCompetition{
+			ID: competition.ID, TeamID: competition.TeamID, Name: competition.Name,
+			StartsAt: competition.StartsAt, EndsAt: competition.EndsAt,
+		}
+		if board.Cursor, err = tx.LastSeq(competition.TeamID); err != nil {
+			return err
+		}
+		board.Challenges, err = tx.Challenges(competitionID)
+		return err
+	})
+	return board, err
+}
+
 // CreateChallenge uses the competition, name, category, points, connection and description of the draft.
 func (s *Service) CreateChallenge(
 	ctx context.Context, actor Actor, draft model.Challenge,
