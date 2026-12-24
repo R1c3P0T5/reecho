@@ -36,9 +36,10 @@ func newService(t *testing.T) *service.Service {
 }
 
 type request struct {
-	method, path, body string
-	peer, forwardedFor string
-	cookie             *http.Cookie
+	method, path, body  string
+	peer, forwardedFor  string
+	cookie              *http.Cookie
+	authorization, site string
 }
 
 func send(t *testing.T, server http.Handler, r request) *httptest.ResponseRecorder {
@@ -52,6 +53,12 @@ func send(t *testing.T, server http.Handler, r request) *httptest.ResponseRecord
 	}
 	if r.cookie != nil {
 		httpRequest.AddCookie(r.cookie)
+	}
+	if r.authorization != "" {
+		httpRequest.Header.Set("Authorization", r.authorization)
+	}
+	if r.site != "" {
+		httpRequest.Header.Set("Sec-Fetch-Site", r.site)
 	}
 	response := httptest.NewRecorder()
 	server.ServeHTTP(response, httpRequest)

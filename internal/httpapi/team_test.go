@@ -30,17 +30,18 @@ var teamRoutes = []struct {
 	route       string
 	body        string
 	captainOnly bool
+	noAgents    bool
 }{
 	{route: "GET /teams/{team}"},
 	{route: "PATCH /teams/{team}", body: `{"handle":"renamed","name":"Renamed"}`, captainOnly: true},
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},
-	{route: "GET /teams/{team}/agents"},
-	{route: "POST /teams/{team}/agents", body: `{"name":"laptop"}`},
-	{route: "DELETE /agents/{agent}"},
-	{route: "PUT /challenges/{challenge}/assignees/{user}"},
-	{route: "DELETE /challenges/{challenge}/assignees/{user}"},
+	{route: "GET /teams/{team}/agents", noAgents: true},
+	{route: "POST /teams/{team}/agents", body: `{"name":"laptop"}`, noAgents: true},
+	{route: "DELETE /agents/{agent}", noAgents: true},
+	{route: "PUT /challenges/{challenge}/assignees/{user}", noAgents: true},
+	{route: "DELETE /challenges/{challenge}/assignees/{user}", noAgents: true},
 	{route: "POST /challenges/{challenge}/claims", body: `{"note":"Leak libc"}`},
 	{route: "POST /claims/{claim}/renew"},
 	{route: "POST /claims/{claim}/release", body: `{"result":"Leaked"}`},
@@ -58,8 +59,8 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/events"},
 	{route: "GET /teams/{team}/events?challenge={otherChallenge}"},
 	{route: "GET /teams/{team}/competitions"},
-	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`},
-	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`},
+	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`, noAgents: true},
+	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`, noAgents: true},
 	{route: "GET /competitions/{competition}"},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "GET /competitions/{competition}/claims"},
@@ -67,7 +68,7 @@ var teamRoutes = []struct {
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
 	{route: "PATCH /challenges/{challenge}", body: `{"version":1,"name":"Baby pwn 2"}`},
-	{route: "PUT /challenges/{challenge}/state", body: `{"from":"doing","to":"solved"}`},
+	{route: "PUT /challenges/{challenge}/state", body: `{"from":"doing","to":"solved"}`, noAgents: true},
 	{route: "GET /challenges/{challenge}/events"},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
@@ -79,6 +80,8 @@ type teamServer struct {
 	http.Handler
 	admin, outsider, captain, member, teammate *http.Cookie
 	ids, otherIDs                              *strings.Replacer
+	// The owner of each token is the captain, who is a member of the other team.
+	agent, readOnlyAgent, otherTeamAgent, otherCompetitionAgent string
 }
 
 func newTeamServer(t *testing.T) teamServer {
@@ -105,6 +108,7 @@ func newTeamServer(t *testing.T) teamServer {
 		`{"version":2,"status":"confirmed","note":"Others saw it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/comments", `{"text":"Others agree","finding":1}`, nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
+	s.otherTeamAgent = s.addAgent(t, s.captain, other.ID, `{"name":"Others tablet"}`)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)
@@ -117,6 +121,11 @@ func newTeamServer(t *testing.T) teamServer {
 
 	var competition model.Competition
 	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"handle":"ctf","name":"CTF"}`, &competition)
+	var secondCompetition model.Competition
+	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"handle":"second","name":"Second CTF"}`, &secondCompetition)
+	s.agent = s.addAgent(t, s.captain, team.ID, `{"name":"writer"}`)
+	s.readOnlyAgent = s.addAgent(t, s.captain, team.ID, `{"name":"reader","read_only":true}`)
+	s.otherCompetitionAgent = s.addAgent(t, s.captain, team.ID, `{"name":"second","competition":"`+secondCompetition.ID+`"}`)
 	var challenge model.Challenge
 	s.must(t, s.member, "POST /competitions/"+competition.ID+"/challenges", `{"name":"Baby pwn"}`, &challenge)
 	// The teammate has an assignment in both teams.
@@ -148,6 +157,14 @@ func (s teamServer) invite(t *testing.T, by *http.Cookie, teamID string, uses in
 	return invite
 }
 
+// addAgent returns the value of the Authorization header.
+func (s teamServer) addAgent(t *testing.T, by *http.Cookie, teamID, body string) string {
+	t.Helper()
+	var agent createdAgent
+	s.must(t, by, "POST /teams/"+teamID+"/agents", body, &agent)
+	return "Bearer " + agent.Token
+}
+
 func (s teamServer) signUp(t *testing.T, token, name string) *http.Cookie {
 	t.Helper()
 	body := `{"token":"` + token + `","name":"` + name + `","password":"correct horse"}`
@@ -160,8 +177,14 @@ func (s teamServer) signUp(t *testing.T, token, name string) *http.Cookie {
 
 func (s teamServer) call(t *testing.T, by *http.Cookie, route, body string) (status int, answer string) {
 	t.Helper()
+	return s.callAs(t, request{cookie: by}, route, body)
+}
+
+func (s teamServer) callAs(t *testing.T, by request, route, body string) (status int, answer string) {
+	t.Helper()
 	method, path, _ := strings.Cut(route, " ")
-	response := send(t, s, request{method: method, path: "/api/v1" + path, body: body, cookie: by})
+	by.method, by.path, by.body = method, "/api/v1"+path, body
+	response := send(t, s, by)
 	return response.Code, response.Body.String()
 }
 
@@ -201,15 +224,25 @@ func (s teamServer) otherTeam(t *testing.T) string {
 
 func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
+	// The first use shows in the other team.
+	if status, answer := s.callAs(t, request{authorization: s.otherTeamAgent}, s.otherIDs.Replace("GET /teams/{team}"), ""); status != http.StatusOK {
+		t.Fatalf("the agent of the other team got %d %s", status, answer)
+	}
 	otherTeam := s.otherTeam(t)
-	placeholder := regexp.MustCompile(`{\w+}`)
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3")
+	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
 		missing := placeholder.ReplaceAllString(numbers.Replace(r.route), "nosuchobject")
 		_, notFound := s.call(t, s.captain, missing, r.body)
-		for name, cookie := range map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin} {
-			if status, answer := s.call(t, cookie, route, r.body); status != http.StatusNotFound || answer != notFound {
+		intruders := map[string]request{
+			"outsider": {cookie: s.outsider}, "administrator": {cookie: s.admin}, "agent of the other team": {authorization: s.otherTeamAgent},
+		}
+		if inCompetition.MatchString(r.route) {
+			intruders["agent of another competition"] = request{authorization: s.otherCompetitionAgent}
+		}
+		for name, intruder := range intruders {
+			if status, answer := s.callAs(t, intruder, route, r.body); status != http.StatusNotFound || answer != notFound {
 				t.Errorf("%s: %s got %d %s, want 404 %s", r.route, name, status, answer, notFound)
 			}
 		}
@@ -224,6 +257,18 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 			allowed = s.captain
 			if status, _ := s.call(t, s.member, route, r.body); status != http.StatusForbidden {
 				t.Errorf("%s: member got %d, want 403", r.route, status)
+			}
+		}
+		want := http.StatusForbidden
+		if strings.HasPrefix(route, "GET ") && !r.captainOnly && !r.noAgents {
+			want = http.StatusOK
+		}
+		if status, answer := s.callAs(t, request{authorization: s.readOnlyAgent}, route, r.body); status != want {
+			t.Errorf("%s: read-only agent got %d %s, want %d", r.route, status, answer, want)
+		}
+		if r.captainOnly || r.noAgents {
+			if status, _ := s.callAs(t, request{authorization: s.agent}, route, r.body); status != http.StatusForbidden {
+				t.Errorf("%s: agent got %d, want 403", r.route, status)
 			}
 		}
 		status, answer := s.call(t, allowed, route, r.body)

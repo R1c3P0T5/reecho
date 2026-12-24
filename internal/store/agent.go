@@ -45,6 +45,22 @@ func (t *Tx) Agent(agentID string) (agent model.Agent, err error) {
 	return agent, err
 }
 
+func (t *Tx) AgentByToken(tokenHash []byte) (agent model.Agent, err error) {
+	err = scanAgent(t.row(selectAgents+"WHERE a.token_hash = ? AND "+agentIsActive, tokenHash, t.now.Unix()), &agent)
+	return agent, err
+}
+
+// AgentRole returns the role of the owner while the token of the agent works in the team.
+func (t *Tx) AgentRole(teamID, agentID string) (role model.Role, err error) {
+	err = t.row(`SELECT m.role FROM agents a JOIN memberships m ON m.team_id = a.team_id AND m.user_id = a.user_id
+		WHERE a.team_id = ? AND a.id = ? AND `+agentIsActive, teamID, agentID, t.now.Unix()).Scan(&role)
+	return role, err
+}
+
+func (t *Tx) SetAgentUsed(agentID string) error {
+	return t.exec("UPDATE agents SET last_used_at = ? WHERE id = ?", t.now.Unix(), agentID)
+}
+
 func (t *Tx) RevokeAgent(agentID string) error {
 	return t.exec("UPDATE agents SET revoked_at = ? WHERE id = ?", t.now.Unix(), agentID)
 }

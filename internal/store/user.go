@@ -30,6 +30,12 @@ func (t *Tx) SetUserName(userID, name string) error {
 	return t.exec("UPDATE users SET name = ? WHERE id = ?", name, userID)
 }
 
+func (t *Tx) User(userID string) (user model.User, err error) {
+	err = t.row("SELECT id, name, is_admin, password_change_required FROM users WHERE id = ?", userID).
+		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired)
+	return user, err
+}
+
 func (t *Tx) PasswordHash(userID string) (passwordHash string, err error) {
 	err = t.row("SELECT password_hash FROM users WHERE id = ?", userID).Scan(&passwordHash)
 	return passwordHash, err

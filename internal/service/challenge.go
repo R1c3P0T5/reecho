@@ -206,7 +206,7 @@ func authorizeChallenge(
 	if err != nil {
 		return model.Challenge{}, err
 	}
-	return challenge, authorizeInTeam(tx, actor, act, challenge.TeamID)
+	return challenge, authorizeInCompetition(tx, actor, act, challenge.TeamID, challenge.CompetitionID)
 }
 
 func validateChallenge(c *model.Challenge) (err error) {

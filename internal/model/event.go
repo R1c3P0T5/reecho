@@ -53,6 +53,13 @@ type AgentIdentity struct {
 	Name string `json:"name"`
 }
 
+func (a Actor) Is(other Actor) bool {
+	if a.Agent == nil || other.Agent == nil {
+		return a.User.ID == other.User.ID && a.Agent == other.Agent
+	}
+	return a.Agent.ID == other.Agent.ID
+}
+
 // AgentID is nil when the user acted.
 func (a Actor) AgentID() *string {
 	if a.Agent == nil {

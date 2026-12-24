@@ -15,34 +15,34 @@ const (
 	maxEventsBehind   = 500
 	heartbeatInterval = 25 * time.Second
 	// A browser holds a few streams, and a user has several browsers and devices.
-	maxStreamsOfUser = 32
+	maxStreamsOfActor = 32
 )
 
-var ErrTooManyStreams = fmt.Errorf("an account can follow at most %d event streams at once", maxStreamsOfUser)
+var ErrTooManyStreams = fmt.Errorf("an account or an agent can follow at most %d event streams at once", maxStreamsOfActor)
 
 type streamLimiter struct {
-	mutex  sync.Mutex
-	byUser map[string]int
+	mutex   sync.Mutex
+	byActor map[string]int
 }
 
-func (l *streamLimiter) acquire(userID string) error {
+func (l *streamLimiter) acquire(actorID string) error {
 	l.mutex.Lock()
 	defer l.mutex.Unlock()
-	if l.byUser[userID] == maxStreamsOfUser {
+	if l.byActor[actorID] == maxStreamsOfActor {
 		return ErrTooManyStreams
 	}
-	if l.byUser == nil {
-		l.byUser = map[string]int{}
+	if l.byActor == nil {
+		l.byActor = map[string]int{}
 	}
-	l.byUser[userID]++
+	l.byActor[actorID]++
 	return nil
 }
 
-func (l *streamLimiter) release(userID string) {
+func (l *streamLimiter) release(actorID string) {
 	l.mutex.Lock()
 	defer l.mutex.Unlock()
-	if l.byUser[userID]--; l.byUser[userID] == 0 {
-		delete(l.byUser, userID)
+	if l.byActor[actorID]--; l.byActor[actorID] == 0 {
+		delete(l.byActor, actorID)
 	}
 }
 
@@ -51,11 +51,15 @@ func (s *Service) FollowTeam(
 	ctx context.Context, actor Actor, teamID string, since *int64,
 ) iter.Seq2[model.EventBatch, error] {
 	return func(yield func(model.EventBatch, error) bool) {
-		if err := s.streams.acquire(actor.user.ID); err != nil {
+		actorID := actor.user.ID
+		if actor.agent != nil {
+			actorID = actor.agent.ID
+		}
+		if err := s.streams.acquire(actorID); err != nil {
 			yield(model.EventBatch{}, err)
 			return
 		}
-		defer s.streams.release(actor.user.ID)
+		defer s.streams.release(actorID)
 		// Watching starts before the first read, so that no commit falls between them.
 		added, stop := s.store.WatchEvents(teamID)
 		defer stop()
@@ -93,7 +97,7 @@ func (s *Service) eventsSince(
 			batch.Reset = true
 			return nil
 		}
-		batch.Events, err = tx.EventsAfter(teamID, *since, maxEventsBehind)
+		batch.Events, err = tx.EventsAfter(teamID, actor.competitionScope(), *since, maxEventsBehind)
 		return err
 	})
 	return batch, err

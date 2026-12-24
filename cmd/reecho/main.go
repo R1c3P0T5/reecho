@@ -21,7 +21,7 @@ func main() {
 
 	root := &cobra.Command{
 		Use:           "reecho",
-		Short:         "Share CTF progress between teammates",
+		Short:         "Share CTF progress between teammates and their agents",
 		Version:       version(),
 		SilenceUsage:  true,
 		SilenceErrors: true,
