@@ -48,6 +48,7 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/competitions"},
 	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`},
 	{route: "PATCH /competitions/{competition}", body: `{"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`},
+	{route: "GET /competitions/{competition}"},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
@@ -160,7 +161,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 	var seen strings.Builder
 	for _, path := range []string{
 		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/competitions", "/teams/{team}/events",
-		"/challenges/{challenge}", "/competitions/{competition}/board",
+		"/challenges/{challenge}", "/competitions/{competition}", "/competitions/{competition}/board",
 	} {
 		status, answer := s.call(t, s.admin, "GET "+s.otherIDs.Replace(path), "")
 		if status != http.StatusOK {
