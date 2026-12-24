@@ -79,6 +79,7 @@ export const en = {
     challenge_finished: "This challenge is solved or closed by now.",
     claim_ended: "This work has ended already. Start again to go on.",
     invalid_state_note: "Use at most 200 characters and no control characters.",
+    not_a_member: "This person is no longer in the team.",
     state_note_required: "Enter a reason.",
     forbidden:
       "The server took this for a request from another site. Check that the proxy keeps the Host header.",
@@ -379,6 +380,9 @@ export const en = {
   workLength: "Duration",
   start: "Start",
   starting: "Starting",
+  assignees: "Assignees",
+  noAssignees: "Unassigned",
+  notAssigned: "Could not change the assignees.",
   collapseColumn: (state: string) => `Collapse ${state}`,
   expandColumn: (state: string, count: number) => `Expand ${state}, ${count}`,
   stateIs: (state: string) => `State: ${state}`,
