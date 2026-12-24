@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router"
 
 import type { FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
+import { Assignees } from "@/components/assignees"
 import { PageHeading } from "@/components/page-heading"
 import { StateMenu } from "@/components/state-menu"
 import { TimeSince } from "@/components/time-since"
@@ -33,6 +34,11 @@ export function ChallengeHeader({ challenge, control }: Props) {
         {points !== null && (
           <span className="tabular-nums">{text.pointCount(points)}</span>
         )}
+        <Assignees
+          assignees={challenge.assignees}
+          onAssign={control.assign}
+          onUnassign={control.unassign}
+        />
       </div>
       {state_note && (
         <p className="wrap-anywhere self-start text-pretty rounded-md bg-card px-3 py-2">

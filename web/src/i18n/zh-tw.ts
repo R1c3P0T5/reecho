@@ -75,6 +75,7 @@ export const zhTW: Text = {
     challenge_finished: "這道題目已經解出或關閉。",
     claim_ended: "這次處理已經結束，要繼續請重新開始。",
     invalid_state_note: "最多 200 個字元，且不能包含控制字元。",
+    not_a_member: "這個人已不在團隊中。",
     state_note_required: "請輸入原因。",
     forbidden:
       "伺服器將這個請求視為來自其他網站。請確認 proxy 保留了 Host 標頭。",
@@ -359,6 +360,9 @@ export const zhTW: Text = {
   workLength: "預計時間",
   start: "開始",
   starting: "開始中",
+  assignees: "負責人",
+  noAssignees: "無人負責",
+  notAssigned: "無法變更負責人。",
   collapseColumn: (state) => `收合「${state}」`,
   expandColumn: (state, count) => `展開「${state}」，${count} 題`,
   stateIs: (state) => `狀態：${state}`,

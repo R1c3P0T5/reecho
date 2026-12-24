@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import {
+  assignChallenge,
   type Challenge,
   type ChallengeState,
   type FullChallenge,
@@ -9,6 +10,7 @@ import {
   isGone,
   isOutdated,
   moveChallenge,
+  unassignChallenge,
 } from "@/api"
 import { type Loaded, useLoaded } from "@/hooks/use-loaded"
 
@@ -53,6 +55,12 @@ export function useChallenge(id: string) {
   const move = (challenge: Challenge, to: ChallengeState, note = "") =>
     show(moveChallenge(id, { from: challenge.state, to, note }))
 
+  const assign = (userId: string) =>
+    show(assignChallenge(id, userId).then(() => getChallenge(id)))
+
+  const unassign = (userId: string) =>
+    show(unassignChallenge(id, userId).then(() => getChallenge(id)))
+
   return {
     loaded: isDeleted ? lastLoaded : loaded,
     isDeleted,
@@ -60,6 +68,8 @@ export function useChallenge(id: string) {
     refresh,
     refreshFailure: isDeleted ? undefined : refreshFailure,
     move,
+    assign,
+    unassign,
   }
 }
 

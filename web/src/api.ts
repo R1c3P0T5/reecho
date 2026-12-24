@@ -376,6 +376,12 @@ export const renewClaim = (id: string) =>
 export const releaseClaim = (id: string) =>
   requestJson<Claim>("POST", `/claims/${id}/release`)
 
+export const assignChallenge = (id: string, userId: string) =>
+  request("PUT", `/challenges/${id}/assignees/${userId}`)
+
+export const unassignChallenge = (id: string, userId: string) =>
+  request("DELETE", `/challenges/${id}/assignees/${userId}`)
+
 export const getInvites = (teamId: string) =>
   requestJson<Invite[]>("GET", `/teams/${teamId}/invites`)
 
