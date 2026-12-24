@@ -5,6 +5,7 @@ import {
   maxFindingBodyBytes,
   maxInviteUses,
   maxPoints,
+  maxSyncMinutes,
   minPasswordLength,
 } from "@/api"
 import type { Text } from "@/i18n/en"
@@ -78,6 +79,39 @@ export const zhTW: Text = {
     not_found: "這個項目已不存在，或你已不在團隊中。",
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
+    server_stopping: "伺服器正在關閉，請等它重新啟動後再試。",
+    invalid_ctfd_url:
+      "請輸入以 http:// 或 https:// 開頭的網址，不能包含使用者名稱、查詢參數或 #。",
+    invalid_ctfd_credential: "請只複製內容本身，不含空格、引號、逗號或分號。",
+    invalid_sync_interval: `請輸入 1 到 ${maxSyncMinutes} 的整數。`,
+    ctfd_source_not_found: "連線已被移除，請重新整理頁面。",
+    ctfd_sync_running: "同步正在進行，請稍後再試。",
+    ctfd_source_changed:
+      "同步期間連線被更改，因此沒有採用這次的結果，請再同步一次。",
+    ctfd_source_replaced:
+      "尚未儲存：你停留在此頁時，連線被更改了。請看上方的說明後再儲存一次。",
+    server_key_missing:
+      "伺服器缺少保護憑證的金鑰。請系統管理員還原資料目錄中的 server.key。",
+    ctfd_credential_rejected:
+      "CTFd 或它前面的 proxy 拒絕了這個憑證。請確認複製完整且沒有過期，或重新產生一個。",
+    ctfd_forbidden:
+      "CTFd 不允許這個帳號讀取題目。開賽前與結束後都會如此；如果比賽正在進行，請到 CTFd 確認帳號的狀態。",
+    ctfd_redirected:
+      "這個網址會轉到其他頁面。請確認 CTFd 已在這裡設定完成，而且帳號已加入團隊。",
+    ctfd_rate_limited: "CTFd 限制了請求次數。請等幾分鐘，或把同步間隔拉長。",
+    ctfd_server_error:
+      "CTFd 回報伺服器錯誤。請稍後再試，如果一直沒有恢復，請告知主辦方。",
+    ctfd_unexpected_response:
+      "這個網址的回應不像 CTFd。請確認填的是 CTFd 首頁的網址。",
+    ctfd_too_large: "CTFd 的回應超過 Reecho 能讀取的大小，請告知系統管理員。",
+    ctfd_unreachable:
+      "Reecho 連不上這個網址。請確認網址正確，且 CTFd 正在運作。",
+    ctfd_address_not_allowed:
+      "這不是公開的網址。請系統管理員以 --ctfd-network 允許它所在的網段。",
+    ctfd_key_unavailable:
+      "伺服器無法讀取已儲存的憑證。隊長可以重新輸入；如果仍然失敗，請系統管理員還原 server.key。",
+    ctfd_internal_error:
+      "Reecho 本身發生錯誤，沒有完成同步。請系統管理員查看伺服器的日誌。",
     invalid_challenge_name:
       "請使用 1 到 100 個字元，至少一個看得見，且不能包含控制字元。",
     invalid_category: "最多 100 個字元，且不能包含控制字元。",
@@ -200,6 +234,97 @@ export const zhTW: Text = {
   save: "儲存",
   edit: "編輯",
   actionsFor: (name) => `${name} 的操作`,
+  ctfd: {
+    title: "CTFd 連線",
+    none: {
+      title: "這場比賽還沒有連接 CTFd。",
+      benefit:
+        "連接後，題目會自動更新，包括名稱、分類、分數、敘述、hint，以及是否已解出。",
+      askCaptain: "團隊的隊長可以設定。",
+      connect: "連接 CTFd",
+    },
+    serverKeyMissing: {
+      title: "伺服器無法儲存或使用 CTFd 憑證。",
+      remedy:
+        "保護憑證的金鑰遺失了。請系統管理員還原資料目錄中的 server.key，再重新啟動 Reecho。如果檔案無法找回，必須先移除伺服器上所有的 CTFd 連線，才會產生新的金鑰。",
+    },
+    changedElsewhere: (url) =>
+      `其他人更改了連線，目前的網址是 ${url}。儲存後會以這張表單的內容取代它。`,
+    removedElsewhere: "其他人移除了連線。儲存後會以這張表單的內容重新連接。",
+    sync: "同步",
+    syncNow: "立即同步",
+    syncing: "同步中",
+    healthy: "上次同步成功。",
+    failing: "上次同步失敗。",
+    untried: "還沒有同步過。",
+    lastSuccess: "上次成功",
+    lastFailure: "上次失敗",
+    nextSync: "下次同步",
+    never: "尚無",
+    next: {
+      due: "即將開始",
+      stopped: "已停止。隊長更換憑證，或手動同步成功後才會繼續",
+      over: "比賽已結束，不再同步",
+    },
+    syncFailed: "這次同步失敗。",
+    result: ({ added, linked, updated, missing, skipped }) => {
+      const parts = [
+        added && `新增 ${added} 題`,
+        linked && `連結到既有的 ${linked} 題`,
+        updated && `更新 ${updated} 題`,
+        missing && `${missing} 題在 CTFd 上已看不到`,
+        skipped && `${skipped} 題無法讀取，下次會再試`,
+      ].filter(Boolean)
+      return parts.length > 0
+        ? `同步完成：${parts.join("、")}。`
+        : "同步完成，沒有變更。"
+    },
+    connection: "連線",
+    address: "網址",
+    account: "帳號",
+    credential: "憑證",
+    credentialKind: "憑證類型",
+    credentials: { token: "Access token", session: "Session cookie" },
+    interval: "同步間隔（分鐘）",
+    frequency: "頻率",
+    everyMinutes: (minutes) => `比賽期間每 ${minutes} 分鐘`,
+    opened: (challenges) =>
+      `Reecho 讀取過 ${challenges} 題，CTFd 會顯示這個帳號已看過它們。`,
+    change: "變更連線",
+    remove: {
+      title: "移除 CTFd 連線？",
+      consequence:
+        "同步會停止，Reecho 會刪除憑證。題目會留下來成為團隊自己的題目，保留狀態、負責人與發現，之後可以編輯和刪除。尚未解鎖、沒有內容且未經修改的題目會被刪除。憑證在 CTFd 上仍然有效，請到 CTFd 刪除 token 或登出。",
+      action: "移除連線",
+      pending: "移除中",
+    },
+    form: {
+      addressHint: "請填首頁的網址，不是題目頁。",
+      changedAddress:
+        "如果改成另一個 CTFd 的網址，目前的題目會成為團隊自己的題目，尚未解鎖、沒有內容且未經修改的題目會被刪除。下次同步時依名稱對應。",
+      addressMissing: "請輸入 CTFd 的網址。",
+      whereToFind: {
+        token:
+          "在 CTFd 的 Settings、Access Tokens 產生，到你在那裡指定的日期前都有效。",
+        session:
+          "已登入的瀏覽器中名為 session 的 cookie 的值，用於不提供 token 的 CTFd；在那裡登出後就會失效。",
+      },
+      credentialMissing: "請輸入憑證。",
+      credentialCleared: "憑證欄位已清空，重試前請重新輸入。",
+      minutesHint: `1 到 ${maxSyncMinutes}。Reecho 只在比賽期間同步，結束後再同步一次。`,
+      effects: {
+        title: "連接前注意事項",
+        opens:
+          "Reecho 會開啟每一題來讀取內容。CTFd 會記錄這個帳號看過它們，主辦方也看得到。",
+        readsOnly: "Reecho 只會讀取，不會提交 flag，也不會解鎖 hint。",
+        account:
+          "使用哪個帳號由憑證決定。平台允許時，請在團隊中另開一個帳號，不要用自己的。",
+        secret: "憑證儲存後不會再顯示，每次變更連線都要重新輸入。",
+      },
+      submit: "檢查並連接",
+      submitting: "檢查中",
+    },
+  },
   newCompetition: "新增比賽",
   editCompetition: "編輯比賽",
   competitionName: "比賽名稱",

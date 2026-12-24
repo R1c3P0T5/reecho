@@ -3,6 +3,9 @@ import { adjustClock } from "@/server-clock"
 // Exceeds the server's 8-second wait before it answers busy.
 const requestTimeoutMs = 20_000
 
+// Exceeds the 2 minutes that the server gives a sync.
+const syncTimeoutMs = 130_000
+
 export const minPasswordLength = 8
 export const maxAgentsOfMember = 20
 export const maxInviteUses = 100
@@ -10,6 +13,7 @@ export const maxPoints = 1_000_000
 export const maxDescriptionBytes = 64 * 1024
 export const maxFindingBodyBytes = 64 * 1024
 export const maxCommentBytes = 16 * 1024
+export const maxSyncMinutes = 60
 
 /** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
@@ -417,6 +421,57 @@ export type Agent = {
 }
 
 export type CreatedAgent = Agent & { token: string }
+export type CTFdCredentialKind = "token" | "session"
+
+export type CTFdFailureReason =
+  | "credential_rejected"
+  | "forbidden"
+  | "redirected"
+  | "rate_limited"
+  | "server_error"
+  | "unexpected_response"
+  | "too_large"
+  | "unreachable"
+  | "address_not_allowed"
+  | "key_unavailable"
+  | "internal_error"
+
+/** What a captain enters to connect a competition to its CTFd. */
+export type CTFdSourceInput = {
+  url: string
+  credential_kind: CTFdCredentialKind
+  credential: string
+  interval_minutes: number
+}
+
+/** The connection as the server shows it, without the credential. */
+export type CTFdSource = Omit<CTFdSourceInput, "credential"> & {
+  /** The name of the account on CTFd. */
+  account: string
+  /** Counts the challenges that CTFd shows as opened by the account. */
+  opened_challenges: number
+  last_success_at: string | null
+  /** Null after a sync that succeeded. */
+  last_failure: { at: string; reason: CTFdFailureReason } | null
+  /** Null after CTFd rejected the credential. */
+  next_sync_at: string | null
+}
+
+/** What a competition has of CTFd, with or without a connection. */
+export type CTFdOverview = {
+  source: CTFdSource | null
+  /** The server can neither store a credential nor sync. */
+  server_key_missing: boolean
+}
+
+/** Counts challenges. */
+export type CTFdSyncResult = {
+  added: number
+  linked: number
+  updated: number
+  missing: number
+  skipped: number
+}
 
 /** A claim that runs or has ended. */
 export type ClaimRecord = {
@@ -477,6 +532,9 @@ export class RequestError extends Error {
   }
 }
 
+const isSourceNotFound = (error: unknown) =>
+  error instanceof RequestError && error.code === "ctfd_source_not_found"
+
 export const isGone = (error: unknown) =>
   error instanceof RequestError && error.code === "not_found"
 
@@ -499,7 +557,12 @@ export function onSessionError(listener: typeof sessionErrorListener) {
   sessionErrorListener = listener
 }
 
-async function request(method: string, path: string, body?: unknown) {
+async function request(
+  method: string,
+  path: string,
+  body?: unknown,
+  timeoutMs = requestTimeoutMs
+) {
   const requestedAt = Date.now()
   let response: Response
   try {
@@ -508,7 +571,7 @@ async function request(method: string, path: string, body?: unknown) {
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
-      signal: AbortSignal.timeout(requestTimeoutMs),
+      signal: AbortSignal.timeout(timeoutMs),
     })
   } catch {
     throw new RequestError()
@@ -524,8 +587,13 @@ async function request(method: string, path: string, body?: unknown) {
   throw new RequestError(response.status, code)
 }
 
-async function requestJson<T>(method: string, path: string, body?: unknown) {
-  const response = await request(method, path, body)
+async function requestJson<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  timeoutMs?: number
+) {
+  const response = await request(method, path, body, timeoutMs)
   try {
     return (await response.json()) as T
   } catch {
@@ -623,6 +691,32 @@ export const getChanges = (competitionId: string, since: number) =>
     "GET",
     `/competitions/${competitionId}/changes?since=${since}`
   )
+
+export const getCTFdOverview = (competitionId: string) =>
+  requestJson<CTFdOverview>("GET", `/competitions/${competitionId}/ctfd`)
+
+export const setCTFdSource = (competitionId: string, input: CTFdSourceInput) =>
+  requestJson<CTFdSource>("PUT", `/competitions/${competitionId}/ctfd`, input)
+
+/** Counts a connection that is gone already as deleted. */
+export async function deleteCTFdSource(competitionId: string) {
+  try {
+    await request("DELETE", `/competitions/${competitionId}/ctfd`)
+  } catch (error) {
+    if (!isSourceNotFound(error)) throw error
+  }
+}
+
+/** Gives null when CTFd failed. The connection then tells why. */
+export async function syncCTFd(competitionId: string) {
+  const { result } = await requestJson<{ result: CTFdSyncResult | null }>(
+    "POST",
+    `/competitions/${competitionId}/ctfd/sync`,
+    undefined,
+    syncTimeoutMs
+  )
+  return result
+}
 
 export const createChallenge = (
   competitionId: string,

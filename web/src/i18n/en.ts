@@ -1,10 +1,12 @@
 import {
+  type CTFdSyncResult,
   maxAgentsOfMember,
   maxCommentBytes,
   maxDescriptionBytes,
   maxFindingBodyBytes,
   maxInviteUses,
   maxPoints,
+  maxSyncMinutes,
   minPasswordLength,
 } from "@/api"
 
@@ -82,6 +84,44 @@ export const en = {
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
+    server_stopping:
+      "The server is shutting down. Try again when it is back up.",
+    invalid_ctfd_url:
+      "Enter an address that starts with http:// or https://, without a user name, query or fragment.",
+    invalid_ctfd_credential:
+      "Copy the value alone, without spaces, quotes, commas or semicolons.",
+    invalid_sync_interval: `Enter a whole number from 1 to ${maxSyncMinutes}.`,
+    ctfd_source_not_found:
+      "The connection has been removed. Reload the page to see the current state.",
+    ctfd_sync_running: "A sync is already running. Try again in a moment.",
+    ctfd_source_changed:
+      "The connection was changed during the sync, so its result was dropped. Sync again.",
+    ctfd_source_replaced:
+      "Not saved: the connection changed while you were here. Read the notice above, then save again.",
+    server_key_missing:
+      "The server lacks the key that protects credentials. Ask its administrator to restore server.key in the data directory.",
+    ctfd_credential_rejected:
+      "CTFd, or a proxy in front of it, rejected the credential. Check that it is complete and has not expired, or create a new one.",
+    ctfd_forbidden:
+      "CTFd does not let the account read the challenges. That is normal before the start and after the end; while the competition runs, check the account on CTFd.",
+    ctfd_redirected:
+      "The address leads to another page. Check that CTFd is set up there and that the account has joined a team.",
+    ctfd_rate_limited:
+      "CTFd limits the number of requests. Wait a few minutes, or use a longer interval.",
+    ctfd_server_error:
+      "CTFd reported a server error. Try again later, and tell the organizers if it stays that way.",
+    ctfd_unexpected_response:
+      "The address does not respond as CTFd does. Check that it is the front page of the CTFd.",
+    ctfd_too_large:
+      "The response of CTFd is larger than Reecho reads. Tell the administrator of the server.",
+    ctfd_unreachable:
+      "Reecho cannot reach the address. Check the spelling and that CTFd is running.",
+    ctfd_address_not_allowed:
+      "The address is not public. Ask the administrator of the server to allow its network with --ctfd-network.",
+    ctfd_key_unavailable:
+      "The server cannot read the stored credential. A captain can enter it again; if that fails, ask the administrator of the server to restore server.key.",
+    ctfd_internal_error:
+      "Reecho itself failed to sync. Ask the administrator of the server to look at its log.",
     invalid_challenge_name:
       "Use 1 to 100 characters. At least one must be visible, and none may be a control character.",
     invalid_category: "Use at most 100 characters and no control characters.",
@@ -212,6 +252,107 @@ export const en = {
   save: "Save",
   edit: "Edit",
   actionsFor: (name: string) => `Actions for ${name}`,
+  ctfd: {
+    title: "CTFd connection",
+    none: {
+      title: "This competition is not connected to CTFd.",
+      benefit:
+        "A connection keeps the challenges up to date: name, category, points, text and hints, and whether they are solved.",
+      askCaptain: "A captain of the team can set it up.",
+      connect: "Connect to CTFd",
+    },
+    serverKeyMissing: {
+      title: "The server cannot store or use CTFd credentials.",
+      remedy:
+        "It has lost the key that seals them. Its administrator has to restore server.key in the data directory and restart Reecho. If the file is gone for good, every CTFd connection on the server has to be removed first, so that a new key can be made.",
+    },
+    changedElsewhere: (url: string) =>
+      `Someone else changed the connection, which now goes to ${url}. Saving replaces it with what is in this form.`,
+    removedElsewhere:
+      "Someone else removed the connection. Saving connects again with what is in this form.",
+    sync: "Sync",
+    syncNow: "Sync now",
+    syncing: "Syncing",
+    healthy: "The last sync succeeded.",
+    failing: "The last sync failed.",
+    untried: "No sync yet.",
+    lastSuccess: "Last success",
+    lastFailure: "Last failure",
+    nextSync: "Next sync",
+    never: "None yet",
+    next: {
+      due: "Shortly",
+      stopped:
+        "Stopped until a captain enters a new credential or a manual sync succeeds",
+      over: "None, the competition is over",
+    },
+    syncFailed: "This sync failed.",
+    result: ({ added, linked, updated, missing, skipped }: CTFdSyncResult) => {
+      const parts = [
+        added && `${added} added`,
+        linked && `${linked} linked to existing challenges`,
+        updated && `${updated} updated`,
+        missing && `${missing} no longer on CTFd`,
+        skipped && `${skipped} not readable, tried again next time`,
+      ].filter(Boolean)
+      return parts.length > 0
+        ? `Synced. Challenges: ${parts.join(", ")}.`
+        : "Synced. Nothing has changed."
+    },
+    connection: "Connection",
+    address: "Address",
+    account: "Account",
+    credential: "Credential",
+    credentialKind: "Credential type",
+    credentials: { token: "Access token", session: "Session cookie" },
+    interval: "Interval in minutes",
+    frequency: "Frequency",
+    everyMinutes: (minutes: number) =>
+      minutes === 1
+        ? "Every minute while the competition runs"
+        : `Every ${minutes} minutes while the competition runs`,
+    opened: (challenges: number) =>
+      challenges === 1
+        ? "CTFd shows 1 challenge as opened by this account, because Reecho read it."
+        : `CTFd shows ${challenges} challenges as opened by this account, because Reecho read them.`,
+    change: "Change connection",
+    remove: {
+      title: "Remove the CTFd connection?",
+      consequence:
+        "Syncing stops and Reecho deletes the credential. The challenges stay as the team's own, with their state, assignees and findings, and can then be edited and deleted. Locked challenges that nobody has changed and that have no content are deleted. The credential stays valid on CTFd until you delete the token or log out there.",
+      action: "Remove connection",
+      pending: "Removing",
+    },
+    form: {
+      addressHint: "The front page, not the page with the challenges.",
+      changedAddress:
+        "With the address of another CTFd, the challenges so far become the team's own, and locked ones without content that nobody has changed are deleted. The next sync matches them by name.",
+      addressMissing: "Enter the address of the CTFd.",
+      whereToFind: {
+        token:
+          "Generated on CTFd under Settings, Access Tokens, and valid until the date that you give it there.",
+        session:
+          "The value of the cookie named session in a logged-in browser, for a CTFd that gives no token; it stops working when you log out there.",
+      },
+      credentialMissing: "Enter the credential.",
+      credentialCleared:
+        "The credential field was cleared. Enter it again to retry.",
+      minutesHint: `From 1 to ${maxSyncMinutes}. Reecho syncs only while the competition runs, and once after the end.`,
+      effects: {
+        title: "Before you connect",
+        opens:
+          "Reecho opens every challenge to read it. CTFd marks them as viewed by the account, and the organizers can see that.",
+        readsOnly:
+          "Reecho only reads. It never submits a flag or unlocks a hint.",
+        account:
+          "The credential decides which account that is. Where the platform allows it, use a separate account in your team, not your own.",
+        secret:
+          "Reecho never shows the credential again. Every change of the connection needs it anew.",
+      },
+      submit: "Check and connect",
+      submitting: "Checking",
+    },
+  },
   newCompetition: "New competition",
   editCompetition: "Edit competition",
   competitionName: "Competition name",

@@ -6,6 +6,8 @@ export const itemId = (kind: Kind, id: string) => `${kind}-${id}`
 export const membersHeadingId = "members"
 export const invitesHeadingId = "invites"
 export const agentsHeadingId = "agents"
+export const ctfdStateId = "ctfd"
+export const connectionHeadingId = "ctfd-connection"
 
 /** Hands the item that a dialog changed to the dialog, which focuses it on closing. */
 export function useItemToFocus() {
@@ -23,12 +25,13 @@ export function useItemToFocus() {
   }
 }
 
-/** Focuses the heading of the list when someone else removes the item while its dialog is open. */
+/** Focuses a heading when someone else removes the item while its dialog is open. The first heading still there counts. */
 export function useFocusAfterRemoval(
   open: boolean,
   elementId: string,
-  headingId: string
+  ...headingIds: string[]
 ) {
+  const headings = headingIds.join(" ")
   useEffect(() => {
     if (!open) return
     return () => {
@@ -36,9 +39,13 @@ export function useFocusAfterRemoval(
       setTimeout(() => {
         const isLost = document.activeElement === document.body
         if (isLost && !document.getElementById(elementId)) {
-          document.getElementById(headingId)?.focus()
+          const ids = headings.split(" ")
+          ids
+            .map((id) => document.getElementById(id))
+            .find(Boolean)
+            ?.focus()
         }
       })
     }
-  }, [open, elementId, headingId])
+  }, [open, elementId, headings])
 }

@@ -5,12 +5,28 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useText } from "@/i18n/language"
 
+/** 1Password, LastPass, Bitwarden, Dashlane and Proton Pass each read their own attribute. */
+export const managerOptOuts = {
+  "data-1p-ignore": true,
+  "data-lpignore": "true",
+  "data-bwignore": true,
+  "data-form-type": "other",
+  "data-protonpass-ignore": true,
+}
+
 type Props = Omit<ComponentProps<typeof FormField>, "children"> & {
   autoComplete: "current-password" | "new-password"
   autoFocus?: boolean
+  /** For a secret that is not the user's own password. */
+  ignoredByManagers?: boolean
 }
 
-export function PasswordField({ autoComplete, autoFocus, ...field }: Props) {
+export function PasswordField({
+  autoComplete,
+  autoFocus,
+  ignoredByManagers,
+  ...field
+}: Props) {
   const text = useText()
   const [shown, setShown] = useState(false)
 
@@ -19,6 +35,7 @@ export function PasswordField({ autoComplete, autoFocus, ...field }: Props) {
       <div className="relative">
         <Input
           type={shown ? "text" : "password"}
+          {...(ignoredByManagers && managerOptOuts)}
           autoComplete={autoComplete}
           autoFocus={autoFocus}
           autoCapitalize="none"
