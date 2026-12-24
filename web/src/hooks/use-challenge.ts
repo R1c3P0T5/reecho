@@ -35,7 +35,7 @@ async function loadChallenge(id: string) {
 const loadBoard = (competitionId?: string) =>
   competitionId ? getBoard(competitionId) : new Promise<never>(() => {})
 
-type Content = Pick<Board, "competition" | "challenges"> & {
+type Content = Pick<Board, "competition" | "challenges" | "cursor"> & {
   challenge: FullChallenge
 }
 
@@ -47,13 +47,16 @@ function withBoard(
   if (loaded.state !== "loaded") return loaded
   if (board.state !== "loaded") return board
   const { challenge } = loaded.value
-  const { competition } = board.value
+  const { competition, cursor } = board.value
   // The board of the last page stays until the next one is requested.
   if (competition.id !== challenge.competition) return { state: "loading" }
   const challenges = board.value.challenges.map((each) =>
     each.id === challenge.id ? forBoard(challenge) : each
   )
-  return { state: "loaded", value: { challenge, competition, challenges } }
+  return {
+    state: "loaded",
+    value: { challenge, competition, challenges, cursor },
+  }
 }
 
 export function useChallenge(id: string) {
