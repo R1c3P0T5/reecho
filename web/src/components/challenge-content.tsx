@@ -1,4 +1,5 @@
 import type { FullChallenge } from "@/api"
+import { Activity } from "@/components/activity"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { Connection } from "@/components/connection"
@@ -34,6 +35,7 @@ export function ChallengeContent({ challenge, control }: Props) {
           <Connection connection={challenge.connection} />
         )}
       </div>
+      <Activity challenge={challenge} />
     </PageContent>
   )
 }

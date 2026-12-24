@@ -209,6 +209,38 @@ export type Board = {
   challenges: Challenge[]
 }
 
+type Change<Value> = { from: Value; to: Value }
+
+/** An event of a type that the page can show. */
+export type ChallengeEvent = {
+  seq: number
+  actor: Actor
+  at: string
+} & (
+  | { type: "challenge_added"; data: { name: string } }
+  | {
+      type: "challenge_updated"
+      data: {
+        changed: {
+          name?: Change<string>
+          category?: Change<string>
+          connection?: Change<string>
+          points?: Change<number | null>
+          /** Tells only that it changed. */
+          description?: object
+        }
+      }
+    }
+  | {
+      type: "challenge_moved"
+      data: Change<ChallengeState> & { note: string }
+    }
+  | { type: "assigned" | "unassigned"; data: { user: string } }
+)
+
+/** The newest event first. */
+export type EventPage = { events: ChallengeEvent[]; more: boolean }
+
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
   readonly status?: number
@@ -359,6 +391,17 @@ export const createChallenge = (
 
 export const getChallenge = (id: string) =>
   requestJson<FullChallenge & Pick<Board, "cursor">>("GET", `/challenges/${id}`)
+
+/** Gives the newest events, or those before the event `before`. */
+export const getChallengeEvents = (
+  id: string,
+  limit: number,
+  before?: number
+) =>
+  requestJson<EventPage>(
+    "GET",
+    `/challenges/${id}/events?limit=${limit}${before ? `&before=${before}` : ""}`
+  )
 
 /** Fails when the challenge has a newer version. */
 export const editChallenge = (

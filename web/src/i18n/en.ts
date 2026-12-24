@@ -341,6 +341,21 @@ export const en = {
     consequence:
       "It disappears for the whole team, with its activity. This cannot be undone.",
   },
+  activity: "Activity",
+  showOlder: "Show older",
+  labelled: (label: string) => `${label}: `,
+  /** What someone did. Their name goes before it. */
+  events: {
+    added: "added the challenge",
+    updated: (fields: string) => `changed the ${fields.toLowerCase()}`,
+    moved: (from: string, to: string) => `moved it from ${from} to ${to}`,
+    noted: "changed the note",
+    assigned: (member: string) => `assigned ${member}`,
+    assignedSelf: "assigned themselves",
+    unassigned: (member: string) => `unassigned ${member}`,
+    unassignedSelf: "unassigned themselves",
+    formerMember: "a former member",
+  },
   editChallenge: "Edit challenge",
   editConflict: {
     title: "Someone else changed this challenge while you were editing",
