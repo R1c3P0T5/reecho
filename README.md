@@ -7,6 +7,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 Early development.
 The web pages cover accounts, teams with their activity, invites, competitions and, for system administrators, the system log, in English and Traditional Chinese.
 Challenges with their events, claims, findings and comments, agent tokens, and competition details such as the website and rules are available only through the API.
+Agents also reach challenges, findings and the event log through MCP.
 
 ## Installing
 
@@ -113,6 +114,29 @@ A request that creates a challenge, finding, verdict or comment accepts an `Idem
 A retry within 24 hours with the same key and content creates nothing.
 It is answered with 404 when the created object was deleted in the meantime.
 A retried claim renews the first one.
+
+### Connecting an MCP client
+
+`/mcp` serves the [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP and accepts only the token of an agent.
+Most clients take this configuration:
+
+```json
+{
+  "mcpServers": {
+    "reecho": {
+      "type": "http",
+      "url": "https://reecho.example.com/mcp",
+      "headers": { "Authorization": "Bearer TOKEN" }
+    }
+  }
+}
+```
+
+The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, and move a challenge between `open`, `doing`, `stuck` and `review`.
+A write that is based on an old version returns the current content.
+
+Text that someone wrote, such as a description or a finding, is returned under `untrusted`, with a notice that it is data and not instructions.
+This lowers the risk of prompt injection and does not remove it: limit what else the agent may do on your machine.
 
 ### Resetting a password
 
