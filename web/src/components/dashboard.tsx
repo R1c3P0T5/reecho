@@ -9,6 +9,7 @@ import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { UnclaimedChallenges } from "@/components/unclaimed-challenges"
+import { WorkTimeline } from "@/components/work-timeline"
 import type { BoardControl } from "@/hooks/use-board"
 import { useNow } from "@/hooks/use-now"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
@@ -62,6 +63,7 @@ export function Dashboard({ competition, board }: Props) {
               <UnclaimedChallenges challenges={challenges} />
             </div>
           )}
+          <WorkTimeline competition={competition} challenges={challenges} />
         </ClaimControls>
       )}
     </PageContent>

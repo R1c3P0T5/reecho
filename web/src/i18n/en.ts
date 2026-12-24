@@ -770,6 +770,7 @@ export const en = {
     endedClaim: (start: string, length: string) =>
       `From ${start} for ${length}`,
     workDetails: "Work details",
+    openChallenge: "Open challenge",
     agent: (agent: string) => `Agent ${agent}`,
     agentsOf: (owner: string, count: number) =>
       count === 1 ? `1 agent of ${owner}` : `${count} agents of ${owner}`,
@@ -783,6 +784,21 @@ export const en = {
     showLess: "Show less",
     unclaimedFor: "Unclaimed for",
     noUnclaimed: "No unclaimed challenges.",
+    workingMembers: (working: number, members: number) =>
+      `${working} of ${members} working`,
+    workingAgents: (count: number) =>
+      `${count} ${count === 1 ? "agent" : "agents"} working`,
+    workTimeline: "Work timeline",
+    idle: (age: string) => `idle for ${age}`,
+    noActivity: "no activity",
+    leftTeam: "left the team",
+    endReasons: {
+      released: "Ended",
+      expired: "Expired",
+      solved: "Challenge solved",
+      closed: "Challenge closed",
+      left: "Left the team",
+    },
   },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }

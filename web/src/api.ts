@@ -398,6 +398,36 @@ export type Agent = {
 
 export type CreatedAgent = Agent & { token: string }
 
+/** A claim that runs or has ended. */
+export type ClaimRecord = {
+  id: string
+  /** The ID of the challenge. */
+  challenge: string
+  /** The ID of the user, who is one of the actors. */
+  user: string
+  /** The ID of the agent, null when the user claimed. */
+  agent: string | null
+  note: string
+  minutes: number
+  started_at: string
+  expires_at: string
+  ended_at: string | null
+  end_reason: "released" | "expired" | "solved" | "closed" | "left" | null
+  result: string
+}
+
+export type ClaimActor = {
+  actor: Actor
+  last_event_at: string | null
+}
+
+export type ClaimHistory = {
+  cursor: number
+  claims: ClaimRecord[]
+  /** The members of the team and their agents, and former ones with a claim in the list. */
+  actors: ClaimActor[]
+}
+
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
   readonly status?: number
@@ -543,6 +573,13 @@ export const deleteCompetition = (id: string) =>
 
 export const getBoard = (competitionId: string) =>
   requestJson<Board>("GET", `/competitions/${competitionId}/board`)
+
+/** Gives the claims that ran after `from`. */
+export const getClaimHistory = (competitionId: string, from: Date) =>
+  requestJson<ClaimHistory>(
+    "GET",
+    `/competitions/${competitionId}/claims?from=${from.toISOString()}`
+  )
 
 export const createChallenge = (
   competitionId: string,
