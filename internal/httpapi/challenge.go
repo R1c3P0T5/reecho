@@ -104,8 +104,8 @@ func (v v1) registerChallenges(api huma.API) {
 		OperationID: "delete-challenge",
 		Method:      http.MethodDelete,
 		Path:        "/challenges/{challenge}",
-		Summary:     "Delete a challenge",
-		Errors:      teamErrors,
+		Summary:     "Delete a challenge that CTFd does not manage",
+		Errors:      challengeWriteErrors,
 	}, v.deleteChallenge)
 }
 

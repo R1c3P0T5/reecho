@@ -25,10 +25,12 @@ var (
 		"the category must have at most %d characters and no line breaks or control characters", maxCategoryCharacters)
 	ErrInvalidConnection = fmt.Errorf(
 		"the connection must have at most %d characters and no line breaks or control characters", maxConnectionCharacters)
-	ErrInvalidDescription = fmt.Errorf("the description must have at most %d bytes", maxMarkdownBytes)
-	ErrInvalidPoints      = fmt.Errorf("the points must be from 0 to %d", maxPoints)
-	ErrVersionConflict    = errors.New("there is a newer version than the given one")
-	ErrManagedByCTFd      = errors.New("CTFd manages this challenge, so only a sync changes these fields")
+	ErrInvalidDescription  = fmt.Errorf("the description must have at most %d bytes", maxMarkdownBytes)
+	ErrInvalidPoints       = fmt.Errorf("the points must be from 0 to %d", maxPoints)
+	ErrVersionConflict     = errors.New("there is a newer version than the given one")
+	ErrManagedByCTFd       = errors.New("CTFd manages this challenge, so only a sync changes these fields")
+	ErrDeleteManagedByCTFd = errors.New(
+		"CTFd manages this challenge and a sync would bring it back: close it with a reason instead")
 )
 
 func (s *Service) Challenge(
@@ -198,6 +200,9 @@ func (s *Service) DeleteChallenge(ctx context.Context, actor Actor, challengeID 
 		challenge, err := authorizeChallenge(tx, actor, deleteChallenge, challengeID)
 		if err != nil {
 			return err
+		}
+		if challenge.ManagedBy == model.ManagedByCTFd {
+			return ErrDeleteManagedByCTFd
 		}
 		if err := tx.DeleteChallenge(challengeID); err != nil {
 			return err

@@ -676,3 +676,41 @@ func TestRepeatedUnlinkKeepsCTFdIDUnique(t *testing.T) {
 		}
 	}
 }
+
+func TestManagedChallengeIsNotDeletable(t *testing.T) {
+	solved := baseChallenges()
+	s := newSyncedTeam(t, solved...)
+	s.sync(t)
+	warmUp, rsa := s.challenge(t, "Warm-up"), s.challenge(t, "RSA")
+	if err := s.DeleteChallenge(t.Context(), s.captain, rsa.ID); !errors.Is(err, ErrDeleteManagedByCTFd) {
+		t.Errorf("the deletion of a challenge that CTFd manages got %v", err)
+	}
+	for _, closing := range []model.Challenge{warmUp, rsa} {
+		if _, err := s.MoveChallenge(t.Context(), s.captain, closing.ID, closing.State, model.StateClosed, "not worth it"); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	solved[0].Value = 400
+	s.ctfd.SetChallenges(solved...)
+	s.sync(t)
+	if warmUp = s.challenge(t, "Warm-up"); warmUp.State != model.StateClosed || warmUp.StateNote != "not worth it" {
+		t.Errorf("a sync moved a closed challenge that CTFd already showed as solved to %s", warmUp.State)
+	}
+	if rsa = s.challenge(t, "RSA"); rsa.State != model.StateClosed {
+		t.Errorf("a sync moved a closed challenge to %s", rsa.State)
+	}
+	solved[2].Solved = true
+	s.ctfd.SetChallenges(solved...)
+	s.sync(t)
+	if rsa = s.challenge(t, "RSA"); rsa.State != model.StateSolved {
+		t.Errorf("a closed challenge that the account then solved on CTFd is %s", rsa.State)
+	}
+
+	if err := s.DeleteCTFdSource(t.Context(), s.captain, s.competition.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteChallenge(t.Context(), s.captain, rsa.ID); err != nil {
+		t.Errorf("the deletion after the connection is gone got %v", err)
+	}
+}
