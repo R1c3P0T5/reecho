@@ -1,12 +1,13 @@
 import { useId } from "react"
 
-import type { FullChallenge } from "@/api"
+import type { BoardCompetition, FullChallenge } from "@/api"
 import { boardEvents } from "@/board-events"
 import { categoriesOf } from "@/categories"
 import { Activity } from "@/components/activity"
 import { ChallengeActions } from "@/components/challenge-actions"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
 import { ChallengeHeader } from "@/components/challenge-header"
+import { ChallengeTimeline } from "@/components/challenge-timeline"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
 import { CurrentWork } from "@/components/current-work"
@@ -20,16 +21,16 @@ import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  teamId: string
+  competition: BoardCompetition
   challenge: FullChallenge
   control: ChallengeControl
 }
 
-export function ChallengeContent({ teamId, challenge, control }: Props) {
+export function ChallengeContent({ competition, challenge, control }: Props) {
   const text = useText()
   const descriptionId = useId()
   const { isDeleted, refresh, refreshFailure, hasSeen } = control
-  useTeamEvents(teamId, boardEvents, refresh, hasSeen, challenge.id)
+  useTeamEvents(competition.team, boardEvents, refresh, hasSeen, challenge.id)
   const isWide = useIsWide()
   const connection = challenge.connection && (
     <Connection connection={challenge.connection} />
@@ -78,9 +79,14 @@ export function ChallengeContent({ teamId, challenge, control }: Props) {
         </div>
         <div className="page-split">
           <div className="flex min-w-0 flex-col gap-8">
-            <CurrentWork challenge={challenge} />
+            {!isWide && <CurrentWork challenge={challenge} />}
+            <ChallengeTimeline
+              competition={competition}
+              challenge={challenge}
+            />
           </div>
           <aside className="flex min-w-0 flex-col gap-8">
+            {isWide && <CurrentWork challenge={challenge} />}
             <Activity challenge={challenge} />
           </aside>
         </div>

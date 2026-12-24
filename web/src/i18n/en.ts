@@ -342,6 +342,8 @@ export const en = {
       "It disappears for the whole team, with its activity. This cannot be undone.",
   },
   activity: "Activity",
+  timeline: "Timeline",
+  resultWas: (result: string) => `Result: ${result}`,
   showOlder: "Show older",
   labelled: (label: string) => `${label}: `,
   /** What someone did. Their name goes before it. */
