@@ -39,7 +39,7 @@ export function DeleteInvite({ invite, onDeleted }: Props) {
     <>
       <Button
         variant="ghost"
-        aria-label={`${text.delete}, ${visibleText(label)}`}
+        aria-label={text.labelled(text.delete) + visibleText(label)}
         onClick={() => setOpen(true)}
       >
         {text.delete}
