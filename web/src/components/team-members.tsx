@@ -28,15 +28,17 @@ export function TeamMembers({ team, userId, onOwnRoleChanged }: Props) {
   return (
     <section
       aria-labelledby={membersHeadingId}
-      className="flex max-w-160 flex-col gap-2"
+      className="flex max-w-list flex-col gap-2 xl:max-w-none"
     >
-      <h2
-        id={membersHeadingId}
-        tabIndex={-1}
-        className="font-medium outline-none"
-      >
-        {text.members}
-      </h2>
+      <div className="section-header">
+        <h2
+          id={membersHeadingId}
+          tabIndex={-1}
+          className="font-medium outline-none"
+        >
+          {text.members}
+        </h2>
+      </div>
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {({ members }) => (
           <ul className="divide-y border-y">

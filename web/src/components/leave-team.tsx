@@ -25,7 +25,7 @@ export function LeaveTeam({ team, userId, onLeft }: Props) {
       <Button
         variant="destructive"
         size="lg"
-        className="self-start"
+        className="self-start justify-self-start"
         onClick={() => setOpen(true)}
       >
         {action}

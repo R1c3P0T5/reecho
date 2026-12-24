@@ -13,9 +13,9 @@ export function TeamInvites({ teamId }: { teamId: string }) {
   return (
     <section
       aria-labelledby={invitesHeadingId}
-      className="flex max-w-160 flex-col gap-2"
+      className="flex max-w-list flex-col gap-2 xl:max-w-none"
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="section-header">
         <h2
           id={invitesHeadingId}
           tabIndex={-1}

@@ -23,6 +23,7 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
     user.teams.find((team) => isSameHandle(team.handle, handle)) ??
     user.teams.find((team) => team.id === state?.editedTeamId)
   if (!team) return <PageNotFound />
+  const isCaptain = team.role === "captain"
 
   async function forgetTeam() {
     navigate("/", { replace: true })
@@ -41,22 +42,30 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
 
   return (
     <Fragment key={team.id}>
-      <div className="flex max-w-160 items-start justify-between gap-4">
+      <div className="flex max-w-list items-start justify-between gap-4 xl:max-w-none">
         <div className="flex min-w-0 flex-col gap-1">
           <PageHeading>{team.name}</PageHeading>
           <p className="text-muted-foreground">{text.teamSettings}</p>
         </div>
-        {team.role === "captain" && (
-          <EditTeam team={team} onEdited={showEditedTeam} />
-        )}
+        {isCaptain && <EditTeam team={team} onEdited={showEditedTeam} />}
       </div>
-      <TeamMembers
-        team={team}
-        userId={user.id}
-        onOwnRoleChanged={onTeamsChanged}
-      />
-      {team.role === "captain" && <TeamInvites teamId={team.id} />}
-      <LeaveTeam team={team} userId={user.id} onLeft={forgetTeam} />
+      <div
+        className={
+          isCaptain ? "page-split xl:grid-rows-[auto_1fr]" : "page-main"
+        }
+      >
+        <TeamMembers
+          team={team}
+          userId={user.id}
+          onOwnRoleChanged={onTeamsChanged}
+        />
+        {isCaptain && (
+          <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
+            <TeamInvites teamId={team.id} />
+          </div>
+        )}
+        <LeaveTeam team={team} userId={user.id} onLeft={forgetTeam} />
+      </div>
     </Fragment>
   )
 }
