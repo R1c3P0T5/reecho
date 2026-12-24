@@ -51,7 +51,28 @@ func (t *Tx) AddRevision(challengeID string, changed []string, userID string, at
 		string(encoded), userID, at.Unix(), challengeID)
 }
 
+// Challenge returns the challenge with all its findings and comments.
 func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error) {
+	if challenge, err = t.ChallengeWithoutFindings(challengeID); err != nil {
+		return challenge, err
+	}
+	if challenge.Findings, err = t.findings(challengeID, everyBody); err != nil {
+		return challenge, err
+	}
+	comments, err := t.comments(challengeID, everyComment)
+	challenge.Comments = []model.Comment{}
+	for _, comment := range comments {
+		discussion := &challenge.Comments
+		if comment.Finding != nil {
+			discussion = &challenge.Findings[*comment.Finding-1].Comments
+		}
+		*discussion = append(*discussion, comment)
+	}
+	return challenge, err
+}
+
+// ChallengeWithoutFindings leaves out the comments too, whose text an authorization has no use for.
+func (t *Tx) ChallengeWithoutFindings(challengeID string) (challenge model.Challenge, err error) {
 	var updatedAt int64
 	err = scanSummary(t.row(`SELECT `+summaryColumns+`, c.team_id, c.id, h.description, h.version, r.at
 		FROM challenges h
@@ -63,21 +84,7 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 		return challenge, err
 	}
 	challenge.UpdatedAt = time.Unix(updatedAt, 0).UTC()
-	if challenge.Claims, err = t.Claims(challengeID); err != nil {
-		return challenge, err
-	}
-	if challenge.Findings, err = t.findings(challengeID); err != nil {
-		return challenge, err
-	}
-	comments, err := t.comments(challengeID)
-	challenge.Comments = []model.Comment{}
-	for _, comment := range comments {
-		discussion := &challenge.Comments
-		if comment.Finding != nil {
-			discussion = &challenge.Findings[*comment.Finding-1].Comments
-		}
-		*discussion = append(*discussion, comment)
-	}
+	challenge.Claims, err = t.Claims(challengeID)
 	return challenge, err
 }
 

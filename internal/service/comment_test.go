@@ -34,6 +34,10 @@ func TestCommentsStayInTheirDiscussion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	edited, err := s.EditFinding(t.Context(), captain, challenge.ID, 1, model.FindingEdit{Version: 1, Title: new("Leaks the stack")})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, discussion := range []struct {
 		name     string
 		comments []model.Comment
@@ -41,6 +45,7 @@ func TestCommentsStayInTheirDiscussion(t *testing.T) {
 	}{
 		{"the challenge", got.Comments, []string{"a", "d"}},
 		{"finding 1", got.Findings[0].Comments, []string{"c"}},
+		{"the edited finding 1", edited.Comments, []string{"c"}},
 		{"finding 2", got.Findings[1].Comments, []string{"b", "e", "f"}},
 	} {
 		var texts []string

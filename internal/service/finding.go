@@ -32,7 +32,7 @@ func (s *Service) AddFinding(
 	ctx context.Context, actor Actor, challengeID string, draft model.Finding,
 ) (added model.Finding, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		challenge, err := authorizeFindings(tx, actor, editChallenges, challengeID)
 		if err != nil {
 			return err
 		}
@@ -54,7 +54,7 @@ func (s *Service) AddFinding(
 		if err := recordFinding(tx, actor, challenge, model.EventFindingAdded, draft.Number); err != nil {
 			return err
 		}
-		_, added, err = findingOf(tx, actor, viewTeam, challengeID, draft.Number)
+		added, err = tx.Finding(challengeID, draft.Number)
 		return err
 	})
 	return added, err
@@ -102,7 +102,7 @@ func (s *Service) EditFinding(
 		if err := recordFinding(tx, actor, challenge, model.EventFindingEdited, number); err != nil {
 			return err
 		}
-		_, finding, err = findingOf(tx, actor, viewTeam, challengeID, number)
+		finding, err = tx.Finding(challengeID, number)
 		return err
 	})
 	return finding, err
@@ -128,17 +128,25 @@ func recordFinding(
 	return recordChallenge(tx, actor, challenge, change, model.EventData{"finding": number})
 }
 
+// authorizeFindings returns the challenge with its findings, without their bodies and comments.
+func authorizeFindings(tx *store.Tx, actor Actor, act action, challengeID string) (model.Challenge, error) {
+	challenge, err := authorizeChallenge(tx, actor, act, challengeID)
+	if err != nil {
+		return challenge, err
+	}
+	challenge.Findings, err = tx.FindingsWithoutBodies(challengeID)
+	return challenge, err
+}
+
 func findingOf(
 	tx *store.Tx, actor Actor, act action, challengeID string, number int64,
 ) (challenge model.Challenge, finding model.Finding, err error) {
-	challenge, err = authorizeChallenge(tx, actor, act, challengeID)
+	challenge, err = authorizeFindings(tx, actor, act, challengeID)
 	if err != nil {
 		return challenge, finding, err
 	}
-	if !hasFinding(challenge, number) {
-		return challenge, finding, ErrNotFound
-	}
-	return challenge, challenge.Findings[number-1], nil
+	finding, err = tx.Finding(challengeID, number)
+	return challenge, finding, err
 }
 
 // hasFinding relies on findings being numbered from 1 and never deleted.

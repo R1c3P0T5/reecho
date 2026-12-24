@@ -66,7 +66,7 @@ func (s *Service) JudgeFinding(
 		if err := recordChallenge(tx, actor, challenge, model.EventFindingJudged, data); err != nil {
 			return err
 		}
-		_, finding, err = findingOf(tx, actor, viewTeam, challengeID, verdict.Finding)
+		finding, err = tx.Finding(challengeID, verdict.Finding)
 		return err
 	})
 	return finding, err
@@ -134,7 +134,7 @@ func (s *Service) UndoVerdict(
 		if err := recordChallenge(tx, actor, challenge, model.EventVerdictUndone, data); err != nil {
 			return err
 		}
-		_, finding, err = findingOf(tx, actor, viewTeam, challengeID, number)
+		finding, err = tx.Finding(challengeID, number)
 		return err
 	})
 	return finding, err
