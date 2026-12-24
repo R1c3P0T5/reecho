@@ -18,6 +18,8 @@ archives:
       - README.md
       - src: dist/licenses/{{ .Os }}_{{ .Arch }}.txt
         dst: licenses/go.txt
+      # Terms that linked Go code names only in its source
+      - licenses/go-notices.txt
       - src: web/build/dist/licenses.md
         dst: licenses/npm.md
       # licenses.md covers JavaScript only
