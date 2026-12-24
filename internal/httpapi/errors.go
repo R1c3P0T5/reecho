@@ -27,6 +27,7 @@ var serviceErrors = []struct {
 	{service.ErrPasswordChangeRequired, http.StatusForbidden, "password_change_required"},
 	{service.ErrForbidden, http.StatusForbidden, "action_not_allowed"},
 	{service.ErrNotFound, http.StatusNotFound, "not_found"},
+	{service.ErrLastCaptain, http.StatusConflict, "last_captain"},
 	{service.ErrInvalidInviteLimits, http.StatusUnprocessableEntity, "invalid_invite_limits"},
 	{service.ErrUnusableInvite, http.StatusNotFound, "unusable_invite"},
 	{service.ErrAlreadyMember, http.StatusConflict, "already_member"},

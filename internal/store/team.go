@@ -59,3 +59,18 @@ func (t *Tx) MemberRole(teamID, userID int64) (role model.Role, err error) {
 	err = t.row("SELECT role FROM memberships WHERE team_id = ? AND user_id = ?", teamID, userID).Scan(&role)
 	return role, err
 }
+
+func (t *Tx) SetMemberRole(teamID, userID int64, role model.Role) error {
+	return t.execOne("UPDATE memberships SET role = ? WHERE team_id = ? AND user_id = ?", role, teamID, userID)
+}
+
+func (t *Tx) RemoveMember(teamID, userID int64) error {
+	return t.execOne("DELETE FROM memberships WHERE team_id = ? AND user_id = ?", teamID, userID)
+}
+
+func (t *Tx) HasCaptain(teamID int64) (bool, error) {
+	var found bool
+	err := t.row("SELECT EXISTS (SELECT 1 FROM memberships WHERE team_id = ? AND role = 'captain')", teamID).
+		Scan(&found)
+	return found, err
+}
