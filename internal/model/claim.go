@@ -7,6 +7,7 @@ type ClaimEndReason string
 const (
 	ClaimReleased ClaimEndReason = "released"
 	ClaimExpired  ClaimEndReason = "expired"
+	ClaimLeft     ClaimEndReason = "left"
 )
 
 // Claim says that its actor is working on the challenge until it expires or ends.
@@ -21,7 +22,7 @@ type Claim struct {
 	StartedAt     time.Time       `json:"started_at"`
 	ExpiresAt     time.Time       `json:"expires_at"`
 	EndedAt       *time.Time      `json:"ended_at" doc:"Null while the claim is active"`
-	EndReason     *ClaimEndReason `json:"end_reason" enum:"released,expired,solved,closed"`
+	EndReason     *ClaimEndReason `json:"end_reason" enum:"released,expired,solved,closed,left"`
 	Result        string          `json:"result" doc:"What the actor reported on release"`
 }
 
