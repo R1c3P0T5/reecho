@@ -7,7 +7,8 @@ import { isSameHandle, teamSettingsPath } from "@/team-handle"
 /** Keeps the settings of a team on the page when its handle changes, and corrects the address. */
 export function useTeamByHandle(teams: Membership[], handle: string) {
   const navigate = useNavigate()
-  const { state } = useLocation()
+  const { key, state } = useLocation()
+  const pageKey = state?.pageKey ?? key
   const [shown, setShown] = useState({ handle: "", teamId: "" })
 
   const withId = (id?: string) => teams.find((team) => team.id === id)
@@ -24,8 +25,12 @@ export function useTeamByHandle(teams: Membership[], handle: string) {
 
   const newHandle = renamed?.handle
   useEffect(() => {
-    if (newHandle) navigate(teamSettingsPath(newHandle), { replace: true })
-  }, [newHandle, navigate])
+    if (!newHandle) return
+    navigate(teamSettingsPath(newHandle), {
+      replace: true,
+      state: { pageKey },
+    })
+  }, [newHandle, navigate, pageKey])
 
   return current ?? renamed
 }
