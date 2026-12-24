@@ -3,6 +3,7 @@ import { NavLink } from "react-router"
 
 import type { Membership } from "@/api"
 import { SidebarItem } from "@/components/sidebar-item"
+import { SidebarSection } from "@/components/sidebar-section"
 import { TeamSidebarItem } from "@/components/team-sidebar-item"
 import { useText } from "@/i18n/language"
 
@@ -25,21 +26,13 @@ export function MainNavigation({ teams, isAdministrator }: Props) {
         </li>
       </ul>
       {teams.length > 0 && (
-        <section aria-labelledby="team-settings-navigation">
-          <h2
-            id="team-settings-navigation"
-            className="sidebar-open:opacity-100 truncate px-2.5 pb-1 text-muted-foreground text-xs opacity-0 transition-opacity motion-reduce:transition-none"
-          >
-            {text.teamSettings}
-          </h2>
-          <ul>
-            {teams.map((team) => (
-              <li key={team.id}>
-                <TeamSidebarItem team={team} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <SidebarSection title={text.teamSettings}>
+          {teams.map((team) => (
+            <li key={team.id}>
+              <TeamSidebarItem team={team} />
+            </li>
+          ))}
+        </SidebarSection>
       )}
       <ul>
         <li>
