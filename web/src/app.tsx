@@ -2,9 +2,9 @@ import { Route, Routes } from "react-router"
 
 import type { User } from "@/api"
 import { Competitions } from "@/components/competitions"
-import { Frame } from "@/components/frame"
 import { InvitePage } from "@/components/invite-page"
 import { Login } from "@/components/login"
+import { MainFrame } from "@/components/main-frame"
 import { PageNotFound } from "@/components/page-not-found"
 import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
@@ -39,7 +39,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
   const { refresh, enter, leave } = control
   return (
     <Routes>
-      <Route element={<Frame user={user} onLeave={leave} />}>
+      <Route element={<MainFrame user={user} onLeave={leave} />}>
         <Route
           index
           element={<Competitions teams={user.teams} onTeamCreated={refresh} />}
