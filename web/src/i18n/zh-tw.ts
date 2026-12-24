@@ -292,6 +292,8 @@ export const zhTW: Text = {
   agents: "Agent token",
   noOwnAgents:
     "還沒有 agent token。每個 agent 用自己的 token，在一個團隊中代表你工作。",
+  noTeamAgents: "還沒有成員為這個團隊建立 agent token。",
+  agentOwner: (owner) => `擁有者：${owner}`,
   newAgent: "新增 agent token",
   agentName: "Agent 名稱",
   agentNameMissing: "請輸入 agent 名稱。",
