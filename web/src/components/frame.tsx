@@ -29,22 +29,25 @@ export function Frame({ user, onLeave }: Props) {
     />
   )
   return (
-    <div className="md:flex">
-      <Sidebar navigation={navigation} accountMenu={accountMenu} />
-      <TopBar
-        menuOpen={menuOpenAt === key}
-        onMenuOpenChange={(open) => setMenuOpenAt(open ? key : undefined)}
-        navigation={navigation}
-        accountMenu={accountMenu}
-      />
-      <main className="min-w-0 flex-1">
-        <PageContent>
-          <Outlet />
-        </PageContent>
-      </main>
-      {failure && (
-        <LogOutFailure failure={failure} onRetry={logOut} onClose={dismiss} />
-      )}
+    // A scrollbar covers the page padding instead of moving the page.
+    <div className="overflow-x-clip">
+      <div className="md:flex xl:w-screen">
+        <Sidebar navigation={navigation} accountMenu={accountMenu} />
+        <TopBar
+          menuOpen={menuOpenAt === key}
+          onMenuOpenChange={(open) => setMenuOpenAt(open ? key : undefined)}
+          navigation={navigation}
+          accountMenu={accountMenu}
+        />
+        <main className="min-w-0 flex-1">
+          <PageContent>
+            <Outlet />
+          </PageContent>
+        </main>
+        {failure && (
+          <LogOutFailure failure={failure} onRetry={logOut} onClose={dismiss} />
+        )}
+      </div>
     </div>
   )
 }
