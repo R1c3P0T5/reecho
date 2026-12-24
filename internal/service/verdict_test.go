@@ -25,7 +25,7 @@ func TestVerdicts(t *testing.T) {
 		err        error
 		overturned bool
 	}{
-		{version: 1, verdict: model.Verdict{Finding: 1, Status: "confirmed", Note: " "}, err: ErrNoteRequired},
+		{version: 1, verdict: model.Verdict{Finding: 1, Status: "confirmed", Note: " "}, err: ErrVerdictNoteRequired},
 		{version: 1, verdict: model.Verdict{Finding: 1, Status: "closed", Note: "a"}, err: ErrInvalidVerdict},
 		{version: 1, verdict: model.Verdict{Finding: 1, Status: "confirmed", Reason: deadEnd, Note: "a"}, err: ErrInvalidVerdict},
 		{version: 1, verdict: model.Verdict{Finding: 1, Status: "solved", Note: "a"}, err: ErrInvalidVerdict},
@@ -56,7 +56,7 @@ func TestVerdicts(t *testing.T) {
 		t.Error("a finding of another challenge is overturned")
 	}
 	_, err := s.EditFinding(t.Context(), captain, challenge.ID, 1, model.FindingEdit{Version: 5, Title: new("Other")})
-	if !errors.Is(err, ErrFindingJudged) {
+	if !errors.Is(err, ErrFindingNotOpen) {
 		t.Errorf("an edit of a confirmed finding got %v", err)
 	}
 	var notes []string
@@ -99,10 +99,10 @@ func TestUndoneVerdictCountsForNothing(t *testing.T) {
 		finding, version int64
 		err              error
 	}{
-		{actor: captain, finding: 1, version: 3, err: ErrVerdictStands},
-		{actor: member, finding: 1, version: 2, err: ErrVerdictStands},
+		{actor: captain, finding: 1, version: 3, err: ErrUndoNotAllowed},
+		{actor: member, finding: 1, version: 2, err: ErrUndoNotAllowed},
 		{actor: member, finding: 1, version: 4, err: ErrNotFound},
-		{actor: member, finding: 2, version: 2, err: ErrVerdictStands},
+		{actor: member, finding: 2, version: 2, err: ErrUndoNotAllowed},
 	} {
 		_, err := s.UndoVerdict(t.Context(), refused.actor, challenge.ID, refused.finding, refused.version)
 		if !errors.Is(err, refused.err) {
@@ -120,7 +120,7 @@ func TestUndoneVerdictCountsForNothing(t *testing.T) {
 		}
 	}
 	setClock(verdictUndoWindow + time.Second)
-	if _, err := s.UndoVerdict(t.Context(), member, challenge.ID, 3, 2); !errors.Is(err, ErrVerdictStands) {
+	if _, err := s.UndoVerdict(t.Context(), member, challenge.ID, 3, 2); !errors.Is(err, ErrUndoNotAllowed) {
 		t.Errorf("undoing a verdict after %s got %v", verdictUndoWindow+time.Second, err)
 	}
 
@@ -151,7 +151,7 @@ func TestUndoneVerdictCountsForNothing(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := s.UndoVerdict(t.Context(), member, challenge.ID, 3, 5); !errors.Is(err, ErrVerdictStands) {
+	if _, err := s.UndoVerdict(t.Context(), member, challenge.ID, 3, 5); !errors.Is(err, ErrUndoNotAllowed) {
 		t.Errorf("an undo that makes two findings duplicates of each other got %v", err)
 	}
 }

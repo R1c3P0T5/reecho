@@ -21,10 +21,10 @@ var (
 		"a verdict must change the status, and it has a reason only when it closes the finding")
 	ErrInvalidDuplicate = errors.New(
 		"only an open finding can be a duplicate, and only of another finding that is not a duplicate at that time")
-	ErrNoteRequired       = errors.New("a verdict needs a note that says why")
-	ErrInvalidVerdictNote = fmt.Errorf(
+	ErrVerdictNoteRequired = errors.New("a verdict needs a note that says why")
+	ErrInvalidVerdictNote  = fmt.Errorf(
 		"the note must have at most %d characters and no line breaks or control characters", maxVerdictNoteCharacters)
-	ErrVerdictStands = fmt.Errorf(
+	ErrUndoNotAllowed = fmt.Errorf(
 		"a verdict can be undone only by its actor, within %d minutes, before the next change or comment on the finding, "+
 			"and while the original of the duplicate that it restores is not a duplicate itself",
 		verdictUndoWindow/time.Minute)
@@ -99,7 +99,7 @@ func (s *Service) UndoVerdict(
 		// A verdict keeps its time in seconds.
 		if verdict.Actor.User.ID != actor.user.ID || version != current.Version ||
 			tx.Now().Truncate(time.Second).Sub(verdict.At) > verdictUndoWindow {
-			return ErrVerdictStands
+			return ErrUndoNotAllowed
 		}
 		// The version rules out a later verdict or edit, and the event a later comment.
 		judged, change, err := tx.LastFindingChange(challengeID, number)
@@ -107,7 +107,7 @@ func (s *Service) UndoVerdict(
 			return err
 		}
 		if change != model.EventFindingJudged {
-			return ErrVerdictStands
+			return ErrUndoNotAllowed
 		}
 
 		restored := current
@@ -117,7 +117,7 @@ func (s *Service) UndoVerdict(
 		if before := standingVerdict(restored); before != nil {
 			restored.Status = before.Status
 			if before.DuplicateOf != nil && !isOriginal(challenge, number, *before.DuplicateOf) {
-				return ErrVerdictStands
+				return ErrUndoNotAllowed
 			}
 			if before.Reason != nil {
 				data["reason"] = *before.Reason
@@ -155,7 +155,7 @@ func validateVerdict(challenge model.Challenge, current model.Finding, v *model.
 		return err
 	}
 	if v.Note == "" {
-		return ErrNoteRequired
+		return ErrVerdictNoteRequired
 	}
 	closes := v.Status == model.FindingClosed
 	if v.Status == current.Status || closes != (v.Reason != nil) || !isFindingStatus(v.Status) {

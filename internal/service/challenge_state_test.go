@@ -25,7 +25,7 @@ func TestMoveChallenge(t *testing.T) {
 		{from: "open", to: "stuck", note: "Need a libc"},
 		{from: "open", to: "doing", err: ErrStateChanged},
 		{from: "stuck", to: "stuck", note: "Need a heap leak", events: 1},
-		{from: "stuck", to: "closed", note: " ", err: ErrReasonRequired},
+		{from: "stuck", to: "closed", note: " ", err: ErrStateNoteRequired},
 		{from: "stuck", to: "solved", events: 1},
 	} {
 		err := s.store.Write(t.Context(), func(tx *store.Tx) error {

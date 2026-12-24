@@ -14,8 +14,8 @@ const maxStateNoteCharacters = 200
 var (
 	ErrInvalidStateNote = fmt.Errorf(
 		"the note must have at most %d characters and no line breaks or control characters", maxStateNoteCharacters)
-	ErrReasonRequired = errors.New("closing a challenge needs a note with the reason")
-	ErrStateChanged   = errors.New("the challenge is no longer in the state it was moved from")
+	ErrStateNoteRequired = errors.New("closing a challenge needs a note with the reason")
+	ErrStateChanged      = errors.New("the challenge is no longer in the state it was moved from")
 )
 
 // MoveChallenge replaces the state note, ends the claims on a solved or closed challenge, and changes nothing when repeated.
@@ -32,7 +32,7 @@ func (s *Service) MoveChallenge(
 			return err
 		}
 		if to == model.StateClosed && note == "" {
-			return ErrReasonRequired
+			return ErrStateNoteRequired
 		}
 		if challenge.State == to && challenge.StateNote == note {
 			challenge, err = tx.Challenge(challengeID)
