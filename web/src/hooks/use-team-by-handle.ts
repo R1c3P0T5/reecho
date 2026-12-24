@@ -2,10 +2,14 @@ import { useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 
 import type { Membership } from "@/api"
-import { isSameHandle, teamSettingsPath } from "@/team-handle"
+import { isSameHandle } from "@/team-handle"
 
-/** Keeps the settings of a team on the page when its handle changes, and corrects the address. */
-export function useTeamByHandle(teams: Membership[], handle: string) {
+/** Keeps a team on the page when its handle changes, and corrects the address. */
+export function useTeamByHandle(
+  teams: Membership[],
+  handle: string,
+  pathOf: (handle: string) => string
+) {
   const navigate = useNavigate()
   const { key, state } = useLocation()
   const pageKey = state?.pageKey ?? key
@@ -26,11 +30,8 @@ export function useTeamByHandle(teams: Membership[], handle: string) {
   const newHandle = renamed?.handle
   useEffect(() => {
     if (!newHandle) return
-    navigate(teamSettingsPath(newHandle), {
-      replace: true,
-      state: { pageKey },
-    })
-  }, [newHandle, navigate, pageKey])
+    navigate(pathOf(newHandle), { replace: true, state: { pageKey } })
+  }, [newHandle, navigate, pathOf, pageKey])
 
   return current ?? renamed
 }
