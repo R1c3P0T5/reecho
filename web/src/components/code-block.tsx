@@ -1,27 +1,19 @@
 import { CheckIcon, CopyIcon } from "lucide-react"
-import { useRef, useState } from "react"
+import { useRef } from "react"
 
 import { Button } from "@/components/ui/button"
+import { useCopy } from "@/hooks/use-copy"
 import { useText } from "@/i18n/language"
 import { visibleLines } from "@/visible-text"
 
 export function CodeBlock({ code }: { code: string }) {
   const text = useText().markdown
   const codeElement = useRef<HTMLElement>(null)
-  const [outcome, setOutcome] = useState<"copied" | "copyFailed">()
-
-  async function copy() {
-    try {
-      // Browsers offer the clipboard only over HTTPS and on localhost.
-      await navigator.clipboard.writeText(code)
-      setOutcome("copied")
-    } catch {
-      if (codeElement.current) {
-        getSelection()?.selectAllChildren(codeElement.current)
-      }
-      setOutcome("copyFailed")
+  const { copy, outcome } = useCopy(code, () => {
+    if (codeElement.current) {
+      getSelection()?.selectAllChildren(codeElement.current)
     }
-  }
+  })
 
   return (
     <div>
