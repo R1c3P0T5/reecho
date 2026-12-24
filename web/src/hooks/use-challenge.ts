@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import {
   assignChallenge,
+  type Board,
   type Challenge,
   type ChallengeDetails,
   type ChallengeState,
@@ -22,31 +23,63 @@ import {
 import { withClaim, withStartedWork } from "@/claims"
 import { type Loaded, useLoaded } from "@/hooks/use-loaded"
 
-/** The board tells the competition and the other challenges. */
-async function loadWithBoard(id: string) {
+async function loadChallenge(id: string) {
   const { cursor, ...challenge } = await getChallenge(id)
-  const board = await getBoard(challenge.competition)
-  // The board can cover events that the challenge does not.
-  return { ...board, challenge, cursor }
+  return { challenge, cursor }
 }
 
-type Content = Awaited<ReturnType<typeof loadWithBoard>>
+/** Waits as long as the challenge has not told its competition. */
+const loadBoard = (competitionId?: string) =>
+  competitionId ? getBoard(competitionId) : new Promise<never>(() => {})
+
+type Content = Pick<Board, "competition" | "challenges"> & {
+  challenge: FullChallenge
+}
+
+/** The board tells the competition and the other challenges. */
+function withBoard(
+  loaded: Loaded<{ challenge: FullChallenge }>,
+  board: Loaded<Board>
+): Loaded<Content> {
+  if (loaded.state !== "loaded") return loaded
+  if (board.state !== "loaded") return board
+  const { challenge } = loaded.value
+  const { competition, challenges } = board.value
+  // The board of the last page stays until the next one is requested.
+  if (competition.id !== challenge.competition) return { state: "loading" }
+  return { state: "loaded", value: { challenge, competition, challenges } }
+}
 
 export function useChallenge(id: string) {
   const { loaded, retry, change, refresh, refreshFailure } = useLoaded(
-    loadWithBoard,
+    loadChallenge,
     id
   )
-  const [lastLoaded, setLastLoaded] = useState<
-    Loaded<Content> & { state: "loaded" }
-  >()
-  if (loaded.state === "loaded" && loaded !== lastLoaded) setLastLoaded(loaded)
+  const [competitionId, setCompetitionId] = useState<string>()
+  if (loaded.state === "loaded") {
+    const { competition } = loaded.value.challenge
+    if (competition !== competitionId) setCompetitionId(competition)
+  }
+  const board = useLoaded(loadBoard, competitionId)
+
+  const content = useMemo(
+    () => withBoard(loaded, board.loaded),
+    [loaded, board.loaded]
+  )
+  const [lastContent, setLastContent] = useState<Content>()
+  if (content.state === "loaded" && content.value !== lastContent) {
+    setLastContent(content.value)
+  }
 
   // Someone may be reading or editing it, so it stays on the page.
+  const shown: Loaded<Content> =
+    content.state === "failed" && lastContent?.challenge.id === id
+      ? { state: "loaded", value: lastContent }
+      : content
   const isDeleted =
     loaded.state === "failed" &&
     isGone(loaded.failure) &&
-    lastLoaded?.value.challenge.id === id
+    shown.state === "loaded"
 
   async function show(request: Promise<FullChallenge>) {
     try {
@@ -84,19 +117,29 @@ export function useChallenge(id: string) {
     }
   }
 
-  const hasSeen = (seq: number) =>
-    loaded.state === "loaded" && loaded.value.cursor >= seq
+  const refreshAll = async () => {
+    await Promise.all([refresh(), board.refresh()])
+  }
 
-  const shown = isDeleted ? lastLoaded : loaded
   const challenges = shown.state === "loaded" ? shown.value.challenges : []
   return {
     loaded: shown,
     otherChallenges: challenges.filter((challenge) => challenge.id !== id),
     isDeleted,
-    retry,
+    retry: () => {
+      retry()
+      board.retry()
+    },
     refresh,
-    refreshFailure: isDeleted ? undefined : refreshFailure,
-    hasSeen,
+    refreshBoard: board.refresh,
+    refreshAll,
+    refreshFailure: isDeleted
+      ? undefined
+      : (refreshFailure ?? board.refreshFailure),
+    hasSeen: (seq: number) =>
+      loaded.state === "loaded" && loaded.value.cursor >= seq,
+    hasSeenOnBoard: (seq: number) =>
+      board.loaded.state === "loaded" && board.loaded.value.cursor >= seq,
     edit,
     move,
     assign,
