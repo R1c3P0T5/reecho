@@ -104,9 +104,9 @@ export const zhTW: Text = {
   newTeam: "新增團隊",
   teamName: "團隊名稱",
   teamNameMissing: "請輸入團隊名稱。",
-  teamHandle: "網址名稱",
-  teamHandleRule: "1 到 32 個英文字母、數字、句點、連字號或底線。",
-  teamHandleMissing: "請輸入網址名稱。",
+  handle: "網址名稱",
+  handleRule: "1 到 32 個英文字母、數字、句點、連字號或底線。",
+  handleMissing: "請輸入網址名稱。",
   teamAddress: (handle) => `團隊的網址以 /teams/${handle} 開頭。`,
   changedTeamAddress: (handle) =>
     `團隊的網址以 /teams/${handle} 開頭。變更後，舊連結會失效。`,
