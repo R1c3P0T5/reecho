@@ -184,17 +184,15 @@ func (s *Service) SignUp(
 func createMember(
 	tx *store.Tx, actor Actor, invite model.Invite, name, passwordHash string,
 ) (model.User, error) {
-	_, _, err := tx.UserByName(name)
-	if err == nil {
-		return model.User{}, ErrNameTaken
-	}
-	if !errors.Is(err, store.ErrNotFound) {
+	if err := checkName(tx, name, ""); err != nil {
 		return model.User{}, err
 	}
 	user := model.User{Name: name}
-	if user.ID, err = tx.CreateUser(user, passwordHash); err != nil {
+	id, err := tx.CreateUser(user, passwordHash)
+	if err != nil {
 		return model.User{}, err
 	}
+	user.ID = id
 	guest := Actor{user: user, address: actor.address}
 	err = recordSystem(tx, guest, model.SystemEvent{
 		Type: model.EventAccountCreated, Subject: identity(user), InvitedBy: &invite.CreatedBy,
