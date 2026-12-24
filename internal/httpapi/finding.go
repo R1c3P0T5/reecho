@@ -10,6 +10,7 @@ import (
 )
 
 type addFindingInput struct {
+	Idempotent
 	ChallengeID string `path:"challenge"`
 	Body        struct {
 		Title   string  `json:"title" doc:"One line that says what was found"`
@@ -35,6 +36,7 @@ type editFindingInput struct {
 }
 
 type judgeFindingInput struct {
+	Idempotent
 	ChallengeID string `path:"challenge"`
 	Number      int64  `path:"finding"`
 	Body        struct {
@@ -67,7 +69,7 @@ func (v v1) registerFindings(api huma.API) {
 		Path:          "/challenges/{challenge}/findings",
 		Summary:       "Add a finding to a challenge",
 		DefaultStatus: http.StatusCreated,
-		Errors:        teamErrors,
+		Errors:        challengeWriteErrors,
 	}, v.addFinding)
 	huma.Register(api, huma.Operation{
 		OperationID: "edit-finding",
@@ -102,7 +104,7 @@ func (v v1) registerFindings(api huma.API) {
 
 func (v v1) addFinding(ctx context.Context, input *addFindingInput) (*findingOutput, error) {
 	draft := model.Finding{Title: input.Body.Title, Body: input.Body.Body, BasedOn: input.Body.BasedOn}
-	finding, err := v.service.AddFinding(ctx, actorFrom(ctx), input.ChallengeID, draft)
+	finding, err := v.service.AddFinding(ctx, input.actor(ctx), input.ChallengeID, draft)
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +133,7 @@ func (v v1) findingRevisions(ctx context.Context, input *findingInput) (*finding
 
 func (v v1) judgeFinding(ctx context.Context, input *judgeFindingInput) (*findingOutput, error) {
 	body := input.Body
-	finding, err := v.service.JudgeFinding(ctx, actorFrom(ctx), input.ChallengeID, body.Version, model.Verdict{
+	finding, err := v.service.JudgeFinding(ctx, input.actor(ctx), input.ChallengeID, body.Version, model.Verdict{
 		Finding:     input.Number,
 		Status:      body.Status,
 		Reason:      body.Reason,

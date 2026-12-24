@@ -39,7 +39,11 @@ func (s *Service) JudgeFinding(
 		if err != nil {
 			return err
 		}
-		if err := judgeFinding(tx, actor, challenge, current, version, verdict); err != nil {
+		content := []any{"judge finding", challengeID, verdict.Finding, version, verdict}
+		_, err = createOnce(tx, actor, content, func() (string, error) {
+			return "", judgeFinding(tx, actor, challenge, current, version, verdict)
+		})
+		if err != nil {
 			return err
 		}
 		finding, err = tx.Finding(challengeID, verdict.Finding)

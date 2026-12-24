@@ -12,6 +12,7 @@ import (
 var challengeWriteErrors = append([]int{http.StatusConflict}, teamErrors...)
 
 type createChallengeInput struct {
+	Idempotent
 	CompetitionID string `path:"competition"`
 	Body          struct {
 		Name        string `json:"name"`
@@ -76,7 +77,7 @@ func (v v1) registerChallenges(api huma.API) {
 		Path:          "/competitions/{competition}/challenges",
 		Summary:       "Create a challenge",
 		DefaultStatus: http.StatusCreated,
-		Errors:        teamErrors,
+		Errors:        challengeWriteErrors,
 	}, v.createChallenge)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-challenge",
@@ -120,7 +121,7 @@ func (v v1) createChallenge(ctx context.Context, input *createChallengeInput) (*
 	draft := model.Challenge{CompetitionID: input.CompetitionID, Description: input.Body.Description}
 	draft.Name, draft.Category = input.Body.Name, input.Body.Category
 	draft.Points, draft.Connection = input.Body.Points, input.Body.Connection
-	challenge, err := v.service.CreateChallenge(ctx, actorFrom(ctx), draft)
+	challenge, err := v.service.CreateChallenge(ctx, input.actor(ctx), draft)
 	if err != nil {
 		return nil, err
 	}

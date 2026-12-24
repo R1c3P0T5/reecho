@@ -69,6 +69,7 @@ var serviceErrors = []struct {
 	{service.ErrAgentLimitReached, http.StatusConflict, "agent_limit_reached"},
 	{service.ErrInvalidAgentExpiry, http.StatusUnprocessableEntity, "invalid_agent_expiry"},
 	{service.ErrCompetitionNotFound, http.StatusUnprocessableEntity, "competition_not_found"},
+	{service.ErrIdempotencyKeyReused, http.StatusConflict, "idempotency_key_reused"},
 	{service.ErrInvalidTimes, http.StatusUnprocessableEntity, "invalid_times"},
 	{service.ErrInvalidFormat, http.StatusUnprocessableEntity, "invalid_format"},
 	{service.ErrInvalidWebsite, http.StatusUnprocessableEntity, "invalid_website"},

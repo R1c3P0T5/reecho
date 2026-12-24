@@ -25,9 +25,10 @@ var ErrWrongCredentials = errors.New("the name or the password is wrong")
 type Actor struct {
 	user model.User
 	// agent is nil when the user acts.
-	agent     *model.Agent
-	tokenHash []byte
-	address   string
+	agent          *model.Agent
+	tokenHash      []byte
+	address        string
+	idempotencyKey string
 }
 
 type Session struct {

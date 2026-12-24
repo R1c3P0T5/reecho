@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -53,5 +54,24 @@ func TestBearerTokenOverridesCookie(t *testing.T) {
 	status, answer := s.callAs(t, fromOtherSite, s.ids.Replace("POST /challenges/{challenge}/comments"), `{"text":"Hi"}`)
 	if status != http.StatusForbidden || !strings.Contains(answer, "another site") {
 		t.Errorf("a token from another site got %d %s", status, answer)
+	}
+}
+
+func TestRoutesReadIdempotencyKey(t *testing.T) {
+	s := newTeamServer(t)
+	for route, body := range map[string]string{
+		"POST /competitions/{competition}/challenges":              `{"name":"%s"}`,
+		"POST /challenges/{challenge}/findings":                    `{"title":"%s"}`,
+		"POST /challenges/{challenge}/findings/{finding}/verdicts": `{"version":1,"status":"confirmed","note":"%s"}`,
+		"POST /challenges/{challenge}/comments":                    `{"text":"%s"}`,
+	} {
+		by := request{authorization: s.agent, idempotencyKey: route}
+		if status, answer := s.callAs(t, by, s.ids.Replace(route), fmt.Sprintf(body, "a")); status != http.StatusCreated {
+			t.Errorf("%s got %d %s", route, status, answer)
+		}
+		if status, answer := s.callAs(t, by, s.ids.Replace(route), fmt.Sprintf(body, "b")); status != http.StatusConflict ||
+			!strings.Contains(answer, "idempotency_key_reused") {
+			t.Errorf("%s with other content got %d %s", route, status, answer)
+		}
 	}
 }

@@ -32,7 +32,10 @@ func (s *Service) AddComment(
 		if err != nil {
 			return err
 		}
-		id, err := insertComment(tx, actor, challenge, finding, text)
+		content := []any{"add comment", challengeID, finding, text}
+		id, err := createOnce(tx, actor, content, func() (string, error) {
+			return insertComment(tx, actor, challenge, finding, text)
+		})
 		if err != nil {
 			return err
 		}

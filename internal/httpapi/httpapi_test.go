@@ -40,6 +40,7 @@ type request struct {
 	peer, forwardedFor  string
 	cookie              *http.Cookie
 	authorization, site string
+	idempotencyKey      string
 }
 
 func send(t *testing.T, server http.Handler, r request) *httptest.ResponseRecorder {
@@ -56,6 +57,9 @@ func send(t *testing.T, server http.Handler, r request) *httptest.ResponseRecord
 	}
 	if r.authorization != "" {
 		httpRequest.Header.Set("Authorization", r.authorization)
+	}
+	if r.idempotencyKey != "" {
+		httpRequest.Header.Set("Idempotency-Key", r.idempotencyKey)
 	}
 	if r.site != "" {
 		httpRequest.Header.Set("Sec-Fetch-Site", r.site)
