@@ -13,8 +13,7 @@ import (
 )
 
 const (
-	// NIST SP 800-63B-4 asks for 15 characters when the password is the only factor.
-	minPasswordCharacters = 15
+	minPasswordCharacters = 8
 	maxPasswordBytes      = 1024
 
 	maxConcurrentHashes = 2 // 64 MiB of memory each
