@@ -3,7 +3,9 @@ import { Link, useLocation } from "react-router"
 
 import type { FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
+import { categoriesOf } from "@/categories"
 import { Assignees } from "@/components/assignees"
+import { EditChallenge } from "@/components/edit-challenge"
 import { PageHeading } from "@/components/page-heading"
 import { StateMenu } from "@/components/state-menu"
 import { TimeSince } from "@/components/time-since"
@@ -38,6 +40,11 @@ export function ChallengeHeader({ challenge, control }: Props) {
           assignees={challenge.assignees}
           onAssign={control.assign}
           onUnassign={control.unassign}
+        />
+        <EditChallenge
+          challenge={challenge}
+          categories={categoriesOf(control.otherChallenges)}
+          onSave={control.edit}
         />
       </div>
       {state_note && (
