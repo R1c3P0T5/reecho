@@ -1,5 +1,6 @@
-import type { Challenge, Claim } from "@/api"
-import { activeClaims, actorName } from "@/claims"
+import { actorName, isUser } from "@/actors"
+import type { Challenge } from "@/api"
+import { activeClaims } from "@/claims"
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -19,10 +20,10 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
   const viewer = useViewer()
   const { openClaimDialog, renew, release } = useClaimControl()
   const claims = activeClaims(challenge.claims, useNow())
-  const isByViewer = ({ actor }: Claim) => actor.user.id === viewer.id
-  const own = claims.find((claim) => isByViewer(claim) && !claim.actor.agent)
+  const own = claims.find(({ actor }) => isUser(actor, viewer.id))
   const releasable = claims.filter(
-    (claim) => claim !== own && (viewer.isCaptain || isByViewer(claim))
+    (claim) =>
+      claim !== own && (viewer.isCaptain || claim.actor.user.id === viewer.id)
   )
 
   if (challenge.state === "solved" || challenge.state === "closed") return null

@@ -1,4 +1,4 @@
-import type { Actor, Challenge, Claim } from "@/api"
+import type { Challenge, Claim } from "@/api"
 
 /** The claims that still run. A claim runs out without an answer from the server. */
 export const activeClaims = (claims: Claim[], now: number) =>
@@ -10,6 +10,3 @@ export const activeClaims = (claims: Claim[], now: number) =>
 export const isUnclaimed = ({ state, claims }: Challenge, now: number) =>
   (state === "doing" || state === "stuck") &&
   activeClaims(claims, now).length === 0
-
-export const actorName = ({ user, agent }: Actor) =>
-  agent ? `${user.name} / ${agent.name}` : user.name

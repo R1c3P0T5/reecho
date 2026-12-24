@@ -1,7 +1,7 @@
 import { BotIcon, UserIcon } from "lucide-react"
 
+import { actorName } from "@/actors"
 import type { Claim } from "@/api"
-import { actorName } from "@/claims"
 import { TimeLeft } from "@/components/time-left"
 import { UntrustedText } from "@/components/untrusted-text"
 
