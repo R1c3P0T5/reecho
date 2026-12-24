@@ -126,6 +126,10 @@ func describe(e model.Event) (summary, text string) {
 			return "commented on the challenge", ""
 		}
 		return "commented on " + findingIn(e), ""
+	case model.EventFlagAdded:
+		return fmt.Sprintf("saved flag %v", e.Data["flag"]), ""
+	case model.EventFlagJudged:
+		return fmt.Sprintf("moved flag %v from %v to %v", e.Data["flag"], e.Data["from"], e.Data["to"]), ""
 	case model.EventAgentAdded:
 		return "added an agent", name
 	case model.EventAgentRevoked:

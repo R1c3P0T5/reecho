@@ -9,18 +9,21 @@ import (
 )
 
 // Bytes follow the cost in tokens better than characters do: a Chinese character takes three.
-// With a cut description, the first two keep get_challenge near 40000 bytes.
+// With a cut description, the first three keep get_challenge near 44000 bytes.
 const (
 	maxFindingsBytes = 24000
 	maxCommentsBytes = 8000
+	maxFlagsBytes    = 4000
 	// Holds the longest comment whole, unless it is mostly escapes.
 	maxDiscussionBytes = 24000
+	maxFlagTextsBytes  = 24000
 )
 
 const (
 	readFindingHint   = "call get_finding"
 	readChallengeHint = "call get_challenge with full set to true"
 	readCommentsHint  = "call get_finding with this count as comments_before"
+	readFlagsHint     = "call get_flags with this count as flags_before"
 )
 
 type omittedFindings struct {
