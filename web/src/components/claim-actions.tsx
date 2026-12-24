@@ -1,5 +1,5 @@
-import type { Challenge } from "@/api"
-import { activeClaims } from "@/claims"
+import type { Challenge, Claim } from "@/api"
+import { activeClaims, actorName } from "@/claims"
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -19,10 +19,11 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
   const viewer = useViewer()
   const { openClaimDialog, renew, release } = useClaimControl()
   const claims = activeClaims(challenge.claims, useNow())
-  const own = claims.find(({ actor }) => actor.user.id === viewer.id)
-  const releasable = viewer.isCaptain
-    ? claims.filter((claim) => claim !== own)
-    : []
+  const isByViewer = ({ actor }: Claim) => actor.user.id === viewer.id
+  const own = claims.find((claim) => isByViewer(claim) && !claim.actor.agent)
+  const releasable = claims.filter(
+    (claim) => claim !== own && (viewer.isCaptain || isByViewer(claim))
+  )
 
   if (challenge.state === "solved" || challenge.state === "closed") return null
   return (
@@ -48,7 +49,7 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
             className="wrap-anywhere"
             onClick={() => release(challenge, claim)}
           >
-            {text.endWorkOf(visibleText(claim.actor.user.name))}
+            {text.endWorkOf(visibleText(actorName(claim.actor)))}
           </DropdownMenuItem>
         ))}
       </DropdownMenuGroup>

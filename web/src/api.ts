@@ -147,10 +147,16 @@ export const challengeStates = [
 ] as const
 export type ChallengeState = (typeof challengeStates)[number]
 
-/** Says that a member works on a challenge until it expires or ends. */
+/** A member, or an agent that acts for them. */
+export type Actor = {
+  user: UserIdentity
+  agent: { id: string; name: string } | null
+}
+
+/** Says that someone works on a challenge until it expires or ends. */
 export type Claim = {
   id: string
-  actor: { user: UserIdentity }
+  actor: Actor
   note: string
   /** The time that a renewal gives. */
   minutes: number

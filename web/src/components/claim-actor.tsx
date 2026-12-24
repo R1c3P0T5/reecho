@@ -1,6 +1,7 @@
 import { UserIcon } from "lucide-react"
 
 import type { Claim } from "@/api"
+import { actorName } from "@/claims"
 import { TimeLeft } from "@/components/time-left"
 import { UntrustedText } from "@/components/untrusted-text"
 
@@ -11,7 +12,7 @@ export function ClaimActor({ claim }: { claim: Claim }) {
       <span className="flex min-w-0 gap-1.5 text-foreground">
         <UserIcon className="mt-1 size-3 shrink-0" aria-hidden="true" />
         <span className="wrap-anywhere">
-          <UntrustedText>{claim.actor.user.name}</UntrustedText>
+          <UntrustedText>{actorName(claim.actor)}</UntrustedText>
         </span>
       </span>
       <TimeLeft claim={claim} />
