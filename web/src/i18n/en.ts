@@ -490,6 +490,22 @@ export const en = {
     tooLong: (bytes: number, maxBytes: number) =>
       `Too long: ${bytes.toLocaleString("en")} bytes. Use at most ${maxBytes.toLocaleString("en")}.`,
   },
+  agentOf: (agent: string, owner: string) => `${agent}, agent of ${owner}`,
+  timeRows: {
+    now: (clock: string) => `Now ${clock}`,
+    end: (clock: string) => `End ${clock}`,
+    timeShown: "Time shown",
+    lastHours: (hours: number) => `${hours} h`,
+    wholeTime: "All",
+    runningClaim: (start: string, left: string) =>
+      `Since ${start}, ${left} left`,
+    endedClaim: (start: string, length: string) =>
+      `From ${start} for ${length}`,
+    workDetails: "Work details",
+    agent: (agent: string) => `Agent ${agent}`,
+    agentsOf: (owner: string, count: number) =>
+      count === 1 ? `1 agent of ${owner}` : `${count} agents of ${owner}`,
+  },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
 

@@ -8,7 +8,11 @@ import { useLanguage, useText } from "@/i18n/language"
 const minuteMs = 60_000
 
 /** Turns red for the last five minutes. */
-export function TimeLeft({ claim }: { claim: Claim }) {
+export function TimeLeft({
+  claim,
+}: {
+  claim: Pick<Claim, "expires_at" | "minutes">
+}) {
   const text = useText()
   const { language } = useLanguage()
   const remaining = Date.parse(claim.expires_at) - useNow()

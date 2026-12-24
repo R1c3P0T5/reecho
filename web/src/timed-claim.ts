@@ -1,0 +1,29 @@
+import type { ChallengeState, Claim } from "@/api"
+
+/** A claim as a block in the time rows. */
+export type TimedClaim = {
+  claim: Pick<Claim, "id" | "minutes" | "expires_at">
+  start: number
+  /** When it ended or will run out. */
+  end: number
+  isRunning: boolean
+  /** The state of the challenge, which colors work that runs. */
+  state: ChallengeState
+  title: string
+  /** The agent that works, where the row is that of its owner. */
+  agentName?: string
+  /** Further lines about the work, after its time. */
+  details: string[]
+}
+
+export function timesOfClaim(
+  claim: Pick<Claim, "started_at" | "expires_at" | "ended_at">,
+  now: number
+) {
+  const end = Date.parse(claim.ended_at ?? claim.expires_at)
+  return {
+    start: Date.parse(claim.started_at),
+    end,
+    isRunning: !claim.ended_at && end > now,
+  }
+}
