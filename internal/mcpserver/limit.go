@@ -20,7 +20,7 @@ const (
 )
 
 const (
-	readFindingHint   = "call get_finding"
+	readFindingHint   = "call get_finding with the number"
 	readChallengeHint = "call get_challenge with full set to true"
 	readCommentsHint  = "call get_finding with this count as comments_before"
 	readFlagsHint     = "call get_flags with this count as flags_before"
@@ -28,6 +28,7 @@ const (
 
 type omittedFindings struct {
 	Findings     []int64 `json:"findings"`
+	DeadEnds     []int64 `json:"dead_ends,omitempty"`
 	FullTextHint string  `json:"full_text_hint"`
 }
 
@@ -63,7 +64,7 @@ func latestFindings(actor service.Actor, findings []model.Finding) (shown []find
 	for _, deadEnds := range []bool{true, false} {
 		for _, f := range slices.Backward(findings) {
 			entry := findingExcerpt(actor, f)
-			if (entry.CloseReason == string(model.ReasonDeadEnd)) != deadEnds {
+			if isDeadEnd(entry) != deadEnds {
 				continue
 			}
 			entry.Body = withoutText(entry.Body, f.Body)
@@ -80,19 +81,24 @@ func latestFindings(actor service.Actor, findings []model.Finding) (shown []find
 	}
 
 	shown = []finding{}
-	var numbers []int64
+	var numbers, deadEnds []int64
 	for _, f := range findings {
 		if entry, ok := entries[f.Number]; ok {
 			shown = append(shown, entry)
-		} else {
-			numbers = append(numbers, f.Number)
+			continue
+		}
+		numbers = append(numbers, f.Number)
+		if isDeadEnd(findingExcerpt(actor, f)) {
+			deadEnds = append(deadEnds, f.Number)
 		}
 	}
 	if len(numbers) > 0 {
-		omitted = &omittedFindings{numbers, readFindingHint}
+		omitted = &omittedFindings{numbers, deadEnds, readFindingHint}
 	}
 	return shown, omitted
 }
+
+func isDeadEnd(f finding) bool { return f.CloseReason == string(model.ReasonDeadEnd) }
 
 // withoutText keeps an absent body absent.
 func withoutText(shown *untrustedText, text string) *untrustedText {
