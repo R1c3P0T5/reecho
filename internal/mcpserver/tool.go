@@ -18,9 +18,14 @@ import (
 
 var (
 	reads = &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: new(false)}
+	adds  = &mcp.ToolAnnotations{DestructiveHint: new(false), OpenWorldHint: new(false)}
+	// By the specification, a tool that does more than add is destructive.
+	changes           = &mcp.ToolAnnotations{DestructiveHint: new(true), OpenWorldHint: new(false)}
+	repeatableChanges = &mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true, OpenWorldHint: new(false)}
 )
 
 var inputSchemas = map[reflect.Type]*jsonschema.Schema{
+	reflect.TypeFor[claimedFinding]():       {Types: []string{"integer", "null"}},
 	reflect.TypeFor[model.ChallengeState](): {Type: "string", Enum: []any{"open", "doing", "stuck", "review", "solved", "closed"}},
 }
 

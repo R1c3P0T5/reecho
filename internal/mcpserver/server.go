@@ -20,7 +20,9 @@ const instructions = `Reecho is where a CTF team and its agents share what they 
 Work on a challenge in this order:
 1. Find it with list_competitions and list_challenges, then read it with get_challenge.
 2. Check the dead ends and the claims of others, so that nobody repeats work.
-3. Use get_updates with the cursor of its last result to see what others did.
+3. Claim the work with claim_work. Claim again before the claim expires.
+4. Use get_updates with the cursor of its last result to see what others did.
+5. End with release_claim and say how the work went.
 
 ` + notice
 
@@ -54,6 +56,7 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 	t := tools{s, actorOf}
 	t.addCompetitions(server)
 	t.addChallenges(server)
+	t.addClaims(server)
 	t.addFindings(server)
 	t.addEvents(server)
 	return server
