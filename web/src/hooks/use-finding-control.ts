@@ -1,11 +1,15 @@
 import { createContext, useContext } from "react"
 
-import type { Finding, FullChallenge } from "@/api"
+import type { Comment, Finding, FullChallenge } from "@/api"
 import type { Judgement } from "@/judgements"
 
 /** What the actions of a finding can ask for. */
 export type FindingControl = {
   challenge: FullChallenge
+  comment: (finding: Finding, text: string) => Promise<Comment>
+  /** The numbers of the findings whose comment form is open. */
+  openCommentForms: readonly number[]
+  toggleCommentForm: (finding: Finding) => void
   /** The finding whose verdict the user can still take back. */
   judgedNumber?: number
   edit: (finding: Finding) => void

@@ -12,6 +12,7 @@ import { ChallengeTimeline } from "@/components/challenge-timeline"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
 import { CurrentWork } from "@/components/current-work"
+import { Discussion } from "@/components/discussion"
 import { EditChallenge } from "@/components/edit-challenge"
 import { FindingControls } from "@/components/finding-controls"
 import { Findings } from "@/components/findings"
@@ -119,6 +120,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
               />
               <FindingControls
                 challenge={challenge}
+                onComment={control.comment}
                 onEdit={control.editFinding}
                 onJudge={control.judgeFinding}
                 onUndo={control.undoVerdict}
@@ -131,6 +133,10 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
             </div>
             <aside className="flex min-w-0 flex-col gap-8">
               {isWide && currentWork}
+              <Discussion
+                challenge={challenge}
+                onComment={(text) => control.comment(text)}
+              />
               <Activity challenge={challenge} />
             </aside>
           </div>

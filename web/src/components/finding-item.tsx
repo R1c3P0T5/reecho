@@ -6,19 +6,22 @@ import { ClosedFindingTitle } from "@/components/closed-finding-title"
 import { FindingContent } from "@/components/finding-content"
 import { FindingTitle } from "@/components/finding-title"
 import { findingElementId, findingOrHeading } from "@/findings"
+import { useFindingControl } from "@/hooks/use-finding-control"
 import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
 
 type Props = { finding: Finding; findings: Finding[]; isSelected: boolean }
 
-/** Once closed, it is one line until someone expands it or follows a link to it. */
+/** Once closed, it is one line until someone expands it, follows a link to it or comments on it. */
 export function FindingItem({ finding, findings, isSelected }: Props) {
   const { number, status } = finding
   const isClosed = status === "closed"
-  const [isExpanded, setIsExpanded] = useState(isSelected)
-  const [wasSelected, setWasSelected] = useState(isSelected)
-  if (wasSelected !== isSelected) {
-    setWasSelected(isSelected)
-    if (isSelected) setIsExpanded(true)
+  const isTargeted =
+    useFindingControl().openCommentForms.includes(number) || isSelected
+  const [isExpanded, setIsExpanded] = useState(isTargeted)
+  const [wasTargeted, setWasTargeted] = useState(isTargeted)
+  if (wasTargeted !== isTargeted) {
+    setWasTargeted(isTargeted)
+    if (isTargeted) setIsExpanded(true)
   }
   const article = useRef<HTMLElement>(null)
   // It leaves the list once it is closed or the filter hides it.

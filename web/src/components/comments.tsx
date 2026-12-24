@@ -14,33 +14,39 @@ type Props = {
   comments: Comment[]
   /** The level of the heading that they belong to. */
   headingsBelow: number
+  commentToFocus?: string
 }
 
 /** The last comments, and the earlier ones on request. */
-export function Comments({ comments, headingsBelow }: Props) {
+export function Comments({ comments, headingsBelow, commentToFocus }: Props) {
   const text = useText()
-  /** The first comment, once someone asked for the earlier ones. */
-  const [revealed, setRevealed] = useState<string>()
   // A button takes as much room as one comment.
   const isShort = comments.length <= shownAtFirst + 1
-  const shown = revealed || isShort ? comments : comments.slice(-shownAtFirst)
-  const hidden = comments.length - shown.length
+  /** Stays when new comments arrive, so that none leaves while someone reads it. */
+  const [hidden, setHidden] = useState(
+    isShort ? 0 : comments.length - shownAtFirst
+  )
+  /** The first comment, once someone asked for the earlier ones. */
+  const [revealed, setRevealed] = useState<string>()
   return (
     <>
       {hidden > 0 && (
         <Button
           variant="ghost"
           className="-ml-2.5"
-          onClick={() => setRevealed(comments[0].id)}
+          onClick={() => {
+            setHidden(0)
+            setRevealed(comments[0].id)
+          }}
         >
           {text.showOlderComments(hidden)}
         </Button>
       )}
       <ul className="flex flex-col gap-3">
-        {shown.map(({ id, text, actor, at }) => (
+        {comments.slice(hidden).map(({ id, text, actor, at }) => (
           <li
             key={id}
-            ref={id === revealed ? focus : undefined}
+            ref={id === commentToFocus || id === revealed ? focus : undefined}
             tabIndex={-1}
             className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >

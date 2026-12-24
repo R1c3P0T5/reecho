@@ -1,4 +1,10 @@
-import type { Finding, FindingStatus, FullChallenge, Verdict } from "@/api"
+import type {
+  Comment,
+  Finding,
+  FindingStatus,
+  FullChallenge,
+  Verdict,
+} from "@/api"
 import type { Text } from "@/i18n/en"
 
 export const findingElementId = (number: number) => `finding-${number}`
@@ -26,6 +32,31 @@ export const withFinding = (
     finding,
   ].sort((a, b) => a.number - b.number),
 })
+
+/** Puts a comment under a finding, or under the challenge itself. */
+export function withComment(
+  challenge: FullChallenge,
+  comment: Comment,
+  finding?: number
+): FullChallenge {
+  if (finding === undefined) {
+    return { ...challenge, comments: added(challenge.comments, comment) }
+  }
+  return {
+    ...challenge,
+    findings: challenge.findings.map((each) =>
+      each.number === finding
+        ? { ...each, comments: added(each.comments, comment) }
+        : each
+    ),
+  }
+}
+
+/** A refresh may have brought it already. */
+const added = (comments: Comment[], comment: Comment) => [
+  ...comments.filter(({ id }) => id !== comment.id),
+  comment,
+]
 
 /** The findings that build on this one. */
 export const followersOf = ({ number }: Finding, findings: Finding[]) =>

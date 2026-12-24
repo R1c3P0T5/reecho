@@ -1,5 +1,6 @@
 import {
   maxAgentsOfMember,
+  maxCommentBytes,
   maxDescriptionBytes,
   maxFindingBodyBytes,
   maxInviteUses,
@@ -94,6 +95,10 @@ export const en = {
     undo_not_allowed:
       "That works for 10 minutes, and only before the finding changes or gets a comment.",
     invalid_duplicate: "Choose another finding that is not a duplicate itself.",
+    too_many_comments:
+      "This challenge has as many comments as it can hold, 2,000.",
+    invalid_comment: `Enter some visible text, at most ${maxCommentBytes / 1024} KiB.`,
+    finding_not_found: "There is no such finding on this challenge.",
     invalid_claim_note: "Use at most 200 characters and no control characters.",
     invalid_claim_minutes: "Choose from 5 minutes to 4 hours.",
     challenge_finished: "This challenge is solved or closed by now.",
@@ -497,6 +502,13 @@ export const en = {
   editedBy: (member: string, age: string) => `Edited by ${member} ${age} ago`,
   ago: (age: string) => `${age} ago`,
   showOlderComments: (count: number) => `Show ${count} older`,
+  discussion: "Discussion",
+  noComments: "No comments yet.",
+  comment: "Comment",
+  yourComment: "Your comment",
+  commentMissing: "Enter a comment.",
+  send: "Send",
+  sending: "Sending",
   activity: "Activity",
   timeline: "Timeline",
   resultWas: (result: string) => `Result: ${result}`,
