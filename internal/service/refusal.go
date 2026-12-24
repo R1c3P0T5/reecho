@@ -52,6 +52,7 @@ var refusals = []struct {
 	{ErrInvalidPoints, Invalid, "invalid_points"},
 	{ErrVersionConflict, Conflict, "version_conflict"},
 	{ErrManagedByCTFd, Conflict, "managed_by_ctfd"},
+	{ErrDeleteManagedByCTFd, Conflict, "managed_challenge_not_deletable"},
 	{ErrInvalidStateNote, Invalid, "invalid_state_note"},
 	{ErrStateNoteRequired, Invalid, "state_note_required"},
 	{ErrNotAMember, Invalid, "not_a_member"},

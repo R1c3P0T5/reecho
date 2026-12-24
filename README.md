@@ -191,7 +191,7 @@ After a failure it waits twice as long each time, up to an hour, or as long as C
 After CTFd rejects the credential, it waits for a new credential or a requested sync.
 The `source` shows the last success, the reason of the last failure and the time of the next sync.
 
-Only a sync changes those fields of a synced challenge.
+Only a sync changes those fields of a synced challenge, and nobody can delete it: close it with a reason instead.
 State, assignees, claims, findings, flags and comments stay with the team, except that a sync moves a challenge to `solved` and ends its claims when CTFd first reports it solved.
 A sync judges no flag, and while CTFd reports the solve, setting an accepted flag back to `unsubmitted` leaves the challenge in `solved`.
 A challenge that CTFd no longer lists is kept and marked.
