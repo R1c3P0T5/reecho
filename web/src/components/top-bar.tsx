@@ -2,7 +2,6 @@ import { MenuIcon, XIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
-import { MainNavigation } from "@/components/main-navigation"
 import { productName } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,10 +16,16 @@ import { useText } from "@/i18n/language"
 type Props = {
   menuOpen: boolean
   onMenuOpenChange: (open: boolean) => void
-  children: ReactNode
+  navigation: ReactNode
+  accountMenu: ReactNode
 }
 
-export function TopBar({ menuOpen, onMenuOpenChange, children }: Props) {
+export function TopBar({
+  menuOpen,
+  onMenuOpenChange,
+  navigation,
+  accountMenu,
+}: Props) {
   const text = useText()
   return (
     <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b bg-background px-2 md:hidden">
@@ -53,8 +58,8 @@ export function TopBar({ menuOpen, onMenuOpenChange, children }: Props) {
               <XIcon />
             </SheetClose>
           </div>
-          <MainNavigation />
-          {children}
+          {navigation}
+          {accountMenu}
         </SheetContent>
       </Sheet>
       <span className="font-semibold">{productName}</span>
