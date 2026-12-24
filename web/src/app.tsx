@@ -2,11 +2,11 @@ import { Route, Routes } from "react-router"
 
 import { Competitions } from "@/components/competitions"
 import { Frame } from "@/components/frame"
+import { LoadingFailedPage } from "@/components/loading-failed-page"
+import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
 import { PageNotFound } from "@/components/page-not-found"
 import { RequiredPasswordChange } from "@/components/required-password-change"
-import { SessionCheck } from "@/components/session-check"
-import { SessionFailure } from "@/components/session-failure"
 import { TeamSettings } from "@/components/team-settings"
 import { UserSettings } from "@/components/user-settings"
 import { useSession } from "@/hooks/use-session"
@@ -14,9 +14,9 @@ import { useSession } from "@/hooks/use-session"
 export function App() {
   const { session, retry, refresh, enter, leave } = useSession()
 
-  if (session.state === "checking") return <SessionCheck />
+  if (session.state === "checking") return <LoadingPage />
   if (session.state === "failed") {
-    return <SessionFailure failure={session.failure} onRetry={retry} />
+    return <LoadingFailedPage failure={session.failure} onRetry={retry} />
   }
   if (session.state === "logged-out") {
     return <Login expired={session.expired} onEnter={enter} />
