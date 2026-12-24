@@ -150,6 +150,10 @@ export const logIn = (name: string, password: string) =>
 
 export const logOut = () => request("DELETE", "/session")
 
+/** The password is the current one. */
+export const renameUser = (name: string, password: string) =>
+  requestJson<User>("PUT", "/me/name", { name, current_password: password })
+
 export const changePassword = (current: string, next: string) =>
   request("PUT", "/me/password", {
     current_password: current,

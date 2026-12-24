@@ -62,6 +62,10 @@ export const en = {
     forbidden:
       "The server took this for a request from another site. Check that the proxy keeps the Host header.",
   },
+  nameUnchanged: "This is your name already. Enter a new one.",
+  changeName: "Change name",
+  nameChangeEffect:
+    "You log in with this name. Everything you did will show the new one, and others can take the old one.",
   changePassword: "Change password",
   passwordChangeEffect: "Changing it logs you out everywhere else.",
   passwordChanged: "Password changed. You are logged out everywhere else.",
