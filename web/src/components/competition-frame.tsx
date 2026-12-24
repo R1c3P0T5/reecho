@@ -1,23 +1,28 @@
-import { useParams } from "react-router"
+import type { ReactNode } from "react"
 
-import { isGone, type User } from "@/api"
-import { Board } from "@/components/board"
+import { type BoardCompetition, isGone, type User } from "@/api"
 import { CompetitionNavigation } from "@/components/competition-navigation"
 import { Frame } from "@/components/frame"
 import { MembersLoader } from "@/components/members-loader"
 import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
 import { WhenLoaded } from "@/components/when-loaded"
-import { useBoard } from "@/hooks/use-board"
 import { useCompetitions } from "@/hooks/use-competitions-of-teams"
+import type { Loaded } from "@/hooks/use-loaded"
 import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
 
-type Props = { user: User; onLeave: () => void }
+type Props<Content> = {
+  user: User
+  onLeave: () => void
+  loaded: Loaded<Content>
+  onRetry: () => void
+  children: (content: Content) => ReactNode
+}
 
-export function CompetitionPages({ user, onLeave }: Props) {
-  const { competition: id = "" } = useParams()
-  const board = useBoard(id)
-  const { loaded, retry } = board
+/** Surrounds a page of a competition. */
+export function CompetitionFrame<
+  Content extends { competition: BoardCompetition },
+>({ user, onLeave, loaded, onRetry, children }: Props<Content>) {
   const competition =
     loaded.state === "loaded" ? loaded.value.competition : undefined
   const competitions = useCompetitions()
@@ -42,17 +47,13 @@ export function CompetitionPages({ user, onLeave }: Props) {
       ) : (
         <WhenLoaded
           loaded={loaded}
-          onRetry={retry}
+          onRetry={onRetry}
           className="not-has-[h1]:p-4"
         >
-          {({ competition }) => (
-            <ViewerContext value={viewerIn(competition.team, user)}>
-              <MembersLoader teamId={competition.team}>
-                <Board
-                  key={competition.id}
-                  teamId={competition.team}
-                  board={board}
-                />
+          {(content) => (
+            <ViewerContext value={viewerIn(content.competition.team, user)}>
+              <MembersLoader teamId={content.competition.team}>
+                {children(content)}
               </MembersLoader>
             </ViewerContext>
           )}
