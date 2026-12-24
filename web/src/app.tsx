@@ -34,7 +34,7 @@ export function App() {
 }
 
 function Pages({ user, control }: { user: User; control: SessionControl }) {
-  const { refresh, leave } = control
+  const { refresh, enter, leave } = control
   return (
     <Routes>
       <Route element={<Frame user={user} onLeave={leave} />}>
@@ -46,7 +46,10 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           path="teams/:handle/settings"
           element={<TeamSettings user={user} onTeamsChanged={refresh} />}
         />
-        <Route path="settings" element={<UserSettings user={user} />} />
+        <Route
+          path="settings"
+          element={<UserSettings user={user} onRenamed={enter} />}
+        />
         <Route path="*" element={<PageNotFound />} />
       </Route>
     </Routes>

@@ -55,6 +55,8 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
         }
       >
         <TeamMembers
+          // The list has the names of the time when it was loaded.
+          key={user.name}
           team={team}
           userId={user.id}
           onOwnRoleChanged={onTeamsChanged}

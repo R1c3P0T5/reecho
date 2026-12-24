@@ -59,6 +59,10 @@ export const zhTW: Text = {
     forbidden:
       "伺服器將這個請求視為來自其他網站。請確認 proxy 保留了 Host 標頭。",
   },
+  nameUnchanged: "這就是你目前的名稱，請輸入新的名稱。",
+  changeName: "變更名稱",
+  nameChangeEffect:
+    "你用這個名稱登入。變更後，你做過的事都會顯示新名稱，其他人可以使用舊名稱。",
   changePassword: "變更密碼",
   passwordChangeEffect: "變更後，其他地方的登入將會失效。",
   passwordChanged: "密碼已變更，其他地方的登入已失效。",
