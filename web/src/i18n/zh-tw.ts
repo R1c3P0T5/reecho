@@ -90,6 +90,8 @@ export const zhTW: Text = {
     "你用這個名稱登入。變更後，你做過的事都會顯示新名稱，其他人可以使用舊名稱。",
   changePassword: "變更密碼",
   passwordChangeEffect: "變更後，其他地方的登入將會失效。",
+  agentTokensKept: "Agent token 仍然有效。",
+  reviewAgentTokens: "查看 agent token",
   passwordChanged: "密碼已變更，其他地方的登入已失效。",
   close: "關閉",
   menu: "選單",
