@@ -22,3 +22,20 @@ export function formatDateTime(time: string, language: Language) {
     hourCycle: "h23",
   }).format(new Date(time))
 }
+
+const dayMs = 86_400_000
+
+/** Writes a short time: with the weekday within the last six days, with the date before. */
+export function formatMoment(time: string, now: number, language: Language) {
+  const date = new Date(time)
+  const day: Intl.DateTimeFormatOptions =
+    now - date.getTime() < 6 * dayMs
+      ? { weekday: "short" }
+      : { month: "short", day: "numeric" }
+  return dateFormatter(language, {
+    ...day,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date)
+}

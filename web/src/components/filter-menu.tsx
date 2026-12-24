@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { UntrustedText } from "@/components/untrusted-text"
+import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
 type Props = {
@@ -29,6 +30,7 @@ export function FilterMenu({
   value,
   onChange,
 }: Props) {
+  const text = useText()
   const [open, setOpen] = useState(false)
   // A link can name a value that no longer exists.
   const chosen =
@@ -40,7 +42,9 @@ export function FilterMenu({
         render={
           <Button
             variant="outline"
-            aria-label={value ? `${label}: ${visibleText(chosen)}` : label}
+            aria-label={
+              value ? text.labelled(label) + visibleText(chosen) : label
+            }
             className={cn(
               "min-w-0 shrink justify-between border-input font-normal max-md:flex-1",
               value && "border-foreground"

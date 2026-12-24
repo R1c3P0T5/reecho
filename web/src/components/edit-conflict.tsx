@@ -34,9 +34,7 @@ export function EditConflict({ conflict }: Props) {
       <dl className="flex flex-col gap-3">
         {otherChanges.map((field) => (
           <div key={field}>
-            <dt className="font-medium">
-              {text[field === "name" ? "challengeName" : field]}
-            </dt>
+            <dt className="font-medium">{text[field]}</dt>
             <dd className="flex flex-col gap-1">
               <FieldChange field={field} before={before} after={after} />
               <p className="text-muted-foreground">

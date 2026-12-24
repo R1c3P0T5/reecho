@@ -50,7 +50,7 @@ export function Assignees({ assignees, onAssign, onUnassign }: Props) {
           render={
             <Button
               variant="ghost"
-              aria-label={`${text.assignees}: ${visibleText(names)}`}
+              aria-label={text.labelled(text.assignees) + visibleText(names)}
               className="-mx-2.5 min-w-0 max-w-full font-normal"
             />
           }
