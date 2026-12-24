@@ -79,8 +79,10 @@ type CompetitionSummary struct {
 	Format   CompetitionFormat `json:"format" doc:"jeopardy, attack_defense, other, or empty while unknown"`
 	Solved   int               `json:"solved"`
 	Total    int               `json:"total"`
+	Version  int64             `json:"version"`
 }
 
+// Competition has a version that changes with every edit.
 type Competition struct {
 	CompetitionSummary
 	Website     string            `json:"website"`
@@ -107,6 +109,8 @@ type CompetitionLink struct {
 
 // CompetitionEdit always changes the name and the times, and the other fields only if they are not nil.
 type CompetitionEdit struct {
+	// Version is the one that the edit is based on.
+	Version  int64
 	Name     string
 	StartsAt *time.Time
 	EndsAt   *time.Time

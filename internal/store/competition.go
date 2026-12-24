@@ -8,7 +8,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const competitionSummaryColumns = `c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at, c.format,
+const competitionSummaryColumns = `c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at, c.format, c.version,
 	(SELECT count(*) FROM challenges WHERE competition_id = c.id AND state = 'solved'),
 	(SELECT count(*) FROM challenges WHERE competition_id = c.id)`
 
@@ -31,10 +31,10 @@ func (t *Tx) UpdateCompetition(c model.Competition) error {
 		return err
 	}
 	return t.exec(`UPDATE competitions SET handle = ?, name = ?, starts_at = ?, ends_at = ?, format = ?,
-		website = ?, ctftime_url = ?, weight = ?, flag_format = ?, team_size = ?, links = ?, description = ?
+		website = ?, ctftime_url = ?, weight = ?, flag_format = ?, team_size = ?, links = ?, description = ?, version = ?
 		WHERE id = ?`,
 		c.Handle, c.Name, unixOrNull(c.StartsAt), unixOrNull(c.EndsAt), c.Format,
-		c.Website, c.CTFtimeURL, c.Weight, c.FlagFormat, c.TeamSize, string(links), c.Description, c.ID)
+		c.Website, c.CTFtimeURL, c.Weight, c.FlagFormat, c.TeamSize, string(links), c.Description, c.Version, c.ID)
 }
 
 func (t *Tx) DeleteCompetition(competitionID string) error {
@@ -68,7 +68,7 @@ func (t *Tx) Competitions(teamID string) ([]model.CompetitionSummary, error) {
 
 func scanCompetitionSummary(row scanner, c *model.CompetitionSummary, more ...any) error {
 	var startsAt, endsAt sql.NullInt64
-	columns := []any{&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Format, &c.Solved, &c.Total}
+	columns := []any{&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Format, &c.Version, &c.Solved, &c.Total}
 	err := row.Scan(append(columns, more...)...)
 	c.StartsAt, c.EndsAt = timeOrNil(startsAt), timeOrNil(endsAt)
 	return err

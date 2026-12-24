@@ -78,6 +78,7 @@ export type Competition = CompetitionDetails & {
   team_id: string
   solved: number
   total: number
+  version: number
 }
 
 export class RequestError extends Error {
@@ -95,6 +96,9 @@ export class RequestError extends Error {
 
 export const isGone = (error: unknown) =>
   error instanceof RequestError && error.code === "not_found"
+
+export const isOutdated = (error: unknown) =>
+  error instanceof RequestError && error.code === "version_conflict"
 
 let sessionErrorListener = (_code: SessionErrorCode) => {}
 
@@ -184,7 +188,7 @@ export const createCompetition = (
 
 export const updateCompetition = (
   id: string,
-  edit: Omit<CompetitionDetails, "handle"> & { handle?: string }
+  edit: CompetitionDetails & { version: number }
 ) => requestJson<Competition>("PATCH", `/competitions/${id}`, edit)
 
 export const deleteCompetition = (id: string) =>

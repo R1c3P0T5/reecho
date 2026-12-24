@@ -2,6 +2,7 @@ import {
   type Competition,
   type CompetitionDetails,
   isGone,
+  isOutdated,
   updateCompetition,
 } from "@/api"
 import { CompetitionForm } from "@/components/competition-form"
@@ -29,9 +30,7 @@ export function EditCompetition({
     try {
       await updateCompetition(competition.id, {
         ...details,
-        // An unchanged handle may be out of date, and must not undo another edit.
-        handle:
-          details.handle === competition.handle ? undefined : details.handle,
+        version: competition.version,
       })
     } catch (error) {
       if (isGone(error)) {
@@ -39,6 +38,8 @@ export function EditCompetition({
         setItemToFocus(itemId("team", competition.team_id))
         await onSaved()
       }
+      // The next edit then starts from the newer version.
+      if (isOutdated(error)) await onSaved()
       throw error
     }
     await onSaved()
