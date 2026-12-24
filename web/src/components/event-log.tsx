@@ -1,25 +1,38 @@
-import { useEffect, useRef, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 
-import { getSystemLog, type SystemLog } from "@/api"
+import { EventDay } from "@/components/event-day"
 import { FailureMessage } from "@/components/failure-message"
 import { PendingButton } from "@/components/pending-button"
-import { SystemEventDay } from "@/components/system-event-day"
+import { groupByDay } from "@/event-days"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
-import { groupByDay } from "@/system-event-days"
+import type { LoadedEvents } from "@/loaded-events"
 
-export function SystemEvents({ newest }: { newest: SystemLog }) {
+type Props<Event> = {
+  newest: LoadedEvents<Event>
+  idOf: (event: Event) => number
+  /** Gives the EventItem of the event. */
+  children: (event: Event) => ReactNode
+}
+
+export function EventLog<Event extends { at: string }>({
+  newest,
+  idOf,
+  children,
+}: Props<Event>) {
   const text = useText()
-  const [{ events, more }, setLog] = useState(newest)
+  const [{ events, loadOlder }, setLoaded] = useState(newest)
   const firstAdded = useRef<string>(undefined)
   const showOlder = useRef<HTMLButtonElement>(null)
 
-  const { submit, failure, pending } = useSubmit<void>(async () => {
-    const older = await getSystemLog(events.at(-1)?.id)
+  const { submit, failure, pending } = useSubmit<
+    () => Promise<LoadedEvents<Event>>
+  >(async (load) => {
+    const older = await load()
     const [first] = older.events
-    firstAdded.current = first && itemId("system-event", String(first.id))
-    setLog({ events: [...events, ...older.events], more: older.more })
+    firstAdded.current = first && itemId("event", String(idOf(first)))
+    setLoaded({ ...older, events: [...events, ...older.events] })
   })
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once the added events are on the page
@@ -35,23 +48,25 @@ export function SystemEvents({ newest }: { newest: SystemLog }) {
   }, [events])
 
   if (events.length === 0) {
-    return <p className="text-muted-foreground">{text.systemLog.empty}</p>
+    return <p className="text-muted-foreground">{text.noEvents}</p>
   }
   return (
     <div className="flex flex-col gap-8">
-      {groupByDay(events).map((day) => (
-        <SystemEventDay key={day.date} day={day} />
+      {groupByDay(events).map(({ date, events }) => (
+        <EventDay key={date} date={date} at={events[0].at}>
+          {events.map(children)}
+        </EventDay>
       ))}
       {failure && !pending && <FailureMessage failure={failure} />}
-      {more && (
+      {loadOlder && (
         <PendingButton
           ref={showOlder}
           variant="outline"
           className="self-start border-input max-md:min-h-10"
-          label={text.systemLog.showOlder}
+          label={text.showOlderEvents}
           pendingLabel={text.loading}
           pending={pending}
-          onClick={() => submit()}
+          onClick={() => submit(loadOlder)}
         />
       )}
     </div>

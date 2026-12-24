@@ -1,6 +1,6 @@
 import { useRef } from "react"
 
-type Kind = "team" | "competition" | "member" | "invite" | "system-event"
+type Kind = "team" | "competition" | "member" | "invite" | "event"
 
 export const itemId = (kind: Kind, id: string) => `${kind}-${id}`
 export const membersHeadingId = "members"
