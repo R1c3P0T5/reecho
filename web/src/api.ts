@@ -41,7 +41,7 @@ export type CompetitionDetails = {
   ends_at: string | null
 }
 
-export type Competition = CompetitionDetails & { id: number }
+export type Competition = CompetitionDetails & { id: number; team_id: number }
 
 export class RequestError extends Error {
   /** Unset when no answer arrived. */
@@ -55,6 +55,9 @@ export class RequestError extends Error {
     this.code = code
   }
 }
+
+export const isGone = (error: unknown) =>
+  error instanceof RequestError && error.code === "not_found"
 
 let sessionErrorListener = (_code: SessionErrorCode) => {}
 
@@ -117,3 +120,6 @@ export const createCompetition = (
   teamId: number,
   details: CompetitionDetails
 ) => requestJson<Competition>("POST", `/teams/${teamId}/competitions`, details)
+
+export const updateCompetition = (id: number, details: CompetitionDetails) =>
+  requestJson<Competition>("PATCH", `/competitions/${id}`, details)
