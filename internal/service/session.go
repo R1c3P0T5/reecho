@@ -49,7 +49,7 @@ func (s *Service) LogIn(
 func (s *Service) completeLogIn(
 	ctx context.Context, actor Actor, name, checkedHash string,
 ) (session Session, account model.Account, err error) {
-	err = s.store.Write(ctx, func(tx *store.Tx) error {
+	err = s.write(ctx, func(tx *store.Tx) error {
 		user, latestHash, err := tx.UserByName(name)
 		if err != nil {
 			return err
@@ -111,7 +111,7 @@ func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 	if actor.tokenHash == nil {
 		return nil
 	}
-	err := s.store.Write(ctx, func(tx *store.Tx) error {
+	err := s.write(ctx, func(tx *store.Tx) error {
 		if err := tx.DeleteSession(actor.tokenHash); err != nil {
 			return err
 		}

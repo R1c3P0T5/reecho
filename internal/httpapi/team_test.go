@@ -37,6 +37,9 @@ var teamRoutes = []struct {
 	{route: "DELETE /invites/{invite}", captainOnly: true},
 	{route: "PUT /challenges/{challenge}/assignees/{user}"},
 	{route: "DELETE /challenges/{challenge}/assignees/{user}"},
+	{route: "POST /challenges/{challenge}/claims", body: `{"note":"Leak libc"}`},
+	{route: "POST /claims/{claim}/renew"},
+	{route: "POST /claims/{claim}/release", body: `{"result":"Leaked"}`},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
@@ -48,13 +51,13 @@ var teamRoutes = []struct {
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
 	{route: "PATCH /challenges/{challenge}", body: `{"version":1,"name":"Baby pwn 2"}`},
-	{route: "PUT /challenges/{challenge}/state", body: `{"from":"open","to":"solved"}`},
+	{route: "PUT /challenges/{challenge}/state", body: `{"from":"doing","to":"solved"}`},
 	{route: "GET /challenges/{challenge}/events"},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
 }
 
-// teamServer has a team with a captain, two members and one of each object.
+// teamServer has a team with a captain, two members and one of each object. The claim is the member's.
 // Everyone is in another team, whose captain is the system administrator.
 type teamServer struct {
 	http.Handler
@@ -79,6 +82,7 @@ func newTeamServer(t *testing.T) teamServer {
 	var otherChallenge model.Challenge
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"handle":"others-ctf","name":"Others CTF"}`, &otherCompetition)
 	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/challenges", `{"name":"Others pwn"}`, &otherChallenge)
+	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/claims", `{"note":"Others leak"}`, nil)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)
@@ -98,9 +102,12 @@ func newTeamServer(t *testing.T) teamServer {
 		s.must(t, s.member, "PUT /challenges/"+id+"/assignees/"+teammate.ID, "", nil)
 	}
 
+	var claimed model.ClaimedWork
+	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/claims", "", &claimed)
+
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
-		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID,
+		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
 	)
 	return s
 }

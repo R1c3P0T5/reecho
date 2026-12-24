@@ -15,7 +15,7 @@ func (s *Service) CreateTeam(ctx context.Context, actor Actor, draft model.Team)
 	if draft.Name, err = trimTitle(draft.Name); err != nil {
 		return model.Team{}, err
 	}
-	err = s.store.Write(ctx, func(tx *store.Tx) error {
+	err = s.write(ctx, func(tx *store.Tx) error {
 		if err := checkHandle(draft.Handle, draft.ID, tx.TeamByHandle); err != nil {
 			return err
 		}

@@ -14,6 +14,10 @@ const (
 	EventChallengeDeleted   EventType = "challenge_deleted"
 	EventAssigned           EventType = "assigned"
 	EventUnassigned         EventType = "unassigned"
+	EventClaimed            EventType = "claimed"
+	EventClaimRenewed       EventType = "claim_renewed"
+	EventClaimReleased      EventType = "claim_released"
+	EventClaimExpired       EventType = "claim_expired"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
 )

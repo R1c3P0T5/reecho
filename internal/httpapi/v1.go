@@ -116,6 +116,7 @@ func registerV1(router chi.Router, s *service.Service, insecureCookie bool) {
 	handlers.registerCompetitions(api)
 	handlers.registerChallenges(api)
 	handlers.registerAssignees(api)
+	handlers.registerClaims(api)
 	handlers.registerEvents(api)
 	handlers.registerSystemLog(api)
 

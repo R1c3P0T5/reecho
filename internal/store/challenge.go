@@ -7,9 +7,12 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
+// The first parameter is the time of the transaction, which tells the ended claims from the active ones.
 const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.state, h.state_since, h.state_note,
 	(SELECT json_group_array(u.id ORDER BY u.name)
 		FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.challenge_id = h.id),
+	(SELECT max(coalesce(ended_at, expires_at)) FROM claims
+		WHERE challenge_id = h.id AND (ended_at IS NOT NULL OR expires_at <= ?1)),
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1)`
 
 func (t *Tx) CreateChallenge(c model.Challenge) (id string, err error) {
@@ -54,28 +57,52 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 		FROM challenges h
 		JOIN competitions c ON c.id = h.competition_id
 		JOIN challenge_revisions r ON r.challenge_id = h.id AND r.version = h.version
-		WHERE h.id = ?`, challengeID), &challenge.ChallengeSummary,
+		WHERE h.id = ?2`, t.now.Unix(), challengeID), &challenge.ChallengeSummary,
 		&challenge.TeamID, &challenge.CompetitionID, &challenge.Description, &challenge.Version, &updatedAt)
+	if err != nil {
+		return challenge, err
+	}
 	challenge.UpdatedAt = time.Unix(updatedAt, 0).UTC()
+	challenge.Claims, err = t.Claims(challengeID)
 	return challenge, err
 }
 
 func (t *Tx) Challenges(competitionID string) ([]model.ChallengeSummary, error) {
-	return list(t, func(row scanner, challenge *model.ChallengeSummary) error {
+	challenges, err := list(t, func(row scanner, challenge *model.ChallengeSummary) error {
 		return scanSummary(row, challenge)
-	}, "SELECT "+summaryColumns+` FROM challenges h WHERE h.competition_id = ?
-		ORDER BY h.category COLLATE NOCASE, h.name COLLATE NOCASE, h.id`, competitionID)
+	}, "SELECT "+summaryColumns+` FROM challenges h WHERE h.competition_id = ?2
+		ORDER BY h.category COLLATE NOCASE, h.name COLLATE NOCASE, h.id`, t.now.Unix(), competitionID)
+	if err != nil {
+		return nil, err
+	}
+	claims, err := t.ActiveClaims(competitionID)
+	if err != nil {
+		return nil, err
+	}
+	byID := map[string]*model.ChallengeSummary{}
+	for i := range challenges {
+		challenges[i].Claims = []model.Claim{}
+		byID[challenges[i].ID] = &challenges[i]
+	}
+	for _, claim := range claims {
+		byID[claim.ChallengeID].Claims = append(byID[claim.ChallengeID].Claims, claim)
+	}
+	return challenges, nil
 }
 
 func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 	var stateSince, lastChangeAt int64
+	var lastClaimEnd *int64
 	var assignees []byte
 	err := row.Scan(append([]any{
 		&c.ID, &c.Name, &c.Category, &c.Points, &c.Connection,
-		&c.State, &stateSince, &c.StateNote, &assignees, &lastChangeAt,
+		&c.State, &stateSince, &c.StateNote, &assignees, &lastClaimEnd, &lastChangeAt,
 	}, more...)...)
 	if err != nil {
 		return err
+	}
+	if lastClaimEnd != nil {
+		c.LastClaimEnd = new(time.Unix(*lastClaimEnd, 0).UTC())
 	}
 	c.StateSince, c.LastChangeAt = time.Unix(stateSince, 0).UTC(), time.Unix(lastChangeAt, 0).UTC()
 	return json.Unmarshal(assignees, &c.Assignees)

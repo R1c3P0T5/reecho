@@ -6,21 +6,26 @@ type ChallengeState string
 
 const (
 	StateOpen   ChallengeState = "open"
+	StateDoing  ChallengeState = "doing"
+	StateSolved ChallengeState = "solved"
 	StateClosed ChallengeState = "closed"
 )
 
 // ChallengeSummary is what a list of challenges shows.
 type ChallengeSummary struct {
-	ID           string         `json:"id"`
-	Name         string         `json:"name"`
-	Category     string         `json:"category"`
-	Points       *int64         `json:"points"`
-	Connection   string         `json:"connection"`
-	State        ChallengeState `json:"state"`
-	StateSince   time.Time      `json:"state_since"`
-	StateNote    string         `json:"state_note"`
-	Assignees    []string       `json:"assignees"`
-	LastChangeAt time.Time      `json:"last_change_at"`
+	ID         string         `json:"id"`
+	Name       string         `json:"name"`
+	Category   string         `json:"category"`
+	Points     *int64         `json:"points"`
+	Connection string         `json:"connection"`
+	State      ChallengeState `json:"state"`
+	StateSince time.Time      `json:"state_since"`
+	StateNote  string         `json:"state_note"`
+	Assignees  []string       `json:"assignees"`
+	// Claims holds the active claims in a list of challenges, and every claim in a Challenge.
+	Claims       []Claim    `json:"claims"`
+	LastClaimEnd *time.Time `json:"last_claim_end" doc:"Null when no claim has ended"`
+	LastChangeAt time.Time  `json:"last_change_at"`
 }
 
 type Board struct {
