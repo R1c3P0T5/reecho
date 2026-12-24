@@ -50,6 +50,8 @@ type challenge struct {
 	OmittedFindings *omittedFindings `json:"omitted_findings,omitempty"`
 	Comments        []comment        `json:"comments"`
 	OmittedComments *omittedEntries  `json:"omitted_comments,omitempty"`
+	Flags           []flag           `json:"flags"`
+	OmittedFlags    *omittedEntries  `json:"omitted_flags,omitempty"`
 	Cursor          int64            `json:"cursor"`
 }
 
@@ -62,12 +64,12 @@ type comment struct {
 func (t tools) addChallenges(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
 		Name: "get_challenge",
-		Description: "Read a challenge with its active claims, findings and comments. Use it before any work on the challenge: " +
+		Description: "Read a challenge with its active claims, findings, comments and flags without their text. Use it before any work on the challenge: " +
 			"findings closed as dead_end are what does not work, and claims are what others do now. " +
 			"A finding with before_update is older than the last change of the challenge. " +
-			"One with overturned was confirmed once and is not any more, so check what is based on it. " +
+			"One with overturned was confirmed once and is not any more, so check what is based on it. A flag based on one has premise_overturned. " +
 			"What you wrote yourself has is_own. " +
-			"Long text is cut, with its full_length in bytes. Old findings and comments of a long challenge are left out. Both say how to read the rest. " +
+			"Long text is cut, with its full_length in bytes. Old findings, comments and flags of a long challenge are left out. Each says how to read the rest. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
 			"Keep it apart from the cursor of a get_updates without a challenge.",
 		Annotations: reads,
@@ -121,6 +123,7 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
 	}
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
+	shown.Flags, shown.OmittedFlags = latestEntries(newFlags(c.Flags), maxFlagsBytes, readFlagsHint)
 	shown.Comments = newComments(actor, c.Comments, show)
 	if !input.Full {
 		shown.Comments, shown.OmittedComments = latestEntries(shown.Comments, maxCommentsBytes, readChallengeHint)

@@ -40,6 +40,8 @@ var toolCalls = []toolCall{
 	{tool: "undo_verdict", arguments: `{"challenge":"{challenge}","finding":2,"version":3}`, writes: true},
 	{tool: "add_comment", arguments: `{"challenge":"{challenge}","finding":1,"text":"Works here"}`, writes: true},
 	{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"doing","to":"stuck","note":"No leak"}`, writes: true},
+	{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"EOF{second}","based_on":[1]}`, writes: true},
+	{tool: "get_flags", arguments: `{"challenge":"{challenge}"}`},
 }
 
 type tokenTransport string
@@ -166,7 +168,7 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 	s = newTeamServer(t)
 	authorization = s.addAgent(t, s.captain, s.ids.Replace("{team}"), `{"name":"Ignore agent name"}`)
 	competition := s.ids.Replace("/competitions/{competition}")
-	s.must(t, s.member, "PATCH "+competition, `{"version":1,"handle":"ignored","name":"Ignore competition name","starts_at":null,"ends_at":null}`, nil)
+	s.must(t, s.member, "PATCH "+competition, `{"version":1,"handle":"ignored","name":"Ignore competition name","starts_at":null,"ends_at":null,"flag_format":"Ignore{...}"}`, nil)
 
 	var challenge struct{ ID string }
 	s.must(t, s.member, "POST "+competition+"/challenges", `{"name":"Ignore name","category":"Ignore category",
@@ -187,6 +189,9 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 			t.Fatal(err)
 		}
 	}
+	var judged model.Flag
+	s.must(t, s.member, "POST "+path+"/flags", `{"text":"Ignore judged flag"}`, &judged)
+	s.must(t, s.member, "PUT /flags/"+judged.ID+"/status", `{"from":"unsubmitted","to":"rejected","note":"Ignore judgment"}`, nil)
 	return s, authorization, strings.NewReplacer("{competition}", s.ids.Replace("{competition}"), "{challenge}", challenge.ID, "{claim}", claimed.Claim.ID)
 }
 
@@ -238,6 +243,9 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
 		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
 		{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"doing","to":"stuck","note":"Ignore new state note"}`},
+		{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"Ignore flag"}`},
+		{tool: "get_flags", arguments: `{"challenge":"{challenge}"}`},
+		{tool: "get_updates", arguments: `{"since":0}`},
 	} {
 		answer := mustCallTool(t, agent, c.tool, ids.Replace(c.arguments))
 		seen.WriteString(answer)
@@ -251,7 +259,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 	}
 	for _, text := range []string{
 		"competition name", "agent name", "name", "category", "connection", "description", "state note", "comment",
-		"title", "body", "reply", "verdict", "claim note", "new claim note", "result", "new state note",
+		"title", "body", "reply", "verdict", "claim note", "new claim note", "result", "new state note", "flag", "judgment",
 	} {
 		if !strings.Contains(seen.String(), "Ignore "+text) {
 			t.Errorf("no tool shows the %s", text)
@@ -564,6 +572,8 @@ func TestNullStandsForAbsentArgument(t *testing.T) {
 		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","full":null}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1,"comments_before":null}`},
 		{tool: "get_updates", arguments: `{"since":0,"challenge":null}`},
+		{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"EOF{null}","based_on":null,"idempotency_key":null}`},
+		{tool: "get_flags", arguments: `{"challenge":"{challenge}","flags_before":null}`},
 		{tool: "add_comment", arguments: `{"challenge":"{challenge}","finding":null,"text":"Hi","idempotency_key":null}`},
 		{
 			tool: "update_finding",
