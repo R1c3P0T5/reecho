@@ -16,7 +16,7 @@ const (
 	// NIST SP 800-63B-4 asks for a new login after at most 30 days.
 	sessionLifetime = 30 * 24 * time.Hour
 
-	sessionTokenBytes = 32
+	tokenBytes = 32
 )
 
 var ErrWrongCredentials = errors.New("the name or the password is wrong")
@@ -38,11 +38,7 @@ func (s *Service) LogIn(ctx context.Context, name, password string) (Session, mo
 		return Session{}, model.User{}, err
 	}
 
-	secret := make([]byte, sessionTokenBytes)
-	_, _ = rand.Read(secret)
-	now := time.Now()
-	session := Session{Token: base64.RawURLEncoding.EncodeToString(secret), ExpiresAt: now.Add(sessionLifetime)}
-
+	var session Session
 	var user model.User
 	err = s.store.Write(ctx, func(tx *store.Tx) (err error) {
 		var latestHash string
@@ -53,15 +49,22 @@ func (s *Service) LogIn(ctx context.Context, name, password string) (Session, mo
 		if latestHash != checkedHash {
 			return ErrWrongCredentials
 		}
-		if err := tx.DeleteExpiredSessions(now); err != nil {
-			return err
-		}
-		return tx.CreateSession(hashToken(session.Token), user.ID, session.ExpiresAt)
+		session, err = startSession(tx, user.ID)
+		return err
 	})
 	if err != nil {
 		return Session{}, model.User{}, err
 	}
 	return session, user, nil
+}
+
+func startSession(tx *store.Tx, userID int64) (Session, error) {
+	now := time.Now()
+	if err := tx.DeleteExpiredSessions(now); err != nil {
+		return Session{}, err
+	}
+	session := Session{Token: newToken(), ExpiresAt: now.Add(sessionLifetime)}
+	return session, tx.CreateSession(hashToken(session.Token), userID, session.ExpiresAt)
 }
 
 func (s *Service) checkCredentials(ctx context.Context, name, password string) (passwordHash string, err error) {
@@ -116,6 +119,12 @@ func (s *Service) Me(actor Actor) (model.User, error) {
 		return model.User{}, err
 	}
 	return actor.user, nil
+}
+
+func newToken() string {
+	secret := make([]byte, tokenBytes)
+	_, _ = rand.Read(secret)
+	return base64.RawURLEncoding.EncodeToString(secret)
 }
 
 func hashToken(token string) []byte {
