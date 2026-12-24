@@ -581,6 +581,7 @@ export const zhTW: Text = {
   workNoteHint: "全隊都看得到，請不要填入 flag。",
   workNoteMissing: "請輸入處理內容，避免隊友重複。",
   workFinding: "相關發現（選填）",
+  deadEnds: "已知行不通的方向",
   findingsNotLoaded: "無法載入發現。",
   workLength: "預計時間",
   start: "開始",

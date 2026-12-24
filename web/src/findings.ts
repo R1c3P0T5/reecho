@@ -58,6 +58,12 @@ const added = (comments: Comment[], comment: Comment) => [
   comment,
 ]
 
+export const deadEndsOf = (findings: Finding[]) =>
+  findings.filter(
+    ({ status, verdicts }) =>
+      status === "closed" && effectiveVerdict(verdicts)?.reason === "dead_end"
+  )
+
 /** The findings that build on this one. */
 export const followersOf = ({ number }: Finding, findings: Finding[]) =>
   findings.filter(({ based_on }) => based_on.includes(number))

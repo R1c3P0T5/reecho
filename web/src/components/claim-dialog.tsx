@@ -1,6 +1,7 @@
 import type { Challenge, ClaimDetails, Finding } from "@/api"
 import { activeClaims } from "@/claims"
 import { ClaimForm } from "@/components/claim-form"
+import { DeadEnds } from "@/components/dead-ends"
 import { FailureMessage } from "@/components/failure-message"
 import { TitledDialog } from "@/components/titled-dialog"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -98,6 +99,7 @@ function Claiming({ challenge, findings, finding, onSubmit }: ClaimingProps) {
           <WorkingMembers claims={claims} />
         </section>
       )}
+      <DeadEnds findings={findings} />
       <ClaimForm findings={findings} finding={finding} onSubmit={onSubmit} />
     </>
   )
