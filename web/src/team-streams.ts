@@ -16,9 +16,14 @@ export type TeamEventType =
   | "claim_expired"
   /** Stands for events that were not sent one by one. */
   | "reset"
+  /** Tells the position of a stream, which holds no earlier event. */
+  | "opened"
 
-/** `seq` is unset when the page may lack any event. */
-export type TeamEvent = { type: TeamEventType; seq?: number }
+export type TeamEvent = {
+  type: TeamEventType
+  /** Unset when the page may lack any event. */
+  seq?: number
+}
 
 export type TabReport = { teamIds: string[]; visible: boolean }
 
@@ -33,6 +38,9 @@ export type Tab = {
 const hiddenBeforeCloseMs = 60_000
 const firstRetryMs = 5_000
 const lastRetryMs = 60_000
+
+/** The server answers a position that is ahead of its log with the end of the log. */
+const endOfLog = Number.MAX_SAFE_INTEGER
 
 /** Keeps one stream for each team that the active tabs show, up to the limit. */
 export class TeamStreams {
@@ -60,10 +68,8 @@ export class TeamStreams {
   }
 
   update(tab: Tab, { teamIds, visible }: TabReport) {
-    // The data of the tab may be older than the position of a stream that is already open.
-    const late = teamIds.filter(
-      (id) => !tab.teamIds.includes(id) && this.#closeStream.has(id)
-    )
+    // A stream tells its position only once, which may have been before.
+    const added = teamIds.filter((id) => !tab.teamIds.includes(id))
     tab.teamIds = teamIds
     clearTimeout(tab.hideTimer)
     if (visible) {
@@ -78,9 +84,13 @@ export class TeamStreams {
     }
     this.#reconcileStreams()
 
-    const unstreamedTeamIds = teamIds.filter((id) => !this.#closeStream.has(id))
-    for (const id of visible ? [...late, ...unstreamedTeamIds] : late) {
-      tab.notify(id, { type: "reset" })
+    for (const id of added) {
+      const seq = this.#lastSeqs.get(id)
+      if (seq) tab.notify(id, { type: "opened", seq: Number(seq) })
+    }
+    if (!visible) return
+    for (const id of teamIds) {
+      if (!this.#closeStream.has(id)) tab.notify(id, { type: "reset" })
     }
   }
 
@@ -111,20 +121,25 @@ export class TeamStreams {
     let retryMs = firstRetryMs
     let retryTimer: ReturnType<typeof setTimeout> | undefined
 
-    const receive = (type: TeamEventType, seq: string) => {
+    const receive = (event: TeamEvent, seq: string) => {
       this.#lastSeqs.set(teamId, seq)
-      this.#notifyTabs(teamId, { type, seq: Number(seq) })
+      this.#notifyTabs(teamId, { ...event, seq: Number(seq) })
     }
     const connect = () => {
-      const since = this.#lastSeqs.get(teamId) ?? 0
+      const since = this.#lastSeqs.get(teamId) ?? endOfLog
       source = new EventSource(`/api/v1/teams/${teamId}/stream?since=${since}`)
       source.onopen = () => {
         retryMs = firstRetryMs
       }
-      source.onmessage = ({ data, lastEventId }) =>
-        receive(JSON.parse(data).type, lastEventId)
+      source.onmessage = ({ data, lastEventId }) => {
+        const { type } = JSON.parse(data)
+        receive({ type }, lastEventId)
+      }
       source.addEventListener("reset", ({ lastEventId }) =>
-        receive("reset", lastEventId)
+        receive(
+          { type: this.#lastSeqs.has(teamId) ? "reset" : "opened" },
+          lastEventId
+        )
       )
       source.onerror = () => {
         // The browser reconnects by itself, unless the answer was an error.
