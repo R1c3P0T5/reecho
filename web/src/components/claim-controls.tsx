@@ -1,11 +1,18 @@
 import { type ReactNode, useMemo, useState } from "react"
 
-import type { Challenge, Claim, ClaimDetails, RequestError } from "@/api"
+import type {
+  Challenge,
+  Claim,
+  ClaimDetails,
+  Finding,
+  RequestError,
+} from "@/api"
 import { ChallengeNotice } from "@/components/challenge-notice"
 import { ClaimDialog } from "@/components/claim-dialog"
 import {
   type ClaimControl,
   ClaimControlContext,
+  type ClaimOptions,
   type ElementToFocus,
 } from "@/hooks/use-claim-control"
 import { type FailedChange, useLateFailure } from "@/hooks/use-late-failure"
@@ -16,6 +23,8 @@ import { visibleText } from "@/visible-text"
 
 type Props = {
   challenges: Challenge[]
+  /** Those of the challenge, where the page has them. */
+  findings?: Finding[]
   onClaim: (challenge: Challenge, work: ClaimDetails) => Promise<void>
   onRenew: (challenge: Challenge, claim: Claim) => Promise<void>
   onRelease: (challenge: Challenge, claim: Claim) => Promise<void>
@@ -25,6 +34,7 @@ type Props = {
 /** Gives the menus below it the actions about work, with their dialog and their failures. */
 export function ClaimControls({
   challenges,
+  findings,
   onClaim,
   onRenew,
   onRelease,
@@ -33,6 +43,7 @@ export function ClaimControls({
   const text = useText()
   const [asked, setAsked] = useState<{
     challenge: Challenge
+    finding?: number
     elementToFocus: ElementToFocus
     open: boolean
   }>()
@@ -41,9 +52,12 @@ export function ClaimControls({
   const [outcome, setOutcome] = useState("")
 
   const openClaimDialog = useStableCallback(
-    (challenge: Challenge, elementToFocus: ElementToFocus = () => null) => {
+    (
+      challenge: Challenge,
+      { finding, elementToFocus = () => null }: ClaimOptions = {}
+    ) => {
       setFailed(undefined)
-      setAsked({ challenge, elementToFocus, open: true })
+      setAsked({ challenge, finding, elementToFocus, open: true })
     }
   )
 
@@ -94,6 +108,8 @@ export function ClaimControls({
       {asked && claimTarget && (
         <ClaimDialog
           challenge={claimTarget}
+          findings={findings}
+          finding={asked.finding}
           elementToFocus={asked.elementToFocus}
           open={asked.open}
           // The closing dialog still shows the challenge.

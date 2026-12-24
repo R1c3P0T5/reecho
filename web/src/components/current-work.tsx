@@ -31,7 +31,11 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
             size="sm"
             className="border-input"
             // Once the work has started, the button is gone.
-            onClick={() => openClaimDialog(challenge, () => ownItem.current)}
+            onClick={() =>
+              openClaimDialog(challenge, {
+                elementToFocus: () => ownItem.current,
+              })
+            }
           >
             {text.startWork}
           </Button>

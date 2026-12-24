@@ -164,6 +164,8 @@ export type Actor = {
 export type Claim = {
   id: string
   actor: Actor
+  /** The number of the finding that the work is about. */
+  finding: number | null
   note: string
   /** The time that a renewal gives. */
   minutes: number
@@ -174,7 +176,12 @@ export type Claim = {
   result: string
 }
 
-export type ClaimDetails = { note: string; minutes: number }
+export type ClaimDetails = {
+  note: string
+  minutes: number
+  /** The number of the finding that it is about. */
+  finding?: number
+}
 
 export type Challenge = {
   id: string

@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from "react"
 
 import type { Claim } from "@/api"
 import { LinkedNote } from "@/components/linked-note"
+import { LinkedText } from "@/components/linked-text"
 import { TimeLeft } from "@/components/time-left"
 
 type Props = {
@@ -19,8 +20,13 @@ export function ClaimItem({ ref, label, claim }: Props) {
         {label}
         <TimeLeft claim={claim} />
       </div>
-      {claim.note && (
+      {(claim.note || claim.finding) && (
         <p className="wrap-anywhere text-pretty pl-5 leading-5">
+          {claim.finding && (
+            <>
+              <LinkedText>{`#${claim.finding}`}</LinkedText>{" "}
+            </>
+          )}
           <LinkedNote>{claim.note}</LinkedNote>
         </p>
       )}
