@@ -6,7 +6,7 @@ import { useText } from "@/i18n/language"
 
 type Props = { failure: RequestError; onRetry: () => void }
 
-export function SessionFailure({ failure, onRetry }: Props) {
+export function LoadingFailedPage({ failure, onRetry }: Props) {
   const text = useText()
   return (
     <CenteredPage
