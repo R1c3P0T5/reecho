@@ -5,7 +5,8 @@ import "time"
 type ChallengeState string
 
 const (
-	StateOpen ChallengeState = "open"
+	StateOpen   ChallengeState = "open"
+	StateClosed ChallengeState = "closed"
 )
 
 // ChallengeSummary is what a list of challenges shows.
