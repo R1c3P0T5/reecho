@@ -1,9 +1,10 @@
 import { useRef } from "react"
 
-type Kind = "team" | "competition" | "member"
+type Kind = "team" | "competition" | "member" | "invite"
 
 export const itemId = (kind: Kind, id: number) => `${kind}-${id}`
 export const membersHeadingId = "members"
+export const invitesHeadingId = "invites"
 
 /** Hands the item that a dialog changed to the dialog, which focuses it on closing. */
 export function useItemToFocus() {

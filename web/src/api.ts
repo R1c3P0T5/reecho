@@ -2,6 +2,7 @@
 const requestTimeoutMs = 20_000
 
 export const minPasswordLength = 8
+export const maxInviteUses = 100
 
 /** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
@@ -26,6 +27,24 @@ export type Member = UserIdentity & {
 }
 
 export type Team = { id: number; name: string; members: Member[] }
+
+export type InviteDetails = {
+  /** Empty when the captain gave none. */
+  name: string
+  expires_at: string
+  uses: number
+}
+
+export type Invite = {
+  id: number
+  name: string
+  expires_at: string
+  uses_left: number
+  created_by: UserIdentity
+}
+
+/** The only answer that holds the token. */
+export type CreatedInvite = Invite & { token: string }
 
 export type User = {
   id: number
@@ -146,3 +165,11 @@ export const updateCompetition = (id: number, details: CompetitionDetails) =>
 
 export const deleteCompetition = (id: number) =>
   requestDeletion(`/competitions/${id}`)
+
+export const getInvites = (teamId: number) =>
+  requestJson<Invite[]>("GET", `/teams/${teamId}/invites`)
+
+export const createInvite = (teamId: number, details: InviteDetails) =>
+  requestJson<CreatedInvite>("POST", `/teams/${teamId}/invites`, details)
+
+export const deleteInvite = (id: number) => requestDeletion(`/invites/${id}`)

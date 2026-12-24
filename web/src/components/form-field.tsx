@@ -7,7 +7,7 @@ type Props = {
   name: string
   label: string
   hint?: string
-  validate: Field.Root.Props["validate"]
+  validate?: Field.Root.Props["validate"]
   children: ReactNode
 }
 
