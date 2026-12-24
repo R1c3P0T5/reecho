@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router"
 import type { Membership } from "@/api"
 import { isSameHandle } from "@/team-handle"
 
-/** Keeps a team on the page when its handle changes, and corrects the address. */
+/** Keeps a team on the page when its handle changes, and corrects the URL. */
 export function useTeamByHandle(
   teams: Membership[],
   handle: string,

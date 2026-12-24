@@ -43,7 +43,7 @@ export class TeamStreams {
   removeTab(tab: Tab) {
     clearTimeout(tab.hideTimer)
     this.#tabs.delete(tab)
-    this.#settle()
+    this.#reconcileStreams()
   }
 
   update(tab: Tab, { teamIds, visible }: TabReport) {
@@ -60,27 +60,27 @@ export class TeamStreams {
     } else if (tab.active) {
       tab.hideTimer = setTimeout(() => {
         tab.active = false
-        this.#settle()
+        this.#reconcileStreams()
       }, hiddenBeforeCloseMs)
     }
-    this.#settle()
+    this.#reconcileStreams()
 
-    const beyondLimit = teamIds.filter((id) => !this.#closeStream.has(id))
-    for (const id of visible ? [...late, ...beyondLimit] : late) {
+    const unstreamedTeamIds = teamIds.filter((id) => !this.#closeStream.has(id))
+    for (const id of visible ? [...late, ...unstreamedTeamIds] : late) {
       tab.notify(id, "reset")
     }
   }
 
-  #settle() {
+  #reconcileStreams() {
     const recentFirst = [...this.#tabs].filter((tab) => tab.active).reverse()
-    const wanted = new Set(recentFirst.flatMap((tab) => tab.teamIds))
-    const kept = [...wanted].slice(0, this.#limit)
+    const requestedTeamIds = new Set(recentFirst.flatMap((tab) => tab.teamIds))
+    const streamedTeamIds = [...requestedTeamIds].slice(0, this.#limit)
     for (const [teamId, close] of this.#closeStream) {
-      if (kept.includes(teamId)) continue
+      if (streamedTeamIds.includes(teamId)) continue
       close()
       this.#closeStream.delete(teamId)
     }
-    for (const teamId of kept) {
+    for (const teamId of streamedTeamIds) {
       if (!this.#closeStream.has(teamId)) {
         this.#closeStream.set(teamId, this.#openStream(teamId))
       }
