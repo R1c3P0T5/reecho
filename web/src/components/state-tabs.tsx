@@ -1,17 +1,20 @@
+import { cn } from "cn"
 import { useEffect, useRef } from "react"
 
 import { type Challenge, type ChallengeState, challengeStates } from "@/api"
-import { StateLabel } from "@/components/state-label"
+import { StateLabel, stateColor } from "@/components/state-label"
 import { useText } from "@/i18n/language"
 
 type Props = {
   shown: ChallengeState
+  /** The state that a card is held over. */
+  target?: ChallengeState
   challenges: Challenge[]
   onShow: (state: ChallengeState) => void
 }
 
-/** Chooses the column on a phone. */
-export function StateTabs({ shown, challenges, onShow }: Props) {
+/** Chooses the column on a phone. A dragged card passes below it and can be dropped on it. */
+export function StateTabs({ shown, target, challenges, onShow }: Props) {
   const text = useText()
   const shownTab = useRef<HTMLButtonElement>(null)
 
@@ -23,16 +26,24 @@ export function StateTabs({ shown, challenges, onShow }: Props) {
   return (
     <nav
       aria-label={text.challengeStates}
-      className="-mx-4 flex scroll-px-4 px-4 shrink-0 gap-1 overflow-x-auto md:hidden"
+      data-drag-scroll
+      className="relative z-50 -mx-4 flex scroll-px-4 px-4 shrink-0 gap-1 bg-background overflow-x-auto md:hidden"
     >
       {challengeStates.map((state) => (
         <button
           key={state}
           ref={shown === state ? shownTab : undefined}
           type="button"
+          data-drop-state={state}
           aria-current={shown === state}
           onClick={() => onShow(state)}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=true]:bg-secondary"
+          className={cn(
+            "flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=true]:bg-secondary",
+            target === state && [
+              stateColor[state],
+              "bg-current/14 outline outline-current -outline-offset-1",
+            ]
+          )}
         >
           <StateLabel state={state} />
           <span className="text-muted-foreground tabular-nums">

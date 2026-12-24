@@ -26,7 +26,7 @@ export function TitledDialog({
       <DialogContent
         showCloseButton={false}
         finalFocus={elementToFocus}
-        className="max-h-dvh overflow-y-auto p-6"
+        className="max-h-dvh grid-cols-1 overflow-y-auto p-6"
       >
         <DialogTitle className="leading-6">{title}</DialogTitle>
         <DialogLock value={lock}>{children}</DialogLock>

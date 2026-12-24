@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import type { RequestError } from "@/api"
 
@@ -15,37 +15,106 @@ async function settle<Value>(request: Promise<Value>): Promise<Loaded<Value>> {
   }
 }
 
+/** What a page has asked for one argument. Late answers for an earlier argument do not count. */
+function newSource<Value>(load: () => Promise<Value>) {
+  return {
+    load,
+    isCurrent: false,
+    requests: 0,
+    changes: 0,
+    /** Counts what the page has taken from the server. */
+    answers: 0,
+    /** The newest request. It resolves once the page shows an answer. */
+    newest: Promise.resolve(),
+  }
+}
+
 /** `load` must be the same function on every render. */
 export function useLoaded<Argument, Value>(
   load: (argument: Argument) => Promise<Value>,
   argument: Argument
 ) {
   const [loaded, setLoaded] = useState<Loaded<Value>>({ state: "loading" })
-  const latest = useRef(0)
+  const source = useMemo(
+    () => newSource(() => load(argument)),
+    [load, argument]
+  )
+
+  /** Resolves once the page shows its answer or a later one. Asks again after a change(), which the answer can lack. */
+  const request = useCallback(
+    (show: (next: Loaded<Value>) => void) => {
+      async function run() {
+        if (!source.isCurrent) return
+        const own = ++source.requests
+        const isNewest = () => source.isCurrent && own === source.requests
+        let next: Loaded<Value>
+        let seenChanges: number
+        do {
+          seenChanges = source.changes
+          next = await settle(source.load())
+        } while (isNewest() && seenChanges !== source.changes)
+        if (!source.isCurrent) return
+        if (!isNewest()) return source.newest
+        if (next.state === "loaded") source.answers++
+        show(next)
+      }
+      source.newest = run()
+      return source.newest
+    },
+    [source]
+  )
 
   /** Keeps the old value on the page until the new one arrives. */
-  const reload = useCallback(async () => {
-    const request = ++latest.current
-    const next = await settle(load(argument))
-    if (request === latest.current) setLoaded(next)
-  }, [load, argument])
+  const reload = useCallback(() => request(setLoaded), [request])
 
   /** Reloads after a change by someone else. A failure keeps the old value. */
-  const refresh = useCallback(async () => {
-    const request = ++latest.current
-    const next = await settle(load(argument))
-    if (request !== latest.current) return
-    setLoaded((current) =>
-      next.state === "failed" && current.state === "loaded" ? current : next
-    )
-  }, [load, argument])
+  const refresh = useCallback(
+    () =>
+      request((next) =>
+        setLoaded((current) =>
+          next.state === "failed" && current.state === "loaded" ? current : next
+        )
+      ),
+    [request]
+  )
+
+  /** Shows the answer of a change. It can be older than one that came in meanwhile, so that the page asks again. */
+  const change = useCallback(
+    async <Answer>(
+      request: Promise<Answer>,
+      apply: (value: Value, answer: Answer) => Value
+    ) => {
+      const seenAnswers = source.answers
+      const answer = await request
+      if (!source.isCurrent) return answer
+      if (seenAnswers !== source.answers) {
+        await refresh()
+        return answer
+      }
+      source.answers++
+      source.changes++
+      setLoaded((current) =>
+        current.state === "loaded"
+          ? { state: "loaded", value: apply(current.value, answer) }
+          : current
+      )
+      return answer
+    },
+    [source, refresh]
+  )
 
   const retry = useCallback(() => {
     setLoaded({ state: "loading" })
     reload()
   }, [reload])
 
-  useEffect(retry, [retry])
+  useEffect(() => {
+    source.isCurrent = true
+    retry()
+    return () => {
+      source.isCurrent = false
+    }
+  }, [source, retry])
 
-  return { loaded, reload, refresh, retry }
+  return { loaded, reload, refresh, retry, change }
 }

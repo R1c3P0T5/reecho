@@ -61,6 +61,10 @@ export const en = {
     not_found: "It no longer exists, or you are no longer in the team.",
     too_many_requests: "Too many attempts. Wait a minute, then try again.",
     busy: "The server is busy. Try again in a moment.",
+    state_changed:
+      "Someone else moved this challenge first. Check where it is now, then try again.",
+    invalid_state_note: "Use at most 200 characters and no control characters.",
+    state_note_required: "Enter a reason.",
     forbidden:
       "The server took this for a request from another site. Check that the proxy keeps the Host header.",
   },
@@ -320,6 +324,34 @@ export const en = {
   assignees: "Assignees",
   collapseColumn: (state: string) => `Collapse ${state}`,
   expandColumn: (state: string, count: number) => `Expand ${state}, ${count}`,
+  moveTo: "Move to",
+  moving: "Moving",
+  cardKeys:
+    "Press Space to pick up the card, the left and right arrow keys to choose a state, and Space to put it down. Escape cancels.",
+  cardLifted: (challenge: string, state?: string) =>
+    state ? `${challenge}: over ${state}.` : `${challenge}: over no state.`,
+  cardMoved: (challenge: string, state: string) =>
+    `${challenge} moved to ${state}.`,
+  cardReturned: (challenge: string) => `${challenge} went back to its place.`,
+  notMoved: "Could not move it.",
+  movedByOthers: (state: string) =>
+    `Not moved: someone else moved it first. It is now in ${state}.`,
+  challengeDeleted: "Not moved: someone else deleted this challenge.",
+  stateNote: {
+    hint: "The whole team can read this later. Do not put a flag in it.",
+    stuck: {
+      title: "Mark as stuck",
+      label: "Blocker and help needed (optional)",
+      action: "Move to Stuck",
+      missing: undefined as string | undefined,
+    },
+    closed: {
+      title: "Close challenge",
+      label: "Reason for closing",
+      action: "Close challenge",
+      missing: "Enter a reason." as string | undefined,
+    },
+  },
   toReecho: "Go to Reecho",
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }

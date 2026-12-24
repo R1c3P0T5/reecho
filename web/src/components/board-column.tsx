@@ -30,6 +30,7 @@ export function BoardColumn({
   return (
     <section
       aria-labelledby={headingId}
+      data-drop-state={state}
       className={cn(
         "flex min-w-0 flex-1 flex-col md:min-w-column md:max-w-column-max md:snap-start md:border-l md:px-2 md:first:border-l-0 md:first:pl-0 md:last:pr-0",
         !isShown && "max-md:hidden"

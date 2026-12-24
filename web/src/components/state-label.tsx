@@ -21,7 +21,7 @@ const icons: Record<ChallengeState, LucideIcon> = {
   closed: CircleSlashIcon,
 }
 
-const stateColor: Record<ChallengeState, string> = {
+export const stateColor: Record<ChallengeState, string> = {
   open: "text-open",
   doing: "text-doing",
   stuck: "text-stuck",
