@@ -360,6 +360,17 @@ export const createChallenge = (
 export const getChallenge = (id: string) =>
   requestJson<FullChallenge & Pick<Board, "cursor">>("GET", `/challenges/${id}`)
 
+/** Fails when the challenge has a newer version. */
+export const editChallenge = (
+  id: string,
+  version: number,
+  changes: Partial<ChallengeDetails>
+) =>
+  requestJson<FullChallenge>("PATCH", `/challenges/${id}`, {
+    version,
+    ...changes,
+  })
+
 export const moveChallenge = (
   id: string,
   move: { from: ChallengeState; to: ChallengeState; note: string }

@@ -336,6 +336,17 @@ export const en = {
   anyAssignee: "Everyone",
   clearFilters: "Clear filters",
   newChallenge: "New challenge",
+  editChallenge: "Edit challenge",
+  editConflict: {
+    title: "Someone else changed this challenge while you were editing",
+    detail:
+      "Nothing is saved yet. Your changes are still below. Check them, then save again.",
+    replaced: "You changed this too. Saving replaces it with yours.",
+    applied: "Already applied to the form below.",
+  },
+  noValue: "none",
+  removedLines: "Removed",
+  addedLines: "Added",
   challengeName: "Challenge name",
   challengeNameMissing: "Enter a challenge name.",
   points: "Points",

@@ -3,7 +3,9 @@ import { useState } from "react"
 import {
   assignChallenge,
   type Challenge,
+  type ChallengeDetails,
   type ChallengeState,
+  editChallenge,
   type FullChallenge,
   getBoard,
   getChallenge,
@@ -52,6 +54,9 @@ export function useChallenge(id: string) {
     }
   }
 
+  const edit = (version: number, changes: Partial<ChallengeDetails>) =>
+    show(editChallenge(id, version, changes))
+
   const move = (challenge: Challenge, to: ChallengeState, note = "") =>
     show(moveChallenge(id, { from: challenge.state, to, note }))
 
@@ -61,12 +66,16 @@ export function useChallenge(id: string) {
   const unassign = (userId: string) =>
     show(unassignChallenge(id, userId).then(() => getChallenge(id)))
 
+  const shown = isDeleted ? lastLoaded : loaded
+  const challenges = shown.state === "loaded" ? shown.value.challenges : []
   return {
-    loaded: isDeleted ? lastLoaded : loaded,
+    loaded: shown,
+    otherChallenges: challenges.filter((challenge) => challenge.id !== id),
     isDeleted,
     retry,
     refresh,
     refreshFailure: isDeleted ? undefined : refreshFailure,
+    edit,
     move,
     assign,
     unassign,
