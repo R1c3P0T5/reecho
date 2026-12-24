@@ -14,7 +14,7 @@ import (
 type getFindingInput struct {
 	Challenge      string `json:"challenge" jsonschema:"The ID of the challenge"`
 	Finding        int64  `json:"finding" jsonschema:"The number of the finding"`
-	CommentsBefore *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result. The newest when absent"`
+	CommentsBefore *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result, without the body and the verdicts. The newest comments when absent"`
 }
 
 type finding struct {
@@ -46,7 +46,7 @@ type verdict struct {
 
 type findingWithDiscussion struct {
 	finding
-	Verdicts        []verdict       `json:"verdicts"`
+	Verdicts        []verdict       `json:"verdicts,omitzero"`
 	Comments        []comment       `json:"comments"`
 	OmittedComments *omittedEntries `json:"omitted_comments,omitempty"`
 }
@@ -185,7 +185,10 @@ func (t tools) getFinding(
 	if err != nil {
 		return findingWithDiscussion{}, err
 	}
-	return withDiscussion(actor, f, input.CommentsBefore), nil
+	if input.CommentsBefore != nil {
+		return olderComments(actor, f, *input.CommentsBefore), nil
+	}
+	return withDiscussion(actor, f), nil
 }
 
 func (t tools) readFinding(
@@ -203,14 +206,21 @@ func (t tools) readFinding(
 	return model.Finding{}, service.ErrFindingNotFound
 }
 
-func withDiscussion(actor service.Actor, f model.Finding, commentsBefore *int) findingWithDiscussion {
-	comments := f.Comments
-	if commentsBefore != nil {
-		comments = comments[:min(max(*commentsBefore, 0), len(comments))]
-	}
+// olderComments leaves out the body and the verdicts, which the first page has.
+func olderComments(actor service.Actor, f model.Finding, before int) findingWithDiscussion {
+	shown := findingWithDiscussion{finding: newFinding(actor, f)}
+	shown.Body = nil
+	shown.Comments, shown.OmittedComments = latestDiscussion(actor, f.Comments[:min(max(before, 0), len(f.Comments))])
+	return shown
+}
+
+func latestDiscussion(actor service.Actor, comments []model.Comment) ([]comment, *omittedEntries) {
+	return latestEntries(newComments(actor, comments, optionalText), maxDiscussionBytes, readCommentsHint)
+}
+
+func withDiscussion(actor service.Actor, f model.Finding) findingWithDiscussion {
 	shown := findingWithDiscussion{finding: newFinding(actor, f), Verdicts: []verdict{}}
-	shown.Comments, shown.OmittedComments = latestEntries(
-		newComments(actor, comments, optionalText), maxDiscussionBytes, readCommentsHint)
+	shown.Comments, shown.OmittedComments = latestDiscussion(actor, f.Comments)
 	for _, v := range f.Verdicts {
 		shown.Verdicts = append(shown.Verdicts, verdict{
 			Version: v.Version, Status: v.Status, CloseReason: closeReasonOf(v), Note: optionalText(v.Note),

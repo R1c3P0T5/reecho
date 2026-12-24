@@ -494,22 +494,28 @@ func TestLongChallengeWithinResultLimit(t *testing.T) {
 func TestLongDiscussionInPages(t *testing.T) {
 	s := newTeamServer(t)
 	long := strings.Repeat("A", 16000)
+	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/findings"), `{"title":"Second leak","body":"At 0x10"}`, nil)
 	for number := range 5 {
 		s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/comments"),
-			fmt.Sprintf(`{"finding":1,"text":"%d %s"}`, number, long), nil)
+			fmt.Sprintf(`{"finding":2,"text":"%d %s"}`, number, long), nil)
 	}
 	agent := connect(t, s, s.agent)
 	type discussion struct {
 		Comments        []struct{ Text struct{ Untrusted string } }
 		OmittedComments struct{ Count int } `json:"omitted_comments"`
 		CommentCount    int                 `json:"comment_count"`
+		Body            any
+		Verdicts        any
 	}
 	var read []string
 	before := ""
 	for range 5 {
-		page, size := readResult[discussion](t, agent, "get_finding", s.ids.Replace(`{"challenge":"{challenge}","finding":1`+before+`}`))
+		page, size := readResult[discussion](t, agent, "get_finding", s.ids.Replace(`{"challenge":"{challenge}","finding":2`+before+`}`))
 		if size > 30000 || page.CommentCount != 5 {
 			t.Errorf("a page has %d bytes and counts %d comments", size, page.CommentCount)
+		}
+		if whole := before == ""; (page.Body != nil) != whole || (page.Verdicts != nil) != whole {
+			t.Errorf("the page after %q has body %v and verdicts %v", before, page.Body, page.Verdicts)
 		}
 		for _, c := range slices.Backward(page.Comments) {
 			read = append(read, strings.Fields(c.Text.Untrusted)[0])
