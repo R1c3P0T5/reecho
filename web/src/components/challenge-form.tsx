@@ -1,6 +1,7 @@
 import { Form } from "@base-ui/react/form"
 
 import { type ChallengeDetails, maxDescriptionBytes, maxPoints } from "@/api"
+import { knownCategory } from "@/categories"
 import { CategoryField } from "@/components/category-field"
 import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
@@ -16,15 +17,33 @@ import { useText } from "@/i18n/language"
 type Values = Omit<ChallengeDetails, "points"> & { points: string }
 
 type Props = {
+  details?: ChallengeDetails
+  /** The categories of the other challenges. */
   categories: string[]
+  submitLabel: string
+  pendingLabel: string
   onSubmit: (details: ChallengeDetails) => Promise<void>
 }
 
-export function ChallengeForm({ categories, onSubmit }: Props) {
+export function ChallengeForm({
+  details,
+  categories,
+  submitLabel,
+  pendingLabel,
+  onSubmit,
+}: Props) {
   const text = useText()
   const { submit, failure, pending } = useSubmit<Values>((values) => {
     const points = values.points.trim()
-    return onSubmit({ ...values, points: points ? Number(points) : null })
+    const category = values.category.trim()
+    return onSubmit({
+      ...values,
+      points: points ? Number(points) : null,
+      category:
+        category === details?.category
+          ? category
+          : knownCategory(category, categories),
+    })
   })
   const fieldErrors = useFieldErrors(failure, {
     invalid_challenge_name: "name",
@@ -50,15 +69,20 @@ export function ChallengeForm({ categories, onSubmit }: Props) {
         <NameField
           label={text.challengeName}
           missing={text.challengeNameMissing}
+          defaultValue={details?.name}
         />
         <div className="grid grid-cols-2 items-start gap-4">
-          <CategoryField categories={categories} />
+          <CategoryField
+            categories={categories}
+            defaultValue={details?.category}
+          />
           <FormField
             name="points"
             label={text.points}
             validate={validatePoints}
           >
             <Input
+              defaultValue={details?.points ?? ""}
               inputMode="numeric"
               autoComplete="off"
               className="h-9 tabular-nums"
@@ -71,6 +95,7 @@ export function ChallengeForm({ categories, onSubmit }: Props) {
           hint={text.connectionHint}
         >
           <Input
+            defaultValue={details?.connection}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -80,6 +105,7 @@ export function ChallengeForm({ categories, onSubmit }: Props) {
         <MarkdownField
           name="description"
           label={text.description}
+          defaultValue={details?.description}
           maxBytes={maxDescriptionBytes}
           headingsBelow={2}
         />
@@ -88,8 +114,8 @@ export function ChallengeForm({ categories, onSubmit }: Props) {
         <FailureMessage failure={failure} />
       )}
       <DialogActions
-        submitLabel={text.create}
-        pendingLabel={text.creating}
+        submitLabel={submitLabel}
+        pendingLabel={pendingLabel}
         pending={pending}
       />
     </Form>

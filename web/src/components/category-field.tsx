@@ -11,13 +11,19 @@ import {
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
+type Props = { categories: string[]; defaultValue?: string }
+
 /** Offers the known categories and takes a new one. */
-export function CategoryField({ categories }: { categories: string[] }) {
+export function CategoryField({ categories, defaultValue }: Props) {
   const text = useText()
   return (
     <FormField name="category" label={text.category}>
       {/* Combobox.Root would refuse text that is not in the list. */}
-      <Autocomplete.Root items={categories} openOnInputClick>
+      <Autocomplete.Root
+        items={categories}
+        defaultValue={defaultValue}
+        openOnInputClick
+      >
         {/* The trigger of ComboboxInput takes a Tab stop that the arrow keys make needless. */}
         <ComboboxInput
           showTrigger={false}
