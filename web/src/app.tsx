@@ -12,6 +12,10 @@ import { SystemLogPage } from "@/components/system-log-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
 import { UserSettings } from "@/components/user-settings"
+import {
+  CompetitionsContext,
+  useCompetitionsOfTeams,
+} from "@/hooks/use-competitions-of-teams"
 import { type SessionControl, useSession } from "@/hooks/use-session"
 
 export function App() {
@@ -38,35 +42,40 @@ export function App() {
 
 function Pages({ user, control }: { user: User; control: SessionControl }) {
   const { refresh, enter, leave } = control
+  const competitions = useCompetitionsOfTeams(user.teams)
   return (
-    <Routes>
-      <Route
-        path="competitions/:competition"
-        element={<CompetitionPages user={user} onLeave={leave} />}
-      />
-      <Route element={<MainFrame user={user} onLeave={leave} />}>
+    <CompetitionsContext value={competitions}>
+      <Routes>
         <Route
-          index
-          element={<Competitions teams={user.teams} onTeamCreated={refresh} />}
+          path="competitions/:competition"
+          element={<CompetitionPages user={user} onLeave={leave} />}
         />
-        <Route
-          path="teams/:handle/settings"
-          element={<TeamSettings user={user} onTeamsChanged={refresh} />}
-        />
-        <Route
-          path="teams/:handle/activity"
-          element={<TeamActivityPage teams={user.teams} />}
-        />
-        <Route
-          path="settings"
-          element={<UserSettings user={user} onRenamed={enter} />}
-        />
-        <Route
-          path="system/log"
-          element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
-        />
-        <Route path="*" element={<PageNotFound />} />
-      </Route>
-    </Routes>
+        <Route element={<MainFrame user={user} onLeave={leave} />}>
+          <Route
+            index
+            element={
+              <Competitions teams={user.teams} onTeamCreated={refresh} />
+            }
+          />
+          <Route
+            path="teams/:handle/settings"
+            element={<TeamSettings user={user} onTeamsChanged={refresh} />}
+          />
+          <Route
+            path="teams/:handle/activity"
+            element={<TeamActivityPage teams={user.teams} />}
+          />
+          <Route
+            path="settings"
+            element={<UserSettings user={user} onRenamed={enter} />}
+          />
+          <Route
+            path="system/log"
+            element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
+          />
+          <Route path="*" element={<PageNotFound />} />
+        </Route>
+      </Routes>
+    </CompetitionsContext>
   )
 }

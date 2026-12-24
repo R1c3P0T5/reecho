@@ -1,10 +1,13 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 
 import { useStableCallback } from "@/hooks/use-stable-callback"
-import { onAnyTeamEvent, onTeamEvent } from "@/team-events"
+import { lastSeqOf, onAnyTeamEvent, onTeamEvent } from "@/team-events"
 import type { TeamEvent, TeamEventType } from "@/team-streams"
 
 const minRefetchIntervalMs = 2_000
+
+/** After a refetch that was rejected. */
+const retryMs = 10_000
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -28,8 +31,14 @@ function throttleRefetch(refetch: () => Promise<void>, hasSeen: HasSeen) {
   async function run() {
     if (stopped || busy || pendingSeq === 0 || hasSeen(pendingSeq)) return
     busy = true
+    const seq = pendingSeq
     pendingSeq = 0
-    await Promise.all([refetch(), wait(minRefetchIntervalMs)])
+    try {
+      await Promise.all([refetch(), wait(minRefetchIntervalMs)])
+    } catch {
+      await wait(retryMs)
+      pendingSeq = Math.max(pendingSeq, seq)
+    }
     busy = false
     run()
   }
@@ -40,6 +49,14 @@ function throttleRefetch(refetch: () => Promise<void>, hasSeen: HasSeen) {
       stopped = true
     },
   }
+}
+
+/** Tells the listener also of an event that came while the page loaded its data. */
+function followTeam(teamId: string, listener: (event: TeamEvent) => void) {
+  const unsubscribe = onTeamEvent(teamId, listener)
+  const seq = lastSeqOf(teamId)
+  if (seq) listener({ type: "reset", seq })
+  return unsubscribe
 }
 
 type Subscribe = (listener: (event: TeamEvent) => void) => () => void
@@ -64,20 +81,60 @@ function refetchOn(
 /**
  * `types` and `refetch` must be the same on every render.
  * `hasSeen` tells whether the data on the page already covers an event.
+ * Without it, the data must be requested when the component mounts.
  */
 export function useTeamEvents(
   teamId: string,
   types: readonly TeamEventType[],
   refetch: () => Promise<void>,
-  hasSeen: HasSeen = seenNothing
+  hasSeen?: HasSeen
 ) {
-  const hasSeenNow = useStableCallback(hasSeen)
+  const knowsPosition = hasSeen !== undefined
+  const hasSeenNow = useStableCallback(hasSeen ?? seenNothing)
   useEffect(
     () =>
       refetchOn(types, refetch, hasSeenNow, (listener) =>
-        onTeamEvent(teamId, listener)
+        knowsPosition
+          ? followTeam(teamId, listener)
+          : onTeamEvent(teamId, listener)
       ),
-    [teamId, types, refetch, hasSeenNow]
+    [teamId, types, refetch, knowsPosition, hasSeenNow]
+  )
+}
+
+/** Calls `refetch` with the team of the event. `types` and `refetch` must be the same on every render. */
+export function useEventsPerTeam(
+  teamIds: string[],
+  types: readonly TeamEventType[],
+  refetch: (teamId: string) => Promise<void>
+) {
+  const stops = useRef(new Map<string, () => void>())
+
+  // Leaves the other teams alone, whose refetch may still be pending.
+  useEffect(() => {
+    for (const [teamId, stop] of stops.current) {
+      if (teamIds.includes(teamId)) continue
+      stop()
+      stops.current.delete(teamId)
+    }
+    for (const teamId of teamIds) {
+      if (stops.current.has(teamId)) continue
+      const stop = refetchOn(
+        types,
+        () => refetch(teamId),
+        seenNothing,
+        (listener) => onTeamEvent(teamId, listener)
+      )
+      stops.current.set(teamId, stop)
+    }
+  }, [teamIds, types, refetch])
+
+  useEffect(
+    () => () => {
+      for (const stop of stops.current.values()) stop()
+      stops.current.clear()
+    },
+    []
   )
 }
 

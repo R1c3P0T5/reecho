@@ -38,6 +38,7 @@ export type Tab = {
 const hiddenBeforeCloseMs = 60_000
 const firstRetryMs = 5_000
 const lastRetryMs = 60_000
+const pollMs = 60_000
 
 /** The server answers a position that is ahead of its log with the end of the log. */
 const endOfLog = Number.MAX_SAFE_INTEGER
@@ -53,6 +54,7 @@ export class TeamStreams {
 
   constructor(limit: number) {
     this.#limit = limit
+    setInterval(() => this.#poll(), pollMs)
   }
 
   addTab(notify: Tab["notify"]) {
@@ -70,6 +72,7 @@ export class TeamStreams {
   update(tab: Tab, { teamIds, visible }: TabReport) {
     // A stream tells its position only once, which may have been before.
     const added = teamIds.filter((id) => !tab.teamIds.includes(id))
+    const wasActive = tab.active
     tab.teamIds = teamIds
     clearTimeout(tab.hideTimer)
     if (visible) {
@@ -88,7 +91,18 @@ export class TeamStreams {
       const seq = this.#lastSeqs.get(id)
       if (seq) tab.notify(id, { type: "opened", seq: Number(seq) })
     }
-    if (!visible) return
+    // The poll covers the others.
+    if (visible) this.#resetUnstreamed(tab, wasActive ? added : teamIds)
+  }
+
+  /** The teams without a stream would go stale without a sign. */
+  #poll() {
+    for (const tab of this.#tabs) {
+      if (tab.active) this.#resetUnstreamed(tab, tab.teamIds)
+    }
+  }
+
+  #resetUnstreamed(tab: Tab, teamIds: string[]) {
     for (const id of teamIds) {
       if (!this.#closeStream.has(id)) tab.notify(id, { type: "reset" })
     }
