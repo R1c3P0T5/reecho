@@ -1,6 +1,6 @@
 import { actorName, isUser } from "@/actors"
 import type { Challenge } from "@/api"
-import { activeClaims } from "@/claims"
+import { acceptsWork, activeClaims } from "@/claims"
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -26,7 +26,7 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
       claim !== own && (viewer.isCaptain || claim.actor.user.id === viewer.id)
   )
 
-  if (challenge.state === "solved" || challenge.state === "closed") return null
+  if (!acceptsWork(challenge)) return null
   return (
     <>
       <DropdownMenuGroup>
@@ -54,7 +54,7 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
           </DropdownMenuItem>
         ))}
       </DropdownMenuGroup>
-      <DropdownMenuSeparator />
+      <DropdownMenuSeparator className="last:hidden" />
     </>
   )
 }

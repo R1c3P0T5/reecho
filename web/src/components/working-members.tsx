@@ -1,0 +1,43 @@
+import type { Claim } from "@/api"
+import { claimsByMember } from "@/claims"
+import { AgentLabel } from "@/components/agent-label"
+import { BranchStart } from "@/components/branch-start"
+import { ClaimItem } from "@/components/claim-item"
+import { MemberLabel } from "@/components/member-label"
+
+type Props = {
+  /** Those that run. An actor has one of them at most. */
+  claims: Claim[]
+}
+
+/** Who works on a challenge now, with the agents below their owners. */
+export function WorkingMembers({ claims }: Props) {
+  return (
+    <ul className="flex flex-col gap-1 text-muted-foreground leading-6 [--branch-left:--spacing(1.75)]">
+      {claimsByMember(claims).map(({ user, own: [ownClaim], agents }) => (
+        <li key={user.id}>
+          <div className="relative pt-2">
+            {ownClaim ? (
+              <ClaimItem
+                label={<MemberLabel name={user.name} />}
+                claim={ownClaim}
+              />
+            ) : (
+              <MemberLabel name={user.name} />
+            )}
+            {agents.length > 0 && <BranchStart />}
+          </div>
+          {agents.length > 0 && (
+            <ul>
+              {agents.map(({ id, name, claims: [claim] }) => (
+                <li key={id} className="group/agent relative pt-1 pl-5">
+                  <ClaimItem label={<AgentLabel name={name} />} claim={claim} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

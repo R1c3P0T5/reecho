@@ -1,16 +1,23 @@
-import type { ChallengeEvent } from "@/api"
+import type { ChallengeEvent, Claim } from "@/api"
 import type { Field } from "@/challenge-edit"
 import { UntrustedText } from "@/components/untrusted-text"
 import { ValueChange } from "@/components/value-change"
 import { useText } from "@/i18n/language"
 
-/** The note of a move, or the old and new values of an edit. */
-export function EventDetails({ event }: { event: ChallengeEvent }) {
+type Props = {
+  event: ChallengeEvent
+  /** The claim that the event is about. */
+  claim?: Claim
+}
+
+/** The line that goes with a move or with work, or the old and new values of an edit. */
+export function EventDetails({ event, claim }: Props) {
   const text = useText()
-  if (event.type === "challenge_moved" && event.data.note) {
+  const line = lineOf(event, claim)
+  if (line) {
     return (
       <p className="text-foreground">
-        <UntrustedText>{event.data.note}</UntrustedText>
+        <UntrustedText>{line}</UntrustedText>
       </p>
     )
   }
@@ -30,4 +37,10 @@ export function EventDetails({ event }: { event: ChallengeEvent }) {
         </p>
       ))
   )
+}
+
+function lineOf({ type, data }: ChallengeEvent, claim?: Claim) {
+  if (type === "challenge_moved") return data.note
+  if (type === "claimed") return claim?.note
+  if (type === "claim_released") return claim?.result
 }

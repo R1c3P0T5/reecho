@@ -5,6 +5,9 @@ import {
   type Challenge,
   type ChallengeDetails,
   type ChallengeState,
+  type Claim,
+  type ClaimDetails,
+  claimWork,
   editChallenge,
   type FullChallenge,
   getBoard,
@@ -12,8 +15,11 @@ import {
   isGone,
   isOutdated,
   moveChallenge,
+  releaseClaim,
+  renewClaim,
   unassignChallenge,
 } from "@/api"
+import { withClaim, withStartedWork } from "@/claims"
 import { type Loaded, useLoaded } from "@/hooks/use-loaded"
 
 /** The board tells the competition and the other challenges. */
@@ -66,6 +72,18 @@ export function useChallenge(id: string) {
   const unassign = (userId: string) =>
     show(unassignChallenge(id, userId).then(() => getChallenge(id)))
 
+  async function changeClaim(request: Promise<Claim>, apply = withClaim) {
+    try {
+      await change(request, ({ challenge, ...rest }, claim) => ({
+        ...rest,
+        challenge: apply(challenge, claim),
+      }))
+    } catch (error) {
+      if (isOutdated(error)) await refresh()
+      throw error
+    }
+  }
+
   const hasSeen = (seq: number) =>
     loaded.state === "loaded" && loaded.value.cursor >= seq
 
@@ -83,6 +101,11 @@ export function useChallenge(id: string) {
     move,
     assign,
     unassign,
+    claim: (_: Challenge, work: ClaimDetails) =>
+      changeClaim(claimWork(id, work), withStartedWork),
+    renew: (_: Challenge, claim: Claim) => changeClaim(renewClaim(claim.id)),
+    release: (_: Challenge, claim: Claim) =>
+      changeClaim(releaseClaim(claim.id)),
   }
 }
 
