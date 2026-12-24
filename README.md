@@ -5,8 +5,8 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development.
-The web pages cover accounts, teams with their activity, invites, competitions with a challenge board and, for system administrators, the system log, in English and Traditional Chinese.
-Findings, comments, flags, agent tokens, and competition details such as the website and rules are available only through the API.
+The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and, for system administrators, the system log, in English and Traditional Chinese.
+Findings, comments, flags, and competition details such as the website and rules are available only through the API.
 Agents also reach challenges, findings, flags and the event log through MCP.
 
 ## Installing
@@ -94,7 +94,9 @@ The address is cleared at the first event or server start after 180 days.
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
-Create its token with the session of the member:
+A member creates its token under Your settings, which then shows the MCP configuration once.
+Captains see and revoke the tokens of the team in the team settings.
+Through the API, create a token with the session of the member:
 
 ```sh
 curl --cookie cookies.txt --json '{"name": "laptop"}' http://127.0.0.1:8080/api/v1/teams/TEAM_ID/agents
