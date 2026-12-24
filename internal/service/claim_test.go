@@ -170,6 +170,7 @@ func TestClaimAfterMoreExpiredThanOneWriteEnds(t *testing.T) {
 
 func TestReleaseClaim(t *testing.T) {
 	s := openEmptyService(t)
+	stopClock(s)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	member, teammate := addMember(t, s, captain, teamID, "member"), addMember(t, s, captain, teamID, "teammate")
@@ -314,6 +315,7 @@ func TestWorkLeavesExpiredClaimToExpire(t *testing.T) {
 
 func TestRemovedMemberClaimsEndInThatTeam(t *testing.T) {
 	s := openEmptyService(t)
+	stopClock(s)
 	captain := addUser(t, s, "captain")
 	member := addUser(t, s, "member")
 	var teams []string
