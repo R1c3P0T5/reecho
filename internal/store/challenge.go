@@ -46,9 +46,9 @@ func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Acto
 		return err
 	}
 	return t.exec(`INSERT INTO challenge_revisions
-		(challenge_id, version, name, category, description, connection, changed, user_id, at)
-		SELECT id, version, name, category, description, connection, ?, ?, ? FROM challenges WHERE id = ?`,
-		string(encoded), editor.User.ID, at.Unix(), challengeID)
+		(challenge_id, version, name, category, description, connection, changed, user_id, agent_id, at)
+		SELECT id, version, name, category, description, connection, ?, ?, ?, ? FROM challenges WHERE id = ?`,
+		string(encoded), editor.User.ID, editor.AgentID(), at.Unix(), challengeID)
 }
 
 // Challenge returns the challenge with all its findings and comments.

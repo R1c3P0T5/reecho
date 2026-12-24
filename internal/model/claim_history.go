@@ -12,7 +12,8 @@ type ClaimHistory struct {
 type ClaimRecord struct {
 	ID          string          `json:"id"`
 	ChallengeID string          `json:"challenge"`
-	UserID      string          `json:"user" doc:"The user of the actor, who is in actors"`
+	UserID      string          `json:"user" doc:"The user of the actor, which is in actors"`
+	AgentID     *string         `json:"agent" doc:"The agent of the actor, null when the user claimed"`
 	Note        string          `json:"note"`
 	Finding     *int64          `json:"finding"`
 	Minutes     int64           `json:"minutes"`
@@ -23,7 +24,7 @@ type ClaimRecord struct {
 	Result      string          `json:"result"`
 }
 
-// ClaimActor is a member of the team, or someone who left it and has a claim among those listed.
+// ClaimActor is a member of the team, an agent that can write there, or one of the past with a claim among those listed.
 type ClaimActor struct {
 	Actor       Actor      `json:"actor"`
 	LastEventAt *time.Time `json:"last_event_at" doc:"Their last write in the competition, null when there is none"`

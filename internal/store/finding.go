@@ -14,9 +14,9 @@ func (t *Tx) CreateFinding(challenge model.Challenge, f model.Finding) error {
 		return err
 	}
 	return t.exec(`INSERT INTO findings
-		(challenge_id, number, title, body, based_on, user_id, at, challenge_version, status, version)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		challenge.ID, f.Number, f.Title, f.Body, string(basedOn), f.Actor.User.ID, f.At.Unix(),
+		(challenge_id, number, title, body, based_on, user_id, agent_id, at, challenge_version, status, version)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		challenge.ID, f.Number, f.Title, f.Body, string(basedOn), f.Actor.User.ID, f.Actor.AgentID(), f.At.Unix(),
 		challenge.Version, f.Status, f.Version)
 }
 
@@ -33,10 +33,10 @@ func (t *Tx) UpdateFinding(challengeID string, f model.Finding) error {
 // AddFindingRevision copies the finding as it is now, before the edit.
 func (t *Tx) AddFindingRevision(challengeID string, number int64, editor model.Actor, at time.Time) error {
 	return t.exec(`INSERT INTO finding_revisions
-		(challenge_id, finding, version, title, body, based_on, user_id, at)
-		SELECT challenge_id, number, version, title, body, based_on, ?, ?
+		(challenge_id, finding, version, title, body, based_on, user_id, agent_id, at)
+		SELECT challenge_id, number, version, title, body, based_on, ?, ?, ?
 		FROM findings WHERE challenge_id = ? AND number = ?`,
-		editor.User.ID, at.Unix(), challengeID, number)
+		editor.User.ID, editor.AgentID(), at.Unix(), challengeID, number)
 }
 
 // FindingRevisions returns the replaced versions of the finding, oldest first.
@@ -44,13 +44,14 @@ func (t *Tx) FindingRevisions(challengeID string, number int64) ([]model.Finding
 	return list(t, func(row scanner, r *model.FindingRevision) error {
 		var basedOn []byte
 		var at int64
-		err := row.Scan(&r.Version, &r.Title, &r.Body, &basedOn, &r.Replaced.Actor.User.ID, &r.Replaced.Actor.User.Name, &at)
+		err := row.Scan(&r.Version, &r.Title, &r.Body, &basedOn,
+			&r.Replaced.Actor.User.ID, &r.Replaced.Actor.User.Name, agentColumn{&r.Replaced.Actor}, &at)
 		if err != nil {
 			return err
 		}
 		r.Replaced.At = time.Unix(at, 0).UTC()
 		return json.Unmarshal(basedOn, &r.BasedOn)
-	}, `SELECT r.version, r.title, r.body, r.based_on, u.id, u.name, r.at
+	}, `SELECT r.version, r.title, r.body, r.based_on, u.id, u.name, `+agentOf("r")+`, r.at
 		FROM finding_revisions r JOIN users u ON u.id = r.user_id
 		WHERE r.challenge_id = ? AND r.finding = ? ORDER BY r.version`, challengeID, number)
 }
@@ -58,9 +59,10 @@ func (t *Tx) FindingRevisions(challengeID string, number int64) ([]model.Finding
 // AddVerdict takes the version that the verdict gives the finding.
 func (t *Tx) AddVerdict(challengeID string, version int64, v model.Verdict) error {
 	return t.exec(`INSERT INTO finding_verdicts
-		(challenge_id, finding, version, status, reason, duplicate_of, note, user_id, at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		challengeID, v.Finding, version, v.Status, v.Reason, v.DuplicateOf, v.Note, v.Actor.User.ID, v.At.Unix())
+		(challenge_id, finding, version, status, reason, duplicate_of, note, user_id, agent_id, at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		challengeID, v.Finding, version, v.Status, v.Reason, v.DuplicateOf, v.Note,
+		v.Actor.User.ID, v.Actor.AgentID(), v.At.Unix())
 }
 
 // UndoVerdict leaves the row, which the history of the finding shows.
@@ -83,13 +85,14 @@ func (t *Tx) verdicts(challengeID string) ([]model.Verdict, error) {
 		var at int64
 		var undoneAt *int64
 		err := row.Scan(&v.Finding, &v.Version, &v.Status, &v.Reason, &v.DuplicateOf, &v.Note,
-			&v.Actor.User.ID, &v.Actor.User.Name, &at, &undoneAt)
+			&v.Actor.User.ID, &v.Actor.User.Name, agentColumn{&v.Actor}, &at, &undoneAt)
 		v.At = time.Unix(at, 0).UTC()
 		if undoneAt != nil {
 			v.UndoneAt = new(time.Unix(*undoneAt, 0).UTC())
 		}
 		return err
-	}, `SELECT v.finding, v.version, v.status, v.reason, v.duplicate_of, v.note, u.id, u.name, v.at, v.undone_at
+	}, `SELECT v.finding, v.version, v.status, v.reason, v.duplicate_of, v.note, u.id, u.name, `+agentOf("v")+`,
+			v.at, v.undone_at
 		FROM finding_verdicts v JOIN users u ON u.id = v.user_id
 		WHERE v.challenge_id = ? ORDER BY v.finding, v.version`, challengeID)
 }
@@ -122,8 +125,9 @@ const (
 
 // findings returns the findings by number, which runs from 1 without gaps because none is ever deleted.
 func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, error) {
-	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on, u.id, u.name, f.at, f.status, f.version,
-			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, r.at,
+	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on,
+			u.id, u.name, `+agentOf("f")+`, f.at, f.status, f.version,
+			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, `+agentOf("r")+`, r.at,
 			f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
 				WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)
 		FROM findings f
@@ -150,18 +154,19 @@ func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, erro
 func scanFinding(row scanner, f *model.Finding) error {
 	var basedOn []byte
 	var at int64
+	var editor model.Actor
 	var editorID, editorName *string
 	var editedAt *int64
-	err := row.Scan(&f.Number, &f.Title, &f.Body, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name, &at,
-		&f.Status, &f.Version, &f.BeforeUpdate, &editorID, &editorName, &editedAt, &f.Overturned)
+	err := row.Scan(&f.Number, &f.Title, &f.Body, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name, agentColumn{&f.Actor},
+		&at, &f.Status, &f.Version, &f.BeforeUpdate, &editorID, &editorName, agentColumn{&editor}, &editedAt, &f.Overturned)
 	if err != nil {
 		return err
 	}
 	f.At = time.Unix(at, 0).UTC()
 	f.Verdicts, f.Comments = []model.Verdict{}, []model.Comment{}
 	if editedAt != nil {
-		f.LastEdit = &model.FindingEditor{At: time.Unix(*editedAt, 0).UTC()}
-		f.LastEdit.Actor.User = model.UserIdentity{ID: *editorID, Name: *editorName}
+		editor.User = model.UserIdentity{ID: *editorID, Name: *editorName}
+		f.LastEdit = &model.FindingEditor{Actor: editor, At: time.Unix(*editedAt, 0).UTC()}
 	}
 	return json.Unmarshal(basedOn, &f.BasedOn)
 }

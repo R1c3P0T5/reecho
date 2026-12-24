@@ -7,7 +7,8 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const selectEvents = `SELECT e.seq, e.type, e.competition_id, e.challenge_id, u.id, u.name, e.data, e.at
+var selectEvents = `SELECT e.seq, e.type, e.competition_id, e.challenge_id,
+	u.id, u.name, ` + agentOf("e") + `, e.data, e.at
 	FROM events e JOIN users u ON u.id = e.user_id `
 
 // AddEvent gives the event the next seq of its team.
@@ -18,9 +19,9 @@ func (t *Tx) AddEvent(e model.Event) error {
 	}
 	t.teamsWithEvents = append(t.teamsWithEvents, e.TeamID)
 	return t.exec(`INSERT INTO events
-		(team_id, seq, type, competition_id, challenge_id, user_id, data, at)
-		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7)`,
-		e.TeamID, e.Type, e.CompetitionID, e.ChallengeID, e.Actor.User.ID, string(data), e.At.Unix())
+		(team_id, seq, type, competition_id, challenge_id, user_id, agent_id, data, at)
+		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+		e.TeamID, e.Type, e.CompetitionID, e.ChallengeID, e.Actor.User.ID, e.Actor.AgentID(), string(data), e.At.Unix())
 }
 
 // LastSeq is 0 for a team without events.
@@ -48,7 +49,8 @@ func (t *Tx) ChallengeEventsBefore(challengeID string, seq int64, limit int) ([]
 func scanEvent(row scanner, e *model.Event) error {
 	var data []byte
 	var at int64
-	err := row.Scan(&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID, &e.Actor.User.ID, &e.Actor.User.Name, &data, &at)
+	err := row.Scan(&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID,
+		&e.Actor.User.ID, &e.Actor.User.Name, agentColumn{&e.Actor}, &data, &at)
 	if err != nil {
 		return err
 	}
