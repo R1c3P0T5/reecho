@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 
 import {
+  addComment,
   addFinding,
   assignChallenge,
   type Board,
@@ -22,7 +23,7 @@ import {
   type VerdictDetails,
 } from "@/api"
 import { claimChanges } from "@/claims"
-import { withFinding } from "@/findings"
+import { withComment, withFinding } from "@/findings"
 import { covers, type Loaded, useLoaded } from "@/hooks/use-loaded"
 
 async function loadChallenge(id: string) {
@@ -153,6 +154,10 @@ export function useChallenge(id: string) {
     addFinding: (details: FindingDetails) =>
       changeChallenge(addFinding(id, details), withFinding),
     editFinding: saveFinding,
+    comment: (text: string, finding?: number) =>
+      changeChallenge(addComment(id, text, finding), (challenge, comment) =>
+        withComment(challenge, comment, finding)
+      ),
     judgeFinding: (number: number, version: number, verdict: VerdictDetails) =>
       changeChallenge(judgeFinding(id, number, version, verdict), withFinding),
     undoVerdict: async (number: number, version: number) => {

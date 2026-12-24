@@ -20,7 +20,7 @@ type Props = {
 export function Findings({ findings, onAdd }: Props) {
   const text = useText()
   const { status } = useFindingFilter()
-  const { judgedNumber } = useFindingControl()
+  const { openCommentForms, judgedNumber } = useFindingControl()
   const selected = useSelectedFinding(findings)
   // One that the user is busy with stays, whatever others make of it.
   const shown = useMemo(
@@ -28,9 +28,10 @@ export function Findings({ findings, onAdd }: Props) {
       findings.filter(
         (finding) =>
           (status ? finding.status === status : finding.status !== "closed") ||
-          [selected, judgedNumber].includes(finding.number)
+          [selected, judgedNumber].includes(finding.number) ||
+          openCommentForms.includes(finding.number)
       ),
-    [findings, status, selected, judgedNumber]
+    [findings, status, selected, judgedNumber, openCommentForms]
   )
   useFindingKeys(shown, selected)
 

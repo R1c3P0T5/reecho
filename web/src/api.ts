@@ -9,6 +9,7 @@ export const maxInviteUses = 100
 export const maxPoints = 1_000_000
 export const maxDescriptionBytes = 64 * 1024
 export const maxFindingBodyBytes = 64 * 1024
+export const maxCommentBytes = 16 * 1024
 
 /** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
@@ -573,6 +574,17 @@ export const undoVerdict = (
     "POST",
     `/challenges/${challengeId}/findings/${number}/verdicts/${version}/undo`
   )
+
+/** Comments on a finding, or on the challenge itself. */
+export const addComment = (
+  challengeId: string,
+  text: string,
+  finding?: number
+) =>
+  requestJson<Comment>("POST", `/challenges/${challengeId}/comments`, {
+    text,
+    finding,
+  })
 
 export const claimWork = async (challengeId: string, work: ClaimDetails) => {
   const path = `/challenges/${challengeId}/claims`

@@ -1,6 +1,7 @@
 import { actorName } from "@/actors"
 import type { Finding } from "@/api"
 import { Byline } from "@/components/byline"
+import { CommentForm } from "@/components/comment-form"
 import { Comments } from "@/components/comments"
 import { FindingActions } from "@/components/finding-actions"
 import { FindingRelations } from "@/components/finding-relations"
@@ -8,6 +9,8 @@ import { Markdown } from "@/components/markdown"
 import { TimeSince } from "@/components/time-since"
 import { VerdictItem } from "@/components/verdict-item"
 import { effectiveVerdict } from "@/findings"
+import { useCommenting } from "@/hooks/use-commenting"
+import { useFindingControl } from "@/hooks/use-finding-control"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
@@ -16,6 +19,12 @@ type Props = { finding: Finding; findings: Finding[] }
 /** Everything about a finding below its title. */
 export function FindingContent({ finding, findings }: Props) {
   const text = useText()
+  const { challenge, comment, openCommentForms, toggleCommentForm } =
+    useFindingControl()
+  const { sent, send } = useCommenting(
+    (text) => comment(finding, text),
+    () => toggleCommentForm(finding)
+  )
   const { body, actor, at, last_edit, verdicts, comments } = finding
   const standing = effectiveVerdict(verdicts)
   return (
@@ -57,8 +66,19 @@ export function FindingContent({ finding, findings }: Props) {
       )}
       {comments.length > 0 && (
         <div className="border-t pt-2">
-          <Comments comments={comments} headingsBelow={3} />
+          <Comments
+            comments={comments}
+            headingsBelow={3}
+            commentToFocus={sent}
+          />
         </div>
+      )}
+      {openCommentForms.includes(finding.number) && (
+        <CommentForm
+          subject={`${challenge.id} #${finding.number}`}
+          headingsBelow={3}
+          onSubmit={send}
+        />
       )}
     </div>
   )

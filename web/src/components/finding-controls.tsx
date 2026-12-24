@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo, useState } from "react"
 
 import {
+  type Comment,
   type Finding,
   type FindingDetails,
   type FullChallenge,
@@ -17,6 +18,7 @@ import { useVerdicts } from "@/hooks/use-verdicts"
 
 type Props = {
   challenge: FullChallenge
+  onComment: (text: string, finding: number) => Promise<Comment>
   onEdit: (
     number: number,
     version: number,
@@ -35,6 +37,7 @@ type Props = {
 /** Gives the findings below it their actions, with the dialogs. They outlast a finding that leaves the list. */
 export function FindingControls({
   challenge,
+  onComment,
   onEdit,
   onJudge,
   onUndo,
@@ -42,6 +45,9 @@ export function FindingControls({
 }: Props) {
   const { findings } = challenge
   const [edited, setEdited] = useState<{ finding: Finding; open: boolean }>()
+  const [openCommentForms, setOpenCommentForms] = useState<readonly number[]>(
+    []
+  )
   const { ask, question, answer, closeQuestion, ...verdicts } = useVerdicts({
     findings,
     load,
@@ -49,15 +55,26 @@ export function FindingControls({
     onUndo,
   })
   const judge = useStableCallback(ask)
+  const comment = useStableCallback((finding: Finding, text: string) =>
+    onComment(text, finding.number)
+  )
   const judgedNumber = verdicts.judged?.finding.number
   const actions = useMemo(
     () => ({
       challenge,
+      comment,
+      openCommentForms,
+      toggleCommentForm: ({ number }: Finding) =>
+        setOpenCommentForms((current) =>
+          current.includes(number)
+            ? current.filter((each) => each !== number)
+            : [...current, number]
+        ),
       judgedNumber,
       edit: (finding: Finding) => setEdited({ finding, open: true }),
       judge,
     }),
-    [challenge, judgedNumber, judge]
+    [challenge, comment, openCommentForms, judgedNumber, judge]
   )
 
   async function load(wanted: number) {
