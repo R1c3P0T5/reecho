@@ -251,6 +251,11 @@ export const en = {
       competitionEdited: "{actor} edited the competition {competition}",
       competitionRenamed: "{actor} renamed the competition from {from} to {to}",
       competitionDeleted: "{actor} deleted the competition {competition}",
+      ctfdConnected: "{actor} connected {competition} to CTFd",
+      ctfdConnectionChanged:
+        "{actor} changed the CTFd connection of {competition}",
+      ctfdDisconnected: "{actor} removed the CTFd connection of {competition}",
+      ctfdSyncRequested: "{actor} requested a CTFd sync of {competition}",
       unknown: "{actor} made an unrecognized change",
     },
     changed: (fields: string) => `. Changed: ${fields}`,
