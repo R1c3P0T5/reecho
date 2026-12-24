@@ -6,7 +6,7 @@ import { invitesHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useText } from "@/i18n/language"
 
-export function TeamInvites({ teamId }: { teamId: number }) {
+export function TeamInvites({ teamId }: { teamId: string }) {
   const text = useText()
   const { loaded, reload, retry } = useLoaded(getInvites, teamId)
 

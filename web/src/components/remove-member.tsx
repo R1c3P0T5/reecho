@@ -5,7 +5,7 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   member: Member
-  teamId: number
+  teamId: string
   open: boolean
   onOpenChange: (open: boolean) => void
   onRemoved: () => Promise<void>

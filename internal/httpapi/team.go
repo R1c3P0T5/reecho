@@ -12,7 +12,7 @@ import (
 var teamErrors = []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound}
 
 type teamInput struct {
-	TeamID int64 `path:"team"`
+	TeamID string `path:"team"`
 }
 
 type teamNameBody struct {
@@ -24,7 +24,7 @@ type createTeamInput struct {
 }
 
 type renameTeamInput struct {
-	TeamID int64 `path:"team"`
+	TeamID string `path:"team"`
 	Body   teamNameBody
 }
 

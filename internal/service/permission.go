@@ -83,7 +83,7 @@ func authorize(actor Actor, act action, role model.Role) error {
 	return ErrForbidden
 }
 
-func authorizeInTeam(tx *store.Tx, actor Actor, act action, teamID int64) error {
+func authorizeInTeam(tx *store.Tx, actor Actor, act action, teamID string) error {
 	role, err := tx.MemberRole(teamID, actor.user.ID)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err

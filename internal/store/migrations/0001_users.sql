@@ -1,5 +1,5 @@
 CREATE TABLE users (
-    id                       INTEGER PRIMARY KEY AUTOINCREMENT,
+    id                       TEXT    PRIMARY KEY CHECK (length(id) = 12),
     name                     TEXT    NOT NULL UNIQUE COLLATE NOCASE,
     password_hash            TEXT    NOT NULL,
     password_change_required INTEGER NOT NULL CHECK (password_change_required IN (0, 1)),
@@ -8,7 +8,7 @@ CREATE TABLE users (
 
 CREATE TABLE sessions (
     token_hash BLOB    PRIMARY KEY,
-    user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    user_id    TEXT    NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     expires_at INTEGER NOT NULL
 ) STRICT;
 

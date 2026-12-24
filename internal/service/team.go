@@ -28,7 +28,7 @@ func (s *Service) CreateTeam(ctx context.Context, actor Actor, name string) (tea
 	return team, err
 }
 
-func (s *Service) Team(ctx context.Context, actor Actor, teamID int64) (team model.Team, err error) {
+func (s *Service) Team(ctx context.Context, actor Actor, teamID string) (team model.Team, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		if err := authorizeInTeam(tx, actor, viewTeam, teamID); err != nil {
 			return err
@@ -39,7 +39,7 @@ func (s *Service) Team(ctx context.Context, actor Actor, teamID int64) (team mod
 	return team, err
 }
 
-func (s *Service) RenameTeam(ctx context.Context, actor Actor, teamID int64, name string) (team model.Team, err error) {
+func (s *Service) RenameTeam(ctx context.Context, actor Actor, teamID string, name string) (team model.Team, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		if err := authorizeInTeam(tx, actor, renameTeam, teamID); err != nil {
 			return err

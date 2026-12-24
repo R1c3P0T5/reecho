@@ -6,17 +6,17 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-func (t *Tx) CreateInvite(tokenHash []byte, invite model.Invite) (id int64, err error) {
-	err = t.row(`INSERT INTO invites (token_hash, team_id, created_by, name, expires_at, uses_left)
-		VALUES (?, ?, ?, ?, ?, ?) RETURNING id`,
-		tokenHash, invite.TeamID, invite.CreatedBy.ID, invite.Name, invite.ExpiresAt.Unix(), invite.UsesLeft).Scan(&id)
-	return id, err
+func (t *Tx) CreateInvite(tokenHash []byte, invite model.Invite) (id string, err error) {
+	id = newID()
+	return id, t.exec(`INSERT INTO invites (id, token_hash, team_id, created_by, name, expires_at, uses_left)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		id, tokenHash, invite.TeamID, invite.CreatedBy.ID, invite.Name, invite.ExpiresAt.Unix(), invite.UsesLeft)
 }
 
-func (t *Tx) Invites(teamID int64, now time.Time) ([]model.Invite, error) {
+func (t *Tx) Invites(teamID string, now time.Time) ([]model.Invite, error) {
 	return list(t, scanInvite, `SELECT i.id, i.team_id, i.name, i.expires_at, i.uses_left, u.id, u.name
 		FROM invites i JOIN users u ON u.id = i.created_by
-		WHERE i.team_id = ? AND i.expires_at > ? ORDER BY i.expires_at, i.id`, teamID, now.Unix())
+		WHERE i.team_id = ? AND i.expires_at > ? ORDER BY i.expires_at, i.name COLLATE NOCASE, i.id`, teamID, now.Unix())
 }
 
 func (t *Tx) InviteByToken(tokenHash []byte, now time.Time) (invite model.Invite, err error) {
@@ -34,20 +34,20 @@ func scanInvite(row scanner, invite *model.Invite) error {
 	return err
 }
 
-func (t *Tx) InviteTeam(inviteID int64) (teamID int64, err error) {
+func (t *Tx) InviteTeam(inviteID string) (teamID string, err error) {
 	err = t.row("SELECT team_id FROM invites WHERE id = ?", inviteID).Scan(&teamID)
 	return teamID, err
 }
 
 // UseInvite deletes the invite at its last use.
-func (t *Tx) UseInvite(inviteID int64) error {
+func (t *Tx) UseInvite(inviteID string) error {
 	if err := t.exec("DELETE FROM invites WHERE id = ? AND uses_left = 1", inviteID); err != nil {
 		return err
 	}
 	return t.exec("UPDATE invites SET uses_left = uses_left - 1 WHERE id = ?", inviteID)
 }
 
-func (t *Tx) DeleteInvite(inviteID int64) error {
+func (t *Tx) DeleteInvite(inviteID string) error {
 	return t.exec("DELETE FROM invites WHERE id = ?", inviteID)
 }
 

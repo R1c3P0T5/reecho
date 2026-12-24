@@ -16,7 +16,7 @@ export type RoleChange = {
 
 type Props = {
   member: Member
-  teamId: number
+  teamId: string
   change: RoleChange
   open: boolean
   onOpenChange: (open: boolean) => void

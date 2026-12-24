@@ -11,7 +11,7 @@ import (
 var ErrLastCaptain = errors.New("the team must keep a captain")
 
 func (s *Service) SetMemberRole(
-	ctx context.Context, actor Actor, teamID, userID int64, role model.Role,
+	ctx context.Context, actor Actor, teamID, userID string, role model.Role,
 ) (team model.Team, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		if err := authorizeInTeam(tx, actor, manageMembers, teamID); err != nil {
@@ -29,7 +29,7 @@ func (s *Service) SetMemberRole(
 	return team, err
 }
 
-func (s *Service) RemoveMember(ctx context.Context, actor Actor, teamID, userID int64) error {
+func (s *Service) RemoveMember(ctx context.Context, actor Actor, teamID, userID string) error {
 	act := manageMembers
 	if userID == actor.user.ID {
 		act = leaveTeam
@@ -46,7 +46,7 @@ func (s *Service) RemoveMember(ctx context.Context, actor Actor, teamID, userID 
 }
 
 // requireCaptain runs after a change, so that its error rolls the change back.
-func requireCaptain(tx *store.Tx, teamID int64) error {
+func requireCaptain(tx *store.Tx, teamID string) error {
 	found, err := tx.HasCaptain(teamID)
 	if err != nil {
 		return err

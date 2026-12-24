@@ -56,7 +56,7 @@ func (s *Service) LogIn(ctx context.Context, name, password string) (session Ses
 	return session, account, err
 }
 
-func startSession(tx *store.Tx, userID int64) (Session, error) {
+func startSession(tx *store.Tx, userID string) (Session, error) {
 	now := time.Now()
 	if err := tx.DeleteExpiredSessions(now); err != nil {
 		return Session{}, err
@@ -97,7 +97,7 @@ func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 	return s.store.Write(ctx, func(tx *store.Tx) error { return tx.DeleteSession(actor.tokenHash) })
 }
 
-func (a Actor) LoggedIn() bool { return a.user.ID != 0 }
+func (a Actor) LoggedIn() bool { return a.user.ID != "" }
 
 func (s *Service) Authenticate(ctx context.Context, sessionToken string) (Actor, error) {
 	if sessionToken == "" {

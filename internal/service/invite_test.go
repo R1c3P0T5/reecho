@@ -24,7 +24,7 @@ func addUser(t *testing.T, s *Service, name string) Actor {
 	return Actor{user: user}
 }
 
-func addTeam(t *testing.T, s *Service, captain Actor) (teamID int64) {
+func addTeam(t *testing.T, s *Service, captain Actor) (teamID string) {
 	t.Helper()
 	team, err := s.CreateTeam(t.Context(), captain, "Team")
 	if err != nil {
@@ -33,7 +33,7 @@ func addTeam(t *testing.T, s *Service, captain Actor) (teamID int64) {
 	return team.ID
 }
 
-func addInvite(t *testing.T, s *Service, captain Actor, teamID int64) (token string) {
+func addInvite(t *testing.T, s *Service, captain Actor, teamID string) (token string) {
 	t.Helper()
 	_, token, err := s.CreateInvite(t.Context(), captain, model.Invite{
 		TeamID: teamID, ExpiresAt: time.Now().Add(time.Hour), UsesLeft: 1,

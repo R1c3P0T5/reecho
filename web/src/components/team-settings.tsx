@@ -16,7 +16,7 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
   const text = useText()
   const { team: teamId } = useParams()
   const navigate = useNavigate()
-  const team = user.teams.find(({ id }) => String(id) === teamId)
+  const team = user.teams.find(({ id }) => id === teamId)
   if (!team) return <PageNotFound />
 
   async function forgetTeam() {

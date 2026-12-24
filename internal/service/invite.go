@@ -65,7 +65,7 @@ func validateInvite(invite *model.Invite, now time.Time) (err error) {
 	return nil
 }
 
-func (s *Service) Invites(ctx context.Context, actor Actor, teamID int64) (invites []model.Invite, err error) {
+func (s *Service) Invites(ctx context.Context, actor Actor, teamID string) (invites []model.Invite, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		if err := authorizeInTeam(tx, actor, manageInvites, teamID); err != nil {
 			return err
@@ -76,7 +76,7 @@ func (s *Service) Invites(ctx context.Context, actor Actor, teamID int64) (invit
 	return invites, err
 }
 
-func (s *Service) DeleteInvite(ctx context.Context, actor Actor, inviteID int64) error {
+func (s *Service) DeleteInvite(ctx context.Context, actor Actor, inviteID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		teamID, err := tx.InviteTeam(inviteID)
 		if errors.Is(err, store.ErrNotFound) {
@@ -186,7 +186,7 @@ func createMember(tx *store.Tx, invite model.Invite, name, passwordHash string) 
 	return user, acceptInvite(tx, invite, user.ID)
 }
 
-func acceptInvite(tx *store.Tx, invite model.Invite, userID int64) error {
+func acceptInvite(tx *store.Tx, invite model.Invite, userID string) error {
 	if err := tx.UseInvite(invite.ID); err != nil {
 		return err
 	}

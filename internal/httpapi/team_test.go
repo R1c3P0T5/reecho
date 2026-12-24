@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -47,7 +48,7 @@ type teamServer struct {
 	http.Handler
 	admin, outsider, captain, member, teammate *http.Cookie
 	ids                                        *strings.Replacer
-	otherTeamID                                int64
+	otherTeamID                                string
 }
 
 func newTeamServer(t *testing.T) teamServer {
@@ -64,11 +65,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.member = s.signUp(t, invite.Token, "member")
 	s.teammate = s.signUp(t, invite.Token, "teammate")
 	s.otherTeamID = other.ID
-	// The other team has enough objects that no two objects of the team share an ID.
-	s.invite(t, s.admin, other.ID, 1)
-	for range 3 {
-		s.must(t, s.admin, fmt.Sprintf("POST /teams/%d/competitions", other.ID), `{"name":"CTF"}`, nil)
-	}
+	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"name":"CTF"}`, nil)
 
 	s.must(t, s.captain, "POST /teams", `{"name":"Team"}`, &team)
 	invite = s.invite(t, s.captain, team.ID, 3)
@@ -77,11 +74,10 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.teammate, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, &teammate)
 
 	var competition model.Competition
-	s.must(t, s.member, fmt.Sprintf("POST /teams/%d/competitions", team.ID), `{"name":"CTF"}`, &competition)
+	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"name":"CTF"}`, &competition)
 
 	s.ids = strings.NewReplacer(
-		"{team}", fmt.Sprint(team.ID), "{user}", fmt.Sprint(teammate.ID),
-		"{invite}", fmt.Sprint(invite.ID), "{competition}", fmt.Sprint(competition.ID),
+		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 	)
 	return s
 }
@@ -90,9 +86,9 @@ func inviteBody(uses int) string {
 	return fmt.Sprintf(`{"uses":%d,"expires_at":%q}`, uses, time.Now().Add(time.Hour).Format(time.RFC3339))
 }
 
-func (s teamServer) invite(t *testing.T, by *http.Cookie, teamID int64, uses int) (invite createdInvite) {
+func (s teamServer) invite(t *testing.T, by *http.Cookie, teamID string, uses int) (invite createdInvite) {
 	t.Helper()
-	s.must(t, by, fmt.Sprintf("POST /teams/%d/invites", teamID), inviteBody(uses), &invite)
+	s.must(t, by, "POST /teams/"+teamID+"/invites", inviteBody(uses), &invite)
 	return invite
 }
 
@@ -132,7 +128,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 	t.Helper()
 	var seen strings.Builder
 	for _, path := range []string{"", "/invites", "/competitions"} {
-		status, answer := s.call(t, s.admin, fmt.Sprintf("GET /teams/%d%s", s.otherTeamID, path), "")
+		status, answer := s.call(t, s.admin, "GET /teams/"+s.otherTeamID+path, "")
 		if status != http.StatusOK {
 			t.Fatalf("the other team answered %d %s", status, answer)
 		}
@@ -144,16 +140,16 @@ func (s teamServer) otherTeam(t *testing.T) string {
 func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
-	missing := strings.NewReplacer("{team}", "999", "{user}", "999", "{invite}", "999", "{competition}", "999")
+	placeholder := regexp.MustCompile(`{\w+}`)
 	for _, r := range teamRoutes {
-		route := s.ids.Replace(r.route)
-		_, notFound := s.call(t, s.captain, missing.Replace(r.route), r.body)
+		route, missing := s.ids.Replace(r.route), placeholder.ReplaceAllString(r.route, "nosuchobject")
+		_, notFound := s.call(t, s.captain, missing, r.body)
 		for name, cookie := range map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin} {
 			if status, answer := s.call(t, cookie, route, r.body); status != http.StatusNotFound || answer != notFound {
 				t.Errorf("%s: %s got %d %s, want 404 %s", r.route, name, status, answer, notFound)
 			}
 		}
-		for _, path := range []string{route, missing.Replace(r.route)} {
+		for _, path := range []string{route, missing} {
 			if status, _ := s.call(t, nil, path, r.body); status != http.StatusUnauthorized {
 				t.Errorf("%s without a session got %d", path, status)
 			}
