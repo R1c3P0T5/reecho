@@ -1,0 +1,20 @@
+import { UserIcon } from "lucide-react"
+
+import type { Claim } from "@/api"
+import { TimeLeft } from "@/components/time-left"
+import { UntrustedText } from "@/components/untrusted-text"
+
+/** Says who works on a challenge and for how long. */
+export function ClaimActor({ claim }: { claim: Claim }) {
+  return (
+    <div className="flex justify-between gap-2">
+      <span className="flex min-w-0 gap-1.5 text-foreground">
+        <UserIcon className="mt-1 size-3 shrink-0" aria-hidden="true" />
+        <span className="wrap-anywhere">
+          <UntrustedText>{claim.actor.user.name}</UntrustedText>
+        </span>
+      </span>
+      <TimeLeft claim={claim} />
+    </div>
+  )
+}

@@ -10,6 +10,10 @@ export type TeamEventType =
   | "challenge_deleted"
   | "assigned"
   | "unassigned"
+  | "claimed"
+  | "claim_renewed"
+  | "claim_released"
+  | "claim_expired"
   /** Stands for events that were not sent one by one. */
   | "reset"
 
