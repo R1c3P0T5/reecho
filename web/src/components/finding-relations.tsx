@@ -21,7 +21,7 @@ export function FindingRelations({ finding, findings }: Props) {
           {text.basedOn}
           {bases.map(({ number, overturned }, index) => (
             <Fragment key={number}>
-              {index > 0 && ", "}
+              {index > 0 && text.listSeparator}
               <FindingLink number={number} />
               {overturned && (
                 <strong className="font-medium text-foreground">
@@ -38,7 +38,7 @@ export function FindingRelations({ finding, findings }: Props) {
           {text.ledTo}
           {followers.map(({ number }, index) => (
             <Fragment key={number}>
-              {index > 0 && ", "}
+              {index > 0 && text.listSeparator}
               <FindingLink number={number} />
             </Fragment>
           ))}

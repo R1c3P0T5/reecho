@@ -2,7 +2,7 @@ import { useId, useMemo } from "react"
 
 import type { Finding } from "@/api"
 import { FindingFilter } from "@/components/finding-filter"
-import { FindingItem } from "@/components/finding-item"
+import { FindingList } from "@/components/finding-list"
 import { useFindingFilter } from "@/hooks/use-finding-filter"
 import { useFindingKeys } from "@/hooks/use-finding-keys"
 import { useSelectedFinding } from "@/hooks/use-selected-finding"
@@ -40,17 +40,7 @@ export function Findings({ findings }: { findings: Finding[] }) {
         {findings.length > 0 && <FindingFilter findings={findings} />}
       </header>
       {shown.length > 0 ? (
-        <ul className="flex flex-col gap-3">
-          {shown.map((finding) => (
-            <li key={finding.number} className="min-w-0">
-              <FindingItem
-                finding={finding}
-                findings={findings}
-                isSelected={finding.number === selected}
-              />
-            </li>
-          ))}
-        </ul>
+        <FindingList shown={shown} findings={findings} selected={selected} />
       ) : (
         <p className="text-muted-foreground">{describeEmpty()}</p>
       )}
