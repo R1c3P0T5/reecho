@@ -129,6 +129,9 @@ func TestFlagsInPages(t *testing.T) {
 	if want = append(want, "EOF{first}"); !slices.Equal(read, want) {
 		t.Errorf("the pages have the flags %q, want %q", read, want)
 	}
+	if page, _ := readResult[flagPage](t, agent, "get_flags", s.ids.Replace(`{"challenge":"{challenge}","flags_before":-1}`)); len(page.Flags) != 0 {
+		t.Errorf("a negative flags_before got %d flags", len(page.Flags))
+	}
 	challenge, _ := readResult[struct {
 		Flags        []any
 		OmittedFlags struct{ Count int } `json:"omitted_flags"`
