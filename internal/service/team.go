@@ -2,16 +2,9 @@ package service
 
 import (
 	"context"
-	"errors"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
-)
-
-var (
-	ErrInvalidHandle = errors.New(
-		"the handle must be 1 to 32 letters, digits, dots, dashes or underscores, and more than one or two dots")
-	ErrHandleTaken = errors.New("another team has this handle")
 )
 
 // CreateTeam takes the handle and the name of the draft.
@@ -23,7 +16,7 @@ func (s *Service) CreateTeam(ctx context.Context, actor Actor, draft model.Team)
 		return model.Team{}, err
 	}
 	err = s.store.Write(ctx, func(tx *store.Tx) error {
-		if err := checkHandle(tx, draft); err != nil {
+		if err := checkHandle(draft.Handle, draft.ID, tx.TeamByHandle); err != nil {
 			return err
 		}
 		id, err := tx.CreateTeam(draft)
@@ -76,7 +69,7 @@ func (s *Service) UpdateTeam(
 		}
 		if edit.Handle != nil {
 			team.Handle = *edit.Handle
-			if err := checkHandle(tx, team); err != nil {
+			if err := checkHandle(team.Handle, team.ID, tx.TeamByHandle); err != nil {
 				return err
 			}
 		}
@@ -93,22 +86,4 @@ func (s *Service) UpdateTeam(
 		return recordTeam(tx, actor, teamID, changed)
 	})
 	return team, err
-}
-
-func checkHandle(tx *store.Tx, team model.Team) error {
-	// Browsers resolve . and .. in an address.
-	if !namePattern.MatchString(team.Handle) || team.Handle == "." || team.Handle == ".." {
-		return ErrInvalidHandle
-	}
-	owner, err := tx.TeamByHandle(team.Handle)
-	if errors.Is(err, store.ErrNotFound) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	if owner != team.ID {
-		return ErrHandleTaken
-	}
-	return nil
 }
