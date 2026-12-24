@@ -362,6 +362,30 @@ export const en = {
     },
   },
   toReecho: "Go to Reecho",
+  markdown: {
+    image: "Image",
+    imageNamed: (name: string) => `Image: ${name}`,
+    done: "Done",
+    notDone: "Not done",
+    copyCode: "Copy code",
+    copied: "Copied.",
+    copyFailed: "Could not copy. The code is selected; copy it manually.",
+  },
+  editor: {
+    edit: "Edit",
+    preview: "Preview",
+    empty: "Nothing to preview.",
+    formatting: "Formatting",
+    bold: "Bold",
+    code: "Code",
+    codeBlock: "Code block",
+    link: "Link",
+    list: "List",
+    bytesUsed: (bytes: number, maxBytes: number) =>
+      `${bytes.toLocaleString("en")} of ${maxBytes.toLocaleString("en")} bytes used.`,
+    tooLong: (bytes: number, maxBytes: number) =>
+      `Too long: ${bytes.toLocaleString("en")} bytes. Use at most ${maxBytes.toLocaleString("en")}.`,
+  },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
 }
 

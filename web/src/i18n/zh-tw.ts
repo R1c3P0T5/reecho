@@ -346,5 +346,29 @@ export const zhTW: Text = {
     },
   },
   toReecho: "前往 Reecho",
+  markdown: {
+    image: "圖片",
+    imageNamed: (name) => `圖片：${name}`,
+    done: "已完成",
+    notDone: "未完成",
+    copyCode: "複製程式碼",
+    copied: "已複製。",
+    copyFailed: "無法複製。程式碼已選取，請手動複製。",
+  },
+  editor: {
+    edit: "編輯",
+    preview: "預覽",
+    empty: "沒有內容可以預覽。",
+    formatting: "格式",
+    bold: "粗體",
+    code: "程式碼",
+    codeBlock: "程式碼區塊",
+    link: "連結",
+    list: "清單",
+    bytesUsed: (bytes, maxBytes) =>
+      `已使用 ${bytes.toLocaleString("zh-TW")} 位元組，上限 ${maxBytes.toLocaleString("zh-TW")}。`,
+    tooLong: (bytes, maxBytes) =>
+      `內容太長：${bytes.toLocaleString("zh-TW")} 位元組，上限 ${maxBytes.toLocaleString("zh-TW")}。`,
+  },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
 }

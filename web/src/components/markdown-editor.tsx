@@ -1,0 +1,107 @@
+import { Field } from "@base-ui/react/field"
+import { cn } from "cn"
+import { type KeyboardEvent, useRef, useState } from "react"
+
+import { Markdown } from "@/components/markdown"
+import { MarkdownToolbar } from "@/components/markdown-toolbar"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
+import { useText } from "@/i18n/language"
+import { insertLink, type MakeEdit, toggleBold } from "@/markdown-edits"
+import { shortcutKey } from "@/shortcut"
+
+type Props = {
+  value: string
+  onChange: (value: string) => void
+  required: boolean
+  /** The level of the heading that the text belongs to. */
+  headingsBelow: number
+}
+
+/** The control of a form field. */
+export function MarkdownEditor({
+  value,
+  onChange,
+  required,
+  headingsBelow,
+}: Props) {
+  const text = useText().editor
+  const textarea = useRef<HTMLTextAreaElement>(null)
+  const [tab, setTab] = useState<"edit" | "preview">("edit")
+  const isEditing = tab === "edit"
+
+  function applyEdit(makeEdit: MakeEdit) {
+    const element = textarea.current
+    if (!element) return
+    const edit = makeEdit(
+      element.value,
+      element.selectionStart,
+      element.selectionEnd
+    )
+    element.focus()
+    element.setSelectionRange(edit.start, edit.end)
+    // Setting the value would clear the undo steps of the browser.
+    if (edit.replacement) {
+      document.execCommand("insertText", false, edit.replacement)
+    } else {
+      document.execCommand("delete")
+    }
+    element.setSelectionRange(edit.selectionStart, edit.selectionEnd)
+  }
+
+  function pressShortcut(event: KeyboardEvent) {
+    const key = shortcutKey(event)
+    if (key !== "B" && key !== "K") return
+    event.preventDefault()
+    applyEdit(key === "B" ? toggleBold : insertLink)
+  }
+
+  return (
+    <Tabs value={tab} onValueChange={setTab}>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <TabsList className="group-data-horizontal/tabs:h-auto">
+          <TabsTrigger value="edit" className="flex-none px-2.5">
+            {text.edit}
+          </TabsTrigger>
+          <TabsTrigger value="preview" className="flex-none px-2.5">
+            {text.preview}
+          </TabsTrigger>
+        </TabsList>
+        {isEditing && <MarkdownToolbar onEdit={applyEdit} />}
+      </div>
+      {/* Stays in the form, which reads the text and focuses it on an error. */}
+      <TabsContent
+        value="edit"
+        keepMounted
+        hidden={false}
+        inert={false}
+        tabIndex={-1}
+        aria-hidden={!isEditing}
+        className={cn(!isEditing && "sr-only")}
+      >
+        <Field.Control
+          ref={textarea}
+          value={value}
+          onValueChange={onChange}
+          onKeyDown={pressShortcut}
+          onFocus={() => setTab("edit")}
+          tabIndex={isEditing ? 0 : -1}
+          aria-required={required}
+          render={
+            <Textarea className="max-h-[50dvh] min-h-32 resize-none leading-[1.65]" />
+          }
+        />
+      </TabsContent>
+      <TabsContent
+        value="preview"
+        className="max-h-[50dvh] min-h-32 overflow-y-auto rounded-lg border px-2.5 py-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        {value.trim() ? (
+          <Markdown headingsBelow={headingsBelow}>{value}</Markdown>
+        ) : (
+          <p className="text-muted-foreground">{text.empty}</p>
+        )}
+      </TabsContent>
+    </Tabs>
+  )
+}
