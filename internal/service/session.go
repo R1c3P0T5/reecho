@@ -136,6 +136,20 @@ func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 
 func (a Actor) LoggedIn() bool { return a.user.ID != "" }
 
+// TeamID is the team of the agent, and empty when no agent acts.
+func (a Actor) TeamID() string {
+	if a.agent == nil {
+		return ""
+	}
+	return a.agent.TeamID
+}
+
+// ReadOnly is true for an agent whose token cannot write.
+func (a Actor) ReadOnly() bool { return a.agent != nil && a.agent.ReadOnly }
+
+// Wrote is true for an agent only on what it wrote itself, not on what its owner wrote.
+func (a Actor) Wrote(author model.Actor) bool { return author.Is(a.author()) }
+
 // author is the actor as changes name them.
 func (a Actor) author() model.Actor {
 	author := model.Actor{User: model.UserIdentity{ID: a.user.ID, Name: a.user.Name}}

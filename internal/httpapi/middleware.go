@@ -51,18 +51,45 @@ func authenticate(s *service.Service, cookieName string) func(http.Handler) http
 	}
 }
 
+// authenticateAgent accepts only the token of an agent.
+func authenticateAgent(s *service.Service) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			token, _ := bearerToken(r)
+			actor, err := s.AuthenticateAgent(r.Context(), token, clientAddress(r))
+			if err != nil {
+				writeError(w, errorResponse(r, fmt.Errorf("authenticate, %w", err)))
+				return
+			}
+			if !actor.LoggedIn() {
+				w.Header().Set("WWW-Authenticate", "Bearer")
+				writeError(w, newError(http.StatusUnauthorized, "send the token of an agent as Authorization: Bearer TOKEN"))
+				return
+			}
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), actorKey{}, actor)))
+		})
+	}
+}
+
 // requestActor ignores the cookie of a request with a bearer token, even when the token does not work.
 func requestActor(s *service.Service, r *http.Request, cookieName string) (service.Actor, error) {
-	for _, header := range r.Header.Values("Authorization") {
-		if bearer := bearerPattern.FindStringSubmatch(header); bearer != nil {
-			return s.AuthenticateAgent(r.Context(), strings.TrimSpace(bearer[1]), clientAddress(r))
-		}
+	if token, found := bearerToken(r); found {
+		return s.AuthenticateAgent(r.Context(), token, clientAddress(r))
 	}
 	var session string
 	if cookie, err := r.Cookie(cookieName); err == nil {
 		session = cookie.Value
 	}
 	return s.Authenticate(r.Context(), session, clientAddress(r))
+}
+
+func bearerToken(r *http.Request) (token string, found bool) {
+	for _, header := range r.Header.Values("Authorization") {
+		if bearer := bearerPattern.FindStringSubmatch(header); bearer != nil {
+			return strings.TrimSpace(bearer[1]), true
+		}
+	}
+	return "", false
 }
 
 // Idempotent is part of the input of each creation that a client can retry. huma skips an unexported type.

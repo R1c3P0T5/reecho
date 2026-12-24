@@ -13,7 +13,7 @@ linters:
     depguard:
       rules:
         entry-points:
-          files: ["**/internal/httpapi/**"]
+          files: ["**/internal/httpapi/**", "**/internal/mcpserver/**"]
           deny:
             - pkg: github.com/R1c3P0T5/reecho/internal/store
               desc: call internal/service instead

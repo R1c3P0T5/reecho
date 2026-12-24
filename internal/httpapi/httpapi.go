@@ -9,6 +9,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 
 	"github.com/R1c3P0T5/reecho/internal/log"
+	"github.com/R1c3P0T5/reecho/internal/mcpserver"
 	"github.com/R1c3P0T5/reecho/internal/service"
 	"github.com/R1c3P0T5/reecho/web"
 )
@@ -24,6 +25,10 @@ func New(stopping context.Context, s *service.Service, insecureCookie bool) http
 	)
 	mountWeb(router, web.Files())
 	router.Get("/healthz", health(s))
+	router.With(identifyClient, authenticateAgent(s)).Handle("/mcp", mcpserver.New(s, actorFrom))
+	// A client looks for the login of an MCP server here, and the web page would mislead it.
+	router.HandleFunc("/mcp/*", notFound)
+	router.HandleFunc("/.well-known/*", notFound)
 	router.Route("/api", func(api chi.Router) {
 		api.NotFound(notFound)
 		api.MethodNotAllowed(methodNotAllowed(router))

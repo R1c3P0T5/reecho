@@ -41,6 +41,10 @@ type Event struct {
 	Actor         Actor     `json:"actor"`
 	Data          EventData `json:"data"`
 	At            time.Time `json:"at"`
+	// These are what the event is about as it is now, and nil for every other event.
+	Finding     *FindingHeadline `json:"-"`
+	ClaimNote   *string          `json:"-"`
+	ClaimResult *string          `json:"-"`
 }
 
 type Actor struct {

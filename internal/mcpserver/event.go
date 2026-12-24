@@ -1,0 +1,177 @@
+package mcpserver
+
+import (
+	"context"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/service"
+)
+
+const eventsPerPage = 100
+
+type getUpdatesInput struct {
+	Since     int64  `json:"since" jsonschema:"The cursor of the last result with the same challenge, or without one"`
+	Challenge string `json:"challenge,omitempty" jsonschema:"Return only the events of the challenge with this ID"`
+}
+
+type updates struct {
+	Cursor int64   `json:"cursor"`
+	More   bool    `json:"more"`
+	Events []event `json:"events"`
+}
+
+type event struct {
+	At time.Time `json:"at"`
+	authorship
+	CompetitionID *string            `json:"competition,omitempty"`
+	ChallengeID   *string            `json:"challenge,omitempty"`
+	Summary       string             `json:"summary"`
+	Finding       *int64             `json:"finding,omitempty"`
+	CloseReason   *model.CloseReason `json:"close_reason,omitempty"`
+	Text          *untrustedText     `json:"text,omitempty"`
+	Result        *untrustedText     `json:"result,omitempty"`
+}
+
+func (t tools) addEvents(server *mcp.Server) {
+	addTool(t, server, mcp.Tool{
+		Name: "get_updates",
+		Description: "List what the team and its agents did after a cursor. " +
+			"Use it during long work and before you write, to see new findings, verdicts and claims. " +
+			"The text is the name, note or title that the event is about. Titles and claim notes are as they are now, " +
+			"and close_reason tells how the finding is closed. The result of a claim says how that work went. " +
+			"Events with is_own are your own. " +
+			"Give the cursor of each result as since of the next call. When more is true, call it again at once. " +
+			"With challenge, the cursor skips the events elsewhere: use it only for the same challenge, and keep the cursor of the calls without challenge apart.",
+		Annotations: reads,
+	}, t.getUpdates)
+}
+
+func (t tools) getUpdates(ctx context.Context, actor service.Actor, input getUpdatesInput) (updates, error) {
+	if input.Challenge != "" {
+		// TeamEvents has no events for an unknown challenge, and no error.
+		if _, _, err := t.service.ChallengeEvents(ctx, actor, input.Challenge, 0, 1); err != nil {
+			return updates{}, err
+		}
+	}
+	page, err := t.service.TeamEvents(ctx, actor, actor.TeamID(), input.Challenge, input.Since, eventsPerPage)
+	shown := updates{Cursor: page.Cursor, More: page.More, Events: []event{}}
+	for _, e := range page.Events {
+		summary, text := describe(e)
+		listed := event{
+			At: e.At, authorship: authorshipOf(actor, e.Actor), CompetitionID: e.CompetitionID, ChallengeID: e.ChallengeID,
+			Summary: summary, Text: optionalText(text),
+		}
+		switch {
+		case e.Finding != nil:
+			listed.Finding, listed.CloseReason = &e.Finding.Number, e.Finding.CloseReason
+			listed.Text = titleOf(e.Finding.Title, e.Finding.CloseReason)
+		case e.ClaimNote != nil:
+			listed.Text = optionalText(*e.ClaimNote)
+			if e.Type == model.EventClaimReleased || e.Type == model.EventClaimExpired {
+				listed.Result = optionalText(*e.ClaimResult)
+			}
+		}
+		shown.Events = append(shown.Events, listed)
+	}
+	return shown, err
+}
+
+// describe keeps the text that someone wrote out of the summary.
+func describe(e model.Event) (summary, text string) {
+	name, _ := e.Data["name"].(string)
+	switch e.Type {
+	case model.EventTeamChanged:
+		return "changed the " + changedFields(e) + " of the team", ""
+	case model.EventInviteAdded:
+		return "added an invite", name
+	case model.EventInviteDeleted:
+		return "deleted an invite", name
+	case model.EventChallengeAdded:
+		return "added the challenge", name
+	case model.EventChallengeUpdated:
+		return "changed the " + changedFields(e) + " of the challenge", ""
+	case model.EventChallengeMoved:
+		return describeMove(e)
+	case model.EventChallengeDeleted:
+		return "deleted the challenge", name
+	case model.EventAssigned:
+		return "assigned a member to the challenge", ""
+	case model.EventUnassigned:
+		return "unassigned a member from the challenge", ""
+	case model.EventClaimed:
+		return "claimed work on the challenge", ""
+	case model.EventClaimRenewed:
+		return "renewed the claim on the challenge", ""
+	case model.EventClaimReleased:
+		return "released a claim on the challenge", ""
+	case model.EventClaimExpired:
+		return "claim on the challenge expired", ""
+	case model.EventFindingAdded:
+		return "added " + findingIn(e), ""
+	case model.EventFindingEdited:
+		return "edited " + findingIn(e), ""
+	case model.EventFindingJudged:
+		return describeVerdict(e), ""
+	case model.EventVerdictUndone:
+		return "undid a verdict and " + describeVerdict(e), ""
+	case model.EventCommented:
+		if e.Data["finding"] == nil {
+			return "commented on the challenge", ""
+		}
+		return "commented on " + findingIn(e), ""
+	case model.EventAgentAdded:
+		return "added an agent", name
+	case model.EventAgentRevoked:
+		return "revoked an agent", name
+	case model.EventMemberChanged:
+		return describeMember(e), name
+	case model.EventCompetitionChanged:
+		if e.Data["changed"] != nil {
+			return "changed the " + changedFields(e) + " of the competition", ""
+		}
+		return fmt.Sprintf("%v the competition", e.Data["change"]), name
+	}
+	return string(e.Type), ""
+}
+
+func describeMove(e model.Event) (summary, note string) {
+	note, _ = e.Data["note"].(string)
+	if e.Data["from"] == e.Data["to"] {
+		return "changed the note on the state of the challenge", note
+	}
+	return fmt.Sprintf("moved the challenge from %v to %v", e.Data["from"], e.Data["to"]), note
+}
+
+func describeVerdict(e model.Event) string {
+	summary := fmt.Sprintf("moved %s from %v to %v", findingIn(e), e.Data["from"], e.Data["to"])
+	if reason := e.Data["reason"]; reason != nil {
+		summary += fmt.Sprintf(" as %v", reason)
+	}
+	return summary
+}
+
+func describeMember(e model.Event) string {
+	switch {
+	case e.Data["from"] == nil:
+		return "joined the team"
+	case e.Data["to"] != nil:
+		return fmt.Sprintf("changed the role of a member from %v to %v", e.Data["from"], e.Data["to"])
+	case e.Data["user"] == e.Actor.User.ID:
+		return "left the team"
+	}
+	return "removed a member"
+}
+
+func findingIn(e model.Event) string { return fmt.Sprintf("finding %v", e.Data["finding"]) }
+
+func changedFields(e model.Event) string {
+	changed, _ := e.Data["changed"].(map[string]any)
+	return strings.Join(slices.Sorted(maps.Keys(changed)), ", ")
+}

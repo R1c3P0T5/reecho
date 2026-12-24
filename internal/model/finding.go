@@ -64,6 +64,12 @@ type FindingTitle struct {
 	Title  string `json:"title"`
 }
 
+type FindingHeadline struct {
+	FindingTitle
+	// CloseReason is nil when the finding is not closed.
+	CloseReason *CloseReason
+}
+
 // DeadEnd is a finding that was tried and does not work.
 type DeadEnd struct {
 	FindingTitle
