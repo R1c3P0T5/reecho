@@ -1,15 +1,23 @@
 package store
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
 func (t *Tx) AddSystemEvent(e model.SystemEvent) error {
-	return t.exec(`INSERT INTO system_events (type, actor_id, subject_id, invited_by, address, at)
-		VALUES (?, ?, ?, ?, ?, ?)`,
-		e.Type, idOrNull(e.Actor), idOrNull(e.Subject), idOrNull(e.InvitedBy), e.Address, e.At.Unix())
+	if e.Data == nil {
+		e.Data = model.EventData{}
+	}
+	data, err := json.Marshal(e.Data)
+	if err != nil {
+		return err
+	}
+	return t.exec(`INSERT INTO system_events (type, actor_id, subject_id, invited_by, data, address, at)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		e.Type, idOrNull(e.Actor), idOrNull(e.Subject), idOrNull(e.InvitedBy), string(data), e.Address, e.At.Unix())
 }
 
 func idOrNull(user *model.UserIdentity) *string {
@@ -20,7 +28,8 @@ func idOrNull(user *model.UserIdentity) *string {
 }
 
 func (t *Tx) SystemEventsBefore(id int64, limit int) ([]model.SystemEvent, error) {
-	return list(t, scanSystemEvent, `SELECT e.id, e.type, a.id, a.name, s.id, s.name, i.id, i.name, e.address, e.at
+	return list(t, scanSystemEvent, `SELECT e.id, e.type, a.id, a.name, s.id, s.name, i.id, i.name,
+			e.data, e.address, e.at
 		FROM system_events e
 		LEFT JOIN users a ON a.id = e.actor_id
 		LEFT JOIN users s ON s.id = e.subject_id
@@ -35,16 +44,17 @@ func (t *Tx) ClearSystemEventAddresses(before time.Time) error {
 func scanSystemEvent(row scanner, e *model.SystemEvent) error {
 	var actorID, subjectID, inviterID *string
 	var actorName, subjectName, inviterName *string
+	var data []byte
 	var at int64
 	err := row.Scan(&e.ID, &e.Type, &actorID, &actorName, &subjectID, &subjectName,
-		&inviterID, &inviterName, &e.Address, &at)
+		&inviterID, &inviterName, &data, &e.Address, &at)
 	if err != nil {
 		return err
 	}
 	e.Actor, e.Subject = identity(actorID, actorName), identity(subjectID, subjectName)
 	e.InvitedBy = identity(inviterID, inviterName)
 	e.At = time.Unix(at, 0).UTC()
-	return nil
+	return json.Unmarshal(data, &e.Data)
 }
 
 func identity(id, name *string) *model.UserIdentity {
