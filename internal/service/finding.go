@@ -1,0 +1,161 @@
+package service
+
+import (
+	"context"
+	"fmt"
+	"slices"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
+
+const (
+	maxFindingTitleCharacters = 200
+	maxFindingsOfChallenge    = 500
+	maxBasedOn                = 20
+)
+
+var (
+	ErrInvalidFindingTitle = fmt.Errorf(
+		"the title must have 1 to %d characters, a visible one among them, and no line breaks or control characters",
+		maxFindingTitleCharacters)
+	ErrInvalidFindingBody = fmt.Errorf("the body must have at most %d bytes", maxMarkdownBytes)
+	ErrInvalidBasedOn     = fmt.Errorf(
+		"a finding can build only on earlier findings of the same challenge, and on at most %d", maxBasedOn)
+	ErrTooManyFindings = fmt.Errorf("a challenge can have at most %d findings", maxFindingsOfChallenge)
+)
+
+// AddFinding uses the title, body and based_on of the draft.
+func (s *Service) AddFinding(
+	ctx context.Context, actor Actor, challengeID string, draft model.Finding,
+) (added model.Finding, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		if err != nil {
+			return err
+		}
+		if len(challenge.Findings) == maxFindingsOfChallenge {
+			return ErrTooManyFindings
+		}
+		draft.Number = int64(len(challenge.Findings)) + 1
+		if err := validateFinding(&draft); err != nil {
+			return err
+		}
+		draft.Actor.User.ID, draft.At = actor.user.ID, tx.Now()
+		draft.Status, draft.Version = model.FindingOpen, 1
+		if err := tx.CreateFinding(challenge, draft); err != nil {
+			return err
+		}
+		if err := tx.RestartClaim(challenge.ID, actor.user.ID); err != nil {
+			return err
+		}
+		if err := recordFinding(tx, actor, challenge, model.EventFindingAdded, draft.Number); err != nil {
+			return err
+		}
+		_, added, err = findingOf(tx, actor, viewTeam, challengeID, draft.Number)
+		return err
+	})
+	return added, err
+}
+
+func (s *Service) EditFinding(
+	ctx context.Context, actor Actor, challengeID string, number int64, edit model.FindingEdit,
+) (finding model.Finding, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		challenge, current, err := findingOf(tx, actor, editChallenges, challengeID, number)
+		if err != nil {
+			return err
+		}
+		if edit.Version != current.Version {
+			return ErrVersionConflict
+		}
+		finding = current
+		setIfGiven(&finding.Title, edit.Title)
+		setIfGiven(&finding.Body, edit.Body)
+		if edit.BasedOn != nil {
+			finding.BasedOn = edit.BasedOn
+		}
+		if err := validateFinding(&finding); err != nil {
+			return err
+		}
+		if finding.Title == current.Title && finding.Body == current.Body &&
+			slices.Equal(finding.BasedOn, current.BasedOn) {
+			return nil
+		}
+
+		if err := tx.AddFindingRevision(challengeID, number, actor.user.ID, tx.Now()); err != nil {
+			return err
+		}
+		finding.Version++
+		if err := tx.UpdateFinding(challengeID, finding); err != nil {
+			return err
+		}
+		if err := tx.RestartClaim(challenge.ID, actor.user.ID); err != nil {
+			return err
+		}
+		if err := recordFinding(tx, actor, challenge, model.EventFindingEdited, number); err != nil {
+			return err
+		}
+		_, finding, err = findingOf(tx, actor, viewTeam, challengeID, number)
+		return err
+	})
+	return finding, err
+}
+
+// FindingRevisions returns the content that each edit replaced, oldest first.
+func (s *Service) FindingRevisions(
+	ctx context.Context, actor Actor, challengeID string, number int64,
+) (revisions []model.FindingRevision, err error) {
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		if _, _, err := findingOf(tx, actor, viewTeam, challengeID, number); err != nil {
+			return err
+		}
+		revisions, err = tx.FindingRevisions(challengeID, number)
+		return err
+	})
+	return revisions, err
+}
+
+func recordFinding(
+	tx *store.Tx, actor Actor, challenge model.Challenge, change model.EventType, number int64,
+) error {
+	return recordChallenge(tx, actor, challenge, change, model.EventData{"finding": number})
+}
+
+func findingOf(
+	tx *store.Tx, actor Actor, act action, challengeID string, number int64,
+) (challenge model.Challenge, finding model.Finding, err error) {
+	challenge, err = authorizeChallenge(tx, actor, act, challengeID)
+	if err != nil {
+		return challenge, finding, err
+	}
+	if !hasFinding(challenge, number) {
+		return challenge, finding, ErrNotFound
+	}
+	return challenge, challenge.Findings[number-1], nil
+}
+
+// hasFinding relies on findings being numbered from 1 and never deleted.
+func hasFinding(challenge model.Challenge, number int64) bool {
+	return number >= 1 && number <= int64(len(challenge.Findings))
+}
+
+func validateFinding(f *model.Finding) (err error) {
+	if f.Title, err = trimName(f.Title, maxFindingTitleCharacters, ErrInvalidFindingTitle); err != nil {
+		return err
+	}
+	if len(f.Body) > maxMarkdownBytes {
+		return ErrInvalidFindingBody
+	}
+	f.BasedOn = slices.Compact(slices.Sorted(slices.Values(f.BasedOn)))
+	if f.BasedOn == nil {
+		f.BasedOn = []int64{}
+	}
+	if len(f.BasedOn) > maxBasedOn {
+		return ErrInvalidBasedOn
+	}
+	if len(f.BasedOn) > 0 && (f.BasedOn[0] < 1 || f.BasedOn[len(f.BasedOn)-1] >= f.Number) {
+		return ErrInvalidBasedOn
+	}
+	return nil
+}

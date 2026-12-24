@@ -49,6 +49,7 @@ type Challenge struct {
 	TeamID        string    `json:"-"`
 	CompetitionID string    `json:"competition_id"`
 	Description   string    `json:"description"`
+	Findings      []Finding `json:"findings"`
 	Version       int64     `json:"version"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }
