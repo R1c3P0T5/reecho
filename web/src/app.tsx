@@ -7,6 +7,7 @@ import { PageNotFound } from "@/components/page-not-found"
 import { RequiredPasswordChange } from "@/components/required-password-change"
 import { SessionCheck } from "@/components/session-check"
 import { SessionFailure } from "@/components/session-failure"
+import { UserSettings } from "@/components/user-settings"
 import { useSession } from "@/hooks/use-session"
 
 export function App() {
@@ -33,6 +34,7 @@ export function App() {
     <Routes>
       <Route element={<Frame user={user} onLeave={leave} />}>
         <Route index element={<Overview />} />
+        <Route path="settings" element={<UserSettings user={user} />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
     </Routes>

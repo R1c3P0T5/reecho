@@ -1,4 +1,5 @@
 import { UserIcon } from "lucide-react"
+import { Link } from "react-router"
 
 import type { User } from "@/api"
 import { MenuChoice } from "@/components/menu-choice"
@@ -46,6 +47,9 @@ export function AccountMenu({ user, onLogOut }: Props) {
         onChange={changeLanguage}
       />
       <DropdownMenuSeparator />
+      <DropdownMenuItem render={<Link to="/settings" />}>
+        {text.userSettings}
+      </DropdownMenuItem>
       <DropdownMenuItem onClick={onLogOut}>{text.logOut}</DropdownMenuItem>
     </SidebarMenu>
   )

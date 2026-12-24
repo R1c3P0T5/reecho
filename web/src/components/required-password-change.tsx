@@ -24,6 +24,7 @@ export function RequiredPasswordChange({ user, onChanged, onLeave }: Props) {
       <PasswordForm
         userName={user.name}
         submitLabel={text.requiredChange.submit}
+        autoFocus
         onChanged={onChanged}
         secondaryAction={
           <Button variant="ghost" size="lg" onClick={logOut}>
