@@ -86,33 +86,17 @@ func (s *Service) ChangePassword(ctx context.Context, actor Actor, currentPasswo
 }
 
 func (s *Service) replacePassword(ctx context.Context, actor Actor, currentPassword, newPassword string) error {
-	var checkedHash string
-	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
-		checkedHash, err = tx.PasswordHash(actor.user.ID)
-		return err
-	})
+	checkedHash, err := s.checkOwnPassword(ctx, actor, currentPassword)
 	if err != nil {
 		return err
-	}
-	matches, err := s.matchPassword(ctx, currentPassword, checkedHash)
-	if err != nil {
-		return err
-	}
-	if !matches {
-		return ErrWrongPassword
 	}
 	newHash, err := s.hashPassword(ctx, newPassword)
 	if err != nil {
 		return err
 	}
 	return s.write(ctx, func(tx *store.Tx) error {
-		latestHash, err := tx.PasswordHash(actor.user.ID)
-		if err != nil {
+		if err := requirePasswordHash(tx, actor, checkedHash); err != nil {
 			return err
-		}
-		// Another change or a reset replaced the password after the check.
-		if latestHash != checkedHash {
-			return ErrWrongPassword
 		}
 		if err := tx.SetPassword(actor.user.ID, newHash, false); err != nil {
 			return err
@@ -122,4 +106,34 @@ func (s *Service) replacePassword(ctx context.Context, actor Actor, currentPassw
 		}
 		return recordAccount(tx, actor, model.EventPasswordChanged, actor.user)
 	})
+}
+
+func (s *Service) checkOwnPassword(ctx context.Context, actor Actor, password string) (checkedHash string, err error) {
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		checkedHash, err = tx.PasswordHash(actor.user.ID)
+		return err
+	})
+	if err != nil {
+		return "", err
+	}
+	matches, err := s.matchPassword(ctx, password, checkedHash)
+	if err != nil {
+		return "", err
+	}
+	if !matches {
+		return "", ErrWrongPassword
+	}
+	return checkedHash, nil
+}
+
+// requirePasswordHash fails when another change or a reset replaced the password after the check.
+func requirePasswordHash(tx *store.Tx, actor Actor, checkedHash string) error {
+	latestHash, err := tx.PasswordHash(actor.user.ID)
+	if err != nil {
+		return err
+	}
+	if latestHash != checkedHash {
+		return ErrWrongPassword
+	}
+	return nil
 }
