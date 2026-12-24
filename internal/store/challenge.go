@@ -51,12 +51,15 @@ func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Acto
 		string(encoded), editor.User.ID, editor.AgentID(), at.Unix(), challengeID)
 }
 
-// Challenge returns the challenge with all its findings and comments.
+// Challenge returns the challenge with all its findings, comments and flags, without the text of the flags.
 func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error) {
 	if challenge, err = t.ChallengeWithoutFindings(challengeID); err != nil {
 		return challenge, err
 	}
 	if challenge.Findings, err = t.findings(challengeID, everyBody); err != nil {
+		return challenge, err
+	}
+	if challenge.Flags, err = t.Flags(challengeID); err != nil {
 		return challenge, err
 	}
 	comments, err := t.comments(challengeID, everyComment)
@@ -71,7 +74,7 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 	return challenge, err
 }
 
-// ChallengeWithoutFindings leaves out the comments too, whose text an authorization has no use for.
+// ChallengeWithoutFindings leaves out the comments and flags too, which an authorization has no use for.
 func (t *Tx) ChallengeWithoutFindings(challengeID string) (challenge model.Challenge, err error) {
 	var updatedAt int64
 	err = scanSummary(t.row(`SELECT `+summaryColumns+`, c.team_id, c.id, h.description, h.version, r.at
