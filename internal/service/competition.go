@@ -39,8 +39,10 @@ func (s *Service) CreateCompetition(
 		if err != nil {
 			return err
 		}
-		created, err = tx.Competition(id)
-		return err
+		if created, err = tx.Competition(id); err != nil {
+			return err
+		}
+		return recordCompetition(tx, actor, created, model.EventData{"change": "added", "name": created.Name})
 	})
 	return created, err
 }
@@ -50,7 +52,8 @@ func (s *Service) UpdateCompetition(
 	ctx context.Context, actor Actor, edited model.Competition,
 ) (updated model.Competition, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		if err := authorizeCompetition(tx, actor, editCompetitions, edited.ID); err != nil {
+		current, err := authorizeCompetition(tx, actor, editCompetitions, edited.ID)
+		if err != nil {
 			return err
 		}
 		if err := validateCompetition(&edited); err != nil {
@@ -59,30 +62,47 @@ func (s *Service) UpdateCompetition(
 		if err := tx.UpdateCompetition(edited); err != nil {
 			return err
 		}
-		updated, err = tx.Competition(edited.ID)
-		return err
+		if updated, err = tx.Competition(edited.ID); err != nil {
+			return err
+		}
+		changed := changedFields([]fieldChange{
+			{"name", current.Name, updated.Name},
+			{"starts_at", current.StartsAt, updated.StartsAt},
+			{"ends_at", current.EndsAt, updated.EndsAt},
+		})
+		if len(changed) == 0 {
+			return nil
+		}
+		return recordCompetition(tx, actor, updated, model.EventData{"change": "updated", "changed": changed})
 	})
 	return updated, err
 }
 
 func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitionID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		if err := authorizeCompetition(tx, actor, deleteCompetition, competitionID); err != nil {
+		competition, err := authorizeCompetition(tx, actor, deleteCompetition, competitionID)
+		if err != nil {
 			return err
 		}
-		return tx.DeleteCompetition(competitionID)
+		if err := tx.DeleteCompetition(competitionID); err != nil {
+			return err
+		}
+		deleted := model.EventData{"change": "deleted", "name": competition.Name}
+		return recordCompetition(tx, actor, competition, deleted)
 	})
 }
 
-func authorizeCompetition(tx *store.Tx, actor Actor, act action, competitionID string) error {
-	competition, err := tx.Competition(competitionID)
+func authorizeCompetition(
+	tx *store.Tx, actor Actor, act action, competitionID string,
+) (competition model.Competition, err error) {
+	competition, err = tx.Competition(competitionID)
 	if errors.Is(err, store.ErrNotFound) {
-		return authorize(actor, act, noRole)
+		return model.Competition{}, authorize(actor, act, noRole)
 	}
 	if err != nil {
-		return err
+		return model.Competition{}, err
 	}
-	return authorizeInTeam(tx, actor, act, competition.TeamID)
+	return competition, authorizeInTeam(tx, actor, act, competition.TeamID)
 }
 
 func validateCompetition(c *model.Competition) (err error) {

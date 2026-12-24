@@ -44,8 +44,12 @@ func (s *Service) CreateInvite(
 		}
 		invite = draft
 		invite.CreatedBy = model.UserIdentity{ID: actor.user.ID, Name: actor.user.Name}
-		invite.ID, err = tx.CreateInvite(hashToken(token), invite)
-		return err
+		if invite.ID, err = tx.CreateInvite(hashToken(token), invite); err != nil {
+			return err
+		}
+		return record(tx, actor, model.Event{TeamID: invite.TeamID, Type: model.EventInviteAdded, Data: model.EventData{
+			"invite": invite.ID, "name": invite.Name, "uses": invite.UsesLeft, "expires_at": invite.ExpiresAt,
+		}})
 	})
 	return invite, token, err
 }
@@ -78,17 +82,23 @@ func (s *Service) Invites(ctx context.Context, actor Actor, teamID string) (invi
 
 func (s *Service) DeleteInvite(ctx context.Context, actor Actor, inviteID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		teamID, err := tx.InviteTeam(inviteID)
+		invite, err := tx.Invite(inviteID)
 		if errors.Is(err, store.ErrNotFound) {
 			return authorize(actor, manageInvites, noRole)
 		}
 		if err != nil {
 			return err
 		}
-		if err := authorizeInTeam(tx, actor, manageInvites, teamID); err != nil {
+		if err := authorizeInTeam(tx, actor, manageInvites, invite.TeamID); err != nil {
 			return err
 		}
-		return tx.DeleteInvite(inviteID)
+		if err := tx.DeleteInvite(inviteID); err != nil {
+			return err
+		}
+		return record(tx, actor, model.Event{
+			TeamID: invite.TeamID, Type: model.EventInviteDeleted,
+			Data: model.EventData{"invite": inviteID, "name": invite.Name},
+		})
 	})
 }
 
@@ -121,7 +131,7 @@ func (s *Service) JoinTeam(ctx context.Context, actor Actor, token string) (acco
 		if !errors.Is(err, store.ErrNotFound) {
 			return err
 		}
-		if err := acceptInvite(tx, invite, actor.user.ID); err != nil {
+		if err := acceptInvite(tx, invite, actor); err != nil {
 			return err
 		}
 		account, err = accountOf(tx, actor.user)
@@ -183,14 +193,21 @@ func createMember(tx *store.Tx, invite model.Invite, name, passwordHash string) 
 	if user.ID, err = tx.CreateUser(user, passwordHash); err != nil {
 		return model.User{}, err
 	}
-	return user, acceptInvite(tx, invite, user.ID)
+	return user, acceptInvite(tx, invite, Actor{user: user})
 }
 
-func acceptInvite(tx *store.Tx, invite model.Invite, userID string) error {
+func acceptInvite(tx *store.Tx, invite model.Invite, guest Actor) error {
 	if err := tx.UseInvite(invite.ID); err != nil {
 		return err
 	}
-	return tx.AddMember(invite.TeamID, userID, model.RoleMember, &invite.CreatedBy.ID)
+	if err := tx.AddMember(invite.TeamID, guest.user.ID, model.RoleMember, &invite.CreatedBy.ID); err != nil {
+		return err
+	}
+	// The last use deletes the invite, so the event keeps its name.
+	return recordMember(tx, guest, invite.TeamID, model.EventData{
+		"user": guest.user.ID, "from": nil, "to": model.RoleMember,
+		"invite": invite.ID, "invite_name": invite.Name, "invited_by": invite.CreatedBy.ID,
+	})
 }
 
 func usableInvite(tx *store.Tx, token string) (model.Invite, error) {

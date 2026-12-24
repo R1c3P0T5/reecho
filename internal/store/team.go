@@ -6,6 +6,9 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
+const selectMembers = `SELECT u.id, u.name, m.role, inviter.id, inviter.name
+	FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users inviter ON inviter.id = m.invited_by `
+
 func (t *Tx) CreateTeam(team model.Team) (id string, err error) {
 	id = newID()
 	return id, t.exec("INSERT INTO teams (id, handle, name) VALUES (?, ?, ?)", id, team.Handle, team.Name)
@@ -25,9 +28,8 @@ func (t *Tx) Team(teamID string) (team model.Team, err error) {
 	if err != nil {
 		return model.Team{}, err
 	}
-	team.Members, err = list(t, scanMember, `SELECT u.id, u.name, m.role, inviter.id, inviter.name
-		FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users inviter ON inviter.id = m.invited_by
-		WHERE m.team_id = ? ORDER BY m.role = 'captain' DESC, u.name`, teamID)
+	team.Members, err = list(t, scanMember,
+		selectMembers+"WHERE m.team_id = ? ORDER BY m.role = 'captain' DESC, u.name", teamID)
 	return team, err
 }
 
@@ -62,6 +64,11 @@ func (t *Tx) AddMember(teamID, userID string, role model.Role, invitedBy *string
 func (t *Tx) MemberRole(teamID, userID string) (role model.Role, err error) {
 	err = t.row("SELECT role FROM memberships WHERE team_id = ? AND user_id = ?", teamID, userID).Scan(&role)
 	return role, err
+}
+
+func (t *Tx) Member(teamID, userID string) (member model.Member, err error) {
+	err = scanMember(t.row(selectMembers+"WHERE m.team_id = ? AND m.user_id = ?", teamID, userID), &member)
+	return member, err
 }
 
 func (t *Tx) SetMemberRole(teamID, userID string, role model.Role) error {

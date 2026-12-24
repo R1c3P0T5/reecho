@@ -13,7 +13,7 @@ import (
 type createInviteInput struct {
 	TeamID string `path:"team"`
 	Body   struct {
-		Name      string    `json:"name,omitempty" doc:"Not shown to the invited person"`
+		Name      string    `json:"name,omitempty" doc:"Kept in the event log of the team, which every member can read"`
 		ExpiresAt time.Time `json:"expires_at"`
 		Uses      int       `json:"uses"`
 	}

@@ -1,0 +1,45 @@
+package store
+
+import (
+	"encoding/json"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+const selectEvents = `SELECT e.seq, e.type, e.competition_id, e.challenge_id, u.id, u.name, e.data, e.at
+	FROM events e JOIN users u ON u.id = e.user_id `
+
+// AddEvent gives the event the next seq of its team.
+func (t *Tx) AddEvent(e model.Event) error {
+	data, err := json.Marshal(e.Data)
+	if err != nil {
+		return err
+	}
+	return t.exec(`INSERT INTO events
+		(team_id, seq, type, competition_id, challenge_id, user_id, data, at)
+		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7)`,
+		e.TeamID, e.Type, e.CompetitionID, e.ChallengeID, e.Actor.User.ID, string(data), e.At.Unix())
+}
+
+// LastSeq is 0 for a team without events.
+func (t *Tx) LastSeq(teamID string) (seq int64, err error) {
+	err = t.row("SELECT coalesce(max(seq), 0) FROM events WHERE team_id = ?", teamID).Scan(&seq)
+	return seq, err
+}
+
+func (t *Tx) EventsAfter(teamID string, seq int64, limit int) ([]model.Event, error) {
+	return list(t, scanEvent, selectEvents+"WHERE e.team_id = ? AND e.seq > ? ORDER BY e.seq LIMIT ?",
+		teamID, seq, limit)
+}
+
+func scanEvent(row scanner, e *model.Event) error {
+	var data []byte
+	var at int64
+	err := row.Scan(&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID, &e.Actor.User.ID, &e.Actor.User.Name, &data, &at)
+	if err != nil {
+		return err
+	}
+	e.At = time.Unix(at, 0).UTC()
+	return json.Unmarshal(data, &e.Data)
+}

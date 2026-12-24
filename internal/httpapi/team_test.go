@@ -36,6 +36,7 @@ var teamRoutes = []struct {
 	{route: "DELETE /invites/{invite}", captainOnly: true},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
+	{route: "GET /teams/{team}/events"},
 	{route: "GET /teams/{team}/competitions"},
 	{route: "POST /teams/{team}/competitions", body: `{"name":"CTF"}`},
 	{route: "PATCH /competitions/{competition}", body: `{"name":"Renamed","starts_at":null,"ends_at":null}`},
@@ -65,7 +66,7 @@ func newTeamServer(t *testing.T) teamServer {
 	s.member = s.signUp(t, invite.Token, "member")
 	s.teammate = s.signUp(t, invite.Token, "teammate")
 	s.otherTeamID = other.ID
-	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"name":"CTF"}`, nil)
+	s.must(t, s.admin, "POST /teams/"+other.ID+"/competitions", `{"name":"Others CTF"}`, nil)
 
 	s.must(t, s.captain, "POST /teams", `{"handle":"team","name":"Team"}`, &team)
 	invite = s.invite(t, s.captain, team.ID, 3)
@@ -127,7 +128,7 @@ func (s teamServer) must(t *testing.T, by *http.Cookie, route, body string, resu
 func (s teamServer) otherTeam(t *testing.T) string {
 	t.Helper()
 	var seen strings.Builder
-	for _, path := range []string{"", "/invites", "/competitions"} {
+	for _, path := range []string{"", "/invites", "/competitions", "/events"} {
 		status, answer := s.call(t, s.admin, "GET /teams/"+s.otherTeamID+path, "")
 		if status != http.StatusOK {
 			t.Fatalf("the other team answered %d %s", status, answer)
@@ -162,8 +163,13 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 				t.Errorf("%s: member got %d, want 403", r.route, status)
 			}
 		}
-		if status, answer := s.call(t, allowed, route, r.body); status/100 != 2 {
+		status, answer := s.call(t, allowed, route, r.body)
+		if status/100 != 2 {
 			t.Errorf("%s: allowed role got %d %s", r.route, status, answer)
+		}
+		// Only the other team has these names and events of the administrator.
+		if strings.Contains(answer, "Others") || strings.Contains(answer, `"admin"`) {
+			t.Errorf("%s shows objects of the other team in %s", r.route, answer)
 		}
 		if got := s.otherTeam(t); got != otherTeam {
 			t.Fatalf("%s changed the other team from %s to %s", r.route, otherTeam, got)
