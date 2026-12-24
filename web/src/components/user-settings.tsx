@@ -1,14 +1,11 @@
-import { useState } from "react"
-
 import type { User } from "@/api"
+import { ChangePassword } from "@/components/change-password"
 import { PageHeading } from "@/components/page-heading"
-import { PasswordForm } from "@/components/password-form"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
 export function UserSettings({ user }: { user: User }) {
   const text = useText()
-  const [changed, setChanged] = useState(false)
   return (
     <>
       <PageHeading>{text.userSettings}</PageHeading>
@@ -24,21 +21,7 @@ export function UserSettings({ user }: { user: User }) {
             <dd>{user.is_admin ? text.administrator : text.user}</dd>
           </dl>
         </section>
-        <section
-          className="flex max-w-form flex-col gap-4"
-          onInput={() => setChanged(false)}
-        >
-          <div>
-            <h2 className="font-medium">{text.password}</h2>
-            <p className="text-muted-foreground">{text.passwordChangeEffect}</p>
-          </div>
-          <PasswordForm
-            userName={user.name}
-            submitLabel={text.changePassword}
-            onChanged={() => setChanged(true)}
-          />
-          <p role="status">{changed && text.passwordChanged}</p>
-        </section>
+        <ChangePassword userName={user.name} />
       </div>
     </>
   )
