@@ -21,6 +21,7 @@ type SystemEvent struct {
 	Actor     *UserIdentity   `json:"actor" doc:"Null for a command on the server and for a failed login without a session"`
 	Subject   *UserIdentity   `json:"subject" doc:"The account that the event is about, null for a login with an unknown name"`
 	InvitedBy *UserIdentity   `json:"invited_by" doc:"Null unless an invite created the account"`
+	Data      EventData       `json:"data" doc:"What the type needs besides the accounts, such as the old and the new name"`
 	Address   *string         `json:"address" doc:"Of the client, null when unknown or cleared"`
 	At        time.Time       `json:"at"`
 }
