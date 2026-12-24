@@ -31,6 +31,7 @@ const (
 	deleteCompetition action = "delete competition"
 	editChallenges    action = "edit challenges"
 	deleteChallenge   action = "delete challenge"
+	releaseAnyClaim   action = "release any claim"
 	joinTeam          action = "join team"
 	viewSystemLog     action = "view system log"
 )
@@ -61,6 +62,7 @@ var permissions = map[action]struct {
 	deleteCompetition: {allowed: captains},
 	editChallenges:    {allowed: members},
 	deleteChallenge:   {allowed: captains},
+	releaseAnyClaim:   {allowed: captains},
 	joinTeam:          {allowed: users},
 	viewSystemLog:     {allowed: administrators},
 }
@@ -107,5 +109,5 @@ func (s *Service) writeAs(ctx context.Context, actor Actor, fn func(*store.Tx) e
 	if !actor.LoggedIn() {
 		return ErrUnauthenticated
 	}
-	return s.store.Write(ctx, fn)
+	return s.write(ctx, fn)
 }

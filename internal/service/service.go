@@ -25,6 +25,16 @@ func Open(ctx context.Context, databasePath string) (*Service, error) {
 	return &Service{store: db, hashSlots: make(chan struct{}, maxConcurrentHashes)}, nil
 }
 
+// write ends expired claims first, so that their events come before those of fn.
+func (s *Service) write(ctx context.Context, fn func(*store.Tx) error) error {
+	return s.store.Write(ctx, func(tx *store.Tx) error {
+		if err := endExpiredClaims(tx); err != nil {
+			return err
+		}
+		return fn(tx)
+	})
+}
+
 func (s *Service) Close() error {
 	return s.store.Close()
 }

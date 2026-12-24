@@ -20,7 +20,7 @@ var namePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{1,32}$`)
 
 // CreateFirstUser reports false and changes nothing when a user exists.
 func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (created bool, err error) {
-	err = s.store.Write(ctx, func(tx *store.Tx) error {
+	err = s.write(ctx, func(tx *store.Tx) error {
 		exists, err := tx.HasUsers()
 		if err != nil || exists {
 			return err
@@ -48,7 +48,7 @@ func (s *Service) ResetPassword(ctx context.Context, name, password string) erro
 	if err != nil {
 		return err
 	}
-	return s.store.Write(ctx, func(tx *store.Tx) error {
+	return s.write(ctx, func(tx *store.Tx) error {
 		user, _, err := tx.UserByName(name)
 		if errors.Is(err, store.ErrNotFound) {
 			return ErrUnknownUser
@@ -105,7 +105,7 @@ func (s *Service) replacePassword(ctx context.Context, actor Actor, currentPassw
 	if err != nil {
 		return err
 	}
-	return s.store.Write(ctx, func(tx *store.Tx) error {
+	return s.write(ctx, func(tx *store.Tx) error {
 		latestHash, err := tx.PasswordHash(actor.user.ID)
 		if err != nil {
 			return err

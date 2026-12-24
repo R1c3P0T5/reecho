@@ -1,0 +1,218 @@
+package service
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
+
+func addMember(t *testing.T, s *Service, captain Actor, teamID, name string) Actor {
+	t.Helper()
+	member := addUser(t, s, name)
+	if _, err := s.JoinTeam(t.Context(), member, addInvite(t, s, captain, teamID)); err != nil {
+		t.Fatal(err)
+	}
+	return member
+}
+
+func claimWork(t *testing.T, s *Service, actor Actor, challengeID, note string) model.Claim {
+	t.Helper()
+	claimed, _, err := s.ClaimWork(t.Context(), actor, challengeID, &note, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return claimed.Claim
+}
+
+// stopClock returns a function that sets the time of the transactions that follow to a time after the start.
+func stopClock(s *Service) (setTo func(sinceStart time.Duration)) {
+	start := time.Now().Truncate(time.Second)
+	setTo = func(sinceStart time.Duration) {
+		s.store.Now = func() time.Time { return start.Add(sinceStart) }
+	}
+	setTo(0)
+	return setTo
+}
+
+func lastSeq(t *testing.T, s *Service, actor Actor, teamID string) int64 {
+	t.Helper()
+	events := eventsAfter(t, s, actor, teamID, 0)
+	return events[len(events)-1].Seq
+}
+
+func eventTypes(events []model.Event) (types []model.EventType) {
+	for _, event := range events {
+		types = append(types, event.Type)
+	}
+	return types
+}
+
+func TestExpiredClaimEndsOnce(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := createChallenge(t, s, captain, teamID)
+	expired := claimWork(t, s, captain, challenge.ID, "Leak libc")
+	long := int64(60)
+	active, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, &long)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cursor := lastSeq(t, s, captain, teamID)
+	setClock(31 * time.Minute)
+
+	// No write has ended the claim yet.
+	board, err := s.Board(t.Context(), captain, challenge.CompetitionID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	onBoard := board.Challenges[0]
+	if len(onBoard.Claims) != 1 || onBoard.Claims[0].ID != active.Claim.ID {
+		t.Errorf("the board shows claims %+v, want only %s", onBoard.Claims, active.Claim.ID)
+	}
+	if onBoard.LastClaimEnd == nil || !onBoard.LastClaimEnd.Equal(expired.ExpiresAt) {
+		t.Errorf("the last claim ended at %v, want %v", onBoard.LastClaimEnd, expired.ExpiresAt)
+	}
+	read, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first := read.Claims[0]; first.EndReason == nil || *first.EndReason != model.ClaimExpired {
+		t.Errorf("the challenge shows the expired claim as %+v", first)
+	}
+
+	if _, err := s.RenewClaim(t.Context(), captain, expired.ID); !errors.Is(err, ErrClaimEnded) {
+		t.Errorf("renewing the expired claim got %v", err)
+	}
+	if again := claimWork(t, s, captain, challenge.ID, "Leak libc"); again.ID == expired.ID {
+		t.Error("a new claim reused the expired one")
+	}
+	claimWork(t, s, captain, challenge.ID, "Leak libc")
+	got := eventTypes(eventsAfter(t, s, captain, teamID, cursor))
+	want := []model.EventType{model.EventClaimExpired, model.EventClaimed, model.EventClaimRenewed}
+	if !slices.Equal(got, want) {
+		t.Errorf("the events after the expiry are %v, want %v", got, want)
+	}
+}
+
+func TestWriteReadsClockOnce(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge := createChallenge(t, s, captain, teamID)
+	claim := claimWork(t, s, captain, challenge.ID, "Leak libc")
+
+	// The claim is active at the first reading and expired at every later one.
+	next := claim.ExpiresAt.Add(-time.Second)
+	s.store.Now = func() time.Time {
+		now := next
+		next = next.Add(2 * time.Second)
+		return now
+	}
+	if _, renewed, err := s.ClaimWork(t.Context(), captain, challenge.ID, nil, nil); err != nil || !renewed {
+		t.Errorf("a claim on the last second of the own one got renewed %t, %v", renewed, err)
+	}
+}
+
+func TestClaimAfterMoreExpiredThanOneWriteEnds(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge, crowded := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
+	started := s.store.Now()
+	err := s.store.Write(t.Context(), func(tx *store.Tx) error {
+		for i := range maxClaimsEndedByWrite {
+			claim := model.Claim{ChallengeID: crowded.ID, Minutes: 5, StartedAt: started, ExpiresAt: started.Add(5 * time.Minute)}
+			userID, err := tx.CreateUser(model.User{Name: fmt.Sprint("user", i)}, "no password")
+			if err != nil {
+				return err
+			}
+			claim.Actor.User.ID = userID
+			if _, err := tx.CreateClaim(claim); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	claimWork(t, s, captain, challenge.ID, "Leak libc")
+	setClock(time.Hour)
+
+	for range 3 {
+		claimWork(t, s, captain, challenge.ID, "Leak libc")
+	}
+	var expired int
+	for _, event := range eventsAfter(t, s, captain, teamID, 0) {
+		if event.Type == model.EventClaimExpired {
+			expired++
+		}
+	}
+	if want := maxClaimsEndedByWrite + 1; expired != want {
+		t.Errorf("%d claims expired with an event, want %d", expired, want)
+	}
+}
+
+func TestReleaseClaim(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member, teammate := addMember(t, s, captain, teamID, "member"), addMember(t, s, captain, teamID, "teammate")
+	challenge := createChallenge(t, s, captain, teamID)
+	if _, err := s.MoveChallenge(t.Context(), captain, challenge.ID, "open", "open", "Wait for the hint"); err != nil {
+		t.Fatal(err)
+	}
+	note, minutes := "Leak libc", int64(120)
+	if _, _, err := s.ClaimWork(t.Context(), member, challenge.ID, &note, &minutes); err != nil {
+		t.Fatal(err)
+	}
+	claimed, renewed, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil)
+	if claim := claimed.Claim; err != nil || !renewed || claim.Note != note || claim.Minutes != minutes {
+		t.Fatalf("a second claim without fields got %+v, renewed %t, %v", claim, renewed, err)
+	}
+	claim := claimWork(t, s, member, challenge.ID, "Overwrite the hook")
+	claimWork(t, s, teammate, challenge.ID, "Read the binary")
+	cursor := lastSeq(t, s, captain, teamID)
+
+	if _, err := s.ReleaseClaim(t.Context(), teammate, claim.ID, ""); !errors.Is(err, ErrForbidden) {
+		t.Errorf("a member releasing the claim of another got %v", err)
+	}
+	if _, err := s.RenewClaim(t.Context(), captain, claim.ID); !errors.Is(err, ErrForbidden) {
+		t.Errorf("a captain renewing the claim of another got %v", err)
+	}
+	for _, release := range []struct {
+		by     Actor
+		result string
+	}{{captain, "Gave up"}, {captain, ""}, {member, "No leak"}, {member, "Leaked after all"}} {
+		if _, err := s.ReleaseClaim(t.Context(), release.by, claim.ID, release.result); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	got, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Claims) != 2 || got.State != model.StateDoing || got.StateNote != "" {
+		t.Fatalf("the %s challenge has note %q and claims %+v, want 2 on a doing one", got.State, got.StateNote, got.Claims)
+	}
+	if first := got.Claims[0]; first.Note != "Overwrite the hook" || first.EndedAt == nil || first.Result != "No leak" {
+		t.Errorf("the released claim is %+v", first)
+	}
+	if second := got.Claims[1]; second.EndedAt != nil {
+		t.Errorf("the release ended the claim of the teammate: %+v", second)
+	}
+	types := eventTypes(eventsAfter(t, s, captain, teamID, cursor))
+	if want := []model.EventType{model.EventClaimReleased}; !slices.Equal(types, want) {
+		t.Errorf("the events of the releases are %v, want %v", types, want)
+	}
+}

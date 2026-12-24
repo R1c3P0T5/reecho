@@ -1,0 +1,79 @@
+package store
+
+import (
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+// The first parameter is the time of the transaction, which ends a claim past its time that no write has ended yet.
+const selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name,
+	cl.note, cl.minutes, cl.started_at, cl.expires_at,
+	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, cl.expires_at, cl.ended_at),
+	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, 'expired', cl.end_reason), cl.result
+	FROM claims cl
+	JOIN users u ON u.id = cl.user_id
+	JOIN challenges h ON h.id = cl.challenge_id
+	JOIN competitions c ON c.id = h.competition_id `
+
+func (t *Tx) CreateClaim(c model.Claim) (id string, err error) {
+	id = newID()
+	return id, t.exec(`INSERT INTO claims (id, challenge_id, user_id, note, minutes, started_at, expires_at, result)
+		VALUES (?, ?, ?, ?, ?, ?, ?, '')`,
+		id, c.ChallengeID, c.Actor.User.ID, c.Note, c.Minutes, c.StartedAt.Unix(), c.ExpiresAt.Unix())
+}
+
+func (t *Tx) UpdateClaim(c model.Claim) error {
+	return t.exec("UPDATE claims SET note = ?, minutes = ?, expires_at = ? WHERE id = ?",
+		c.Note, c.Minutes, c.ExpiresAt.Unix(), c.ID)
+}
+
+func (t *Tx) EndClaim(claimID string, at time.Time, reason model.ClaimEndReason) error {
+	return t.exec("UPDATE claims SET ended_at = ?, end_reason = ? WHERE id = ?", at.Unix(), reason, claimID)
+}
+
+func (t *Tx) SetClaimResult(claimID, result string) error {
+	return t.exec("UPDATE claims SET result = ? WHERE id = ?", result, claimID)
+}
+
+func (t *Tx) Claim(claimID string) (claim model.Claim, err error) {
+	err = scanClaim(t.row(selectClaims+"WHERE cl.id = ?2", t.now.Unix(), claimID), &claim)
+	return claim, err
+}
+
+// Claims returns every claim on the challenge, oldest first.
+func (t *Tx) Claims(challengeID string) ([]model.Claim, error) {
+	return list(t, scanClaim, selectClaims+"WHERE cl.challenge_id = ?2 ORDER BY cl.started_at, cl.rowid",
+		t.now.Unix(), challengeID)
+}
+
+func (t *Tx) ActiveClaims(competitionID string) ([]model.Claim, error) {
+	return list(t, scanClaim, selectClaims+`WHERE h.competition_id = ?2 AND cl.ended_at IS NULL AND cl.expires_at > ?1
+		ORDER BY cl.started_at, cl.rowid`, t.now.Unix(), competitionID)
+}
+
+// ExpiredClaims returns the claims past their time that no write has ended yet, longest expired first.
+func (t *Tx) ExpiredClaims(limit int) ([]model.Claim, error) {
+	return list(t, scanClaim, selectClaims+`WHERE cl.ended_at IS NULL AND cl.expires_at <= ?1
+		ORDER BY cl.expires_at, cl.rowid LIMIT ?2`, t.now.Unix(), limit)
+}
+
+func (t *Tx) ExpiredClaimsOn(challengeID string) ([]model.Claim, error) {
+	return list(t, scanClaim, selectClaims+`WHERE cl.challenge_id = ?2 AND cl.ended_at IS NULL AND cl.expires_at <= ?1
+		ORDER BY cl.expires_at, cl.rowid`, t.now.Unix(), challengeID)
+}
+
+func scanClaim(row scanner, c *model.Claim) error {
+	var startedAt, expiresAt int64
+	var endedAt *int64
+	err := row.Scan(&c.ID, &c.TeamID, &c.CompetitionID, &c.ChallengeID, &c.Actor.User.ID, &c.Actor.User.Name,
+		&c.Note, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result)
+	if err != nil {
+		return err
+	}
+	c.StartedAt, c.ExpiresAt = time.Unix(startedAt, 0).UTC(), time.Unix(expiresAt, 0).UTC()
+	if endedAt != nil {
+		c.EndedAt = new(time.Unix(*endedAt, 0).UTC())
+	}
+	return nil
+}

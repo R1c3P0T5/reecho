@@ -1,0 +1,243 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
+
+const (
+	defaultClaimMinutes      = 30
+	minClaimMinutes          = 5
+	maxClaimMinutes          = 4 * 60
+	maxClaimNoteCharacters   = 200
+	maxClaimResultCharacters = 200
+)
+
+var (
+	ErrInvalidClaimNote = fmt.Errorf(
+		"the note must have at most %d characters and no line breaks or control characters", maxClaimNoteCharacters)
+	ErrInvalidClaimMinutes = fmt.Errorf("the minutes must be from %d to %d", minClaimMinutes, maxClaimMinutes)
+	ErrInvalidClaimResult  = fmt.Errorf(
+		"the result must have at most %d characters and no line breaks or control characters", maxClaimResultCharacters)
+	ErrClaimEnded        = errors.New("the claim has ended")
+	ErrChallengeFinished = errors.New("the challenge is solved or closed")
+)
+
+// ClaimWork renews the claim that the actor already has on the challenge, where nil keeps its note or minutes.
+func (s *Service) ClaimWork(
+	ctx context.Context, actor Actor, challengeID string, note *string, minutes *int64,
+) (claimed model.ClaimedWork, renewed bool, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		challenge, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		if err != nil {
+			return err
+		}
+		if isFinished(challenge.State) {
+			return ErrChallengeFinished
+		}
+		// write ends a bounded number, and the table allows one claim that has not ended for each user and challenge.
+		expired, err := tx.ExpiredClaimsOn(challengeID)
+		if err != nil {
+			return err
+		}
+		if err := endAsExpired(tx, expired); err != nil {
+			return err
+		}
+
+		claim := model.Claim{
+			TeamID: challenge.TeamID, CompetitionID: challenge.CompetitionID, ChallengeID: challengeID,
+			Minutes: defaultClaimMinutes, StartedAt: tx.Now(),
+		}
+		claim.Actor.User.ID = actor.user.ID
+		own := slices.IndexFunc(challenge.Claims, func(c model.Claim) bool {
+			return c.EndedAt == nil && c.Actor.User.ID == actor.user.ID
+		})
+		if renewed = own >= 0; renewed {
+			claim = challenge.Claims[own]
+		}
+		if err := setClaimTerms(&claim, note, minutes, tx.Now()); err != nil {
+			return err
+		}
+		change := model.EventClaimRenewed
+		if renewed {
+			err = tx.UpdateClaim(claim)
+		} else {
+			change = model.EventClaimed
+			claim.ID, err = tx.CreateClaim(claim)
+		}
+		if err != nil {
+			return err
+		}
+		if err := recordClaim(tx, actor, claim, change); err != nil {
+			return err
+		}
+		if err := startClaimedChallenge(tx, actor, challenge); err != nil {
+			return err
+		}
+
+		claims, err := tx.Claims(challengeID)
+		claimed.OtherClaims = []model.Claim{}
+		for _, c := range claims {
+			switch {
+			case c.ID == claim.ID:
+				claimed.Claim = c
+			case c.EndedAt == nil:
+				claimed.OtherClaims = append(claimed.OtherClaims, c)
+			}
+		}
+		return err
+	})
+	return claimed, renewed, err
+}
+
+func setClaimTerms(claim *model.Claim, note *string, minutes *int64, now time.Time) (err error) {
+	if note != nil {
+		if claim.Note, err = trimLine(*note, maxClaimNoteCharacters, ErrInvalidClaimNote); err != nil {
+			return err
+		}
+	}
+	if minutes != nil {
+		claim.Minutes = *minutes
+	}
+	if claim.Minutes < minClaimMinutes || claim.Minutes > maxClaimMinutes {
+		return ErrInvalidClaimMinutes
+	}
+	claim.ExpiresAt = now.Add(time.Duration(claim.Minutes) * time.Minute)
+	return nil
+}
+
+func startClaimedChallenge(tx *store.Tx, actor Actor, challenge model.Challenge) error {
+	if challenge.State != model.StateOpen {
+		return nil
+	}
+	if err := tx.SetChallengeState(challenge.ID, model.StateDoing, tx.Now(), ""); err != nil {
+		return err
+	}
+	return recordChallenge(tx, actor, challenge, model.EventChallengeMoved,
+		model.EventData{"from": model.StateOpen, "to": model.StateDoing, "note": ""})
+}
+
+// RenewClaim restarts the time of the actor's own claim.
+func (s *Service) RenewClaim(ctx context.Context, actor Actor, claimID string) (claim model.Claim, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		if claim, err = authorizeClaim(tx, actor, claimID); err != nil {
+			return err
+		}
+		if claim.Actor.User.ID != actor.user.ID {
+			return ErrForbidden
+		}
+		if claim.EndedAt != nil {
+			return ErrClaimEnded
+		}
+		claim.ExpiresAt = tx.Now().Add(time.Duration(claim.Minutes) * time.Minute)
+		if err := tx.UpdateClaim(claim); err != nil {
+			return err
+		}
+		if err := recordClaim(tx, actor, claim, model.EventClaimRenewed); err != nil {
+			return err
+		}
+		claim, err = tx.Claim(claimID)
+		return err
+	})
+	return claim, err
+}
+
+// ReleaseClaim keeps the result only from the owner of the claim, who can give the first one after the end too.
+func (s *Service) ReleaseClaim(
+	ctx context.Context, actor Actor, claimID, result string,
+) (claim model.Claim, err error) {
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		if claim, err = authorizeClaim(tx, actor, claimID); err != nil {
+			return err
+		}
+		own := claim.Actor.User.ID == actor.user.ID
+		if !own {
+			if err := authorizeInTeam(tx, actor, releaseAnyClaim, claim.TeamID); err != nil {
+				return err
+			}
+		}
+		result, err := trimLine(result, maxClaimResultCharacters, ErrInvalidClaimResult)
+		if err != nil {
+			return err
+		}
+		if own && claim.Result == "" && result != "" {
+			if err := tx.SetClaimResult(claimID, result); err != nil {
+				return err
+			}
+		}
+		if claim.EndedAt == nil {
+			if err := tx.EndClaim(claimID, tx.Now(), model.ClaimReleased); err != nil {
+				return err
+			}
+			if err := recordClaim(tx, actor, claim, model.EventClaimReleased); err != nil {
+				return err
+			}
+		}
+		claim, err = tx.Claim(claimID)
+		return err
+	})
+	return claim, err
+}
+
+// One write ends at most this many expired claims, and later writes end the rest.
+const maxClaimsEndedByWrite = 100
+
+func endExpiredClaims(tx *store.Tx) error {
+	claims, err := tx.ExpiredClaims(maxClaimsEndedByWrite)
+	if err != nil {
+		return err
+	}
+	return endAsExpired(tx, claims)
+}
+
+// endAsExpired writes the event of each claim once, because the claim has ended afterwards.
+func endAsExpired(tx *store.Tx, claims []model.Claim) error {
+	for _, claim := range claims {
+		if err := tx.EndClaim(claim.ID, claim.ExpiresAt, model.ClaimExpired); err != nil {
+			return err
+		}
+		event := claimEvent(claim, model.EventClaimExpired, claim.Actor.User.ID, claim.ExpiresAt)
+		if err := tx.AddEvent(event); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func recordClaim(tx *store.Tx, actor Actor, claim model.Claim, change model.EventType) error {
+	return tx.AddEvent(claimEvent(claim, change, actor.user.ID, tx.Now()))
+}
+
+func claimEvent(claim model.Claim, change model.EventType, userID string, at time.Time) model.Event {
+	event := model.Event{
+		TeamID:        claim.TeamID,
+		Type:          change,
+		CompetitionID: &claim.CompetitionID,
+		ChallengeID:   &claim.ChallengeID,
+		Data:          model.EventData{"claim": claim.ID},
+		At:            at,
+	}
+	event.Actor.User.ID = userID
+	return event
+}
+
+func authorizeClaim(tx *store.Tx, actor Actor, claimID string) (claim model.Claim, err error) {
+	claim, err = tx.Claim(claimID)
+	if errors.Is(err, store.ErrNotFound) {
+		return model.Claim{}, authorize(actor, editChallenges, noRole)
+	}
+	if err != nil {
+		return model.Claim{}, err
+	}
+	return claim, authorizeInTeam(tx, actor, editChallenges, claim.TeamID)
+}
+
+func isFinished(state model.ChallengeState) bool {
+	return state == model.StateSolved || state == model.StateClosed
+}
