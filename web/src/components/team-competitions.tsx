@@ -1,4 +1,4 @@
-import { getCompetitions, type Membership } from "@/api"
+import { getCompetitions, isGone, type Membership } from "@/api"
 import { CompetitionItem } from "@/components/competition-item"
 import { NewCompetition } from "@/components/new-competition"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -15,6 +15,9 @@ export function TeamCompetitions({ team }: { team: Membership }) {
   const headingId = itemId("team", team.id)
   const { loaded, reload, refresh, retry } = useLoaded(getCompetitions, team.id)
   useTeamEvents(team.id, competitionEvents, refresh)
+
+  // The user has just left the team, which the next answer about the user tells.
+  if (loaded.state === "failed" && isGone(loaded.failure)) return null
 
   return (
     <section

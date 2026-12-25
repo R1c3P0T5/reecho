@@ -1,12 +1,14 @@
 import { type ReactNode, useState } from "react"
-import { useLocation } from "react-router"
+import { useLocation, useNavigation } from "react-router"
 
 import type { User } from "@/api"
 import { AccountMenu } from "@/components/account-menu"
+import { CurrentPage } from "@/components/current-page"
 import { LateFailureNotices } from "@/components/late-failure-notices"
 import { LogOutFailure } from "@/components/log-out-failure"
-import { NoticeStack } from "@/components/notice-stack"
+import { NoticePortal, NoticeStack } from "@/components/notice-stack"
 import { Sidebar } from "@/components/sidebar"
+import { SlowNavigation } from "@/components/slow-navigation"
 import { TopBar } from "@/components/top-bar"
 import { useLogOut } from "@/hooks/use-log-out"
 
@@ -19,6 +21,7 @@ type Props = {
 
 export function Frame({ user, onLeave, navigation, children }: Props) {
   const { key } = useLocation()
+  const isNavigating = useNavigation().state !== "idle"
   // Keyed by location, so that every navigation closes the menu.
   const [menuOpenAt, setMenuOpenAt] = useState<string>()
   const { logOut, failure, dismiss } = useLogOut(onLeave)
@@ -38,15 +41,18 @@ export function Frame({ user, onLeave, navigation, children }: Props) {
       <div className="md:flex xl:w-screen">
         <Sidebar navigation={navigation} accountMenu={accountMenu} />
         <TopBar
-          menuOpen={menuOpenAt === key}
+          menuOpen={menuOpenAt === key && !isNavigating}
           onMenuOpenChange={(open) => setMenuOpenAt(open ? key : undefined)}
           navigation={navigation}
           accountMenu={accountMenu}
         />
         <main className="min-w-0 flex-1">
           <NoticeStack>
-            {children}
+            <CurrentPage>{children}</CurrentPage>
             <LateFailureNotices />
+            <NoticePortal>
+              <SlowNavigation />
+            </NoticePortal>
           </NoticeStack>
         </main>
         {failure && (

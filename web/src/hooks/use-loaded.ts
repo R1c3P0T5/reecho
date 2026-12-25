@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
 
 import { isGone, type RequestError } from "@/api"
+import { usePageAnswers } from "@/hooks/use-page-answers"
 import { type Loaded, settle } from "@/loaded"
+import type { PageAnswers } from "@/page-answers"
 
 /** Whether the value covers an event of the team. */
 export const covers = (loaded: Loaded<{ cursor: number }>, seq: number) =>
@@ -12,11 +14,15 @@ const loading = { state: "loading" } as const
 /** What a page has asked for one argument. Late answers for an earlier argument do not count. */
 function newSource<Argument, Value>(
   load: (argument: Argument) => Promise<Value>,
-  argument: Argument
+  argument: Argument,
+  page: PageAnswers
 ) {
   return {
     load,
     argument,
+    page,
+    /** What the page was opened with. */
+    first: page.find(load, argument),
     isCurrent: false,
     requests: 0,
     changes: 0,
@@ -32,13 +38,15 @@ export function useLoaded<Argument, Value>(
   load: (argument: Argument) => Promise<Value>,
   argument: Argument
 ) {
-  const [source, setSource] = useState(() => newSource(load, argument))
-  const [loaded, setLoaded] = useState<Loaded<Value>>(loading)
+  const page = usePageAnswers()
+  const [source, setSource] = useState(() => newSource(load, argument, page))
+  const [loaded, setLoaded] = useState(source.first ?? loading)
   const [refreshFailure, setRefreshFailure] = useState<RequestError>()
   // At once, so that the value of one argument never shows for another.
   if (source.load !== load || source.argument !== argument) {
-    setSource(newSource(load, argument))
-    setLoaded(loading)
+    const next = newSource(load, argument, page)
+    setSource(next)
+    setLoaded(next.first ?? loading)
     setRefreshFailure(undefined)
   }
 
@@ -123,11 +131,12 @@ export function useLoaded<Argument, Value>(
 
   useEffect(() => {
     source.isCurrent = true
-    retry()
+    if (!source.first) retry()
+    else if (source.page.isOutdated()) refresh()
     return () => {
       source.isCurrent = false
     }
-  }, [source, retry])
+  }, [source, retry, refresh])
 
   return { loaded, refreshFailure, reload, refresh, retry, change }
 }

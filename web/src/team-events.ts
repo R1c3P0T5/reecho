@@ -8,6 +8,11 @@ const anyTeamListeners = new Set<Listener>()
 /** The position of the last event of each team that reached this tab. */
 const lastSeqs = new Map<string, number>()
 
+let events = 0
+
+/** The number of events that have reached this tab. */
+export const eventCount = () => events
+
 export const lastSeqOf = (teamId: string) => lastSeqs.get(teamId)
 
 let sendReport: ((report: TabReport) => void) | undefined
@@ -33,6 +38,7 @@ export function onTeamEvent(teamId: string, listener: Listener) {
 }
 
 function notify(teamId: string, event: TeamEvent) {
+  events++
   if (event.seq) lastSeqs.set(teamId, event.seq)
   const listeners = listenersOfTeam.get(teamId)
   if (!listeners) return

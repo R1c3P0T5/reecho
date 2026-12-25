@@ -19,7 +19,14 @@ export function Invitation({ token, control }: Props) {
   const { loaded, retry } = useLoaded(lookUpInvite, token)
   const [joined, setJoined] = useState(false)
 
-  if (joined) return <Navigate to="/" replace />
+  if (joined) {
+    return (
+      <>
+        <LoadingPage />
+        <Navigate to="/" replace />
+      </>
+    )
+  }
   if (loaded.state === "loading") return <LoadingPage />
   if (loaded.state === "failed") {
     const { failure } = loaded
