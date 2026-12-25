@@ -12,7 +12,7 @@ export function ClientLabel({
   return (
     <>
       <span className="absolute inset-y-0 left-(--branch-left) border-input border-l group-last/client:hidden" />
-      <span className="absolute top-0 left-(--branch-left) h-4 w-2 rounded-bl-sm border-input border-b border-l" />
+      <span className="absolute top-0 left-(--branch-left) h-3.25 w-2 rounded-bl-sm border-input border-b border-l" />
       <ActorLabel avatar={<ClientAvatar ownerId={ownerId} />} name={name} />
     </>
   )

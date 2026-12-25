@@ -40,7 +40,7 @@ export function ClientsToggle({
       >
         <ChevronRightIcon
           className={cn(
-            "absolute top-3 left-0.5 size-4 transition-transform duration-100 motion-reduce:transition-none",
+            "absolute top-2 max-md:top-3 left-0.5 size-4 transition-transform duration-100 motion-reduce:transition-none",
             isExpanded && "rotate-90"
           )}
           aria-hidden="true"

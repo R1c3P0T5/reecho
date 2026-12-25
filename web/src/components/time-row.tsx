@@ -2,10 +2,12 @@ import type { ReactNode } from "react"
 
 import { useTimeScale } from "@/hooks/use-time-scale"
 
-const lineHeight = 28
+/** What stands on a line is 24 px high. */
+const linePitch = 26
+const lineGap = linePitch - 24
 
-/** Where a line of a row starts. What stands on it is 24 px high. */
-export const lineTop = (line: number) => line * lineHeight + 2
+/** Where a line of a row starts. */
+export const lineTop = (line: number) => line * linePitch
 
 type Props = {
   label: ReactNode
@@ -20,10 +22,10 @@ export function TimeRow({ label, lineCount, children }: Props) {
   const { x, present, ticks } = useTimeScale()
   return (
     <>
-      <div className="sticky left-0 z-10 bg-background in-data-nested:py-1 py-2 pr-3 leading-6 group-has-data-clients-toggle/rows:pl-6">
+      <div className="peer sticky left-0 z-10 bg-background in-data-nested:py-px py-1 pr-3 leading-6 max-md:has-data-clients-toggle:py-2 group-has-data-clients-toggle/rows:pl-6">
         {label}
       </div>
-      <div className="relative in-data-nested:py-0.5 py-1.5">
+      <div className="relative in-data-nested:py-px py-1 max-md:peer-has-data-clients-toggle:py-2">
         {ticks.map((time) => (
           <span
             key={time}
@@ -37,7 +39,7 @@ export function TimeRow({ label, lineCount, children }: Props) {
         />
         <div
           className="relative"
-          style={{ height: Math.max(1, lineCount) * lineHeight }}
+          style={{ height: Math.max(1, lineCount) * linePitch - lineGap }}
         >
           {children}
         </div>
