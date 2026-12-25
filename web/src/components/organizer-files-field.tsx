@@ -67,7 +67,7 @@ export function OrganizerFilesField({
         {describeUploadFailure(failure, text)}
       </p>
     ) : (
-      <p className="text-[13px] text-muted-foreground">
+      <p className="supporting-text text-muted-foreground">
         {formatSize(picked.file.size, language)}
       </p>
     )
@@ -100,7 +100,7 @@ export function OrganizerFilesField({
                   <FileName>{name}</FileName>
                   {picked && (
                     <>
-                      <p className="text-[13px] text-muted-foreground">
+                      <p className="supporting-text text-muted-foreground">
                         {words.onSave}
                       </p>
                       {describe(picked)}
@@ -160,7 +160,7 @@ export function OrganizerFilesField({
           name={words.addFiles}
           onFiles={add}
         />
-        <span className="text-[13px] text-muted-foreground">
+        <span className="supporting-text text-muted-foreground">
           {isOver
             ? words.dropNow.challenge
             : words.dropHint(formatSize(maxAttachmentBytes, language))}

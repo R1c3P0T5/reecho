@@ -45,7 +45,7 @@ export function VersionByline({ name, version, children }: Props) {
         ref={codeElement}
         className={
           outcome === "copyFailed"
-            ? "wrap-anywhere mt-1 block font-mono text-[13px]"
+            ? "wrap-anywhere mt-1 block font-mono supporting-text"
             : "sr-only"
         }
       >

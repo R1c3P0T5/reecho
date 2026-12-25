@@ -23,7 +23,7 @@ export function ChallengeEventItem({ ref, event, challenge }: Props) {
     <li
       ref={ref}
       tabIndex={-1}
-      className="flex gap-3 py-1 text-[13px] text-muted-foreground leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex gap-3 py-1 supporting-text text-muted-foreground leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <time dateTime={event.at} className="w-22 shrink-0 tabular-nums">
         {formatMoment(event.at, now, language)}

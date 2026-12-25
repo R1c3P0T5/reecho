@@ -37,7 +37,7 @@ export function ChallengesToReview({
                   }
                   className="self-start"
                 />
-                <p className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground">
+                <p className="flex flex-wrap gap-x-3 supporting-text text-muted-foreground">
                   {challenge.state !== "review" && (
                     <StateLabel state={challenge.state} />
                   )}
@@ -48,7 +48,7 @@ export function ChallengesToReview({
                   </span>
                 </p>
               </div>
-              <span className="shrink-0 text-[13px]">
+              <span className="shrink-0 supporting-text">
                 <TimeSince time={since} phrase={text.dashboard.ago} />
               </span>
             </li>

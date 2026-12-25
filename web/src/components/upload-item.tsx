@@ -63,7 +63,7 @@ export function UploadItem({ upload, isNewVersion, elementToFocus }: Props) {
         </Button>
       </div>
       {isNewVersion && underWay && (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="supporting-text text-muted-foreground">
           {text.attachments.addsVersion}
         </p>
       )}

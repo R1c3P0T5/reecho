@@ -104,11 +104,11 @@ function NotificationContent({
             <UntrustedText>{actorName(event.actor)}</UntrustedText>{" "}
             <NotificationSummary notification={notification} />
           </span>
-          <span className="shrink-0 text-[13px] text-muted-foreground">
+          <span className="shrink-0 supporting-text text-muted-foreground">
             <TimeSince time={event.at} phrase={text.ago} />
           </span>
         </span>
-        <span className="wrap-anywhere line-clamp-2 text-[13px] text-muted-foreground">
+        <span className="wrap-anywhere line-clamp-2 supporting-text text-muted-foreground">
           {place.map((part, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: names can be equal
             <span key={index}>

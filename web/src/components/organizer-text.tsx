@@ -62,7 +62,7 @@ function OrganizerSource({ name, source, hidesContent }: OrganizerSourceProps) {
           />
         </Button>
         {hidesContent && (
-          <span className="text-[13px] text-muted-foreground">
+          <span className="supporting-text text-muted-foreground">
             {text.sourceHasMore}
           </span>
         )}

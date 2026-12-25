@@ -14,7 +14,7 @@ export function NotStoredNote({ reason, hasOlder, syncReadsFiles }: Props) {
   const why = text.reasons[reason]
   const outdated = syncReadsFiles ? text.outdated : text.wasOutdated
   return (
-    <p className="text-[13px] text-muted-foreground">
+    <p className="supporting-text text-muted-foreground">
       {hasOlder ? outdated(why) : why}
     </p>
   )

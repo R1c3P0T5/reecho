@@ -18,7 +18,7 @@ export function FindingFilter({ findings }: { findings: Finding[] }) {
             state={state}
             replace
             aria-current={shown === status}
-            className="flex h-7 items-center gap-1.5 rounded-md px-2 text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:bg-secondary aria-[current=true]:text-foreground max-md:h-10"
+            className="flex h-7 items-center gap-1.5 rounded-md px-2 supporting-text text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:bg-secondary aria-[current=true]:text-foreground max-md:h-10"
           >
             {status ? text.findingStatuses[status] : text.notClosed}
             <span className="tabular-nums">

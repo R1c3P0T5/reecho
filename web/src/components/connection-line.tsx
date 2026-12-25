@@ -19,7 +19,7 @@ export function ConnectionLine({ connection }: { connection: string }) {
       <div className="flex items-start gap-1">
         <code
           ref={codeElement}
-          className="wrap-anywhere min-w-0 flex-1 py-1.5 font-mono text-[13px] leading-5 max-md:py-2.5"
+          className="wrap-anywhere min-w-0 flex-1 py-1.5 font-mono supporting-text leading-5 max-md:py-2.5"
         >
           {url ? (
             <WebLink url={url} text={connection}>

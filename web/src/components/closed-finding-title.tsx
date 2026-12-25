@@ -15,7 +15,7 @@ export function ClosedFindingTitle({ finding, isExpanded, onToggle }: Props) {
   const { number, title, verdicts } = finding
   const verdict = effectiveVerdict(verdicts)
   return (
-    <h3 className="text-[13px] leading-5">
+    <h3 className="supporting-text leading-5">
       <button
         id={findingTitleId(number)}
         type="button"

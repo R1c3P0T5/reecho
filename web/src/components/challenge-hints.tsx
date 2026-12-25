@@ -35,7 +35,7 @@ export function ChallengeHints({ challenge }: { challenge: FullChallenge }) {
                 <h3 className="wrap-anywhere min-w-40 flex-1 font-medium">
                   <UntrustedText>{title || name}</UntrustedText>
                 </h3>
-                <p className="ml-auto flex items-baseline gap-3 text-[13px] tabular-nums">
+                <p className="ml-auto flex items-baseline gap-3 supporting-text tabular-nums">
                   <span className="flex items-baseline gap-1">
                     <StateIcon
                       className="size-3.5 self-center"
@@ -61,7 +61,7 @@ export function ChallengeHints({ challenge }: { challenge: FullChallenge }) {
       </ul>
       {toggle && <ShowAll {...toggle} />}
       {challenge.managed_by === "ctfd" && unlocked < hints.length && (
-        <p className="text-pretty text-[13px] text-muted-foreground">
+        <p className="text-pretty supporting-text text-muted-foreground">
           {text.howToUnlock}
         </p>
       )}

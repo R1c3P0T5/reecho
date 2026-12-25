@@ -108,7 +108,7 @@ export function WriteupUploads({ challenge, isSaving, children }: Props) {
       >
         {children}
       </div>
-      <p className="text-[13px] text-muted-foreground">
+      <p className="supporting-text text-muted-foreground">
         {isOver ? text.attachments.dropNow.team : text.writeup.pasteHint}
       </p>
       {uploads.length > 0 && (

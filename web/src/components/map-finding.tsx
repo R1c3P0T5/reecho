@@ -75,7 +75,7 @@ export function MapFinding({ level, ...details }: Props) {
           {level === "line" && (
             <span
               className={cn(
-                "min-w-0 flex-1 truncate text-[13px]",
+                "min-w-0 flex-1 truncate supporting-text",
                 isClosed && "line-through"
               )}
             >
@@ -103,7 +103,7 @@ function CardContent({
       {/* The map asks it whether the title is cut. */}
       <span
         data-title
-        className="wrap-anywhere line-clamp-2 h-12 shrink-0 text-[13px] leading-6"
+        className="wrap-anywhere line-clamp-2 h-12 shrink-0 supporting-text leading-6"
       >
         <span className="mr-1.5 inline-flex align-top">
           <FindingBadge finding={finding} />

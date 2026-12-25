@@ -36,7 +36,7 @@ export function RevisionComparison({ before, after }: Revisions) {
       {texts.includes("connection") && (
         <ChangedField label={text.connection}>
           {before.connection && (
-            <del className="wrap-anywhere block font-mono text-[13px] text-muted-foreground leading-5">
+            <del className="wrap-anywhere block font-mono supporting-text text-muted-foreground leading-5">
               <span className="sr-only select-none">{text.removedText} </span>
               <UntrustedText>{before.connection}</UntrustedText>
             </del>
@@ -80,7 +80,7 @@ type ChangedFieldProps = { label: string; children: ReactNode }
 function ChangedField({ label, children }: ChangedFieldProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-[13px] text-muted-foreground">{label}</dt>
+      <dt className="supporting-text text-muted-foreground">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   )

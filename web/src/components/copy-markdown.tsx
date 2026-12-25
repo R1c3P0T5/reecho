@@ -36,7 +36,7 @@ export function CopyMarkdown({ markdown }: { markdown: string }) {
       {outcome === "copyFailed" && (
         <pre
           ref={show}
-          className="wrap-anywhere mt-1 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-muted/50 px-3 py-2 font-mono text-[13px]"
+          className="wrap-anywhere mt-1 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-muted/50 px-3 py-2 font-mono supporting-text"
         >
           {markdown}
         </pre>

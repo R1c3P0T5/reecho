@@ -105,7 +105,7 @@ function ReferenceEntry({ reference }: { reference: Reference }) {
         <span className="min-w-0 flex-1 truncate">
           <UntrustedText>{name}</UntrustedText>
         </span>
-        <span className="shrink-0 text-[13px]">
+        <span className="shrink-0 supporting-text">
           <StateLabel state={state} />
         </span>
       </>

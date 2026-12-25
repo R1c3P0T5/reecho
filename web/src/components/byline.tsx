@@ -27,7 +27,7 @@ export function Byline({ actor, at, children, className }: Props) {
   return (
     <p
       className={cn(
-        "wrap-anywhere flex flex-wrap gap-x-3 text-[13px] text-muted-foreground leading-5",
+        "wrap-anywhere flex flex-wrap gap-x-3 supporting-text text-muted-foreground leading-5",
         className
       )}
     >

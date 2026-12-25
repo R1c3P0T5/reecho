@@ -10,7 +10,7 @@ export function UploadProgress({ upload }: { upload: Upload }) {
   const percent = Math.floor(progress * 100)
   return (
     <>
-      <p className="flex justify-between gap-3 text-[13px] text-muted-foreground tabular-nums">
+      <p className="flex justify-between gap-3 supporting-text text-muted-foreground tabular-nums">
         <span>
           {state === "waiting"
             ? text.attachments.waiting
