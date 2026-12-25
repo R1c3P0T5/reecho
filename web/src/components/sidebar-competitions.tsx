@@ -3,17 +3,18 @@ import { orderCompetitions } from "@/competition-order"
 import { SidebarCompetition } from "@/components/sidebar-competition"
 import { SidebarSection } from "@/components/sidebar-section"
 import { useNow } from "@/hooks/use-now"
+import { useText } from "@/i18n/language"
 
 const maxShown = 5
 
 type Props = {
-  title: string
   competitions: Competition[]
   teams: Membership[]
 }
 
 /** The competitions that matter most now. */
-export function SidebarCompetitions({ title, competitions, teams }: Props) {
+export function SidebarCompetitions({ competitions, teams }: Props) {
+  const text = useText()
   const shown = orderCompetitions(competitions, useNow()).slice(0, maxShown)
   if (shown.length === 0) return null
 
@@ -23,7 +24,7 @@ export function SidebarCompetitions({ title, competitions, teams }: Props) {
   return (
     // A sidebar that opens keeps the room, or its icons would move away from the pointer.
     <div className="in-data-[sidebar=collapsed]:hidden">
-      <SidebarSection title={title}>
+      <SidebarSection title={text.recentCompetitions}>
         {shown.map((competition) => (
           <li key={competition.id}>
             <SidebarCompetition

@@ -618,7 +618,6 @@ export const en = {
       "This page does not keep the invite, so reloading it is not enough. Open the whole link that you were sent.",
   },
   allCompetitions: "All competitions",
-  otherCompetitions: "Other competitions",
   startsIn: (time: string) => `Starts in ${time}`,
   timeLeft: (time: string) => `${time} left`,
   board: "Board",
