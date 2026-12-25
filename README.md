@@ -168,6 +168,7 @@ Run only one server on a data directory, because the start of a second one break
 
 Each challenge has one writeup in Markdown, of at most 64 KiB.
 The web app reads and writes it on a page of its own, which the challenge page links to.
+The editor has the flags, connection, findings and files of the challenge beside it, to read and to insert.
 It restores an earlier version by saving its text as a new one.
 `GET /api/v1/challenges/{challenge}/writeup` reads it, with version 0 before the first write.
 `PUT` on the same path writes the whole text, with the version that it is based on:

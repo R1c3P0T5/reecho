@@ -1,5 +1,5 @@
 import type { Token } from "marked"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 
 import { FormField } from "@/components/form-field"
 import type { MarkdownVariant } from "@/components/markdown"
@@ -21,6 +21,8 @@ type Props = {
   variant?: MarkdownVariant
   /** How the preview reads the text. */
   parse?: (text: string) => Token[]
+  /** What the text is written from, for a tab of its own. */
+  reference?: ReactNode
   onChange?: (text: string) => void
 }
 
@@ -33,6 +35,7 @@ export function MarkdownField({
   headingsBelow,
   variant,
   parse,
+  reference,
   onChange,
 }: Props) {
   const text = useText().editor
@@ -67,6 +70,7 @@ export function MarkdownField({
         headingsBelow={headingsBelow}
         variant={variant}
         parse={parse}
+        reference={reference}
       />
     </FormField>
   )

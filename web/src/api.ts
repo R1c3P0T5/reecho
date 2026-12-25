@@ -1048,6 +1048,24 @@ export const getChallengeRevision = (id: string, version: number) =>
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`
 
+/** Throws not_text for content that is not text. */
+export async function getAttachmentText(id: string, version: number) {
+  const response = await request(
+    "GET",
+    `/attachments/${id}/versions/${version}`
+  )
+  const content = await response.arrayBuffer().catch(() => {
+    throw new RequestError()
+  })
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(content)
+    if (!text.includes("\0")) return text
+  } catch {
+    // Not UTF-8.
+  }
+  throw new RequestError(422, "not_text")
+}
+
 /** Gives the current writeup, or what an earlier `version` of it was. */
 export const getWriteup = (challengeId: string, version?: number) =>
   requestJson<Writeup>(

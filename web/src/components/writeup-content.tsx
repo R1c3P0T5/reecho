@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 
 import { type FullChallenge, isGone } from "@/api"
@@ -13,12 +13,15 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
 import { WriteupEditor } from "@/components/writeup-editor"
 import { WriteupReading } from "@/components/writeup-reading"
+import { WriteupReference } from "@/components/writeup-reference"
 import { WriteupVersions } from "@/components/writeup-versions"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { ChallengeInView } from "@/hooks/use-challenge-in-view"
 import { useCompetition } from "@/hooks/use-competition"
 import { useDraft } from "@/hooks/use-draft"
+import { type ApplyEdit, EditTarget } from "@/hooks/use-edit-target"
 import { FindingNumbers, FindingsPath } from "@/hooks/use-finding-numbers"
+import { useIsWide } from "@/hooks/use-is-wide"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useWriteup } from "@/hooks/use-writeup"
 import { useText } from "@/i18n/language"
@@ -66,6 +69,8 @@ export function WriteupContent({ challenge, control }: Props) {
   useEffect(() => {
     if (state?.isWriting) navigate(pathname, { replace: true })
   }, [state, pathname, navigate])
+  const editor = useRef<ApplyEdit>(null)
+  const showsReference = useIsWide() && isEditing
   const challengePath = `/challenges/${challenge.id}`
   const listed = challenge.findings.map(({ number }) => number).join()
   // Every text with a link renders again when the set changes.
@@ -89,7 +94,7 @@ export function WriteupContent({ challenge, control }: Props) {
   return (
     <ChallengeInView value={challenge}>
       <FindingNumbers value={numbers}>
-        <FindingsPath value={challengePath}>
+        <FindingsPath value={showsReference ? undefined : challengePath}>
           <PageContent>
             {control.isDeleted && <ChallengeDeleted />}
             {refreshFailure && (
@@ -102,54 +107,61 @@ export function WriteupContent({ challenge, control }: Props) {
               />
             )}
             {/* The space lets the end of the page scroll above a notice. */}
-            <div className="page-split pb-16">
-              <div className="flex min-w-0 flex-col gap-8">
-                <header className="flex min-w-0 flex-col gap-2">
-                  <BackLink to={challengePath}>
-                    <span className="wrap-anywhere min-w-0">
-                      <UntrustedText>{challenge.name}</UntrustedText>
-                    </span>
-                  </BackLink>
-                  <PageHeading>{text.heading(challenge.name)}</PageHeading>
-                </header>
-                <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
-                  {(current) =>
-                    isEditing ? (
-                      <WriteupEditor
-                        challenge={challenge}
-                        writeup={current}
-                        onSave={save}
-                        onClose={() => setIsEditing(false)}
-                      />
-                    ) : isEarlier(current.version) ? (
-                      <EarlierWriteup
-                        challenge={challenge}
-                        version={asked}
-                        latest={current.version}
-                        onRestore={(text) => save(current.version, text)}
-                        onRestored={() => setSearch({})}
-                        onStale={writeup.refresh}
-                      />
-                    ) : (
-                      <WriteupReading
-                        writeup={current}
-                        onEdit={() => setIsEditing(true)}
-                        editButton={hasLeftReading ? focus : undefined}
-                      />
-                    )
-                  }
-                </WhenLoaded>
+            <EditTarget value={editor}>
+              <div className="page-split pb-16">
+                <div className="flex min-w-0 flex-col gap-8">
+                  <header className="flex min-w-0 flex-col gap-2">
+                    <BackLink to={challengePath}>
+                      <span className="wrap-anywhere min-w-0">
+                        <UntrustedText>{challenge.name}</UntrustedText>
+                      </span>
+                    </BackLink>
+                    <PageHeading>{text.heading(challenge.name)}</PageHeading>
+                  </header>
+                  <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
+                    {(current) =>
+                      isEditing ? (
+                        <WriteupEditor
+                          challenge={challenge}
+                          writeup={current}
+                          onSave={save}
+                          onClose={() => setIsEditing(false)}
+                        />
+                      ) : isEarlier(current.version) ? (
+                        <EarlierWriteup
+                          challenge={challenge}
+                          version={asked}
+                          latest={current.version}
+                          onRestore={(text) => save(current.version, text)}
+                          onRestored={() => setSearch({})}
+                          onStale={writeup.refresh}
+                        />
+                      ) : (
+                        <WriteupReading
+                          writeup={current}
+                          onEdit={() => setIsEditing(true)}
+                          editButton={hasLeftReading ? focus : undefined}
+                        />
+                      )
+                    }
+                  </WhenLoaded>
+                </div>
+                {!isEditing && latest > 1 && (
+                  <aside className="min-w-0">
+                    <WriteupVersions
+                      challengeId={challenge.id}
+                      latest={latest}
+                      shownVersion={isEarlier(latest) ? asked : latest}
+                    />
+                  </aside>
+                )}
+                {showsReference && (
+                  <aside className="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto">
+                    <WriteupReference challenge={challenge} />
+                  </aside>
+                )}
               </div>
-              {!isEditing && latest > 1 && (
-                <aside className="min-w-0">
-                  <WriteupVersions
-                    challengeId={challenge.id}
-                    latest={latest}
-                    shownVersion={isEarlier(latest) ? asked : latest}
-                  />
-                </aside>
-              )}
-            </div>
+            </EditTarget>
           </PageContent>
         </FindingsPath>
       </FindingNumbers>
