@@ -1,6 +1,7 @@
 import { getInvites } from "@/api"
 import { InviteItem } from "@/components/invite-item"
 import { NewInvite } from "@/components/new-invite"
+import { SettingsSection } from "@/components/settings-section"
 import { WhenLoaded } from "@/components/when-loaded"
 import { invitesHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
@@ -20,20 +21,11 @@ export function TeamInvites({ teamId }: { teamId: string }) {
   useTeamEvents(teamId, inviteEvents, refresh)
 
   return (
-    <section
-      aria-labelledby={invitesHeadingId}
-      className="flex max-w-list flex-col gap-2 xl:max-w-none"
+    <SettingsSection
+      title={text.invites}
+      headingId={invitesHeadingId}
+      action={<NewInvite teamId={teamId} onCreated={reload} />}
     >
-      <div className="section-header">
-        <h2
-          id={invitesHeadingId}
-          tabIndex={-1}
-          className="font-medium outline-none"
-        >
-          {text.invites}
-        </h2>
-        <NewInvite teamId={teamId} onCreated={reload} />
-      </div>
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {(invites) =>
           invites.length > 0 ? (
@@ -51,6 +43,6 @@ export function TeamInvites({ teamId }: { teamId: string }) {
           )
         }
       </WhenLoaded>
-    </section>
+    </SettingsSection>
   )
 }

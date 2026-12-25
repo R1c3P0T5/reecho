@@ -1,5 +1,6 @@
 import { AgentItem } from "@/components/agent-item"
 import { RefreshFailure } from "@/components/refresh-failure"
+import { SettingsSection } from "@/components/settings-section"
 import { WhenLoaded } from "@/components/when-loaded"
 import { agentsHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
@@ -17,19 +18,7 @@ export function TeamAgents({ teamId }: { teamId: string }) {
   useTeamEvents(teamId, teamAgentEvents, refresh)
 
   return (
-    <section
-      aria-labelledby={agentsHeadingId}
-      className="flex max-w-list flex-col gap-2 xl:max-w-none"
-    >
-      <div className="section-header">
-        <h2
-          id={agentsHeadingId}
-          tabIndex={-1}
-          className="font-medium outline-none"
-        >
-          {text.agents}
-        </h2>
-      </div>
+    <SettingsSection title={text.agents} headingId={agentsHeadingId}>
       <p className="text-pretty text-muted-foreground">{text.teamAgentsHint}</p>
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
@@ -55,6 +44,6 @@ export function TeamAgents({ teamId }: { teamId: string }) {
           )
         }
       </WhenLoaded>
-    </section>
+    </SettingsSection>
   )
 }
