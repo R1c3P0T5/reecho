@@ -32,13 +32,13 @@ import { withFlag } from "@/flags"
 import { covers, useLoaded } from "@/hooks/use-loaded"
 import type { Loaded } from "@/loaded"
 
-async function loadChallenge(id: string) {
+export async function loadChallenge(id: string) {
   const { cursor, ...challenge } = await getChallenge(id)
   return { challenge, cursor }
 }
 
 /** Waits as long as the challenge has not told its competition. */
-const loadBoard = (competitionId?: string) =>
+export const loadBoard = (competitionId?: string) =>
   competitionId ? getBoard(competitionId) : new Promise<never>(() => {})
 
 type Content = Pick<Board, "competition" | "challenges" | "cursor"> & {

@@ -9,6 +9,7 @@ import { CTFdConnectionPage } from "@/components/ctfd-connection-page"
 import { DashboardPage } from "@/components/dashboard-page"
 import { EditCTFdPage } from "@/components/edit-ctfd-page"
 import { InvitePage } from "@/components/invite-page"
+import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
 import { MainFrame } from "@/components/main-frame"
 import { PageNotFound } from "@/components/page-not-found"
@@ -23,6 +24,7 @@ import {
   useCompetitionsOfTeams,
 } from "@/hooks/use-competitions-of-teams"
 import { LateFailureContext, useLateFailures } from "@/hooks/use-late-failure"
+import { PageAnswersContext, useAnswersFor } from "@/hooks/use-page-answers"
 import { type SessionControl, useSession } from "@/hooks/use-session"
 
 export function App() {
@@ -51,64 +53,70 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
   const { refresh, enter, leave } = control
   const competitions = useCompetitionsOfTeams(user.teams)
   const lateFailures = useLateFailures()
+  const answers = useAnswersFor(user.id)
+  if (!answers) return <LoadingPage />
   return (
     <CompetitionsContext value={competitions}>
       <LateFailureContext value={lateFailures}>
-        <Routes>
-          <Route
-            path="competitions/:competition"
-            element={<BoardPage user={user} onLeave={leave} />}
-          />
-          <Route
-            path="competitions/:competition/information"
-            element={<CompetitionInformationPage user={user} onLeave={leave} />}
-          />
-          <Route
-            path="competitions/:competition/ctfd"
-            element={<CTFdConnectionPage user={user} onLeave={leave} />}
-          />
-          <Route
-            path="competitions/:competition/ctfd/edit"
-            element={<EditCTFdPage user={user} onLeave={leave} />}
-          />
-          <Route
-            path="challenges/:challenge"
-            element={<ChallengePage user={user} onLeave={leave} />}
-          />
-          <Route
-            path="challenges/:challenge/writeup"
-            element={<WriteupPage user={user} onLeave={leave} />}
-          />
-          <Route
-            path="competitions/:competition/dashboard"
-            element={<DashboardPage user={user} onLeave={leave} />}
-          />
-          <Route element={<MainFrame user={user} onLeave={leave} />}>
+        <PageAnswersContext value={answers}>
+          <Routes>
             <Route
-              index
+              path="competitions/:competition"
+              element={<BoardPage user={user} onLeave={leave} />}
+            />
+            <Route
+              path="competitions/:competition/information"
               element={
-                <Competitions teams={user.teams} onTeamCreated={refresh} />
+                <CompetitionInformationPage user={user} onLeave={leave} />
               }
             />
             <Route
-              path="teams/:handle/settings"
-              element={<TeamSettings user={user} onTeamsChanged={refresh} />}
+              path="competitions/:competition/ctfd"
+              element={<CTFdConnectionPage user={user} onLeave={leave} />}
             />
             <Route
-              path="teams/:handle/activity"
-              element={<TeamActivityPage teams={user.teams} />}
+              path="competitions/:competition/ctfd/edit"
+              element={<EditCTFdPage user={user} onLeave={leave} />}
             />
             <Route
-              path="settings"
-              element={<UserSettings user={user} onRenamed={enter} />}
+              path="challenges/:challenge"
+              element={<ChallengePage user={user} onLeave={leave} />}
             />
             <Route
-              path="system/log"
-              element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
+              path="challenges/:challenge/writeup"
+              element={<WriteupPage user={user} onLeave={leave} />}
             />
-            <Route path="*" element={<PageNotFound />} />
-          </Route>
-        </Routes>
+            <Route
+              path="competitions/:competition/dashboard"
+              element={<DashboardPage user={user} onLeave={leave} />}
+            />
+            <Route element={<MainFrame user={user} onLeave={leave} />}>
+              <Route
+                index
+                element={
+                  <Competitions teams={user.teams} onTeamCreated={refresh} />
+                }
+              />
+              <Route
+                path="teams/:handle/settings"
+                element={<TeamSettings user={user} onTeamsChanged={refresh} />}
+              />
+              <Route
+                path="teams/:handle/activity"
+                element={<TeamActivityPage teams={user.teams} />}
+              />
+              <Route
+                path="settings"
+                element={<UserSettings user={user} onRenamed={enter} />}
+              />
+              <Route
+                path="system/log"
+                element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
+              />
+              <Route path="*" element={<PageNotFound />} />
+            </Route>
+          </Routes>
+        </PageAnswersContext>
       </LateFailureContext>
     </CompetitionsContext>
   )

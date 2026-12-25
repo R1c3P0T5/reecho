@@ -13,13 +13,13 @@ import { covers, useLoaded } from "@/hooks/use-loaded"
 import type { Loaded } from "@/loaded"
 
 /** Asks for the board first: its cursor then covers the competition too. */
-async function loadContent(id: string) {
+export async function loadCompetitionInformation(id: string) {
   const { cursor, challenges } = await getBoard(id)
   const competition = await getCompetition(id)
   return { competition, challenges, cursor }
 }
 
-type Content = Awaited<ReturnType<typeof loadContent>>
+type Content = Awaited<ReturnType<typeof loadCompetitionInformation>>
 
 /** The server takes the name and the times with every change. */
 function saveCompetition(
@@ -37,7 +37,7 @@ function saveCompetition(
 
 export function useCompetitionInformation(id: string) {
   const { loaded, retry, refresh, refreshFailure, change } = useLoaded(
-    loadContent,
+    loadCompetitionInformation,
     id
   )
   const [lastContent, setLastContent] = useState<Content>()

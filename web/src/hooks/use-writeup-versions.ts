@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react"
 
-import {
-  getWriteupVersions,
-  type RequestError,
-  type WriteupVersionPage,
-} from "@/api"
-import type { Loaded } from "@/loaded"
+import { getWriteupVersions, type RequestError } from "@/api"
+import { useFirstAnswer } from "@/hooks/use-page-answers"
 import { withNewestVersions } from "@/writeup-version-pages"
 
 export const loadNewestVersions = (challengeId: string) =>
@@ -13,9 +9,7 @@ export const loadNewestVersions = (challengeId: string) =>
 
 /** The versions of a writeup, which grow with every new `latest` one. */
 export function useWriteupVersions(challengeId: string, latest: number) {
-  const [loaded, setLoaded] = useState<Loaded<WriteupVersionPage>>({
-    state: "loading",
-  })
+  const [loaded, setLoaded] = useFirstAnswer(loadNewestVersions, challengeId)
   const [attempt, setAttempt] = useState(0)
   const [failure, setFailure] = useState<RequestError>()
   const [pending, setPending] = useState(false)

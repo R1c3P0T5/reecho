@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { getMe, onSessionError, type RequestError, type User } from "@/api"
 import { endDraftSession, removeDrafts } from "@/drafts"
 import { useAnyTeamEvents } from "@/hooks/use-team-events"
+import { sessionUser, setSessionUser } from "@/session-user"
 import { holdUploads, keepUploadsOf, removeUploads } from "@/uploads"
 
 const membershipEvents = ["team_changed", "member_changed"] as const
@@ -24,12 +25,11 @@ function endSession(session: Session): Session {
 export function useSession() {
   const [session, setSession] = useState<Session>({ state: "checking" })
   const latestCheck = useRef(0)
-  const userId = useRef<User["id"]>(undefined)
 
-  const changeUser = useCallback((id?: User["id"]) => {
-    if (id !== userId.current) endDraftSession()
-    userId.current = id
-    if (id) keepUploadsOf(id)
+  const changeUser = useCallback((user?: User) => {
+    if (user?.id !== sessionUser()?.id) endDraftSession()
+    setSessionUser(user)
+    if (user) keepUploadsOf(user.id)
   }, [])
 
   const check = useCallback(
@@ -41,7 +41,7 @@ export function useSession() {
       try {
         const user = await getMe()
         // An answer that a newer check has overtaken tells nothing about the session.
-        if (started === latestCheck.current) changeUser(user.id)
+        if (started === latestCheck.current) changeUser(user)
         settle(() => ({ state: "logged-in", user }))
       } catch (error) {
         const failure = error as RequestError
@@ -104,7 +104,7 @@ export function useSession() {
       refresh()
     },
     enter: (user: User) => {
-      changeUser(user.id)
+      changeUser(user)
       replace({ state: "logged-in", user })
     },
     leave: () => {

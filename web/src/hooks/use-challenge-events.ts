@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react"
 
 import {
-  type EventPage,
   type FullChallenge,
   getChallengeEvents,
   type RequestError,
 } from "@/api"
 import { withNewest, withOlder } from "@/challenge-events"
-import type { Loaded } from "@/loaded"
+import { useFirstAnswer } from "@/hooks/use-page-answers"
 
 const newestCount = 20
 const olderCount = 50
@@ -18,7 +17,7 @@ export const loadNewestEvents = (challengeId: string) =>
 /** Asks for new events whenever the page has a new answer for the challenge. */
 export function useChallengeEvents(challenge: FullChallenge) {
   const { id } = challenge
-  const [loaded, setLoaded] = useState<Loaded<EventPage>>({ state: "loading" })
+  const [loaded, setLoaded] = useFirstAnswer(loadNewestEvents, id)
   const [attempt, setAttempt] = useState(0)
   const [failure, setFailure] = useState<RequestError>()
   const [pending, setPending] = useState(false)

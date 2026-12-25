@@ -25,13 +25,14 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
   const isCaptain = team.role === "captain"
 
   async function forgetTeam() {
-    navigate("/", { replace: true })
+    // Without the team, this page would not exist.
+    await navigate("/", { replace: true })
     await onTeamsChanged()
   }
 
   async function showEditedTeam(newHandle: string) {
     if (newHandle !== handle) {
-      navigate(teamSettingsPath(newHandle), {
+      await navigate(teamSettingsPath(newHandle), {
         replace: true,
         state: { editedTeamId: team?.id },
       })
