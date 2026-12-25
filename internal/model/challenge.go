@@ -57,12 +57,13 @@ type BoardChallenge struct {
 }
 
 type BoardCompetition struct {
-	ID       string     `json:"id"`
-	TeamID   string     `json:"team"`
-	Handle   string     `json:"handle"`
-	Name     string     `json:"name"`
-	StartsAt *time.Time `json:"starts_at"`
-	EndsAt   *time.Time `json:"ends_at"`
+	ID         string     `json:"id"`
+	TeamID     string     `json:"team"`
+	Handle     string     `json:"handle"`
+	Name       string     `json:"name"`
+	StartsAt   *time.Time `json:"starts_at"`
+	EndsAt     *time.Time `json:"ends_at"`
+	FlagFormat string     `json:"flag_format" doc:"Text for people, not a pattern"`
 }
 
 // Challenge has a version that changes with the name, category, description, connection, hints and files,
