@@ -15,7 +15,7 @@ const saveFlagTool = "save_flag"
 type saveFlagInput struct {
 	Challenge      string         `json:"challenge" jsonschema:"The ID of the challenge"`
 	Text           string         `json:"text" jsonschema:"The whole flag, with its prefix and braces, at most 1000 characters"`
-	BasedOn        []int64        `json:"based_on,omitempty" jsonschema:"The numbers of the findings that it builds on"`
+	BasedOn        []int64        `json:"based_on,omitempty" jsonschema:"The numbers of the findings that it builds on, at most 20"`
 	IdempotencyKey idempotencyKey `json:"idempotency_key,omitempty" jsonschema:"Any text that is new for each flag. Send the same key when you retry"`
 }
 
