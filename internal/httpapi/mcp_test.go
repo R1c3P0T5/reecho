@@ -1142,6 +1142,8 @@ func TestAnnouncementsInPages(t *testing.T) {
 // Line breaks and many linked challenges make the newest announcement larger than the budget of all.
 func TestLargestAnnouncementShown(t *testing.T) {
 	s := newTeamServer(t)
+	// It sorts first when the clock is set back.
+	s.must(t, s.member, "DELETE "+s.ids.Replace("/announcements/{announcement}"), "", nil)
 	ids := []string{s.ids.Replace("{challenge}")}
 	for number := range 200 {
 		var added model.Challenge
