@@ -39,8 +39,16 @@ func replaceInLine(line string, code []codeSpan, replace func(string) (string, b
 			copied = end
 		}
 	}
+	eachDestination(line, code, '!', pictureAddress, substitute)
+	replaced.WriteString(line[copied:])
+	return replaced.String()
+}
+
+// eachDestination passes where each address stands: that of a link definition, and those that pattern finds
+// after the byte opening, outside code spans.
+func eachDestination(line string, code []codeSpan, opening byte, pattern *regexp.Regexp, visit func(start, end int)) {
 	if found := definitionAddress.FindStringSubmatchIndex(line); found != nil {
-		substitute(found[2], found[3])
+		visit(found[2], found[3])
 	}
 	for i := 0; i < len(line); i++ {
 		rest, next := skipCode(code, i)
@@ -51,15 +59,13 @@ func replaceInLine(line string, code []codeSpan, replace func(string) (string, b
 		switch line[i] {
 		case '\\':
 			i++
-		case '!':
-			if found := pictureAddress.FindStringSubmatchIndex(line[i:]); found != nil {
-				substitute(i+found[2], i+found[3])
+		case opening:
+			if found := pattern.FindStringSubmatchIndex(line[i:]); found != nil {
+				visit(i+found[2], i+found[3])
 				i += found[1] - 1
 			}
 		}
 	}
-	replaced.WriteString(line[copied:])
-	return replaced.String()
 }
 
 // addressOf reads a destination as the page does.
