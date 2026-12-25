@@ -6,6 +6,7 @@ import { categoriesOf, knownCategory } from "@/categories"
 import { isUnclaimed } from "@/claims"
 import { BoardSearch } from "@/components/board-search"
 import { FilterMenu } from "@/components/filter-menu"
+import { FilterToggle } from "@/components/filter-toggle"
 import { Button } from "@/components/ui/button"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useNow } from "@/hooks/use-now"
@@ -51,17 +52,12 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
         value={filter.assignee}
         onChange={(assignee) => onChange({ assignee })}
       />
-      <Button
-        variant="outline"
-        aria-pressed={filter.unclaimed !== ""}
-        className="border-input font-normal aria-pressed:border-foreground aria-pressed:bg-secondary"
-        onClick={() => onChange({ unclaimed: filter.unclaimed ? "" : "true" })}
-      >
-        {text.unclaimed}
-        <span className="text-muted-foreground tabular-nums">
-          {challenges.filter((each) => isUnclaimed(each, now)).length}
-        </span>
-      </Button>
+      <FilterToggle
+        label={text.unclaimed}
+        count={challenges.filter((each) => isUnclaimed(each, now)).length}
+        active={filter.unclaimed !== ""}
+        onChange={(active) => onChange({ unclaimed: active ? "true" : "" })}
+      />
       {isFiltering(filter) && (
         <Button variant="ghost" onClick={clear}>
           {text.clearFilters}
