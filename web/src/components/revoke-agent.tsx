@@ -3,7 +3,12 @@ import { useState } from "react"
 import { type Agent, revokeAgent } from "@/api"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
-import { agentsHeadingId, useItemToFocus } from "@/hooks/use-item-to-focus"
+import {
+  agentsHeadingId,
+  itemId,
+  useFocusAfterRemoval,
+  useItemToFocus,
+} from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
@@ -13,6 +18,7 @@ export function RevokeAgent({ agent, onRevoked }: Props) {
   const text = useText()
   const [open, setOpen] = useState(false)
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
+  useFocusAfterRemoval(open, itemId("agent", agent.id), agentsHeadingId)
 
   async function confirm() {
     await revokeAgent(agent.id)
