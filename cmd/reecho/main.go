@@ -26,7 +26,7 @@ func main() {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	root.AddCommand(serveCommand(), passwdCommand())
+	root.AddCommand(serveCommand(), passwdCommand(), backupCommand(), verifyBackupCommand(), restoreCommand())
 	if err := root.ExecuteContext(ctx); err != nil {
 		log.Error("", "%v", err)
 		os.Exit(1)
