@@ -691,6 +691,10 @@ export const zhTW: Text = {
   },
   members: "成員",
   you: "（你）",
+  memberCard: {
+    solved: "本場解題數",
+    filterBoard: "篩選看板",
+  },
   roles: { captain: "隊長", member: "隊員" },
   invitedBy: (user) => `由 ${user} 邀請`,
   makeCaptain: {
