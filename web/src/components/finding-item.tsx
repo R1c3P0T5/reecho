@@ -1,5 +1,6 @@
 import { cn } from "cn"
 import { useRef, useState } from "react"
+import { useLocation } from "react-router"
 
 import type { Finding } from "@/api"
 import { ClosedFindingTitle } from "@/components/closed-finding-title"
@@ -20,12 +21,14 @@ export function FindingItem({ finding, findings, isSelected }: Props) {
     openCommentForms.includes(number) ||
     edited.has(number) ||
     questions.has(number)
-  const isTargeted = hasForm || isSelected
-  const [isExpanded, setIsExpanded] = useState(isTargeted)
-  const [wasTargeted, setWasTargeted] = useState(isTargeted)
-  if (wasTargeted !== isTargeted) {
-    setWasTargeted(isTargeted)
-    if (isTargeted) setIsExpanded(true)
+  const { key } = useLocation()
+  // A link to it counts again each time that it is followed.
+  const target = isSelected ? key : hasForm
+  const [isExpanded, setIsExpanded] = useState(Boolean(target))
+  const [seenTarget, setSeenTarget] = useState(target)
+  if (seenTarget !== target) {
+    setSeenTarget(target)
+    if (target) setIsExpanded(true)
   }
   const article = useRef<HTMLElement>(null)
   // It leaves the list once it is closed or the filter hides it.
