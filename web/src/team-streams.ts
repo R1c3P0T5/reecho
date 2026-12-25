@@ -45,6 +45,8 @@ export type TeamEvent = {
   /** The ID of the challenge that the event is about. */
   challenge?: string | null
   actor?: Actor
+  /** The number of the notification that the user got for the event. */
+  notification?: number
 }
 
 export type TabReport = { teamIds: string[]; visible: boolean }
@@ -168,8 +170,12 @@ export class TeamStreams {
         retryMs = firstRetryMs
       }
       source.onmessage = ({ data, lastEventId }) => {
-        const { type, competition, challenge, actor } = JSON.parse(data)
-        receive({ type, competition, challenge, actor }, lastEventId)
+        const { type, competition, challenge, actor, notification } =
+          JSON.parse(data)
+        receive(
+          { type, competition, challenge, actor, notification },
+          lastEventId
+        )
       }
       source.addEventListener("reset", ({ lastEventId }) =>
         receive(

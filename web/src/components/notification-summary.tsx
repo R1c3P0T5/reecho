@@ -1,0 +1,25 @@
+import type { UserNotification } from "@/api"
+import { EventSummary } from "@/components/event-summary"
+import { useText } from "@/i18n/language"
+
+/** Tells what the actor did. Stands after the name of the actor. */
+export function NotificationSummary({
+  notification: { event },
+}: {
+  notification: UserNotification
+}) {
+  const text = useText().notifications
+  switch (event.type) {
+    // Addressed to the reader, which the sentences of a challenge page are not.
+    case "commented": {
+      const { finding } = event.data
+      return finding ? text.mentionedYouOn(`#${finding}`) : text.mentionedYou
+    }
+    case "assigned":
+      return text.assignedYou
+    case "challenges_imported":
+      return text.imported(event.data.count)
+    default:
+      return <EventSummary event={event} />
+  }
+}

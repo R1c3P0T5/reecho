@@ -571,6 +571,35 @@ export type ChallengeEvent = {
     }
 )
 
+/** Tells a user about one event. */
+export type UserNotification = {
+  /** Grows with each notification of the user, whatever the team. */
+  number: number
+  read: boolean
+  team: { id: string; handle: string; name: string }
+  /** Null when the competition is deleted. */
+  competition: { id: string; handle: string; name: string } | null
+  /** Null when the event is about several challenges. */
+  challenge: { id: string; name: string; deleted: boolean } | null
+  event:
+    | ChallengeEvent
+    | {
+        seq: number
+        actor: EventActor
+        at: string
+        type: "challenges_imported"
+        data: { count: number }
+      }
+}
+
+/** The newest first. */
+export type NotificationPage = {
+  /** Of every page and every team. */
+  unread: number
+  notifications: UserNotification[]
+  more: boolean
+}
+
 /** The newest event first. */
 export type EventPage = { events: ChallengeEvent[]; more: boolean }
 
@@ -802,6 +831,21 @@ async function requestDeletion(path: string) {
     if (!isGone(error)) throw error
   }
 }
+
+/** Gives the newest notifications, or those before the number `before`. */
+export const getNotifications = (before?: number) =>
+  requestJson<NotificationPage>(
+    "GET",
+    before ? `/me/notifications?before=${before}` : "/me/notifications"
+  )
+
+export const readNotification = (number: number) =>
+  requestJson<{ unread: number }>("PUT", `/me/notifications/${number}/read`)
+
+export const readNotificationsUpTo = (number: number) =>
+  requestJson<{ unread: number }>("PUT", "/me/notifications/read", {
+    up_to: number,
+  })
 
 /** Gives the newest events, or those before the event with the ID `before`. */
 export const getSystemLog = (before?: number) =>
