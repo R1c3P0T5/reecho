@@ -268,6 +268,11 @@ If it is lost while credentials are stored, Reecho logs that, uses none of them,
 Reecho only reads: it submits no flag and unlocks no hint.
 CTFd records that the account opened every challenge that a sync reads.
 
+Descriptions and hints can have HTML in them, as on CTFd.
+The web page shows its structure and formatting, runs no script, applies no style and loads no image or frame: it links to their addresses.
+A link without a host leads to the file stored here, or else to CTFd.
+"View source" shows the text as the organizers wrote it, which the API and MCP always return.
+
 A sync stores the files as attachments with the source `challenge`, under the limits of an upload.
 It downloads a file once and takes one at another path for a new one, as CTFd gives every upload its own path.
 A requested sync also asks CTFd whether a stored file has changed under its path.
