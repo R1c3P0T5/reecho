@@ -14,6 +14,7 @@ import { CollapsedColumn } from "@/components/collapsed-column"
 import { DraggedCard } from "@/components/dragged-card"
 import { DropPlaceholder } from "@/components/drop-placeholder"
 import { MoveDialogs } from "@/components/move-dialogs"
+import { OthersMoves } from "@/components/others-moves"
 import { StateTabs } from "@/components/state-tabs"
 import type { BoardView } from "@/hooks/use-board-view"
 import { useCardDrag } from "@/hooks/use-card-drag"
@@ -27,6 +28,7 @@ import {
   collapseButtonId,
   useColumnCollapse,
 } from "@/hooks/use-column-collapse"
+import { useCompetition } from "@/hooks/use-competition"
 import { useFrozenValue } from "@/hooks/use-frozen-value"
 import { useKeptScroll } from "@/hooks/use-kept-scroll"
 import { useMoves } from "@/hooks/use-moves"
@@ -57,9 +59,14 @@ export function BoardColumns({
   whenEmpty,
 }: Props) {
   const text = useText()
+  const { competition, board } = useCompetition()
   const { drag, draggedCard, handle } = useCardDrag(drop)
-  // A card must not change its place under the pointer.
-  const challenges = useFrozenValue(matching, drag !== undefined)
+  const beforeDrag = useFrozenValue(matching, drag !== undefined)
+  // The held card stays as it was picked up, which the drop compares with.
+  const held = beforeDrag.find(({ id }) => id === drag?.challengeId)
+  const challenges = held
+    ? [...matching.filter(({ id }) => id !== held.id), held]
+    : matching
   const { shownState, show, follow } = view
   const { isCollapsed, toggle } = useColumnCollapse()
   const [outcome, setOutcome] = useState("")
@@ -223,6 +230,15 @@ export function BoardColumns({
       )}
       {dragged && drag?.origin && (
         <DraggedCard ref={draggedCard} challenge={dragged} from={drag.origin} />
+      )}
+      {board.loaded.state === "loaded" && (
+        <OthersMoves
+          key={competition.id}
+          teamId={competition.team}
+          cursor={board.loaded.value.cursor}
+          challenges={all}
+          heldId={drag?.challengeId}
+        />
       )}
       <MoveDialogs
         moves={moves}

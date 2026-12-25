@@ -1,10 +1,8 @@
 import { cn } from "cn"
-import { CableIcon, SquareTerminalIcon, UserIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
-import { actorName } from "@/actors"
 import type { EventActor } from "@/api"
-import { ActorLabel } from "@/components/actor-label"
+import { EventActorLabel } from "@/components/event-actor-label"
 import { TimeSince } from "@/components/time-since"
 import { useText } from "@/i18n/language"
 
@@ -14,11 +12,6 @@ type Props = {
   /** What else there is to know, in spans and buttons. */
   children?: ReactNode
   className?: string
-}
-
-const iconOf = ({ client, system }: EventActor) => {
-  if (system) return CableIcon
-  return client ? SquareTerminalIcon : UserIcon
 }
 
 /** Who wrote something, and when. */
@@ -31,7 +24,7 @@ export function Byline({ actor, at, children, className }: Props) {
         className
       )}
     >
-      <ActorLabel Icon={iconOf(actor)} name={actorName(actor)} />
+      <EventActorLabel actor={actor} />
       <TimeSince time={at} phrase={text.ago} />
       {children}
     </p>
