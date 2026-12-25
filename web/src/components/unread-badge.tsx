@@ -2,6 +2,9 @@ import { cn } from "cn"
 
 const maxShown = 99
 
+export const shownCount = (count: number) =>
+  count > maxShown ? `${maxShown}+` : `${count}`
+
 /** A count for the eye. The element around it says it in words. */
 export function UnreadBadge({
   count,
@@ -18,7 +21,7 @@ export function UnreadBadge({
         className
       )}
     >
-      {count > maxShown ? `${maxShown}+` : count}
+      {shownCount(count)}
     </span>
   )
 }
