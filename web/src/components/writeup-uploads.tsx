@@ -93,7 +93,10 @@ export function WriteupUploads({ challenge, isSaving, children }: Props) {
     add(files)
   }
 
-  const { isOver, handlers } = useFileDrop(add, isDisabled)
+  const { isOver, handlers } = useFileDrop(
+    (data) => add(filesOf(data)),
+    isDisabled
+  )
 
   return (
     <div ref={area} className="flex min-w-0 flex-col gap-2">

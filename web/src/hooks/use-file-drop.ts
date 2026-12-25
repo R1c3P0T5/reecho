@@ -17,7 +17,7 @@ export function filesOf({ items }: DataTransfer): PickedFile[] {
 
 /** Takes files that are dragged onto an element. */
 export function useFileDrop(
-  onFiles: (files: PickedFile[]) => void,
+  onDropped: (data: DataTransfer) => void,
   disabled: boolean
 ) {
   const [isOver, setIsOver] = useState(false)
@@ -37,7 +37,7 @@ export function useFileDrop(
       if (disabled || !carriesFiles(event)) return
       event.preventDefault()
       setIsOver(false)
-      onFiles(filesOf(event.dataTransfer))
+      onDropped(event.dataTransfer)
     },
   }
   return { isOver, handlers }

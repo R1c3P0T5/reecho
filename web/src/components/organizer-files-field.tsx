@@ -5,7 +5,7 @@ import { type Attachment, maxAttachmentBytes } from "@/api"
 import { FileName } from "@/components/file-name"
 import { Button } from "@/components/ui/button"
 import { UploadButton } from "@/components/upload-button"
-import { useFileDrop } from "@/hooks/use-file-drop"
+import { filesOf, useFileDrop } from "@/hooks/use-file-drop"
 import { useRefuseStrayDrops } from "@/hooks/use-refuse-stray-drops"
 import { describeUploadFailure } from "@/i18n/describe-upload-failure"
 import { formatSize } from "@/i18n/format-size"
@@ -50,7 +50,7 @@ export function OrganizerFilesField({
       ),
       ...picked,
     ])
-  const { isOver, handlers } = useFileDrop(add, false)
+  const { isOver, handlers } = useFileDrop((data) => add(filesOf(data)), false)
   useRefuseStrayDrops()
   const remove = (removed: PickedFile) => {
     addButton.current?.focus()
