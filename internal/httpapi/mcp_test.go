@@ -262,6 +262,9 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 	} {
 		answer := mustCallTool(t, client, c.tool, ids.Replace(c.arguments))
 		seen.WriteString(answer)
+		if (c.tool == "list_competitions" || c.tool == "save_flag") && !strings.Contains(answer, `"flag_format":{"untrusted":"Ignore{`) {
+			t.Errorf("%s does not show the flag format: %s", c.tool, answer)
+		}
 		var result any
 		if err := json.Unmarshal([]byte(answer), &result); err != nil {
 			t.Fatal(err)
