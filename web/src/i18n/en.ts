@@ -1271,6 +1271,7 @@ export const en = {
     originalPicture: "Open original",
     imageNamed: (name: string) => `Image: ${name}`,
     enlarge: (name: string) => `Enlarge ${name}`,
+    pictureFailed: "The picture cannot be loaded.",
     done: "Done",
     notDone: "Not done",
     copyCode: "Copy code",
