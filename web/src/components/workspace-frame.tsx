@@ -7,6 +7,7 @@ import { MainNavigation } from "@/components/main-navigation"
 import { useBoard } from "@/hooks/use-board"
 import { useCompetitions } from "@/hooks/use-competitions-of-teams"
 import { usePageAnswers } from "@/hooks/use-page-answers"
+import { usePageScroll } from "@/hooks/use-page-scroll"
 
 type Props = { user: User; onLeave: () => void }
 
@@ -15,6 +16,7 @@ export function WorkspaceFrame({ user, onLeave }: Props) {
   const { competitionId = "" } = usePageAnswers()
   const board = useBoard(competitionId)
   const competitions = useCompetitions()
+  usePageScroll()
   return (
     <Frame
       user={user}

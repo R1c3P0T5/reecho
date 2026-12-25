@@ -3,6 +3,7 @@ import { ChevronsRightLeftIcon } from "lucide-react"
 import { Children, type ReactNode, useId } from "react"
 
 import type { ChallengeState } from "@/api"
+import { ColumnCards } from "@/components/column-cards"
 import { StateLabel } from "@/components/state-label"
 import { Button } from "@/components/ui/button"
 import { collapseButtonId } from "@/hooks/use-column-collapse"
@@ -53,9 +54,7 @@ export function BoardColumn({
         </Button>
       </header>
       {Children.count(children) > 0 ? (
-        <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-4">
-          {children}
-        </ul>
+        <ColumnCards state={state}>{children}</ColumnCards>
       ) : (
         <p className="px-1 py-2 text-muted-foreground">{text.noCards}</p>
       )}
