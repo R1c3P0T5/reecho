@@ -70,10 +70,22 @@ func insertFinding(
 	if err := tx.CreateFinding(challenge, draft); err != nil {
 		return 0, err
 	}
-	if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
+	if err := recordFinding(tx, actor, challenge, model.EventFindingAdded, draft.Number); err != nil {
 		return 0, err
 	}
-	return draft.Number, recordFinding(tx, actor, challenge, model.EventFindingAdded, draft.Number)
+	return draft.Number, continueWork(tx, actor, challenge)
+}
+
+// continueWork renews the claim of the actor, or makes one on a challenge that is not finished.
+func continueWork(tx *store.Tx, actor Actor, challenge model.Challenge) error {
+	claimed := slices.ContainsFunc(challenge.Claims, func(c model.Claim) bool {
+		return c.EndedAt == nil && c.Actor.Is(actor.author())
+	})
+	if claimed || isFinished(challenge.State) {
+		return tx.RestartClaim(challenge.ID, actor.author())
+	}
+	_, _, err := claimChallenge(tx, actor, challenge, nil, nil, nil)
+	return err
 }
 
 // EditFinding refuses a judged finding, because its verdict would then be about other content.

@@ -386,8 +386,9 @@ func TestClaimOnFinding(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if claims := board.Challenges[0].Claims; len(claims) != 1 || claims[0].Finding != nil {
-		t.Errorf("the board shows %+v, want one claim on the whole challenge", claims)
+	claims := slices.DeleteFunc(board.Challenges[0].Claims, func(c model.Claim) bool { return !c.Actor.Is(member.author()) })
+	if len(claims) != 1 || claims[0].Finding != nil {
+		t.Errorf("the board shows %+v, want one claim of the member on the whole challenge", claims)
 	}
 }
 
