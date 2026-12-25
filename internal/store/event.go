@@ -50,6 +50,33 @@ func (t *Tx) ChallengeEventsAfter(
 		"ORDER BY e.seq LIMIT ?", teamID, challengeID, seq, scope, scope, limit)
 }
 
+// isUnseen takes the challenge, the last seq that the agent received, the agent and the types as a JSON array.
+const isUnseen = `WHERE e.challenge_id = ? AND e.seq > ? AND e.agent_id IS NOT ?
+	AND e.type IN (SELECT value FROM json_each(?)) `
+
+// UnseenEvents returns the oldest events of the types after the seq that the agent did not cause itself.
+func (t *Tx) UnseenEvents(
+	challengeID, agentID string, seq int64, types []model.EventType, limit int,
+) ([]model.Event, error) {
+	encoded, err := json.Marshal(types)
+	if err != nil {
+		return nil, err
+	}
+	return list(t, scanEvent, selectEvents+isUnseen+"ORDER BY e.seq LIMIT ?",
+		challengeID, seq, agentID, string(encoded), limit)
+}
+
+func (t *Tx) CountUnseenEvents(
+	challengeID, agentID string, seq int64, types []model.EventType,
+) (count int, err error) {
+	encoded, err := json.Marshal(types)
+	if err != nil {
+		return 0, err
+	}
+	err = t.row("SELECT count(*) FROM events e "+isUnseen, challengeID, seq, agentID, string(encoded)).Scan(&count)
+	return count, err
+}
+
 func (t *Tx) ChallengeEventsBefore(challengeID string, seq int64, limit int) ([]model.Event, error) {
 	return list(t, scanEvent, selectEvents+"WHERE e.challenge_id = ? AND e.seq < ? ORDER BY e.seq DESC LIMIT ?",
 		challengeID, seq, limit)
