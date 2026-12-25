@@ -1,6 +1,7 @@
 import { useCallback } from "react"
 
 import { getWriteup, saveWriteup } from "@/api"
+import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 
@@ -20,5 +21,8 @@ export function useWriteup(challengeId: string, teamId: string) {
     },
     [challengeId, change]
   )
-  return { ...control, save }
+  // Someone may be reading or editing it, so it stays on the page.
+  const loaded = useLastLoaded(control.loaded)
+
+  return { ...control, loaded, save }
 }

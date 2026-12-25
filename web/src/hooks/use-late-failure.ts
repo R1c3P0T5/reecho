@@ -28,12 +28,16 @@ export const enteredFields = (
 /** Lists the input, which the notice can show. Never a flag, nor a note on one. */
 export type EnteredInput = (text: Text) => EnteredField[]
 
+export type LinkedPage = { path: string; label: (text: Text) => string }
+
 /** What could not be created has only a name. */
 export type LateChange = {
   item: { name: string }
   failure: RequestError
   aboutInput?: InputNotice
   input?: EnteredInput
+  /** Where the input waits. */
+  page?: LinkedPage
 }
 
 type LateFailures = {
@@ -78,10 +82,17 @@ export function useLateFailure() {
       item: LateChange["item"],
       error: unknown,
       aboutInput?: InputNotice,
-      input?: EnteredInput
+      input?: EnteredInput,
+      page?: LinkedPage
     ) => {
       if (isMounted.current) return false
-      report({ item, failure: error as RequestError, aboutInput, input })
+      report({
+        item,
+        failure: error as RequestError,
+        aboutInput,
+        input,
+        page,
+      })
       return true
     },
     [report, isMounted]

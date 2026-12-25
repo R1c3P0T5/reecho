@@ -1,5 +1,8 @@
+import { cn } from "cn"
+import { Link } from "react-router"
+
 import { NoticeCard, type NoticeProps } from "@/components/notice-card"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { EnteredInput, LateChange } from "@/hooks/use-late-failure"
 import { describeFailure } from "@/i18n/describe-failure"
@@ -12,7 +15,7 @@ type Props = Omit<NoticeProps, "children"> & {
 
 export function LateFailureCard({ change, onShowInput, ...notice }: Props) {
   const text = useText()
-  const { item, failure, aboutInput, input } = change
+  const { item, failure, aboutInput, input, page } = change
   const about = aboutInput?.(text)
   const reason =
     failure.code === "version_conflict"
@@ -33,6 +36,19 @@ export function LateFailureCard({ change, onShowInput, ...notice }: Props) {
         >
           {text.showInput}
         </Button>
+      )}
+      {page && (
+        <Link
+          to={page.path}
+          // Opens the form, also when the page is already shown.
+          state={{ isWriting: true }}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "mt-2 border-input"
+          )}
+        >
+          {page.label(text)}
+        </Link>
       )}
     </NoticeCard>
   )

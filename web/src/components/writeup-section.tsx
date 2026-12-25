@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Link } from "react-router"
 
 import type { FullChallenge } from "@/api"
@@ -15,14 +16,16 @@ export function WriteupSection({ challenge }: { challenge: FullChallenge }) {
     <TitledSection
       title={text.title}
       action={
-        writeup && (
-          <Link
-            to={writeupPath(challenge.id)}
-            className={`${buttonVariants({ variant: "outline", size: "sm" })} border-input max-md:min-h-10`}
-          >
-            {text.read}
-          </Link>
-        )
+        <Link
+          to={writeupPath(challenge.id)}
+          state={writeup ? undefined : { isWriting: true }}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "sm" }),
+            "border-input max-md:min-h-10"
+          )}
+        >
+          {writeup ? text.read : text.write}
+        </Link>
       }
     >
       {writeup ? (

@@ -2,7 +2,7 @@ import { Field } from "@base-ui/react/field"
 import { cn } from "cn"
 import { type KeyboardEvent, useRef, useState } from "react"
 
-import { Markdown } from "@/components/markdown"
+import { Markdown, type MarkdownVariant } from "@/components/markdown"
 import { MarkdownToolbar } from "@/components/markdown-toolbar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
@@ -17,6 +17,8 @@ type Props = {
   required: boolean
   /** The level of the heading that the text belongs to. */
   headingsBelow: number
+  /** How the preview shows the text. */
+  variant?: MarkdownVariant
 }
 
 /** The control of a form field. */
@@ -25,6 +27,7 @@ export function MarkdownEditor({
   onChange,
   required,
   headingsBelow,
+  variant,
 }: Props) {
   const text = useText().editor
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -103,7 +106,9 @@ export function MarkdownEditor({
         className="max-h-[50dvh] min-h-32 overflow-y-auto rounded-lg border px-2.5 py-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {value.trim() ? (
-          <Markdown headingsBelow={headingsBelow}>{value}</Markdown>
+          <Markdown variant={variant} headingsBelow={headingsBelow}>
+            {value}
+          </Markdown>
         ) : (
           <p className="text-muted-foreground">{text.empty}</p>
         )}

@@ -3,7 +3,11 @@ import { useEffect, useState } from "react"
 import { RequestError } from "@/api"
 import { type Conflict, changesBetween, conflictOf, type Fields } from "@/edits"
 import { useDraft } from "@/hooks/use-draft"
-import { type EnteredField, useLateFailure } from "@/hooks/use-late-failure"
+import {
+  type EnteredField,
+  type LinkedPage,
+  useLateFailure,
+} from "@/hooks/use-late-failure"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import type { Text } from "@/i18n/en"
 
@@ -25,8 +29,8 @@ type Options<Details, Item> = {
   subject: string
   /** Names the form. */
   title: (text: Text) => string
-  /** Lists the changes as the user entered them. */
-  describe: (changes: Partial<Details>, text: Text) => EnteredField[]
+  /** Lists the changes as the user entered them, for a notice that can show them. */
+  describe?: (changes: Partial<Details>, text: Text) => EnteredField[]
   item: Item
   fields: Fields<Details>
   load: () => Promise<Item>
@@ -36,6 +40,11 @@ type Options<Details, Item> = {
     changes: Partial<Details>,
     base: Item
   ) => Promise<void>
+  /**
+   * Set when the input is kept as typed, and outlives the form until its caller forgets it.
+   * A late failure leads to this page and leaves the draft, which can hold newer words.
+   */
+  draftPage?: LinkedPage
 }
 
 /** Edits an item. After a conflict, the edit goes on from the current item and keeps what the user changed. */
@@ -48,6 +57,7 @@ export function useEdit<Details, Item extends Details & { version: number }>({
   fields,
   load,
   onSave,
+  draftPage,
 }: Options<Details, Item>) {
   const draft = useDraft<Draft<Details, Item>>(subject)
   const [editing, setEditing] = useState<Editing<Details, Item>>(() => {
@@ -59,7 +69,11 @@ export function useEdit<Details, Item extends Details & { version: number }>({
   const takeOverLate = useLateFailure()
   const forgetDraft = useStableCallback(draft.forget)
   // A failure that comes later keeps it again, also while the next form is open.
-  useEffect(() => forgetDraft, [forgetDraft])
+  const keepsAsTyped = draftPage !== undefined
+  useEffect(
+    () => (keepsAsTyped ? undefined : forgetDraft),
+    [keepsAsTyped, forgetDraft]
+  )
 
   /** Goes on from the current item with what the user changed. */
   function continued(
@@ -105,9 +119,11 @@ export function useEdit<Details, Item extends Details & { version: number }>({
         pageItem,
         error,
         isKept ? (text) => text.inputKept(text.quoted(title(text))) : undefined,
-        (text) => describe(changesBetween(fields, base, entered), text)
+        describe &&
+          ((text) => describe(changesBetween(fields, base, entered), text)),
+        isKept ? draftPage : undefined
       )
-      if (isLate && isKept) draft.keep({ base, entered })
+      if (isLate && isKept && !draftPage) draft.keep({ base, entered })
       return isLate
     }
     try {
@@ -121,5 +137,7 @@ export function useEdit<Details, Item extends Details & { version: number }>({
     }
   }
 
-  return { ...editing, save }
+  const keep = (entered: Details) => draft.keep({ base: editing.base, entered })
+
+  return { ...editing, save, keep, forget: forgetDraft }
 }

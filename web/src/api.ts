@@ -375,6 +375,8 @@ export const maxWriteupBytes = 64 * 1024
 
 export type WriteupVersion = { version: number; actor: Actor; at: string }
 
+export type WriteupDetails = Pick<Writeup, "text">
+
 /** Before the first write, the version is 0, the text is empty, and it has no actor or time. */
 export type Writeup = {
   version: number
