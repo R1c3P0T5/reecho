@@ -32,6 +32,11 @@ func TestCloseHTML(t *testing.T) {
 		"<?php\necho 1;":                                  "<?php\necho 1;\n?>",
 		"<details>\n\n```\nx":                             "<details>\n\n```\nx\n```\n\n</details>",
 		"```\n<details>\n```":                             "```\n<details>\n```",
+		// An open element, comment and fence, in each order.
+		"<details>\n\n<!--\n\n```\nx":    "<details>\n\n&lt;!--\n\n```\nx\n```\n\n</details>",
+		"<!--\n<details>\n\n```\nx":      "&lt;!--\n<details>\n\n```\nx\n```\n\n</details>",
+		"<details>\n\n```\n<!--":         "<details>\n\n```\n<!--\n```\n\n</details>",
+		"<details>\n\n<!--\n\n<!--\n~~~": "<details>\n\n&lt;!--\n\n&lt;!--\n~~~\n~~~\n\n</details>",
 	} {
 		if got := closeHTML(text + "\n"); got != want+"\n" {
 			t.Errorf("%q became %q, want %q", text, got, want)
