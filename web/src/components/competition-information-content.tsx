@@ -1,12 +1,13 @@
 import { cn } from "cn"
 import { PencilIcon } from "lucide-react"
-import { useEffect, useId, useState } from "react"
-import { useLocation, useNavigate } from "react-router"
+import { useId, useState } from "react"
+import { useNavigate } from "react-router"
 
 import type { FullCompetition } from "@/api"
 import { changesCompetition } from "@/board-events"
 import { CompetitionFacts, hasFacts } from "@/components/competition-facts"
 import { CompetitionLinks, hasLinks } from "@/components/competition-links"
+import { DeleteCompetition } from "@/components/delete-competition"
 import { EditCompetition } from "@/components/edit-competition"
 import { FlagFormat } from "@/components/flag-format"
 import { InPlaceForm } from "@/components/in-place-form"
@@ -19,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { CompetitionInformationControl } from "@/hooks/use-competition-information"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
+import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -39,7 +41,9 @@ export function CompetitionInformationContent({ competition, control }: Props) {
   const { name, flag_format, description } = competition
   const facts = hasFacts(competition)
   const links = hasLinks(competition)
-  const [isEditing, setIsEditing] = useEditingFromLink()
+  const [isEditing, setIsEditing] = useState(false)
+  const { isCaptain } = useViewer()
+  const navigate = useNavigate()
   const editId = useId()
   const isSplit = Boolean(description) && (facts || links)
   return (
@@ -62,7 +66,13 @@ export function CompetitionInformationContent({ competition, control }: Props) {
           )}
         </div>
         {!isEditing && (
-          <fieldset disabled={isDeleted}>
+          <fieldset disabled={isDeleted} className="flex gap-2">
+            {isCaptain && (
+              <DeleteCompetition
+                competition={competition}
+                onDeleted={() => navigate("/", { replace: true })}
+              />
+            )}
             <Button
               id={editId}
               variant="outline"
@@ -123,18 +133,4 @@ export function CompetitionInformationContent({ competition, control }: Props) {
       )}
     </PageContent>
   )
-}
-
-/** Starts the edit for a link that asks for it, but not again after a reload. */
-function useEditingFromLink() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const isAsked = location.state?.editing === true
-  const [isEditing, setIsEditing] = useState(isAsked)
-  useEffect(() => {
-    if (!isAsked) return
-    setIsEditing(true)
-    navigate(location, { replace: true, state: null })
-  }, [isAsked, location, navigate])
-  return [isEditing, setIsEditing] as const
 }
