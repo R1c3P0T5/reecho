@@ -36,13 +36,17 @@ type Store struct {
 	removals sync.WaitGroup
 	removing sync.Mutex
 	closed   atomic.Bool
+
+	holding sync.Mutex
+	// held counts the uploads that keep Remove away from content.
+	held map[Hash]int
 }
 
 func Open(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return &Store{dir: dir}, nil
+	return &Store{dir: dir, held: map[Hash]int{}}, nil
 }
 
 // Close waits for the file that is being deleted. RemoveTemporary deletes the others after the next start.
@@ -58,6 +62,7 @@ type Upload struct {
 	store     *Store
 	path      string
 	committed bool
+	holds     bool
 }
 
 // Receive never holds the content in memory. It returns ErrTooLarge for content of more than maxBytes.
@@ -91,6 +96,31 @@ func (s *Store) Receive(content io.Reader, maxBytes int64) (upload *Upload, err 
 
 // Commit takes the same steps for new content and for content that is there already, so that its time tells neither.
 func (u *Upload) Commit() error {
+	if err := u.moveIntoPlace(); err != nil {
+		return err
+	}
+	return syncDir(u.store.dir)
+}
+
+// CommitAll commits uploads before a row names their content, and syncs the directory once.
+// Remove leaves the content alone until Discard.
+func (s *Store) CommitAll(uploads []*Upload) error {
+	if len(uploads) == 0 {
+		return nil
+	}
+	for _, u := range uploads {
+		s.holding.Lock()
+		s.held[u.Hash]++
+		s.holding.Unlock()
+		u.holds = true
+		if err := u.moveIntoPlace(); err != nil {
+			return err
+		}
+	}
+	return syncDir(s.dir)
+}
+
+func (u *Upload) moveIntoPlace() error {
 	content := u.store.path(u.Hash)
 	u.committed = true
 	if there, err := os.Stat(content); err == nil && there.Mode().IsRegular() && there.Size() == u.Size {
@@ -101,17 +131,29 @@ func (u *Upload) Commit() error {
 		return err
 	}
 	u.path = ""
-	return syncDir(u.store.dir)
+	return nil
 }
 
-// Committed is true once Commit was called, even if it failed halfway.
+// Committed is true once a commit was tried, even if it failed halfway.
 func (u *Upload) Committed() bool { return u.committed }
 
-// Discard does nothing after a successful Commit.
+// Discard ends the upload. Content that was committed stays.
 func (u *Upload) Discard() {
+	if u.holds {
+		u.holds = false
+		u.store.release(u.Hash)
+	}
 	if u.path != "" {
 		_ = os.Remove(u.path)
 		u.path = ""
+	}
+}
+
+func (s *Store) release(hash Hash) {
+	s.holding.Lock()
+	defer s.holding.Unlock()
+	if s.held[hash]--; s.held[hash] == 0 {
+		delete(s.held, hash)
 	}
 }
 
@@ -122,7 +164,13 @@ func (s *Store) Open(hash Hash) (*os.File, error) {
 }
 
 // Remove takes the content away at once and deletes its file in the background.
+// It does nothing while an upload of CommitAll holds the content, whose owner then removes what no row names.
 func (s *Store) Remove(hash Hash) error {
+	s.holding.Lock()
+	defer s.holding.Unlock()
+	if s.held[hash] > 0 {
+		return nil
+	}
 	err := s.remove(s.path(hash))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil

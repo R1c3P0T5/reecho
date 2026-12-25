@@ -104,3 +104,31 @@ func TestRemovalDoesNotWaitForDeletion(t *testing.T) {
 		t.Errorf("%q are left after the deletion", left)
 	}
 }
+
+func TestRemoveSparesHeldContent(t *testing.T) {
+	s, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	upload, err := s.Receive(strings.NewReader("content"), 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CommitAll([]*Upload{upload}); err != nil {
+		t.Fatal(err)
+	}
+	for _, isHeld := range []bool{true, false} {
+		if err := s.Remove(upload.Hash); err != nil {
+			t.Fatal(err)
+		}
+		file, err := s.Open(upload.Hash)
+		if isHeld != (err == nil) {
+			t.Errorf("after the removal of content with held %t, opening it got %v", isHeld, err)
+		}
+		if err == nil {
+			_ = file.Close()
+		}
+		upload.Discard()
+	}
+	s.removals.Wait()
+}
