@@ -1,12 +1,15 @@
 package service
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"net/netip"
 	"sync"
 	"time"
+
+	"github.com/alexedwards/argon2id"
 
 	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/ctfd"
@@ -18,11 +21,12 @@ import (
 var ErrStopping = errors.New("the server is stopping")
 
 type Service struct {
-	store     *store.Store
-	files     *blob.Store
-	hashSlots chan struct{}
-	streams   concurrencyLimiter
-	uploads   concurrencyLimiter
+	store      *store.Store
+	files      *blob.Store
+	hashSlots  chan struct{}
+	hashParams *argon2id.Params
+	streams    concurrencyLimiter
+	uploads    concurrencyLimiter
 	// key is nil without a key path, and when the key is lost.
 	key  *serverkey.Key
 	ctfd *ctfd.Client
@@ -50,6 +54,8 @@ type Config struct {
 	KeyPath string
 	// CTFdNetworks hold CTFd instances at addresses that are not public.
 	CTFdNetworks []netip.Prefix
+	// PasswordHash is the cost of new password hashes, by default the one of RFC 9106.
+	PasswordHash *argon2id.Params
 }
 
 func Open(ctx context.Context, config Config) (*Service, error) {
@@ -67,6 +73,7 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 	}
 	s := &Service{
 		store: db, files: files, hashSlots: make(chan struct{}, maxConcurrentHashes),
+		hashParams:         cmp.Or(config.PasswordHash, defaultHashParams),
 		maxAttachmentBytes: MaxAttachmentBytes, maxTeamAttachmentBytes: maxTeamAttachmentBytes,
 		maxAttachmentVersions: maxAttachmentVersionsOfChallenge,
 		maxSyncWriteTime:      maxSyncWriteTime,

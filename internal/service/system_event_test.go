@@ -151,6 +151,8 @@ func TestSessionEndsOnce(t *testing.T) {
 
 func TestDisconnectLeavesFailedLogin(t *testing.T) {
 	s := openServiceWithAdmin(t)
+	// The disconnect has to come while the password is hashed.
+	s.hashParams = defaultHashParams
 	ctx, disconnect := context.WithCancel(t.Context())
 	go func() {
 		defer disconnect()
@@ -158,7 +160,7 @@ func TestDisconnectLeavesFailedLogin(t *testing.T) {
 			time.Sleep(time.Millisecond)
 		}
 	}()
-	if _, _, err := s.LogIn(ctx, Actor{}, "admin", "wrong"); !errors.Is(err, ErrWrongCredentials) {
+	if _, _, err := s.LogIn(ctx, Actor{}, "nobody", "wrong"); !errors.Is(err, ErrWrongCredentials) {
 		t.Errorf("a login that disconnects got %v", err)
 	}
 	if got := len(systemEvents(t, s, model.EventLoginFailed)); got != 1 {

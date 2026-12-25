@@ -10,11 +10,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alexedwards/argon2id"
+
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
 const firstPassword = "first correct horse"
+
+// A hash of the real cost takes most of the time of a test.
+var cheapPasswordHash = &argon2id.Params{Memory: 8, Iterations: 1, Parallelism: 1, SaltLength: 16, KeyLength: 32}
 
 func openService(t *testing.T, path string) *Service {
 	t.Helper()
@@ -23,6 +28,7 @@ func openService(t *testing.T, path string) *Service {
 		AttachmentDir: filepath.Join(filepath.Dir(path), "attachments"),
 		KeyPath:       filepath.Join(filepath.Dir(path), "server.key"),
 		CTFdNetworks:  []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
+		PasswordHash:  cheapPasswordHash,
 	})
 	if err != nil {
 		t.Fatal(err)
