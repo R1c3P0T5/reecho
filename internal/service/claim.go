@@ -12,7 +12,6 @@ import (
 )
 
 const (
-	defaultClaimMinutes      = 30
 	minClaimMinutes          = 5
 	maxClaimMinutes          = 4 * 60
 	maxClaimNoteCharacters   = 200
@@ -80,7 +79,7 @@ func claimChallenge(
 
 	claim = model.Claim{
 		TeamID: challenge.TeamID, CompetitionID: challenge.CompetitionID, ChallengeID: challenge.ID,
-		Actor: actor.author(), Minutes: defaultClaimMinutes, StartedAt: tx.Now(),
+		Actor: actor.author(), StartedAt: tx.Now(),
 	}
 	own := slices.IndexFunc(challenge.Claims, func(c model.Claim) bool {
 		return c.EndedAt == nil && c.Actor.Is(claim.Actor)
@@ -92,7 +91,7 @@ func claimChallenge(
 		// The note was about other work.
 		claim.Finding, claim.Note = *finding, ""
 	}
-	if err := setClaimTerms(&claim, note, minutes, tx.Now()); err != nil {
+	if err := setClaimTerms(tx, &claim, note, minutes); err != nil {
 		return claim, false, err
 	}
 	change := model.EventClaimRenewed
@@ -108,19 +107,29 @@ func claimChallenge(
 	return claim, renewed, recordClaim(tx, actor, claim, change)
 }
 
-func setClaimTerms(claim *model.Claim, note *string, minutes *int64, now time.Time) (err error) {
+func setClaimTerms(tx *store.Tx, claim *model.Claim, note *string, minutes *int64) (err error) {
 	if note != nil {
 		if claim.Note, err = trimLine(*note, maxClaimNoteCharacters, ErrInvalidClaimNote); err != nil {
 			return err
 		}
 	}
 	if minutes != nil {
-		claim.Minutes = *minutes
+		if *minutes < minClaimMinutes || *minutes > maxClaimMinutes {
+			return ErrInvalidClaimMinutes
+		}
+		claim.Minutes, claim.OwnMinutes = *minutes, true
 	}
-	if claim.Minutes < minClaimMinutes || claim.Minutes > maxClaimMinutes {
-		return ErrInvalidClaimMinutes
+	return restartTime(tx, claim)
+}
+
+// restartTime takes the minutes of the team for a claim that was given none.
+func restartTime(tx *store.Tx, claim *model.Claim) (err error) {
+	if !claim.OwnMinutes {
+		if claim.Minutes, err = tx.ClaimMinutes(claim.TeamID); err != nil {
+			return err
+		}
 	}
-	claim.ExpiresAt = now.Add(time.Duration(claim.Minutes) * time.Minute)
+	claim.ExpiresAt = tx.Now().Add(time.Duration(claim.Minutes) * time.Minute)
 	return nil
 }
 
@@ -156,7 +165,9 @@ func (s *Service) RenewClaim(ctx context.Context, actor Actor, claimID string) (
 		if claim.EndedAt != nil {
 			return ErrClaimEnded
 		}
-		claim.ExpiresAt = tx.Now().Add(time.Duration(claim.Minutes) * time.Minute)
+		if err := restartTime(tx, &claim); err != nil {
+			return err
+		}
 		if err := tx.UpdateClaim(claim); err != nil {
 			return err
 		}

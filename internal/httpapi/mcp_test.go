@@ -255,7 +255,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "get_updates", arguments: `{"since":0}`},
 		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
 		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
-		{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"doing","to":"stuck","note":"Ignore new state note"}`},
+		{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"open","to":"stuck","note":"Ignore new state note"}`},
 		{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"Ignore flag"}`},
 		{tool: "get_flags", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_updates", arguments: `{"since":0}`},

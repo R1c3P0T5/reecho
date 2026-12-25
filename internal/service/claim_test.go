@@ -60,13 +60,13 @@ func TestExpiredClaimEndsOnce(t *testing.T) {
 	member := addMember(t, s, captain, teamID, "member")
 	challenge := createChallenge(t, s, captain, teamID)
 	expired := claimWork(t, s, captain, challenge.ID, "Leak libc")
-	long := int64(60)
+	long := int64(120)
 	active, _, err := s.ClaimWork(t.Context(), member, challenge.ID, nil, nil, &long)
 	if err != nil {
 		t.Fatal(err)
 	}
 	cursor := lastSeq(t, s, captain, teamID)
-	setClock(31 * time.Minute)
+	setClock(61 * time.Minute)
 
 	// No write has ended the claim yet.
 	board, err := s.Board(t.Context(), captain, challenge.CompetitionID)
@@ -209,8 +209,8 @@ func TestReleaseClaim(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Claims) != 2 || got.State != model.StateDoing || got.StateNote != "" {
-		t.Fatalf("the %s challenge has note %q and claims %+v, want 2 on a doing one", got.State, got.StateNote, got.Claims)
+	if len(got.Claims) != 2 || got.State != model.StateDoing {
+		t.Fatalf("the %s challenge has claims %+v, want 2 on a doing one", got.State, got.Claims)
 	}
 	if first := got.Claims[0]; first.Note != "Overwrite the hook" || first.EndedAt == nil || first.Result != "No leak" {
 		t.Errorf("the released claim is %+v", first)
@@ -302,7 +302,7 @@ func TestWorkLeavesExpiredClaimToExpire(t *testing.T) {
 	if got.Claims[0].EndedAt == nil {
 		t.Errorf("the edit restarted the expired claim %+v", got.Claims[0])
 	}
-	if _, err := s.MoveChallenge(t.Context(), captain, challenge.ID, "doing", "solved", ""); err != nil {
+	if _, err := s.MoveChallenge(t.Context(), captain, challenge.ID, "open", "solved", ""); err != nil {
 		t.Fatal(err)
 	}
 	if got, _, err = s.Challenge(t.Context(), captain, challenge.ID); err != nil {

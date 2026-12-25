@@ -15,7 +15,8 @@ func (t *Tx) CreateTeam(team model.Team) (id string, err error) {
 }
 
 func (t *Tx) UpdateTeam(team model.Team) error {
-	return t.exec("UPDATE teams SET handle = ?, name = ? WHERE id = ?", team.Handle, team.Name, team.ID)
+	return t.exec("UPDATE teams SET handle = ?, name = ?, claim_minutes = ? WHERE id = ?",
+		team.Handle, team.Name, team.ClaimMinutes, team.ID)
 }
 
 func (t *Tx) TeamByHandle(handle string) (teamID string, err error) {
@@ -24,7 +25,8 @@ func (t *Tx) TeamByHandle(handle string) (teamID string, err error) {
 }
 
 func (t *Tx) Team(teamID string) (team model.Team, err error) {
-	err = t.row("SELECT id, handle, name FROM teams WHERE id = ?", teamID).Scan(&team.ID, &team.Handle, &team.Name)
+	err = t.row("SELECT id, handle, name, claim_minutes FROM teams WHERE id = ?", teamID).
+		Scan(&team.ID, &team.Handle, &team.Name, &team.ClaimMinutes)
 	if err != nil {
 		return model.Team{}, err
 	}
@@ -40,6 +42,11 @@ func scanMember(row scanner, member *model.Member) error {
 		member.InvitedBy = &model.UserIdentity{ID: inviterID.String, Name: inviterName.String}
 	}
 	return err
+}
+
+func (t *Tx) ClaimMinutes(teamID string) (minutes int64, err error) {
+	err = t.row("SELECT claim_minutes FROM teams WHERE id = ?", teamID).Scan(&minutes)
+	return minutes, err
 }
 
 func (t *Tx) TeamName(teamID string) (name string, err error) {

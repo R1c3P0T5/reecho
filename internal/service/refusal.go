@@ -66,6 +66,7 @@ var refusals = []struct {
 	{ErrStateChanged, Conflict, "state_changed"},
 	{ErrOthersWorking, Conflict, "others_working"},
 	{ErrInvalidClaimNote, Invalid, "invalid_claim_note"},
+	{ErrInvalidTeamClaimMinutes, Invalid, "invalid_team_claim_minutes"},
 	{ErrInvalidClaimMinutes, Invalid, "invalid_claim_minutes"},
 	{ErrInvalidClaimResult, Invalid, "invalid_claim_result"},
 	{ErrClaimEnded, Conflict, "claim_ended"},
