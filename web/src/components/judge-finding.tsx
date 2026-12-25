@@ -49,6 +49,7 @@ export function JudgeFinding({
       ) : (
         <VerdictForm
           subject={subject}
+          finding={finding}
           judgement={judgement}
           originals={possibleOriginals(finding, findings)}
           onSubmit={async (verdict) => {

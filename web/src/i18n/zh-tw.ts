@@ -846,6 +846,13 @@ export const zhTW: Text = {
     `沒有移動：其他人已先移動這道題目，目前在「${state}」。`,
   notSavedAfterChange: "你的修改沒有儲存：其他人先修改了。",
   moreFailures: (count) => `另有 ${count} 項失敗`,
+  inputKept: (place) => `下次開啟${place}時，會帶入你輸入的內容。`,
+  noteKept: (place) => `下次開啟${place}時，會帶入你的備註。`,
+  showInput: "顯示你輸入的內容",
+  enteredInput: "你輸入的內容",
+  quoted: (title) => `「${title}」`,
+  commentFormOf: (finding) => ` ${finding} 的留言表單`,
+  discussionForm: "討論的留言表單",
   challengeDeleted: "沒有移動：其他人已刪除這道題目。",
   stateNote: {
     hint: "全隊之後都看得到這段說明，請不要填入 flag。",

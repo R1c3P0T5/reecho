@@ -147,29 +147,22 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
               />
               <FindingControls
                 challenge={challenge}
-                onComment={(...comment) =>
-                  reportLate(control.comment(...comment))
-                }
+                onComment={control.comment}
                 onEdit={(...edit) => reportLate(control.editFinding(...edit))}
-                onJudge={(...verdict) =>
-                  reportLate(control.judgeFinding(...verdict))
-                }
+                onJudge={control.judgeFinding}
                 onUndo={(...verdict) =>
                   reportLate(control.undoVerdict(...verdict))
                 }
               >
                 <Findings
                   findings={challenge.findings}
-                  onAdd={(details) => reportLate(control.addFinding(details))}
+                  onAdd={control.addFinding}
                 />
               </FindingControls>
             </div>
             <aside className="flex min-w-0 flex-col gap-8">
               {isWide && currentWork}
-              <Discussion
-                challenge={challenge}
-                onComment={(text) => reportLate(control.comment(text))}
-              />
+              <Discussion challenge={challenge} onComment={control.comment} />
               <AttachmentSection
                 challenge={challenge}
                 source="team"

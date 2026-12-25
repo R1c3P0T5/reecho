@@ -9,11 +9,33 @@ import {
 } from "react"
 
 import type { Challenge, RequestError } from "@/api"
+import type { Text } from "@/i18n/en"
 
 export type FailedChange = { challenge: Challenge; failure: RequestError }
 
+/** Tells what became of the input. */
+type InputNotice = (text: Text) => string | undefined
+
+export type EnteredField = { label: string; value: string }
+
+/** Leaves out what the user left empty. */
+export const enteredFields = (
+  fields: [label: string, value: string | number | null | undefined][]
+): EnteredField[] =>
+  fields.flatMap(([label, value]) =>
+    value || value === 0 ? { label, value: String(value) } : []
+  )
+
+/** Lists the input, which the notice can show. Never a flag, nor a note on one. */
+export type EnteredInput = (text: Text) => EnteredField[]
+
 /** What could not be created has only a name. */
-export type LateChange = { item: { name: string }; failure: RequestError }
+export type LateChange = {
+  item: { name: string }
+  failure: RequestError
+  aboutInput?: InputNotice
+  input?: EnteredInput
+}
 
 type LateFailures = {
   /** The oldest first. */
@@ -47,35 +69,40 @@ export function useLateFailures(): LateFailures {
   )
 }
 
-/** Gives a function that takes a failure over once the user has left the page, and tells whether it did. */
+/** Gives a function that takes a failure over once the component is gone, and tells whether it did. */
 export function useLateFailure() {
   const { report } = useContext(LateFailureContext)
-  const isOnPage = useRef(false)
+  const isMounted = useRef(false)
   useEffect(() => {
-    isOnPage.current = true
+    isMounted.current = true
     return () => {
-      isOnPage.current = false
+      isMounted.current = false
     }
   }, [])
 
   return useCallback(
-    (item: LateChange["item"], error: unknown) => {
-      if (isOnPage.current) return false
-      report({ item, failure: error as RequestError })
+    (
+      item: LateChange["item"],
+      error: unknown,
+      aboutInput?: InputNotice,
+      input?: EnteredInput
+    ) => {
+      if (isMounted.current) return false
+      report({ item, failure: error as RequestError, aboutInput, input })
       return true
     },
     [report]
   )
 }
 
-/** Gives a function that passes a request through and shows its failure once the user has left the page. */
-export function useLateReport(challenge: Challenge) {
+/** Gives a function that passes a request through and shows its failure once the component is gone. */
+export function useLateReport(challenge: Challenge, aboutInput?: InputNotice) {
   const takeOverLate = useLateFailure()
-  return async <Answer>(request: Promise<Answer>) => {
+  return async <Answer>(request: Promise<Answer>, input?: EnteredInput) => {
     try {
       return await request
     } catch (error) {
-      takeOverLate(challenge, error)
+      takeOverLate(challenge, error, aboutInput, input)
       throw error
     }
   }

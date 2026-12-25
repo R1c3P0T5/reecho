@@ -41,7 +41,7 @@ export function TitledDialog({
       <DialogContent
         ref={popup}
         showCloseButton={false}
-        initialFocus={() => firstField(popup.current)}
+        initialFocus={() => firstField(popup.current) ?? popup.current}
         finalFocus={elementToFocus}
         className={cn("max-h-dvh grid-cols-1 overflow-y-auto p-6", className)}
       >

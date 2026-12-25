@@ -7,6 +7,7 @@ import { FindingForm } from "@/components/finding-form"
 import { FormDialog } from "@/components/form-dialog"
 import { ValueChange } from "@/components/value-change"
 import { type Conflict, findingFields, hasChanges } from "@/edits"
+import { listed } from "@/findings"
 import { useEdit } from "@/hooks/use-edit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
@@ -98,8 +99,6 @@ type FieldChangeProps = {
 function FieldChange({ field, conflict }: FieldChangeProps) {
   const text = useText()
   const { before, after } = conflict
-  const listed = (numbers: number[]) =>
-    numbers.map((number) => `#${number}`).join(text.listSeparator)
   switch (field) {
     case "title":
       return <ValueChange from={before.title} to={after.title} />
@@ -108,8 +107,8 @@ function FieldChange({ field, conflict }: FieldChangeProps) {
     case "based_on":
       return (
         <ValueChange
-          from={listed(before.based_on)}
-          to={listed(after.based_on)}
+          from={listed(before.based_on, text)}
+          to={listed(after.based_on, text)}
         />
       )
   }

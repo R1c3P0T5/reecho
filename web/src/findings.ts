@@ -9,6 +9,10 @@ import type {
 import { unsubmittedFlags } from "@/flags"
 import type { Text } from "@/i18n/en"
 
+/** Such as #1, #3. */
+export const listed = (numbers: number[], text: Text) =>
+  numbers.map((number) => `#${number}`).join(text.listSeparator)
+
 export const findingElementId = (number: number) => `finding-${number}`
 
 /** What a dialog gives the focus back to. It would take the first link inside of the finding itself. */
