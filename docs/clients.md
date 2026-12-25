@@ -17,7 +17,7 @@ A token can be read-only, limited to one competition or set to expire: `read_onl
 The client sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
 A client reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
-It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, read notifications, or manage the team or its competitions.
+It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, add, edit or delete an announcement, sync with CTFd, link a challenge to it, read notifications, or manage the team or its competitions.
 
 `DELETE /api/v1/tokens/TOKEN_ID` revokes a token, as does removing the member from the team or resetting their password with `reecho passwd`.
 A password reset by link keeps the tokens, and the tokens of a disabled account do not work until it is enabled again.
@@ -67,6 +67,7 @@ To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code 
 ## What an agent can do
 
 The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list, download and upload attachments, compare two versions of a challenge, and move a challenge between `open`, `doing`, `stuck` and `review`.
+The lists of challenges and the challenges come with the announcements of the organizers.
 
 `download_attachment` and `upload_attachment` answer with a `curl` command that the agent runs in its shell, so the content does not pass through the model:
 

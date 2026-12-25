@@ -11,6 +11,7 @@ Early development.
 
 - Teams with invites, competitions, and challenges added by hand or synced from [CTFd](docs/ctfd.md).
 - Findings, claims, flags, comments, files and writeups for each challenge.
+- Announcements of the organizers, entered by members and shown on the challenges that they name.
 - Notifications for flags, mentions and changes to challenges.
 - An API and an [MCP server](docs/clients.md) for scripts and AI agents.
 
@@ -120,7 +121,7 @@ The token is a secret, and this command leaves it in the shell history and, whil
 
 ## Documentation
 
-- [Using Reecho](docs/using-reecho.md): claims, files, writeups, versions, notifications and deletion.
+- [Using Reecho](docs/using-reecho.md): claims, announcements, files, writeups, versions, notifications and deletion.
 - [Clients](docs/clients.md): API tokens and MCP clients.
 - [CTFd](docs/ctfd.md): connecting a competition and what a sync does.
 - [Administration](docs/administration.md): accounts, limits, reverse proxy, backup, restore and upgrade.
