@@ -7,7 +7,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 Early development.
 The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings with a map of what led to what, comments, flags, attachments, writeups and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
-Agents also reach challenges, findings, flags, writeups, the list of attachments and the event log through MCP.
+Agents also reach challenges and the changes between their versions, findings, flags, writeups, the list of attachments and the event log through MCP.
 
 ## Features
 
@@ -173,6 +173,15 @@ When there is a newer version, the answer is 409 and nothing changes.
 Earlier versions are kept, and `?version=N` reads one.
 `GET /api/v1/challenges/{challenge}/writeup/versions` lists who wrote each version and when, newest first, in pages with `before` and `limit`.
 
+### Challenge versions
+
+A change of the name, category, description, connection, hints or files of a challenge makes a new version of it.
+A change of the points does not.
+`GET /api/v1/challenges/{challenge}/versions` lists who changed which of them and when, newest first, in pages with `before` and `limit`.
+`GET /api/v1/challenges/{challenge}/versions/{version}` reads the texts and files of a version.
+A file with a `version` there downloads from `/api/v1/attachments/{attachment}/versions/{version}`, also after CTFd no longer lists it.
+A finding that is not closed has `before_update` when the description, connection, hints or files changed after it was added.
+
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
@@ -235,7 +244,7 @@ A file that holds the token is as private as the token, so keep it out of versio
 The `claude` command also leaves the token in the shell history and, while it runs, in the process list.
 To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code reads the token from that environment variable.
 
-The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list attachments, and move a challenge between `open`, `doing`, `stuck` and `review`.
+The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list attachments, compare two versions of a challenge, and move a challenge between `open`, `doing`, `stuck` and `review`.
 An agent uploads and downloads files over the API, with the same token.
 A write that is based on an old version returns the current content.
 A result about a challenge also brings up to five things that others did on it since the agent last read it, such as a new finding or a verdict, and tells while the challenge is solved or closed.
