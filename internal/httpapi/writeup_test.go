@@ -44,13 +44,13 @@ func TestWriteupTextConfidentiality(t *testing.T) {
 		t.Errorf("the writeup answered %s with the headers %v", response.Body, response.Header())
 	}
 
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	for _, arguments := range []string{
 		`"version":1,"text":[` + text + `]`,
 		`"version":"` + secretFlag + `","text":"x"`,
 		`"version":1,"text":"x",` + text + `:1`,
 	} {
-		answer, refused := callTool(t, agent, "update_writeup", s.ids.Replace(`{"challenge":"{challenge}",`+arguments+`}`))
+		answer, refused := callTool(t, client, "update_writeup", s.ids.Replace(`{"challenge":"{challenge}",`+arguments+`}`))
 		if !refused || strings.Contains(answer, "s3cret") {
 			t.Errorf("update_writeup with %s answered %s", arguments, answer)
 		}
@@ -60,7 +60,7 @@ func TestWriteupTextConfidentiality(t *testing.T) {
 		if tool == "get_updates" {
 			arguments = `{"since":0}`
 		}
-		if answer := mustCallTool(t, agent, tool, arguments); strings.Contains(answer, "s3cret") {
+		if answer := mustCallTool(t, client, tool, arguments); strings.Contains(answer, "s3cret") {
 			t.Errorf("%s shows the text in %s", tool, answer)
 		}
 	}
@@ -73,7 +73,7 @@ func TestLongWriteupInPages(t *testing.T) {
 	long := strings.Repeat("旗\"\n\"\n\"\n", 7281) + "ends"
 	s.must(t, s.member, "PUT "+writeup, `{"version":0,"text":`+strconv.Quote(long)+`}`, nil)
 
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	type page struct {
 		Version int64
 		Text    struct {
@@ -85,7 +85,7 @@ func TestLongWriteupInPages(t *testing.T) {
 	var read strings.Builder
 	arguments := s.ids.Replace(`{"challenge":"{challenge}"}`)
 	for range 10 {
-		result, size := readResult[page](t, agent, "get_writeup", arguments)
+		result, size := readResult[page](t, client, "get_writeup", arguments)
 		if size > 25000 {
 			t.Errorf("a page has %d bytes", size)
 		}
@@ -104,7 +104,7 @@ func TestLongWriteupInPages(t *testing.T) {
 	}
 
 	stale := s.ids.Replace(`{"challenge":"{challenge}","version":0,"text":"Mine"}`)
-	answer, _ := callTool(t, agent, "update_writeup", stale)
+	answer, _ := callTool(t, client, "update_writeup", stale)
 	if !strings.HasPrefix(answer, "version_conflict") || !strings.Contains(answer, `"version":1,`) || len(answer) > 26000 {
 		t.Errorf("a stale update_writeup answered %d bytes, %.200s", len(answer), answer)
 	}

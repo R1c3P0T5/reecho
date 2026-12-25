@@ -7,7 +7,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-var flagColumns = `fl.id, fl.challenge_id, fl.based_on, u.id, u.name, ` + agentOf("fl") + `, fl.at, fl.status,
+var flagColumns = `fl.id, fl.challenge_id, fl.based_on, u.id, u.name, ` + clientOf("fl") + `, fl.at, fl.status,
 	EXISTS (SELECT 1 FROM json_each(fl.based_on) b JOIN findings f ON f.challenge_id = fl.challenge_id AND f.number = b.value
 		WHERE ` + overturned + `),
 	judge.id, judge.name, j.at, j.note`
@@ -24,7 +24,7 @@ func (t *Tx) CreateFlag(f model.FlagWithText) (id string, err error) {
 	id = newID()
 	return id, t.exec(`INSERT INTO flags (id, challenge_id, number, text, based_on, user_id, agent_id, at, status)
 		VALUES (?1, ?2, (SELECT coalesce(max(number), 0) + 1 FROM flags WHERE challenge_id = ?2), ?3, ?4, ?5, ?6, ?7, ?8)`,
-		id, f.ChallengeID, f.Text, string(basedOn), f.Actor.User.ID, f.Actor.AgentID(), f.At.Unix(), f.Status)
+		id, f.ChallengeID, f.Text, string(basedOn), f.Actor.User.ID, f.Actor.ClientID(), f.At.Unix(), f.Status)
 }
 
 // JudgeFlag keeps the earlier judgments.
@@ -74,7 +74,7 @@ func scanFlag(row scanner, f *model.Flag, more ...any) error {
 	var judgedAt *int64
 	err := row.Scan(append([]any{
 		&f.ID, &f.ChallengeID, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name,
-		agentColumn{&f.Actor},
+		clientColumn{&f.Actor},
 		&at, &f.Status, &f.PremiseOverturned,
 		&judgeID, &judgeName, &judgedAt, &note,
 	}, more...)...)
@@ -100,13 +100,13 @@ func (t *Tx) countFlags(competitionID string, challenges map[string]*model.Board
 		var userID, userName *string
 		var actor model.Actor
 		var at *int64
-		err := row.Scan(&c.ID, &c.Flags.Unsubmitted, &c.Flags.Accepted, &userID, &userName, agentColumn{&actor}, &at)
+		err := row.Scan(&c.ID, &c.Flags.Unsubmitted, &c.Flags.Accepted, &userID, &userName, clientColumn{&actor}, &at)
 		if userID != nil {
 			actor.User = model.UserIdentity{ID: *userID, Name: *userName}
 			c.Flags.OldestUnsubmitted = &model.UnsubmittedFlag{Actor: actor, At: time.Unix(*at, 0).UTC()}
 		}
 		return err
-	}, `SELECT counts.challenge_id, counts.unsubmitted, counts.accepted, u.id, u.name, `+agentOf("oldest")+`, `+unsubmittedSince("oldest")+`
+	}, `SELECT counts.challenge_id, counts.unsubmitted, counts.accepted, u.id, u.name, `+clientOf("oldest")+`, `+unsubmittedSince("oldest")+`
 		FROM (SELECT fl.challenge_id, count(*) FILTER (WHERE fl.status = 'unsubmitted') AS unsubmitted,
 				count(*) FILTER (WHERE fl.status = 'accepted') AS accepted
 			FROM flags fl JOIN challenges h ON h.id = fl.challenge_id

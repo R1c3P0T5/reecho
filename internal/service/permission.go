@@ -19,35 +19,35 @@ var (
 type action string
 
 const (
-	logOut            action = "log out"
-	viewSelf          action = "view self"
-	manageOwnSessions action = "manage own sessions"
-	changeOwnPassword action = "change own password"
-	changeOwnName     action = "change own name"
-	createTeam        action = "create team"
-	viewTeam          action = "view team"
-	leaveTeam         action = "leave team"
-	editTeam          action = "edit team"
-	manageMembers     action = "manage members"
-	manageInvites     action = "manage invites"
-	editCompetitions  action = "edit competitions"
-	deleteCompetition action = "delete competition"
-	editChallenges    action = "edit challenges"
-	finishChallenge   action = "move a challenge into or out of solved and closed"
-	manageAssignees   action = "manage assignees"
-	deleteChallenge   action = "delete challenge"
-	editAnyFinding    action = "edit any finding"
-	judgeFlag         action = "judge a flag"
-	releaseAnyClaim   action = "release any claim"
-	viewCTFd          action = "view CTFd connection"
-	manageCTFd        action = "manage CTFd connection"
-	syncCTFd          action = "sync with CTFd"
-	linkToCTFd        action = "link a challenge to CTFd"
-	joinTeam          action = "join team"
-	readNotifications action = "read notifications"
-	manageOwnAgents   action = "manage own agents"
-	manageAnyAgent    action = "manage any agent"
-	viewSystemLog     action = "view system log"
+	logOut             action = "log out"
+	viewSelf           action = "view self"
+	manageOwnSessions  action = "manage own sessions"
+	changeOwnPassword  action = "change own password"
+	changeOwnName      action = "change own name"
+	createTeam         action = "create team"
+	viewTeam           action = "view team"
+	leaveTeam          action = "leave team"
+	editTeam           action = "edit team"
+	manageMembers      action = "manage members"
+	manageInvites      action = "manage invites"
+	editCompetitions   action = "edit competitions"
+	deleteCompetition  action = "delete competition"
+	editChallenges     action = "edit challenges"
+	finishChallenge    action = "move a challenge into or out of solved and closed"
+	manageAssignees    action = "manage assignees"
+	deleteChallenge    action = "delete challenge"
+	editAnyFinding     action = "edit any finding"
+	judgeFlag          action = "judge a flag"
+	releaseAnyClaim    action = "release any claim"
+	viewCTFd           action = "view CTFd connection"
+	manageCTFd         action = "manage CTFd connection"
+	syncCTFd           action = "sync with CTFd"
+	linkToCTFd         action = "link a challenge to CTFd"
+	joinTeam           action = "join team"
+	readNotifications  action = "read notifications"
+	manageOwnAPITokens action = "manage own agents"
+	manageAnyAPIToken  action = "manage any agent"
+	viewSystemLog      action = "view system log"
 )
 
 type audience int
@@ -60,49 +60,49 @@ const (
 	administrators
 )
 
-// agentAccess says which agents may do what their owner may do.
-type agentAccess int
+// clientAccess says which clients may do what their owner may do.
+type clientAccess int
 
 const (
-	noAgent agentAccess = iota
-	writingAgent
-	anyAgent
+	noClient clientAccess = iota
+	writingClient
+	anyClient
 )
 
 var permissions = map[action]struct {
 	allowed              audience
-	agents               agentAccess
+	clients              clientAccess
 	beforePasswordChange bool
 }{
-	logOut:            {allowed: users, beforePasswordChange: true},
-	viewSelf:          {allowed: users, beforePasswordChange: true},
-	manageOwnSessions: {allowed: users},
-	changeOwnPassword: {allowed: users, beforePasswordChange: true},
-	changeOwnName:     {allowed: users},
-	createTeam:        {allowed: users},
-	viewTeam:          {allowed: members, agents: anyAgent},
-	leaveTeam:         {allowed: members},
-	editTeam:          {allowed: captains},
-	manageMembers:     {allowed: captains},
-	manageInvites:     {allowed: captains},
-	editCompetitions:  {allowed: members},
-	deleteCompetition: {allowed: captains},
-	editChallenges:    {allowed: members, agents: writingAgent},
-	finishChallenge:   {allowed: members},
-	manageAssignees:   {allowed: members},
-	deleteChallenge:   {allowed: captains},
-	editAnyFinding:    {allowed: members},
-	judgeFlag:         {allowed: members},
-	releaseAnyClaim:   {allowed: captains},
-	viewCTFd:          {allowed: members},
-	manageCTFd:        {allowed: captains},
-	syncCTFd:          {allowed: members},
-	linkToCTFd:        {allowed: members},
-	joinTeam:          {allowed: users},
-	readNotifications: {allowed: users},
-	manageOwnAgents:   {allowed: members},
-	manageAnyAgent:    {allowed: captains},
-	viewSystemLog:     {allowed: administrators},
+	logOut:             {allowed: users, beforePasswordChange: true},
+	viewSelf:           {allowed: users, beforePasswordChange: true},
+	manageOwnSessions:  {allowed: users},
+	changeOwnPassword:  {allowed: users, beforePasswordChange: true},
+	changeOwnName:      {allowed: users},
+	createTeam:         {allowed: users},
+	viewTeam:           {allowed: members, clients: anyClient},
+	leaveTeam:          {allowed: members},
+	editTeam:           {allowed: captains},
+	manageMembers:      {allowed: captains},
+	manageInvites:      {allowed: captains},
+	editCompetitions:   {allowed: members},
+	deleteCompetition:  {allowed: captains},
+	editChallenges:     {allowed: members, clients: writingClient},
+	finishChallenge:    {allowed: members},
+	manageAssignees:    {allowed: members},
+	deleteChallenge:    {allowed: captains},
+	editAnyFinding:     {allowed: members},
+	judgeFlag:          {allowed: members},
+	releaseAnyClaim:    {allowed: captains},
+	viewCTFd:           {allowed: members},
+	manageCTFd:         {allowed: captains},
+	syncCTFd:           {allowed: members},
+	linkToCTFd:         {allowed: members},
+	joinTeam:           {allowed: users},
+	readNotifications:  {allowed: users},
+	manageOwnAPITokens: {allowed: members},
+	manageAnyAPIToken:  {allowed: captains},
+	viewSystemLog:      {allowed: administrators},
 }
 
 const noRole model.Role = ""
@@ -119,14 +119,14 @@ func authorize(actor Actor, act action, role model.Role) error {
 	if err := permission.allowed.admits(actor, role); err != nil {
 		return err
 	}
-	if actor.agent == nil || permission.agents == anyAgent ||
-		permission.agents == writingAgent && !actor.agent.ReadOnly {
+	if actor.apiToken == nil || permission.clients == anyClient ||
+		permission.clients == writingClient && !actor.apiToken.ReadOnly {
 		return nil
 	}
 	return ErrForbidden
 }
 
-// admits takes an agent for its owner.
+// admits takes a client for its owner.
 func (a audience) admits(actor Actor, role model.Role) error {
 	switch a {
 	case users:
@@ -154,15 +154,15 @@ func authorizeInTeam(tx *store.Tx, actor Actor, act action, teamID string) error
 	return authorize(actor, act, role)
 }
 
-// roleInTeam checks the token of an agent again, because it can end after the request has started.
+// roleInTeam checks the token of a client again, because it can end after the request has started.
 func roleInTeam(tx *store.Tx, actor Actor, teamID string) (model.Role, error) {
-	if actor.agent != nil {
-		return tx.AgentRole(teamID, actor.agent.ID)
+	if actor.apiToken != nil {
+		return tx.APITokenRole(teamID, actor.apiToken.ID)
 	}
 	return tx.MemberRole(teamID, actor.user.ID)
 }
 
-// authorizeInCompetition is for an object of the competition, which the token of an agent can leave out.
+// authorizeInCompetition is for an object of the competition, which an API token can leave out.
 func authorizeInCompetition(tx *store.Tx, actor Actor, act action, teamID, competitionID string) error {
 	if !actor.reaches(competitionID) {
 		return authorize(actor, act, noRole)

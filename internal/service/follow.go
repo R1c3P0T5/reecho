@@ -25,8 +25,8 @@ func (s *Service) FollowTeam(
 ) iter.Seq2[model.EventBatch, error] {
 	return func(yield func(model.EventBatch, error) bool) {
 		actorID := actor.user.ID
-		if actor.agent != nil {
-			actorID = actor.agent.ID
+		if actor.apiToken != nil {
+			actorID = actor.apiToken.ID
 		}
 		if !s.streams.acquire(actorID, maxStreamsOfActor) {
 			yield(model.EventBatch{}, ErrTooManyStreams)
@@ -71,8 +71,8 @@ func (s *Service) eventsSince(
 			return nil
 		}
 		batch.Events, err = tx.EventsAfter(teamID, actor.competitionScope(), *since, maxEventsBehind)
-		// The notifications of the owner are not for the agent.
-		if err != nil || len(batch.Events) == 0 || actor.agent != nil {
+		// The notifications of the owner are not for a client.
+		if err != nil || len(batch.Events) == 0 || actor.apiToken != nil {
 			return err
 		}
 		batch.Notifications, err = tx.NotificationNumbers(actor.user.ID, teamID, *since)

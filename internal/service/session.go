@@ -24,8 +24,8 @@ var ErrWrongCredentials = errors.New("the name or the password is wrong")
 // Actor is whoever makes a request. The zero value has not logged in.
 type Actor struct {
 	user model.User
-	// agent is nil when the user acts.
-	agent     *model.Agent
+	// apiToken is nil when the user acts.
+	apiToken  *model.APIToken
 	tokenHash []byte
 	address   string
 	// userAgent is the User-Agent of the request, which only a login reads.
@@ -89,19 +89,19 @@ func (a Actor) WithUserAgent(userAgent string) Actor {
 	return a
 }
 
-// startSession records what client, the actor of the request, tells about itself.
-func startSession(tx *store.Tx, userID string, client Actor) (Session, error) {
+// startSession records what the actor of the request tells about itself.
+func startSession(tx *store.Tx, userID string, actor Actor) (Session, error) {
 	now := tx.Now()
 	if err := tx.DeleteExpiredSessions(now); err != nil {
 		return Session{}, err
 	}
 	session := Session{Token: newToken(), ExpiresAt: now.Add(sessionLifetime)}
 	details := model.Session{
-		Browser: productIn(client.userAgent, browsers),
-		System:  productIn(client.userAgent, systems),
+		Browser: productIn(actor.userAgent, browsers),
+		System:  productIn(actor.userAgent, systems),
 	}
-	if client.address != "" {
-		details.Address = &client.address
+	if actor.address != "" {
+		details.Address = &actor.address
 	}
 	return session, tx.CreateSession(hashToken(session.Token), userID, details, session.ExpiresAt)
 }
@@ -156,40 +156,40 @@ func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 
 func (a Actor) LoggedIn() bool { return a.user.ID != "" }
 
-// TeamID is the team of the agent, and empty when no agent acts.
+// TeamID is the team of the token, and empty when the user acts.
 func (a Actor) TeamID() string {
-	if a.agent == nil {
+	if a.apiToken == nil {
 		return ""
 	}
-	return a.agent.TeamID
+	return a.apiToken.TeamID
 }
 
-// ReadOnly is true for an agent whose token cannot write.
-func (a Actor) ReadOnly() bool { return a.agent != nil && a.agent.ReadOnly }
+// ReadOnly is true for a client whose token cannot write.
+func (a Actor) ReadOnly() bool { return a.apiToken != nil && a.apiToken.ReadOnly }
 
-// Wrote is true for an agent only on what it wrote itself, not on what its owner wrote.
+// Wrote is true for a client only on what it wrote itself, not on what its owner wrote.
 func (a Actor) Wrote(author model.Actor) bool { return author.Is(a.author()) }
 
 // author is the actor as changes name them.
 func (a Actor) author() model.Actor {
 	author := model.Actor{User: model.UserIdentity{ID: a.user.ID, Name: a.user.Name}, System: a.system}
-	if a.agent != nil {
-		author.Agent = &model.AgentIdentity{ID: a.agent.ID, Name: a.agent.Name}
+	if a.apiToken != nil {
+		author.Client = &model.Client{ID: a.apiToken.ID, Name: a.apiToken.Name}
 	}
 	return author
 }
 
-// owns is true for a user on the objects of their agents, and false for an agent on those of its owner.
+// owns is true for a user on the objects of their clients, and false for a client on those of its owner.
 func (a Actor) owns(author model.Actor) bool {
-	return author.Is(a.author()) || a.agent == nil && author.User.ID == a.user.ID
+	return author.Is(a.author()) || a.apiToken == nil && author.User.ID == a.user.ID
 }
 
 // competitionScope is nil when the actor reaches every competition of the team.
 func (a Actor) competitionScope() *string {
-	if a.agent == nil {
+	if a.apiToken == nil {
 		return nil
 	}
-	return a.agent.CompetitionID
+	return a.apiToken.CompetitionID
 }
 
 func (a Actor) reaches(competitionID string) bool {
@@ -220,9 +220,9 @@ func (s *Service) Authenticate(ctx context.Context, sessionToken, address string
 }
 
 // currentUser reads the session again, because it can end after the request has started.
-// For an agent, roleInTeam checks the token.
+// For a client, roleInTeam checks the token.
 func currentUser(tx *store.Tx, actor Actor) (model.User, error) {
-	if actor.agent != nil {
+	if actor.apiToken != nil {
 		return actor.user, nil
 	}
 	user, _, err := tx.UserBySession(actor.tokenHash, tx.Now())

@@ -41,9 +41,9 @@ type Tx struct {
 	tx  *sql.Tx
 	now time.Time
 	// The teams of the added events are signaled after the commit.
-	addedEvents     []model.Event
-	releasedContent []string
-	revokedAgents   []string
+	addedEvents      []model.Event
+	releasedContent  []string
+	revokedAPITokens []string
 }
 
 func Open(ctx context.Context, path string) (*Store, error) {

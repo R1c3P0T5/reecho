@@ -67,12 +67,12 @@ func TestEarlierWriteupVersionStaysReadable(t *testing.T) {
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	challenge := createChallenge(t, s, captain, teamID)
-	agent := agentOf(t, s, captain, teamID, "laptop")
+	client := clientOf(t, s, captain, teamID, "laptop")
 	saveWriteup(t, s, captain, challenge.ID, 0, "A page of work")
-	saveWriteup(t, s, agent, challenge.ID, 1, "x")
+	saveWriteup(t, s, client, challenge.ID, 1, "x")
 
 	got, err := s.Writeup(t.Context(), captain, challenge.ID, 1)
-	if err != nil || got.Text != "A page of work" || got.Actor.Agent != nil {
+	if err != nil || got.Text != "A page of work" || got.Actor.Client != nil {
 		t.Errorf("version 1 is %+v, %v", got, err)
 	}
 	if _, err := s.Writeup(t.Context(), captain, challenge.ID, 3); !errors.Is(err, ErrNotFound) {
@@ -130,10 +130,10 @@ func TestFinishedChallengeTakesWriteup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	agent := agentOf(t, s, captain, teamID, "laptop")
+	client := clientOf(t, s, captain, teamID, "laptop")
 	states := []model.ChallengeState{model.StateSolved, model.StateClosed}
 	for version, state := range slices.All(states) {
 		setState(t, s, challenge.ID, state)
-		saveWriteup(t, s, agent, challenge.ID, int64(version), "Written as "+string(state))
+		saveWriteup(t, s, client, challenge.ID, int64(version), "Written as "+string(state))
 	}
 }

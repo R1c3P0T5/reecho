@@ -97,11 +97,11 @@ func (u *AttachmentUpload) Receive(name string, content io.Reader) (err error) {
 }
 
 // Add makes the received file the next version of the attachment with the same source and name.
-// It adds nothing when the current version has the same content. An agent always adds to the files of the team.
+// It adds nothing when the current version has the same content. A client always adds to the files of the team.
 func (u *AttachmentUpload) Add(
 	ctx context.Context, source model.AttachmentSource,
 ) (attachment model.Attachment, added bool, err error) {
-	if u.actor.agent != nil {
+	if u.actor.apiToken != nil {
 		source = model.SourceTeam
 	}
 	// Access can end while the upload runs.

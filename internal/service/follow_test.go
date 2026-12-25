@@ -57,17 +57,17 @@ func TestFollowerMissesNoCommit(t *testing.T) {
 	t.Fatalf("the follower stopped at seq %d, want %d", seen, last)
 }
 
-func TestAgentStreamLimitedByToken(t *testing.T) {
+func TestClientStreamLimitedByToken(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	inside, outside := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
-	agent, token := addAgent(t, s, captain, model.Agent{TeamID: teamID, Name: "laptop", CompetitionID: &inside.CompetitionID})
+	client, token := addClient(t, s, captain, model.APIToken{TeamID: teamID, Name: "laptop", CompetitionID: &inside.CompetitionID})
 	patience, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	seen := map[string]bool{}
 	var ended error
-	for batch, err := range s.FollowTeam(patience, authenticateAgent(t, s, token), teamID, new(int64(0))) {
+	for batch, err := range s.FollowTeam(patience, authenticateAPIToken(t, s, token), teamID, new(int64(0))) {
 		if ended = err; err != nil {
 			break
 		}
@@ -76,7 +76,7 @@ func TestAgentStreamLimitedByToken(t *testing.T) {
 				seen[*event.CompetitionID] = true
 			}
 		}
-		if err := s.RevokeAgent(t.Context(), captain, agent.ID); err != nil {
+		if err := s.RevokeAPIToken(t.Context(), captain, client.ID); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -147,7 +147,7 @@ func TestStreamLimitPerActor(t *testing.T) {
 	s := openEmptyService(t)
 	captain := withSession(t, s, addUser(t, s, "captain"))
 	teamID := addTeam(t, s, captain)
-	laptop := agentOf(t, s, captain, teamID, "laptop")
+	laptop := clientOf(t, s, captain, teamID, "laptop")
 	follow := func(actor Actor) (stop func(), err error) {
 		next, stop := iter.Pull2(s.FollowTeam(t.Context(), actor, teamID, nil))
 		t.Cleanup(stop)

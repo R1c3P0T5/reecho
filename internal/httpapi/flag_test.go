@@ -62,7 +62,7 @@ func TestFlagTextConfidentiality(t *testing.T) {
 
 func TestToolFlagTextConfidentiality(t *testing.T) {
 	s := newTeamServer(t)
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	for _, arguments := range []string{
 		`"text":"` + secretFlag + `"`,
 		`"text":"` + secretFlag + `"`,
@@ -70,7 +70,7 @@ func TestToolFlagTextConfidentiality(t *testing.T) {
 		`"text":"EOF{1}","` + secretFlag + `":1`,
 		`"text":"` + secretFlag + `\n1"`,
 	} {
-		answer, _ := callTool(t, agent, "save_flag", s.ids.Replace(`{"challenge":"{challenge}",`+arguments+`}`))
+		answer, _ := callTool(t, client, "save_flag", s.ids.Replace(`{"challenge":"{challenge}",`+arguments+`}`))
 		if strings.Contains(answer, "s3cret") {
 			t.Errorf("save_flag with %s shows the text in %s", arguments, answer)
 		}
@@ -79,11 +79,11 @@ func TestToolFlagTextConfidentiality(t *testing.T) {
 		if c.writes || c.tool == "get_flags" {
 			continue
 		}
-		if answer := mustCallTool(t, agent, c.tool, s.ids.Replace(c.arguments)); strings.Contains(answer, "s3cret") {
+		if answer := mustCallTool(t, client, c.tool, s.ids.Replace(c.arguments)); strings.Contains(answer, "s3cret") {
 			t.Errorf("%s shows the text in %s", c.tool, answer)
 		}
 	}
-	if answer := mustCallTool(t, agent, "get_flags", s.ids.Replace(`{"challenge":"{challenge}"}`)); !strings.Contains(answer, secretFlag) {
+	if answer := mustCallTool(t, client, "get_flags", s.ids.Replace(`{"challenge":"{challenge}"}`)); !strings.Contains(answer, secretFlag) {
 		t.Errorf("get_flags answered %s", answer)
 	}
 }
@@ -99,7 +99,7 @@ func TestFlagsInPages(t *testing.T) {
 	for number := range saved {
 		save(number)
 	}
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	type flagPage struct {
 		Flags        []struct{ Text struct{ Untrusted string } }
 		OmittedFlags struct{ Count int } `json:"omitted_flags"`
@@ -107,7 +107,7 @@ func TestFlagsInPages(t *testing.T) {
 	var read []string
 	before := ""
 	for range saved {
-		page, size := readResult[flagPage](t, agent, "get_flags", s.ids.Replace(`{"challenge":"{challenge}"`+before+`}`))
+		page, size := readResult[flagPage](t, client, "get_flags", s.ids.Replace(`{"challenge":"{challenge}"`+before+`}`))
 		if size > 25000 {
 			t.Errorf("a page has %d bytes", size)
 		}
@@ -129,13 +129,13 @@ func TestFlagsInPages(t *testing.T) {
 	if want = append(want, "EOF{first}"); !slices.Equal(read, want) {
 		t.Errorf("the pages have the flags %q, want %q", read, want)
 	}
-	if page, _ := readResult[flagPage](t, agent, "get_flags", s.ids.Replace(`{"challenge":"{challenge}","flags_before":-1}`)); len(page.Flags) != 0 {
+	if page, _ := readResult[flagPage](t, client, "get_flags", s.ids.Replace(`{"challenge":"{challenge}","flags_before":-1}`)); len(page.Flags) != 0 {
 		t.Errorf("a negative flags_before got %d flags", len(page.Flags))
 	}
 	challenge, _ := readResult[struct {
 		Flags        []any
 		OmittedFlags struct{ Count int } `json:"omitted_flags"`
-	}](t, agent, "get_challenge", s.ids.Replace(`{"challenge":"{challenge}"}`))
+	}](t, client, "get_challenge", s.ids.Replace(`{"challenge":"{challenge}"}`))
 	if omitted := challenge.OmittedFlags.Count; omitted == 0 || omitted+len(challenge.Flags) <= saved {
 		t.Errorf("get_challenge shows %d flags and leaves out %d", len(challenge.Flags), omitted)
 	}
@@ -147,9 +147,9 @@ func TestToolFlagPremiseOverturned(t *testing.T) {
 	s.must(t, s.member, "POST "+s.ids.Replace("/challenges/{challenge}/flags"), `{"text":"EOF{leak}","based_on":[1]}`, nil)
 	s.must(t, s.member, "POST "+findings, `{"version":1,"status":"confirmed","note":"Seen"}`, nil)
 	s.must(t, s.member, "POST "+findings, `{"version":2,"status":"open","note":"Not seen"}`, nil)
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	for _, tool := range []string{"get_flags", "get_challenge"} {
-		answer := mustCallTool(t, agent, tool, s.ids.Replace(`{"challenge":"{challenge}"}`))
+		answer := mustCallTool(t, client, tool, s.ids.Replace(`{"challenge":"{challenge}"}`))
 		if strings.Count(answer, `"premise_overturned":true`) != 1 {
 			t.Errorf("%s does not mark the flag in %s", tool, answer)
 		}
@@ -158,10 +158,10 @@ func TestToolFlagPremiseOverturned(t *testing.T) {
 
 func TestSaveFlagToolIdempotency(t *testing.T) {
 	s := newTeamServer(t)
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	arguments := s.ids.Replace(`{"challenge":"{challenge}","idempotency_key":"key","text":"%s"}`)
-	mustCallTool(t, agent, "save_flag", fmt.Sprintf(arguments, "EOF{a}"))
-	if answer, _ := callTool(t, agent, "save_flag", fmt.Sprintf(arguments, "EOF{b}")); !strings.HasPrefix(answer, "idempotency_key_reused") {
+	mustCallTool(t, client, "save_flag", fmt.Sprintf(arguments, "EOF{a}"))
+	if answer, _ := callTool(t, client, "save_flag", fmt.Sprintf(arguments, "EOF{b}")); !strings.HasPrefix(answer, "idempotency_key_reused") {
 		t.Errorf("save_flag with the key of another flag got %s", answer)
 	}
 }

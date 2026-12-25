@@ -803,15 +803,15 @@ func TestUnlinkKeepsLockedChallengeWithTeamWork(t *testing.T) {
 	claimed, withFinding := board.Challenges[0].ID, board.Challenges[1].ID
 	withComment, withFlag := board.Challenges[2].ID, board.Challenges[3].ID
 	claimWork(t, s.Service, s.captain, claimed, "Read the source")
-	_, token := addAgent(t, s.Service, s.captain, model.Agent{TeamID: s.competition.TeamID, Name: "laptop"})
-	agent := authenticateAgent(t, s.Service, token)
+	_, token := addClient(t, s.Service, s.captain, model.APIToken{TeamID: s.competition.TeamID, Name: "laptop"})
+	client := authenticateAPIToken(t, s.Service, token)
 	if _, err := s.AddFinding(t.Context(), s.captain, withFinding, model.Finding{Title: "Needs the first flag"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.AddComment(t.Context(), agent, withComment, nil, "Opens tomorrow"); err != nil {
+	if _, err := s.AddComment(t.Context(), client, withComment, nil, "Opens tomorrow"); err != nil {
 		t.Fatal(err)
 	}
-	saveFlag(t, s.Service, agent, withFlag, "EOF{early}")
+	saveFlag(t, s.Service, client, withFlag, "EOF{early}")
 
 	if err := s.DeleteCTFdSource(t.Context(), s.captain, s.competition.ID); err != nil {
 		t.Fatal(err)

@@ -12,7 +12,7 @@ func TestRetryIsIdempotent(t *testing.T) {
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
-	laptop := agentOf(t, s, owner, teamID, "laptop")
+	laptop := clientOf(t, s, owner, teamID, "laptop")
 	challenge := createChallenge(t, s, owner, teamID)
 	addFinding(t, s, owner, challenge.ID, "Leaks a pointer")
 

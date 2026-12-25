@@ -98,7 +98,7 @@ func TestUploadWithSameNameAddsVersion(t *testing.T) {
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	challenge := createChallenge(t, s, captain, teamID)
-	agent := agentOf(t, s, captain, teamID, "laptop")
+	client := clientOf(t, s, captain, teamID, "laptop")
 
 	first := mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "solve.py", "one")
 	if _, added, err := addFile(t, s, captain, challenge.ID, model.SourceTeam, "solve.py", "one"); err != nil || added {
@@ -106,7 +106,7 @@ func TestUploadWithSameNameAddsVersion(t *testing.T) {
 	}
 	second := mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "solve.py", "two")
 	// The first content again is a change from the second.
-	third := mustAddFile(t, s, agent, challenge.ID, model.SourceChallenge, "solve.py", "one")
+	third := mustAddFile(t, s, client, challenge.ID, model.SourceChallenge, "solve.py", "one")
 	if second.ID != first.ID || third.ID != first.ID || len(third.Versions) != 3 || third.Source != model.SourceTeam {
 		t.Errorf("uploads of one name by a person and an agent became %+v, want three versions of one file of the team", third)
 	}
@@ -330,19 +330,19 @@ func TestUploadsInProgressAreLimited(t *testing.T) {
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	member := addMember(t, s, captain, teamID, "member")
-	agent := agentOf(t, s, captain, teamID, "laptop")
+	client := clientOf(t, s, captain, teamID, "laptop")
 	challenge := createChallenge(t, s, captain, teamID)
 	start := func(actor Actor) (*AttachmentUpload, error) { return s.StartUpload(t.Context(), actor, challenge.ID) }
 	var last *AttachmentUpload
 	for i := range maxUploadsOfUser {
-		by := []Actor{captain, agent}[i%2]
+		by := []Actor{captain, client}[i%2]
 		upload, err := start(by)
 		if err != nil {
 			t.Fatal(err)
 		}
 		last = upload
 	}
-	if _, err := start(agent); !errors.Is(err, ErrTooManyUploads) {
+	if _, err := start(client); !errors.Is(err, ErrTooManyUploads) {
 		t.Errorf("one upload more than the limit got %v", err)
 	}
 	if _, err := start(member); err != nil {
@@ -392,9 +392,9 @@ func TestAttachmentKeepsToItsTeam(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, token := addAgent(t, s, captain, model.Agent{TeamID: teamID, Name: "second", CompetitionID: &otherCompetition.ID})
+	_, token := addClient(t, s, captain, model.APIToken{TeamID: teamID, Name: "second", CompetitionID: &otherCompetition.ID})
 	for name, intruder := range map[string]Actor{
-		"outsider": outsider, "agent of another competition": authenticateAgent(t, s, token),
+		"outsider": outsider, "agent of another competition": authenticateAPIToken(t, s, token),
 	} {
 		if _, err := contentOf(t, s, intruder, attachment.ID, 1); !errors.Is(err, ErrNotFound) {
 			t.Errorf("%s got %v for the content", name, err)

@@ -10,35 +10,35 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
-func addAgent(t *testing.T, s *Service, owner Actor, draft model.Agent) (agent model.Agent, token string) {
+func addClient(t *testing.T, s *Service, owner Actor, draft model.APIToken) (client model.APIToken, token string) {
 	t.Helper()
-	agent, token, err := s.CreateAgent(t.Context(), owner, draft)
+	client, token, err := s.CreateAPIToken(t.Context(), owner, draft)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return agent, token
+	return client, token
 }
 
-func authenticateAgent(t *testing.T, s *Service, token string) Actor {
+func authenticateAPIToken(t *testing.T, s *Service, token string) Actor {
 	t.Helper()
-	actor, err := s.AuthenticateAgent(t.Context(), token, "")
+	actor, err := s.AuthenticateAPIToken(t.Context(), token, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	return actor
 }
 
-func agentOf(t *testing.T, s *Service, owner Actor, teamID, name string) Actor {
+func clientOf(t *testing.T, s *Service, owner Actor, teamID, name string) Actor {
 	t.Helper()
-	_, token := addAgent(t, s, owner, model.Agent{TeamID: teamID, Name: name})
-	return authenticateAgent(t, s, token)
+	_, token := addClient(t, s, owner, model.APIToken{TeamID: teamID, Name: name})
+	return authenticateAPIToken(t, s, token)
 }
 
 func nameOf(author model.Actor) string {
-	if author.Agent == nil {
+	if author.Client == nil {
 		return author.User.Name
 	}
-	return author.User.Name + " / " + author.Agent.Name
+	return author.User.Name + " / " + author.Client.Name
 }
 
 func TestInactiveTokenRefused(t *testing.T) {
@@ -53,90 +53,90 @@ func TestInactiveTokenRefused(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	revoked, revokedToken := addAgent(t, s, member, model.Agent{TeamID: teamID, Name: "revoked"})
-	must(s.RevokeAgent(t.Context(), captain, revoked.ID))
-	left, leftToken := addAgent(t, s, member, model.Agent{TeamID: teamID, Name: "of a member who came back"})
+	revoked, revokedToken := addClient(t, s, member, model.APIToken{TeamID: teamID, Name: "revoked"})
+	must(s.RevokeAPIToken(t.Context(), captain, revoked.ID))
+	left, leftToken := addClient(t, s, member, model.APIToken{TeamID: teamID, Name: "of a member who came back"})
 	must(s.RemoveMember(t.Context(), captain, teamID, member.user.ID))
 	_, err := s.JoinTeam(t.Context(), member, addInvite(t, s, captain, teamID))
 	must(err)
-	working, workingToken := addAgent(t, s, member, model.Agent{TeamID: teamID, Name: "working"})
+	working, workingToken := addClient(t, s, member, model.APIToken{TeamID: teamID, Name: "working"})
 	expired, expiredToken := working, "expired"
 	expired.Name, expired.ExpiresAt = "expired", new(time.Now().Add(-time.Minute))
 	must(s.store.Write(t.Context(), func(tx *store.Tx) (err error) {
-		expired.ID, err = tx.CreateAgent(hashToken(expiredToken), expired)
+		expired.ID, err = tx.CreateAPIToken(hashToken(expiredToken), expired)
 		return err
 	}))
 
-	for token, agent := range map[string]model.Agent{
+	for token, client := range map[string]model.APIToken{
 		revokedToken: revoked, leftToken: left, expiredToken: expired, workingToken: working,
 	} {
-		works := agent.ID == working.ID
-		if authenticateAgent(t, s, token).LoggedIn() != works {
-			t.Errorf("the token %s works: %t", agent.Name, !works)
+		works := client.ID == working.ID
+		if authenticateAPIToken(t, s, token).LoggedIn() != works {
+			t.Errorf("the token %s works: %t", client.Name, !works)
 		}
 		// The token ended after the request had started.
-		_, err := s.AddComment(t.Context(), Actor{user: member.user, agent: &agent}, challenge.ID, nil, "Hi")
+		_, err := s.AddComment(t.Context(), Actor{user: member.user, apiToken: &client}, challenge.ID, nil, "Hi")
 		if works != (err == nil) || err != nil && !errors.Is(err, ErrNotFound) {
-			t.Errorf("a write with the token %s got %v", agent.Name, err)
+			t.Errorf("a write with the token %s got %v", client.Name, err)
 		}
 	}
 }
 
-func TestMemberManagesOnlyOwnAgents(t *testing.T) {
+func TestMemberManagesOnlyOwnClients(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	member := addMember(t, s, captain, teamID, "member")
-	ofCaptain, _ := addAgent(t, s, captain, model.Agent{TeamID: teamID, Name: "of captain"})
-	ofMember, _ := addAgent(t, s, member, model.Agent{TeamID: teamID, Name: "of member"})
-	expectAgents := func(actor Actor, want ...string) {
+	ofCaptain, _ := addClient(t, s, captain, model.APIToken{TeamID: teamID, Name: "of captain"})
+	ofMember, _ := addClient(t, s, member, model.APIToken{TeamID: teamID, Name: "of member"})
+	expectClients := func(actor Actor, want ...string) {
 		t.Helper()
-		agents, err := s.Agents(t.Context(), actor, teamID)
+		clients, err := s.APITokens(t.Context(), actor, teamID)
 		if err != nil {
 			t.Fatal(err)
 		}
 		var got []string
-		for _, agent := range agents {
-			got = append(got, agent.Name)
+		for _, client := range clients {
+			got = append(got, client.Name)
 		}
 		if !slices.Equal(got, want) {
 			t.Errorf("%s sees the agents %q, want %q", actor.user.Name, got, want)
 		}
 	}
 
-	expectAgents(member, "of member")
-	expectAgents(captain, "of captain", "of member")
-	if err := s.RevokeAgent(t.Context(), member, ofCaptain.ID); !errors.Is(err, ErrForbidden) {
+	expectClients(member, "of member")
+	expectClients(captain, "of captain", "of member")
+	if err := s.RevokeAPIToken(t.Context(), member, ofCaptain.ID); !errors.Is(err, ErrForbidden) {
 		t.Errorf("a member who revoked an agent of the captain got %v", err)
 	}
-	if err := s.RevokeAgent(t.Context(), captain, ofMember.ID); err != nil {
+	if err := s.RevokeAPIToken(t.Context(), captain, ofMember.ID); err != nil {
 		t.Fatal(err)
 	}
-	expectAgents(captain, "of captain")
+	expectClients(captain, "of captain")
 }
 
-func TestAgentLimitCountsActiveAgentsOfMember(t *testing.T) {
+func TestClientLimitCountsActiveClientsOfMember(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
 	member := addMember(t, s, captain, teamID, "member")
-	var last model.Agent
-	for range maxAgentsOfMember {
-		last, _ = addAgent(t, s, captain, model.Agent{TeamID: teamID, Name: "laptop"})
+	var last model.APIToken
+	for range maxAPITokensOfMember {
+		last, _ = addClient(t, s, captain, model.APIToken{TeamID: teamID, Name: "laptop"})
 	}
-	draft := model.Agent{TeamID: teamID, Name: "one more"}
-	if _, _, err := s.CreateAgent(t.Context(), captain, draft); !errors.Is(err, ErrAgentLimitReached) {
+	draft := model.APIToken{TeamID: teamID, Name: "one more"}
+	if _, _, err := s.CreateAPIToken(t.Context(), captain, draft); !errors.Is(err, ErrAPITokenLimitReached) {
 		t.Errorf("an agent above the limit got %v", err)
 	}
-	addAgent(t, s, member, draft)
-	addAgent(t, s, captain, model.Agent{TeamID: otherTeamID, Name: "laptop"})
-	if err := s.RevokeAgent(t.Context(), captain, last.ID); err != nil {
+	addClient(t, s, member, draft)
+	addClient(t, s, captain, model.APIToken{TeamID: otherTeamID, Name: "laptop"})
+	if err := s.RevokeAPIToken(t.Context(), captain, last.ID); err != nil {
 		t.Fatal(err)
 	}
-	addAgent(t, s, captain, draft)
+	addClient(t, s, captain, draft)
 }
 
-func TestRemovalKeepsAgentsOfOtherTeams(t *testing.T) {
+func TestRemovalKeepsClientsOfOtherTeams(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
@@ -144,28 +144,28 @@ func TestRemovalKeepsAgentsOfOtherTeams(t *testing.T) {
 	if _, err := s.JoinTeam(t.Context(), member, addInvite(t, s, captain, otherTeamID)); err != nil {
 		t.Fatal(err)
 	}
-	addAgent(t, s, member, model.Agent{TeamID: otherTeamID, Name: "laptop"})
+	addClient(t, s, member, model.APIToken{TeamID: otherTeamID, Name: "laptop"})
 	if err := s.RemoveMember(t.Context(), captain, teamID, member.user.ID); err != nil {
 		t.Fatal(err)
 	}
-	if agents, err := s.Agents(t.Context(), member, otherTeamID); err != nil || len(agents) != 1 {
-		t.Errorf("after the removal from one team the other has the agents %+v, %v", agents, err)
+	if clients, err := s.APITokens(t.Context(), member, otherTeamID); err != nil || len(clients) != 1 {
+		t.Errorf("after the removal from one team the other has the agents %+v, %v", clients, err)
 	}
 }
 
-func TestAgentCompetitionOfOtherTeamRefused(t *testing.T) {
+func TestClientCompetitionOfOtherTeamRefused(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
 	competitionID := createChallenge(t, s, captain, otherTeamID).CompetitionID
-	_, _, err := s.CreateAgent(t.Context(), captain,
-		model.Agent{TeamID: teamID, Name: "laptop", CompetitionID: &competitionID})
+	_, _, err := s.CreateAPIToken(t.Context(), captain,
+		model.APIToken{TeamID: teamID, Name: "laptop", CompetitionID: &competitionID})
 	if !errors.Is(err, ErrCompetitionNotFound) {
 		t.Errorf("an agent for a competition of another team got %v", err)
 	}
 }
 
-func TestPasswordResetRevokesAgents(t *testing.T) {
+func TestPasswordResetRevokesClients(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
@@ -174,33 +174,33 @@ func TestPasswordResetRevokesAgents(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, id := range []string{teamID, otherTeamID} {
-		addAgent(t, s, captain, model.Agent{TeamID: id, Name: "of captain"})
-		addAgent(t, s, member, model.Agent{TeamID: id, Name: "of member"})
+		addClient(t, s, captain, model.APIToken{TeamID: id, Name: "of captain"})
+		addClient(t, s, member, model.APIToken{TeamID: id, Name: "of member"})
 	}
 	if err := s.ResetPassword(t.Context(), "member", "second horse"); err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []string{teamID, otherTeamID} {
-		agents, err := s.Agents(t.Context(), captain, id)
-		if err != nil || len(agents) != 1 || agents[0].Name != "of captain" {
-			t.Errorf("after the reset the agents are %+v, %v", agents, err)
+		clients, err := s.APITokens(t.Context(), captain, id)
+		if err != nil || len(clients) != 1 || clients[0].Name != "of captain" {
+			t.Errorf("after the reset the agents are %+v, %v", clients, err)
 		}
 		events := eventsAfter(t, s, captain, id, 0)
-		if last := events[len(events)-1]; last.Type != model.EventAgentRevoked || last.Data["name"] != "of member" {
+		if last := events[len(events)-1]; last.Type != model.EventAPITokenRevoked || last.Data["name"] != "of member" {
 			t.Errorf("the last event is %+v", last)
 		}
 	}
 }
 
-func TestAgentRefusedDuringRequiredPasswordChange(t *testing.T) {
+func TestClientRefusedDuringRequiredPasswordChange(t *testing.T) {
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
-	_, token := addAgent(t, s, owner, model.Agent{TeamID: teamID, Name: "laptop"})
+	_, token := addClient(t, s, owner, model.APIToken{TeamID: teamID, Name: "laptop"})
 	if err := s.store.Write(t.Context(), func(tx *store.Tx) error { return tx.SetPassword(owner.user.ID, "", true) }); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Team(t.Context(), authenticateAgent(t, s, token), teamID); !errors.Is(err, ErrPasswordChangeRequired) {
+	if _, err := s.Team(t.Context(), authenticateAPIToken(t, s, token), teamID); !errors.Is(err, ErrPasswordChangeRequired) {
 		t.Errorf("an agent whose owner must change the password got %v", err)
 	}
 }
@@ -210,7 +210,7 @@ func TestRevocationEndsClaims(t *testing.T) {
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
 	challenge := createChallenge(t, s, owner, teamID)
-	laptop, tablet := agentOf(t, s, owner, teamID, "laptop"), agentOf(t, s, owner, teamID, "tablet")
+	laptop, tablet := clientOf(t, s, owner, teamID, "laptop"), clientOf(t, s, owner, teamID, "tablet")
 	for _, actor := range []Actor{owner, laptop, tablet} {
 		claimWork(t, s, actor, challenge.ID, "")
 	}
@@ -228,7 +228,7 @@ func TestRevocationEndsClaims(t *testing.T) {
 			t.Errorf("the claims are those of %q, want %q", active, want)
 		}
 	}
-	if err := s.RevokeAgent(t.Context(), owner, laptop.agent.ID); err != nil {
+	if err := s.RevokeAPIToken(t.Context(), owner, laptop.apiToken.ID); err != nil {
 		t.Fatal(err)
 	}
 	expectActive("owner", "owner / tablet")
@@ -238,12 +238,12 @@ func TestRevocationEndsClaims(t *testing.T) {
 	expectActive("owner")
 }
 
-func TestAgentAndOwnerPermissionsOnObjects(t *testing.T) {
+func TestClientAndOwnerPermissionsOnObjects(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	owner := addMember(t, s, captain, teamID, "owner")
-	laptop, tablet := agentOf(t, s, owner, teamID, "laptop"), agentOf(t, s, owner, teamID, "tablet")
+	laptop, tablet := clientOf(t, s, owner, teamID, "laptop"), clientOf(t, s, owner, teamID, "tablet")
 	challenge := createChallenge(t, s, owner, teamID)
 
 	claims := map[string]model.Claim{}
@@ -263,7 +263,7 @@ func TestAgentAndOwnerPermissionsOnObjects(t *testing.T) {
 			t.Errorf("an agent that released the claim of %s got %v", name, err)
 		}
 	}
-	ofCaptain := agentOf(t, s, captain, teamID, "of captain")
+	ofCaptain := clientOf(t, s, captain, teamID, "of captain")
 	if _, err := s.ReleaseClaim(t.Context(), ofCaptain, claims["owner"].ID, ""); !errors.Is(err, ErrForbidden) {
 		t.Errorf("an agent of the captain that released the claim of a member got %v", err)
 	}
@@ -324,12 +324,12 @@ func TestAgentAndOwnerPermissionsOnObjects(t *testing.T) {
 	}
 }
 
-func TestChangesRecordAgent(t *testing.T) {
+func TestChangesRecordClient(t *testing.T) {
 	const want = "owner / laptop"
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
-	laptop := agentOf(t, s, owner, teamID, "laptop")
+	laptop := clientOf(t, s, owner, teamID, "laptop")
 	competitionID := createChallenge(t, s, owner, teamID).CompetitionID
 	cursor := lastSeq(t, s, owner, teamID)
 	must := func(err error) {
@@ -368,7 +368,7 @@ func TestChangesRecordAgent(t *testing.T) {
 	must(err)
 	history, err := s.ClaimHistory(t.Context(), owner, competitionID, time.Time{})
 	must(err)
-	if claimer := history.Claims[0].AgentID; claimer == nil || *claimer != laptop.agent.ID {
+	if claimer := history.Claims[0].ClientID; claimer == nil || *claimer != laptop.apiToken.ID {
 		t.Errorf("the claim history names the agent %v", claimer)
 	}
 	for _, actor := range history.Actors {
@@ -391,13 +391,13 @@ func TestChangesRecordAgent(t *testing.T) {
 	}
 }
 
-func TestAgentLimitedToCompetition(t *testing.T) {
+func TestClientLimitedToCompetition(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	inside, outside := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
-	_, token := addAgent(t, s, captain, model.Agent{TeamID: teamID, Name: "laptop", CompetitionID: &inside.CompetitionID})
-	laptop := authenticateAgent(t, s, token)
+	_, token := addClient(t, s, captain, model.APIToken{TeamID: teamID, Name: "laptop", CompetitionID: &inside.CompetitionID})
+	laptop := authenticateAPIToken(t, s, token)
 	expect := func(when string, wantCompetitions int) {
 		t.Helper()
 		competitions, err := s.Competitions(t.Context(), laptop, teamID)
@@ -434,11 +434,11 @@ func TestAgentLimitedToCompetition(t *testing.T) {
 	}
 }
 
-func TestAgentCannotFinishOrReopenChallenge(t *testing.T) {
+func TestClientCannotFinishOrReopenChallenge(t *testing.T) {
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
-	laptop := agentOf(t, s, owner, teamID, "laptop")
+	laptop := clientOf(t, s, owner, teamID, "laptop")
 	challenge := createChallenge(t, s, owner, teamID)
 	for _, step := range []struct {
 		from, to model.ChallengeState

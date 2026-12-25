@@ -53,7 +53,7 @@ func TestNotificationRecipients(t *testing.T) {
 	for _, name := range []string{"assignee", "claimer", "finder", "commenter", "saver", "former", "bystander"} {
 		people[name] = addMember(t, s, captain, teamID, name)
 	}
-	laptop := agentOf(t, s, people["saver"], teamID, "laptop")
+	laptop := clientOf(t, s, people["saver"], teamID, "laptop")
 	challenge := createChallenge(t, s, captain, teamID)
 	move := func(actor Actor, from, to model.ChallengeState, note string) error {
 		_, err := s.MoveChallenge(t.Context(), actor, challenge.ID, from, to, note)
@@ -341,13 +341,13 @@ func TestFloodKeepsOtherNotifications(t *testing.T) {
 	}
 }
 
-func TestMentionsOfAgentKeepOtherNotifications(t *testing.T) {
+func TestMentionsOfClientKeepOtherNotifications(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	member := addMember(t, s, captain, teamID, "member")
 	challenge := assignTo(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
-	laptop := agentOf(t, s, captain, teamID, "laptop")
+	laptop := clientOf(t, s, captain, teamID, "laptop")
 	for i := range 3 {
 		if _, err := s.AddComment(t.Context(), laptop, challenge.ID, nil, fmt.Sprint("@member look ", i)); err != nil {
 			t.Fatal(err)

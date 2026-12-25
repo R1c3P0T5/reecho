@@ -36,8 +36,8 @@ var inputSchemas = map[reflect.Type]*jsonschema.Schema{
 	reflect.TypeFor[model.ChallengeState](): {Type: "string", Enum: []any{"open", "doing", "stuck", "review", "solved", "closed"}},
 }
 
-// agentMessages replaces the messages that speak to a person.
-var agentMessages = map[error]string{
+// clientMessages replaces the messages that speak to a person.
+var clientMessages = map[error]string{
 	service.ErrUnauthenticated:        "the token of this agent does not work any more",
 	service.ErrPasswordChangeRequired: "the owner of this agent must change their password first",
 	service.ErrForbidden:              "this agent may not do that",
@@ -149,7 +149,7 @@ func explain(err error, actor service.Actor, kind string) error {
 func refuse(tool string, err error) *mcp.CallToolResult {
 	message := service.InternalErrorMessage
 	if refusal, ok := service.RefusalOf(err); ok {
-		message = refusal.Code + ": " + messageForAgent(err, refusal)
+		message = refusal.Code + ": " + messageForClient(err, refusal)
 	} else if wrong, ok := errors.AsType[invalidCall](err); ok {
 		message = wrong.Error()
 	} else if !errors.Is(err, context.Canceled) {
@@ -164,11 +164,11 @@ func refuse(tool string, err error) *mcp.CallToolResult {
 	return result
 }
 
-func messageForAgent(err error, refusal service.Refusal) string {
+func messageForClient(err error, refusal service.Refusal) string {
 	if known, ok := errors.AsType[explained](err); ok {
 		return known.message
 	}
-	for known, message := range agentMessages {
+	for known, message := range clientMessages {
 		if errors.Is(err, known) {
 			return message
 		}

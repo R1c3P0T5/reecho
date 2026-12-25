@@ -27,8 +27,8 @@ const (
 	EventFlagJudged         EventType = "flag_judged"
 	EventAttachmentAdded    EventType = "attachment_added"
 	EventWriteupUpdated     EventType = "writeup_updated"
-	EventAgentAdded         EventType = "agent_added"
-	EventAgentRevoked       EventType = "agent_revoked"
+	EventAPITokenAdded      EventType = "agent_added"
+	EventAPITokenRevoked    EventType = "agent_revoked"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
 	EventCTFdSourceChanged  EventType = "ctfd_source_changed"
@@ -62,29 +62,29 @@ type Event struct {
 
 // Actor is a user, or the system that made the change without one.
 type Actor struct {
-	User   UserIdentity   `json:"user,omitzero"`
-	Agent  *AgentIdentity `json:"agent" doc:"The agent that acted for the user, null when the user or the system acted"`
-	System System         `json:"system,omitempty" enum:"ctfd"`
+	User   UserIdentity `json:"user,omitzero"`
+	Client *Client      `json:"agent" doc:"The agent that acted for the user, null when the user or the system acted"`
+	System System       `json:"system,omitempty" enum:"ctfd"`
 }
 
-type AgentIdentity struct {
+type Client struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 }
 
 func (a Actor) Is(other Actor) bool {
-	if a.Agent == nil || other.Agent == nil {
-		return a.User.ID == other.User.ID && a.Agent == other.Agent
+	if a.Client == nil || other.Client == nil {
+		return a.User.ID == other.User.ID && a.Client == other.Client
 	}
-	return a.Agent.ID == other.Agent.ID
+	return a.Client.ID == other.Client.ID
 }
 
-// AgentID is nil when the user acted.
-func (a Actor) AgentID() *string {
-	if a.Agent == nil {
+// ClientID is nil when the user acted.
+func (a Actor) ClientID() *string {
+	if a.Client == nil {
 		return nil
 	}
-	return &a.Agent.ID
+	return &a.Client.ID
 }
 
 type System string

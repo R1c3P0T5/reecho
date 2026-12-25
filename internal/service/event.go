@@ -10,7 +10,7 @@ import (
 )
 
 // TeamEvents returns the events after since, oldest first, of every challenge when challengeID is empty.
-// An agent limited to a competition also reads those of the team that belong to no competition.
+// A client limited to a competition also reads those of the team that belong to no competition.
 func (s *Service) TeamEvents(
 	ctx context.Context, actor Actor, teamID, challengeID string, since int64, limit int,
 ) (page model.EventPage, err error) {

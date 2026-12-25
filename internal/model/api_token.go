@@ -2,8 +2,8 @@ package model
 
 import "time"
 
-// Agent acts for its owner in one team with a token.
-type Agent struct {
+// APIToken lets a client act for its owner in one team.
+type APIToken struct {
 	ID            string       `json:"id"`
 	TeamID        string       `json:"-"`
 	Owner         UserIdentity `json:"owner"`

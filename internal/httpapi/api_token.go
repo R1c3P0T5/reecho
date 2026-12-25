@@ -10,7 +10,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-type createAgentInput struct {
+type createAPITokenInput struct {
 	TeamID string `path:"team"`
 	Body   struct {
 		Name          string     `json:"name" doc:"Shown next to the name of the owner on every change that the agent makes"`
@@ -20,31 +20,31 @@ type createAgentInput struct {
 	}
 }
 
-type createdAgent struct {
-	model.Agent
+type createdAPIToken struct {
+	model.APIToken
 	Token string `json:"token"`
 }
 
-type createAgentOutput struct {
-	Body createdAgent
+type createAPITokenOutput struct {
+	Body createdAPIToken
 }
 
-type agentsOutput struct {
-	Body []model.Agent
+type apiTokensOutput struct {
+	Body []model.APIToken
 }
 
-type agentInput struct {
-	AgentID string `path:"agent"`
+type apiTokenInput struct {
+	APITokenID string `path:"agent"`
 }
 
-func (v v1) registerAgents(api huma.API) {
+func (v v1) registerAPITokens(api huma.API) {
 	huma.Register(api, huma.Operation{
 		OperationID: "list-agents",
 		Method:      http.MethodGet,
 		Path:        "/teams/{team}/agents",
 		Summary:     "List the user's own agents in a team, or those of every member as a captain",
 		Errors:      teamErrors,
-	}, v.agents)
+	}, v.apiTokens)
 	huma.Register(api, huma.Operation{
 		OperationID:   "create-agent",
 		Method:        http.MethodPost,
@@ -52,26 +52,26 @@ func (v v1) registerAgents(api huma.API) {
 		Summary:       "Create an agent and show its token once",
 		DefaultStatus: http.StatusCreated,
 		Errors:        append([]int{http.StatusConflict}, teamErrors...),
-	}, v.createAgent)
+	}, v.createAPIToken)
 	huma.Register(api, huma.Operation{
 		OperationID: "revoke-agent",
 		Method:      http.MethodDelete,
 		Path:        "/agents/{agent}",
 		Summary:     "Revoke the token of the user's own agent, or of any agent as a captain",
 		Errors:      teamErrors,
-	}, v.revokeAgent)
+	}, v.revokeAPIToken)
 }
 
-func (v v1) agents(ctx context.Context, input *teamInput) (*agentsOutput, error) {
-	agents, err := v.service.Agents(ctx, actorFrom(ctx), input.TeamID)
+func (v v1) apiTokens(ctx context.Context, input *teamInput) (*apiTokensOutput, error) {
+	apiTokens, err := v.service.APITokens(ctx, actorFrom(ctx), input.TeamID)
 	if err != nil {
 		return nil, err
 	}
-	return &agentsOutput{Body: agents}, nil
+	return &apiTokensOutput{Body: apiTokens}, nil
 }
 
-func (v v1) createAgent(ctx context.Context, input *createAgentInput) (*createAgentOutput, error) {
-	agent, token, err := v.service.CreateAgent(ctx, actorFrom(ctx), model.Agent{
+func (v v1) createAPIToken(ctx context.Context, input *createAPITokenInput) (*createAPITokenOutput, error) {
+	apiToken, token, err := v.service.CreateAPIToken(ctx, actorFrom(ctx), model.APIToken{
 		TeamID:        input.TeamID,
 		Name:          input.Body.Name,
 		ReadOnly:      input.Body.ReadOnly,
@@ -81,9 +81,9 @@ func (v v1) createAgent(ctx context.Context, input *createAgentInput) (*createAg
 	if err != nil {
 		return nil, err
 	}
-	return &createAgentOutput{Body: createdAgent{agent, token}}, nil
+	return &createAPITokenOutput{Body: createdAPIToken{apiToken, token}}, nil
 }
 
-func (v v1) revokeAgent(ctx context.Context, input *agentInput) (*struct{}, error) {
-	return nil, v.service.RevokeAgent(ctx, actorFrom(ctx), input.AgentID)
+func (v v1) revokeAPIToken(ctx context.Context, input *apiTokenInput) (*struct{}, error) {
+	return nil, v.service.RevokeAPIToken(ctx, actorFrom(ctx), input.APITokenID)
 }

@@ -98,7 +98,7 @@ func (t *Tx) ReadNotificationsUpTo(userID string, number int64) error {
 }
 
 // Participants returns who is assigned to each challenge, or has claimed, written or saved something there,
-// also through an agent. Some may have left the team.
+// also through a client. Some may have left the team.
 func (t *Tx) Participants(challengeIDs []string) (map[string][]string, error) {
 	encoded, err := json.Marshal(challengeIDs)
 	if err != nil {

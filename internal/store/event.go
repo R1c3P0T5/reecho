@@ -8,7 +8,7 @@ import (
 )
 
 var eventColumns = `e.seq, e.type, e.competition_id, e.challenge_id,
-	coalesce(u.id, ''), coalesce(u.name, ''), ` + agentOf("e") + `, coalesce(e.system, ''), e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result`
+	coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("e") + `, coalesce(e.system, ''), e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result`
 
 const fromEvents = `
 	FROM events e
@@ -29,7 +29,7 @@ func (t *Tx) AddEvent(e model.Event) error {
 		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
 		RETURNING seq`,
 		e.TeamID, e.Type, e.CompetitionID, e.ChallengeID,
-		textOrNull(e.Actor.User.ID), e.Actor.AgentID(), textOrNull(string(e.Actor.System)), string(data), e.At.Unix()).
+		textOrNull(e.Actor.User.ID), e.Actor.ClientID(), textOrNull(string(e.Actor.System)), string(data), e.At.Unix()).
 		Scan(&e.Seq)
 	if err != nil {
 		return err
@@ -63,30 +63,30 @@ func (t *Tx) ChallengeEventsAfter(
 		"ORDER BY e.seq LIMIT ?", teamID, challengeID, seq, scope, scope, limit)
 }
 
-// isUnseen takes the challenge, the last seq that the agent received, the agent and the types as a JSON array.
+// isUnseen takes the challenge, the last seq that the client received, the client and the types as a JSON array.
 const isUnseen = `WHERE e.challenge_id = ? AND e.seq > ? AND e.agent_id IS NOT ?
 	AND e.type IN (SELECT value FROM json_each(?)) `
 
-// UnseenEvents returns the oldest events of the types after the seq that the agent did not cause itself.
+// UnseenEvents returns the oldest events of the types after the seq that the client did not cause itself.
 func (t *Tx) UnseenEvents(
-	challengeID, agentID string, seq int64, types []model.EventType, limit int,
+	challengeID, clientID string, seq int64, types []model.EventType, limit int,
 ) ([]model.Event, error) {
 	encoded, err := json.Marshal(types)
 	if err != nil {
 		return nil, err
 	}
 	return list(t, scanEvent, selectEvents+isUnseen+"ORDER BY e.seq LIMIT ?",
-		challengeID, seq, agentID, string(encoded), limit)
+		challengeID, seq, clientID, string(encoded), limit)
 }
 
 func (t *Tx) CountUnseenEvents(
-	challengeID, agentID string, seq int64, types []model.EventType,
+	challengeID, clientID string, seq int64, types []model.EventType,
 ) (count int, err error) {
 	encoded, err := json.Marshal(types)
 	if err != nil {
 		return 0, err
 	}
-	err = t.row("SELECT count(*) FROM events e "+isUnseen, challengeID, seq, agentID, string(encoded)).Scan(&count)
+	err = t.row("SELECT count(*) FROM events e "+isUnseen, challengeID, seq, clientID, string(encoded)).Scan(&count)
 	return count, err
 }
 
@@ -107,7 +107,7 @@ func scanEventAnd(row scanner, e *model.Event, more ...any) error {
 	err := row.Scan(append([]any{
 		&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID,
 		&e.Actor.User.ID, &e.Actor.User.Name,
-		agentColumn{&e.Actor},
+		clientColumn{&e.Actor},
 		&e.Actor.System, &data, &at,
 		&finding, &title, &closeReason, &e.ClaimNote, &e.ClaimResult,
 	}, more...)...)

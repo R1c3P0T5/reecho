@@ -8,7 +8,7 @@ import (
 )
 
 // A revision of a sync has no user.
-var revisionColumns = `r.version, r.changed, coalesce(u.id, ''), coalesce(u.name, ''), ` + agentOf("r") + `,
+var revisionColumns = `r.version, r.changed, coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("r") + `,
 	coalesce(r.system, ''), r.at`
 
 const revisionsWithUsers = ` FROM challenge_revisions r LEFT JOIN users u ON u.id = r.user_id `
@@ -52,7 +52,7 @@ func scanChallengeVersion(row scanner, v *model.ChallengeVersion, more ...any) e
 	var changed []byte
 	var at int64
 	err := row.Scan(append([]any{
-		&v.Version, &changed, &v.Actor.User.ID, &v.Actor.User.Name, agentColumn{&v.Actor}, &v.Actor.System, &at,
+		&v.Version, &changed, &v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor}, &v.Actor.System, &at,
 	}, more...)...)
 	if err != nil {
 		return err

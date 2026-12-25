@@ -180,7 +180,7 @@ func (s *Service) RenewClaim(ctx context.Context, actor Actor, claimID string) (
 	return claim, err
 }
 
-// ReleaseClaim ends a claim of the actor or their agents, or any claim for a captain.
+// ReleaseClaim ends a claim of the actor or their clients, or any claim for a captain.
 // It keeps the result only from the owner of the claim, who can give the first one after the end too.
 func (s *Service) ReleaseClaim(
 	ctx context.Context, actor Actor, claimID, result string,

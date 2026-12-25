@@ -105,7 +105,7 @@ func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Acto
 	err = t.exec(`INSERT INTO challenge_revisions
 		(challenge_id, version, name, category, description, connection, hints, changed, user_id, agent_id, system, at)
 		SELECT id, version, name, category, description, connection, hints, ?, ?, ?, ?, ? FROM challenges WHERE id = ?`,
-		string(encoded), textOrNull(editor.User.ID), editor.AgentID(), textOrNull(string(editor.System)), at.Unix(), challengeID)
+		string(encoded), textOrNull(editor.User.ID), editor.ClientID(), textOrNull(string(editor.System)), at.Unix(), challengeID)
 	if err != nil {
 		return err
 	}
