@@ -242,6 +242,34 @@ func TestUploadOutlastsReadTimeout(t *testing.T) {
 	}
 }
 
+func TestDeadlineSparesCompleteUpload(t *testing.T) {
+	const content = "complete"
+	const idle = 100 * time.Millisecond
+	canceled := make(chan error, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body := &uploadBody{ReadCloser: r.Body, stopping: t.Context(), deadline: &transferDeadline{
+			set: http.NewResponseController(w).SetReadDeadline, idle: idle,
+		}}
+		body.deadline.extend()
+		if _, err := io.ReadFull(body, make([]byte, len(content))); err != nil {
+			t.Error(err)
+		}
+		// The caller extends the deadline after it has written the content to disk.
+		body.deadline.extend()
+		time.Sleep(3 * idle)
+		canceled <- r.Context().Err()
+	}))
+	t.Cleanup(server.Close)
+	response, err := http.Post(server.URL, "application/octet-stream", strings.NewReader(content)) //nolint:noctx // a test server
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = response.Body.Close()
+	if err := <-canceled; err != nil {
+		t.Errorf("the deadline ended the request of a complete upload, %v", err)
+	}
+}
+
 func TestStopEndsTransfers(t *testing.T) {
 	stopping, stop := context.WithCancel(t.Context())
 	defer stop()

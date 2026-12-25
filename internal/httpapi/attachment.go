@@ -198,7 +198,15 @@ type uploadBody struct {
 	failure  error
 }
 
-func (b *uploadBody) Read(buffer []byte) (int, error) { return b.record(b.ReadCloser.Read(buffer)) }
+// Read lifts the deadline with the last bytes: from then on its end would cancel the request,
+// although only the disk and the database take time.
+func (b *uploadBody) Read(buffer []byte) (int, error) {
+	n, err := b.ReadCloser.Read(buffer)
+	if errors.Is(err, io.EOF) {
+		b.deadline.lift()
+	}
+	return b.record(n, err)
+}
 
 // contentOf extends the deadline only for the content of the file. The rest of the form keeps the read timeout of the server.
 func (b *uploadBody) contentOf(part *multipart.Part) io.Reader {

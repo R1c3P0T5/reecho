@@ -24,6 +24,9 @@ type transferDeadline struct {
 func (d *transferDeadline) extend() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.lifted {
+		return
+	}
 	next := time.Now().Add(d.idle)
 	if !d.end.IsZero() && next.After(d.end) {
 		next = d.end
