@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"slices"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -33,7 +32,7 @@ func (s *Service) WriteupsDue(ctx context.Context, actor Actor) (due []model.Wri
 			challenges[i].ID, challenges[i].State = each.Challenge.ID, model.StateSolved
 		}
 		// The actor is a member of every team in the list, and no other default author matters here.
-		if err := addWriteupAuthors(tx, []string{actor.user.ID}, challenges); err != nil {
+		if err := addSolvers(tx, []string{actor.user.ID}, challenges); err != nil {
 			return err
 		}
 		due = []model.WriteupDue{}
@@ -121,21 +120,28 @@ func writeupAuthor(tx *store.Tx, challenge model.Challenge) (*model.WriteupAutho
 		return nil, err
 	}
 	members, err := tx.MemberIDs(challenge.TeamID)
-	return defaultWriteupAuthor(challenge, members), err
+	if err != nil {
+		return nil, err
+	}
+	solves, err := tx.CTFdSolvesOfChallenges([]string{challenge.ID})
+	if err != nil {
+		return nil, err
+	}
+	_, author := solverOf(challenge, solves, members)
+	return defaultWriteupAuthor(author), nil
 }
 
-// defaultWriteupAuthor is the solver while still a member. It needs what solverOf needs.
-func defaultWriteupAuthor(challenge model.Challenge, members []string) *model.WriteupAuthor {
-	solver, ok := solverOf(challenge)
-	if !ok || !slices.Contains(members, solver.ID) {
+func defaultWriteupAuthor(author *model.UserIdentity) *model.WriteupAuthor {
+	if author == nil {
 		return nil
 	}
-	return &model.WriteupAuthor{UserIdentity: solver}
+	return &model.WriteupAuthor{UserIdentity: *author}
 }
 
-// addWriteupAuthors reads only the ID and state of each challenge, and the flags and claims of all solved ones at
-// once, for a board of hundreds. The members are those who can be a default author.
-func addWriteupAuthors(tx *store.Tx, members []string, challenges []model.BoardChallenge) error {
+// addSolvers adds who solved each solved challenge and who writes its writeup. It reads only the ID, state and time of
+// the state of each challenge, and the flags and claims of all solved ones at once, for a board of hundreds.
+// The members are those who count as members of the team.
+func addSolvers(tx *store.Tx, members []string, challenges []model.BoardChallenge) error {
 	var solvedIDs []string
 	for _, listed := range challenges {
 		if listed.State == model.StateSolved {
@@ -154,18 +160,31 @@ func addWriteupAuthors(tx *store.Tx, members []string, challenges []model.BoardC
 	if err != nil {
 		return err
 	}
+	solves, err := tx.CTFdSolvesOfChallenges(solvedIDs)
+	if err != nil {
+		return err
+	}
+	movedBySync, err := tx.SolvedBySync(solvedIDs)
+	if err != nil {
+		return err
+	}
 	for i, listed := range challenges {
 		if listed.State != model.StateSolved {
-			continue
-		}
-		if author, ok := named[listed.ID]; ok {
-			challenges[i].WriteupAuthor = &model.WriteupAuthor{UserIdentity: author, IsNamed: true}
 			continue
 		}
 		solved := model.Challenge{ChallengeSummary: listed.ChallengeSummary, Flags: flags[listed.ID]}
 		// The board holds the active claims only.
 		solved.Claims = claims[listed.ID]
-		challenges[i].WriteupAuthor = defaultWriteupAuthor(solved, members)
+		solver, author := solverOf(solved, solves, members)
+		if solver.Name != "" {
+			challenges[i].Solver = &solver
+		}
+		challenges[i].SolvedAt = solvedAt(listed.ChallengeSummary, solves, movedBySync)
+		if chosen, ok := named[listed.ID]; ok {
+			challenges[i].WriteupAuthor = &model.WriteupAuthor{UserIdentity: chosen, IsNamed: true}
+			continue
+		}
+		challenges[i].WriteupAuthor = defaultWriteupAuthor(author)
 	}
 	return nil
 }

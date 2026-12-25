@@ -161,15 +161,15 @@ func TestSolverOfChallenge(t *testing.T) {
 			{Actor: by("second"), Status: model.FlagAccepted},
 		},
 	}
-	if solver, _ := solverOf(challenge); solver.Name != "first" {
+	if solver, _ := recordedSolver(challenge); solver.Name != "first" {
 		t.Errorf("with accepted flags the solver is %q", solver.Name)
 	}
 	challenge.Flags = challenge.Flags[:1]
-	if solver, _ := solverOf(challenge); solver.Name != "last" {
+	if solver, _ := recordedSolver(challenge); solver.Name != "last" {
 		t.Errorf("without one the solver is %q", solver.Name)
 	}
 	challenge.State = model.StateOpen
-	if _, ok := solverOf(challenge); ok {
+	if shown, author := solverOf(challenge, nil, nil); shown != (model.Solver{}) || author != nil {
 		t.Error("an unsolved challenge has a solver")
 	}
 }

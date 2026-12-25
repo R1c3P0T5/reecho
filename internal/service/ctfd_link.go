@@ -53,6 +53,10 @@ func (s *Service) LinkChallengeToCTFd(
 		if err := tx.MoveAnnouncementLinks(duplicate.ID, challengeID); err != nil {
 			return err
 		}
+		// The deletion takes the solve with it, and the next sync need not read it again.
+		if err := tx.MoveCTFdSolve(duplicate.ID, challenge.ID); err != nil {
+			return err
+		}
 		if err := tx.DeleteChallenge(duplicate.ID); err != nil {
 			return err
 		}

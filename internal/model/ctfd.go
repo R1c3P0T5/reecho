@@ -27,12 +27,36 @@ type CTFdSource struct {
 	FilesMissingSince *time.Time `json:"-"`
 }
 
+// CTFdSolve is what CTFd says about who solved a challenge.
+type CTFdSolve struct {
+	AccountID int64
+	Account   string
+	// At is nil when CTFd gave no time.
+	At *time.Time
+	// Member is whom the account belongs to, or nil.
+	Member *UserIdentity
+	// IsChosen is true when a captain has chosen the member.
+	IsChosen bool
+}
+
+// CTFdAccount is a user on CTFd who solved something of the competition.
+type CTFdAccount struct {
+	ID     int64  `json:"id"`
+	Name   string `json:"name"`
+	Solves int    `json:"solves" doc:"Challenges of the competition that the account solved"`
+	// Member is nil while the account belongs to nobody.
+	Member   *UserIdentity `json:"member" doc:"Whose solves these count as: the chosen member, else the one that had the name of the account, ignoring case, who stays through renames. Null when neither is there"`
+	IsChosen bool          `json:"is_chosen" doc:"A captain has chosen the member"`
+}
+
 // CTFdOverview is what a competition has of CTFd, with or without a connection.
 type CTFdOverview struct {
 	Source           *CTFdSource `json:"source" doc:"The connection, or null without one"`
 	ServerKeyMissing bool        `json:"server_key_missing" doc:"The server has lost the key that seals credentials, so it accepts none and no sync works until its administrator restores the key and restarts it"`
 	// NameConflicts is never nil.
 	NameConflicts []CTFdNameConflict `json:"name_conflicts" doc:"One for each challenge of the team that is not closed and has the name of a challenge from CTFd, compared as a sync does. Linking it to one of ctfd_ids, or closing it, resolves the conflict"`
+	// Accounts is never nil.
+	Accounts []CTFdAccount `json:"accounts" doc:"The CTFd accounts that solved something of the competition, by name"`
 }
 
 type CTFdNameConflict struct {

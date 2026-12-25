@@ -117,6 +117,8 @@ var teamRoutes = []struct {
 	{route: "PUT /competitions/{competition}/ctfd", body: ctfdBody("{ctfd}"), captainOnly: true},
 	{route: "GET /competitions/{competition}/ctfd", noClients: true},
 	{route: "POST /competitions/{competition}/ctfd/sync", noClients: true},
+	{route: "PUT /competitions/{competition}/ctfd/accounts/{account}/member", body: `{"user":"{member}"}`, captainOnly: true},
+	{route: "DELETE /competitions/{competition}/ctfd/accounts/{account}/member", captainOnly: true},
 	{route: "PUT /challenges/{challenge}/ctfd-link", body: `{"ctfd_id":1}`, noClients: true},
 	{route: "DELETE /competitions/{competition}/ctfd", captainOnly: true},
 	{route: "GET /competitions/{competition}/board"},
@@ -186,8 +188,9 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/attachments", uploadForm("Others notes", "Others content", ""), nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/tokens", `{"name":"Others laptop"}`, nil)
 	s.otherTeamClient = s.addClient(t, s.captain, other.ID, `{"name":"Others tablet"}`)
-	ctfd := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Synced web", Category: "web", Value: 100, Description: "Log in."})
+	ctfd := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Synced web", Category: "web", Value: 100, Description: "Log in.", Solved: true})
 	t.Cleanup(ctfd.Close)
+	ctfd.SetSolves(ctfdtest.Solve{ChallengeID: 1, UserID: 31, User: "Night Owl", At: time.Unix(1_800_000_000, 0)})
 	s.must(t, s.admin, "PUT /competitions/"+otherCompetition.ID+"/ctfd", ctfdBody(ctfd.URL+"/Others"), nil)
 	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/ctfd/sync", "", nil)
 	s.otherIDs = strings.NewReplacer(
@@ -235,7 +238,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 		"{team}", team.ID, "{user}", teammate.ID, "{member}", member.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
 		"{finding}", "1", "{verdict}", "3", "{token}", client.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
-		"{attachment}", attachment.ID, "{version}", "1", "{announcement}", announcement.ID,
+		"{attachment}", attachment.ID, "{version}", "1", "{announcement}", announcement.ID, "{account}", "31",
 	)
 	return s
 }
@@ -328,7 +331,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
-	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1")
+	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1", "{account}", "999")
 	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag|attachment|announcement)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)

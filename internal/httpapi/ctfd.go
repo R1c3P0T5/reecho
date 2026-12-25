@@ -62,6 +62,20 @@ func (v v1) registerCTFd(api huma.API) {
 		Errors:      append([]int{http.StatusConflict, http.StatusServiceUnavailable}, teamErrors...),
 	}, v.syncCTFd)
 	huma.Register(api, huma.Operation{
+		OperationID: "choose-ctfd-account-member",
+		Method:      http.MethodPut,
+		Path:        "/competitions/{competition}/ctfd/accounts/{account}/member",
+		Summary:     "Choose the member whose solves those of a CTFd account are, whatever their names",
+		Errors:      teamErrors,
+	}, v.chooseCTFdAccountMember)
+	huma.Register(api, huma.Operation{
+		OperationID: "reset-ctfd-account-member",
+		Method:      http.MethodDelete,
+		Path:        "/competitions/{competition}/ctfd/accounts/{account}/member",
+		Summary:     "Give a CTFd account back to the member with its name",
+		Errors:      teamErrors,
+	}, v.resetCTFdAccountMember)
+	huma.Register(api, huma.Operation{
 		OperationID: "link-challenge-to-ctfd",
 		Method:      http.MethodPut,
 		Path:        "/challenges/{challenge}/ctfd-link",
@@ -70,6 +84,27 @@ func (v v1) registerCTFd(api huma.API) {
 			"The challenge that the sync added is deleted, so nobody may have changed it.",
 		Errors: append([]int{http.StatusConflict}, teamErrors...),
 	}, v.linkChallengeToCTFd)
+}
+
+type ctfdAccountInput struct {
+	CompetitionID string `path:"competition"`
+	AccountID     int64  `path:"account" doc:"The id of an account in the overview"`
+}
+
+type chooseCTFdAccountMemberInput struct {
+	CompetitionID string `path:"competition"`
+	AccountID     int64  `path:"account" doc:"The id of an account in the overview"`
+	Body          struct {
+		User string `json:"user" doc:"The user ID of a member of the team"`
+	}
+}
+
+func (v v1) chooseCTFdAccountMember(ctx context.Context, input *chooseCTFdAccountMemberInput) (*struct{}, error) {
+	return nil, v.service.ChooseCTFdAccountMember(ctx, actorFrom(ctx), input.CompetitionID, input.AccountID, input.Body.User)
+}
+
+func (v v1) resetCTFdAccountMember(ctx context.Context, input *ctfdAccountInput) (*struct{}, error) {
+	return nil, v.service.ResetCTFdAccountMember(ctx, actorFrom(ctx), input.CompetitionID, input.AccountID)
 }
 
 type linkChallengeToCTFdInput struct {

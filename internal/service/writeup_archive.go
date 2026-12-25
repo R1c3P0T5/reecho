@@ -98,6 +98,18 @@ func writtenChallenges(tx *store.Tx, competitionID string) (written []writtenCha
 	if err != nil {
 		return nil, err
 	}
+	competition, err := tx.Competition(competitionID)
+	if err != nil {
+		return nil, err
+	}
+	members, err := tx.MemberIDs(competition.TeamID)
+	if err != nil {
+		return nil, err
+	}
+	solves, err := tx.CTFdSolves(competitionID)
+	if err != nil {
+		return nil, err
+	}
 	for _, listed := range challenges {
 		writeup, ok := writeups[listed.ID]
 		if !ok {
@@ -116,9 +128,8 @@ func writtenChallenges(tx *store.Tx, competitionID string) (written []writtenCha
 		if challenge.pictures, err = teamPictures(tx, listed.ID); err != nil {
 			return nil, err
 		}
-		if solver, ok := solverOf(challenge.Challenge); ok {
-			challenge.solver = solver.Name
-		}
+		solver, _ := solverOf(challenge.Challenge, solves, members)
+		challenge.solver = solver.Name
 		written = append(written, challenge)
 	}
 	return written, nil

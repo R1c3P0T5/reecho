@@ -153,13 +153,23 @@ func (s *Service) syncCTFd(
 		pictures.discard()
 		s.removeUnusedContent(ctx, pictures.committed())
 	}()
+	var solves []ctfd.Solve
+	if failure == nil && !downloads.rateLimited {
+		var refused *ctfd.Error
+		if solves, refused, err = s.readSolves(lasting, source, from, snapshot, policy); err != nil {
+			return nil, goneAsNoSource(lasting, err)
+		}
+		if refused != nil {
+			downloads.retryAfter = max(downloads.retryAfter, refused.RetryAfter)
+		}
+	}
 	// No writer waits while the content reaches its place.
 	if err := s.files.CommitAll(append(downloads.uploads(), pictures.uploads()...)); err != nil {
 		return nil, fmt.Errorf("commit files, %w", err)
 	}
 
 	merge := &snapshotMerge{
-		address: source.URL, snapshot: snapshot, downloads: downloads, pictures: pictures, now: now, interval: syncInterval(source),
+		address: source.URL, snapshot: snapshot, solves: solves, downloads: downloads, pictures: pictures, now: now, interval: syncInterval(source),
 		done: map[int64]bool{}, returned: map[int64]bool{}, keepsID: map[string]bool{},
 		result: &model.CTFdSyncResult{Skipped: snapshot.Skipped},
 	}
@@ -183,6 +193,9 @@ func (s *Service) syncCTFd(
 				return err
 			}
 			if isDone, err = s.mergeSnapshot(tx, competition, merge); err != nil || !isDone {
+				return err
+			}
+			if err := saveSolves(tx, competition, merge.solves); err != nil {
 				return err
 			}
 			missingSince, err := filesMissingSince(tx, source, now, policy)
@@ -276,6 +289,7 @@ func (s *Service) readCTFd(
 type snapshotMerge struct {
 	address   string
 	snapshot  ctfd.Snapshot
+	solves    []ctfd.Solve
 	downloads fileDownloads
 	pictures  pictureDownloads
 	now       time.Time
@@ -515,6 +529,9 @@ func unlinkReplaced(
 			continue
 		}
 		if err := tx.UnlinkChallengeFromCTFd(key.ID, merge.address); err != nil {
+			return nil, false, err
+		}
+		if err := tx.DeleteCTFdSolve(key.ID); err != nil {
 			return nil, false, err
 		}
 		data := model.EventData{"ctfd_id": remote.ID}

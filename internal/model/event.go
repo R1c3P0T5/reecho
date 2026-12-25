@@ -39,8 +39,12 @@ const (
 	EventCompetitionChanged   EventType = "competition_changed"
 	EventCTFdSourceChanged    EventType = "ctfd_source_changed"
 	EventCTFdSyncRequested    EventType = "ctfd_sync_requested"
-	EventChallengeLinked      EventType = "challenge_linked"
-	EventChallengeUnlinked    EventType = "challenge_unlinked"
+	// EventCTFdAccountChanged is a change of the member of a CTFd account.
+	EventCTFdAccountChanged EventType = "ctfd_account_changed"
+	// EventSolversChanged is who CTFd says solved how many challenges.
+	EventSolversChanged    EventType = "solvers_changed"
+	EventChallengeLinked   EventType = "challenge_linked"
+	EventChallengeUnlinked EventType = "challenge_unlinked"
 	// EventHintsUnlocked is content that CTFd did not show before: a member unlocked the hints, or the CTF ended.
 	EventHintsUnlocked EventType = "hints_unlocked"
 	EventPointsChanged EventType = "points_changed"
