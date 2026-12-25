@@ -1,7 +1,7 @@
 import { useId } from "react"
-import { Link } from "react-router"
 
 import type { Membership } from "@/api"
+import { NameLink } from "@/components/name-link"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 import { teamSettingsPath } from "@/team-handle"
@@ -24,12 +24,12 @@ export function OwnTeams({ teams }: { teams: Membership[] }) {
               key={team.id}
               className="grid min-h-12 grid-cols-[minmax(0,1fr)_5rem] items-center gap-x-4 py-2"
             >
-              <Link
+              <NameLink
                 to={teamSettingsPath(team.handle)}
-                className="wrap-anywhere justify-self-start rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                className="wrap-anywhere justify-self-start"
               >
                 <UntrustedText>{team.name}</UntrustedText>
-              </Link>
+              </NameLink>
               <p className="text-muted-foreground">{text.roles[team.role]}</p>
             </li>
           ))}
