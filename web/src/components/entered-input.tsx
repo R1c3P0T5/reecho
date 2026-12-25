@@ -1,6 +1,4 @@
-import { TitledDialog } from "@/components/titled-dialog"
-import { Button } from "@/components/ui/button"
-import { DialogClose } from "@/components/ui/dialog"
+import { ReadingDialog } from "@/components/reading-dialog"
 import type { EnteredInput as Input } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
 
@@ -15,12 +13,11 @@ type Props = {
 export function EnteredInput({ input, open, onClose, elementToFocus }: Props) {
   const text = useText()
   return (
-    <TitledDialog
+    <ReadingDialog
       title={text.enteredInput}
       open={open}
       onOpenChange={onClose}
       elementToFocus={elementToFocus}
-      className="sm:max-w-2xl"
     >
       <dl className="flex flex-col gap-4">
         {input(text).map(({ label, value }) => (
@@ -31,17 +28,6 @@ export function EnteredInput({ input, open, onClose, elementToFocus }: Props) {
           </div>
         ))}
       </dl>
-      <DialogClose
-        render={
-          <Button
-            variant="outline"
-            size="lg"
-            className="justify-self-end border-input"
-          />
-        }
-      >
-        {text.close}
-      </DialogClose>
-    </TitledDialog>
+    </ReadingDialog>
   )
 }
