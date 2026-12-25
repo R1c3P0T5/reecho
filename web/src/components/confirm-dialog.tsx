@@ -1,5 +1,7 @@
+import type { ReactNode } from "react"
+
 import { FailureMessage } from "@/components/failure-message"
-import { PendingButton } from "@/components/pending-button"
+import { SubmitButton } from "@/components/submit-button"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -11,6 +13,7 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { DialogLock, useDialogLock } from "@/hooks/use-dialog-lock"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
+import { isComposing } from "@/shortcut"
 
 type Props = {
   title: string
@@ -18,6 +21,9 @@ type Props = {
   object: string
   consequence: string
   confirmLabel: string
+  /** What the user has to do before the action, under the consequence. */
+  children?: ReactNode
+  confirmDisabled?: boolean
   pendingLabel: string
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -50,11 +56,25 @@ function Question({
   confirmLabel,
   pendingLabel,
   onConfirm,
+  children,
+  confirmDisabled,
 }: Omit<Props, "open" | "onOpenChange">) {
   const text = useText()
   const { submit, failure, pending } = useSubmit<void>(onConfirm)
+  // Enter in a field of the question confirms, except while it ends a composition.
   return (
-    <>
+    <form
+      className="contents"
+      onSubmit={(event) => {
+        event.preventDefault()
+        // Events bubble through the portal to a form around the dialog.
+        event.stopPropagation()
+        if (!confirmDisabled) submit()
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && isComposing(event)) event.preventDefault()
+      }}
+    >
       <div className="flex flex-col gap-2">
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription
@@ -67,6 +87,7 @@ function Question({
           <p>{consequence}</p>
         </AlertDialogDescription>
       </div>
+      {children}
       {failure && !pending && <FailureMessage failure={failure} />}
       <div className="flex justify-end gap-2">
         <AlertDialogCancel
@@ -76,13 +97,13 @@ function Question({
         >
           {text.cancel}
         </AlertDialogCancel>
-        <PendingButton
+        <SubmitButton
           label={confirmLabel}
           pendingLabel={pendingLabel}
           pending={pending}
-          onClick={() => submit()}
+          disabled={confirmDisabled}
         />
       </div>
-    </>
+    </form>
   )
 }

@@ -54,6 +54,15 @@ export type Member = UserIdentity & {
 
 export type TeamDetails = { handle: string; name: string }
 
+export type DeletedTeam = {
+  id: string
+  handle: string
+  name: string
+  deleted_by: UserIdentity
+  deleted_at: string
+  purged_at: string
+}
+
 export type Team = TeamDetails & {
   id: string
   members: Member[]
@@ -149,8 +158,15 @@ export type SystemEvent = {
   /** Null for a login with an unknown name. */
   subject: UserIdentity | null
   invited_by: UserIdentity | null
-  /** The names before and after a rename. */
-  data: { from?: string; to?: string }
+  /** What the type needs besides the accounts. */
+  data: {
+    from?: string
+    to?: string
+    name?: string
+    handle?: string
+    members?: number
+    competitions?: number
+  }
   /** Null when unknown or cleared. */
   address: string | null
   at: string
@@ -920,6 +936,15 @@ export const updateTeam = (
   id: string,
   changes: Partial<TeamDetails & Pick<Team, "claim_minutes">>
 ) => requestJson<Team>("PATCH", `/teams/${id}`, changes)
+
+export const deleteTeam = (id: string) => requestDeletion(`/teams/${id}`)
+
+export const getDeletedTeams = async () =>
+  (await requestJson<{ teams: DeletedTeam[] }>("GET", "/teams/deleted"))
+    .teams ?? []
+
+export const restoreTeam = (id: string) =>
+  requestJson<Team>("POST", `/teams/${id}/restore`)
 
 export const changeRole = (teamId: string, userId: string, role: Role) =>
   requestJson<Team>("PATCH", `/teams/${teamId}/members/${userId}`, { role })

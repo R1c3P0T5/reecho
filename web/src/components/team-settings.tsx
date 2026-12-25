@@ -2,6 +2,7 @@ import { Fragment } from "react"
 import { useNavigate, useParams } from "react-router"
 
 import type { User } from "@/api"
+import { DeleteTeam } from "@/components/delete-team"
 import { LeaveTeam } from "@/components/leave-team"
 import { PageNotFound } from "@/components/page-not-found"
 import { TeamApiTokens } from "@/components/team-api-tokens"
@@ -24,6 +25,11 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
   async function forgetTeam() {
     // Without the team, this page would not exist.
     await navigate("/", { replace: true })
+    await onTeamsChanged()
+  }
+
+  async function showDeletion() {
+    await navigate("/", { replace: true, state: { deletedTeam: team?.id } })
     await onTeamsChanged()
   }
 
@@ -59,7 +65,10 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
             <TeamClaimTime teamId={team.id} />
           </div>
         )}
-        <LeaveTeam team={team} userId={user.id} onLeft={forgetTeam} />
+        <div className="flex flex-wrap items-start gap-2">
+          <LeaveTeam team={team} userId={user.id} onLeft={forgetTeam} />
+          {isCaptain && <DeleteTeam team={team} onDeleted={showDeletion} />}
+        </div>
       </div>
     </Fragment>
   )

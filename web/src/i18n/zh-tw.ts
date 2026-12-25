@@ -76,7 +76,7 @@ export const zhTW: Text = {
       "名稱最多 64 個字元。網址須以 https:// 或 http:// 開頭，最多 2000 個字元，且不能包含空白或使用者名稱。",
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
-    last_captain: "團隊至少要有一位隊長，請先將其他隊員設為隊長。",
+    last_captain: "團隊至少要有一位隊長。請先將其他隊員設為隊長，或刪除團隊。",
     invalid_invite_limits: `次數請輸入 1 到 ${maxInviteUses}，有效期限最長 30 天。`,
     unusable_invite: "這個邀請已失效，請向團隊的隊長索取新的邀請。",
     already_logged_in: "你已經登入。",
@@ -209,7 +209,7 @@ export const zhTW: Text = {
   systemLog: {
     title: "系統紀錄",
     detail:
-      "這台伺服器上的帳號紀錄，帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。",
+      "這台伺服器上的帳號紀錄，以及團隊的刪除、還原與永久移除。帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。",
     address: "來源位址",
     sentences: {
       accountCreated: "在伺服器上建立了帳號 {subject}",
@@ -224,6 +224,12 @@ export const zhTW: Text = {
       passwordReset: "在伺服器上重設了 {subject} 的密碼",
       renamed: "{from} 改名為 {to}",
       renameRefused: "{subject} 改名遭拒：密碼錯誤",
+      teamDeleted:
+        "{actor} 刪除了團隊 {team}（網址名稱 {handle}）。隊員 {members} 人，比賽 {competitions} 場。",
+      teamRestored:
+        "{actor} 還原了團隊 {team}（網址名稱 {handle}）。隊員 {members} 人，比賽 {competitions} 場。",
+      teamPurged:
+        "已刪除的團隊 {team}（網址名稱 {handle}）已永久移除。隊員 {members} 人，比賽 {competitions} 場。",
       unknownAbout: "無法辨識的紀錄，與 {subject} 有關",
       unknown: "無法辨識的紀錄",
       nowNamed: "，現在的名稱是 {subject}",
@@ -451,6 +457,25 @@ export const zhTW: Text = {
     consequence: "整個團隊都會看不到這場比賽，而且無法復原。",
   },
   teams: "團隊",
+  deleteTeam: {
+    title: "刪除這個團隊？",
+    action: "刪除團隊",
+    pending: "刪除團隊中",
+    consequence: (competitions: number, members: number) =>
+      `比賽 ${competitions} 場，隊員 ${members} 人。所有隊員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊，期限過後，題目、writeup、flag 和附件會一併永久移除。`,
+    typeName: "輸入團隊名稱以確認",
+  },
+  deletedTeams: {
+    title: "已刪除的團隊",
+    justDeleted: "團隊已刪除。隊長可以在 30 天內從這裡還原。",
+    deletedBy: "刪除者：{actor}",
+    purgedAt: "永久移除時間",
+    restore: "還原",
+    restoring: "還原中",
+    newHandle: (name: string, handle: string) =>
+      `已還原「${name}」。原本的網址名稱已被其他團隊使用，現在是 ${handle}。`,
+    gone: (name: string) => `「${name}」已經不在可還原的團隊中。`,
+  },
   teamSettings: "團隊設定",
   editTeam: "編輯團隊",
   teamActivity: {
@@ -461,6 +486,8 @@ export const zhTW: Text = {
     formerMember: "前成員",
     sentences: {
       teamCreated: "{actor} 建立了團隊 {to}",
+      teamDeleted: "{actor} 刪除了團隊",
+      teamRestored: "{actor} 還原了團隊",
       teamRenamed: "{actor} 把團隊名稱從 {from} 改為 {to}",
       handleChanged: "{actor} 把團隊的網址名稱從 {fromHandle} 改為 {toHandle}",
       claimTimeChanged: "{actor} 將解題時限從 {from} 分鐘改為 {to} 分鐘",

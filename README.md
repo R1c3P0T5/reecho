@@ -135,6 +135,12 @@ The system log keeps the client address of each login, password change and name 
 The address is cleared at the first event or server start after 180 days.
 `/api/v1/openapi.json` describes every endpoint.
 
+### Deleting a team
+
+A captain can delete a team in its settings, which ends all access to it at once.
+For 30 days, those who were its captains can restore it on the start page.
+After that the server removes it with everything in it, files included.
+
 ### Attachments
 
 A file belongs to a challenge, and comes from the organizers (`challenge`) or from the team (`team`, the default):

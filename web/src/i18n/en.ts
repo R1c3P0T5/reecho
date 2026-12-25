@@ -82,7 +82,7 @@ export const en = {
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
     last_captain:
-      "A team needs at least one captain. Make another member captain first.",
+      "A team needs at least one captain. Make another member captain first, or delete the team.",
     invalid_invite_limits: `Use a number from 1 to ${maxInviteUses}, and an expiry within 30 days.`,
     unusable_invite:
       "This invite no longer works. Ask a captain of the team for a new one.",
@@ -233,7 +233,7 @@ export const en = {
   systemLog: {
     title: "System log",
     detail:
-      "What happened to the accounts on this server, under their current names. Each client address is cleared after 180 days, and commands on the server have none.",
+      "What happened to the accounts on this server and which teams were deleted, restored or removed. Accounts appear under their current names. Each client address is cleared after 180 days, and commands on the server have none.",
     address: "Client address",
     // {actor}, {subject}, {inviter}, {from} and {to} stand for names.
     sentences: {
@@ -250,6 +250,12 @@ export const en = {
       passwordReset: "The password of {subject} was reset on the server",
       renamed: "{from} changed their name to {to}",
       renameRefused: "Name change by {subject} refused: wrong password",
+      teamDeleted:
+        "{actor} deleted the team {team} (URL name {handle}). Members: {members}. Competitions: {competitions}.",
+      teamRestored:
+        "{actor} restored the team {team} (URL name {handle}). Members: {members}. Competitions: {competitions}.",
+      teamPurged:
+        "The deleted team {team} (URL name {handle}) was removed for good. Members: {members}. Competitions: {competitions}.",
       unknownAbout: "Unrecognized event, about {subject}",
       unknown: "Unrecognized event",
       nowNamed: ", now {subject}",
@@ -500,6 +506,26 @@ export const en = {
     consequence: "It disappears for the whole team. This cannot be undone.",
   },
   teams: "Teams",
+  deleteTeam: {
+    title: "Delete this team?",
+    action: "Delete team",
+    pending: "Deleting team",
+    consequence: (competitions: number, members: number) =>
+      `Competitions: ${competitions}. Members: ${members}, who all lose access at once, with their API tokens. A captain can restore the team on the start page within 30 days. After that it is removed with its challenges, writeups, flags and files.`,
+    typeName: "Type the team name to confirm",
+  },
+  deletedTeams: {
+    title: "Deleted teams",
+    justDeleted:
+      "The team was deleted. A captain can restore it here within 30 days.",
+    deletedBy: "Deleted by {actor}",
+    purgedAt: "Will be removed for good on",
+    restore: "Restore",
+    restoring: "Restoring",
+    newHandle: (name: string, handle: string) =>
+      `${name} was restored. Another team has its URL name, so it is now ${handle}.`,
+    gone: (name: string) => `${name} is no longer there to restore.`,
+  },
   teamSettings: "Team settings",
   editTeam: "Edit team",
   teamActivity: {
@@ -511,6 +537,8 @@ export const en = {
     // {actor}, {member}, {inviter}, {invite}, {token}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
     sentences: {
       teamCreated: "{actor} created the team {to}",
+      teamDeleted: "{actor} deleted the team",
+      teamRestored: "{actor} restored the team",
       teamRenamed: "{actor} renamed the team from {from} to {to}",
       handleChanged:
         "{actor} changed the URL name of the team from {fromHandle} to {toHandle}",

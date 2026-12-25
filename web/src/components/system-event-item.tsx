@@ -16,6 +16,10 @@ export function SystemEventItem({ event }: { event: SystemEvent }) {
     inviter: invited_by?.name,
     from: data.from,
     to: data.to,
+    team: data.name,
+    handle: data.handle,
+    members: data.members?.toString(),
+    competitions: data.competitions?.toString(),
   }
   return (
     <EventItem

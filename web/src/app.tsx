@@ -94,7 +94,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                     element={
                       <Competitions
                         teams={user.teams}
-                        onTeamCreated={refresh}
+                        onTeamsChanged={refresh}
                       />
                     }
                   />
