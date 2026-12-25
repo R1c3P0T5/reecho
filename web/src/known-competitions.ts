@@ -22,3 +22,19 @@ export const knownCompetition = (teamId: string, handle: string) =>
   [...known.values()].find(
     (each) => each.team === teamId && isSameHandle(each.handle, handle)
   )
+
+/** The addresses that pages have had, which the history still holds after a rename. */
+const visited = new Map<string, string>()
+
+const namesOf = (teamHandle: string, handle: string) =>
+  `${teamHandle}/${handle}`.toLowerCase()
+
+export function rememberVisit(teamHandle: string, handle: string, id: string) {
+  visited.set(namesOf(teamHandle, handle), id)
+}
+
+export const visitedCompetition = (teamHandle: string, handle: string) =>
+  visited.get(namesOf(teamHandle, handle))
+
+/** The next account must not learn of them. */
+export const forgetVisits = () => visited.clear()

@@ -22,7 +22,7 @@ import { loadNewestEvents } from "@/hooks/use-challenge-events"
 import { loadFlagTexts } from "@/hooks/use-flag-texts"
 import { loadCurrentWriteup } from "@/hooks/use-writeup"
 import { loadNewestVersions } from "@/hooks/use-writeup-versions"
-import { knownCompetition } from "@/known-competitions"
+import { knownCompetition, visitedCompetition } from "@/known-competitions"
 import { lastEventBefore, loadChangesSince } from "@/last-visit"
 import { PageAnswers } from "@/page-answers"
 import { endPageReload, isPageReloadRequested } from "@/page-reload"
@@ -157,7 +157,10 @@ async function pathById(page: PageAnswers, path: string, { teams }: User) {
       return
     }
   }
-  const id = team && knownCompetition(team.id, competition)?.id
+  const id =
+    (team && knownCompetition(team.id, competition)?.id) ??
+    // Back and Forward lead to former handles too.
+    visitedCompetition(handle, competition)
   if (!id) {
     page.failure = new RequestError(404, "not_found")
     return
