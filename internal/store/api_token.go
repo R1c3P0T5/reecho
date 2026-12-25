@@ -13,7 +13,10 @@ const selectAPITokens = `SELECT a.id, a.team_id, u.id, u.name, a.name, a.read_on
 	FROM agents a JOIN users u ON u.id = a.user_id `
 
 // The parameter is the time of the query.
-const apiTokenIsActive = "a.revoked_at IS NULL AND (a.expires_at IS NULL OR a.expires_at > ?) " //nolint:gosec // no credential
+const (
+	apiTokenIsUnended = "a.revoked_at IS NULL AND (a.expires_at IS NULL OR a.expires_at > ?) " //nolint:gosec // no credential
+	apiTokenIsActive  = apiTokenIsUnended + "AND a.team_id IN " + liveTeams + " "              //nolint:gosec // no credential
+)
 
 func (t *Tx) CreateAPIToken(tokenHash []byte, a model.APIToken) (id string, err error) {
 	id = newID()
@@ -30,9 +33,9 @@ func (t *Tx) APITokens(teamID string) ([]model.APIToken, error) {
 		"ORDER BY u.name, a.name COLLATE NOCASE, a.id", teamID, t.now.Unix())
 }
 
-// APITokensOfUser returns those of the user in every team whose token works.
+// APITokensOfUser returns those of the user that work, or would work again after the restore of a deleted team.
 func (t *Tx) APITokensOfUser(userID string) ([]model.APIToken, error) {
-	return list(t, scanAPIToken, selectAPITokens+"WHERE a.user_id = ? AND "+apiTokenIsActive, userID, t.now.Unix())
+	return list(t, scanAPIToken, selectAPITokens+"WHERE a.user_id = ? AND "+apiTokenIsUnended, userID, t.now.Unix())
 }
 
 func (t *Tx) CountAPITokens(teamID, userID string) (count int, err error) {

@@ -59,7 +59,7 @@ func (t *Tx) Memberships(userID string) ([]model.Membership, error) {
 		return row.Scan(&membership.TeamID, &membership.TeamHandle, &membership.TeamName, &membership.Role)
 	}, `SELECT t.id, t.handle, t.name, m.role
 		FROM memberships m JOIN teams t ON t.id = m.team_id
-		WHERE m.user_id = ? ORDER BY t.name COLLATE NOCASE, t.id`, userID)
+		WHERE m.user_id = ? AND t.deleted_at IS NULL ORDER BY t.name COLLATE NOCASE, t.id`, userID)
 }
 
 // AddMember takes nil as the inviter of the creator of the team.
@@ -69,7 +69,8 @@ func (t *Tx) AddMember(teamID, userID string, role model.Role, invitedBy *string
 }
 
 func (t *Tx) MemberRole(teamID, userID string) (role model.Role, err error) {
-	err = t.row("SELECT role FROM memberships WHERE team_id = ? AND user_id = ?", teamID, userID).Scan(&role)
+	err = t.row("SELECT role FROM memberships WHERE team_id = ? AND user_id = ? AND team_id IN "+liveTeams,
+		teamID, userID).Scan(&role)
 	return role, err
 }
 

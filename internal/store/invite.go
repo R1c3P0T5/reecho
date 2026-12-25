@@ -7,7 +7,8 @@ import (
 )
 
 const selectInvites = `SELECT i.id, i.team_id, i.name, i.expires_at, i.uses_left, u.id, u.name
-	FROM invites i JOIN users u ON u.id = i.created_by `
+	FROM invites i JOIN users u ON u.id = i.created_by
+	JOIN teams t ON t.id = i.team_id AND t.deleted_at IS NULL `
 
 func (t *Tx) CreateInvite(tokenHash []byte, invite model.Invite) (id string, err error) {
 	id = newID()

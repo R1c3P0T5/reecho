@@ -36,7 +36,8 @@ func (t *Tx) CTFdSource(competitionID string) (source model.CTFdSource, err erro
 			(SELECT count(*) FROM challenges WHERE competition_id = s.competition_id AND ctfd_id IS NOT NULL AND NOT ctfd_locked),
 			s.last_success_at, s.last_failure_at, s.last_failure, s.interval_minutes, s.next_sync_at, s.failures,
 			s.files_missing_since
-		FROM ctfd_sources s WHERE s.competition_id = ?`, competitionID).
+		FROM ctfd_sources s WHERE s.competition_id = ?
+			AND s.competition_id IN (SELECT id FROM competitions WHERE team_id IN `+liveTeams+`)`, competitionID).
 		Scan(&source.CompetitionID, &source.URL, &source.CredentialKind, &source.Account, &source.OpenedChallenges,
 			&lastSuccessAt, &lastFailureAt, &lastFailure, &source.IntervalMinutes, &nextSyncAt, &source.Failures,
 			&filesMissingSince)
@@ -51,7 +52,8 @@ func (t *Tx) CTFdSource(competitionID string) (source model.CTFdSource, err erro
 }
 
 func (t *Tx) SealedCTFdCredential(competitionID string) (sealed []byte, err error) {
-	err = t.row("SELECT sealed_credential FROM ctfd_sources WHERE competition_id = ?", competitionID).Scan(&sealed)
+	err = t.row(`SELECT sealed_credential FROM ctfd_sources WHERE competition_id = ?
+		AND competition_id IN (SELECT id FROM competitions WHERE team_id IN `+liveTeams+`)`, competitionID).Scan(&sealed)
 	return sealed, err
 }
 
@@ -85,7 +87,7 @@ func (t *Tx) RecordCTFdFailure(competitionID string, failure model.CTFdFailure, 
 func (t *Tx) DueCTFdSources(now time.Time) ([]string, error) {
 	return list(t, func(row scanner, competitionID *string) error { return row.Scan(competitionID) },
 		`SELECT s.competition_id FROM ctfd_sources s JOIN competitions c ON c.id = s.competition_id
-		WHERE s.next_sync_at <= ?1 AND (
+		WHERE s.next_sync_at <= ?1 AND c.team_id IN `+liveTeams+` AND (
 			(c.starts_at IS NULL OR c.starts_at <= ?1)
 				AND (c.ends_at IS NULL OR ?1 < c.ends_at
 					OR ?1 < c.ends_at + 3600 AND (coalesce(s.last_success_at, 0) < c.ends_at OR s.files_missing_since IS NOT NULL))

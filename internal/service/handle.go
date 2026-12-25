@@ -2,6 +2,7 @@ package service
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
@@ -28,4 +29,22 @@ func checkHandle(handle, ownID string, findByHandle func(handle string) (id stri
 		return ErrHandleTaken
 	}
 	return nil
+}
+
+const maxHandleLength = 32
+
+// freeHandle returns the handle or, when an object has it, the first free one with a number.
+func freeHandle(handle string, findByHandle func(handle string) (id string, err error)) (string, error) {
+	free := handle
+	for number := 2; ; number++ {
+		_, err := findByHandle(free)
+		if errors.Is(err, store.ErrNotFound) {
+			return free, nil
+		}
+		if err != nil {
+			return "", err
+		}
+		suffix := fmt.Sprintf("-%d", number)
+		free = handle[:min(len(handle), maxHandleLength-len(suffix))] + suffix
+	}
 }
