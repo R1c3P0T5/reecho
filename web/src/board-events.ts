@@ -1,30 +1,37 @@
-/** The events that can change the board or a challenge on it. */
-export const boardEvents = [
-  "competition_changed",
-  "challenge_added",
-  "challenge_updated",
+import type { TeamEvent, TeamEventType } from "@/team-streams"
+
+/** They name no competition, but end claims and assignments. */
+const memberEvents: readonly TeamEventType[] = [
+  "member_changed",
+  "agent_revoked",
+]
+
+/** They change nothing of a challenge but its state, its people and what is written about it. */
+const progressEvents: readonly TeamEventType[] = [
   "challenge_moved",
-  "challenge_deleted",
   "assigned",
   "unassigned",
-  "member_changed",
   "claimed",
   "claim_renewed",
   "claim_released",
   "claim_expired",
-  "agent_revoked",
-  // These restart the claim of their author.
   "finding_added",
   "finding_edited",
   "finding_judged",
   "verdict_undone",
   "commented",
-] as const
+  "flag_added",
+  "flag_judged",
+]
 
-/** The events that can change the competition or the details of its challenges. */
-export const competitionEvents = [
-  "competition_changed",
-  "challenge_added",
-  "challenge_updated",
-  "challenge_deleted",
-] as const
+// Any other type counts, because a newer server can send one that is not known here.
+
+export const changesBoard = (event: TeamEvent, competitionId: string) =>
+  event.competition === competitionId || memberEvents.includes(event.type)
+
+export const changesChallenge = (event: TeamEvent, challengeId: string) =>
+  event.challenge === challengeId || memberEvents.includes(event.type)
+
+/** Whether an event can change the competition or the details of its challenges. */
+export const changesDetails = (event: TeamEvent, competitionId: string) =>
+  event.competition === competitionId && !progressEvents.includes(event.type)

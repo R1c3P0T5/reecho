@@ -18,7 +18,7 @@ export function BoardPage({ user, onLeave }: Props) {
       onRetry={board.retry}
     >
       {({ competition }) => (
-        <Board key={competition.id} teamId={competition.team} board={board} />
+        <Board key={competition.id} competition={competition} board={board} />
       )}
     </CompetitionFrame>
   )

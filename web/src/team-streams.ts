@@ -20,6 +20,8 @@ export type TeamEventType =
   | "finding_judged"
   | "verdict_undone"
   | "commented"
+  | "flag_added"
+  | "flag_judged"
   /** Stands for events that were not sent one by one. */
   | "reset"
   /** Tells the position of a stream, which holds no earlier event. */
@@ -29,6 +31,8 @@ export type TeamEvent = {
   type: TeamEventType
   /** Unset when the page may lack any event. */
   seq?: number
+  /** The ID of the competition that the event is about. */
+  competition?: string | null
   /** The ID of the challenge that the event is about. */
   challenge?: string | null
 }
@@ -154,8 +158,8 @@ export class TeamStreams {
         retryMs = firstRetryMs
       }
       source.onmessage = ({ data, lastEventId }) => {
-        const { type, challenge } = JSON.parse(data)
-        receive({ type, challenge }, lastEventId)
+        const { type, competition, challenge } = JSON.parse(data)
+        receive({ type, competition, challenge }, lastEventId)
       }
       source.addEventListener("reset", ({ lastEventId }) =>
         receive(

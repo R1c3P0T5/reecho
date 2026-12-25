@@ -1,7 +1,7 @@
 import { useId } from "react"
 
 import type { BoardCompetition, FullChallenge } from "@/api"
-import { boardEvents, competitionEvents } from "@/board-events"
+import { changesChallenge, changesDetails } from "@/board-events"
 import { categoriesOf } from "@/categories"
 import { Activity } from "@/components/activity"
 import { ChallengeActions } from "@/components/challenge-actions"
@@ -17,7 +17,7 @@ import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { useIsWide } from "@/hooks/use-is-wide"
-import { useTeamEvents } from "@/hooks/use-team-events"
+import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -31,16 +31,15 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
   const descriptionId = useId()
   const { isDeleted, refreshFailure } = control
   const { team } = competition
-  useTeamEvents(
+  useMatchingTeamEvents(
     team,
-    boardEvents,
+    (event) => changesChallenge(event, challenge.id),
     control.refresh,
-    control.hasSeen,
-    challenge.id
+    control.hasSeen
   )
-  useTeamEvents(
+  useMatchingTeamEvents(
     team,
-    competitionEvents,
+    (event) => changesDetails(event, competition.id),
     control.refreshBoard,
     control.hasSeenOnBoard
   )
