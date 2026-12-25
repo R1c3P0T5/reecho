@@ -10,9 +10,8 @@ import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { Input } from "@/components/ui/input"
 import { stateAfterSaving } from "@/flags"
-import { useFieldErrors } from "@/hooks/use-field-errors"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useLateReport } from "@/hooks/use-late-failure"
-import { useSubmit } from "@/hooks/use-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
@@ -30,16 +29,16 @@ export function FlagForm({ challenge, onSubmit }: Props) {
   const entered = useRef("")
   useUnsavedInput(() => entered.current.trim() !== "")
   const reportLate = useLateReport(challenge, (text) => text.flagNotKept)
-  const { submit, failure, pending } = useSubmit<Values>(
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     ({ text, based_on = [] }) =>
       reportLate(
         onSubmit({ text: text.trim(), based_on: based_on.map(Number) })
-      )
+      ),
+    {
+      invalid_flag: "text",
+      invalid_based_on: "based_on",
+    }
   )
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_flag: "text",
-    invalid_based_on: "based_on",
-  })
   return (
     <Form<Values>
       errors={fieldErrors}
@@ -70,9 +69,7 @@ export function FlagForm({ challenge, onSubmit }: Props) {
         )}
       </FormFields>
       <FlagConsequence current={state} next={stateAfterSaving(state)} />
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.add}
         pendingLabel={text.adding}

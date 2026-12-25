@@ -5,8 +5,7 @@ import { changePassword, minPasswordLength } from "@/api"
 import { FailureMessage } from "@/components/failure-message"
 import { PasswordField } from "@/components/password-field"
 import { SubmitButton } from "@/components/submit-button"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 
 type Passwords = { current: string; next: string }
@@ -28,17 +27,18 @@ export function PasswordForm({
 }: Props) {
   const text = useText()
   const form = useRef<HTMLFormElement>(null)
-  const { submit, failure, pending } = useSubmit<Passwords>(
-    async ({ current, next }) => {
-      await changePassword(current, next)
-      form.current?.reset()
-      onChanged()
-    }
-  )
-  const fieldErrors = useFieldErrors(failure, {
-    wrong_password: "current",
-    invalid_password: "next",
-  })
+  const { submit, pending, fieldErrors, formFailure } =
+    useFormSubmit<Passwords>(
+      async ({ current, next }) => {
+        await changePassword(current, next)
+        form.current?.reset()
+        onChanged()
+      },
+      {
+        wrong_password: "current",
+        invalid_password: "next",
+      }
+    )
 
   function validateNext(next: unknown, { current }: Partial<Passwords>) {
     if ([...String(next)].length < minPasswordLength)
@@ -75,9 +75,7 @@ export function PasswordForm({
         validate={validateNext}
         autoComplete="new-password"
       />
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <div className="flex flex-col gap-2">
         <SubmitButton
           label={submitLabel}

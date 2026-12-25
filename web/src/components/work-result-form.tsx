@@ -5,8 +5,7 @@ import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
@@ -18,10 +17,10 @@ export function WorkResultForm({ onSubmit }: Props) {
   const text = useText()
   const entered = useRef("")
   useUnsavedInput(() => entered.current.trim() !== "")
-  const { submit, failure, pending } = useSubmit<Values>(({ note }) =>
-    onSubmit(oneLine(note))
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
+    ({ note }) => onSubmit(oneLine(note)),
+    { invalid_claim_result: "note" }
   )
-  const fieldErrors = useFieldErrors(failure, { invalid_claim_result: "note" })
   return (
     <Form<Values>
       errors={fieldErrors}
@@ -38,9 +37,7 @@ export function WorkResultForm({ onSubmit }: Props) {
           }}
         />
       </FormFields>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.save}
         pendingLabel={text.saving}

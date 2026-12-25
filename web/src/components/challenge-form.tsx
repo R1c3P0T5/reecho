@@ -12,8 +12,7 @@ import { MarkdownField } from "@/components/markdown-field"
 import { NameField } from "@/components/name-field"
 import { Input } from "@/components/ui/input"
 import { challengeFields, hasChanges } from "@/edits"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
@@ -63,20 +62,20 @@ export function ChallengeForm({
     }
   }
 
-  const { submit, failure, pending } = useSubmit<Values>((values) =>
-    onSubmit(detailsOf(values))
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
+    (values) => onSubmit(detailsOf(values)),
+    {
+      invalid_challenge_name: "name",
+      invalid_category: "category",
+      invalid_points: "points",
+      invalid_connection: "connection",
+      invalid_description: "description",
+    }
   )
   useUnsavedInput(() => {
     if (!form.current) return false
     const values = Object.fromEntries(new FormData(form.current)) as Values
     return hasChanges(challengeFields, savedDetails, detailsOf(values))
-  })
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_challenge_name: "name",
-    invalid_category: "category",
-    invalid_points: "points",
-    invalid_connection: "connection",
-    invalid_description: "description",
   })
 
   function validatePoints(entered: unknown) {
@@ -137,9 +136,7 @@ export function ChallengeForm({
           headingsBelow={2}
         />
       </FormFields>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={submitLabel}
         pendingLabel={pendingLabel}

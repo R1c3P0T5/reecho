@@ -4,8 +4,7 @@ import { AccountNameField } from "@/components/account-name-field"
 import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
 import { PasswordField } from "@/components/password-field"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 
 type Values = { name: string; password: string }
@@ -16,12 +15,14 @@ type Props = {
 
 export function RenameUserForm({ currentName, onSubmit }: Props) {
   const text = useText()
-  const { submit, failure, pending } = useSubmit(onSubmit)
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_name: "name",
-    name_taken: "name",
-    wrong_password: "password",
-  })
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit(
+    onSubmit,
+    {
+      invalid_name: "name",
+      name_taken: "name",
+      wrong_password: "password",
+    }
+  )
   return (
     <Form<Values>
       errors={fieldErrors}
@@ -46,9 +47,7 @@ export function RenameUserForm({ currentName, onSubmit }: Props) {
         validate={(password) => (password ? null : text.currentPasswordMissing)}
         autoComplete="current-password"
       />
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.save}
         pendingLabel={text.saving}
