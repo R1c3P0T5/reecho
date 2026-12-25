@@ -1,6 +1,6 @@
 import { createTeam, type TeamDetails } from "@/api"
+import { FormDialog } from "@/components/form-dialog"
 import { TeamForm } from "@/components/team-form"
-import { TitledDialog } from "@/components/titled-dialog"
 import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
@@ -22,7 +22,7 @@ export function NewTeam({ open, onOpenChange, onCreated }: Props) {
   }
 
   return (
-    <TitledDialog
+    <FormDialog
       title={text.newTeam}
       open={open}
       onOpenChange={onOpenChange}
@@ -33,6 +33,6 @@ export function NewTeam({ open, onOpenChange, onCreated }: Props) {
         pendingLabel={text.creating}
         onSubmit={create}
       />
-    </TitledDialog>
+    </FormDialog>
   )
 }

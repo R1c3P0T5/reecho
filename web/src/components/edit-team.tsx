@@ -1,8 +1,8 @@
 import { useState } from "react"
 
 import { type Membership, type TeamDetails, updateTeam } from "@/api"
+import { FormDialog } from "@/components/form-dialog"
 import { TeamForm } from "@/components/team-form"
-import { TitledDialog } from "@/components/titled-dialog"
 import { Button } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
 
@@ -39,14 +39,14 @@ export function EditTeam({ team, onEdited }: Props) {
       >
         {text.editTeam}
       </Button>
-      <TitledDialog title={text.editTeam} open={open} onOpenChange={setOpen}>
+      <FormDialog title={text.editTeam} open={open} onOpenChange={setOpen}>
         <TeamForm
           team={original}
           submitLabel={text.save}
           pendingLabel={text.saving}
           onSubmit={save}
         />
-      </TitledDialog>
+      </FormDialog>
     </>
   )
 }
