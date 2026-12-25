@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { SidebarItem } from "@/components/sidebar-item"
@@ -9,18 +8,18 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 type Props = {
-  Icon: LucideIcon
+  icon: ReactNode
   label: string
   "aria-label"?: string
   children: ReactNode
 }
 
-export function SidebarMenu({ Icon, label, children, ...props }: Props) {
+export function SidebarMenu({ icon, label, children, ...props }: Props) {
   return (
     // A modal menu locks scrolling, which moves the page.
     <DropdownMenu modal={false}>
       <SidebarItem
-        Icon={Icon}
+        icon={icon}
         label={label}
         render={<DropdownMenuTrigger {...props} />}
       />

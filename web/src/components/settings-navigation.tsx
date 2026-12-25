@@ -25,28 +25,28 @@ export function SettingsNavigation({
       className="mt-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden"
     >
       <SidebarItem
-        Icon={TrophyIcon}
+        icon={<TrophyIcon />}
         label={text.allCompetitions}
         render={<NavLink to="/" end />}
       />
       <SidebarSection title={text.settingsGroups.personal}>
         <li>
           <SidebarItem
-            Icon={UserIcon}
+            icon={<UserIcon />}
             label={text.account}
             render={<NavLink to="/settings/account" />}
           />
         </li>
         <li>
           <SidebarItem
-            Icon={SlidersHorizontalIcon}
+            icon={<SlidersHorizontalIcon />}
             label={text.preferences}
             render={<NavLink to="/settings/preferences" />}
           />
         </li>
         <li>
           <SidebarItem
-            Icon={KeyRoundIcon}
+            icon={<KeyRoundIcon />}
             label={text.apiTokensPage}
             render={<NavLink to="/settings/tokens" />}
           />
@@ -56,21 +56,21 @@ export function SettingsNavigation({
         <SidebarSection title={text.settingsGroups.system}>
           <li>
             <SidebarItem
-              Icon={ActivityIcon}
+              icon={<ActivityIcon />}
               label={text.systemStatus.title}
               render={<NavLink to="/settings/system/status" />}
             />
           </li>
           <li>
             <SidebarItem
-              Icon={UsersIcon}
+              icon={<UsersIcon />}
               label={text.users.title}
               render={<NavLink to="/settings/system/users" />}
             />
           </li>
           <li>
             <SidebarItem
-              Icon={ScrollTextIcon}
+              icon={<ScrollTextIcon />}
               label={text.systemLog.title}
               render={<NavLink to="/settings/system/log" />}
             />

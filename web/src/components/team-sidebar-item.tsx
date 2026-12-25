@@ -11,7 +11,7 @@ export function TeamSidebarItem({ team }: { team: Membership }) {
   const isActivityPage = useMatch(teamActivityPath(team.handle)) !== null
   return (
     <SidebarItem
-      Icon={UsersIcon}
+      icon={<UsersIcon />}
       label={team.name}
       render={
         <Link

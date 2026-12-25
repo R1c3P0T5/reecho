@@ -30,7 +30,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
       className="my-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden"
     >
       <SidebarItem
-        Icon={TrophyIcon}
+        icon={<TrophyIcon />}
         label={text.allCompetitions}
         render={<NavLink to="/" end />}
       />
@@ -41,14 +41,14 @@ export function CompetitionNavigation({ board, userId }: Props) {
             <ul>
               <li>
                 <SidebarItem
-                  Icon={Columns3Icon}
+                  icon={<Columns3Icon />}
                   label={text.board}
                   render={<NavLink to={competitionPath(competition)} end />}
                 />
               </li>
               <li>
                 <SidebarItem
-                  Icon={LayoutDashboardIcon}
+                  icon={<LayoutDashboardIcon />}
                   label={text.dashboard.title}
                   render={
                     <NavLink to={competitionPath(competition, "dashboard")} />
@@ -57,7 +57,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
               </li>
               <li>
                 <SidebarItem
-                  Icon={FileTextIcon}
+                  icon={<FileTextIcon />}
                   label={text.writeup.list.title}
                   render={
                     <NavLink to={competitionPath(competition, "writeups")} />
@@ -73,7 +73,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
           <ul className="mt-auto shrink-0">
             <li>
               <SidebarItem
-                Icon={InfoIcon}
+                icon={<InfoIcon />}
                 label={text.information}
                 render={
                   <NavLink to={competitionPath(competition, "information")} />
@@ -82,7 +82,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
             </li>
             <li>
               <SidebarItem
-                Icon={CableIcon}
+                icon={<CableIcon />}
                 label={text.ctfd.title}
                 hasWarning={competition.ctfd_sync_failing}
                 render={

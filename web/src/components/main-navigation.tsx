@@ -26,7 +26,7 @@ export function MainNavigation({ teams, competitions }: Props) {
           <ul>
             <li>
               <SidebarItem
-                Icon={TrophyIcon}
+                icon={<TrophyIcon />}
                 label={text.competitions}
                 render={<NavLink to="/" end />}
               />
@@ -47,7 +47,7 @@ export function MainNavigation({ teams, competitions }: Props) {
       <ul className="mt-auto shrink-0">
         <li>
           <SidebarItem
-            Icon={SettingsIcon}
+            icon={<SettingsIcon />}
             label={text.settings}
             render={<NavLink to="/settings/account" />}
           />

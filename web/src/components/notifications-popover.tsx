@@ -34,7 +34,7 @@ export function NotificationsPopover() {
       }}
     >
       <SidebarItem
-        Icon={BellIcon}
+        icon={<BellIcon />}
         label={text.title}
         unread={unread}
         render={

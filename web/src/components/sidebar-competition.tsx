@@ -14,7 +14,7 @@ type Props = {
 export function SidebarCompetition({ competition, teamName }: Props) {
   return (
     <SidebarItem
-      Icon={SwordsIcon}
+      icon={<SwordsIcon />}
       label={competition.name}
       detail={teamName}
       render={<Link to={competitionPath(competition)} />}
