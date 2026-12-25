@@ -7,12 +7,16 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-var selectEvents = `SELECT e.seq, e.type, e.competition_id, e.challenge_id,
-	coalesce(u.id, ''), coalesce(u.name, ''), ` + agentOf("e") + `, coalesce(e.system, ''), e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result
+var eventColumns = `e.seq, e.type, e.competition_id, e.challenge_id,
+	coalesce(u.id, ''), coalesce(u.name, ''), ` + agentOf("e") + `, coalesce(e.system, ''), e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result`
+
+const fromEvents = `
 	FROM events e
 	LEFT JOIN users u ON u.id = e.user_id
 	LEFT JOIN findings f ON f.challenge_id = e.challenge_id AND f.number = e.data ->> 'finding'
 	LEFT JOIN claims m ON m.id = e.data ->> 'claim' `
+
+var selectEvents = "SELECT " + eventColumns + fromEvents
 
 // AddEvent gives the event the next seq of its team.
 func (t *Tx) AddEvent(e model.Event) error {
@@ -88,15 +92,22 @@ func (t *Tx) ChallengeEventsBefore(challengeID string, seq int64, limit int) ([]
 		challengeID, seq, limit)
 }
 
-func scanEvent(row scanner, e *model.Event) error {
+func scanEvent(row scanner, e *model.Event) error { return scanEventAnd(row, e) }
+
+// scanEventAnd takes the destinations of the columns that follow eventColumns.
+func scanEventAnd(row scanner, e *model.Event, more ...any) error {
 	var data []byte
 	var at int64
 	var finding *int64
 	var title *string
 	var closeReason *model.CloseReason
-	err := row.Scan(&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID,
-		&e.Actor.User.ID, &e.Actor.User.Name, agentColumn{&e.Actor}, &e.Actor.System, &data, &at,
-		&finding, &title, &closeReason, &e.ClaimNote, &e.ClaimResult)
+	err := row.Scan(append([]any{
+		&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID,
+		&e.Actor.User.ID, &e.Actor.User.Name,
+		agentColumn{&e.Actor},
+		&e.Actor.System, &data, &at,
+		&finding, &title, &closeReason, &e.ClaimNote, &e.ClaimResult,
+	}, more...)...)
 	if err != nil {
 		return err
 	}
