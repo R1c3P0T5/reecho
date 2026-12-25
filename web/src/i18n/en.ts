@@ -331,6 +331,7 @@ export const en = {
   ctfd: {
     origin: {
       from: "From CTFd",
+      open: "Open on CTFd",
       locked: "Locked on CTFd",
       missing: "No longer listed on CTFd",
     },
@@ -469,6 +470,14 @@ export const en = {
     cost: (points: number) =>
       points === 1 ? "costs 1 point" : `costs ${points} points`,
     notUnlocked: "Not unlocked on CTFd.",
+    summary: (count: number, unlocked: number) =>
+      `${count}, ${unlocked} unlocked`,
+    locked: "Locked",
+    unlocked: "Unlocked",
+    free: "free",
+    howToUnlock:
+      "Unlock hints on CTFd. Their text appears here after the next sync.",
+    showWhole: "Show whole hint",
   },
   attachments: attachmentsEn,
   writeup: writeupEn,

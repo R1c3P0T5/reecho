@@ -94,7 +94,6 @@ export function ChallengeInformation({ challenge, control }: Props) {
           </OrganizerText>
         </section>
       )}
-      {challenge.hints.length > 0 && <ChallengeHints challenge={challenge} />}
       {form !== "details" && challenge.connection && (
         <Connection connection={challenge.connection} />
       )}
@@ -113,6 +112,7 @@ export function ChallengeInformation({ challenge, control }: Props) {
         // An open form lists them itself.
         hidesFiles={form !== undefined}
       />
+      {challenge.hints.length > 0 && <ChallengeHints challenge={challenge} />}
     </div>
   )
 }

@@ -300,6 +300,7 @@ export const zhTW: Text = {
   ctfd: {
     origin: {
       from: "來自 CTFd",
+      open: "在 CTFd 開啟",
       locked: "CTFd 上尚未解鎖",
       missing: "CTFd 上已看不到",
     },
@@ -424,6 +425,12 @@ export const zhTW: Text = {
     numbered: (number) => `提示 ${number}`,
     cost: (points) => `扣 ${points} 分`,
     notUnlocked: "尚未在 CTFd 上解鎖。",
+    summary: (count, unlocked) => `${count} 則，已解鎖 ${unlocked} 則`,
+    locked: "未解鎖",
+    unlocked: "已解鎖",
+    free: "免費",
+    howToUnlock: "提示要在 CTFd 上解鎖，下次同步後內容會顯示在這裡。",
+    showWhole: "顯示完整提示",
   },
   attachments: attachmentsZhTW,
   writeup: writeupZhTW,
