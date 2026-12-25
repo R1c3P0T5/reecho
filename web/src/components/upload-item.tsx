@@ -4,7 +4,7 @@ import { DeletedChallenge } from "@/components/challenge-fieldset"
 import { FileName } from "@/components/file-name"
 import { Button } from "@/components/ui/button"
 import { UploadProgress } from "@/components/upload-progress"
-import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
+import { useFocusAfterUnmount } from "@/hooks/use-focus-after-unmount"
 import { describeUploadFailure } from "@/i18n/describe-upload-failure"
 import { useText } from "@/i18n/language"
 import { isUnderWay, removeUpload, retryUpload, type Upload } from "@/uploads"
@@ -32,7 +32,7 @@ export function UploadItem({ upload, isNewVersion, elementToFocus }: Props) {
   const text = useText()
   const row = useRef<HTMLLIElement>(null)
   const isDeleted = useContext(DeletedChallenge)
-  useFocusAfterRemoval(row, elementToFocus)
+  useFocusAfterUnmount(row, elementToFocus)
   const { id, file, state, failure } = upload
   const underWay = isUnderWay(upload)
   const canRetry =

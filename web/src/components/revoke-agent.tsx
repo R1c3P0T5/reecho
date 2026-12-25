@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import {
   agentsHeadingId,
   itemId,
-  useFocusAfterRemoval,
+  useFocusAfterDialogUnmount,
   useItemToFocus,
 } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
@@ -18,7 +18,7 @@ export function RevokeAgent({ agent, onRevoked }: Props) {
   const text = useText()
   const [open, setOpen] = useState(false)
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
-  useFocusAfterRemoval(open, itemId("agent", agent.id), agentsHeadingId)
+  useFocusAfterDialogUnmount(open, itemId("agent", agent.id), agentsHeadingId)
 
   async function confirm() {
     await revokeAgent(agent.id)
