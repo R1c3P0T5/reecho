@@ -61,7 +61,10 @@ export function CTFdAccount({
         {isCaptain && (
           <div className="flex flex-wrap gap-2">
             {canChange && (
-              <ButtonLink to={competitionPath(competition, "ctfd/edit")}>
+              <ButtonLink
+                to={competitionPath(competition, "ctfd/edit")}
+                size="default"
+              >
                 {text.change}
               </ButtonLink>
             )}

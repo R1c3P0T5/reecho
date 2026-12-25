@@ -9,11 +9,12 @@ type Props = {
   label: string
   /** Tells where the files go, which the section around the button shows. */
   name: string
+  size?: "sm" | "default"
   onFiles: (files: PickedFile[]) => void
 }
 
 /** Opens the file chooser of the browser, whose own field stays hidden. */
-export function UploadButton({ ref, label, name, onFiles }: Props) {
+export function UploadButton({ ref, label, name, size, onFiles }: Props) {
   const input = useRef<HTMLInputElement>(null)
   return (
     <>
@@ -31,6 +32,7 @@ export function UploadButton({ ref, label, name, onFiles }: Props) {
       <Button
         ref={ref}
         variant="outline"
+        size={size}
         aria-label={name}
         className="border-input"
         onClick={() => input.current?.click()}

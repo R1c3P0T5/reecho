@@ -43,8 +43,8 @@ export function TeamInformation({ team, onEdited }: Props) {
         <PageHeading>{team.name}</PageHeading>
         <p className="text-muted-foreground">{text.teamSettings}</p>
       </div>
-      <div className="flex gap-2 max-sm:flex-col">
-        <ButtonLink to={teamActivityPath(team.handle)}>
+      <div className="flex flex-wrap justify-end gap-2">
+        <ButtonLink to={teamActivityPath(team.handle)} size="default">
           {text.teamActivity.link}
         </ButtonLink>
         {team.role === "captain" && (
@@ -52,7 +52,6 @@ export function TeamInformation({ team, onEdited }: Props) {
             id={editId}
             variant="outline"
             className="border-input"
-            size="lg"
             onClick={() => setIsEditing(true)}
           >
             {text.editTeam}

@@ -3,7 +3,7 @@ import { Link, type LinkProps } from "react-router"
 
 import { buttonVariants } from "@/components/ui/button"
 
-type Props = LinkProps & { size?: "sm" | "lg" }
+type Props = LinkProps & { size?: "sm" | "default" | "lg" }
 
 /** Leads to another page and stands among buttons. */
 export function ButtonLink({ size = "lg", className, ...props }: Props) {

@@ -23,7 +23,6 @@ export function Competitions({ teams, onTeamCreated }: Props) {
           <Button
             variant="outline"
             className="border-input"
-            size="lg"
             onClick={createTeam}
           >
             {text.newTeam}
