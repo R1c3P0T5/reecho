@@ -27,6 +27,7 @@ type Service struct {
 	hashParams *argon2id.Params
 	streams    concurrencyLimiter
 	uploads    concurrencyLimiter
+	archives   concurrencyLimiter
 	// key is nil without a key path, and when the key is lost.
 	key  *serverkey.Key
 	ctfd *ctfd.Client
