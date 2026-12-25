@@ -151,5 +151,5 @@ export function describeVerdict(
 /** The button of a finding that opens a form, once the form is closed. */
 export const findingAction = (number: number, action: string) =>
   document.querySelector<HTMLElement>(
-    `#${findingElementId(number)} [data-action="${action}"]`
+    `#${findingElementId(number)} [data-action~="${action}"]`
   )

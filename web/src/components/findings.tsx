@@ -22,7 +22,7 @@ type Props = {
 export function Findings({ findings, viewChoice, newFinding }: Props) {
   const text = useText()
   const { status } = useFindingFilter()
-  const { openCommentForms, judgedNumber, edited, questions } =
+  const { openCommentForms, judgedNumber, menuFinding, edited, questions } =
     useFindingControl()
   const selected = useSelectedFinding(findings)
   // One that the user is busy with stays, whatever others make of it.
@@ -31,7 +31,7 @@ export function Findings({ findings, viewChoice, newFinding }: Props) {
       findings.filter(
         (finding) =>
           (status ? finding.status === status : finding.status !== "closed") ||
-          [selected, judgedNumber].includes(finding.number) ||
+          [selected, judgedNumber, menuFinding].includes(finding.number) ||
           openCommentForms.includes(finding.number) ||
           edited.has(finding.number) ||
           questions.has(finding.number)
@@ -41,6 +41,7 @@ export function Findings({ findings, viewChoice, newFinding }: Props) {
       status,
       selected,
       judgedNumber,
+      menuFinding,
       openCommentForms,
       edited,
       questions,
