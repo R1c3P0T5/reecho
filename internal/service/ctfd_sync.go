@@ -10,7 +10,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
@@ -563,7 +562,7 @@ func withRemote(challenge model.Challenge, remote ctfd.Challenge) model.Challeng
 	challenge.SolvedOnCTFd = remote.Solved || remote.Locked && challenge.SolvedOnCTFd
 	challenge.Locked, challenge.MissingOnCTFdSince = remote.Locked, nil
 	if detail := remote.Detail; detail != nil {
-		challenge.Description = cutBytes(detail.Description, maxMarkdownBytes)
+		challenge.Description = detail.Description
 		challenge.Connection = cleanLine(detail.Connection, maxConnectionCharacters)
 		challenge.Hints = remoteHints(challenge.Hints, detail.Hints)
 	}
@@ -720,7 +719,7 @@ func remoteHints(current []model.Hint, remote []ctfd.Hint) []model.Hint {
 	for _, hint := range remote[:min(len(remote), maxHints)] {
 		content := known[hint.ID]
 		if hint.Content != nil {
-			content = new(cutBytes(*hint.Content, maxMarkdownBytes))
+			content = hint.Content
 		}
 		hints = append(hints, model.Hint{
 			ID: hint.ID, Title: cleanLine(hint.Title, maxHintTitleCharacters), Cost: hint.Cost, Content: content,
@@ -757,13 +756,4 @@ func unlockedHints(before, after []model.Hint) (ids []int64) {
 		}
 	}
 	return ids
-}
-
-func cutBytes(text string, maxBytes int) string {
-	text = strings.ToValidUTF8(text, "")
-	for len(text) > maxBytes {
-		_, size := utf8.DecodeLastRuneInString(text)
-		text = text[:len(text)-size]
-	}
-	return text
 }
