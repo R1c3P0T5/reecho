@@ -77,7 +77,11 @@ func (s *Service) Board(ctx context.Context, actor Actor, competitionID string) 
 		if board.Challenges, err = tx.Challenges(competitionID); err != nil {
 			return err
 		}
-		return addWriteupAuthors(tx, competition, board.Challenges)
+		members, err := tx.MemberIDs(competition.TeamID)
+		if err != nil {
+			return err
+		}
+		return addWriteupAuthors(tx, members, board.Challenges)
 	})
 	return board, err
 }
