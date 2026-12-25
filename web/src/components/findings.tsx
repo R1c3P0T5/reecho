@@ -1,9 +1,9 @@
 import { type ReactNode, useMemo } from "react"
 
-import type { Finding, FindingDetails } from "@/api"
+import type { Finding } from "@/api"
 import { FindingFilter } from "@/components/finding-filter"
 import { FindingList } from "@/components/finding-list"
-import { NewFinding } from "@/components/new-finding"
+import { FindingViewHeader } from "@/components/finding-view-header"
 import { findingsHeadingId } from "@/findings"
 import { useFindingControl } from "@/hooks/use-finding-control"
 import { useFindingFilter } from "@/hooks/use-finding-filter"
@@ -14,11 +14,12 @@ import { useText } from "@/i18n/language"
 type Props = {
   findings: Finding[]
   viewChoice: ReactNode
-  onAdd: (details: FindingDetails) => Promise<Finding>
+  /** Goes to the end of the header. */
+  newFinding: ReactNode
 }
 
 /** What the team found out about a challenge. */
-export function Findings({ findings, viewChoice, onAdd }: Props) {
+export function Findings({ findings, viewChoice, newFinding }: Props) {
   const text = useText()
   const { status } = useFindingFilter()
   const { openCommentForms, judgedNumber, edited, questions } =
@@ -58,14 +59,12 @@ export function Findings({ findings, viewChoice, onAdd }: Props) {
       aria-labelledby={findingsHeadingId}
       className="flex flex-col gap-4"
     >
-      <header className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id={findingsHeadingId} tabIndex={-1} className="sr-only">
-          {text.findings}
-        </h2>
-        {viewChoice}
+      <h2 id={findingsHeadingId} tabIndex={-1} className="sr-only">
+        {text.findings}
+      </h2>
+      <FindingViewHeader viewChoice={viewChoice} newFinding={newFinding}>
         {findings.length > 0 && <FindingFilter findings={findings} />}
-        <NewFinding findings={findings} onAdd={onAdd} />
-      </header>
+      </FindingViewHeader>
       {shown.length > 0 ? (
         <FindingList shown={shown} findings={findings} selected={selected} />
       ) : (

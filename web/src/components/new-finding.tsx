@@ -1,12 +1,10 @@
-import { PlusIcon } from "lucide-react"
-import { useId, useRef, useState } from "react"
+import { useId, useRef } from "react"
 import { useLocation, useNavigate } from "react-router"
 
 import type { Finding, FindingDetails } from "@/api"
-import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { FindingForm } from "@/components/finding-form"
 import { InPlaceForm } from "@/components/in-place-form"
-import { Button } from "@/components/ui/button"
+import { NewFindingButton } from "@/components/new-finding-button"
 import { findingTitleId, listed } from "@/findings"
 import { useDraft } from "@/hooks/use-draft"
 import { useFindingControl } from "@/hooks/use-finding-control"
@@ -17,29 +15,30 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   findings: Finding[]
+  isOpen: boolean
+  onOpenChange: (isOpen: boolean) => void
   onAdd: (details: FindingDetails) => Promise<Finding>
 }
 
-export function NewFinding({ findings, onAdd }: Props) {
+export function NewFinding({ findings, isOpen, onOpenChange, onAdd }: Props) {
   const text = useText()
   const { search, state } = useLocation()
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
   const buttonId = useId()
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
 
   async function add(details: FindingDetails) {
     const { number } = await onAdd(details)
     setItemToFocus(findingTitleId(number))
-    setOpen(false)
+    onOpenChange(false)
     navigate({ search, hash: `#${number}` }, { state, replace: true })
   }
 
-  if (open) {
+  if (isOpen) {
     return (
       <InPlaceForm
         label={text.newFinding}
-        onClose={() => setOpen(false)}
+        onClose={() => onOpenChange(false)}
         elementToFocus={() =>
           takeItemToFocus() ?? document.getElementById(buttonId)
         }
@@ -49,19 +48,7 @@ export function NewFinding({ findings, onAdd }: Props) {
       </InPlaceForm>
     )
   }
-  return (
-    <ChallengeFieldset className="ml-auto">
-      <Button
-        id={buttonId}
-        variant="outline"
-        className="border-input"
-        onClick={() => setOpen(true)}
-      >
-        <PlusIcon data-icon="inline-start" />
-        {text.newFinding}
-      </Button>
-    </ChallengeFieldset>
-  )
+  return <NewFindingButton id={buttonId} onClick={() => onOpenChange(true)} />
 }
 
 type DraftedFindingProps = {
