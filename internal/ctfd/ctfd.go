@@ -357,12 +357,7 @@ func (r *reading) get(ctx context.Context, path string, data any) (nextPage int,
 	// CTFd reads the token only from a request that says it is JSON.
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
-	switch source.Kind {
-	case Token:
-		request.Header.Set("Authorization", "Token "+source.Secret)
-	case Session:
-		request.Header.Set("Cookie", sessionCookie+"="+source.Secret)
-	}
+	source.setCredential(request)
 
 	// A redirect is a failure, and its target must not get the credential.
 	client := *r.HTTP
@@ -404,6 +399,15 @@ func (r *reading) get(ctx context.Context, path string, data any) (nextPage int,
 		nextPage = *envelope.Meta.Pagination.Next
 	}
 	return nextPage, nil
+}
+
+func (s Source) setCredential(request *http.Request) {
+	switch s.Kind {
+	case Token:
+		request.Header.Set("Authorization", "Token "+s.Secret)
+	case Session:
+		request.Header.Set("Cookie", sessionCookie+"="+s.Secret)
+	}
 }
 
 func requestFailure(ctx context.Context, err error) error {
