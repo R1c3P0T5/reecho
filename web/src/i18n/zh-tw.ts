@@ -1037,6 +1037,8 @@ export const zhTW: Text = {
     copyFailed: "無法複製。程式碼已選取，請手動複製。",
   },
   editor: {
+    members: "成員",
+    membersFound: (count) => `可提及 ${count} 位成員`,
     edit: "編輯",
     preview: "預覽",
     empty: "沒有內容可以預覽。",
