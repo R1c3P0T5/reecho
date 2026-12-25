@@ -3,7 +3,7 @@ import { type ReactNode, useRef } from "react"
 
 import { NoticePortal } from "@/components/notice-stack"
 import { Button } from "@/components/ui/button"
-import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
+import { useFocusAfterUnmount } from "@/hooks/use-focus-after-unmount"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -19,7 +19,7 @@ type Props = {
 export function Notice({ role, onDismiss, elementToFocus, children }: Props) {
   const text = useText()
   const notice = useRef<HTMLDivElement>(null)
-  useFocusAfterRemoval(notice, () => elementToFocus?.())
+  useFocusAfterUnmount(notice, () => elementToFocus?.())
   return (
     <NoticePortal>
       <div

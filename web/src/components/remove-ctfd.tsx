@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import {
   connectionHeadingId,
   ctfdStateId,
-  useFocusAfterRemoval,
+  useFocusAfterDialogUnmount,
   useItemToFocus,
 } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
@@ -21,7 +21,7 @@ export function RemoveCTFd({ competitionId, url, onRemoved }: Props) {
   const { title, consequence, action, pending } = useText().ctfd.remove
   const [open, setOpen] = useState(false)
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
-  useFocusAfterRemoval(open, connectionHeadingId, ctfdStateId)
+  useFocusAfterDialogUnmount(open, connectionHeadingId, ctfdStateId)
 
   async function remove() {
     await deleteCTFdSource(competitionId)

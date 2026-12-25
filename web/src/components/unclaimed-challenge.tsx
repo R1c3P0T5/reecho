@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { UntrustedText } from "@/components/untrusted-text"
 import { cardHandleId, cardOrHeading } from "@/hooks/use-card-focus"
 import { useClaimControl } from "@/hooks/use-claim-control"
-import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
+import { useFocusAfterUnmount } from "@/hooks/use-focus-after-unmount"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
@@ -24,7 +24,7 @@ export function UnclaimedChallenge({ challenge, since, neighbor }: Props) {
   const text = useText()
   const { openClaimDialog } = useClaimControl()
   const row = useRef<HTMLLIElement>(null)
-  useFocusAfterRemoval(row, () => cardOrHeading(neighbor?.id ?? ""))
+  useFocusAfterUnmount(row, () => cardOrHeading(neighbor?.id ?? ""))
   return (
     <li ref={row} className="flex items-center gap-4 py-2">
       <div className="flex min-w-0 flex-1 flex-col gap-1">

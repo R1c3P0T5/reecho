@@ -10,7 +10,7 @@ import {
   ctfdStateId,
   itemId,
   linkedMessageId,
-  useFocusAfterRemoval,
+  useFocusAfterDialogUnmount,
   useItemToFocus,
 } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
@@ -28,7 +28,12 @@ export function NameConflictItem({ conflict, challenges, onLinked }: Props) {
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
   const { name } = conflict
   const elementId = itemId("conflict", conflict.challenge)
-  useFocusAfterRemoval(linking, elementId, conflictsHeadingId, ctfdStateId)
+  useFocusAfterDialogUnmount(
+    linking,
+    elementId,
+    conflictsHeadingId,
+    ctfdStateId
+  )
   // The board can lag behind the conflicts.
   const challenge = challenges.find(({ id }) => id === conflict.challenge)
 

@@ -29,7 +29,7 @@ export function useItemToFocus() {
 }
 
 /** Focuses a heading when someone else removes the item while its dialog is open. The first heading still there counts. */
-export function useFocusAfterRemoval(
+export function useFocusAfterDialogUnmount(
   open: boolean,
   elementId: string,
   ...headingIds: string[]

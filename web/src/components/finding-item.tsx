@@ -7,7 +7,7 @@ import { FindingContent } from "@/components/finding-content"
 import { FindingTitle } from "@/components/finding-title"
 import { findingElementId, findingOrHeading } from "@/findings"
 import { useFindingControl } from "@/hooks/use-finding-control"
-import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
+import { useFocusAfterUnmount } from "@/hooks/use-focus-after-unmount"
 
 type Props = { finding: Finding; findings: Finding[]; isSelected: boolean }
 
@@ -25,7 +25,7 @@ export function FindingItem({ finding, findings, isSelected }: Props) {
   }
   const article = useRef<HTMLElement>(null)
   // It leaves the list once it is closed or the filter hides it.
-  useFocusAfterRemoval(article, () => findingOrHeading(number))
+  useFocusAfterUnmount(article, () => findingOrHeading(number))
   const showsContent = !isClosed || isExpanded
 
   return (
