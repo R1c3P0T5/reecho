@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from "react"
+import { type ReactNode, useMemo, useRef, useState } from "react"
 
 import type {
   Flag,
@@ -8,59 +8,38 @@ import type {
   FullChallenge,
   SavedFlag,
 } from "@/api"
-import { FlagForm } from "@/components/flag-form"
 import { type FlagChange, FlagOutcome } from "@/components/flag-outcome"
-import { FormDialog } from "@/components/form-dialog"
-import { JudgeFlag } from "@/components/judge-flag"
-import { flagElement, stateAfterJudgment, stateAfterSaving } from "@/flags"
-import { FlagControlContext } from "@/hooks/use-flag-control"
+import { stateAfterJudgment, stateAfterSaving } from "@/flags"
+import { FlagControlContext, type FlagQuestion } from "@/hooks/use-flag-control"
 import { useFlagsLink } from "@/hooks/use-flags-link"
-import { useText } from "@/i18n/language"
-
-type Question = { flag: Flag; flagText: string; to: FlagStatus }
+import { useStableCallback } from "@/hooks/use-stable-callback"
 
 type Props = {
   challenge: FullChallenge
-  /** The flag format of the competition, or empty. */
-  flagFormat: string
   onSave: (details: FlagDetails) => Promise<SavedFlag>
   onJudge: (flagId: string, judgment: FlagJudgmentDetails) => Promise<void>
   children: ReactNode
 }
 
-/** Gives the flags below it their actions, with the dialogs. They outlast a change of the layout. */
-export function FlagControls({
-  challenge,
-  flagFormat,
-  onSave,
-  onJudge,
-  children,
-}: Props) {
-  const text = useText()
+/** Gives the flags below it their actions, and keeps their open forms over a change of the layout. */
+export function FlagControls({ challenge, onSave, onJudge, children }: Props) {
   useFlagsLink()
   const [isAdding, setIsAdding] = useState(false)
-  // The question stays while its dialog fades out.
-  const [question, setQuestion] = useState<Question>()
-  const [isJudging, setIsJudging] = useState(false)
+  const [questions, setQuestions] = useState<ReadonlyMap<string, FlagQuestion>>(
+    new Map()
+  )
   const [change, setChange] = useState<FlagChange>()
   const [lastChanged, setLastChanged] = useState<string>()
-  const control = useMemo(
-    () => ({
-      openFlagForm: () => {
-        setChange(undefined)
-        setIsAdding(true)
-      },
-      judge: (flag: Flag, flagText: string, to: FlagStatus) => {
-        setChange(undefined)
-        setQuestion({ flag, flagText, to })
-        setIsJudging(true)
-      },
-      lastChanged,
-    }),
-    [lastChanged]
-  )
+  const saved = useRef<string>(undefined)
 
-  async function save(details: FlagDetails) {
+  const closeQuestion = useStableCallback((flagId: string) =>
+    setQuestions((current) => {
+      const next = new Map(current)
+      next.delete(flagId)
+      return next
+    })
+  )
+  const save = useStableCallback(async (details: FlagDetails) => {
     const { id, status, warning, isNew } = await onSave(details)
     setChange({
       kind: "saved",
@@ -70,41 +49,50 @@ export function FlagControls({
       state: stateAfterSaving(challenge.state),
     })
     setLastChanged(id)
+    saved.current = id
     setIsAdding(false)
-  }
-
-  async function judge({ flag, to }: Question, note: string) {
-    await onJudge(flag.id, { from: flag.status, to, note })
-    setChange({
-      kind: "judged",
-      id: flag.id,
-      status: to,
-      state: stateAfterJudgment(challenge, flag, to),
-    })
-    setLastChanged(flag.id)
-    setIsJudging(false)
-  }
+  })
+  const answer = useStableCallback(
+    async ({ flag, to }: FlagQuestion, note: string) => {
+      await onJudge(flag.id, { from: flag.status, to, note })
+      setChange({
+        kind: "judged",
+        id: flag.id,
+        status: to,
+        state: stateAfterJudgment(challenge, flag, to),
+      })
+      setLastChanged(flag.id)
+      closeQuestion(flag.id)
+    }
+  )
+  const control = useMemo(
+    () => ({
+      isAdding,
+      openFlagForm: () => {
+        setChange(undefined)
+        saved.current = undefined
+        setIsAdding(true)
+      },
+      closeFlagForm: () => setIsAdding(false),
+      savedFlag: () => saved.current,
+      save,
+      questions,
+      judge: (flag: Flag, flagText: string, to: FlagStatus) => {
+        setChange(undefined)
+        setQuestions((current) =>
+          new Map(current).set(flag.id, { flag, flagText, to })
+        )
+      },
+      answer,
+      closeQuestion,
+      lastChanged,
+    }),
+    [isAdding, save, questions, answer, closeQuestion, lastChanged]
+  )
 
   return (
     <FlagControlContext value={control}>
       {children}
-      <FormDialog
-        title={text.newFlag}
-        open={isAdding}
-        onOpenChange={setIsAdding}
-        elementToFocus={() => (change ? flagElement(change.id) : null)}
-      >
-        <FlagForm challenge={challenge} format={flagFormat} onSubmit={save} />
-      </FormDialog>
-      {question && (
-        <JudgeFlag
-          {...question}
-          challenge={challenge}
-          open={isJudging}
-          onClose={() => setIsJudging(false)}
-          onSubmit={(note) => judge(question, note)}
-        />
-      )}
       <FlagOutcome change={change} onDismiss={() => setChange(undefined)} />
     </FlagControlContext>
   )

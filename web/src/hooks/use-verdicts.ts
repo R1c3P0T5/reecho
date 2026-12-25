@@ -8,7 +8,6 @@ export type JudgementQuestion = {
   /** The version that the user sees, so that the server refuses a verdict on one that another member changed. */
   finding: Finding
   judgement: Judgement
-  open: boolean
   /** Whether the server refused the verdict because the finding had changed. */
   hasConflict: boolean
 }
@@ -40,7 +39,9 @@ type Options = {
 
 /** Asks why the user judges a finding, and lets them take the verdict back for a while. */
 export function useVerdicts({ findings, load, onJudge, onUndo }: Options) {
-  const [question, setQuestion] = useState<JudgementQuestion>()
+  const [questions, setQuestions] = useState<
+    ReadonlyMap<number, JudgementQuestion>
+  >(new Map())
   const [judged, setJudged] = useState<Judged>()
   /** The number of the finding whose last verdict the user took back. */
   const [undone, setUndone] = useState<number>()
@@ -50,9 +51,19 @@ export function useVerdicts({ findings, load, onJudge, onUndo }: Options) {
   const latest = (finding: Finding) =>
     findings.find(({ number }) => number === finding.number) ?? finding
 
-  async function answer(verdict: VerdictDetails) {
-    if (!question) return
-    const { finding, judgement } = question
+  function put(number: number, question?: JudgementQuestion) {
+    setQuestions((current) => {
+      const next = new Map(current)
+      if (question) next.set(number, question)
+      else next.delete(number)
+      return next
+    })
+  }
+
+  async function answer(
+    { finding, judgement }: JudgementQuestion,
+    verdict: VerdictDetails
+  ) {
     const { number } = finding
     try {
       const { version } = await onJudge(number, finding.version, verdict)
@@ -60,9 +71,7 @@ export function useVerdicts({ findings, load, onJudge, onUndo }: Options) {
     } catch (error) {
       if ((error as RequestError).code === "version_conflict") {
         const finding = await load(number)
-        setQuestion(
-          (current) => current && { ...current, finding, hasConflict: true }
-        )
+        put(number, { finding, judgement, hasConflict: true })
       }
       throw error
     }
@@ -87,13 +96,11 @@ export function useVerdicts({ findings, load, onJudge, onUndo }: Options) {
     ask: (finding: Finding, judgement: Judgement) => {
       setUndone(undefined)
       setFailedUndo(undefined)
-      setQuestion({ finding, judgement, open: true, hasConflict: false })
+      put(finding.number, { finding, judgement, hasConflict: false })
     },
-    question,
+    questions,
     answer,
-    // The closing dialog still shows the question.
-    closeQuestion: () =>
-      setQuestion((current) => current && { ...current, open: false }),
+    closeQuestion: (number: number) => put(number),
     /** The last verdict, as long as the user can take it back. */
     judged: isUndoable ? judged : undefined,
     undo,

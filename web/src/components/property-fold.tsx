@@ -3,11 +3,13 @@ import { type ReactNode, useState } from "react"
 import { useLocation } from "react-router"
 
 import { flagsHeadingId } from "@/flags"
+import { useIsWide } from "@/hooks/use-is-wide"
 import { useText } from "@/i18n/language"
 
-/** Keeps the further properties out of the way on a narrow screen. */
+/** Keeps the further properties out of the way on a narrow screen. On a wide one they are part of the side. */
 export function PropertyFold({ children }: { children: ReactNode }) {
   const text = useText()
+  const isWide = useIsWide()
   const { hash, key } = useLocation()
   const namesFlags = hash === `#${flagsHeadingId}`
   const [isOpen, setIsOpen] = useState(namesFlags)
@@ -19,15 +21,20 @@ export function PropertyFold({ children }: { children: ReactNode }) {
   }
   return (
     <details
-      open={isOpen}
-      onToggle={(event) => setIsOpen(event.currentTarget.open)}
+      open={isWide || isOpen}
+      onToggle={(event) => {
+        if (!isWide) setIsOpen(event.currentTarget.open)
+      }}
       className="group min-w-0"
     >
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none xl:hidden items-center gap-1.5 rounded-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <ChevronRightIcon className="size-4 group-open:rotate-90" />
         {text.moreProperties}
       </summary>
-      <div className="pt-4">{children}</div>
+      {/* What someone types here stays in sight when the screen gets narrow. */}
+      <div className="max-xl:pt-4" onInput={() => setIsOpen(true)}>
+        {children}
+      </div>
     </details>
   )
 }

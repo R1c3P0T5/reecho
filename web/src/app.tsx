@@ -13,6 +13,7 @@ import { CTFdConnection } from "@/components/ctfd-connection"
 import { Dashboard } from "@/components/dashboard"
 import { EditCTFd } from "@/components/edit-ctfd"
 import { InvitePage } from "@/components/invite-page"
+import { LeaveQuestion } from "@/components/leave-question"
 import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
 import { MainPages } from "@/components/main-pages"
@@ -64,6 +65,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
     <CompetitionsContext value={competitions}>
       <LateFailureContext value={lateFailures}>
         <PageAnswersContext value={answers}>
+          <LeaveQuestion />
           <Routes>
             <Route element={<WorkspaceFrame user={user} onLeave={leave} />}>
               <Route element={<CompetitionPages user={user} />}>

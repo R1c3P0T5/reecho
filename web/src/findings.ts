@@ -124,3 +124,9 @@ export function describeVerdict(
   if (reason) return text.closeReasons[reason]
   return previous?.status === "confirmed" ? text.overturned : text.reopened
 }
+
+/** The button of a finding that opens a form, once the form is closed. */
+export const findingAction = (number: number, action: string) =>
+  document.querySelector<HTMLElement>(
+    `#${findingElementId(number)} [data-action="${action}"]`
+  )

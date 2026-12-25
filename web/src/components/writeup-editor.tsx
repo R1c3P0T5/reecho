@@ -21,6 +21,7 @@ import { hasChanges, writeupFields } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useHoldTab } from "@/hooks/use-hold-tab"
+import { useLeaveCheck } from "@/hooks/use-leave-check"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 import { writeupDraft } from "@/writeup-draft"
@@ -58,6 +59,11 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
   const hasUnsavedInput = () =>
     hasChanges(writeupFields, base, { text: typed.current ?? details.text })
   useHoldTab(hasUnsavedInput)
+  useLeaveCheck({
+    subject: "input",
+    isHeld: (staysOnPath) => !staysOnPath && !pending && hasUnsavedInput(),
+    onLeave: forget,
+  })
   const [isClosing, setIsClosing] = useState(false)
 
   function close() {
@@ -146,12 +152,9 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
         </div>
       </Form>
       <DiscardQuestion
-        isClosing={isClosing}
-        hasUnsavedInput={() => !pending && hasUnsavedInput()}
+        open={isClosing}
         onKeep={() => setIsClosing(false)}
         onDiscard={close}
-        onLeave={forget}
-        isPageForm
       />
     </div>
   )

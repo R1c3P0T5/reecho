@@ -23,6 +23,13 @@ export const attachmentsEn = {
     team: "Nothing from the team yet.",
   } satisfies Record<AttachmentSource, string>,
   upload: "Upload",
+  onSave: "new version on save",
+  newVersion: "New version",
+  chooseFile: "Choose file",
+  addFiles: "Add files",
+  remove: "Remove",
+  removeNamed: (name: string) => `Remove ${name}`,
+  undoNamed: (name: string) => `Undo the new file of ${name}`,
   uploadTo: {
     challenge: "Upload challenge files",
     team: "Upload team files",
@@ -104,8 +111,8 @@ export const attachmentsEn = {
       after: " with CTFd to download what is pending or failed.",
     },
     upload:
-      "A file downloaded on CTFd can be uploaded here under the same name.",
-    uploadCopy: "A copy of a file can be uploaded here under the same name.",
+      "A file downloaded on CTFd can be added with Edit, under the same name.",
+    uploadCopy: "A copy of a file can be added with Edit, under the same name.",
     download: "Files over a limit can only be downloaded on CTFd.",
   },
 }

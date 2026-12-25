@@ -15,8 +15,12 @@ type Props = { finding: Finding; findings: Finding[]; isSelected: boolean }
 export function FindingItem({ finding, findings, isSelected }: Props) {
   const { number, status } = finding
   const isClosed = status === "closed"
-  const isTargeted =
-    useFindingControl().openCommentForms.includes(number) || isSelected
+  const { openCommentForms, edited, questions } = useFindingControl()
+  const hasForm =
+    openCommentForms.includes(number) ||
+    edited.has(number) ||
+    questions.has(number)
+  const isTargeted = hasForm || isSelected
   const [isExpanded, setIsExpanded] = useState(isTargeted)
   const [wasTargeted, setWasTargeted] = useState(isTargeted)
   if (wasTargeted !== isTargeted) {
@@ -26,7 +30,8 @@ export function FindingItem({ finding, findings, isSelected }: Props) {
   const article = useRef<HTMLElement>(null)
   // It leaves the list once it is closed or the filter hides it.
   useFocusAfterUnmount(article, () => findingOrHeading(number))
-  const showsContent = !isClosed || isExpanded
+  // Collapsing would unmount an open form.
+  const showsContent = !isClosed || isExpanded || hasForm
 
   return (
     <article
@@ -43,7 +48,7 @@ export function FindingItem({ finding, findings, isSelected }: Props) {
       {isClosed ? (
         <ClosedFindingTitle
           finding={finding}
-          isExpanded={isExpanded}
+          isExpanded={showsContent}
           onToggle={() => setIsExpanded(!isExpanded)}
         />
       ) : (

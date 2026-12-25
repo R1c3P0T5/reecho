@@ -21,7 +21,12 @@ export function FindingActions({ finding }: { finding: Finding }) {
         {text.comment}
       </Button>
       {finding.status === "open" && (
-        <Button variant="ghost" size="sm" onClick={() => edit(finding)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          data-action="edit"
+          onClick={() => edit(finding)}
+        >
           {text.edit}
         </Button>
       )}
@@ -31,6 +36,7 @@ export function FindingActions({ finding }: { finding: Finding }) {
           key={judgement}
           variant="ghost"
           size="sm"
+          data-action={judgement}
           onClick={() => judge(finding, judgement)}
         >
           {text.judgements[judgement].action}

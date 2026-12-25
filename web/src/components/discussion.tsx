@@ -1,10 +1,8 @@
 import { useId, useState } from "react"
 
 import type { Comment, FullChallenge } from "@/api"
-import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { CommentForm } from "@/components/comment-form"
 import { Comments } from "@/components/comments"
-import { Button } from "@/components/ui/button"
 import { useCommenting } from "@/hooks/use-commenting"
 import { useText } from "@/i18n/language"
 
@@ -17,8 +15,9 @@ type Props = {
 export function Discussion({ challenge, onComment }: Props) {
   const text = useText()
   const headingId = useId()
-  const [isWriting, setIsWriting] = useState(false)
-  const { sent, send } = useCommenting(onComment, () => setIsWriting(false))
+  /** Counts the comments that this form has sent, to empty it after each. */
+  const [sentCount, setSentCount] = useState(0)
+  const { sent, send } = useCommenting(onComment)
   return (
     <section aria-labelledby={headingId}>
       <h2 id={headingId} className="sr-only">
@@ -34,23 +33,13 @@ export function Discussion({ challenge, onComment }: Props) {
         ) : (
           <p className="text-muted-foreground">{text.noComments}</p>
         )}
-        <ChallengeFieldset>
-          <Button
-            variant="outline"
-            className="border-input"
-            aria-expanded={isWriting}
-            onClick={() => setIsWriting(!isWriting)}
-          >
-            {text.comment}
-          </Button>
-        </ChallengeFieldset>
-        {isWriting && (
-          <CommentForm
-            challenge={challenge}
-            headingsBelow={2}
-            onSubmit={send}
-          />
-        )}
+        <CommentForm
+          key={sentCount}
+          challenge={challenge}
+          headingsBelow={2}
+          onSubmit={send}
+          onSent={() => setSentCount((count) => count + 1)}
+        />
       </div>
     </section>
   )

@@ -48,13 +48,23 @@ export function FindingViews({ challenge, onAdd }: Props) {
       onChange={show}
     />
   )
-  return view === "map" ? (
-    <FindingMap challenge={challenge} viewChoice={viewChoice} />
-  ) : (
-    <Findings
-      findings={challenge.findings}
-      viewChoice={viewChoice}
-      onAdd={onAdd}
-    />
+  const [hasListed, setHasListed] = useState(false)
+  if (view === "list" && !hasListed) setHasListed(true)
+  return (
+    <>
+      {view === "map" && (
+        <FindingMap challenge={challenge} viewChoice={viewChoice} />
+      )}
+      {/* The hidden list keeps what is typed in its forms. */}
+      {hasListed && (
+        <div hidden={view === "map"}>
+          <Findings
+            findings={challenge.findings}
+            viewChoice={viewChoice}
+            onAdd={onAdd}
+          />
+        </div>
+      )}
+    </>
   )
 }

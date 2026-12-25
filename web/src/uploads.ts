@@ -90,7 +90,7 @@ export function showUploadsOf(challengeId: string) {
 }
 
 /** What the server would refuse only after it has the whole file. */
-function refusalBeforeSending({ file, isFolder }: PickedFile) {
+export function refusalBeforeSending({ file, isFolder }: PickedFile) {
   if (isFolder) return new RequestError(422, "folder_upload")
   if (file.size > maxAttachmentBytes) {
     return new RequestError(413, "file_too_large")

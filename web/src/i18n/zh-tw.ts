@@ -875,6 +875,7 @@ export const zhTW: Text = {
     unknown: "進行了無法辨識的變更",
     formerMember: "前成員",
   },
+  fromCtfdDetails: "名稱、敘述與分數由 CTFd 同步。",
   editChallenge: "編輯題目",
   discardInput: {
     title: "捨棄輸入的內容？",

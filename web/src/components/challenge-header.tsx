@@ -1,13 +1,8 @@
 import type { ReactNode } from "react"
-import { useLocation } from "react-router"
 
 import type { FullChallenge } from "@/api"
-import { boardAddress } from "@/board-address"
-import { BackLink } from "@/components/back-link"
 import { CTFdOrigin } from "@/components/ctfd-origin"
 import { PageHeading } from "@/components/page-heading"
-import { useCompetition } from "@/hooks/use-competition"
-import { useText } from "@/i18n/language"
 
 type Props = {
   challenge: FullChallenge
@@ -25,13 +20,9 @@ export function ChallengeHeader({
   editButton,
   versionsButton,
 }: Props) {
-  const text = useText()
-  const location = useLocation()
-  const { competition } = useCompetition()
   const { name } = challenge
   return (
     <header className="flex min-w-0 flex-col gap-2">
-      <BackLink to={boardAddress(competition, location)}>{text.board}</BackLink>
       <div className="flex items-start justify-between gap-4">
         <PageHeading>{name}</PageHeading>
         <div className="flex shrink-0 items-center gap-1">

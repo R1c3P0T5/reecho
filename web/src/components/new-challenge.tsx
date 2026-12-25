@@ -6,9 +6,15 @@ import { categoriesOf } from "@/categories"
 import { ChallengeForm } from "@/components/challenge-form"
 import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
+import { challengeFields, namesOf } from "@/edits"
+import {
+  chosenFiles,
+  useAddOrganizerFiles,
+} from "@/hooks/use-add-organizer-files"
 import { cardOrHeading } from "@/hooks/use-card-focus"
-import { useLateFailure } from "@/hooks/use-late-failure"
+import { enteredFields, useLateFailure } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
+import type { PickedFile } from "@/uploads"
 
 type Props = {
   challenges: Challenge[]
@@ -19,14 +25,24 @@ export function NewChallenge({ challenges, onCreate }: Props) {
   const text = useText()
   const [open, setOpen] = useState(false)
   const takeOverLate = useLateFailure()
+  const addFiles = useAddOrganizerFiles()
   const created = useRef<string>(undefined)
 
-  async function create(details: ChallengeDetails) {
+  async function create(details: ChallengeDetails, files: PickedFile[]) {
     try {
-      created.current = (await onCreate(details)).id
+      const challenge = await onCreate(details)
+      created.current = challenge.id
+      // The challenge is complete without them, and a notice tells of one that fails.
+      addFiles(challenge, files)
       setOpen(false)
     } catch (error) {
-      if (!takeOverLate(details, error)) throw error
+      const isLate = takeOverLate(details, error, undefined, (text) => [
+        ...enteredFields(
+          namesOf(challengeFields).map((name) => [text[name], details[name]])
+        ),
+        ...chosenFiles(files, text),
+      ])
+      if (!isLate) throw error
     }
   }
 
@@ -50,13 +66,32 @@ export function NewChallenge({ challenges, onCreate }: Props) {
         elementToFocus={takeCreatedCard}
         className="sm:max-w-2xl"
       >
-        <ChallengeForm
+        <DraftedChallenge
           categories={categoriesOf(challenges)}
-          submitLabel={text.create}
-          pendingLabel={text.creating}
           onSubmit={create}
         />
       </FormDialog>
     </>
+  )
+}
+
+type DraftedProps = {
+  categories: string[]
+  onSubmit: (details: ChallengeDetails, files: PickedFile[]) => Promise<void>
+}
+
+/** Starts anew each time the dialog opens. */
+function DraftedChallenge({ categories, onSubmit }: DraftedProps) {
+  const text = useText()
+  const [files, setFiles] = useState<PickedFile[]>([])
+  return (
+    <ChallengeForm
+      categories={categories}
+      submitLabel={text.create}
+      pendingLabel={text.creating}
+      files={files}
+      onFilesChange={setFiles}
+      onSubmit={(details) => onSubmit(details, files)}
+    />
   )
 }
