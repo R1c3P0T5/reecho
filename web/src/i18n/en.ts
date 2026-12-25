@@ -12,6 +12,7 @@ import {
 } from "@/api"
 import { attachmentsEn } from "@/i18n/attachments.en"
 import { challengeVersionsEn } from "@/i18n/challenge-versions.en"
+import { systemStatusEn } from "@/i18n/system-status.en"
 import { writeupEn } from "@/i18n/writeup.en"
 
 export const en = {
@@ -234,6 +235,7 @@ export const en = {
   },
   noEvents: "Nothing recorded yet.",
   showOlderEvents: "Show older",
+  systemStatus: systemStatusEn,
   forgottenPassword:
     "A system administrator can make a link to reset a forgotten password.",
   users: {
@@ -311,7 +313,7 @@ export const en = {
   systemLog: {
     title: "System log",
     detail:
-      "What happened to the accounts on this server and which teams were deleted, restored or removed. Accounts appear under their current names. Each client address is cleared after 180 days, and commands on the server have none. Changes inside a team are in the activity of that team, and errors of the program are in the log of the server process.",
+      "What happened to the accounts on this server and which teams were deleted, restored or removed. Accounts appear under their current names. Each client address is cleared after 180 days, and commands on the server have none. Changes inside a team are in the activity of that team, and errors of the program are on the status page.",
     filter: "Show",
     filters: {
       all: "All",

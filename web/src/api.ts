@@ -919,6 +919,54 @@ export function getSystemLog(filter: SystemLogFilter, before?: number) {
   )
 }
 
+export type ProblemType =
+  | "low_space"
+  | "unusable_key"
+  | "failing_sync"
+  | "stopped_job"
+  | "no_recent_backup"
+  | "single_administrator"
+  | "insecure_cookie"
+
+export type Problem = {
+  type: ProblemType
+  team?: string
+  reason?: CTFdFailureReason
+  days?: number
+  full?: boolean
+  count?: number
+}
+
+export type BackgroundJob = {
+  name: string
+  last_run_at: string | null
+  stopped: boolean
+}
+
+export type LogLine = {
+  at: string
+  failed: boolean
+  tag: string
+  message: string
+  count: number
+}
+
+export type SystemStatus = {
+  problems: Problem[]
+  version: string
+  started_at: string
+  flags: { name: string; value: string }[]
+  disk: { free: number; total: number; reserved: number } | null
+  database_bytes: number | null
+  file_bytes: number | null
+  last_backup_at: string | null
+  jobs: BackgroundJob[]
+  log: LogLine[]
+}
+
+export const getSystemStatus = () =>
+  requestJson<SystemStatus>("GET", "/system/status")
+
 export const getMe = () => requestJson<User>("GET", "/me")
 
 export const logIn = (name: string, password: string) =>

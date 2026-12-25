@@ -33,6 +33,7 @@ import { endPageReload, isPageReloadRequested } from "@/page-reload"
 import { seenVersion, seenVersionKey } from "@/seen-version"
 import { sessionUser } from "@/session-user"
 import { loadSystemEvents } from "@/system-events"
+import { loadSystemStatus } from "@/system-status"
 import { loadTeamActivity } from "@/team-activity"
 import { getApiTokensOfTeams, getTeamApiTokens } from "@/team-api-tokens"
 import { isSameHandle } from "@/team-handle"
@@ -51,6 +52,9 @@ const requestsByPath: Record<string, PageRequests> = {
   "/settings/tokens": async (page, _, { teams }) => {
     if (teams.length === 0) return
     await page.request(getApiTokensOfTeams, teams.map(({ id }) => id).join(" "))
+  },
+  "/settings/system/status": async (page, _, { is_admin }) => {
+    if (is_admin) await page.request(loadSystemStatus, undefined)
   },
   "/settings/system/log": async (page, _, { is_admin }) => {
     if (is_admin) await page.request(loadSystemEvents, "all")

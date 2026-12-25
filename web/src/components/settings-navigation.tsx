@@ -1,4 +1,5 @@
 import {
+  ActivityIcon,
   KeyRoundIcon,
   ScrollTextIcon,
   SlidersHorizontalIcon,
@@ -53,6 +54,13 @@ export function SettingsNavigation({
       </SidebarSection>
       {isAdministrator && (
         <SidebarSection title={text.settingsGroups.system}>
+          <li>
+            <SidebarItem
+              Icon={ActivityIcon}
+              label={text.systemStatus.title}
+              render={<NavLink to="/settings/system/status" />}
+            />
+          </li>
           <li>
             <SidebarItem
               Icon={UsersIcon}

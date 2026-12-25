@@ -51,6 +51,7 @@ func (s *Service) startDueSyncs(ctx context.Context, now time.Time, syncs *sync.
 		}
 		return
 	}
+	s.lastSyncCheck.Store(&now)
 
 	for _, competitionID := range due {
 		if _, running := s.syncing.Load(competitionID); running {

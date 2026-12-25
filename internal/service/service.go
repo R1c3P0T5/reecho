@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/netip"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/alexedwards/argon2id"
@@ -51,6 +52,11 @@ type Service struct {
 	maxAttachmentVersions                      int
 	maxSyncWriteTime                           time.Duration
 	sessionUses                                useRecorder
+	databasePath                               string
+	startedAt                                  time.Time
+	facts                                      ServerFacts
+	// lastSyncCheck is when the sync scheduler last looked for due connections.
+	lastSyncCheck atomic.Pointer[time.Time]
 }
 
 type Config struct {
@@ -63,6 +69,7 @@ type Config struct {
 	CTFdNetworks []netip.Prefix
 	// PasswordHash is the cost of new password hashes, by default the one of RFC 9106.
 	PasswordHash *argon2id.Params
+	Server       ServerFacts
 }
 
 func Open(ctx context.Context, config Config) (*Service, error) {
@@ -85,6 +92,9 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 		maxAttachmentVersions: maxAttachmentVersionsOfChallenge,
 		maxSyncWriteTime:      maxSyncWriteTime,
 		requestedSyncs:        make(chan struct{}, maxRequestedSyncs),
+		databasePath:          config.DatabasePath,
+		startedAt:             db.Now(),
+		facts:                 config.Server,
 	}
 	s.running, s.stop = context.WithCancel(context.Background())
 	s.ctfd = &ctfd.Client{
