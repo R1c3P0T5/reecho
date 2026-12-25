@@ -273,6 +273,9 @@ export const en = {
   handleRule: "1 to 32 letters, digits, dots, dashes or underscores.",
   handleMissing: "Enter a URL name.",
   teamUrl: (handle: string) => `URLs of the team start with /teams/${handle}.`,
+  competitionUrl: (path: string) => `The URL of the competition is ${path}.`,
+  changedCompetitionUrl: (path: string) =>
+    `The URL of the competition is ${path}. If you change this, links with the old name stop working.`,
   changedTeamUrl: (handle: string) =>
     `URLs of the team start with /teams/${handle}. If you change this, old links stop working.`,
   save: "Save",

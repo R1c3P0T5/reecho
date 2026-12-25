@@ -34,7 +34,7 @@ export function NewCompetition({ teamId, onCreated }: Props) {
         onOpenChange={setOpen}
         elementToFocus={takeItemToFocus}
       >
-        <NewCompetitionForm onSubmit={create} />
+        <NewCompetitionForm teamId={teamId} onSubmit={create} />
       </FormDialog>
     </>
   )

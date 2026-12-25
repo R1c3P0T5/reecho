@@ -249,6 +249,9 @@ export const zhTW: Text = {
   handleRule: "1 到 32 個英文字母、數字、句點、連字號或底線。",
   handleMissing: "請輸入網址名稱。",
   teamUrl: (handle) => `團隊的網址以 /teams/${handle} 開頭。`,
+  competitionUrl: (path) => `比賽的網址是 ${path}。`,
+  changedCompetitionUrl: (path) =>
+    `比賽的網址是 ${path}。變更後，含舊名稱的連結會失效。`,
   changedTeamUrl: (handle) =>
     `團隊的網址以 /teams/${handle} 開頭。變更後，舊連結會失效。`,
   save: "儲存",

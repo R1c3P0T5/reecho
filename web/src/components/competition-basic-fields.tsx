@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import type { CompetitionDetails } from "@/api"
+import { competitionPath } from "@/competition-path"
 import { DateTimeField } from "@/components/date-time-field"
 import { HandleField } from "@/components/handle-field"
 import { NameField } from "@/components/name-field"
@@ -43,15 +44,21 @@ function suggestHandle(name: string) {
   return isHandle(handle) ? handle : ""
 }
 
-/** What every competition has. A new one gets a handle from its name. */
-export function CompetitionBasicFields({
-  details,
-}: {
+type Props = {
+  teamId: string
+  /** Unset for a new competition. */
   details?: CompetitionDetails
-}) {
+}
+
+/** What every competition has. A new one gets a handle from its name. */
+export function CompetitionBasicFields({ teamId, details }: Props) {
   const text = useText()
   const [name, setName] = useState("")
   const [enteredHandle, setEnteredHandle] = useState(details?.handle)
+  const handle = enteredHandle ?? suggestHandle(name)
+  const describeUrl = details ? text.changedCompetitionUrl : text.competitionUrl
+  // By ID once the user is no longer in the team.
+  const path = competitionPath({ id: "", team: teamId, handle })
 
   function validateEnd(ends: string, { starts }: Partial<BasicValues>) {
     const start = toServerTime(starts, details?.starts_at)
@@ -69,8 +76,12 @@ export function CompetitionBasicFields({
         onChange={setName}
       />
       <HandleField
-        handle={enteredHandle ?? suggestHandle(name)}
-        hint={text.handleRule}
+        handle={handle}
+        hint={
+          isHandle(handle) && path.startsWith("/teams/")
+            ? describeUrl(path)
+            : text.handleRule
+        }
         onChange={setEnteredHandle}
       />
       <div className="@container">
