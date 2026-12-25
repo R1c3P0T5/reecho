@@ -2,22 +2,18 @@ import { Fragment } from "react"
 import { useNavigate, useParams } from "react-router"
 
 import type { User } from "@/api"
-import { ButtonLink } from "@/components/button-link"
-import { EditTeam } from "@/components/edit-team"
 import { LeaveTeam } from "@/components/leave-team"
-import { PageHeading } from "@/components/page-heading"
 import { PageNotFound } from "@/components/page-not-found"
 import { TeamAgents } from "@/components/team-agents"
+import { TeamInformation } from "@/components/team-information"
 import { TeamInvites } from "@/components/team-invites"
 import { TeamMembers } from "@/components/team-members"
 import { useTeamByHandle } from "@/hooks/use-team-by-handle"
-import { useText } from "@/i18n/language"
-import { teamActivityPath, teamSettingsPath } from "@/team-handle"
+import { teamSettingsPath } from "@/team-handle"
 
 type Props = { user: User; onTeamsChanged: () => Promise<void> }
 
 export function TeamSettings({ user, onTeamsChanged }: Props) {
-  const text = useText()
   const { handle = "" } = useParams()
   const navigate = useNavigate()
   const team = useTeamByHandle(user.teams, handle, teamSettingsPath)
@@ -42,18 +38,7 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
 
   return (
     <Fragment key={team.id}>
-      <div className="flex max-w-list items-start justify-between gap-4 xl:max-w-none">
-        <div className="flex min-w-0 flex-col gap-1">
-          <PageHeading>{team.name}</PageHeading>
-          <p className="text-muted-foreground">{text.teamSettings}</p>
-        </div>
-        <div className="flex gap-2 max-sm:flex-col">
-          <ButtonLink to={teamActivityPath(team.handle)}>
-            {text.teamActivity.link}
-          </ButtonLink>
-          {isCaptain && <EditTeam team={team} onEdited={showEditedTeam} />}
-        </div>
-      </div>
+      <TeamInformation team={team} onEdited={showEditedTeam} />
       <div
         className={
           isCaptain ? "page-split xl:grid-rows-[auto_1fr]" : "page-main"

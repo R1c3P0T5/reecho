@@ -1,20 +1,19 @@
 import { useState } from "react"
 
 import { type Membership, type TeamDetails, updateTeam } from "@/api"
-import { FormDialog } from "@/components/form-dialog"
 import { TeamForm } from "@/components/team-form"
-import { Button } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
 
 type Props = {
   team: Membership
   onEdited: (handle: string) => Promise<void>
+  onDone: () => void
 }
 
-export function EditTeam({ team, onEdited }: Props) {
+/** Starts anew each time the edit begins. */
+export function EditTeam({ team, onEdited, onDone }: Props) {
   const text = useText()
-  const [open, setOpen] = useState(false)
-  const [original, setOriginal] = useState(team)
+  const [original] = useState(team)
 
   async function save({ name, handle }: TeamDetails) {
     // An unchanged field may be out of date, and must not undo another edit.
@@ -23,30 +22,15 @@ export function EditTeam({ team, onEdited }: Props) {
       handle: handle === original.handle ? undefined : handle,
     })
     await onEdited(edited.handle)
-    setOpen(false)
+    onDone()
   }
 
   return (
-    <>
-      <Button
-        variant="outline"
-        className="border-input"
-        size="lg"
-        onClick={() => {
-          setOriginal(team)
-          setOpen(true)
-        }}
-      >
-        {text.editTeam}
-      </Button>
-      <FormDialog title={text.editTeam} open={open} onOpenChange={setOpen}>
-        <TeamForm
-          team={original}
-          submitLabel={text.save}
-          pendingLabel={text.saving}
-          onSubmit={save}
-        />
-      </FormDialog>
-    </>
+    <TeamForm
+      team={original}
+      submitLabel={text.save}
+      pendingLabel={text.saving}
+      onSubmit={save}
+    />
   )
 }
