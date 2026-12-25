@@ -852,6 +852,7 @@ export const en = {
     listedAgain: "marked it as listed again",
     linked: "linked it to CTFd",
     takenOver: "took over the challenge",
+    replaced: "unlinked it: its CTFd ID now belongs to another challenge",
     hintsUnlocked: (count: number) =>
       `added the content of ${count} unlocked ${count === 1 ? "hint" : "hints"}`,
     noted: "changed the note",

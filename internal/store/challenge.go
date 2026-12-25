@@ -185,6 +185,13 @@ func (t *Tx) LinkChallengeToCTFd(challengeID string, ctfdID int64) error {
 		WHERE id = ?`, ctfdID, challengeID)
 }
 
+// UnlinkChallengeFromCTFd hands the challenge to the team without its ID, which another challenge has at the address.
+func (t *Tx) UnlinkChallengeFromCTFd(challengeID, address string) error {
+	return t.exec(`UPDATE challenges
+		SET ctfd_id = NULL, ctfd_locked = 0, ctfd_missing_since = NULL, ctfd_previous_url = ?
+		WHERE id = ?`, address, challengeID)
+}
+
 func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 	challenges, err := list(t, func(row scanner, challenge *model.BoardChallenge) error {
 		return scanSummary(row, &challenge.ChallengeSummary)

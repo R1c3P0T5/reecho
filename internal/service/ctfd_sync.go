@@ -143,7 +143,8 @@ func (s *Service) syncCTFd(
 
 	merge := &snapshotMerge{
 		address: source.URL, snapshot: snapshot, downloads: downloads, now: now, interval: syncInterval(source),
-		done: map[int64]bool{}, returned: map[int64]bool{}, result: &model.CTFdSyncResult{Skipped: snapshot.Skipped},
+		done: map[int64]bool{}, returned: map[int64]bool{}, keepsID: map[string]bool{},
+		result: &model.CTFdSyncResult{Skipped: snapshot.Skipped},
 	}
 	for isDone := false; !isDone && err == nil; {
 		err = s.write(ctx, func(tx *store.Tx) error {
@@ -257,7 +258,9 @@ type snapshotMerge struct {
 	interval  time.Duration
 	// done holds the IDs that a transaction has saved, and returned those of them that took their challenge back.
 	done, returned map[int64]bool
-	result         *model.CTFdSyncResult
+	// keepsID holds the challenges whose names differ from CTFd's and that no transaction has to compare again.
+	keepsID map[string]bool
+	result  *model.CTFdSyncResult
 }
 
 // mergeSnapshot touches only challenges that CTFd manages, and only the fields that CTFd owns,
@@ -277,6 +280,10 @@ func (s *Service) mergeSnapshot(
 		return false, err
 	}
 	isOver := timeLimit(s.maxSyncWriteTime)
+	challenges, isDone, err = unlinkReplaced(tx, challenges, merge, isOver)
+	if err != nil || !isDone {
+		return false, err
+	}
 	managed, ofTeam := map[int64]store.ChallengeKey{}, map[string][]store.ChallengeKey{}
 	// previous holds the challenges that this CTFd managed before, by the ID that they had.
 	previous := map[int64]store.ChallengeKey{}
@@ -307,7 +314,7 @@ func (s *Service) mergeSnapshot(
 		}
 		_, exists := managed[remote.ID]
 		challenge, hadID := previous[remote.ID]
-		if !exists && hadID && canReturn(challenge, remote) {
+		if !exists && hadID && namesAgree(challenge, remote) {
 			returning[remote.ID] = challenge
 			continue
 		}
@@ -320,7 +327,6 @@ func (s *Service) mergeSnapshot(
 	}
 
 	changedPoints, saved := 0, 0
-	isDone = true
 	for _, remote := range snapshot.Challenges {
 		if merge.done[remote.ID] {
 			continue
@@ -411,8 +417,90 @@ func timeLimit(limit time.Duration) (isOver func() bool) {
 	return func() bool { return time.Since(start) > limit }
 }
 
-// canReturn takes the names into account, because another event at the address can have another challenge under the ID.
-func canReturn(challenge store.ChallengeKey, remote ctfd.Challenge) bool {
+// unlinkReplaced hands a challenge to the team when CTFd has another one under its ID, and returns the challenges as
+// they are then. CTFd on SQLite gives the ID of the newest challenge to the next one after it was deleted.
+// Without the details of the listed one it leaves both to a later sync. It is not done when its time is over.
+func unlinkReplaced(
+	tx *store.Tx, challenges []store.ChallengeKey, merge *snapshotMerge, isOver func() bool,
+) (after []store.ChallengeKey, isDone bool, err error) {
+	remotes := map[int64]ctfd.Challenge{}
+	for _, remote := range merge.snapshot.Challenges {
+		remotes[remote.ID] = remote
+	}
+	compared := 0
+	for i, key := range challenges {
+		if key.CTFdID == nil {
+			continue
+		}
+		remote, isListed := remotes[*key.CTFdID]
+		if !isListed || namesAgree(key, remote) || merge.keepsID[key.ID] {
+			continue
+		}
+		if compared > 0 && isOver() {
+			return nil, false, nil
+		}
+		compared++
+		challenge, err := tx.ChallengeWithoutFindings(key.ID)
+		if err != nil {
+			return nil, false, err
+		}
+		isSame, err := isRenamed(tx, challenge, remote)
+		if err != nil {
+			return nil, false, err
+		}
+		if isSame || remote.Detail == nil {
+			merge.keepsID[key.ID] = true
+			merge.done[remote.ID] = !isSame
+			continue
+		}
+		if err := tx.UnlinkChallengeFromCTFd(key.ID, merge.address); err != nil {
+			return nil, false, err
+		}
+		data := model.EventData{"ctfd_id": remote.ID}
+		if err := recordChallenge(tx, ctfdSync, challenge, model.EventChallengeUnlinked, data); err != nil {
+			return nil, false, err
+		}
+		challenges[i].CTFdID, challenges[i].PreviousCTFdURL, challenges[i].IsMissing = nil, merge.address, false
+	}
+	return challenges, true, nil
+}
+
+// isRenamed tells a challenge with a new name from another one that has its ID. In doubt it is another one:
+// a member can link the two again, but nobody can take apart the work on two challenges.
+func isRenamed(tx *store.Tx, challenge model.Challenge, remote ctfd.Challenge) (bool, error) {
+	if isBlank, err := isBlankChallenge(tx, challenge); err != nil || isBlank {
+		return isBlank && (remote.Solved || !challenge.SolvedOnCTFd), err
+	}
+	if remote.Detail == nil {
+		return false, nil
+	}
+	files, err := tx.FilesOfOrganizers(challenge.ID)
+	if err != nil {
+		return false, err
+	}
+	hasFiles, listed := false, remoteFiles(remote.Detail.Files)
+	for _, a := range files {
+		if a.CTFdPath == nil {
+			continue
+		}
+		// CTFd gives every upload a path of its own.
+		if slices.ContainsFunc(listed, func(f ctfd.File) bool { return f.Path == *a.CTFdPath }) {
+			return true, nil
+		}
+		hasFiles = hasFiles || !a.Removed
+	}
+	// Challenges with different files can share a text such as "See the attachment".
+	if hasFiles && len(listed) > 0 {
+		return false, nil
+	}
+	shown := withRemote(challenge, remote)
+	text := cmp.Or(challenge.Description, challenge.Connection)
+	return text != "" && text == cmp.Or(shown.Description, shown.Connection), nil
+}
+
+// namesAgree is also true when CTFd hides one of the names. An ID alone is not enough, because CTFd can give it to
+// another challenge, and another event at the address can have one under it.
+func namesAgree(challenge store.ChallengeKey, remote ctfd.Challenge) bool {
 	stored, listed := nameKey(challenge.Name), nameKey(remoteName(remote))
 	return stored == listed || stored == lockedName || listed == lockedName
 }
