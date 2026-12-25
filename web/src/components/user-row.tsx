@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 
 import type { UserSummary } from "@/api"
 import { DateTime } from "@/components/date-time"
+import { MemberAvatar } from "@/components/member-avatar"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { UntrustedText } from "@/components/untrusted-text"
 import { UserActions } from "@/components/user-actions"
@@ -24,17 +25,26 @@ export function UserRow({ user, isYou, onChanged }: Props) {
       className="@max-3xl:relative @max-3xl:block @max-3xl:px-2 @max-3xl:py-2 hover:bg-transparent"
     >
       <UserCell className="@max-3xl:pr-12">
-        <span className="flex flex-wrap items-baseline gap-x-3">
-          <span>
-            <UntrustedText>{user.name}</UntrustedText>
-            {isYou && <span className="text-muted-foreground">{text.you}</span>}
+        <span className="flex gap-1.5">
+          <span className="flex h-lh shrink-0 items-center">
+            <MemberAvatar userId={user.id} name={user.name} />
           </span>
-          {user.is_admin && (
-            <span className="text-muted-foreground">{text.administrator}</span>
-          )}
-          {user.disabled && (
-            <span className="text-destructive">{text.disabled}</span>
-          )}
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            <span>
+              <UntrustedText>{user.name}</UntrustedText>
+              {isYou && (
+                <span className="text-muted-foreground">{text.you}</span>
+              )}
+            </span>
+            {user.is_admin && (
+              <span className="text-muted-foreground">
+                {text.administrator}
+              </span>
+            )}
+            {user.disabled && (
+              <span className="text-destructive">{text.disabled}</span>
+            )}
+          </span>
         </span>
       </UserCell>
       <UserCell

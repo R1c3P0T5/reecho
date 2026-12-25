@@ -86,6 +86,7 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
         {shown.map(({ user, own, clients }) => (
           <MemberRows
             key={user.id}
+            userId={user.id}
             name={user.name}
             claims={own.map(timedClaim)}
             clientCount={clientCounts.get(user.id)}

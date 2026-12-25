@@ -21,7 +21,7 @@ export function ClaimItem({ ref, label, claim }: Props) {
         <TimeLeft claim={claim} />
       </div>
       {(claim.note || claim.finding) && (
-        <p className="wrap-anywhere text-pretty pl-5 leading-5">
+        <p className="wrap-anywhere text-pretty pl-5.5 leading-5">
           {claim.finding && (
             <>
               <LinkedText>{`#${claim.finding}`}</LinkedText>{" "}

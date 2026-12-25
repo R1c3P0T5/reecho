@@ -1,7 +1,7 @@
-import { UserIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import type { User } from "@/api"
+import { MemberAvatar } from "@/components/member-avatar"
 import { SidebarMenu } from "@/components/sidebar-menu"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { useText } from "@/i18n/language"
@@ -13,7 +13,7 @@ export function AccountMenu({ user, onLogOut }: Props) {
   const text = useText()
   return (
     <SidebarMenu
-      icon={<UserIcon />}
+      icon={<MemberAvatar userId={user.id} name={user.name} />}
       label={user.name}
       aria-label={text.accountOf(visibleText(user.name))}
     >

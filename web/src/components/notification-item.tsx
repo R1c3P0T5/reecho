@@ -4,6 +4,7 @@ import { Link } from "react-router"
 
 import { actorName } from "@/actors"
 import type { UserNotification } from "@/api"
+import { ActorAvatar } from "@/components/actor-avatar"
 import { NotificationMark } from "@/components/notification-mark"
 import { NotificationSummary } from "@/components/notification-summary"
 import { TimeSince } from "@/components/time-since"
@@ -101,6 +102,10 @@ function NotificationContent({
               isRead ? "text-muted-foreground" : "font-semibold"
             )}
           >
+            <ActorAvatar
+              actor={event.actor}
+              className="mr-1.5 align-text-bottom"
+            />
             <UntrustedText>{actorName(event.actor)}</UntrustedText>{" "}
             <NotificationSummary notification={notification} />
           </span>

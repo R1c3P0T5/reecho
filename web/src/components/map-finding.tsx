@@ -1,10 +1,10 @@
 import { cn } from "cn"
-import { SquareTerminalIcon, UserIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 import { Link, useLocation } from "react-router"
 
 import { actorName } from "@/actors"
 import type { Claim, Finding } from "@/api"
+import { ActorAvatar } from "@/components/actor-avatar"
 import { FindingBadge, findingBadgeColor } from "@/components/finding-badge"
 import { FindingStatusIcon } from "@/components/finding-status-icon"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -82,7 +82,7 @@ export function MapFinding({ level, ...details }: Props) {
               <UntrustedText>{title}</UntrustedText>
             </span>
           )}
-          {claims.length > 0 && <WorkerIcon claim={claims[0]} />}
+          {claims.length > 0 && <ActorAvatar actor={claims[0].actor} />}
         </>
       )}
     </Link>
@@ -133,7 +133,7 @@ function CardContent({
       </span>
       {claims.length > 0 && (
         <span className="mt-1 flex items-center gap-1 border-t pt-1 text-xs leading-4">
-          <WorkerIcon claim={claims[0]} />
+          <ActorAvatar actor={claims[0].actor} />
           <span className="min-w-0 flex-1 truncate">
             <UntrustedText>
               {claims[0].actor.client?.name ?? claims[0].actor.user.name}
@@ -146,9 +146,4 @@ function CardContent({
       )}
     </>
   )
-}
-
-function WorkerIcon({ claim }: { claim: Claim }) {
-  const Icon = claim.actor.client ? SquareTerminalIcon : UserIcon
-  return <Icon className="size-3.5 shrink-0" aria-hidden="true" />
 }

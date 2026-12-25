@@ -1,7 +1,11 @@
-import { UserIcon } from "lucide-react"
-
 import { ActorLabel } from "@/components/actor-label"
+import { MemberAvatar } from "@/components/member-avatar"
 
-export const MemberLabel = ({ name }: { name: string }) => (
-  <ActorLabel Icon={UserIcon} name={name} />
+type Props = { userId: string; name: string }
+
+export const MemberLabel = ({ userId, name }: Props) => (
+  <ActorLabel
+    avatar={<MemberAvatar userId={userId} name={name} />}
+    name={name}
+  />
 )

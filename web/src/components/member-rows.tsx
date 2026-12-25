@@ -21,6 +21,7 @@ type ActorWork = {
 export type ClientWork = ActorWork & { id: string }
 
 type Props = ActorWork & {
+  userId: string
   clients?: ClientWork[]
   /** Also those that have no row here. */
   clientCount?: number
@@ -28,6 +29,7 @@ type Props = ActorWork & {
 
 /** The work of a member, and of each of their clients below. */
 export function MemberRows({
+  userId,
   name,
   claims,
   note,
@@ -47,7 +49,7 @@ export function MemberRows({
       <ClaimRow
         label={
           <div className="flex gap-2">
-            <MemberLabel name={name} />
+            <MemberLabel userId={userId} name={name} />
             {clients.length > 0 && (
               <ClientsToggle
                 ownerName={name}
@@ -74,7 +76,7 @@ export function MemberRows({
               <ClaimRow
                 label={
                   <div className="pl-5">
-                    <ClientLabel name={client.name} />
+                    <ClientLabel ownerId={userId} name={client.name} />
                   </div>
                 }
                 actorName={text.clientOf(
