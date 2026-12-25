@@ -38,7 +38,7 @@ func (t *Tx) applyMigrations(files fs.FS) error {
 		return err
 	}
 	if version > len(names) {
-		return fmt.Errorf("schema version %d is newer than %d, the newest this binary supports", version, len(names))
+		return newerSchema(version, len(names))
 	}
 	if version == len(names) {
 		return nil
@@ -54,7 +54,7 @@ func (t *Tx) applyMigrations(files fs.FS) error {
 		}
 	}
 	if err := t.checkForeignKeys(); err != nil {
-		return err
+		return fmt.Errorf("check migrated database, %w", err)
 	}
 	return t.exec(fmt.Sprintf("PRAGMA user_version = %d", len(names)))
 }
@@ -65,7 +65,11 @@ func (t *Tx) checkForeignKeys() error {
 		return err
 	}
 	if broken > 0 {
-		return fmt.Errorf("migration leaves %d rows with a broken foreign key", broken)
+		return fmt.Errorf("%d rows have a broken foreign key", broken)
 	}
 	return nil
+}
+
+func newerSchema(version, newest int) error {
+	return fmt.Errorf("schema version %d is newer than %d, the newest this binary supports", version, newest)
 }
