@@ -21,7 +21,12 @@ import { useUploads } from "@/hooks/use-uploads"
 import { useViewer } from "@/hooks/use-viewer"
 import { formatSize } from "@/i18n/format-size"
 import { useLanguage, useText } from "@/i18n/language"
-import { addUploads, onUploadSent, type PickedFile } from "@/uploads"
+import {
+  addUploads,
+  onUploadSent,
+  type PickedFile,
+  showUploadsOf,
+} from "@/uploads"
 import { visibleText } from "@/visible-text"
 
 const mostShown = 5
@@ -64,6 +69,8 @@ export function AttachmentSection({
       files
     )
   const { isOver, handlers } = useFileDrop(add, useContext(DeletedChallenge))
+
+  useEffect(() => showUploadsOf(challenge.id), [challenge.id])
 
   useEffect(
     () =>

@@ -14,7 +14,12 @@ export type Upload = {
   /** The part of the file that has left the browser, from 0 to 1. */
   progress: number
   failure?: RequestError
+  /** A failure that no page has shown beside its challenge. */
+  unnoticed?: boolean
 }
+
+export const isUnderWay = ({ state }: Upload) =>
+  state === "waiting" || state === "sending"
 
 /** A folder that was dropped looks like a file, but cannot be read. */
 export type PickedFile = { file: File; isFolder?: boolean }
@@ -31,6 +36,8 @@ const aborts = new Map<number, () => void>()
 let sender: string | undefined
 const listeners = new Set<() => void>()
 const sentListeners = new Set<SentListener>()
+/** The IDs of the challenges whose uploads are on the page, once for each place. */
+const shownChallenges: string[] = []
 
 export const currentUploads = () => uploads
 
@@ -49,8 +56,13 @@ export function onUploadSent(listener: SentListener) {
   }
 }
 
+/** Makes the browser ask before the tab closes. */
+const holdTab = (event: BeforeUnloadEvent) => event.preventDefault()
+
 function show(next: Upload[]) {
   uploads = next
+  if (uploads.some(isUnderWay)) addEventListener("beforeunload", holdTab)
+  else removeEventListener("beforeunload", holdTab)
   for (const listener of listeners) listener()
 }
 
@@ -58,6 +70,24 @@ const update = (id: number, changes: Partial<Upload>) =>
   show(uploads.map((each) => (each.id === id ? { ...each, ...changes } : each)))
 
 const without = (id: number) => uploads.filter((each) => each.id !== id)
+
+export function noticeUploads(matches: (upload: Upload) => boolean) {
+  if (!uploads.some((each) => each.unnoticed && matches(each))) return
+  show(
+    uploads.map((each) =>
+      matches(each) ? { ...each, unnoticed: false } : each
+    )
+  )
+}
+
+/** Counts the failures of a challenge as seen while its page shows them. Gives a function that ends this. */
+export function showUploadsOf(challengeId: string) {
+  shownChallenges.push(challengeId)
+  noticeUploads((upload) => upload.challenge.id === challengeId)
+  return () => {
+    shownChallenges.splice(shownChallenges.indexOf(challengeId), 1)
+  }
+}
 
 /** What the server would refuse only after it has the whole file. */
 function refusalBeforeSending({ file, isFolder }: PickedFile) {
@@ -84,7 +114,12 @@ export function addUploads(target: UploadTarget, files: PickedFile[]) {
 }
 
 export function retryUpload(id: number) {
-  update(id, { state: "waiting", progress: 0, failure: undefined })
+  update(id, {
+    state: "waiting",
+    progress: 0,
+    failure: undefined,
+    unnoticed: false,
+  })
   sendWaiting()
 }
 
@@ -173,7 +208,11 @@ async function send(upload: Upload) {
     if (failure.status === undefined && !(await isReadable(file))) {
       failure = new RequestError(422, "file_unreadable")
     }
-    update(id, { state: "failed", failure })
+    // The login page takes the place of the challenge before anyone has read it.
+    const unnoticed =
+      !shownChallenges.includes(challenge.id) ||
+      failure.code === "unauthenticated"
+    update(id, { state: "failed", failure, unnoticed })
   }
   sendWaiting()
 }

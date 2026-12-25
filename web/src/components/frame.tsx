@@ -8,6 +8,7 @@ import { LogOutFailure } from "@/components/log-out-failure"
 import { NoticeStack } from "@/components/notice-stack"
 import { Sidebar } from "@/components/sidebar"
 import { TopBar } from "@/components/top-bar"
+import { UploadFailureNotice } from "@/components/upload-failure-notice"
 import { useLogOut } from "@/hooks/use-log-out"
 
 type Props = {
@@ -47,6 +48,7 @@ export function Frame({ user, onLeave, navigation, children }: Props) {
           <NoticeStack>
             {children}
             <LateFailureNotice />
+            <UploadFailureNotice />
           </NoticeStack>
         </main>
         {failure && (

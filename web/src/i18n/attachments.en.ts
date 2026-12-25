@@ -49,6 +49,17 @@ export const attachmentsEn = {
   unreadable:
     "The file has changed or is gone since you chose it. Choose it again.",
   folder: "Folders cannot be uploaded. Pack it into one file first.",
+  notUploaded: (count: number) =>
+    count === 1
+      ? "A file was not uploaded"
+      : `${count} files were not uploaded`,
+  leave: {
+    title: "Leave while files upload?",
+    consequence:
+      "The uploads go on, and a notice tells you if one fails. Closing or reloading the tab stops them.",
+    stay: "Stay",
+    leave: "Leave",
+  },
   // Keys are server error codes.
   errors: {
     file_too_large: `The file is larger than ${fileLimit}.`,

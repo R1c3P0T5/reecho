@@ -22,6 +22,7 @@ import { Findings } from "@/components/findings"
 import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
+import { UploadLeaveQuestion } from "@/components/upload-leave-question"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { FindingNumbers } from "@/hooks/use-finding-numbers"
 import { useIsWide } from "@/hooks/use-is-wide"
@@ -86,6 +87,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
     <FindingNumbers value={numbers}>
       <PageContent>
         {isDeleted && <ChallengeDeleted />}
+        <UploadLeaveQuestion challengeId={challenge.id} />
         {refreshFailure && (
           <RefreshFailure
             failure={refreshFailure}
