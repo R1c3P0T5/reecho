@@ -121,7 +121,7 @@ func TestWriteAfterSessionEndRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{"captain", "guest"} {
-		if err := s.ResetPassword(t.Context(), name, firstPassword); err != nil {
+		if _, err := s.ResetPassword(t.Context(), name, firstPassword); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -183,7 +183,7 @@ func TestNewPasswordEndsSessions(t *testing.T) {
 	expect("own session after change", own, nil)
 	expect("other session after change", other, ErrUnauthenticated)
 
-	if err := s.ResetPassword(t.Context(), "admin", resetPassword); err != nil {
+	if _, err := s.ResetPassword(t.Context(), "admin", resetPassword); err != nil {
 		t.Fatal(err)
 	}
 	expect("own session after reset", own, ErrUnauthenticated)

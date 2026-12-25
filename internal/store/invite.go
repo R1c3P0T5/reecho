@@ -22,8 +22,9 @@ func (t *Tx) Invites(teamID string, now time.Time) ([]model.Invite, error) {
 		"WHERE i.team_id = ? AND i.expires_at > ? ORDER BY i.expires_at, i.name COLLATE NOCASE, i.id", teamID, now.Unix())
 }
 
+// InviteByToken finds nothing while the account of the inviter is disabled.
 func (t *Tx) InviteByToken(tokenHash []byte, now time.Time) (invite model.Invite, err error) {
-	err = scanInvite(t.row(selectInvites+"WHERE i.token_hash = ? AND i.expires_at > ?", tokenHash, now.Unix()), &invite)
+	err = scanInvite(t.row(selectInvites+"WHERE i.token_hash = ? AND i.expires_at > ? AND u.disabled = 0", tokenHash, now.Unix()), &invite)
 	return invite, err
 }
 

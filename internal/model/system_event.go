@@ -8,6 +8,7 @@ const (
 	EventAccountCreated       SystemEventType = "account_created"
 	EventLoggedIn             SystemEventType = "logged_in"
 	EventLoginFailed          SystemEventType = "login_failed"
+	EventLoginRefusedDisabled SystemEventType = "login_refused_disabled"
 	EventLoggedOut            SystemEventType = "logged_out"
 	EventSessionEnded         SystemEventType = "session_ended"
 	EventPasswordChanged      SystemEventType = "password_changed"
@@ -18,6 +19,14 @@ const (
 	EventTeamDeleted          SystemEventType = "team_deleted"
 	EventTeamRestored         SystemEventType = "team_restored"
 	EventTeamPurged           SystemEventType = "team_purged"
+	EventAccountDisabled      SystemEventType = "account_disabled"
+	EventAccountEnabled       SystemEventType = "account_enabled"
+	EventAccountChangeFailed  SystemEventType = "account_change_failed"
+	EventAdministratorAdded   SystemEventType = "administrator_added"
+	EventAdministratorRemoved SystemEventType = "administrator_removed"
+	EventAPITokensRevoked     SystemEventType = "api_tokens_revoked" //nolint:gosec // no credential
+	EventResetLinkCreated     SystemEventType = "reset_link_created"
+	EventPasswordResetByLink  SystemEventType = "password_reset_by_link"
 )
 
 // SystemEvent is kept apart from the events of teams.

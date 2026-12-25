@@ -15,9 +15,9 @@ func (t *Tx) CreateUser(user model.User, passwordHash string) (id string, err er
 }
 
 func (t *Tx) UserByName(name string) (user model.User, passwordHash string, err error) {
-	err = t.row(`SELECT id, name, is_admin, password_change_required, password_hash
+	err = t.row(`SELECT id, name, is_admin, password_change_required, disabled, password_hash
 		FROM users WHERE name = ?`, name).
-		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired, &passwordHash)
+		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired, &user.Disabled, &passwordHash)
 	return user, passwordHash, err
 }
 
@@ -31,8 +31,8 @@ func (t *Tx) SetUserName(userID, name string) error {
 }
 
 func (t *Tx) User(userID string) (user model.User, err error) {
-	err = t.row("SELECT id, name, is_admin, password_change_required FROM users WHERE id = ?", userID).
-		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired)
+	err = t.row("SELECT id, name, is_admin, password_change_required, disabled FROM users WHERE id = ?", userID).
+		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired, &user.Disabled)
 	return user, err
 }
 

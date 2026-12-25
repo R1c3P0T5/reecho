@@ -49,8 +49,11 @@ func (s *Service) LogIn(
 	if err == nil {
 		session, account, err = s.completeLogIn(ctx, actor, name, checkedHash)
 	}
-	if errors.Is(err, ErrWrongCredentials) {
+	switch {
+	case errors.Is(err, ErrWrongCredentials):
 		err = s.recordRefusal(ctx, actor, model.EventLoginFailed, user, err)
+	case errors.Is(err, ErrAccountDisabled):
+		err = s.recordRefusal(ctx, actor, model.EventLoginRefusedDisabled, user, err)
 	}
 	return session, account, err
 }
@@ -70,6 +73,10 @@ func (s *Service) completeLogIn(
 		// A session created after a reset must not come from the old password.
 		if latestHash != checkedHash {
 			return ErrWrongCredentials
+		}
+		// Only who knows the password learns this.
+		if user.Disabled {
+			return ErrAccountDisabled
 		}
 		if session, err = startSession(tx, user.ID, actor); err != nil {
 			return err

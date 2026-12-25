@@ -47,10 +47,14 @@ func passwd(ctx context.Context, dataDir, name string) error {
 	}
 	defer func() { _ = app.Close() }()
 
-	if err := app.ResetPassword(ctx, name, password); err != nil {
+	disabled, err := app.ResetPassword(ctx, name, password)
+	if err != nil {
 		return fmt.Errorf("reset the password of %s, %w", name, err)
 	}
 	log.OK("passwd", "reset the password of %s", name)
+	if disabled {
+		log.Warn("passwd", "the account %s stays disabled", name)
+	}
 	return nil
 }
 

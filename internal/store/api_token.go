@@ -50,13 +50,14 @@ func (t *Tx) APIToken(apiTokenID string) (apiToken model.APIToken, err error) {
 }
 
 func (t *Tx) APITokenByHash(tokenHash []byte) (apiToken model.APIToken, err error) {
-	err = scanAPIToken(t.row(selectAPITokens+"WHERE a.token_hash = ? AND "+apiTokenIsActive, tokenHash, t.now.Unix()), &apiToken)
+	err = scanAPIToken(t.row(selectAPITokens+"WHERE a.token_hash = ? AND u.disabled = 0 AND "+apiTokenIsActive, tokenHash, t.now.Unix()), &apiToken)
 	return apiToken, err
 }
 
 // APITokenRole returns the role of the owner while the token works in the team.
 func (t *Tx) APITokenRole(teamID, apiTokenID string) (role model.Role, err error) {
 	err = t.row(`SELECT m.role FROM agents a JOIN memberships m ON m.team_id = a.team_id AND m.user_id = a.user_id
+		JOIN users u ON u.id = a.user_id AND u.disabled = 0
 		WHERE a.team_id = ? AND a.id = ? AND `+apiTokenIsActive, teamID, apiTokenID, t.now.Unix()).Scan(&role)
 	return role, err
 }

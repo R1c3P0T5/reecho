@@ -7,6 +7,8 @@ type User struct {
 	Name                   string `json:"name"`
 	IsAdmin                bool   `json:"is_admin"`
 	PasswordChangeRequired bool   `json:"password_change_required"`
+	// Disabled stays out of responses: a disabled account has no requests of its own.
+	Disabled bool `json:"-"`
 }
 
 type UserIdentity struct {

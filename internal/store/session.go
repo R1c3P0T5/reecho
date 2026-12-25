@@ -28,7 +28,7 @@ func (t *Tx) UserBySession(tokenHash []byte, now time.Time) (user model.User, la
 	var lastUsedAt *int64
 	err = t.row(`SELECT u.id, u.name, u.is_admin, u.password_change_required, s.last_used_at
 		FROM sessions s JOIN users u ON u.id = s.user_id
-		WHERE s.token_hash = ? AND s.expires_at > ?`, tokenHash, now.Unix()).
+		WHERE s.token_hash = ? AND s.expires_at > ? AND u.disabled = 0`, tokenHash, now.Unix()).
 		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired, &lastUsedAt)
 	return user, utc(lastUsedAt), err
 }

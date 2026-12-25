@@ -51,6 +51,7 @@ const (
 	manageOwnAPITokens action = "manage own API tokens" //nolint:gosec // no credential
 	manageAnyAPIToken  action = "manage any API token"  //nolint:gosec // no credential
 	viewSystemLog      action = "view system log"
+	manageUsers        action = "manage users"
 )
 
 type audience int
@@ -61,6 +62,8 @@ const (
 	members
 	captains
 	administrators
+	// hiddenFromOthers is administrators, for whom alone the object exists.
+	hiddenFromOthers
 )
 
 // clientAccess says which clients may do what their owner may do.
@@ -109,6 +112,7 @@ var permissions = map[action]struct {
 	manageOwnAPITokens: {allowed: members},
 	manageAnyAPIToken:  {allowed: captains},
 	viewSystemLog:      {allowed: administrators},
+	manageUsers:        {allowed: hiddenFromOthers},
 }
 
 const noRole model.Role = ""
@@ -148,6 +152,11 @@ func (a audience) admits(actor Actor, role model.Role) error {
 		if actor.user.IsAdmin {
 			return nil
 		}
+	case hiddenFromOthers:
+		if !actor.user.IsAdmin {
+			return ErrNotFound
+		}
+		return nil
 	}
 	return ErrForbidden
 }
