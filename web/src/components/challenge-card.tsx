@@ -25,7 +25,7 @@ export function ChallengeCard({ challenge, heading, categoryRef }: Props) {
 
   return (
     <article className="wrap-anywhere flex flex-col gap-1 rounded-md border bg-card px-3 py-2 supporting-text text-muted-foreground leading-5">
-      <h3 className="line-clamp-3 pr-7 font-semibold text-foreground text-sm leading-5 max-md:pr-8">
+      <h3 className="line-clamp-3 font-semibold text-foreground text-sm leading-5">
         {heading}
       </h3>
       <p className="flex justify-between gap-2 whitespace-nowrap tabular-nums">

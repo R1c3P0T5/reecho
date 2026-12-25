@@ -30,7 +30,6 @@ import { useFrozenValue } from "@/hooks/use-frozen-value"
 import { useKeptScroll } from "@/hooks/use-kept-scroll"
 import { useMoves } from "@/hooks/use-moves"
 import { useOverflow } from "@/hooks/use-overflow"
-import { useStableCallback } from "@/hooks/use-stable-callback"
 import { useText } from "@/i18n/language"
 import { serverNow } from "@/server-clock"
 import { visibleText } from "@/visible-text"
@@ -58,9 +57,8 @@ export function BoardColumns({
 }: Props) {
   const text = useText()
   const { drag, draggedCard, handle } = useCardDrag(drop)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  // A card must not change its place under the pointer or under its open menu.
-  const challenges = useFrozenValue(matching, drag !== undefined || isMenuOpen)
+  // A card must not change its place under the pointer.
+  const challenges = useFrozenValue(matching, drag !== undefined)
   const { shownState, show, follow } = view
   const { isCollapsed, toggle } = useColumnCollapse()
   const [outcome, setOutcome] = useState("")
@@ -71,7 +69,6 @@ export function BoardColumns({
   const { focusCard } = useCardFocus()
   const { landCard } = useCardLanding()
   const { requestMove, ...moves } = useMoves(all, move)
-  const moveFromMenu = useStableCallback(startMove)
 
   const find = (id?: string) => challenges.find((each) => each.id === id)
   const dragged = find(drag?.challengeId)
@@ -103,7 +100,7 @@ export function BoardColumns({
 
   function startMove(challenge: BoardChallenge, to: ChallengeState) {
     setOutcome("")
-    // A claim can have run out since the card or its menu was drawn.
+    // A claim can have run out since the card was drawn.
     const latest = all.find(({ id }) => id === challenge.id) ?? challenge
     if (latest.state !== to) return requestMove(latest, to)
   }
@@ -204,8 +201,6 @@ export function BoardColumns({
                           challenge={challenge}
                           isLifted={challenge.id === dragged?.id}
                           handle={handle}
-                          onMove={moveFromMenu}
-                          onMenuOpenChange={setIsMenuOpen}
                         />
                       )
                     )}

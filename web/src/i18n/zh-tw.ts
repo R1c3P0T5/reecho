@@ -1092,7 +1092,6 @@ export const zhTW: Text = {
   flagsToCheck: (count, age) => `${count} 個 flag 待確認，已等 ${age}`,
   startWork: "開始解題",
   startingWork: "開始中",
-  renewWork: (time) => `續期 ${time}`,
   endWork: "結束解題",
   endingWork: "結束中",
   endWorkOf: (member) => `讓 ${member} 結束解題`,
