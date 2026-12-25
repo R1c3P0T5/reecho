@@ -514,6 +514,8 @@ export const en = {
       teamRenamed: "{actor} renamed the team from {from} to {to}",
       handleChanged:
         "{actor} changed the URL name of the team from {fromHandle} to {toHandle}",
+      claimTimeChanged:
+        "{actor} changed the work time limit from {from} to {to} minutes",
       alsoHandleChanged: ", and its URL name from {fromHandle} to {toHandle}",
       joined: "{member} joined, invited by {inviter}",
       withInvite: " with the invite {invite}",
@@ -1052,6 +1054,10 @@ export const en = {
   addWorkNote: "Add note",
   editWorkNote: "Edit note",
   workNote: "Note",
+  claimTime: "Work time limit",
+  claimTimeMinutes: "Minutes",
+  claimTimeEffect:
+    "Work on a challenge ends after this long without an update, and a challenge in Doing with nobody on it returns to Open. From 15 to 1440.",
   workNoteHint: "The whole team can read this. Do not put a flag in it.",
   addWorkResult: "Add result",
   workResult: "Result",

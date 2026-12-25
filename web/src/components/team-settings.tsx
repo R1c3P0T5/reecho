@@ -5,6 +5,7 @@ import type { User } from "@/api"
 import { LeaveTeam } from "@/components/leave-team"
 import { PageNotFound } from "@/components/page-not-found"
 import { TeamAgents } from "@/components/team-agents"
+import { TeamClaimTime } from "@/components/team-claim-time"
 import { TeamInformation } from "@/components/team-information"
 import { TeamInvites } from "@/components/team-invites"
 import { TeamMembers } from "@/components/team-members"
@@ -55,6 +56,7 @@ export function TeamSettings({ user, onTeamsChanged }: Props) {
           <div className="flex flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
             <TeamInvites teamId={team.id} />
             <TeamAgents teamId={team.id} />
+            <TeamClaimTime teamId={team.id} />
           </div>
         )}
         <LeaveTeam team={team} userId={user.id} onLeft={forgetTeam} />

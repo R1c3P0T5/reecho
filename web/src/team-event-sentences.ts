@@ -92,8 +92,18 @@ const ctfdSourceChanges: Record<string, Sentence | undefined> = {
 
 function describeTeamChange(
   names: Description["names"],
-  { changed: { name, handle } = {} }: TeamEvent["data"]
+  { changed: { name, handle, claim_minutes } = {} }: TeamEvent["data"]
 ): Description {
+  if (claim_minutes && !name && !handle) {
+    return {
+      sentences: ["claimTimeChanged"],
+      names: {
+        ...names,
+        from: String(claim_minutes.from),
+        to: String(claim_minutes.to),
+      },
+    }
+  }
   const all = {
     ...names,
     from: name?.from,

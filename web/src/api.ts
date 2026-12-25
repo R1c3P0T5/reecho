@@ -54,7 +54,12 @@ export type Member = UserIdentity & {
 
 export type TeamDetails = { handle: string; name: string }
 
-export type Team = TeamDetails & { id: string; members: Member[] }
+export type Team = TeamDetails & {
+  id: string
+  members: Member[]
+  /** How long work on a challenge lasts without an update. */
+  claim_minutes: number
+}
 
 export type InviteDetails = {
   /** Empty when the captain gave none. */
@@ -891,8 +896,10 @@ export const createTeam = (details: TeamDetails) =>
 
 export const getTeam = (id: string) => requestJson<Team>("GET", `/teams/${id}`)
 
-export const updateTeam = (id: string, changes: Partial<TeamDetails>) =>
-  requestJson<Team>("PATCH", `/teams/${id}`, changes)
+export const updateTeam = (
+  id: string,
+  changes: Partial<TeamDetails & Pick<Team, "claim_minutes">>
+) => requestJson<Team>("PATCH", `/teams/${id}`, changes)
 
 export const changeRole = (teamId: string, userId: string, role: Role) =>
   requestJson<Team>("PATCH", `/teams/${teamId}/members/${userId}`, { role })
