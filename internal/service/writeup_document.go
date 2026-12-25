@@ -29,7 +29,29 @@ func challengeDocument(competition string, entry documentEntry) string {
 
 // collectedDocument joins the entries, which come ordered by category, behind a table of contents.
 func collectedDocument(competition string, entries []documentEntry) string {
-	var contents, sections strings.Builder
+	contents, sections := collectedParts(competition, entries)
+	var document strings.Builder
+	document.WriteString(contents)
+	for _, section := range sections {
+		document.WriteString(section.categoryHeading)
+		fmt.Fprintf(&document, "\n<a id=%q></a>\n", section.anchor)
+		document.WriteString(section.text)
+	}
+	return document.String()
+}
+
+// documentSection is the part of the collected document with one challenge.
+type documentSection struct {
+	// The table of contents links to the anchor.
+	anchor string
+	// The first section of a category has its heading.
+	categoryHeading, text string
+}
+
+// collectedParts returns the table of contents of the collected document and its sections.
+func collectedParts(competition string, entries []documentEntry) (string, []documentSection) {
+	var contents strings.Builder
+	sections := make([]documentSection, 0, len(entries))
 	contents.WriteString("# " + markdownLine(competition) +
 		"\n\n| Category | Challenge | Points | Solver |\n| --- | --- | ---: | --- |\n")
 	for i, entry := range entries {
@@ -49,13 +71,14 @@ func collectedDocument(competition string, entries []documentEntry) string {
 		fmt.Fprintf(&contents, "| %s | [%s](#%s) | %s | %s |\n",
 			category, markdownLine(challenge.Name), anchor, points, solver)
 
+		heading := ""
 		if i == 0 || foldName(challenge.Category) != foldName(entries[i-1].challenge.Category) {
-			sections.WriteString("\n## " + categoryHeading(challenge.Category) + "\n")
+			heading = "\n## " + categoryHeading(challenge.Category) + "\n"
 		}
 		entry.writeup = closeHTML(suffixLabels(entry.writeup, fmt.Sprint(number)))
-		fmt.Fprintf(&sections, "\n<a id=%q></a>\n\n%s", anchor, entry.section())
+		sections = append(sections, documentSection{anchor, heading, "\n" + entry.section()})
 	}
-	return contents.String() + sections.String()
+	return contents.String(), sections
 }
 
 func categoryHeading(category string) string {

@@ -21,8 +21,10 @@ var describedPictures = []model.ChallengePicture{{Address: "/files/1/heap.png", 
 
 func description(text string) string {
 	challenge := model.Challenge{Description: text, Pictures: describedPictures}
-	_, fromRoot := descriptionMarkdown(challenge, "dir", newPictureFiles())
-	return fromRoot
+	files := newPictureFiles()
+	return descriptionMarkdown(challenge)(func(picture storedPicture) string {
+		return "dir/" + files.add(picture)
+	})
 }
 
 func TestDescriptionMarkdown(t *testing.T) {
