@@ -47,11 +47,11 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
         onChange={(category) => onChange({ category })}
       />
       <FilterMenu
-        label={text.assignee}
-        anyLabel={text.anyAssignee}
+        label={text.whoIsWorking}
+        anyLabel={text.anyMember}
         options={[...memberNames].map(([value, label]) => ({ value, label }))}
-        value={filter.assignee}
-        onChange={(assignee) => onChange({ assignee })}
+        value={filter.member}
+        onChange={(member) => onChange({ member })}
       />
       <FilterToggle
         label={text.needsAttention}

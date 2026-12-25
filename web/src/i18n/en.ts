@@ -514,7 +514,7 @@ export const en = {
     remove: {
       title: "Remove the CTFd connection?",
       consequence:
-        "Syncing stops and Reecho deletes the credential. The challenges stay as the team's own, with their state, assignees and findings, and can then be edited and deleted. Locked challenges that nobody has changed and that have no content are deleted. The credential stays valid on CTFd until you delete the token or log out there.",
+        "Syncing stops and Reecho deletes the credential. The challenges stay as the team's own, with their state and findings, and can then be edited and deleted. Locked challenges that nobody has changed and that have no content are deleted. The credential stays valid on CTFd until you delete the token or log out there.",
       action: "Remove connection",
       pending: "Removing",
     },
@@ -564,7 +564,7 @@ export const en = {
       linkTitle: "Link to a challenge on CTFd",
       consequence: (becomesSolved?: boolean) =>
         [
-          "This challenge keeps its assignees and history, and takes the rest from CTFd. The one that the sync added is deleted.",
+          "This challenge keeps its state and history, and takes the rest from CTFd. The one that the sync added is deleted.",
           becomesSolved === undefined
             ? "If the team has solved it on CTFd, it also moves to solved, and claims on it end."
             : becomesSolved
@@ -886,8 +886,8 @@ export const en = {
   category: "Category",
   stateProperty: "State",
   anyCategory: "All categories",
-  assignee: "Assignee",
-  anyAssignee: "Everyone",
+  whoIsWorking: "Who is working",
+  anyMember: "Everyone",
   clearFilters: "Clear filters",
   newChallenge: "New challenge",
   deleteChallenge: {
@@ -1180,7 +1180,6 @@ export const en = {
     solved: "Solved",
     closed: "Closed",
   },
-  assignedTo: "Assignees: ",
   workingNow: "Working now",
   moreWorking: (count: number) => `+${count} more working`,
   stuckFor: (age: string) => `Stuck for ${age}`,
@@ -1211,9 +1210,6 @@ export const en = {
   addWorkResult: "Add result",
   workResult: "Result",
   workResultMissing: "Enter the result.",
-  assignees: "Assignees",
-  noAssignees: "Unassigned",
-  notAssigned: "Could not change the assignees.",
   collapseColumn: (state: string) => `Collapse ${state}`,
   expandColumn: (state: string, count: number) => `Expand ${state}, ${count}`,
   stateIs: (state: string) => `State: ${state}`,

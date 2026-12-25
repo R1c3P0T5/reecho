@@ -1,7 +1,6 @@
 import { useId } from "react"
 
 import type { FullChallenge } from "@/api"
-import { Assignees } from "@/components/assignees"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { CurrentWork } from "@/components/current-work"
 import { InPlaceForm } from "@/components/in-place-form"
@@ -35,13 +34,6 @@ export function WorkProperties({ challenge, control }: Props) {
               onRequestMove={(to) => requestMove(challenge, to)}
             />
             <TimeSince time={challenge.state_since} phrase={text.forAge} />
-          </PropertyRow>
-          <PropertyRow name={text.assignees}>
-            <Assignees
-              assignees={challenge.assignees}
-              onAssign={control.assign}
-              onUnassign={control.unassign}
-            />
           </PropertyRow>
         </dl>
       </ChallengeFieldset>

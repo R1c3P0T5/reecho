@@ -6,7 +6,6 @@ import type { BoardChallenge } from "@/api"
 import { Byline } from "@/components/byline"
 import { StateLabel } from "@/components/state-label"
 import { UntrustedText } from "@/components/untrusted-text"
-import { useMemberNames } from "@/hooks/use-member-names"
 import { useText } from "@/i18n/language"
 import { writeupPath } from "@/writeup-path"
 import {
@@ -24,14 +23,10 @@ const statusIcons: Record<WriteupStatus, typeof SquareTerminalIcon> = {
 /** A challenge and the state of its writeup. The whole row leads to the writeup. */
 export function WriteupRow({ challenge }: { challenge: BoardChallenge }) {
   const text = useText()
-  const memberNames = useMemberNames()
   const { writeup, points, category } = challenge
   const status = writeupStatusOf(challenge)
   const Icon = statusIcons[status]
   const isLeft = isWriteupLeft(challenge)
-  const assignees = challenge.assignees.flatMap(
-    (id) => memberNames.get(id) ?? []
-  )
   const notes = [
     challenge.locked && text.ctfd.origin.locked,
     challenge.missing_on_ctfd_since && text.ctfd.origin.missing,
@@ -55,12 +50,6 @@ export function WriteupRow({ challenge }: { challenge: BoardChallenge }) {
                 {note}
               </span>
             ))}
-          </p>
-        )}
-        {assignees.length > 0 && (
-          <p className="wrap-anywhere line-clamp-2 supporting-text text-muted-foreground">
-            {text.assignedTo}
-            <UntrustedText>{assignees.join(text.listSeparator)}</UntrustedText>
           </p>
         )}
       </div>

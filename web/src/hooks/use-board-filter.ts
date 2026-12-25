@@ -12,6 +12,8 @@ export function useBoardFilter() {
   const filter = useMemo(() => {
     const read = { ...noFilter }
     for (const name of filterNames) read[name] = params.get(name) ?? ""
+    // Saved links name the member filter `assignee`.
+    read.member ||= params.get("assignee") ?? ""
     return read
   }, [params])
 
@@ -19,6 +21,7 @@ export function useBoardFilter() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
+        if ("member" in change) next.delete("assignee")
         for (const [name, value] of Object.entries(change)) {
           if (value) next.set(name, value)
           else next.delete(name)

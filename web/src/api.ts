@@ -266,8 +266,6 @@ export type Challenge = {
   state: ChallengeState
   state_since: string
   state_note: string
-  /** IDs of members. */
-  assignees: string[]
   /** CTFd owns the name, category, points and text of a challenge that it manages. */
   managed_by: "team" | "ctfd"
   /** Null for a challenge that the team manages. */
@@ -1312,12 +1310,6 @@ export const releaseClaim = (id: string, result?: string) =>
 
 export const deleteChallenge = (id: string) =>
   requestDeletion(`/challenges/${id}`)
-
-export const assignChallenge = (id: string, userId: string) =>
-  request("PUT", `/challenges/${id}/assignees/${userId}`)
-
-export const unassignChallenge = (id: string, userId: string) =>
-  request("DELETE", `/challenges/${id}/assignees/${userId}`)
 
 export const getInvites = (teamId: string) =>
   requestJson<Invite[]>("GET", `/teams/${teamId}/invites`)
