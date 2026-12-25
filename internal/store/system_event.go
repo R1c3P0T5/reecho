@@ -27,14 +27,25 @@ func idOrNull(user *model.UserIdentity) *string {
 	return &user.ID
 }
 
-func (t *Tx) SystemEventsBefore(id int64, limit int) ([]model.SystemEvent, error) {
+// SystemEventsBefore gives events of the types only, or of every type when types is nil.
+func (t *Tx) SystemEventsBefore(id int64, types []model.SystemEventType, limit int) ([]model.SystemEvent, error) {
+	var wanted *string
+	if types != nil {
+		encoded, err := json.Marshal(types)
+		if err != nil {
+			return nil, err
+		}
+		text := string(encoded)
+		wanted = &text
+	}
 	return list(t, scanSystemEvent, `SELECT e.id, e.type, a.id, a.name, s.id, s.name, i.id, i.name,
 			e.data, e.address, e.at
 		FROM system_events e
 		LEFT JOIN users a ON a.id = e.actor_id
 		LEFT JOIN users s ON s.id = e.subject_id
 		LEFT JOIN users i ON i.id = e.invited_by
-		WHERE e.id < ? ORDER BY e.id DESC LIMIT ?`, id, limit)
+		WHERE e.id < ?1 AND (?2 IS NULL OR e.type IN (SELECT value FROM json_each(?2)))
+		ORDER BY e.id DESC LIMIT ?3`, id, wanted, limit)
 }
 
 func (t *Tx) ClearSystemEventAddresses(before time.Time) error {

@@ -282,7 +282,14 @@ export const zhTW: Text = {
   systemLog: {
     title: "系統紀錄",
     detail:
-      "這台伺服器上的帳號紀錄，以及團隊的刪除、還原與永久移除。帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。",
+      "這台伺服器上的帳號紀錄，以及團隊的刪除、還原與永久移除。帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。團隊內的變更在該團隊的動態，程式錯誤在伺服器程式的 log。",
+    filter: "顯示",
+    filters: {
+      all: "全部",
+      failed_logins: "登入失敗",
+      account_changes: "帳號變更",
+      team_changes: "團隊變更",
+    },
     address: "來源位址",
     sentences: {
       accountCreated: "在伺服器上建立了帳號 {subject}",

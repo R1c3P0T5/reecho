@@ -10,12 +10,14 @@ import (
 )
 
 type systemLogInput struct {
-	Before int64 `query:"before" minimum:"1" doc:"Return the events before this ID instead of the newest"`
-	Limit  int   `query:"limit" minimum:"1" maximum:"200" default:"50"`
+	Filter model.SystemLogFilter `query:"filter" enum:"failed_logins,account_changes,team_changes" doc:"Return one group of events instead of all"`
+	Before int64                 `query:"before" minimum:"1" doc:"Return the events before this ID instead of the newest"`
+	Limit  int                   `query:"limit" minimum:"1" maximum:"200" default:"50"`
 }
 
 type systemLogOutput struct {
-	Body struct {
+	CacheControl string `header:"Cache-Control"`
+	Body         struct {
 		Events []model.SystemEvent `json:"events"`
 		More   bool                `json:"more"`
 	}
@@ -32,11 +34,12 @@ func (v v1) registerSystemLog(api huma.API) {
 }
 
 func (v v1) systemLog(ctx context.Context, input *systemLogInput) (*systemLogOutput, error) {
-	events, more, err := v.service.SystemLog(ctx, actorFrom(ctx), input.Before, input.Limit)
+	events, more, err := v.service.SystemLog(ctx, actorFrom(ctx), input.Filter, input.Before, input.Limit)
 	if err != nil {
 		return nil, err
 	}
 	var output systemLogOutput
+	output.CacheControl = "no-store"
 	output.Body.Events, output.Body.More = events, more
 	return &output, nil
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -99,4 +100,17 @@ func nameOf(user *model.UserIdentity) string {
 		return "-"
 	}
 	return user.Name
+}
+
+func TestSystemLogFilterKeepsOtherEvents(t *testing.T) {
+	s := newTeamServer(t)
+	s.call(t, nil, "POST /session", `{"name":"nobody-here","password":"wrong password"}`)
+	status, answer := s.call(t, s.admin, "GET /system/log?filter=failed_logins", "")
+	if status != http.StatusOK || !strings.Contains(answer, `"login_failed"`) || strings.Contains(answer, `"account_created"`) {
+		t.Errorf("failed logins got %d %s", status, answer)
+	}
+	response := send(t, s, request{method: "GET", path: "/api/v1/system/log", cookie: s.admin})
+	if got := response.Header().Get("Cache-Control"); got != "no-store" {
+		t.Errorf("Cache-Control is %q", got)
+	}
 }

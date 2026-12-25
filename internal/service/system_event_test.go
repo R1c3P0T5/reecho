@@ -17,7 +17,7 @@ import (
 func systemEvents(t *testing.T, s *Service, eventType model.SystemEventType) (events []model.SystemEvent) {
 	t.Helper()
 	err := s.store.Read(t.Context(), func(tx *store.Tx) error {
-		all, err := tx.SystemEventsBefore(math.MaxInt64, 1000)
+		all, err := tx.SystemEventsBefore(math.MaxInt64, nil, 1000)
 		for _, event := range all {
 			if event.Type == eventType {
 				events = append(events, event)
