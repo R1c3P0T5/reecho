@@ -207,6 +207,8 @@ export type TeamEvent = {
     change?: string
     /** The ID of the owner of a revoked token. */
     owner?: string
+    /** A file that was permanently deleted after the time to restore it. */
+    expired?: boolean
     /** By field, without values where they can be long. */
     changed?: Record<string, { from?: unknown; to?: unknown }>
   }
@@ -698,6 +700,11 @@ export type ChallengeEvent = {
       data: { attachment: string; name: string; version: number }
     }
   | { type: "attachment_restored"; data: { attachment: string; name: string } }
+  | {
+      type: "attachment_purged"
+      /** Expired is a deletion by the server, after the time to restore. */
+      data: { attachment: string; name: string; expired: boolean }
+    }
   | {
       type: "attachment_deleted"
       data: {
@@ -1288,6 +1295,10 @@ export const deleteAttachment = (id: string) =>
 
 export const restoreAttachment = (id: string) =>
   requestJson<Attachment>("POST", `/attachments/${id}/restore`)
+
+/** Deletes a deleted file permanently. */
+export const purgeAttachment = (id: string) =>
+  request("POST", `/attachments/${id}/purge`)
 
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`

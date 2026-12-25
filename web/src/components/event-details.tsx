@@ -51,7 +51,8 @@ function lineOf({ type, data }: ChallengeEvent, claim?: Claim) {
   if (
     type === "attachment_added" ||
     type === "attachment_deleted" ||
-    type === "attachment_restored"
+    type === "attachment_restored" ||
+    type === "attachment_purged"
   ) {
     return data.name
   }
