@@ -4,6 +4,7 @@ import {
   FileTextIcon,
   InfoIcon,
   LayoutDashboardIcon,
+  MegaphoneIcon,
   TrophyIcon,
 } from "lucide-react"
 import { NavLink } from "react-router"
@@ -52,6 +53,17 @@ export function CompetitionNavigation({ board, userId }: Props) {
                   label={text.dashboard.title}
                   render={
                     <NavLink to={competitionPath(competition, "dashboard")} />
+                  }
+                />
+              </li>
+              <li>
+                <SidebarItem
+                  icon={<MegaphoneIcon />}
+                  label={text.announcements.title}
+                  render={
+                    <NavLink
+                      to={competitionPath(competition, "announcements")}
+                    />
                   }
                 />
               </li>

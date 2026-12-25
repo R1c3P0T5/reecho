@@ -86,6 +86,12 @@ export function EventSummary({ event, claim }: Props) {
       return data.version === 1
         ? text.events.fileAdded
         : text.events.fileVersionAdded(data.version)
+    case "announcement_added":
+      return text.events.announcementAdded
+    case "announcement_edited":
+      return text.events.announcementEdited[data.change]
+    case "announcement_deleted":
+      return text.events.announcementDeleted
     case "writeup_updated":
       return data.version === 1
         ? text.events.writeupAdded

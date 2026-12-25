@@ -82,6 +82,7 @@ function NotificationContent({
   const text = useText()
   const { event, challenge, competition, team } = notification
   const place = [
+    event.type === "announcement_added" && event.data.headline,
     challenge?.name,
     challenge?.deleted && text.notifications.deletedChallenge,
     // Without a challenge, the competition is what it is about.

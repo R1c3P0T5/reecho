@@ -76,6 +76,13 @@ export function describeTeamEvent(
         { ...names, competition: competitions.get(competition ?? "") },
         data
       )
+    case "announcement_added":
+    case "announcement_edited":
+    case "announcement_deleted":
+      return {
+        sentences: [announcementChanges[type]],
+        names: { ...names, competition: competitions.get(competition ?? "") },
+      }
     case "ctfd_source_changed":
       return {
         sentences: [ctfdSourceChanges[data.change ?? ""] ?? "unknown"],
@@ -90,6 +97,12 @@ export function describeTeamEvent(
       return { sentences: ["unknown"], names }
   }
 }
+
+const announcementChanges = {
+  announcement_added: "announcementAdded",
+  announcement_edited: "announcementEdited",
+  announcement_deleted: "announcementDeleted",
+} as const
 
 const ctfdSourceChanges: Record<string, Sentence | undefined> = {
   set: "ctfdConnected",

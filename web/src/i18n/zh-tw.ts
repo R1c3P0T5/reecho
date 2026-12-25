@@ -8,6 +8,7 @@ import {
   maxSyncMinutes,
   minPasswordLength,
 } from "@/api"
+import { announcementsZhTW } from "@/i18n/announcements.zh-tw"
 import { attachmentsZhTW } from "@/i18n/attachments.zh-tw"
 import { challengeVersionsZhTW } from "@/i18n/challenge-versions.zh-tw"
 import type { Text } from "@/i18n/en"
@@ -48,6 +49,7 @@ export const zhTW: Text = {
   unexpectedResponse: (httpStatus) =>
     `伺服器回應異常，HTTP ${httpStatus}。請查看 Reecho 或 proxy 的日誌。`,
   errors: {
+    ...announcementsZhTW.errors,
     ...writeupZhTW.errors,
     ...attachmentsZhTW.errors,
     wrong_credentials: "名稱或密碼錯誤。",
@@ -538,6 +540,7 @@ export const zhTW: Text = {
     showWhole: "顯示完整提示",
   },
   attachments: attachmentsZhTW,
+  announcements: announcementsZhTW,
   writeup: writeupZhTW,
   challengeVersions: challengeVersionsZhTW,
   newCompetition: "新增比賽",
@@ -621,6 +624,9 @@ export const zhTW: Text = {
       competitionDeleted: "{actor} 刪除了比賽 {competition}",
       competitionRestored: "{actor} 還原了比賽 {competition}",
       competitionPurged: "{actor} 先前刪除的比賽 {competition} 已永久清除",
+      announcementAdded: "{actor} 在 {competition} 新增了公告",
+      announcementEdited: "{actor} 修改了 {competition} 的公告",
+      announcementDeleted: "{actor} 刪除了 {competition} 的公告",
       ctfdConnected: "{actor} 將 {competition} 連接到 CTFd",
       ctfdConnectionChanged: "{actor} 變更了 {competition} 的 CTFd 連線",
       ctfdDisconnected: "{actor} 移除了 {competition} 的 CTFd 連線",
@@ -1033,6 +1039,13 @@ export const zhTW: Text = {
     },
     fileAdded: "新增了檔案",
     fileVersionAdded: (version) => `新增了檔案的第 ${version} 版`,
+    announcementAdded: "新增了公告",
+    announcementEdited: {
+      text: "修改了公告",
+      linked: "將公告連結到題目",
+      unlinked: "取消了公告與題目的連結",
+    },
+    announcementDeleted: "刪除了公告",
     writeupAdded: "新增了 writeup",
     writeupUpdated: "更新了 writeup",
     writeupAuthorNamed: (name) => `指定 ${name} 撰寫 writeup`,
@@ -1049,6 +1062,7 @@ export const zhTW: Text = {
     discard: "捨棄",
   },
   editConflict: {
+    announcement: "你編輯時，其他人修改了這則公告",
     writeup: "你撰寫期間，這份 writeup 有了新版本",
     competition: "你編輯時，其他人修改了這場比賽",
     finding: "你編輯時，其他人修改了這項發現",
@@ -1265,6 +1279,7 @@ export const zhTW: Text = {
       verdicts: (count) => `${count} 次判定`,
       flags: (count) => `${count} 個新 flag`,
       flagJudgments: (count) => `判定 flag ${count} 次`,
+      announcements: (count) => `${count} 則新公告`,
       comments: (count) => `${count} 則留言`,
       claims: (count) => `開始解題 ${count} 次`,
       edits: (count) => `${count} 次修改`,

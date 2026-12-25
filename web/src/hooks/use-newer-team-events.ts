@@ -15,6 +15,9 @@ const activityEvents = [
   "token_revoked",
   "ctfd_source_changed",
   "ctfd_sync_requested",
+  "announcement_added",
+  "announcement_edited",
+  "announcement_deleted",
 ] as const
 
 /** Gives the events of the team since the activity was loaded, newest first. */

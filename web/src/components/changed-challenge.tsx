@@ -9,6 +9,7 @@ const countedEvents = {
   verdicts: ["finding_judged"],
   flags: ["flag_added"],
   flagJudgments: ["flag_judged"],
+  announcements: ["announcement_added"],
   comments: ["commented"],
   claims: ["claimed"],
   edits: [
@@ -17,6 +18,8 @@ const countedEvents = {
     "writeup_updated",
     "writeup_author_changed",
     "verdict_undone",
+    "announcement_edited",
+    "announcement_deleted",
     "assigned",
     "unassigned",
   ],

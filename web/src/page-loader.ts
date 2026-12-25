@@ -7,6 +7,7 @@ import {
 import {
   type BoardCompetition,
   type FullChallenge,
+  getAnnouncements,
   getCompetition,
   getCompetitions,
   getCTFdOverview,
@@ -75,6 +76,11 @@ const requestsByPath: Record<string, PageRequests> = {
   },
   "/competitions/:competition": requestCompetition,
   "/competitions/:competition/writeups": requestCompetition,
+  "/competitions/:competition/announcements": (page, id) =>
+    Promise.all([
+      requestCompetition(page, id),
+      page.request(getAnnouncements, id),
+    ]),
   "/competitions/:competition/dashboard": async (page, id, user) => {
     const competition = await requestCompetition(page, id)
     if (competition) await requestDashboard(page, competition, user)
