@@ -30,8 +30,10 @@ type finding struct {
 	At           time.Time `json:"at"`
 	Version      int64     `json:"version"`
 	BeforeUpdate bool      `json:"before_update"`
-	Overturned   bool      `json:"overturned"`
-	CommentCount int       `json:"comment_count"`
+	// ChallengeVersion is absent unless before_update, which is when an agent compares versions.
+	ChallengeVersion int64 `json:"challenge_version,omitempty"`
+	Overturned       bool  `json:"overturned"`
+	CommentCount     int   `json:"comment_count"`
 }
 
 type verdict struct {
@@ -236,6 +238,9 @@ func newFinding(actor service.Actor, f model.Finding) finding {
 		Number: f.Number, Title: optionalText(f.Title), Status: f.Status, Body: optionalText(f.Body), BasedOn: f.BasedOn,
 		authorship: authorshipOf(actor, f.Actor), At: f.At, Version: f.Version,
 		BeforeUpdate: f.BeforeUpdate, Overturned: f.Overturned, CommentCount: len(f.Comments),
+	}
+	if f.BeforeUpdate {
+		shown.ChallengeVersion = f.ChallengeVersion
 	}
 	for _, v := range f.Verdicts {
 		if v.UndoneAt == nil {
