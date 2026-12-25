@@ -317,10 +317,23 @@ export type Finding = FindingDetails & {
   overturned: boolean
 }
 
+export type Hint = {
+  id: number
+  title: string
+  cost: number
+  /** Null until the account of the connection has unlocked it on CTFd. */
+  content: string | null
+}
+
+/** A file on CTFd, of which Reecho keeps no copy. */
+export type ChallengeFile = { name: string; path: string }
+
 /** A challenge as its own page shows it. */
 export type FullChallenge = Challenge & {
   competition: string
   description: string
+  hints: Hint[]
+  files: ChallengeFile[]
   /** By number. */
   findings: Finding[]
   /** The oldest first. */

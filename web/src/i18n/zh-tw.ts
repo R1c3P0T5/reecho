@@ -366,6 +366,16 @@ export const zhTW: Text = {
     },
   },
   noLongerAvailable: (name) => `${name}（已無法使用）`,
+  challengeHints: {
+    title: "提示",
+    numbered: (number) => `提示 ${number}`,
+    cost: (points) => `扣 ${points} 分`,
+    notUnlocked: "尚未在 CTFd 上解鎖。",
+  },
+  challengeFiles: {
+    title: "檔案",
+    onCTFd: "請到 CTFd 下載。",
+  },
   newCompetition: "新增比賽",
   editCompetition: "編輯比賽",
   competitionName: "比賽名稱",
