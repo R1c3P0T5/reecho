@@ -1,20 +1,13 @@
-import { useRef } from "react"
-
 import { CopyButton } from "@/components/copy-button"
 import { CopyStatus } from "@/components/copy-status"
 import { TitledSection } from "@/components/titled-section"
-import { useCopy } from "@/hooks/use-copy"
+import { useCopyableCode } from "@/hooks/use-copyable-code"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
 export function FlagFormat({ format }: { format: string }) {
   const text = useText()
-  const codeElement = useRef<HTMLElement>(null)
-  const { copy, outcome } = useCopy(format, () => {
-    if (codeElement.current) {
-      getSelection()?.selectAllChildren(codeElement.current)
-    }
-  })
+  const { codeElement, copy, outcome } = useCopyableCode(format)
   return (
     <TitledSection title={text.flagFormat}>
       <div className="flex items-start gap-1 pt-2">

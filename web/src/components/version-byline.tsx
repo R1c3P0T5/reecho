@@ -1,11 +1,11 @@
 import { CheckIcon, CopyIcon } from "lucide-react"
-import { type ReactNode, useRef } from "react"
+import type { ReactNode } from "react"
 
 import type { AttachmentVersion } from "@/api"
 import { Byline } from "@/components/byline"
 import { CopyStatus } from "@/components/copy-status"
 import { Button } from "@/components/ui/button"
-import { useCopy } from "@/hooks/use-copy"
+import { useCopyableCode } from "@/hooks/use-copyable-code"
 import { formatSize } from "@/i18n/format-size"
 import { useLanguage, useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -21,10 +21,7 @@ type Props = {
 export function VersionByline({ name, version, children }: Props) {
   const { language } = useLanguage()
   const text = useText().attachments
-  const hash = useRef<HTMLElement>(null)
-  const { copy, outcome } = useCopy(version.sha256, () => {
-    if (hash.current) getSelection()?.selectAllChildren(hash.current)
-  })
+  const { codeElement, copy, outcome } = useCopyableCode(version.sha256)
   return (
     <div>
       <Byline actor={version.actor} at={version.at} className="gap-x-2">
@@ -45,7 +42,7 @@ export function VersionByline({ name, version, children }: Props) {
       </Byline>
       {/* Out of sight until copying fails: an element that is not rendered cannot be selected. */}
       <code
-        ref={hash}
+        ref={codeElement}
         className={
           outcome === "copyFailed"
             ? "wrap-anywhere mt-1 block font-mono text-[13px]"
