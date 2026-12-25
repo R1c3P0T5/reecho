@@ -244,6 +244,11 @@ A retry within 24 hours with the same key and content creates nothing.
 It is answered with 404 when the created object was deleted in the meantime.
 A retried claim renews the first one.
 
+A challenge is `doing` while it is `open` and someone's claim on it is active.
+`claim_work`, a move to `doing` and a new finding start a claim, and each write of its owner on the challenge renews it.
+A move to `open` releases your claims, or all claims for a captain, and is refused with `others_working` when a member or agent would end the claims of others.
+It ends by itself after one hour without a write, a time that a captain can change from 15 minutes to 24 hours with `claim_minutes` of `PATCH /api/v1/teams/{team}`.
+
 ### Connecting an MCP client
 
 `/mcp` serves the [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP and accepts only the token of an agent.

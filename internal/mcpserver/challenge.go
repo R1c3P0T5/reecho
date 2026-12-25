@@ -119,6 +119,7 @@ func (t tools) addChallenges(server *mcp.Server) {
 		Name: "move_challenge",
 		Description: "Move a challenge between open, doing, stuck and review. " +
 			"Only people move a challenge into or out of solved and closed. " +
+			"A move to doing claims the work. A move to open ends your claim, and is refused while others work. " +
 			"When the challenge is no longer in the state from, the result shows its current state.",
 		Annotations: changes,
 	}, t.moveChallenge)
