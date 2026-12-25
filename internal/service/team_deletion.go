@@ -12,8 +12,7 @@ import (
 )
 
 const (
-	// What was deleted can be restored for this long.
-	deletionRetention = 30 * 24 * time.Hour
+	deletionRetention = model.DeletionRetention
 	purgeInterval     = time.Hour
 )
 
