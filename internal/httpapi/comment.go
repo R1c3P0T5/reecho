@@ -13,7 +13,7 @@ type commentInput struct {
 	Idempotent
 	ChallengeID string `path:"challenge"`
 	Body        struct {
-		Text    string `json:"text" doc:"Markdown"`
+		Text    string `json:"text" doc:"Markdown. @name outside code notifies that member of the team, at most 10 members"`
 		Finding *int64 `json:"finding,omitempty" doc:"The number of the finding that the comment is about, instead of the challenge"`
 	}
 }

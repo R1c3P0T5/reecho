@@ -341,6 +341,24 @@ func TestFloodKeepsOtherNotifications(t *testing.T) {
 	}
 }
 
+func TestMentionsOfAgentKeepOtherNotifications(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := assignTo(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
+	laptop := agentOf(t, s, captain, teamID, "laptop")
+	for i := range 3 {
+		if _, err := s.AddComment(t.Context(), laptop, challenge.ID, nil, fmt.Sprint("@member look ", i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := []model.EventType{model.EventCommented, model.EventAssigned}
+	if got := unreadTypes(t, s, member); !slices.Equal(got, want) {
+		t.Errorf("the member is told of %q, want %q", got, want)
+	}
+}
+
 func TestNotificationsInTeamAreBounded(t *testing.T) {
 	const more = 3
 	s := openEmptyService(t)

@@ -27,6 +27,8 @@ var (
 func (s *Service) AddComment(
 	ctx context.Context, actor Actor, challengeID string, finding *int64, text string,
 ) (comment model.Comment, err error) {
+	// No writer waits while the Markdown is parsed. insertComment refuses a longer text.
+	names := mentionedNames(text[:min(len(text), maxCommentBytes)])
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		challenge, err := authorizeFindings(tx, actor, editChallenges, challengeID)
 		if err != nil {
@@ -34,7 +36,7 @@ func (s *Service) AddComment(
 		}
 		content := []any{"add comment", challengeID, finding, text}
 		id, err := createOnce(tx, actor, content, func() (string, error) {
-			return insertComment(tx, actor, challenge, finding, text)
+			return insertComment(tx, actor, challenge, finding, text, names)
 		})
 		if err != nil {
 			return err
@@ -46,7 +48,7 @@ func (s *Service) AddComment(
 }
 
 func insertComment(
-	tx *store.Tx, actor Actor, challenge model.Challenge, finding *int64, text string,
+	tx *store.Tx, actor Actor, challenge model.Challenge, finding *int64, text string, names []string,
 ) (id string, err error) {
 	if finding != nil && !hasFinding(challenge, *finding) {
 		return "", ErrFindingNotFound
@@ -61,6 +63,10 @@ func insertComment(
 	if count == maxCommentsOfChallenge {
 		return "", ErrTooManyComments
 	}
+	mentioned, err := mentionedMembers(tx, challenge.TeamID, names)
+	if err != nil {
+		return "", err
+	}
 
 	comment := model.Comment{Finding: finding, Text: text, Actor: actor.author(), At: tx.Now()}
 	if id, err = tx.CreateComment(challenge.ID, comment); err != nil {
@@ -69,6 +75,9 @@ func insertComment(
 	data := model.EventData{"comment": id}
 	if finding != nil {
 		data["finding"] = *finding
+	}
+	if len(mentioned) > 0 {
+		data["mentioned"] = mentioned
 	}
 	if err := tx.RestartClaim(challenge.ID, actor.author()); err != nil {
 		return "", err

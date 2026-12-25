@@ -182,6 +182,7 @@ export const en = {
     invalid_duplicate: "Choose another finding that is not a duplicate itself.",
     too_many_comments:
       "This challenge has as many comments as it can hold, 2,000.",
+    too_many_mentions: "Mention at most 10 members in a comment.",
     invalid_comment: `Enter some visible text, at most ${maxCommentBytes / 1024} KiB.`,
     finding_not_found: "There is no such finding on this challenge.",
     invalid_claim_note: "Use at most 200 characters and no control characters.",

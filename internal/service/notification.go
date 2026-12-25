@@ -82,12 +82,16 @@ func addNotifications(tx *store.Tx) error {
 	return nil
 }
 
-// replaceKey lets only the latest state and the latest update of a challenge be unread, so that an agent
-// that moves a challenge back and forth does not push out what else is unread.
+// replaceKey lets only the latest state, the latest update and the latest mention by an agent of a challenge
+// be unread, so that an agent does not push out what else is unread.
 func replaceKey(event model.Event) string {
 	switch event.Type {
 	case model.EventChallengeMoved, model.EventChallengeUpdated:
 		return fmt.Sprintf("%s %s", event.Type, *event.ChallengeID)
+	case model.EventCommented:
+		if agent := event.Actor.Agent; agent != nil {
+			return fmt.Sprintf("%s %s %s", event.Type, *event.ChallengeID, agent.ID)
+		}
 	}
 	return ""
 }
@@ -144,6 +148,9 @@ func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]str
 	case model.EventFlagJudged:
 		flag, err := tx.Flag(event.Data["flag"].(string))
 		return []string{flag.Actor.User.ID}, err
+	case model.EventCommented:
+		mentioned, _ := event.Data["mentioned"].([]string)
+		return mentioned, nil
 	}
 	if concernsParticipants(event) {
 		return participants[*event.ChallengeID], nil

@@ -82,6 +82,7 @@ var refusals = []struct {
 	{ErrInvalidComment, Invalid, "invalid_comment"},
 	{ErrTooManyComments, Conflict, "too_many_comments"},
 	{ErrInvalidWriteup, Invalid, "invalid_writeup"},
+	{ErrTooManyMentions, Invalid, "too_many_mentions"},
 	{ErrFindingNotFound, Invalid, "finding_not_found"},
 	{ErrAgentLimitReached, Conflict, "agent_limit_reached"},
 	{ErrInvalidFlag, Invalid, "invalid_flag"},
