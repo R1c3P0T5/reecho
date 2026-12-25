@@ -2,8 +2,8 @@ import { Form } from "@base-ui/react/form"
 import { useRef } from "react"
 
 import { type InviteDetails, maxInviteUses } from "@/api"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
 import { RadioField } from "@/components/radio-field"
 import { Input } from "@/components/ui/input"
@@ -77,7 +77,7 @@ export function InviteForm({ onSubmit }: Props) {
         />
       </FormField>
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.create}
         pendingLabel={text.creating}
         pending={pending}

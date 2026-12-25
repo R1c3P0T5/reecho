@@ -18,8 +18,8 @@ import {
   CompetitionBasicFields,
   readBasics,
 } from "@/components/competition-basic-fields"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { LinksField } from "@/components/links-field"
@@ -202,7 +202,7 @@ export function CompetitionInformationForm({
         </div>
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.save}
         pendingLabel={text.saving}
         pending={pending}

@@ -2,8 +2,8 @@ import { Form } from "@base-ui/react/form"
 import { useState } from "react"
 
 import type { TeamDetails } from "@/api"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { HandleField } from "@/components/handle-field"
 import { NameField } from "@/components/name-field"
 import { isHandle } from "@/handle"
@@ -55,7 +55,7 @@ export function TeamForm({ team, submitLabel, pendingLabel, onSubmit }: Props) {
         onChange={setEnteredHandle}
       />
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={submitLabel}
         pendingLabel={pendingLabel}
         pending={pending}

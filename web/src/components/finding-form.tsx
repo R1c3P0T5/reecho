@@ -2,8 +2,8 @@ import { Form } from "@base-ui/react/form"
 
 import { type Finding, type FindingDetails, maxFindingBodyBytes } from "@/api"
 import { BasedOnField } from "@/components/based-on-field"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { MarkdownField } from "@/components/markdown-field"
@@ -83,7 +83,7 @@ export function FindingForm({
         )}
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={submitLabel}
         pendingLabel={pendingLabel}
         pending={pending}

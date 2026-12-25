@@ -3,10 +3,10 @@ import { useRef } from "react"
 
 import type { FlagDetails, FullChallenge } from "@/api"
 import { BasedOnField } from "@/components/based-on-field"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
 import { FlagConsequence } from "@/components/flag-consequence"
 import { FlagFormatNote } from "@/components/flag-format-note"
+import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { Input } from "@/components/ui/input"
@@ -74,7 +74,7 @@ export function FlagForm({ challenge, format, onSubmit }: Props) {
       </FormFields>
       <FlagConsequence current={state} next={stateAfterSaving(state)} />
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.add}
         pendingLabel={text.adding}
         pending={pending}
