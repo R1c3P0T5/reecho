@@ -615,11 +615,17 @@ async function request(
   if (response.ok) return response
   // A proxy answers errors in its own format.
   const answer = await response.json().catch(() => undefined)
-  const code = answer?.error?.code
+  throw refusal(path, response.status, answer)
+}
+
+/** Gives the error of a response that is not OK, and tells the listener when the session or a role is out of date. */
+export function refusal(path: string, status: number, answer: unknown) {
+  const code = (answer as { error?: { code?: SessionErrorCode } } | undefined)
+    ?.error?.code
   // The listener answers with a request for /me, which must not call it again.
-  if (path !== "/me" && sessionErrorCodes.includes(code))
+  if (code && path !== "/me" && sessionErrorCodes.includes(code))
     sessionErrorListener(code)
-  throw new RequestError(response.status, code)
+  return new RequestError(status, code)
 }
 
 async function requestJson<T>(
