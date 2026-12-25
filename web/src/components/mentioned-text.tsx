@@ -1,4 +1,5 @@
 import { LinkedText } from "@/components/linked-text"
+import { Mention } from "@/components/mention"
 import { useMentionedNames } from "@/hooks/use-mentioned-names"
 import { inOrder } from "@/in-order"
 import { splitMentions } from "@/mentions"
@@ -9,7 +10,7 @@ export function MentionedText({ children }: { children: string }) {
   if (names.length === 0) return <LinkedText>{children}</LinkedText>
   return inOrder(splitMentions(children, names), ({ text, name }) =>
     name ? (
-      <strong className="font-semibold">{text}</strong>
+      <Mention name={name}>{text}</Mention>
     ) : (
       <LinkedText>{text}</LinkedText>
     )
