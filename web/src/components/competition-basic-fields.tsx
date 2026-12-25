@@ -1,0 +1,96 @@
+import { useState } from "react"
+
+import type { CompetitionDetails } from "@/api"
+import { DateTimeField } from "@/components/date-time-field"
+import { HandleField } from "@/components/handle-field"
+import { NameField } from "@/components/name-field"
+import { isHandle } from "@/handle"
+import { useText } from "@/i18n/language"
+import { toServerTime } from "@/local-date-time"
+
+export type BasicValues = {
+  name: string
+  handle: string
+  starts: string
+  ends: string
+}
+
+/** The field of each error code. */
+export const basicFieldOfCode = {
+  invalid_title: "name",
+  invalid_handle: "handle",
+  handle_taken: "handle",
+  invalid_times: "ends",
+}
+
+export const readBasics = (
+  { name, handle, starts, ends }: BasicValues,
+  details?: CompetitionDetails
+): CompetitionDetails => ({
+  name,
+  handle,
+  starts_at: toServerTime(starts, details?.starts_at),
+  ends_at: toServerTime(ends, details?.ends_at),
+})
+
+function suggestHandle(name: string) {
+  const handle = name
+    .toLowerCase()
+    .replace(/[^\w.]+/g, "-")
+    .replace(/^-/, "")
+    .slice(0, 32)
+    .replace(/-$/, "")
+  return isHandle(handle) ? handle : ""
+}
+
+/** What every competition has. A new one gets a handle from its name. */
+export function CompetitionBasicFields({
+  details,
+}: {
+  details?: CompetitionDetails
+}) {
+  const text = useText()
+  const [name, setName] = useState("")
+  const [enteredHandle, setEnteredHandle] = useState(details?.handle)
+
+  function validateEnd(ends: string, { starts }: Partial<BasicValues>) {
+    const start = toServerTime(starts, details?.starts_at)
+    const end = toServerTime(ends, details?.ends_at)
+    const valid = !start || !end || Date.parse(start) < Date.parse(end)
+    return valid ? null : text.errors.invalid_times
+  }
+
+  return (
+    <>
+      <NameField
+        label={text.competitionName}
+        missing={text.competitionNameMissing}
+        defaultValue={details?.name}
+        onChange={setName}
+      />
+      <HandleField
+        handle={enteredHandle ?? suggestHandle(name)}
+        hint={text.handleRule}
+        onChange={setEnteredHandle}
+      />
+      <div className="@container">
+        <div className="grid items-start gap-4 @md:grid-cols-2">
+          <DateTimeField
+            name="starts"
+            label={text.starts}
+            defaultValue={details?.starts_at ?? null}
+          />
+          <DateTimeField
+            name="ends"
+            label={text.ends}
+            defaultValue={details?.ends_at ?? null}
+            validate={validateEnd}
+          />
+        </div>
+      </div>
+      <p className="text-pretty text-muted-foreground">
+        {text.timesHint(Intl.DateTimeFormat().resolvedOptions().timeZone)}
+      </p>
+    </>
+  )
+}
