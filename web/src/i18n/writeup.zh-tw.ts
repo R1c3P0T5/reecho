@@ -8,6 +8,7 @@ export const writeupZhTW: typeof writeupEn = {
   read: "閱讀",
   version: (version) => `第 ${version} 版`,
   write: "撰寫",
+  writeNew: "撰寫 writeup",
   missing: "請先寫下內容。",
   present: "已儲存的版本",
   open: "開啟 writeup",

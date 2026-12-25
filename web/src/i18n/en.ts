@@ -722,6 +722,8 @@ export const en = {
   noMatchingChallenges: "No challenge matches the filters.",
   searchChallenges: "Search name or category",
   category: "Category",
+  stateProperty: "State",
+  moreProperties: "More properties",
   anyCategory: "All categories",
   assignee: "Assignee",
   anyAssignee: "Everyone",
