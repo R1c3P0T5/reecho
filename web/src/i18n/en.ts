@@ -556,6 +556,8 @@ export const en = {
   agents: "Agent tokens",
   noOwnAgents:
     "No agent tokens. An agent works in one team for you, with a token of its own.",
+  teamAgentsHint:
+    "AI agents of members work in this team with these tokens. Members create their own in their settings.",
   noTeamAgents: "No member has an agent token for this team.",
   agentOwner: (owner: string) => `Owner: ${owner}`,
   newAgent: "New agent token",
