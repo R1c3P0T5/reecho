@@ -57,6 +57,16 @@ export const en = {
     invalid_agent_expiry: "The token must expire in the future.",
     agent_limit_reached: `You already have ${maxAgentsOfMember} active agent tokens in this team. Revoke one first.`,
     competition_not_found: "The team no longer has this competition.",
+    invalid_team_size: "Enter a whole number from 1 to 10000.",
+    invalid_weight: "Enter a number from 0 to 100 with at most two decimals.",
+    invalid_flag_format:
+      "Use at most 100 characters, without line breaks or control characters.",
+    invalid_website:
+      "Enter an address that starts with https:// or http://, without spaces or a user name, of at most 2000 characters.",
+    invalid_ctftime_url:
+      "Enter the address of an event, like https://ctftime.org/event/1234.",
+    invalid_links:
+      "Use at most 64 characters for a name. An address starts with https:// or http://, has no spaces or user name, and at most 2000 characters.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
     last_captain:
@@ -432,6 +442,21 @@ export const en = {
   links: "Links",
   website: "Website",
   competitionDescription: "Rules and notes",
+  formatAndFlags: "Format and flags",
+  unspecifiedFormat: "Not specified",
+  flagFormatHint: "Such as flag{...}. Do not enter a real flag.",
+  moreLinks: "More links",
+  linkLabel: "Name",
+  linkAddress: "Address",
+  linkLabelMissing: "Enter a name.",
+  linkLabelTooLong: (max: number) => `Use at most ${max} characters.`,
+  linkAddressInvalid:
+    "Enter an address that starts with https:// or http://, without spaces or a user name, of at most 2000 characters.",
+  addLink: "Add link",
+  removeLink: (number: number) => `Remove link ${number}`,
+  linkLimit: "At most 10 links.",
+  competitionDescriptionHint:
+    "The whole team can read this. Do not enter flags or passwords.",
   noChallenges: "No challenges yet.",
   notRefreshed: "Could not refresh. This may be out of date.",
   noMatchingChallenges: "No challenge matches the filters.",
@@ -600,6 +625,7 @@ export const en = {
     discard: "Discard",
   },
   editConflict: {
+    competition: "Someone else changed this competition while you were editing",
     finding: "Someone else changed this finding while you were editing",
     challenge: "Someone else changed this challenge while you were editing",
     detail:

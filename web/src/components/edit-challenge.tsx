@@ -57,7 +57,7 @@ function Edit({
     item: challenge,
     fields: challengeFields,
     load: () => getChallenge(challenge.id),
-    onSave: (...edit) => reportLate(onSave(...edit)),
+    onSave: (version, changes) => reportLate(onSave(version, changes)),
   })
   return (
     <>

@@ -532,8 +532,9 @@ export const createCompetition = (
 
 export const updateCompetition = (
   id: string,
-  edit: CompetitionDetails & { version: number }
-) => requestJson<Competition>("PATCH", `/competitions/${id}`, edit)
+  edit: Pick<CompetitionDetails, "name" | "starts_at" | "ends_at"> &
+    Partial<CompetitionInformation> & { version: number }
+) => requestJson<FullCompetition>("PATCH", `/competitions/${id}`, edit)
 
 export const deleteCompetition = (id: string) =>
   requestDeletion(`/competitions/${id}`)
