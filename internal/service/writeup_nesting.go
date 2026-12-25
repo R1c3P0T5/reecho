@@ -220,7 +220,7 @@ func closeHTML(text string) string {
 		block := strings.Join(lines[first:end], "\n")
 		shown := withoutSpans(lines[first:end], code[first:end])
 		comment := openComment(shown)
-		if comment >= 0 {
+		if comment >= 0 && !endsAsBlock(lines, first, end, len(shown)-comment) {
 			block = block[:comment] + escapeComments(block[comment:], shown[comment:])
 			shown = shown[:comment] + escapeComments(shown[comment:], shown[comment:])
 			copy(lines[first:end], strings.Split(block, "\n"))
@@ -253,6 +253,30 @@ func scanEscapingUnended(lines []string) (prose []int, open openBlock) {
 		lines[i] = strings.Replace(lines[i], "<!--", "&lt;!--", 1)
 		return openBlock{}
 	})
+}
+
+var elementLine = regexp.MustCompile(`^ {0,3}</?[a-zA-Z]`)
+
+// endsAsBlock reports whether the comment that starts so many bytes before the end of lines[first:end] is a block that
+// a line below ends. The tokenizer does not see that line.
+func endsAsBlock(lines []string, first, end, fromEnd int) bool {
+	opener := lines[end-1]
+	if openedHTML(opener).htmlEnd != "-->" || fromEnd != len(strings.TrimLeft(opener, " ")) {
+		return false
+	}
+	// The block of an element ends at a blank line, and takes the comment with it.
+	if !slices.ContainsFunc(lines[first:end-1], elementLine.MatchString) {
+		return true
+	}
+	for _, line := range lines[end:] {
+		if strings.Contains(line, "-->") {
+			return true
+		}
+		if strings.TrimSpace(line) == "" {
+			break
+		}
+	}
+	return false
 }
 
 // withoutSpans joins the lines with spaces in place of the code spans, so that positions stay.
