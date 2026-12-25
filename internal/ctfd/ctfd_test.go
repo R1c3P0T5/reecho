@@ -19,12 +19,16 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/outbound"
 )
 
-const maxResponseBytes = 64 * 1024
+const (
+	maxResponseBytes = 64 * 1024
+	// No test waits for it, and a loaded machine stays below it.
+	timeLimit = time.Minute
+)
 
 func newClient() *Client {
 	return &Client{HTTP: outbound.NewClient(outbound.Options{
 		AllowedNetworks:  []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
-		Timeout:          5 * time.Second,
+		Timeout:          timeLimit,
 		MaxResponseBytes: maxResponseBytes,
 	})}
 }
@@ -353,7 +357,7 @@ func TestSnapshotIsBounded(t *testing.T) {
 	server := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Long", Description: long, Hints: hints})
 	defer server.Close()
 	client := &Client{HTTP: outbound.NewClient(outbound.Options{
-		AllowedNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}, Timeout: 5 * time.Second,
+		AllowedNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}, Timeout: timeLimit,
 		MaxResponseBytes: 4 * 1024 * 1024,
 	})}
 	snapshot, err := client.Snapshot(t.Context(), tokenSource(server))

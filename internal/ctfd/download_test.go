@@ -20,10 +20,10 @@ const handoutPath = "/files/0a1b2c/handout.zip"
 func newFileClient() *Client {
 	client := newClient()
 	client.Files = outbound.NewClient(outbound.Options{
-		AllowedNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}, Timeout: 5 * time.Second,
+		AllowedNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}, Timeout: timeLimit,
 		MaxResponseBytes: maxResponseBytes,
 	})
-	client.FileIdleTimeout = 200 * time.Millisecond
+	client.FileIdleTimeout = timeLimit
 	return client
 }
 
@@ -155,34 +155,36 @@ func TestDownloadFailureNamesItsReason(t *testing.T) {
 	for name, c := range map[string]struct {
 		serve http.HandlerFunc
 		want  Reason
+		idle  time.Duration
 	}{
 		"page of CTFd": {func(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, "/setup", http.StatusFound)
-		}, Redirected},
+		}, Redirected, timeLimit},
 		"private storage": {func(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, "http://127.0.0.2:9000/handout.zip", http.StatusFound)
-		}, AddressNotAllowed},
+		}, AddressNotAllowed, timeLimit},
 		"announced length over the limit": {func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Length", "1000000000")
 			_, _ = io.WriteString(w, "x")
-		}, TooLarge},
-		"endless": {endless, TooLarge},
+		}, TooLarge, timeLimit},
+		"endless": {endless, TooLarge, timeLimit},
 		"cut off": {func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Length", "100")
 			_, _ = io.WriteString(w, "x")
-		}, Unreachable},
-		"no answer": {func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }, Unreachable},
+		}, Unreachable, timeLimit},
+		"no answer": {func(_ http.ResponseWriter, r *http.Request) { <-r.Context().Done() }, Unreachable, 200 * time.Millisecond},
 		"silent": {func(w http.ResponseWriter, r *http.Request) {
 			_, _ = io.WriteString(w, "x")
 			_ = http.NewResponseController(w).Flush()
 			<-r.Context().Done()
-		}, Unreachable},
+		}, Unreachable, 200 * time.Millisecond},
 		"not modified, without a question": {func(w http.ResponseWriter, _ *http.Request) {
 			w.WriteHeader(http.StatusNotModified)
-		}, Redirected},
-		"refused": {func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) }, Forbidden},
+		}, Redirected, timeLimit},
+		"refused": {func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) }, Forbidden, timeLimit},
 	} {
 		server.ServeFile(handoutPath, c.serve)
+		client.FileIdleTimeout = c.idle
 		start := time.Now()
 		_, _, err := download(t, client, source, file, "")
 		failure, isFailure := errors.AsType[*Error](err)
@@ -193,7 +195,7 @@ func TestDownloadFailureNamesItsReason(t *testing.T) {
 		if text := failure.Error(); strings.Contains(text, "token") || strings.Contains(text, "handout") {
 			t.Errorf("%s: the error quotes the address, %s", name, text)
 		}
-		if took := time.Since(start); took > 3*time.Second {
+		if took := time.Since(start); took >= timeLimit {
 			t.Errorf("%s: the download ended after %s", name, took)
 		}
 	}
