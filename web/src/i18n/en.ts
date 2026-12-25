@@ -10,6 +10,7 @@ import {
   maxSyncMinutes,
   minPasswordLength,
 } from "@/api"
+import { attachmentsEn } from "@/i18n/attachments.en"
 
 export const en = {
   loading: "Loading",
@@ -407,10 +408,7 @@ export const en = {
       points === 1 ? "costs 1 point" : `costs ${points} points`,
     notUnlocked: "Not unlocked on CTFd.",
   },
-  challengeFiles: {
-    title: "Files",
-    onCTFd: "Download them on CTFd.",
-  },
+  attachments: attachmentsEn,
   newCompetition: "New competition",
   editCompetition: "Edit competition",
   competitionName: "Competition name",

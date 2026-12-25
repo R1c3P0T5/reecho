@@ -14,6 +14,7 @@ export const maxDescriptionBytes = 64 * 1024
 export const maxFindingBodyBytes = 64 * 1024
 export const maxCommentBytes = 16 * 1024
 export const maxSyncMinutes = 60
+export const maxAttachmentBytes = 100 * 1024 * 1024
 
 /** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
@@ -325,7 +326,27 @@ export type Hint = {
   content: string | null
 }
 
-/** A file on CTFd, of which Reecho keeps no copy. */
+/** Organizers hand out the files of a challenge, the team makes its own. */
+export type AttachmentSource = "challenge" | "team"
+
+export type AttachmentVersion = {
+  version: number
+  sha256: string
+  /** In bytes. */
+  size: number
+  actor: EventActor
+  at: string
+}
+
+export type Attachment = {
+  id: string
+  source: AttachmentSource
+  name: string
+  /** Never empty. The oldest first. */
+  versions: AttachmentVersion[]
+}
+
+/** A file that CTFd lists. */
 export type ChallengeFile = { name: string; path: string }
 
 /** A challenge as its own page shows it. */
@@ -334,6 +355,8 @@ export type FullChallenge = Challenge & {
   description: string
   hints: Hint[]
   files: ChallengeFile[]
+  /** Those from the organizers first, each group by name. */
+  attachments: Attachment[]
   /** By number. */
   findings: Finding[]
   /** The oldest first. */
@@ -804,6 +827,9 @@ export const moveChallenge = (
   id: string,
   move: { from: ChallengeState; to: ChallengeState; note: string }
 ) => requestJson<FullChallenge>("PUT", `/challenges/${id}/state`, move)
+
+export const attachmentAddress = (id: string, version: number) =>
+  `/api/v1/attachments/${id}/versions/${version}`
 
 export const addFinding = (challengeId: string, details: FindingDetails) =>
   requestJson<Finding>("POST", `/challenges/${challengeId}/findings`, details)
