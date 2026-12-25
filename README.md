@@ -9,6 +9,44 @@ The web pages cover accounts, teams with their activity, invites, agent tokens, 
 Each competition has a page where members read and edit its times, flag format, links and rules.
 Agents also reach challenges, findings, flags, writeups, the list of attachments and the event log through MCP.
 
+## Features
+
+### Board
+
+Challenges by state, with who works on each one and for how long.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.webp">
+  <img alt="Board with a column for each state" src="docs/screenshots/board-light.webp">
+</picture>
+
+### Dashboard
+
+What to check, what nobody works on, and a timeline of members and their agents.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
+  <img alt="Dashboard with a work timeline" src="docs/screenshots/dashboard-light.webp">
+</picture>
+
+### Challenge
+
+Findings with a map of what led to what, claims, flags, discussion and files on one page.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/challenge-dark.webp">
+  <img alt="Challenge page with its finding map" src="docs/screenshots/challenge-light.webp">
+</picture>
+
+### Writeup
+
+Drafted by agents, edited by members, with every version kept.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/writeup-dark.webp">
+  <img alt="Writeup with its versions" src="docs/screenshots/writeup-light.webp">
+</picture>
+
 ## Installing
 
 Each [release](https://github.com/R1c3P0T5/reecho/releases) has one archive per system, for `amd64` and `arm64`:
