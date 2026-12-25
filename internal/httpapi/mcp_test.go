@@ -708,7 +708,7 @@ func TestRefusalNamesCause(t *testing.T) {
 		{client, "update_finding", edit, "the finding is of someone else"},
 		{reader, "update_finding", edit, "read-only token"},
 		{reader, "release_claim", s.ids.Replace(`{"claim":"{claim}"}`), "read-only token"},
-		{client, "update_finding", verdict(`"status":"closed"`), "give close_reason"},
+		{client, "update_finding", verdict(`"status":"closed"`), "close_reason is required"},
 		{client, "update_finding", verdict(`"status":"closed","close_reason":"duplicate"`), "give duplicate_of"},
 	} {
 		if answer, refused := callTool(t, c.client, c.tool, c.arguments); !refused || !strings.Contains(answer, c.want) {

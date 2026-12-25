@@ -26,7 +26,7 @@ func TestVerdicts(t *testing.T) {
 		overturned bool
 	}{
 		{version: 1, verdict: model.Verdict{Finding: 1, Status: "confirmed", Note: " "}, err: ErrVerdictNoteRequired},
-		{version: 1, verdict: model.Verdict{Finding: 1, Status: "closed", Note: "a"}, err: ErrInvalidVerdict},
+		{version: 1, verdict: model.Verdict{Finding: 1, Status: "closed", Note: "a"}, err: ErrCloseReasonRequired},
 		{version: 1, verdict: model.Verdict{Finding: 1, Status: "confirmed", Reason: deadEnd, Note: "a"}, err: ErrInvalidVerdict},
 		{version: 1, verdict: model.Verdict{Finding: 1, Status: "solved", Note: "a"}, err: ErrInvalidVerdict},
 		{version: 1, verdict: model.Verdict{Finding: 1, Status: "closed", Reason: new(model.CloseReason("boring")), Note: "a"}, err: ErrInvalidVerdict},

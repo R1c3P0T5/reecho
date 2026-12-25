@@ -19,7 +19,8 @@ const (
 var (
 	ErrInvalidVerdict = errors.New(
 		"a verdict must change the status, and it has a reason only when it closes the finding")
-	ErrInvalidDuplicate = errors.New(
+	ErrCloseReasonRequired = errors.New("reason is required to close a finding: dead_end, invalid or duplicate")
+	ErrInvalidDuplicate    = errors.New(
 		"only an open finding can be a duplicate, and only of another finding that is not a duplicate at that time")
 	ErrVerdictNoteRequired = errors.New("a verdict needs a note that says why")
 	ErrInvalidVerdictNote  = fmt.Errorf(
@@ -168,8 +169,11 @@ func validateVerdict(challenge model.Challenge, current model.Finding, v *model.
 		return ErrVerdictNoteRequired
 	}
 	closes := v.Status == model.FindingClosed
-	if v.Status == current.Status || closes != (v.Reason != nil) || !isFindingStatus(v.Status) {
+	if v.Status == current.Status || !isFindingStatus(v.Status) || !closes && v.Reason != nil {
 		return ErrInvalidVerdict
+	}
+	if closes && v.Reason == nil {
+		return ErrCloseReasonRequired
 	}
 	if closes && !slices.Contains(closeReasons, *v.Reason) {
 		return ErrInvalidVerdict

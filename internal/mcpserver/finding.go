@@ -171,8 +171,8 @@ func (t tools) updateFinding(
 // nameMissingArgument tells which argument the refused verdict lacks, when it lacks one.
 func nameMissingArgument(err error, input updateFindingInput) error {
 	switch {
-	case errors.Is(err, service.ErrInvalidVerdict) && *input.Status == model.FindingClosed && input.CloseReason == nil:
-		return explained{err, "give close_reason to close a finding: dead_end, invalid or duplicate"}
+	case errors.Is(err, service.ErrCloseReasonRequired):
+		return explained{err, "close_reason is required to close a finding: dead_end, invalid or duplicate"}
 	case errors.Is(err, service.ErrInvalidDuplicate) && input.DuplicateOf == nil:
 		return explained{err, "give duplicate_of, the number of the original finding"}
 	}
