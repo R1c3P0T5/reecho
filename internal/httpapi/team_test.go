@@ -17,12 +17,15 @@ import (
 
 // Routes that name no object of a team.
 var routesOutsideTeams = map[string]bool{
-	"POST /session":                 true,
-	"DELETE /session":               true,
-	"GET /me":                       true,
-	"PUT /me/password":              true,
-	"PUT /me/name":                  true,
-	"POST /teams":                   true,
+	"POST /session":    true,
+	"DELETE /session":  true,
+	"GET /me":          true,
+	"PUT /me/password": true,
+	"PUT /me/name":     true,
+	"POST /teams":      true,
+	// TestDeletedTeamIsClosed covers these.
+	"GET /teams/deleted":            true,
+	"POST /teams/{team}/restore":    true,
 	"POST /invites/lookup":          true,
 	"POST /invites/accept":          true,
 	"GET /system/log":               true,
@@ -102,6 +105,8 @@ var teamRoutes = []struct {
 	{route: "GET /challenges/{challenge}/events"},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
+	// Deletes what the routes above use.
+	{route: "DELETE /teams/{team}", captainOnly: true},
 }
 
 // teamServer has a team with a captain, two members and one of each object but a CTFd connection.

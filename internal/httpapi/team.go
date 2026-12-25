@@ -58,6 +58,30 @@ func (v v1) registerTeams(api huma.API) {
 		Summary:     "Change the given fields of a team",
 		Errors:      append([]int{http.StatusConflict}, teamErrors...),
 	}, v.updateTeam)
+	huma.Register(api, huma.Operation{
+		OperationID:   "delete-team",
+		Method:        http.MethodDelete,
+		Path:          "/teams/{team}",
+		Summary:       "Delete a team",
+		Description:   "A captain can restore it for 30 days. Then it is removed with everything in it.",
+		DefaultStatus: http.StatusNoContent,
+		Errors:        teamErrors,
+	}, v.deleteTeam)
+	huma.Register(api, huma.Operation{
+		OperationID: "list-deleted-teams",
+		Method:      http.MethodGet,
+		Path:        "/teams/deleted",
+		Summary:     "List the deleted teams that the user can restore",
+		Errors:      []int{http.StatusUnauthorized, http.StatusForbidden},
+	}, v.deletedTeams)
+	huma.Register(api, huma.Operation{
+		OperationID: "restore-team",
+		Method:      http.MethodPost,
+		Path:        "/teams/{team}/restore",
+		Summary:     "Restore a deleted team",
+		Description: "The team gets another handle when a new team has taken its own.",
+		Errors:      teamErrors,
+	}, v.restoreTeam)
 }
 
 func (v v1) createTeam(ctx context.Context, input *createTeamInput) (*teamOutput, error) {
@@ -82,6 +106,34 @@ func (v v1) updateTeam(ctx context.Context, input *updateTeamInput) (*teamOutput
 		Name:         input.Body.Name,
 		ClaimMinutes: input.Body.ClaimMinutes,
 	})
+	if err != nil {
+		return nil, err
+	}
+	return &teamOutput{Body: team}, nil
+}
+
+func (v v1) deleteTeam(ctx context.Context, input *teamInput) (*struct{}, error) {
+	return nil, v.service.DeleteTeam(ctx, actorFrom(ctx), input.TeamID)
+}
+
+type deletedTeamsOutput struct {
+	Body struct {
+		Teams []model.DeletedTeam `json:"teams"`
+	}
+}
+
+func (v v1) deletedTeams(ctx context.Context, _ *struct{}) (*deletedTeamsOutput, error) {
+	teams, err := v.service.DeletedTeams(ctx, actorFrom(ctx))
+	if err != nil {
+		return nil, err
+	}
+	output := &deletedTeamsOutput{}
+	output.Body.Teams = teams
+	return output, nil
+}
+
+func (v v1) restoreTeam(ctx context.Context, input *teamInput) (*teamOutput, error) {
+	team, err := v.service.RestoreTeam(ctx, actorFrom(ctx), input.TeamID)
 	if err != nil {
 		return nil, err
 	}
