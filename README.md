@@ -69,7 +69,21 @@ cd reecho
 ```
 
 On macOS, use `shasum -a 256 --check --ignore-missing checksums.txt`.
-On Windows, compare the output of `Get-FileHash` with the line in `checksums.txt`.
+On Windows, use PowerShell, and check that both commands show the same hash:
+
+```powershell
+Get-FileHash reecho_*_windows_amd64.zip
+Select-String windows_amd64 checksums.txt
+```
+
+Then unpack and start it:
+
+```powershell
+Expand-Archive reecho_*_windows_amd64.zip -DestinationPath reecho
+cd reecho
+.\reecho.exe serve
+```
+
 The programs are not signed with a developer certificate, so macOS and Windows may block the first start.
 
 The archive holds the program with its frontend, and `THIRD_PARTY_LICENSES.txt` with the licenses of the software in it.
