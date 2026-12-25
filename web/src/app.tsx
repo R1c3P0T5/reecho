@@ -20,10 +20,12 @@ import { MainPages } from "@/components/main-pages"
 import { NotificationsPage } from "@/components/notifications-page"
 import { PageNotFound } from "@/components/page-not-found"
 import { PreferencesPage } from "@/components/preferences-page"
+import { ResetPasswordPage } from "@/components/reset-password-page"
 import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
+import { UsersPage } from "@/components/users-page"
 import { WorkspaceFrame } from "@/components/workspace-frame"
 import { WriteupPage } from "@/components/writeup-page"
 import { Writeups } from "@/components/writeups"
@@ -44,6 +46,7 @@ export function App() {
   return (
     <Routes>
       <Route path="invite" element={<InvitePage control={control} />} />
+      <Route path="reset-password" element={<ResetPasswordPage />} />
       <Route
         path="*"
         element={
@@ -123,6 +126,19 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                   <Route
                     path="settings/tokens"
                     element={<ApiTokensPage user={user} />}
+                  />
+                  <Route
+                    path="settings/system/users"
+                    element={
+                      user.is_admin ? (
+                        <UsersPage
+                          userId={user.id}
+                          onOwnAccountChanged={refresh}
+                        />
+                      ) : (
+                        <PageNotFound />
+                      )
+                    }
                   />
                   <Route
                     path="settings/system/log"

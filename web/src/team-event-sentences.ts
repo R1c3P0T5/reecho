@@ -33,6 +33,8 @@ export function describeTeamEvent(
         return { sentences: ["teamRestored"], names }
       }
       return describeTeamChange(names, data)
+    case "member_password_reset":
+      return { sentences: ["passwordReset"], names }
     case "member_changed":
       return {
         sentences: describeMemberChange(event),

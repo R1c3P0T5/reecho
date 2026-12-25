@@ -3,6 +3,7 @@ import type { Actor } from "@/api"
 export type TeamEventType =
   | "team_changed"
   | "member_changed"
+  | "member_password_reset"
   | "invite_added"
   | "invite_deleted"
   | "competition_changed"
