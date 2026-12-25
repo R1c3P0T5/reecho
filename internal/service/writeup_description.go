@@ -69,15 +69,19 @@ func newHTMLConverter() *converter.Converter {
 	return made
 }
 
-// descriptionMarkdown writes the description anew for a quote in the document of its directory and in that of the
-// root. It is rendered to HTML and converted back, so that no HTML of its own reaches beyond the quote. A stored
-// picture goes to the files of the directory and every other one becomes a link, so that the document loads nothing
-// from elsewhere.
-func descriptionMarkdown(challenge model.Challenge, directory string, files *pictureFiles) (own, fromRoot string) {
+// descriptionMarkdown writes the description anew for a quote in a document. It is rendered to HTML and converted
+// back, so that no HTML of its own reaches beyond the quote. The returned function gives the text for one document:
+// a stored picture gets the address that the document has for it, and every other one becomes a link, so that the
+// document loads nothing from elsewhere.
+func descriptionMarkdown(challenge model.Challenge) func(addressOf func(storedPicture) string) string {
 	text := lineEnds.Replace(challenge.Description)
+	// asCode shows a text that cannot be converted as it is.
+	asCode := func() func(func(storedPicture) string) string {
+		code := codeBlock("", text)
+		return func(func(storedPicture) string) string { return code }
+	}
 	if isSlowToParse(text) {
-		text = codeBlock("", text)
-		return text, text
+		return asCode()
 	}
 	kept := newShield()
 	table := tableStart.MatchString(text)
@@ -93,8 +97,7 @@ func descriptionMarkdown(challenge model.Challenge, directory string, files *pic
 	}
 	var page bytes.Buffer
 	if err := descriptionHTML.Convert([]byte(shielded), &page); err != nil {
-		text = codeBlock("", text)
-		return text, text
+		return asCode()
 	}
 	stored := map[string]storedPicture{}
 	for _, picture := range challenge.Pictures {
@@ -102,7 +105,7 @@ func descriptionMarkdown(challenge model.Challenge, directory string, files *pic
 			path.Base(picture.Address), picture.SHA256, picture.Format, challenge.UpdatedAt,
 		}
 	}
-	convert := func(directory string) string {
+	return func(addressOf func(storedPicture) string) string {
 		// It fails on elements nested too deep.
 		document, err := html.Parse(bytes.NewReader(page.Bytes()))
 		if err != nil || isDeeper(document, maxElementDepth) {
@@ -113,7 +116,7 @@ func descriptionMarkdown(challenge model.Challenge, directory string, files *pic
 			if !ok {
 				return "", false
 			}
-			return path.Join(directory, files.add(picture)), true
+			return addressOf(picture), true
 		})
 		written, err := htmlConverter.ConvertNode(document)
 		if err != nil {
@@ -121,7 +124,6 @@ func descriptionMarkdown(challenge model.Challenge, directory string, files *pic
 		}
 		return kept.restore(string(written))
 	}
-	return convert(""), convert(directory)
 }
 
 // shield keeps texts from the converter. Its mark cannot be guessed, so that no description can name one.

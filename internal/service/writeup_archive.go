@@ -201,17 +201,21 @@ type writtenChallenge struct {
 	pictures map[string]storedPicture
 }
 
-// archivedFiles orders the challenges by category, those without one last, and keeps the order within each.
-func archivedFiles(
-	ctx context.Context, root, competition string, challenges []writtenChallenge,
-) (files []archivedFile, err error) {
+// byCategory orders the challenges by category, those without one last, and keeps the order within each.
+func byCategory(challenges []writtenChallenge) []writtenChallenge {
 	challenges = slices.Clone(challenges)
 	slices.SortStableFunc(challenges, func(a, b writtenChallenge) int {
 		return cmp.Or(
 			cmp.Compare(min(len(b.Category), 1), min(len(a.Category), 1)),
 			strings.Compare(foldName(a.Category), foldName(b.Category)))
 	})
+	return challenges
+}
 
+func archivedFiles(
+	ctx context.Context, root, competition string, challenges []writtenChallenge,
+) (files []archivedFile, err error) {
+	challenges = byCategory(challenges)
 	paths := newDirectories(challenges)
 	var collected []documentEntry
 	var newest time.Time
@@ -222,7 +226,11 @@ func archivedFiles(
 		writeup := challenge.writeup
 		directory := paths.add(challenge.Category, challenge.Name)
 		shown := newPictureFiles()
-		description, descriptionFromRoot := descriptionMarkdown(challenge.Challenge, directory, shown)
+		describe := descriptionMarkdown(challenge.Challenge)
+		description := describe(shown.add)
+		descriptionFromRoot := describe(func(picture storedPicture) string {
+			return path.Join(directory, shown.add(picture))
+		})
 		text, fromRoot := placePictures(writeup.Text, directory, challenge.pictures, shown)
 		files = append(files, archivedFile{
 			path: path.Join(root, directory, writeupName), at: *writeup.At,
