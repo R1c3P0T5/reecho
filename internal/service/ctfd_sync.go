@@ -100,9 +100,12 @@ func (s *Service) syncCTFd(ctx context.Context, competitionID string, now time.T
 		return nil, err
 	}
 
-	snapshot, failure, err := s.readCTFd(ctx, source, sealed)
-	if err != nil {
-		return nil, err
+	from, failure := s.openCTFd(source, sealed)
+	var snapshot ctfd.Snapshot
+	if failure == nil {
+		if snapshot, failure, err = s.readCTFd(ctx, source, from); err != nil {
+			return nil, err
+		}
 	}
 	var result *model.CTFdSyncResult
 	err = s.write(ctx, func(tx *store.Tx) error {
@@ -139,22 +142,25 @@ type failedRead struct {
 	retryAfter time.Duration
 }
 
-// readCTFd returns a failedRead when CTFd or the server key fails, and an error only when the server does.
-func (s *Service) readCTFd(
-	ctx context.Context, source model.CTFdSource, sealed []byte,
-) (ctfd.Snapshot, *failedRead, error) {
+// openCTFd returns a failedRead when the server key is missing or does not fit.
+func (s *Service) openCTFd(source model.CTFdSource, sealed []byte) (ctfd.Source, *failedRead) {
 	if s.key == nil {
-		return ctfd.Snapshot{}, &failedRead{reason: model.CTFdKeyUnavailable}, nil
+		return ctfd.Source{}, &failedRead{reason: model.CTFdKeyUnavailable}
 	}
 	secret, err := s.key.Open(sealed, credentialOwner(source))
 	if err != nil {
 		log.Error("ctfd", "open credential of competition %s failed, %v", source.CompetitionID, err)
-		return ctfd.Snapshot{}, &failedRead{reason: model.CTFdKeyUnavailable}, nil
+		return ctfd.Source{}, &failedRead{reason: model.CTFdKeyUnavailable}
 	}
+	return ctfd.Source{URL: source.URL, Kind: ctfd.CredentialKind(source.CredentialKind), Secret: secret}, nil
+}
 
+// readCTFd returns a failedRead when CTFd fails, and an error only when the server does.
+func (s *Service) readCTFd(
+	ctx context.Context, source model.CTFdSource, from ctfd.Source,
+) (ctfd.Snapshot, *failedRead, error) {
 	limited, cancel := context.WithTimeout(ctx, ctfdSyncTimeout)
 	defer cancel()
-	from := ctfd.Source{URL: source.URL, Kind: ctfd.CredentialKind(source.CredentialKind), Secret: secret}
 	snapshot, err := s.ctfd.Snapshot(limited, from)
 	switch failure, isFailure := errors.AsType[*ctfd.Error](err); {
 	case err == nil:
