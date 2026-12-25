@@ -14,6 +14,9 @@ const readableTitleWidth = 160
 /** For the time left and enough of the title behind a short block. */
 const leastOutsideSpace = 160
 const timeLeftSpace = 128
+/** An ended block that goes on longer behind the start of the next one keeps its own line. */
+const mostCutTime = 20 * 60_000
+const cutGap = 2
 
 type Props = {
   label: ReactNode
@@ -77,10 +80,14 @@ function arrangeClaims(claims: TimedClaim[], scale: TimeScale) {
   const blocks = claims
     .filter(({ start, end }) => end > scale.from && start <= scale.until)
     .map((claim) => placeClaim(claim, scale))
-  const { placed, lineCount } = packLines(blocks, (block) => [
-    block.targetLeft,
-    Math.max(block.targetLeft + block.targetWidth, endOf(block, scale.width)),
-  ])
+  const { placed, lineCount } = packLines(
+    blocks,
+    (block) => [
+      block.targetLeft,
+      Math.max(block.targetLeft + block.targetWidth, endOf(block, scale.width)),
+    ],
+    cutShort
+  )
   return {
     blocks: placed.map(({ item, line }) => ({ ...item, line })),
     lineCount,
@@ -100,7 +107,27 @@ function placeClaim(
   const targetWidth = Math.max(leastTargetWidth, width)
   const centered = left - (targetWidth - width) / 2
   const targetLeft = Math.max(0, Math.min(centered, rowWidth - targetWidth))
-  return { timed, left, width, targetLeft, targetWidth, isTitledOutside }
+  const isCut = false
+  return { timed, left, width, targetLeft, targetWidth, isTitledOutside, isCut }
+}
+
+/** Ends a past block before the next one, where enough is left to press. */
+function cutShort(
+  block: ReturnType<typeof placeClaim>,
+  next: ReturnType<typeof placeClaim>
+) {
+  const { timed, left } = block
+  const room = next.targetLeft - cutGap - left
+  if (
+    timed.isRunning ||
+    timed.start >= next.timed.start ||
+    timed.end - next.timed.start > mostCutTime ||
+    room < leastTargetWidth
+  )
+    return
+  const width = Math.min(block.width, next.left - cutGap - left)
+  const targetWidth = Math.max(leastTargetWidth, Math.min(width, room))
+  return { ...block, width, targetLeft: left, targetWidth, isCut: true }
 }
 
 /** Where the text behind a block ends. */
