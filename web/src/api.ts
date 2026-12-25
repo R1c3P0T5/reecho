@@ -157,7 +157,7 @@ export type SystemEvent = {
 }
 
 /** Changes something without a user. */
-type SystemActor = { user?: undefined; agent?: null; system: "ctfd" }
+type SystemActor = { user?: undefined; client?: null; system: "ctfd" }
 
 /** Something that happened in a team. */
 export type TeamEvent = {
@@ -177,7 +177,7 @@ export type TeamEvent = {
     from?: Role | null
     to?: Role | null
     change?: string
-    /** The ID of the owner of a revoked agent. */
+    /** The ID of the owner of a revoked token. */
     owner?: string
     /** By field, without values where they can be long. */
     changed?: Record<string, { from?: unknown; to?: unknown }>
@@ -208,10 +208,10 @@ export const challengeStates = [
 ] as const
 export type ChallengeState = (typeof challengeStates)[number]
 
-/** A member, or an agent that acts for them. */
+/** A member, or a client that acts for them. */
 export type Actor = {
   user: UserIdentity
-  agent: { id: string; name: string } | null
+  client: { id: string; name: string } | null
 }
 
 export type EventActor = (Actor & { system?: undefined }) | SystemActor
@@ -616,7 +616,7 @@ export type EventPage = { events: ChallengeEvent[]; more: boolean }
 export type ApiTokenDetails = {
   name: string
   read_only: boolean
-  /** The only competition that the agent reaches. */
+  /** The only competition that the token reaches. */
   competition?: string
   /** Unset for a token that does not expire. */
   expires_at?: string
@@ -702,8 +702,8 @@ export type ClaimRecord = {
   challenge: string
   /** The ID of the user, who is one of the actors. */
   user: string
-  /** The ID of the agent, null when the user claimed. */
-  agent: string | null
+  /** The ID of the client, null when the user claimed. */
+  client: string | null
   note: string
   minutes: number
   started_at: string
@@ -721,7 +721,7 @@ export type ClaimActor = {
 export type ClaimHistory = {
   cursor: number
   claims: ClaimRecord[]
-  /** The members of the team and their agents, and former ones with a claim in the list. */
+  /** The members of the team and their clients, and former ones with a claim in the list. */
   actors: ClaimActor[]
 }
 
@@ -1170,14 +1170,14 @@ export const createInvite = (teamId: string, details: InviteDetails) =>
 
 export const deleteInvite = (id: string) => requestDeletion(`/invites/${id}`)
 
-/** Gives the user's own agents, and those of every member to a captain. */
+/** Gives the user's own API tokens, and those of every member to a captain. */
 export const getApiTokens = (teamId: string) =>
-  requestJson<ApiToken[]>("GET", `/teams/${teamId}/agents`)
+  requestJson<ApiToken[]>("GET", `/teams/${teamId}/tokens`)
 
 export const createApiToken = (teamId: string, details: ApiTokenDetails) =>
-  requestJson<CreatedApiToken>("POST", `/teams/${teamId}/agents`, details)
+  requestJson<CreatedApiToken>("POST", `/teams/${teamId}/tokens`, details)
 
-export const revokeApiToken = (id: string) => requestDeletion(`/agents/${id}`)
+export const revokeApiToken = (id: string) => requestDeletion(`/tokens/${id}`)
 
 export const lookUpInvite = (token: string) =>
   requestJson<InviteOffer>("POST", "/invites/lookup", { token })

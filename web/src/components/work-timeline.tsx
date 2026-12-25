@@ -43,10 +43,11 @@ export function WorkTimeline({ competition, challenges }: Props) {
     .flatMap(({ claims }) => activeClaims(claims, now))
     .map(({ actor }) => actor)
   const workingMembers = new Set(
-    actors.flatMap(({ user, agent }) => (agent ? [] : user.id))
+    actors.flatMap(({ user, client }) => (client ? [] : user.id))
   ).size
-  const workingClients = new Set(actors.flatMap(({ agent }) => agent?.id ?? []))
-    .size
+  const workingClients = new Set(
+    actors.flatMap(({ client }) => client?.id ?? [])
+  ).size
   const summary = [
     text.dashboard.workingMembers(workingMembers, memberCount),
     ...(workingClients > 0

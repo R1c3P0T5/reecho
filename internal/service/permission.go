@@ -45,8 +45,8 @@ const (
 	linkToCTFd         action = "link a challenge to CTFd"
 	joinTeam           action = "join team"
 	readNotifications  action = "read notifications"
-	manageOwnAPITokens action = "manage own agents"
-	manageAnyAPIToken  action = "manage any agent"
+	manageOwnAPITokens action = "manage own API tokens" //nolint:gosec // no credential
+	manageAnyAPIToken  action = "manage any API token"  //nolint:gosec // no credential
 	viewSystemLog      action = "view system log"
 )
 

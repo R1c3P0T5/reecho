@@ -61,7 +61,7 @@ func TestUploadForm(t *testing.T) {
 	}
 	if status, attachment := upload(request{authorization: s.client}, uploadForm("libc.so", "patched", "challenge")); status != http.StatusCreated ||
 		attachment.Source != model.SourceTeam {
-		t.Errorf("an agent added a file from the organizers: %d with the source %q", status, attachment.Source)
+		t.Errorf("a client added a file from the organizers: %d with the source %q", status, attachment.Source)
 	}
 	if status, _ := upload(request{cookie: s.member}, uploadForm("libc.so", "libc", "challenge")); status != http.StatusOK {
 		t.Errorf("the content of the current version answered %d, want 200", status)

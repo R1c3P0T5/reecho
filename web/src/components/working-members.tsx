@@ -17,12 +17,12 @@ type Props = {
   ownActions?: ReactNode
 }
 
-/** Who works on a challenge now, with the agents below their owners. */
+/** Who works on a challenge now, with the clients below their owners. */
 export function WorkingMembers({ claims, ownItem, ownActions }: Props) {
   const viewer = useViewer()
   return (
     <ul className="flex flex-col gap-1 text-muted-foreground leading-6 [--branch-left:--spacing(1.75)]">
-      {claimsByMember(claims).map(({ user, own: [ownClaim], agents }) => (
+      {claimsByMember(claims).map(({ user, own: [ownClaim], clients }) => (
         <li key={user.id}>
           <div className="relative pt-2">
             {ownClaim ? (
@@ -35,12 +35,12 @@ export function WorkingMembers({ claims, ownItem, ownActions }: Props) {
               <MemberLabel name={user.name} />
             )}
             {ownClaim && user.id === viewer.id && ownActions}
-            {agents.length > 0 && <BranchStart />}
+            {clients.length > 0 && <BranchStart />}
           </div>
-          {agents.length > 0 && (
+          {clients.length > 0 && (
             <ul>
-              {agents.map(({ id, name, claims: [claim] }) => (
-                <li key={id} className="group/agent relative pt-1 pl-5">
+              {clients.map(({ id, name, claims: [claim] }) => (
+                <li key={id} className="group/client relative pt-1 pl-5">
                   <ClaimItem
                     label={<ClientLabel name={name} />}
                     claim={claim}

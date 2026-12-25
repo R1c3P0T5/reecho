@@ -216,6 +216,41 @@ INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (x'01', 'user00000
 	}
 }
 
+// Events from before API tokens had the name would be left without a sentence and a subject.
+func TestAPITokenMigrationRenamesEvents(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reecho.db")
+	if err := migrate(t.Context(), path, migrationsBefore(t, "_api_tokens.sql")); err != nil {
+		t.Fatal(err)
+	}
+	db, err := connect(path, 1, map[string][]string{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	_, err = db.ExecContext(t.Context(), `
+INSERT INTO teams (id, handle, name) VALUES ('team00000000', 'team', 'Team');
+INSERT INTO events (team_id, seq, type, system, data, at) VALUES
+('team00000000', 1, 'agent_added', 'ctfd', '{"agent":"agent0000000","name":"solver"}', 1),
+('team00000000', 2, 'agent_revoked', 'ctfd', '{"agent":"agent0000000","name":"solver"}', 2),
+('team00000000', 3, 'member_changed', 'ctfd', '{"name":"agent"}', 3);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := migrate(t.Context(), path, migrations); err != nil {
+		t.Fatal(err)
+	}
+	_, got := queryRows(t, db, "SELECT type, data FROM events ORDER BY seq")
+	want := [][]any{
+		{"token_added", `{"name":"solver","token":"agent0000000"}`},
+		{"token_revoked", `{"name":"solver","token":"agent0000000"}`},
+		{"member_changed", `{"name":"agent"}`},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("the events became %v, want %v", got, want)
+	}
+}
+
 // migrationsBefore returns the migrations that come before the one whose name has the suffix.
 func migrationsBefore(t *testing.T, suffix string) fstest.MapFS {
 	t.Helper()

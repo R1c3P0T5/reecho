@@ -136,7 +136,7 @@ function CardContent({
           <WorkerIcon claim={claims[0]} />
           <span className="min-w-0 flex-1 truncate">
             <UntrustedText>
-              {claims[0].actor.agent?.name ?? claims[0].actor.user.name}
+              {claims[0].actor.client?.name ?? claims[0].actor.user.name}
             </UntrustedText>
           </span>
           {claims.length > 1 && (
@@ -149,6 +149,6 @@ function CardContent({
 }
 
 function WorkerIcon({ claim }: { claim: Claim }) {
-  const Icon = claim.actor.agent ? BotIcon : UserIcon
+  const Icon = claim.actor.client ? BotIcon : UserIcon
   return <Icon className="size-3.5 shrink-0" aria-hidden="true" />
 }

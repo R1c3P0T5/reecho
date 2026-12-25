@@ -147,9 +147,9 @@ func describe(e model.Event) (summary, text string) {
 	case model.EventWriteupUpdated:
 		return fmt.Sprintf("wrote version %v of the writeup", e.Data["version"]), ""
 	case model.EventAPITokenAdded:
-		return "added an agent", name
+		return "added an API token", name
 	case model.EventAPITokenRevoked:
-		return "revoked an agent", name
+		return "revoked an API token", name
 	case model.EventMemberChanged:
 		return describeMember(e), name
 	case model.EventCompetitionChanged:

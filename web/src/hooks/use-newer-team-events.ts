@@ -11,8 +11,8 @@ const activityEvents = [
   "invite_added",
   "invite_deleted",
   "competition_changed",
-  "agent_added",
-  "agent_revoked",
+  "token_added",
+  "token_revoked",
   "ctfd_source_changed",
   "ctfd_sync_requested",
 ] as const

@@ -6,7 +6,7 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   userName: string
-  /** Unset for a user who can have no agent tokens. */
+  /** Unset for a user who can have no client tokens. */
   apiTokenListPath?: string
   onChanged: () => void
 }

@@ -64,7 +64,7 @@ func TestNewsShownOnce(t *testing.T) {
 	}
 	want += "; commented on the challenge"
 	if got := s.newsOf(t, sibling, "get_flags", flags).summaries(); got != want {
-		t.Errorf("the other agent of the same owner gets %q, want %q", got, want)
+		t.Errorf("the other client of the same owner gets %q, want %q", got, want)
 	}
 
 	s.must(t, s.member, "PUT "+path+"/state", `{"from":"doing","to":"solved"}`, nil)

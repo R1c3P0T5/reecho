@@ -25,14 +25,14 @@ export function OwnApiTokens({ user }: { user: User }) {
     .map((team) => ({
       ...team,
       name: user.teams.find(({ id }) => id === team.teamId)?.name ?? "",
-      // A captain gets the agents of every member.
-      agents: team.agents.filter((agent) => agent.owner.id === user.id),
+      // A captain gets the apiTokens of every member.
+      apiTokens: team.apiTokens.filter((token) => token.owner.id === user.id),
     }))
-    .filter(({ agents }) => agents.length > 0)
+    .filter(({ apiTokens }) => apiTokens.length > 0)
 
   return (
     <SettingsSection
-      title={text.agents}
+      title={text.apiTokens}
       headingId={apiTokensHeadingId}
       // Stays whatever the list does: its dialog holds input, then the only copy of a token.
       action={<NewApiToken teams={user.teams} onCreated={refresh} />}
@@ -44,7 +44,7 @@ export function OwnApiTokens({ user }: { user: User }) {
         {() =>
           teamsWithOwn.length > 0 ? (
             <div className="flex flex-col gap-4">
-              {teamsWithOwn.map(({ teamId, name, agents, competitions }) => (
+              {teamsWithOwn.map(({ teamId, name, apiTokens, competitions }) => (
                 <div key={teamId} className="flex flex-col gap-2">
                   {user.teams.length > 1 && (
                     <h3 className="wrap-anywhere text-muted-foreground">
@@ -52,7 +52,7 @@ export function OwnApiTokens({ user }: { user: User }) {
                     </h3>
                   )}
                   <ul className="divide-y border-y">
-                    {agents.map((token) => (
+                    {apiTokens.map((token) => (
                       <ApiTokenItem
                         key={token.id}
                         token={token}

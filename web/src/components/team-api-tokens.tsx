@@ -8,7 +8,7 @@ import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 import { getTeamApiTokens, teamApiTokenEvents } from "@/team-api-tokens"
 
-/** Shows a captain the agents of every member. */
+/** Shows a captain the apiTokens of every member. */
 export function TeamApiTokens({ teamId }: { teamId: string }) {
   const text = useText()
   const { loaded, refreshFailure, reload, refresh, retry } = useLoaded(
@@ -18,7 +18,7 @@ export function TeamApiTokens({ teamId }: { teamId: string }) {
   useTeamEvents(teamId, teamApiTokenEvents, refresh)
 
   return (
-    <SettingsSection title={text.agents} headingId={apiTokensHeadingId}>
+    <SettingsSection title={text.apiTokens} headingId={apiTokensHeadingId}>
       <p className="text-pretty text-muted-foreground">
         {text.teamApiTokensHint}
       </p>
@@ -26,10 +26,10 @@ export function TeamApiTokens({ teamId }: { teamId: string }) {
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
       )}
       <WhenLoaded loaded={loaded} onRetry={retry}>
-        {({ agents, competitions }) =>
-          agents.length > 0 ? (
+        {({ apiTokens, competitions }) =>
+          apiTokens.length > 0 ? (
             <ul className="divide-y border-y">
-              {agents.map((token) => (
+              {apiTokens.map((token) => (
                 <ApiTokenItem
                   key={token.id}
                   token={token}

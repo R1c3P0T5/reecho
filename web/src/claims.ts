@@ -69,7 +69,7 @@ export const isUnclaimed = (challenge: Challenge, now: number) =>
     (challenge.state === "open" && hasEarlierWork(challenge))) &&
   activeClaims(challenge.claims, now).length === 0
 
-/** The members in the order in which they or their agents started, with the oldest claims first. */
+/** The members in the order in which they or their clients started, with the oldest claims first. */
 export function claimsByMember(claims: Claim[]) {
   const oldestFirst = claims.toSorted(
     (a, b) => Date.parse(a.started_at) - Date.parse(b.started_at)
@@ -79,19 +79,21 @@ export function claimsByMember(claims: Claim[]) {
     const ofMember = oldestFirst.filter(({ actor }) => actor.user.id === id)
     return {
       user: ofMember[0].actor.user,
-      own: ofMember.filter(({ actor }) => !actor.agent),
-      agents: claimsByClient(ofMember),
+      own: ofMember.filter(({ actor }) => !actor.client),
+      clients: claimsByClient(ofMember),
     }
   })
 }
 
 function claimsByClient(claims: Claim[]) {
-  const agents = new Map(
-    claims.flatMap(({ actor: { agent } }) => (agent ? [[agent.id, agent]] : []))
+  const clients = new Map(
+    claims.flatMap(({ actor: { client } }) =>
+      client ? [[client.id, client]] : []
+    )
   )
-  return [...agents.values()].map((agent) => ({
-    ...agent,
-    claims: claims.filter(({ actor }) => actor.agent?.id === agent.id),
+  return [...clients.values()].map((client) => ({
+    ...client,
+    claims: claims.filter(({ actor }) => actor.client?.id === client.id),
   }))
 }
 

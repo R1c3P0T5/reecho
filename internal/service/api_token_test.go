@@ -100,14 +100,14 @@ func TestMemberManagesOnlyOwnClients(t *testing.T) {
 			got = append(got, client.Name)
 		}
 		if !slices.Equal(got, want) {
-			t.Errorf("%s sees the agents %q, want %q", actor.user.Name, got, want)
+			t.Errorf("%s sees the clients %q, want %q", actor.user.Name, got, want)
 		}
 	}
 
 	expectClients(member, "of member")
 	expectClients(captain, "of captain", "of member")
 	if err := s.RevokeAPIToken(t.Context(), member, ofCaptain.ID); !errors.Is(err, ErrForbidden) {
-		t.Errorf("a member who revoked an agent of the captain got %v", err)
+		t.Errorf("a member who revoked a client of the captain got %v", err)
 	}
 	if err := s.RevokeAPIToken(t.Context(), captain, ofMember.ID); err != nil {
 		t.Fatal(err)
@@ -126,7 +126,7 @@ func TestClientLimitCountsActiveClientsOfMember(t *testing.T) {
 	}
 	draft := model.APIToken{TeamID: teamID, Name: "one more"}
 	if _, _, err := s.CreateAPIToken(t.Context(), captain, draft); !errors.Is(err, ErrAPITokenLimitReached) {
-		t.Errorf("an agent above the limit got %v", err)
+		t.Errorf("a client above the limit got %v", err)
 	}
 	addClient(t, s, member, draft)
 	addClient(t, s, captain, model.APIToken{TeamID: otherTeamID, Name: "laptop"})
@@ -149,7 +149,7 @@ func TestRemovalKeepsClientsOfOtherTeams(t *testing.T) {
 		t.Fatal(err)
 	}
 	if clients, err := s.APITokens(t.Context(), member, otherTeamID); err != nil || len(clients) != 1 {
-		t.Errorf("after the removal from one team the other has the agents %+v, %v", clients, err)
+		t.Errorf("after the removal from one team the other has the clients %+v, %v", clients, err)
 	}
 }
 
@@ -161,7 +161,7 @@ func TestClientCompetitionOfOtherTeamRefused(t *testing.T) {
 	_, _, err := s.CreateAPIToken(t.Context(), captain,
 		model.APIToken{TeamID: teamID, Name: "laptop", CompetitionID: &competitionID})
 	if !errors.Is(err, ErrCompetitionNotFound) {
-		t.Errorf("an agent for a competition of another team got %v", err)
+		t.Errorf("a client for a competition of another team got %v", err)
 	}
 }
 
@@ -183,7 +183,7 @@ func TestPasswordResetRevokesClients(t *testing.T) {
 	for _, id := range []string{teamID, otherTeamID} {
 		clients, err := s.APITokens(t.Context(), captain, id)
 		if err != nil || len(clients) != 1 || clients[0].Name != "of captain" {
-			t.Errorf("after the reset the agents are %+v, %v", clients, err)
+			t.Errorf("after the reset the clients are %+v, %v", clients, err)
 		}
 		events := eventsAfter(t, s, captain, id, 0)
 		if last := events[len(events)-1]; last.Type != model.EventAPITokenRevoked || last.Data["name"] != "of member" {
@@ -201,7 +201,7 @@ func TestClientRefusedDuringRequiredPasswordChange(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := s.Team(t.Context(), authenticateAPIToken(t, s, token), teamID); !errors.Is(err, ErrPasswordChangeRequired) {
-		t.Errorf("an agent whose owner must change the password got %v", err)
+		t.Errorf("a client whose owner must change the password got %v", err)
 	}
 }
 
@@ -256,19 +256,19 @@ func TestClientAndOwnerPermissionsOnObjects(t *testing.T) {
 		}
 	}
 	if _, err := s.RenewClaim(t.Context(), owner, claims["owner / laptop"].ID); !errors.Is(err, ErrForbidden) {
-		t.Errorf("an owner who renewed the claim of an agent got %v", err)
+		t.Errorf("an owner who renewed the claim of a client got %v", err)
 	}
 	for _, name := range []string{"owner", "owner / tablet"} {
 		if _, err := s.ReleaseClaim(t.Context(), laptop, claims[name].ID, ""); !errors.Is(err, ErrForbidden) {
-			t.Errorf("an agent that released the claim of %s got %v", name, err)
+			t.Errorf("a client that released the claim of %s got %v", name, err)
 		}
 	}
 	ofCaptain := clientOf(t, s, captain, teamID, "of captain")
 	if _, err := s.ReleaseClaim(t.Context(), ofCaptain, claims["owner"].ID, ""); !errors.Is(err, ErrForbidden) {
-		t.Errorf("an agent of the captain that released the claim of a member got %v", err)
+		t.Errorf("a client of the captain that released the claim of a member got %v", err)
 	}
 	if _, err := s.ReleaseClaim(t.Context(), owner, claims["owner / laptop"].ID, ""); err != nil {
-		t.Errorf("an owner who released the claim of an agent got %v", err)
+		t.Errorf("an owner who released the claim of a client got %v", err)
 	}
 
 	for _, claim := range claims {
@@ -295,7 +295,7 @@ func TestClientAndOwnerPermissionsOnObjects(t *testing.T) {
 		number := addFinding(t, s, actor, challenge.ID, "Leaks a pointer").Number
 		_, err := s.EditFinding(t.Context(), laptop, challenge.ID, number, model.FindingEdit{Version: 1, Title: new("Mine")})
 		if want := []error{ErrForbidden, ErrForbidden, nil}[i]; !errors.Is(err, want) {
-			t.Errorf("an agent that edited the finding of %s got %v, want %v", nameOf(actor.author()), err, want)
+			t.Errorf("a client that edited the finding of %s got %v, want %v", nameOf(actor.author()), err, want)
 		}
 	}
 
@@ -369,7 +369,7 @@ func TestChangesRecordClient(t *testing.T) {
 	history, err := s.ClaimHistory(t.Context(), owner, competitionID, time.Time{})
 	must(err)
 	if claimer := history.Claims[0].ClientID; claimer == nil || *claimer != laptop.apiToken.ID {
-		t.Errorf("the claim history names the agent %v", claimer)
+		t.Errorf("the claim history names the client %v", claimer)
 	}
 	for _, actor := range history.Actors {
 		if wrote := actor.LastEventAt != nil; !wrote {
@@ -377,7 +377,7 @@ func TestChangesRecordClient(t *testing.T) {
 		}
 	}
 	if len(history.Actors) != 2 {
-		t.Errorf("the claim history has the actors %+v, want the owner and the agent", history.Actors)
+		t.Errorf("the claim history has the actors %+v, want the owner and the client", history.Actors)
 	}
 	finding := challenge.Findings[0]
 	for change, author := range map[string]model.Actor{
@@ -405,7 +405,7 @@ func TestClientLimitedToCompetition(t *testing.T) {
 			t.Fatal(err)
 		}
 		if len(competitions) != wantCompetitions {
-			t.Errorf("%s the agent sees the competitions %+v, want %d", when, competitions, wantCompetitions)
+			t.Errorf("%s the client sees the competitions %+v, want %d", when, competitions, wantCompetitions)
 		}
 		ofChallenge, err := s.TeamEvents(t.Context(), laptop, teamID, outside.ID, 0, 100)
 		if err != nil {
@@ -420,7 +420,7 @@ func TestClientLimitedToCompetition(t *testing.T) {
 			}
 		}
 		if !seen["team"] || !seen[inside.CompetitionID] || seen[outside.CompetitionID] {
-			t.Errorf("%s the agent sees events of %v", when, seen)
+			t.Errorf("%s the client sees events of %v", when, seen)
 		}
 	}
 
@@ -430,7 +430,7 @@ func TestClientLimitedToCompetition(t *testing.T) {
 	}
 	expect("without its competition", 0)
 	if _, _, err := s.Challenge(t.Context(), laptop, outside.ID); !errors.Is(err, ErrNotFound) {
-		t.Errorf("without its competition the agent got %v for another one", err)
+		t.Errorf("without its competition the client got %v for another one", err)
 	}
 }
 
@@ -455,7 +455,7 @@ func TestClientCannotFinishOrReopenChallenge(t *testing.T) {
 	} {
 		_, err := s.MoveChallenge(t.Context(), laptop, challenge.ID, step.from, step.to, "Note")
 		if step.allowed && err != nil || !step.allowed && !errors.Is(err, ErrForbidden) {
-			t.Errorf("an agent moving from %s to %s got %v", step.from, step.to, err)
+			t.Errorf("a client moving from %s to %s got %v", step.from, step.to, err)
 		}
 		if step.allowed {
 			continue

@@ -62,8 +62,8 @@ export const zhTW: Text = {
     handle_taken: "這個網址名稱已被使用，請換一個。",
     version_conflict:
       "已有其他人變更過內容。請複製要保留的文字，關閉後再重新開啟。",
-    invalid_agent_expiry: "Token 的到期時間必須晚於現在。",
-    agent_limit_reached: `你在這個團隊中已有 ${maxApiTokensOfMember} 個有效的 agent token，請先撤銷一個。`,
+    invalid_token_expiry: "Token 的到期時間必須晚於現在。",
+    token_limit_reached: `你在這個團隊中已有 ${maxApiTokensOfMember} 個有效的 agent token，請先撤銷一個。`,
     competition_not_found: "團隊中已沒有這場比賽。",
     invalid_team_size: "請輸入 1 到 10000 的整數。",
     invalid_weight: "請輸入 0 到 100 的數字，最多兩位小數。",
@@ -478,9 +478,9 @@ export const zhTW: Text = {
       unnamedInviteAdded: "{actor} 建立了一個未命名的邀請",
       inviteDeleted: "{actor} 刪除了邀請 {invite}",
       unnamedInviteDeleted: "{actor} 刪除了一個未命名的邀請",
-      agentAdded: "{actor} 建立了 agent token {agent}",
-      agentRevoked: "{actor} 撤銷了自己的 agent token {agent}",
-      otherAgentRevoked: "{actor} 撤銷了 {member} 的 agent token {agent}",
+      tokenAdded: "{actor} 建立了 agent token {token}",
+      tokenRevoked: "{actor} 撤銷了自己的 agent token {token}",
+      otherTokenRevoked: "{actor} 撤銷了 {member} 的 agent token {token}",
       competitionAdded: "{actor} 新增了比賽 {competition}",
       competitionEdited: "{actor} 編輯了比賽 {competition}",
       competitionRenamed: "{actor} 把比賽名稱從 {from} 改為 {to}",
@@ -565,7 +565,7 @@ export const zhTW: Text = {
     title: "刪除這個邀請？",
     consequence: "連結會失效，已加入的成員不受影響。",
   },
-  agents: "Agent token",
+  apiTokens: "Agent token",
   noOwnApiTokens:
     "還沒有 agent token。每個 agent 用自己的 token，在一個團隊中代表你工作。",
   teamApiTokensHint:
@@ -1064,7 +1064,7 @@ export const zhTW: Text = {
     tooLong: (bytes, maxBytes) =>
       `內容太長：${bytes.toLocaleString("zh-TW")} 位元組，上限 ${maxBytes.toLocaleString("zh-TW")}。`,
   },
-  agentOf: (agent, owner) => `${owner} 的 agent ${agent}`,
+  clientOf: (client, owner) => `${owner} 的 agent ${client}`,
   timeRows: {
     now: (clock) => `現在 ${clock}`,
     end: (clock) => `結束 ${clock}`,
@@ -1076,8 +1076,8 @@ export const zhTW: Text = {
     endedClaim: (start, length) => `${start} 開始，共 ${length}`,
     workDetails: "處理詳情",
     openChallenge: "開啟題目",
-    agent: (agent) => `Agent ${agent}`,
-    agentsOf: (owner, count) => `${owner} 的 ${count} 個 agent`,
+    client: (client) => `Agent ${client}`,
+    clientsOf: (owner, count) => `${owner} 的 ${count} 個 agent`,
   },
   dashboard: {
     title: "Dashboard",

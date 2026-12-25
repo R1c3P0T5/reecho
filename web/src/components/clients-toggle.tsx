@@ -34,7 +34,7 @@ export function ClientsToggle({
         type="button"
         data-clients-toggle
         aria-expanded={isExpanded}
-        aria-label={text.agentsOf(visibleText(ownerName), count)}
+        aria-label={text.clientsOf(visibleText(ownerName), count)}
         onClick={onToggle}
         className="absolute inset-0 rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >

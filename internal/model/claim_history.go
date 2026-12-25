@@ -13,7 +13,7 @@ type ClaimRecord struct {
 	ID          string          `json:"id"`
 	ChallengeID string          `json:"challenge"`
 	UserID      string          `json:"user" doc:"The user of the actor, which is in actors"`
-	ClientID    *string         `json:"agent" doc:"The agent of the actor, null when the user claimed"`
+	ClientID    *string         `json:"client" doc:"The client of the actor, null when the user claimed"`
 	Note        string          `json:"note"`
 	Finding     *int64          `json:"finding"`
 	Minutes     int64           `json:"minutes"`

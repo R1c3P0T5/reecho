@@ -74,7 +74,7 @@ func TestSaveFlagStateChange(t *testing.T) {
 			t.Fatal(err)
 		}
 		if created || repeated.ID != flag.ID || nameOf(repeated.Actor) != "owner / laptop" {
-			t.Errorf("the repeated flag is %+v, created %t, want the one of the agent", repeated, created)
+			t.Errorf("the repeated flag is %+v, created %t, want the one of the client", repeated, created)
 		}
 		if got := stateOf(t, s, owner, challenge.ID); got != "doing" || lastSeq(t, s, owner, teamID) != before {
 			t.Errorf("a repeated flag changed the challenge, which is in %s", got)

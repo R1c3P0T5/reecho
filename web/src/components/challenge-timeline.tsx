@@ -22,7 +22,7 @@ type Props = {
   heading: ReactNode
 }
 
-/** When members and their agents worked on a challenge, and when its findings came. */
+/** When members and their clients worked on a challenge, and when its findings came. */
 export function ChallengeTimeline({ competition, challenge, heading }: Props) {
   const text = useText()
   const headingId = useId()
@@ -60,7 +60,7 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
         )
       : members
   const clientCounts = new Map(
-    members.map(({ user, agents }) => [user.id, agents.length])
+    members.map(({ user, clients }) => [user.id, clients.length])
   )
 
   return (
@@ -83,15 +83,15 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
         present={present}
         isNow={present === now}
       >
-        {shown.map(({ user, own, agents }) => (
+        {shown.map(({ user, own, clients }) => (
           <MemberRows
             key={user.id}
             name={user.name}
             claims={own.map(timedClaim)}
             clientCount={clientCounts.get(user.id)}
-            agents={agents.map((agent) => ({
-              ...agent,
-              claims: agent.claims.map(timedClaim),
+            clients={clients.map((client) => ({
+              ...client,
+              claims: client.claims.map(timedClaim),
             }))}
           />
         ))}

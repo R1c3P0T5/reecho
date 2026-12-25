@@ -10,8 +10,8 @@ export type TimedClaim = {
   /** The state of the challenge, which colors work that runs. */
   state: ChallengeState
   title: string
-  /** The agent that works, where the row is that of its owner. */
-  tokenName?: string
+  /** The client that works, where the row is that of its owner. */
+  clientName?: string
   /** Further lines about the work, after its time. */
   details: string[]
   /** The address of the challenge, where the page is not about it. */

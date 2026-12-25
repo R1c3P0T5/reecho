@@ -38,16 +38,16 @@ export function ClaimRow({
   const scale = useTimeScale()
   const own = arrangeClaims(claims, scale)
   const ownLineCount = Math.max(1, own.lineCount)
-  const agents = arrangeClaims(clientClaims, scale)
+  const clients = arrangeClaims(clientClaims, scale)
   const blocks = [
     ...own.blocks,
-    ...agents.blocks.map((block) => ({
+    ...clients.blocks.map((block) => ({
       ...block,
       line: block.line + ownLineCount,
     })),
   ]
   return (
-    <TimeRow label={label} lineCount={ownLineCount + agents.lineCount}>
+    <TimeRow label={label} lineCount={ownLineCount + clients.lineCount}>
       {note && (
         <p
           className="absolute ml-2 whitespace-nowrap bg-background text-muted-foreground tabular-nums leading-6"

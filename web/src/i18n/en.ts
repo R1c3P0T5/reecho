@@ -66,8 +66,8 @@ export const en = {
     handle_taken: "This URL name is taken. Choose another one.",
     version_conflict:
       "Someone else has changed this. Copy what you want to keep, then close this and open it again.",
-    invalid_agent_expiry: "The token must expire in the future.",
-    agent_limit_reached: `You already have ${maxApiTokensOfMember} active agent tokens in this team. Revoke one first.`,
+    invalid_token_expiry: "The token must expire in the future.",
+    token_limit_reached: `You already have ${maxApiTokensOfMember} active agent tokens in this team. Revoke one first.`,
     competition_not_found: "The team no longer has this competition.",
     invalid_team_size: "Enter a whole number from 1 to 10000.",
     invalid_weight: "Enter a number from 0 to 100 with at most two decimals.",
@@ -508,7 +508,7 @@ export const en = {
     detail:
       "Changes to the team, its members, invites, agent tokens and competitions. People and competitions appear under their current names. Challenge activity is not listed.",
     formerMember: "a former member",
-    // {actor}, {member}, {inviter}, {invite}, {agent}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
+    // {actor}, {member}, {inviter}, {invite}, {token}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
     sentences: {
       teamCreated: "{actor} created the team {to}",
       teamRenamed: "{actor} renamed the team from {from} to {to}",
@@ -529,9 +529,9 @@ export const en = {
       unnamedInviteAdded: "{actor} created an invite without a name",
       inviteDeleted: "{actor} deleted the invite {invite}",
       unnamedInviteDeleted: "{actor} deleted an invite without a name",
-      agentAdded: "{actor} created the agent token {agent}",
-      agentRevoked: "{actor} revoked their agent token {agent}",
-      otherAgentRevoked: "{actor} revoked the agent token {agent} of {member}",
+      tokenAdded: "{actor} created the agent token {token}",
+      tokenRevoked: "{actor} revoked their agent token {token}",
+      otherTokenRevoked: "{actor} revoked the agent token {token} of {member}",
       competitionAdded: "{actor} added the competition {competition}",
       competitionEdited: "{actor} edited the competition {competition}",
       competitionRenamed: "{actor} renamed the competition from {from} to {to}",
@@ -623,7 +623,7 @@ export const en = {
     title: "Delete this invite?",
     consequence: "Its link stops working. Members who already joined stay.",
   },
-  agents: "Agent tokens",
+  apiTokens: "Agent tokens",
   noOwnApiTokens:
     "No agent tokens. An agent works in one team for you, with a token of its own.",
   teamApiTokensHint:
@@ -1156,7 +1156,7 @@ export const en = {
     tooLong: (bytes: number, maxBytes: number) =>
       `Too long: ${bytes.toLocaleString("en")} bytes. Use at most ${maxBytes.toLocaleString("en")}.`,
   },
-  agentOf: (agent: string, owner: string) => `${agent}, agent of ${owner}`,
+  clientOf: (client: string, owner: string) => `${client}, agent of ${owner}`,
   timeRows: {
     now: (clock: string) => `Now ${clock}`,
     end: (clock: string) => `End ${clock}`,
@@ -1171,8 +1171,8 @@ export const en = {
       `From ${start} for ${length}`,
     workDetails: "Work details",
     openChallenge: "Open challenge",
-    agent: (agent: string) => `Agent ${agent}`,
-    agentsOf: (owner: string, count: number) =>
+    client: (client: string) => `Agent ${client}`,
+    clientsOf: (owner: string, count: number) =>
       count === 1 ? `1 agent of ${owner}` : `${count} agents of ${owner}`,
   },
   dashboard: {

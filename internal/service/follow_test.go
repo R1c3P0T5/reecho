@@ -81,10 +81,10 @@ func TestClientStreamLimitedByToken(t *testing.T) {
 		}
 	}
 	if !seen[inside.CompetitionID] || seen[outside.CompetitionID] {
-		t.Errorf("the agent follows the events of %v", seen)
+		t.Errorf("the client follows the events of %v", seen)
 	}
 	if !errors.Is(ended, ErrNotFound) {
-		t.Errorf("the stream of a revoked agent ended with %v", ended)
+		t.Errorf("the stream of a revoked client ended with %v", ended)
 	}
 }
 
@@ -163,10 +163,10 @@ func TestStreamLimitPerActor(t *testing.T) {
 		stops = append(stops, stop)
 	}
 	if _, err := follow(laptop); !errors.Is(err, ErrTooManyStreams) {
-		t.Errorf("stream %d of the agent got %v", maxStreamsOfActor+1, err)
+		t.Errorf("stream %d of the client got %v", maxStreamsOfActor+1, err)
 	}
 	if _, err := follow(captain); err != nil {
-		t.Errorf("the owner of an agent with %d streams got %v", maxStreamsOfActor, err)
+		t.Errorf("the owner of a client with %d streams got %v", maxStreamsOfActor, err)
 	}
 	stops[0]()
 	if _, err := follow(laptop); err != nil {

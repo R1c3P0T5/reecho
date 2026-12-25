@@ -63,7 +63,7 @@ func authenticateAPIToken(s *service.Service) func(http.Handler) http.Handler {
 			}
 			if !actor.LoggedIn() {
 				w.Header().Set("WWW-Authenticate", "Bearer")
-				writeError(w, newError(http.StatusUnauthorized, "send the token of an agent as Authorization: Bearer TOKEN"))
+				writeError(w, newError(http.StatusUnauthorized, "send an API token as Authorization: Bearer TOKEN"))
 				return
 			}
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), actorKey{}, actor)))

@@ -122,7 +122,7 @@ func TestToolsIsolateTeams(t *testing.T) {
 		}
 		if answer, refused := callTool(t, reader, c.tool, arguments); refused != c.writes ||
 			refused && !strings.HasPrefix(answer, "action_not_allowed: this agent") {
-			t.Errorf("%s: read-only agent got %s", c.tool, answer)
+			t.Errorf("%s: read-only client got %s", c.tool, answer)
 		}
 
 		answer := mustCallTool(t, client, c.tool, arguments)
@@ -344,7 +344,7 @@ func TestIsOwnMarksOnlyChangesOfTheClient(t *testing.T) {
 	}
 	for _, kind := range []string{"expires_at", "based_on", "undone_at", "summary", "text"} {
 		if counts[kind+" true"] == 0 || counts[kind+" false"] == 0 {
-			t.Errorf("no object with %s of both the agent and its owner, only %v", kind, counts)
+			t.Errorf("no object with %s of both the client and its owner, only %v", kind, counts)
 		}
 	}
 }

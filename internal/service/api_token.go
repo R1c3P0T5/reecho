@@ -20,7 +20,7 @@ const (
 
 var (
 	ErrInvalidAPITokenExpiry = errors.New("the token must expire in the future, before the year 10000")
-	ErrAPITokenLimitReached  = fmt.Errorf("a member can have at most %d active agents in a team", maxAPITokensOfMember)
+	ErrAPITokenLimitReached  = fmt.Errorf("a member can have at most %d active API tokens in a team", maxAPITokensOfMember)
 	ErrCompetitionNotFound   = errors.New("the team has no such competition")
 )
 
@@ -52,7 +52,7 @@ func (s *Service) CreateAPIToken(
 			return err
 		}
 		return recordAPIToken(tx, actor, apiToken, model.EventAPITokenAdded, model.EventData{
-			"agent": apiToken.ID, "name": apiToken.Name, "read_only": apiToken.ReadOnly, "expires_at": apiToken.ExpiresAt,
+			"token": apiToken.ID, "name": apiToken.Name, "read_only": apiToken.ReadOnly, "expires_at": apiToken.ExpiresAt,
 		})
 	})
 	return apiToken, token, err
@@ -141,7 +141,7 @@ func revokeAPIToken(tx *store.Tx, actor Actor, apiToken model.APIToken) error {
 		return err
 	}
 	return recordAPIToken(tx, actor, apiToken, model.EventAPITokenRevoked, model.EventData{
-		"agent": apiToken.ID, "name": apiToken.Name, "owner": apiToken.Owner.ID,
+		"token": apiToken.ID, "name": apiToken.Name, "owner": apiToken.Owner.ID,
 	})
 }
 
@@ -170,7 +170,7 @@ func (s *Service) AuthenticateAPIToken(ctx context.Context, token, address strin
 	}
 	err = s.write(ctx, func(tx *store.Tx) error { return tx.SetAPITokenUsed(actor.apiToken.ID) })
 	if err != nil && !errors.Is(err, context.Canceled) {
-		log.Warn("agent", "record use of agent %s failed, %v", actor.apiToken.ID, err)
+		log.Warn("api_token", "record use of API token %s failed, %v", actor.apiToken.ID, err)
 	}
 	return actor, nil
 }

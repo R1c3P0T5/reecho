@@ -25,7 +25,7 @@ var (
 	ErrInvalidVerdictNote  = fmt.Errorf(
 		"the note must have at most %d characters and no line breaks or control characters", maxVerdictNoteCharacters)
 	ErrUndoNotAllowed = fmt.Errorf(
-		"a verdict can be undone only by its actor or the owner of that agent, within %d minutes, "+
+		"a verdict can be undone only by its actor or the owner of that client, within %d minutes, "+
 			"before the next change or comment on the finding, and while the original of the duplicate that it restores is not a duplicate itself",
 		verdictUndoWindow/time.Minute)
 )

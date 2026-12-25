@@ -14,7 +14,7 @@ func TestChallengeNewsOfOtherTeamNotFound(t *testing.T) {
 	s.EventsReceived(intruder, challenge.ID, 0, 1)
 	addFinding(t, s, captain, challenge.ID, "Leaks libc")
 	if news, err := s.ChallengeNews(t.Context(), intruder, challenge.ID, 5); !errors.Is(err, ErrNotFound) || len(news.Events) > 0 {
-		t.Errorf("an agent of another team got %d events and %v", len(news.Events), err)
+		t.Errorf("a client of another team got %d events and %v", len(news.Events), err)
 	}
 }
 
@@ -35,7 +35,7 @@ func TestPositionsForgottenOnRevocation(t *testing.T) {
 		t.Fatal(err)
 	}
 	if left := len(s.seen.clients); left != 0 {
-		t.Errorf("%d agents without a working token keep positions", left)
+		t.Errorf("%d clients without a working token keep positions", left)
 	}
 }
 
@@ -45,7 +45,7 @@ func TestPositionsBounded(t *testing.T) {
 		positions.advance("busy", fmt.Sprint(i), 0, i+1)
 	}
 	if held := len(positions.clients["busy"].challenges); held != maxPositionedChallenges {
-		t.Errorf("an agent has %d positions, want %d", held, maxPositionedChallenges)
+		t.Errorf("a client has %d positions, want %d", held, maxPositionedChallenges)
 	}
 	if _, known := positions.of("busy", fmt.Sprint(maxPositionedChallenges+4)); !known {
 		t.Error("the newest position is gone")
@@ -55,9 +55,9 @@ func TestPositionsBounded(t *testing.T) {
 		positions.advanceAll("busy", 0, 1)
 	}
 	if held := len(positions.clients); held != maxPositionedClients {
-		t.Errorf("%d agents have positions, want %d", held, maxPositionedClients)
+		t.Errorf("%d clients have positions, want %d", held, maxPositionedClients)
 	}
 	if _, known := positions.of("busy", fmt.Sprint(maxPositionedChallenges+4)); !known {
-		t.Error("an agent in use lost its positions")
+		t.Error("a client in use lost its positions")
 	}
 }

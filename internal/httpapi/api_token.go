@@ -13,7 +13,7 @@ import (
 type createAPITokenInput struct {
 	TeamID string `path:"team"`
 	Body   struct {
-		Name          string     `json:"name" doc:"Shown next to the name of the owner on every change that the agent makes"`
+		Name          string     `json:"name" doc:"Shown next to the name of the owner on every change made with the token"`
 		ReadOnly      bool       `json:"read_only,omitempty"`
 		CompetitionID *string    `json:"competition,omitempty" doc:"The only competition that the token reaches, every one when absent"`
 		ExpiresAt     *time.Time `json:"expires_at,omitempty" doc:"The token does not expire when absent"`
@@ -34,30 +34,30 @@ type apiTokensOutput struct {
 }
 
 type apiTokenInput struct {
-	APITokenID string `path:"agent"`
+	APITokenID string `path:"token"`
 }
 
 func (v v1) registerAPITokens(api huma.API) {
 	huma.Register(api, huma.Operation{
-		OperationID: "list-agents",
+		OperationID: "list-tokens",
 		Method:      http.MethodGet,
-		Path:        "/teams/{team}/agents",
-		Summary:     "List the user's own agents in a team, or those of every member as a captain",
+		Path:        "/teams/{team}/tokens",
+		Summary:     "List the user's own API tokens in a team, or those of every member as a captain",
 		Errors:      teamErrors,
 	}, v.apiTokens)
 	huma.Register(api, huma.Operation{
-		OperationID:   "create-agent",
+		OperationID:   "create-token",
 		Method:        http.MethodPost,
-		Path:          "/teams/{team}/agents",
-		Summary:       "Create an agent and show its token once",
+		Path:          "/teams/{team}/tokens",
+		Summary:       "Create an API token and show its secret once",
 		DefaultStatus: http.StatusCreated,
 		Errors:        append([]int{http.StatusConflict}, teamErrors...),
 	}, v.createAPIToken)
 	huma.Register(api, huma.Operation{
-		OperationID: "revoke-agent",
+		OperationID: "revoke-token",
 		Method:      http.MethodDelete,
-		Path:        "/agents/{agent}",
-		Summary:     "Revoke the token of the user's own agent, or of any agent as a captain",
+		Path:        "/tokens/{token}",
+		Summary:     "Revoke the user's own API token, or any API token as a captain",
 		Errors:      teamErrors,
 	}, v.revokeAPIToken)
 }

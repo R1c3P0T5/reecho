@@ -25,7 +25,7 @@ func TestClientRefusedOnAccountRoutes(t *testing.T) {
 		"PUT /me/notifications/read":   `{"up_to":1}`,
 	} {
 		if status, answer := s.callAs(t, ofAdministrator, route, body); status != http.StatusForbidden {
-			t.Errorf("%s: agent of the administrator got %d %s, want 403", route, status, answer)
+			t.Errorf("%s: client of the administrator got %d %s, want 403", route, status, answer)
 		}
 	}
 }
