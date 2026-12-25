@@ -60,7 +60,7 @@ export function ApiTokenForm({ teams, onSubmit }: Props) {
       }),
     {
       invalid_title: "name",
-      invalid_agent_expiry: "days",
+      invalid_token_expiry: "days",
       competition_not_found: "competition",
     }
   )

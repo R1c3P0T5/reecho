@@ -16,9 +16,9 @@ function byRecency(
 }
 
 export const rowCount = (members: Member[]) =>
-  members.reduce((rows, { agents }) => rows + 1 + agents.length, 0)
+  members.reduce((rows, { clients }) => rows + 1 + clients.length, 0)
 
-/** The members and agents that fit the rows. A member stands above their agents. */
+/** The members and clients that fit the rows. A member stands above their clients. */
 export function shortenMembers(
   members: Member[],
   most: number,
@@ -26,19 +26,19 @@ export function shortenMembers(
   end: (claim: Claim) => number
 ) {
   const compare = byRecency(isRunning, end)
-  const claimsOf = ({ own, agents }: Member) => [
+  const claimsOf = ({ own, clients }: Member) => [
     ...own,
-    ...agents.flatMap(({ claims }) => claims),
+    ...clients.flatMap(({ claims }) => claims),
   ]
   let room = most
   return members
     .toSorted((a, b) => compare(claimsOf(a), claimsOf(b)))
     .flatMap((member) => {
       if (room === 0) return []
-      const agents = member.agents
+      const clients = member.clients
         .toSorted((a, b) => compare(a.claims, b.claims))
         .slice(0, room - 1)
-      room -= 1 + agents.length
-      return { ...member, agents }
+      room -= 1 + clients.length
+      return { ...member, clients }
     })
 }

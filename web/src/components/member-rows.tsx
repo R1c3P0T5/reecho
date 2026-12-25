@@ -8,7 +8,7 @@ import { useText } from "@/i18n/language"
 import type { TimedClaim } from "@/timed-claim"
 import { visibleText } from "@/visible-text"
 
-/** The rows of more agents are collapsed at first. */
+/** The rows of more clients are collapsed at first. */
 const maxExpandedClients = 5
 
 type ActorWork = {
@@ -21,26 +21,26 @@ type ActorWork = {
 export type ClientWork = ActorWork & { id: string }
 
 type Props = ActorWork & {
-  agents?: ClientWork[]
+  clients?: ClientWork[]
   /** Also those that have no row here. */
   clientCount?: number
 }
 
-/** The work of a member, and of each of their agents below. */
+/** The work of a member, and of each of their clients below. */
 export function MemberRows({
   name,
   claims,
   note,
-  agents = [],
-  clientCount = agents.length,
+  clients = [],
+  clientCount = clients.length,
 }: Props) {
   const text = useText()
   const [expandedByUser, setExpandedByUser] = useState<boolean>()
-  const isExpanded = expandedByUser ?? agents.length <= maxExpandedClients
-  const running = agents.flatMap((agent) =>
-    agent.claims
+  const isExpanded = expandedByUser ?? clients.length <= maxExpandedClients
+  const running = clients.flatMap((client) =>
+    client.claims
       .filter(({ isRunning }) => isRunning)
-      .map((claim) => ({ ...claim, tokenName: agent.name }))
+      .map((claim) => ({ ...claim, clientName: client.name }))
   )
   return (
     <li>
@@ -48,7 +48,7 @@ export function MemberRows({
         label={
           <div className="flex gap-2">
             <MemberLabel name={name} />
-            {agents.length > 0 && (
+            {clients.length > 0 && (
               <ClientsToggle
                 ownerName={name}
                 count={clientCount}
@@ -56,7 +56,7 @@ export function MemberRows({
                 onToggle={() => setExpandedByUser(!isExpanded)}
               />
             )}
-            {agents.length > 0 && isExpanded && <BranchStart />}
+            {clients.length > 0 && isExpanded && <BranchStart />}
           </div>
         }
         actorName={name}
@@ -64,25 +64,25 @@ export function MemberRows({
         clientClaims={isExpanded ? [] : running}
         note={note}
       />
-      {agents.length > 0 && isExpanded && (
+      {clients.length > 0 && isExpanded && (
         <ul
           data-nested
           className="col-span-full grid grid-cols-subgrid *:col-span-full *:grid *:grid-cols-subgrid"
         >
-          {agents.map((agent) => (
-            <li key={agent.id} className="group/agent">
+          {clients.map((client) => (
+            <li key={client.id} className="group/client">
               <ClaimRow
                 label={
                   <div className="pl-5">
-                    <ClientLabel name={agent.name} />
+                    <ClientLabel name={client.name} />
                   </div>
                 }
-                actorName={text.agentOf(
-                  visibleText(agent.name),
+                actorName={text.clientOf(
+                  visibleText(client.name),
                   visibleText(name)
                 )}
-                claims={agent.claims}
-                note={agent.note}
+                claims={client.claims}
+                note={client.note}
               />
             </li>
           ))}

@@ -12,14 +12,14 @@ import { type TimedClaim, timesOfClaim } from "@/timed-claim"
 
 type Props = { history: MemberHistory; now: number; isOver: boolean }
 
-/** The claims of a member and their agents, or the time since the last activity of each. */
+/** The claims of a member and their clients, or the time since the last activity of each. */
 export function MemberHistoryRows({ history, now, isOver }: Props) {
   const text = useText()
   const viewer = useViewer()
 
   function timedClaim({ claim, challenge }: ChallengeClaim): TimedClaim {
     const times = timesOfClaim(claim, now)
-    const isOwn = claim.user === viewer.id && !claim.agent
+    const isOwn = claim.user === viewer.id && !claim.client
     return {
       ...times,
       claim,
@@ -38,7 +38,9 @@ export function MemberHistoryRows({ history, now, isOver }: Props) {
   }
   const isIdle = ({ claims }: ActorHistory) =>
     !isOver && !claims.some(({ claim }) => timesOfClaim(claim, now).isRunning)
-  const workingClients = history.agents.filter((agent) => !isIdle(agent)).length
+  const workingClients = history.clients.filter(
+    (client) => !isIdle(client)
+  ).length
 
   return (
     <MemberRows
@@ -53,12 +55,12 @@ export function MemberHistoryRows({ history, now, isOver }: Props) {
           />
         )
       }
-      agents={history.agents.map((agent) => ({
-        id: agent.id,
-        name: agent.name,
-        claims: agent.claims.map(timedClaim),
-        note: isIdle(agent) && (
-          <IdleTime lastActivityAt={agent.lastActivityAt} />
+      clients={history.clients.map((client) => ({
+        id: client.id,
+        name: client.name,
+        claims: client.claims.map(timedClaim),
+        note: isIdle(client) && (
+          <IdleTime lastActivityAt={client.lastActivityAt} />
         ),
       }))}
     />

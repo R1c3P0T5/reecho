@@ -48,7 +48,7 @@ type PageRequests = (
 const requestsByPath: Record<string, PageRequests> = {
   "/": (page, _, { teams }) =>
     Promise.all(teams.map(({ id }) => page.request(getCompetitions, id))),
-  "/settings/agents": async (page, _, { teams }) => {
+  "/settings/tokens": async (page, _, { teams }) => {
     if (teams.length === 0) return
     await page.request(getApiTokensOfTeams, teams.map(({ id }) => id).join(" "))
   },

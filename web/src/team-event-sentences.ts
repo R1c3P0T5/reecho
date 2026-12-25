@@ -48,19 +48,19 @@ export function describeTeamEvent(
         sentences: [data.name ? "inviteDeleted" : "unnamedInviteDeleted"],
         names: { ...names, invite: data.name },
       }
-    case "agent_added":
+    case "token_added":
       return {
-        sentences: ["agentAdded"],
-        names: { ...names, agent: data.name },
+        sentences: ["tokenAdded"],
+        names: { ...names, token: data.name },
       }
-    case "agent_revoked":
+    case "token_revoked":
       return {
         sentences: [
-          data.owner === actor.user?.id ? "agentRevoked" : "otherAgentRevoked",
+          data.owner === actor.user?.id ? "tokenRevoked" : "otherTokenRevoked",
         ],
         names: {
           ...names,
-          agent: data.name,
+          token: data.name,
           member: users.get(data.owner ?? ""),
         },
       }

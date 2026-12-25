@@ -108,7 +108,7 @@ func TestUploadWithSameNameAddsVersion(t *testing.T) {
 	// The first content again is a change from the second.
 	third := mustAddFile(t, s, client, challenge.ID, model.SourceChallenge, "solve.py", "one")
 	if second.ID != first.ID || third.ID != first.ID || len(third.Versions) != 3 || third.Source != model.SourceTeam {
-		t.Errorf("uploads of one name by a person and an agent became %+v, want three versions of one file of the team", third)
+		t.Errorf("uploads of one name by a person and a client became %+v, want three versions of one file of the team", third)
 	}
 	for version, want := range []string{"one", "two", "one"} {
 		if got, err := contentOf(t, s, captain, first.ID, int64(version+1)); got != want || err != nil {

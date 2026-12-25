@@ -16,9 +16,9 @@ type Props = {
   className?: string
 }
 
-const iconOf = ({ agent, system }: EventActor) => {
+const iconOf = ({ client, system }: EventActor) => {
   if (system) return CableIcon
-  return agent ? BotIcon : UserIcon
+  return client ? BotIcon : UserIcon
 }
 
 /** Who wrote something, and when. */

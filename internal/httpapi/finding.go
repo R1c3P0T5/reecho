@@ -97,7 +97,7 @@ func (v v1) registerFindings(api huma.API) {
 		OperationID: "undo-verdict",
 		Method:      http.MethodPost,
 		Path:        "/challenges/{challenge}/findings/{finding}/verdicts/{verdict}/undo",
-		Summary:     "Undo the verdict of the actor or their agent that is the last change of a finding, shortly after giving it",
+		Summary:     "Undo the verdict of the actor or their client that is the last change of a finding, shortly after giving it",
 		Errors:      challengeWriteErrors,
 	}, v.undoVerdict)
 }

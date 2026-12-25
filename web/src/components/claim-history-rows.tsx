@@ -29,14 +29,14 @@ export function ClaimHistoryRows({
   useMatchingTeamEvents(
     competition.team,
     (event) =>
-      changesBoard(event, competition.id) || event.type === "agent_added",
+      changesBoard(event, competition.id) || event.type === "token_added",
     onRefresh,
     (seq) => history.cursor >= seq
   )
   const clock = useNow()
   const members = memberHistories(history, challenges)
   const claims = members
-    .flatMap(({ agents, ...member }) => [member, ...agents])
+    .flatMap(({ clients, ...member }) => [member, ...clients])
     .flatMap(({ claims }) => claims.map(({ claim }) => claim))
   // The clock can lag behind work that just started.
   const now = Math.max(

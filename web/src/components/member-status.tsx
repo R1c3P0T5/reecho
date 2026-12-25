@@ -27,7 +27,7 @@ export function MemberStatus({
   )
 }
 
-/** The time since the last activity of a member or an agent. */
+/** The time since the last activity of a member or a client. */
 export function IdleTime({ lastActivityAt }: Pick<Props, "lastActivityAt">) {
   const text = useText().dashboard
   const { language } = useLanguage()

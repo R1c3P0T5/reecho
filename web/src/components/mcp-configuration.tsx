@@ -3,7 +3,7 @@ import { useId } from "react"
 import { CodeBlock } from "@/components/code-block"
 import { useText } from "@/i18n/language"
 
-/** Connects an MCP client to this server with the token of an agent. */
+/** Connects an MCP client to this server with the token of a client. */
 export function McpConfiguration({ token }: { token: string }) {
   const text = useText().mcpConfiguration
   const headingId = useId()

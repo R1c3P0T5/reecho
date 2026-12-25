@@ -46,9 +46,9 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},
-	{route: "GET /teams/{team}/agents", noClients: true},
-	{route: "POST /teams/{team}/agents", body: `{"name":"laptop"}`, noClients: true},
-	{route: "DELETE /agents/{agent}", noClients: true},
+	{route: "GET /teams/{team}/tokens", noClients: true},
+	{route: "POST /teams/{team}/tokens", body: `{"name":"laptop"}`, noClients: true},
+	{route: "DELETE /tokens/{token}", noClients: true},
 	{route: "PUT /challenges/{challenge}/assignees/{user}", noClients: true},
 	{route: "DELETE /challenges/{challenge}/assignees/{user}", noClients: true},
 	{route: "POST /challenges/{challenge}/claims", body: `{"note":"Leak libc"}`},
@@ -140,7 +140,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/flags", `{"text":"Others flag"}`, nil)
 	s.must(t, s.admin, "PUT /challenges/"+otherChallenge.ID+"/writeup", `{"version":0,"text":"Others solved it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/attachments", uploadForm("Others notes", "Others content", ""), nil)
-	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
+	s.must(t, s.admin, "POST /teams/"+other.ID+"/tokens", `{"name":"Others laptop"}`, nil)
 	s.otherTeamClient = s.addClient(t, s.captain, other.ID, `{"name":"Others tablet"}`)
 	ctfd := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Synced web", Category: "web", Value: 100, Description: "Log in."})
 	t.Cleanup(ctfd.Close)
@@ -177,14 +177,14 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/flags", `{"text":"EOF{first}"}`, &flag)
 	s.must(t, s.member, "PUT /challenges/"+challenge.ID+"/state", `{"from":"review","to":"doing"}`, nil)
 	var client model.APIToken
-	s.must(t, s.member, "POST /teams/"+team.ID+"/agents", `{"name":"laptop"}`, &client)
+	s.must(t, s.member, "POST /teams/"+team.ID+"/tokens", `{"name":"laptop"}`, &client)
 	var attachment model.Attachment
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/attachments", uploadForm("notes.txt", "Leak first", ""), &attachment)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
-		"{finding}", "1", "{verdict}", "3", "{agent}", client.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
+		"{finding}", "1", "{verdict}", "3", "{token}", client.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
 		"{attachment}", attachment.ID, "{version}", "1",
 	)
 	return s
@@ -208,7 +208,7 @@ func (s teamServer) invite(t *testing.T, by *http.Cookie, teamID string, uses in
 func (s teamServer) addClient(t *testing.T, by *http.Cookie, teamID, body string) string {
 	t.Helper()
 	var client createdAPIToken
-	s.must(t, by, "POST /teams/"+teamID+"/agents", body, &client)
+	s.must(t, by, "POST /teams/"+teamID+"/tokens", body, &client)
 	return "Bearer " + client.Token
 }
 
@@ -257,7 +257,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 	t.Helper()
 	var seen strings.Builder
 	for _, path := range []string{
-		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/agents",
+		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/tokens",
 		"/teams/{team}/competitions", "/teams/{team}/events",
 		"/challenges/{challenge}", "/challenges/{challenge}/findings/1/revisions",
 		"/challenges/{challenge}/flags", "/challenges/{challenge}/writeup",
@@ -314,11 +314,11 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 			want = http.StatusOK
 		}
 		if status, answer := s.callAs(t, request{authorization: s.readOnlyClient}, route, r.body); status != want {
-			t.Errorf("%s: read-only agent got %d %s, want %d", r.route, status, answer, want)
+			t.Errorf("%s: read-only client got %d %s, want %d", r.route, status, answer, want)
 		}
 		if r.captainOnly || r.noClients {
 			if status, _ := s.callAs(t, request{authorization: s.client}, route, r.body); status != http.StatusForbidden {
-				t.Errorf("%s: agent got %d, want 403", r.route, status)
+				t.Errorf("%s: client got %d, want 403", r.route, status)
 			}
 		}
 		status, answer := s.call(t, allowed, route, r.body)

@@ -4,7 +4,7 @@ import type { TeamEvent, TeamEventType } from "@/team-streams"
 /** They name no competition, but end claims and assignments. */
 const memberEvents: readonly TeamEventType[] = [
   "member_changed",
-  "agent_revoked",
+  "token_revoked",
 ]
 
 // Any other type counts, because a newer server can send one that is not known here.

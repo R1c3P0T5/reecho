@@ -14,7 +14,7 @@ const maxShown = 8
 
 type Props = { challenges: Challenge[]; userId: string }
 
-/** The unfinished challenges that a member or an agent of theirs works on, then those assigned to the member. */
+/** The unfinished challenges that a member or a client of theirs works on, then those assigned to the member. */
 export function OwnChallenges({ challenges, userId }: Props) {
   const text = useText()
   const now = useNow()
@@ -64,9 +64,9 @@ export function OwnChallenges({ challenges, userId }: Props) {
   )
 }
 
-/** Names the agents where the member does not work on the challenge as well. */
+/** Names the clients where the member does not work on the challenge as well. */
 function describeClientWork(claims: Claim[], text: Text) {
-  const agents = claims.flatMap(({ actor: { agent } }) => agent?.name ?? [])
-  if (agents.length === 0 || agents.length < claims.length) return
-  return text.clientsAtWork(agents.join(text.listSeparator))
+  const clients = claims.flatMap(({ actor: { client } }) => client?.name ?? [])
+  if (clients.length === 0 || clients.length < claims.length) return
+  return text.clientsAtWork(clients.join(text.listSeparator))
 }

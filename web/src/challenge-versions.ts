@@ -9,7 +9,7 @@ function seenWithOwn(
 ) {
   let last = seen
   for (const { version, actor } of versions.toReversed()) {
-    const isOwn = actor.user?.id === userId && !actor.agent
+    const isOwn = actor.user?.id === userId && !actor.client
     if (version === last + 1 && isOwn) last = version
   }
   return last

@@ -17,7 +17,7 @@ const (
 	maxStreamsOfActor = 32
 )
 
-var ErrTooManyStreams = fmt.Errorf("an account or an agent can follow at most %d event streams at once", maxStreamsOfActor)
+var ErrTooManyStreams = fmt.Errorf("an account or a client can follow at most %d event streams at once", maxStreamsOfActor)
 
 // FollowTeam yields the events after since or, for nil, after the last one, and an empty batch every heartbeatInterval.
 func (s *Service) FollowTeam(

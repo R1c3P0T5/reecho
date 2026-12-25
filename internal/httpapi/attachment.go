@@ -57,7 +57,7 @@ func (v v1) registerAttachments(api huma.API) {
 			"Nothing is added when the current version has the same content. " +
 			"The source is team unless a person chooses challenge, for a file from the organizers. " +
 			"A file can have 100 MiB, and the files of a team 10 GiB together. " +
-			"An account and its agents can have 8 uploads in progress, and a further one is answered with 429.",
+			"An account and its clients can have 8 uploads in progress, and a further one is answered with 429.",
 		Responses: map[string]*huma.Response{
 			"200": uploaded("The current version has this content already"),
 			"201": uploaded("Created"),

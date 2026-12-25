@@ -14,7 +14,7 @@ import { useText } from "@/i18n/language"
 
 const shownAtFirst = 5
 
-/** The most relevant flags, and the others on request, because an agent can save many guesses. */
+/** The most relevant flags, and the others on request, because a client can save many guesses. */
 export function FlagList({ challenge }: { challenge: FullChallenge }) {
   const text = useText()
   const { id, flags, findings } = challenge

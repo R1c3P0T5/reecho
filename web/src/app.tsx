@@ -120,7 +120,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                     element={<PreferencesPage />}
                   />
                   <Route
-                    path="settings/agents"
+                    path="settings/tokens"
                     element={<ApiTokensPage user={user} />}
                   />
                   <Route

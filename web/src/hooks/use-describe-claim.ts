@@ -5,7 +5,7 @@ import { useLanguage, useText } from "@/i18n/language"
 import type { TimedClaim } from "@/timed-claim"
 import { visibleText } from "@/visible-text"
 
-/** Gives the title, the state, the agent, the time and the details of the work as lines. */
+/** Gives the title, the state, the client, the time and the details of the work as lines. */
 export function useDescribeClaim() {
   const { timeRows: text, states } = useText()
   const { language } = useLanguage()
@@ -14,7 +14,7 @@ export function useDescribeClaim() {
   return ({
     title,
     state,
-    tokenName,
+    clientName,
     details,
     start,
     end,
@@ -28,9 +28,9 @@ export function useDescribeClaim() {
     const time = isRunning
       ? text.runningClaim(from, length)
       : text.endedClaim(from, length)
-    const agent = tokenName ? text.agent(tokenName) : ""
+    const client = clientName ? text.client(clientName) : ""
     // The state colors only work that runs.
-    return [title, isRunning ? states[state] : "", agent, time, ...details]
+    return [title, isRunning ? states[state] : "", client, time, ...details]
       .filter(Boolean)
       .map(visibleText)
   }

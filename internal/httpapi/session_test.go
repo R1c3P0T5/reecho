@@ -39,7 +39,7 @@ func TestSessionsAreOfTheirUserOnly(t *testing.T) {
 	}
 	for _, route := range []string{"GET /me/sessions", "DELETE /me/sessions/" + own[1], "DELETE /me/sessions"} {
 		if status, answer := s.callAs(t, request{authorization: s.client}, route, ""); status != http.StatusForbidden {
-			t.Errorf("the agent of the captain got %d %s for %s", status, answer, route)
+			t.Errorf("the client of the captain got %d %s for %s", status, answer, route)
 		}
 	}
 	if left := s.sessionsOf(t, s.member); len(left) != 3 {

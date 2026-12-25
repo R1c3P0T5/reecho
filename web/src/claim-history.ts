@@ -40,7 +40,7 @@ export const hoursShownAtFirst = (
 export type ChallengeClaim = { claim: ClaimRecord; challenge: Challenge }
 
 export type ActorHistory = {
-  /** The ID of the agent, or of the user without one. */
+  /** The ID of the client, or of the user without one. */
   id: string
   name: string
   /** Null without any activity. */
@@ -49,7 +49,7 @@ export type ActorHistory = {
   claims: ChallengeClaim[]
 }
 
-export type MemberHistory = ActorHistory & { agents: ActorHistory[] }
+export type MemberHistory = ActorHistory & { clients: ActorHistory[] }
 
 /** One entry for each member, and for each former member with a claim in the history. */
 export function memberHistories(
@@ -58,7 +58,7 @@ export function memberHistories(
 ): MemberHistory[] {
   const claimsByActor = groupBy(
     challengeClaims(history, challenges),
-    ({ claim }) => claim.agent ?? claim.user
+    ({ claim }) => claim.client ?? claim.user
   )
   function actorHistory(
     { id, name }: Actor["user"],
@@ -73,14 +73,14 @@ export function memberHistories(
   }
   const actorsByUser = groupBy(history.actors, ({ actor }) => actor.user.id)
   return [...actorsByUser.values()].map((group) => {
-    // A former member can be missing beside their agent.
-    const member = group.find(({ actor }) => !actor.agent)
-    const agents = group.flatMap(({ actor, last_event_at }) =>
-      actor.agent ? [actorHistory(actor.agent, last_event_at)] : []
+    // A former member can be missing beside their client.
+    const member = group.find(({ actor }) => !actor.client)
+    const clients = group.flatMap(({ actor, last_event_at }) =>
+      actor.client ? [actorHistory(actor.client, last_event_at)] : []
     )
     return {
       ...actorHistory(group[0].actor.user, member?.last_event_at),
-      agents: agents.sort((one, other) => one.name.localeCompare(other.name)),
+      clients: clients.sort((one, other) => one.name.localeCompare(other.name)),
     }
   })
 }
@@ -98,7 +98,7 @@ function challengeClaims(
         ...claim,
         challenge: challenge.id,
         user: actor.user.id,
-        agent: actor.agent?.id ?? null,
+        client: actor.client?.id ?? null,
         end_reason: null,
       }))
   )

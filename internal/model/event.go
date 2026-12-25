@@ -27,8 +27,8 @@ const (
 	EventFlagJudged         EventType = "flag_judged"
 	EventAttachmentAdded    EventType = "attachment_added"
 	EventWriteupUpdated     EventType = "writeup_updated"
-	EventAPITokenAdded      EventType = "agent_added"
-	EventAPITokenRevoked    EventType = "agent_revoked"
+	EventAPITokenAdded      EventType = "token_added"
+	EventAPITokenRevoked    EventType = "token_revoked"
 	EventMemberChanged      EventType = "member_changed"
 	EventCompetitionChanged EventType = "competition_changed"
 	EventCTFdSourceChanged  EventType = "ctfd_source_changed"
@@ -63,7 +63,7 @@ type Event struct {
 // Actor is a user, or the system that made the change without one.
 type Actor struct {
 	User   UserIdentity `json:"user,omitzero"`
-	Client *Client      `json:"agent" doc:"The agent that acted for the user, null when the user or the system acted"`
+	Client *Client      `json:"client" doc:"The client that acted for the user with an API token, null when the user or the system acted"`
 	System System       `json:"system,omitempty" enum:"ctfd"`
 }
 

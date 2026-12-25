@@ -2,8 +2,8 @@ import { getApiTokens, getCompetitions } from "@/api"
 
 /** The events that change what getTeamApiTokens gives. */
 export const teamApiTokenEvents = [
-  "agent_added",
-  "agent_revoked",
+  "token_added",
+  "token_revoked",
   "competition_changed",
 ] as const
 
@@ -11,11 +11,11 @@ export const teamApiTokenEvents = [
 export const getApiTokensOfTeams = (teamIds: string) =>
   Promise.all(teamIds.split(" ").map(getTeamApiTokens))
 
-/** Includes the competitions that an agent can be limited to. */
+/** Includes the competitions that an token can be limited to. */
 export async function getTeamApiTokens(teamId: string) {
-  const [agents, competitions] = await Promise.all([
+  const [apiTokens, competitions] = await Promise.all([
     getApiTokens(teamId),
     getCompetitions(teamId),
   ])
-  return { teamId, agents, competitions }
+  return { teamId, apiTokens, competitions }
 }

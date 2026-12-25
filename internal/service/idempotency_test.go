@@ -76,6 +76,6 @@ func TestRetryIsIdempotent(t *testing.T) {
 
 	// The owner has their own keys.
 	if _, err := s.AddComment(t.Context(), owner.WithIdempotencyKey("comment"), challenge.ID, nil, "b"); err != nil {
-		t.Errorf("the owner got %v for the key of the agent", err)
+		t.Errorf("the owner got %v for the key of the client", err)
 	}
 }

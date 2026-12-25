@@ -25,7 +25,7 @@ export function AccountPage({ user, onRenamed }: Props) {
           userName={user.name}
           apiTokenListPath={
             user.teams.length > 0
-              ? `/settings/agents#${apiTokensHeadingId}`
+              ? `/settings/tokens#${apiTokensHeadingId}`
               : undefined
           }
           onChanged={() => setPasswordChanges((count) => count + 1)}
