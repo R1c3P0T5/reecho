@@ -1,7 +1,8 @@
-import { Columns3Icon, TrophyIcon } from "lucide-react"
+import { Columns3Icon, InfoIcon, TrophyIcon } from "lucide-react"
 import { NavLink } from "react-router"
 
 import type { Board, Competition, Membership } from "@/api"
+import { competitionInformationPath } from "@/competition-path"
 import { CurrentCompetition } from "@/components/current-competition"
 import { OwnChallenges } from "@/components/own-challenges"
 import { SidebarCompetitions } from "@/components/sidebar-competitions"
@@ -43,6 +44,15 @@ export function CompetitionNavigation({
                 Icon={Columns3Icon}
                 label={text.board}
                 render={<NavLink to={`/competitions/${competition.id}`} end />}
+              />
+            </li>
+            <li>
+              <SidebarItem
+                Icon={InfoIcon}
+                label={text.information}
+                render={
+                  <NavLink to={competitionInformationPath(competition.id)} />
+                }
               />
             </li>
           </ul>
