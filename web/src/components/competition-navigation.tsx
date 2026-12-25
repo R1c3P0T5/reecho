@@ -7,7 +7,10 @@ import {
 import { NavLink } from "react-router"
 
 import type { Board, Competition, Membership } from "@/api"
-import { competitionInformationPath } from "@/competition-path"
+import {
+  competitionDashboardPath,
+  competitionInformationPath,
+} from "@/competition-path"
 import { CurrentCompetition } from "@/components/current-competition"
 import { OwnChallenges } from "@/components/own-challenges"
 import { SidebarCompetitions } from "@/components/sidebar-competitions"
@@ -56,7 +59,7 @@ export function CompetitionNavigation({
                 Icon={LayoutDashboardIcon}
                 label={text.dashboard.title}
                 render={
-                  <NavLink to={`/competitions/${competition.id}/dashboard`} />
+                  <NavLink to={competitionDashboardPath(competition.id)} />
                 }
               />
             </li>
