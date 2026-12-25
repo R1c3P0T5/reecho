@@ -2,6 +2,7 @@ import { useLocation } from "react-router"
 
 import { PageTitle } from "@/components/page-title"
 import { UntrustedText } from "@/components/untrusted-text"
+import { pageKeyOf } from "@/page-key"
 
 let loading = true
 for (const action of ["pointerdown", "keydown"]) {
@@ -18,13 +19,13 @@ function focusUnlessLoading(heading: HTMLHeadingElement | null) {
 }
 
 export function PageHeading({ children }: { children: string }) {
-  const { pathname, state } = useLocation()
+  const location = useLocation()
   return (
     <>
       <PageTitle page={children} />
       <h1
         // A new key focuses the heading, which a corrected URL must not do.
-        key={state?.pageKey ?? pathname}
+        key={pageKeyOf(location)}
         ref={focusUnlessLoading}
         tabIndex={-1}
         className="wrap-anywhere font-semibold text-xl leading-7 outline-none"
