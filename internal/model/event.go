@@ -100,3 +100,12 @@ type EventBatch struct {
 	Events []Event
 	Reset  bool
 }
+
+// ChallengeNews is what a reader has not received of the events of a challenge after Since, oldest first.
+// Events holds the first of Total up to Until.
+type ChallengeNews struct {
+	State        ChallengeState
+	Since, Until int64
+	Events       []Event
+	Total        int
+}

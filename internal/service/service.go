@@ -38,6 +38,7 @@ type Service struct {
 	// running ends when the server stops, and with it every sync and credential check that a request waits for.
 	running context.Context
 	stop    context.CancelFunc
+	seen    eventPositions
 	// Close waits for the removals, because no later start repeats them.
 	removals sync.WaitGroup
 	// Tests lower the limits.
@@ -103,18 +104,19 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 }
 
 // write ends expired claims first, so that their events come before those of fn.
-// After the commit it removes the content that only deleted attachments had.
+// After the commit it removes what only deleted attachments and revoked agents had.
 func (s *Service) write(ctx context.Context, fn func(*store.Tx) error) error {
-	var released []string
+	var released, revoked []string
 	err := s.store.Write(ctx, func(tx *store.Tx) error {
 		if err := endExpiredClaims(tx); err != nil {
 			return err
 		}
 		err := fn(tx)
-		released = tx.ReleasedContent()
+		released, revoked = tx.ReleasedContent(), tx.RevokedAgents()
 		return err
 	})
 	if err == nil {
+		s.seen.forget(revoked)
 		s.removeUnusedContent(ctx, released)
 	}
 	return err

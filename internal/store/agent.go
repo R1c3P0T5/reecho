@@ -62,8 +62,12 @@ func (t *Tx) SetAgentUsed(agentID string) error {
 }
 
 func (t *Tx) RevokeAgent(agentID string) error {
+	t.revokedAgents = append(t.revokedAgents, agentID)
 	return t.exec("UPDATE agents SET revoked_at = ? WHERE id = ?", t.now.Unix(), agentID)
 }
+
+// RevokedAgents returns those that this transaction revoked.
+func (t *Tx) RevokedAgents() []string { return t.revokedAgents }
 
 func scanAgent(row scanner, a *model.Agent) error {
 	var createdAt int64
