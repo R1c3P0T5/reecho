@@ -401,13 +401,21 @@ func (s *Service) mergeSnapshot(
 		}
 		result.Missing++
 	}
+	if isDone && result.Added > 0 {
+		if err := recordSyncedCount(tx, competition, model.EventChallengesImported, result.Added); err != nil {
+			return false, err
+		}
+	}
 	if changedPoints == 0 {
 		return isDone, nil
 	}
 	// Dynamic scoring changes the points of many challenges with every solve.
-	return isDone, record(tx, ctfdSync, model.Event{
-		TeamID: competition.TeamID, Type: model.EventPointsChanged, CompetitionID: &competition.ID,
-		Data: model.EventData{"count": changedPoints},
+	return isDone, recordSyncedCount(tx, competition, model.EventPointsChanged, changedPoints)
+}
+
+func recordSyncedCount(tx *store.Tx, competition model.Competition, change model.EventType, count int) error {
+	return record(tx, ctfdSync, model.Event{
+		TeamID: competition.TeamID, Type: change, CompetitionID: &competition.ID, Data: model.EventData{"count": count},
 	})
 }
 
