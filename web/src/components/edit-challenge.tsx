@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { ValueChange } from "@/components/value-change"
 import { type ChallengeField, type Conflict, challengeFields } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
-import { useLateFailure } from "@/hooks/use-late-failure"
+import { useLateReport } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -49,7 +49,7 @@ function Edit({
   onDone,
 }: Props & { onDone: () => void }) {
   const text = useText()
-  const takeOverLate = useLateFailure()
+  const reportLate = useLateReport(challenge)
   const { base, details, conflict, save } = useEdit<
     ChallengeDetails,
     FullChallenge
@@ -57,13 +57,7 @@ function Edit({
     item: challenge,
     fields: challengeFields,
     load: () => getChallenge(challenge.id),
-    onSave: async (version, changes) => {
-      try {
-        await onSave(version, changes)
-      } catch (error) {
-        if (!takeOverLate(challenge, error)) throw error
-      }
-    },
+    onSave: (...edit) => reportLate(onSave(...edit)),
   })
   return (
     <>

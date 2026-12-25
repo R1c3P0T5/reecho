@@ -22,6 +22,7 @@ import { RefreshFailure } from "@/components/refresh-failure"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { FindingNumbers } from "@/hooks/use-finding-numbers"
 import { useIsWide } from "@/hooks/use-is-wide"
+import { useLateReport } from "@/hooks/use-late-failure"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
@@ -50,6 +51,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
     control.refreshBoard,
     control.hasSeenOnBoard
   )
+  const reportLate = useLateReport(challenge)
   const isWide = useIsWide()
   const connection = challenge.connection && (
     <Connection connection={challenge.connection} />
@@ -81,7 +83,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
           onClaim={control.claim}
           onRenew={control.renew}
           onRelease={control.release}
-          onReport={control.report}
+          onReport={(...work) => reportLate(control.report(...work))}
         >
           <div className="page-split border-b pb-8">
             <div className="flex min-w-0 flex-col gap-6">
@@ -125,14 +127,20 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
               />
               <FindingControls
                 challenge={challenge}
-                onComment={control.comment}
-                onEdit={control.editFinding}
-                onJudge={control.judgeFinding}
-                onUndo={control.undoVerdict}
+                onComment={(...comment) =>
+                  reportLate(control.comment(...comment))
+                }
+                onEdit={(...edit) => reportLate(control.editFinding(...edit))}
+                onJudge={(...verdict) =>
+                  reportLate(control.judgeFinding(...verdict))
+                }
+                onUndo={(...verdict) =>
+                  reportLate(control.undoVerdict(...verdict))
+                }
               >
                 <Findings
                   findings={challenge.findings}
-                  onAdd={control.addFinding}
+                  onAdd={(details) => reportLate(control.addFinding(details))}
                 />
               </FindingControls>
             </div>
@@ -140,7 +148,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
               {isWide && currentWork}
               <Discussion
                 challenge={challenge}
-                onComment={(text) => control.comment(text)}
+                onComment={(text) => reportLate(control.comment(text))}
               />
               <Activity challenge={challenge} />
             </aside>

@@ -43,3 +43,16 @@ export function useLateFailure() {
     [setFailed]
   )
 }
+
+/** Gives a function that passes a request through and shows its failure once the user has left the page. */
+export function useLateReport(challenge: Challenge) {
+  const takeOverLate = useLateFailure()
+  return async <Answer>(request: Promise<Answer>) => {
+    try {
+      return await request
+    } catch (error) {
+      takeOverLate(challenge, error)
+      throw error
+    }
+  }
+}
