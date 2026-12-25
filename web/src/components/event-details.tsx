@@ -16,7 +16,7 @@ type Props = {
   finding?: Finding
 }
 
-/** The line that goes with a move, with work or with a finding, or the old and new values of an edit. */
+/** The line that goes with a move, with work, with a finding or with a file, or the old and new values of an edit. */
 export function EventDetails({ event, challenge, claim, finding }: Props) {
   const text = useText()
   const line = finding?.title ?? lineOf(event, claim)
@@ -48,4 +48,5 @@ export function EventDetails({ event, challenge, claim, finding }: Props) {
 function lineOf({ type, data }: ChallengeEvent, claim?: Claim) {
   if (type === "challenge_moved") return data.note
   if (type === "claimed") return claim?.note
+  if (type === "attachment_added") return data.name
 }

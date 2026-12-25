@@ -812,6 +812,8 @@ export const en = {
       rejected: "marked a flag as rejected",
       unsubmitted: "marked a flag as unsubmitted",
     },
+    fileAdded: "added a file",
+    fileVersionAdded: (version: number) => `added version ${version} of a file`,
     unknown: "made an unrecognized change",
     formerMember: "a former member",
   },
