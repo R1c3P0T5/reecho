@@ -25,10 +25,17 @@ export function EditChallenge(edit: Props) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="ghost" className="-mx-2.5" onClick={() => setOpen(true)}>
-        <PencilIcon data-icon="inline-start" />
-        {text.edit}
-      </Button>
+      {edit.challenge.managed_by !== "ctfd" && (
+        <Button
+          variant="ghost"
+          className="-mx-2.5"
+          onClick={() => setOpen(true)}
+        >
+          <PencilIcon data-icon="inline-start" />
+          {text.edit}
+        </Button>
+      )}
+      {/* Stays when a link happens meanwhile, so that the input is not lost. */}
       <FormDialog
         title={text.editChallenge}
         open={open}

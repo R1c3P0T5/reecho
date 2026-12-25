@@ -99,6 +99,10 @@ export const en = {
       "The connection was changed during the sync, so its result was dropped. Sync again.",
     ctfd_source_replaced:
       "Not saved: the connection changed while you were here. Read the notice above, then save again.",
+    managed_by_ctfd:
+      "CTFd manages this challenge now, so its details come from CTFd and cannot be edited here.",
+    managed_challenge_not_deletable:
+      "CTFd manages this challenge now, so it cannot be deleted. Close it instead.",
     server_key_missing:
       "The server lacks the key that protects credentials. Ask its administrator to restore server.key in the data directory.",
     already_managed_by_ctfd:
@@ -260,6 +264,11 @@ export const en = {
   edit: "Edit",
   actionsFor: (name: string) => `Actions for ${name}`,
   ctfd: {
+    origin: {
+      from: "From CTFd",
+      locked: "Locked on CTFd",
+      missing: "No longer listed on CTFd",
+    },
     title: "CTFd connection",
     none: {
       title: "This competition is not connected to CTFd.",
