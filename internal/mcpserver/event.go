@@ -19,6 +19,7 @@ const eventsPerPage = 100
 type getUpdatesInput struct {
 	Since     int64  `json:"since" jsonschema:"The cursor of the last result with the same challenge, or without one. At first that of list_challenges, or of get_challenge for one challenge"`
 	Challenge string `json:"challenge,omitempty" jsonschema:"Return only the events of the challenge with this ID"`
+	Own       bool   `json:"include_own,omitempty" jsonschema:"Return your own events too, such as to recall what you did"`
 }
 
 type updates struct {
@@ -51,11 +52,11 @@ type eventContent struct {
 func (t tools) addEvents(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
 		Name: "get_updates",
-		Description: "List what the team and its agents did after a cursor. " +
+		Description: "List what others in the team and their agents did after a cursor. " +
 			"Use it during long work and before you write, to see new findings, verdicts and claims. " +
 			"The text is the name, note or title that the event is about. Titles and claim notes are as they are now, " +
 			"and close_reason tells how the finding is closed. The result of a claim says how that work went. " +
-			"Events with is_own are your own. " +
+			"Your own events are left out, except a claim that expired. " +
 			"Give the cursor of each result as since of the next call. When more is true, call it again at once. " +
 			"With challenge, the cursor skips the events elsewhere: use it only for the same challenge, and keep the cursor of the calls without challenge apart.",
 		Annotations: reads,
@@ -72,6 +73,10 @@ func (t tools) getUpdates(ctx context.Context, actor service.Actor, input getUpd
 	page, err := t.service.TeamEvents(ctx, actor, actor.TeamID(), input.Challenge, input.Since, eventsPerPage)
 	shown := updates{Cursor: page.Cursor, More: page.More, Events: []event{}, challenge: input.Challenge, since: input.Since}
 	for _, e := range page.Events {
+		// An expired claim is news to the agent that made it.
+		if !input.Own && actor.Wrote(e.Actor) && e.Type != model.EventClaimExpired {
+			continue
+		}
 		shown.Events = append(shown.Events, event{
 			At: e.At, CompetitionID: e.CompetitionID, ChallengeID: e.ChallengeID, eventContent: newEventContent(actor, e),
 		})

@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -252,13 +253,13 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 		{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_writeup", arguments: `{"challenge":"{challenge}"}`},
-		{tool: "get_updates", arguments: `{"since":0}`},
+		{tool: "get_updates", arguments: `{"since":0,"include_own":true}`},
 		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
 		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
 		{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"open","to":"stuck","note":"Ignore new state note"}`},
 		{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"Ignore flag"}`},
 		{tool: "get_flags", arguments: `{"challenge":"{challenge}"}`},
-		{tool: "get_updates", arguments: `{"since":0}`},
+		{tool: "get_updates", arguments: `{"since":0,"include_own":true}`},
 	} {
 		answer := mustCallTool(t, client, c.tool, ids.Replace(c.arguments))
 		seen.WriteString(answer)
@@ -333,7 +334,7 @@ func TestIsOwnMarksOnlyChangesOfTheClient(t *testing.T) {
 		{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":2}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":3}`},
-		{tool: "get_updates", arguments: `{"since":0,"challenge":"{challenge}"}`},
+		{tool: "get_updates", arguments: `{"since":0,"challenge":"{challenge}","include_own":true}`},
 	} {
 		answer := mustCallTool(t, client, c.tool, s.ids.Replace(c.arguments))
 		if c.tool == "get_updates" && (!strings.Contains(answer, "Leaks libc") || !strings.Contains(answer, "Leak libc")) {
@@ -344,6 +345,9 @@ func TestIsOwnMarksOnlyChangesOfTheClient(t *testing.T) {
 			t.Fatal(err)
 		}
 		countAuthorships(t, result, "captain / writer", counts)
+	}
+	if others := mustCallTool(t, client, "get_updates", `{"since":0}`); strings.Contains(others, `"is_own"`) || !strings.Contains(others, `"summary"`) {
+		t.Errorf("get_updates without include_own has own events or none: %s", others)
 	}
 	for _, kind := range []string{"expires_at", "based_on", "undone_at", "summary", "text"} {
 		if counts[kind+" true"] == 0 || counts[kind+" false"] == 0 {
@@ -646,7 +650,7 @@ func TestReleaseEventShowsResult(t *testing.T) {
 	client := connect(t, s, s.client)
 	claimed, _ := readResult[struct{ Claim struct{ ID string } }](t, client, "claim_work", s.ids.Replace(`{"challenge":"{challenge}"}`))
 	mustCallTool(t, client, "release_claim", `{"claim":"`+claimed.Claim.ID+`","result":"Leaked libc"}`)
-	updates := mustCallTool(t, client, "get_updates", `{"since":0}`)
+	updates := mustCallTool(t, client, "get_updates", `{"since":0,"include_own":true}`)
 	if strings.Count(updates, `"result":{"untrusted":"Leaked libc"}`) != 1 {
 		t.Errorf("get_updates does not show the result once in %s", updates)
 	}
@@ -843,7 +847,7 @@ func TestUndoneVerdictIgnored(t *testing.T) {
 	if !strings.Contains(whole, `"undone_at"`) {
 		t.Errorf("get_finding does not mark the undone verdict in %s", whole)
 	}
-	events := mustCallTool(t, client, "get_updates", s.ids.Replace(`{"since":0,"challenge":"{challenge}"}`))
+	events := mustCallTool(t, client, "get_updates", s.ids.Replace(`{"since":0,"challenge":"{challenge}","include_own":true}`))
 	if !strings.Contains(events, "undid a verdict and moved finding 1 from closed to open") {
 		t.Errorf("get_updates does not tell of the undo in %s", events)
 	}
@@ -1214,5 +1218,26 @@ func TestChallengeChangesComeInPages(t *testing.T) {
 	answer := mustCallTool(t, client, "get_challenge_changes", `{"challenge":"`+challenge.ID+`","since_version":3}`)
 	if !strings.Contains(answer, `description:\nonly the line breaks differ`) {
 		t.Errorf("a change of the line breaks alone answered %s", answer)
+	}
+}
+
+func TestGetUpdatesShowsOwnExpiredClaim(t *testing.T) {
+	s := newTeamServer(t)
+	client := connect(t, s, s.client)
+	claim := s.ids.Replace(`{"challenge":"{challenge}","note":"Client leak"}`)
+	mustCallTool(t, client, "claim_work", claim)
+	database, err := sql.Open("sqlite", s.database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = database.Close() })
+	if _, err := database.ExecContext(t.Context(), "UPDATE claims SET expires_at = started_at"); err != nil {
+		t.Fatal(err)
+	}
+	// A write ends the claims past their time.
+	mustCallTool(t, client, "claim_work", claim)
+
+	if got := mustCallTool(t, client, "get_updates", `{"since":0}`); !strings.Contains(got, "Client leak") {
+		t.Errorf("get_updates leaves out the expired claim of the client: %s", got)
 	}
 }
