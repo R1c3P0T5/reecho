@@ -1,5 +1,10 @@
-import type { Challenge, ChallengeDetails, ClaimDetails } from "@/api"
-import { boardEvents } from "@/board-events"
+import type {
+  Challenge,
+  ChallengeDetails,
+  ClaimDetails,
+  Competition,
+} from "@/api"
+import { changesBoard } from "@/board-events"
 import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
 import { BoardColumns } from "@/components/board-columns"
 import { BoardFilters } from "@/components/board-filters"
@@ -11,15 +16,23 @@ import type { BoardControl } from "@/hooks/use-board"
 import { useBoardFilter } from "@/hooks/use-board-filter"
 import { useBoardView } from "@/hooks/use-board-view"
 import { useNow } from "@/hooks/use-now"
-import { useTeamEvents } from "@/hooks/use-team-events"
+import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 
-type Props = { teamId: string; board: BoardControl }
+type Props = {
+  competition: Pick<Competition, "id" | "team">
+  board: BoardControl
+}
 
-export function Board({ teamId, board }: Props) {
+export function Board({ competition, board }: Props) {
   const text = useText()
   const { challenges, refresh, refreshFailure, hasSeen, create, move } = board
-  useTeamEvents(teamId, boardEvents, refresh, hasSeen)
+  useMatchingTeamEvents(
+    competition.team,
+    (event) => changesBoard(event, competition.id),
+    refresh,
+    hasSeen
+  )
   const { filter, changeFilter } = useBoardFilter()
   const now = useNow()
   const matching = filterChallenges(challenges, filter, now)

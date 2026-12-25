@@ -59,21 +59,25 @@ function followTeam(teamId: string, listener: (event: TeamEvent) => void) {
   return unsubscribe
 }
 
+type Matches = (event: TeamEvent) => boolean
+
+const isOneOf =
+  (types: readonly TeamEventType[]): Matches =>
+  ({ type }) =>
+    types.includes(type)
+
 type Subscribe = (listener: (event: TeamEvent) => void) => () => void
 
 function refetchOn(
-  types: readonly TeamEventType[],
+  matches: Matches,
   refetch: () => Promise<void>,
   hasSeen: HasSeen,
-  subscribe: Subscribe,
-  challengeId?: string
+  subscribe: Subscribe
 ) {
   const { request, stop } = throttleRefetch(refetch, hasSeen)
-  const unsubscribe = subscribe(({ type, seq, challenge }) => {
-    const isOtherChallenge =
-      challengeId && challenge && challenge !== challengeId
-    const isAny = type === "reset" || type === "opened"
-    if (isAny || (types.includes(type) && !isOtherChallenge)) request(seq)
+  const unsubscribe = subscribe((event) => {
+    const isAny = event.type === "reset" || event.type === "opened"
+    if (isAny || matches(event)) request(event.seq)
   })
   return () => {
     unsubscribe()
@@ -82,35 +86,36 @@ function refetchOn(
 }
 
 /**
- * `types` and `refetch` must be the same on every render.
+ * `refetch` must be the same on every render.
  * `hasSeen` tells whether the data on the page already covers an event.
  * Without it, the data must be requested when the component mounts.
- * With `challengeId`, the events of other challenges do not count.
  */
-export function useTeamEvents(
+export function useMatchingTeamEvents(
   teamId: string,
-  types: readonly TeamEventType[],
+  matches: Matches,
   refetch: () => Promise<void>,
-  hasSeen?: HasSeen,
-  challengeId?: string
+  hasSeen?: HasSeen
 ) {
   const knowsPosition = hasSeen !== undefined
   const hasSeenNow = useStableCallback(hasSeen ?? seenNothing)
+  const matchesNow = useStableCallback(matches)
   useEffect(
     () =>
-      refetchOn(
-        types,
-        refetch,
-        hasSeenNow,
-        (listener) =>
-          knowsPosition
-            ? followTeam(teamId, listener)
-            : onTeamEvent(teamId, listener),
-        challengeId
+      refetchOn(matchesNow, refetch, hasSeenNow, (listener) =>
+        knowsPosition
+          ? followTeam(teamId, listener)
+          : onTeamEvent(teamId, listener)
       ),
-    [teamId, types, refetch, knowsPosition, hasSeenNow, challengeId]
+    [teamId, matchesNow, refetch, knowsPosition, hasSeenNow]
   )
 }
+
+export const useTeamEvents = (
+  teamId: string,
+  types: readonly TeamEventType[],
+  refetch: () => Promise<void>,
+  hasSeen?: HasSeen
+) => useMatchingTeamEvents(teamId, isOneOf(types), refetch, hasSeen)
 
 /** Calls `refetch` with the team of the event. `types` and `refetch` must be the same on every render. */
 export function useEventsPerTeam(
@@ -130,7 +135,7 @@ export function useEventsPerTeam(
     for (const teamId of teamIds) {
       if (stops.current.has(teamId)) continue
       const stop = refetchOn(
-        types,
+        isOneOf(types),
         () => refetch(teamId),
         seenNothing,
         (listener) => onTeamEvent(teamId, listener)
@@ -154,7 +159,7 @@ export function useAnyTeamEvents(
   refetch: () => Promise<void>
 ) {
   useEffect(
-    () => refetchOn(types, refetch, seenNothing, onAnyTeamEvent),
+    () => refetchOn(isOneOf(types), refetch, seenNothing, onAnyTeamEvent),
     [types, refetch]
   )
 }
