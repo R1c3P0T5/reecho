@@ -7,7 +7,7 @@ import { UploadProgress } from "@/components/upload-progress"
 import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal"
 import { describeUploadFailure } from "@/i18n/describe-upload-failure"
 import { useText } from "@/i18n/language"
-import { removeUpload, retryUpload, type Upload } from "@/uploads"
+import { isUnderWay, removeUpload, retryUpload, type Upload } from "@/uploads"
 import { visibleText } from "@/visible-text"
 
 /** Trying these again fails the same way. */
@@ -34,7 +34,7 @@ export function UploadItem({ upload, isNewVersion, elementToFocus }: Props) {
   const isDeleted = useContext(DeletedChallenge)
   useFocusAfterRemoval(row, elementToFocus)
   const { id, file, state, failure } = upload
-  const isUnderWay = state === "waiting" || state === "sending"
+  const underWay = isUnderWay(upload)
   const canRetry =
     failure && !isDeleted && !finalCodes.includes(failure.code ?? "")
 
@@ -53,21 +53,21 @@ export function UploadItem({ upload, isNewVersion, elementToFocus }: Props) {
           size="sm"
           className="-my-0.5 shrink-0"
           aria-label={
-            isUnderWay
+            underWay
               ? text.attachments.cancelNamed(name)
               : text.attachments.dismissNamed(name)
           }
           onClick={() => removeUpload(id)}
         >
-          {isUnderWay ? text.cancel : text.attachments.dismiss}
+          {underWay ? text.cancel : text.attachments.dismiss}
         </Button>
       </div>
-      {isNewVersion && isUnderWay && (
+      {isNewVersion && underWay && (
         <p className="text-[13px] text-muted-foreground">
           {text.attachments.addsVersion}
         </p>
       )}
-      {isUnderWay && <UploadProgress upload={upload} />}
+      {underWay && <UploadProgress upload={upload} />}
       {failure && (
         <p role="alert" className="text-destructive">
           {describeUploadFailure(failure, text)}

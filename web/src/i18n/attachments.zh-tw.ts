@@ -39,6 +39,13 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   connectionLost: "連線中斷，請重試。",
   unreadable: "這個檔案在選取後已變更或不存在，請重新選擇。",
   folder: "無法上傳資料夾，請先打包成一個檔案。",
+  notUploaded: (count) => `${count} 個檔案沒有上傳成功`,
+  leave: {
+    title: "檔案還在上傳，要離開嗎？",
+    consequence: "上傳會繼續，失敗時會通知你。關閉或重新整理分頁則會中斷上傳。",
+    stay: "留在此頁",
+    leave: "離開",
+  },
   errors: {
     file_too_large: `檔案超過 ${fileLimit}。`,
     quota_exceeded: `儲存空間已滿：一個團隊的檔案合計最多 ${teamLimit}。`,
