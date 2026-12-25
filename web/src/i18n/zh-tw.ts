@@ -81,7 +81,7 @@ export const zhTW: Text = {
     last_administrator: "伺服器至少要有一位系統管理員。請先指定另一位。",
     account_disabled: "這個帳號已停用。",
     unusable_reset_link: "這個連結已無法使用。",
-    last_captain: "團隊至少要有一位隊長。請先將其他隊員設為隊長，或刪除團隊。",
+    last_captain: "團隊至少要有一位隊長。請先將其他成員設為隊長，或刪除團隊。",
     invalid_invite_limits: `次數請輸入 1 到 ${maxInviteUses}，有效期限最長 30 天。`,
     unusable_invite: "這個邀請已失效，請向團隊的隊長索取新的邀請。",
     already_logged_in: "你已經登入。",
@@ -323,11 +323,11 @@ export const zhTW: Text = {
       accountChangeRefused: "對帳號 {subject} 的變更遭拒：密碼錯誤",
       renameRefused: "{subject} 改名遭拒：密碼錯誤",
       teamDeleted:
-        "{actor} 刪除了團隊 {team}（網址名稱 {handle}）。隊員 {members} 人，比賽 {competitions} 場。",
+        "{actor} 刪除了團隊 {team}（網址名稱 {handle}）。成員 {members} 人，比賽 {competitions} 場。",
       teamRestored:
-        "{actor} 還原了團隊 {team}（網址名稱 {handle}）。隊員 {members} 人，比賽 {competitions} 場。",
+        "{actor} 還原了團隊 {team}（網址名稱 {handle}）。成員 {members} 人，比賽 {competitions} 場。",
       teamPurged:
-        "已刪除的團隊 {team}（網址名稱 {handle}）已永久移除。隊員 {members} 人，比賽 {competitions} 場。",
+        "已刪除的團隊 {team}（網址名稱 {handle}）已永久移除。成員 {members} 人，比賽 {competitions} 場。",
       unknownAbout: "無法辨識的紀錄，與 {subject} 有關",
       unknown: "無法辨識的紀錄",
       nowNamed: "，現在的名稱是 {subject}",
@@ -564,7 +564,7 @@ export const zhTW: Text = {
     action: "刪除團隊",
     pending: "刪除團隊中",
     consequence: (competitions: number, members: number) =>
-      `比賽 ${competitions} 場，隊員 ${members} 人。所有隊員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊，期限過後，題目、writeup、flag 和附件會一併永久移除。`,
+      `比賽 ${competitions} 場，成員 ${members} 人。所有成員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊，期限過後，題目、writeup、flag 和附件會一併永久移除。`,
     typeName: "輸入團隊名稱以確認",
   },
   deletedTeams: {
@@ -916,7 +916,7 @@ export const zhTW: Text = {
   flag: "Flag",
   flagNotAscii: "含有非 ASCII 字元。",
   newFlag: "新增 flag",
-  flagHint: "Reecho 不會代為提交，請由隊員到比賽平台提交。",
+  flagHint: "Reecho 不會代為提交，請由成員到比賽平台提交。",
   flagMissing: "請輸入 flag。",
   flagBasedOnHint: "這個 flag 由哪些發現得出。",
   flagSaved: "已儲存 flag。",
