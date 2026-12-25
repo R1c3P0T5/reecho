@@ -39,6 +39,7 @@ export function Connection({ connection }: { connection: string }) {
           label={text.copyConnection}
           outcome={outcome}
           onCopy={copy}
+          className="-mr-2 max-md:-mr-3"
         />
       </div>
       <CopyStatus outcome={outcome} whenFailed={text.textNotCopied} />
