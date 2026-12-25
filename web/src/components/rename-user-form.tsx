@@ -1,10 +1,12 @@
 import { Form } from "@base-ui/react/form"
+import { useRef } from "react"
 
 import { AccountNameField } from "@/components/account-name-field"
 import { FailureMessage } from "@/components/failure-message"
 import { FormActions } from "@/components/form-actions"
 import { PasswordField } from "@/components/password-field"
 import { useFormSubmit } from "@/hooks/use-form-submit"
+import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
 type Values = { name: string; password: string }
@@ -23,8 +25,15 @@ export function RenameUserForm({ currentName, onSubmit }: Props) {
       wrong_password: "password",
     }
   )
+  const form = useRef<HTMLFormElement>(null)
+  useUnsavedInput(() => {
+    if (!form.current) return false
+    const data = new FormData(form.current)
+    return data.get("name") !== currentName || data.get("password") !== ""
+  })
   return (
     <Form<Values>
+      ref={form}
       errors={fieldErrors}
       onFormSubmit={submit}
       className="flex flex-col gap-4"

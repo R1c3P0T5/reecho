@@ -2,33 +2,30 @@ import { useState } from "react"
 
 import { renameUser, type User } from "@/api"
 import { RenameUserForm } from "@/components/rename-user-form"
-import { TitledDialog } from "@/components/titled-dialog"
-import { Button } from "@/components/ui/button"
-import { DialogDescription } from "@/components/ui/dialog"
 import { useText } from "@/i18n/language"
 
-type Props = { currentName: string; onRenamed: (user: User) => void }
+type Props = {
+  currentName: string
+  onRenamed: (user: User) => void
+  onDone: () => void
+}
 
-export function RenameUser({ currentName, onRenamed }: Props) {
+/** Starts anew each time the edit begins. */
+export function RenameUser({ currentName, onRenamed, onDone }: Props) {
   const text = useText()
-  const [open, setOpen] = useState(false)
+  const [original] = useState(currentName)
   return (
     <>
-      <Button variant="ghost" onClick={() => setOpen(true)}>
-        {text.changeName}
-      </Button>
-      <TitledDialog title={text.changeName} open={open} onOpenChange={setOpen}>
-        <DialogDescription className="text-pretty">
-          {text.nameChangeEffect}
-        </DialogDescription>
-        <RenameUserForm
-          currentName={currentName}
-          onSubmit={async ({ name, password }) => {
-            onRenamed(await renameUser(name, password))
-            setOpen(false)
-          }}
-        />
-      </TitledDialog>
+      <p className="text-pretty text-muted-foreground">
+        {text.nameChangeEffect}
+      </p>
+      <RenameUserForm
+        currentName={original}
+        onSubmit={async ({ name, password }) => {
+          onRenamed(await renameUser(name, password))
+          onDone()
+        }}
+      />
     </>
   )
 }
