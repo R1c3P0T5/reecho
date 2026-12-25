@@ -13,13 +13,16 @@ func TestAgentRefusedOnAccountRoutes(t *testing.T) {
 	s.must(t, s.admin, "GET /me", "", &other)
 	ofAdministrator := request{authorization: s.addAgent(t, s.admin, other.Teams[0].ID, `{"name":"laptop"}`)}
 	for route, body := range map[string]string{
-		"GET /me":              "",
-		"PUT /me/password":     `{"current_password":"second horse","new_password":"third horse"}`,
-		"PUT /me/name":         `{"name":"renamed","current_password":"second horse"}`,
-		"DELETE /session":      "",
-		"POST /teams":          `{"handle":"mine","name":"Mine"}`,
-		"POST /invites/accept": `{"token":"any"}`,
-		"GET /system/log":      "",
+		"GET /me":                      "",
+		"PUT /me/password":             `{"current_password":"second horse","new_password":"third horse"}`,
+		"PUT /me/name":                 `{"name":"renamed","current_password":"second horse"}`,
+		"DELETE /session":              "",
+		"POST /teams":                  `{"handle":"mine","name":"Mine"}`,
+		"POST /invites/accept":         `{"token":"any"}`,
+		"GET /system/log":              "",
+		"GET /me/notifications":        "",
+		"PUT /me/notifications/1/read": "",
+		"PUT /me/notifications/read":   `{"up_to":1}`,
 	} {
 		if status, answer := s.callAs(t, ofAdministrator, route, body); status != http.StatusForbidden {
 			t.Errorf("%s: agent of the administrator got %d %s, want 403", route, status, answer)

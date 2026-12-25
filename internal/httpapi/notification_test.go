@@ -1,0 +1,65 @@
+package httpapi
+
+import (
+	"fmt"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+func TestNotificationsKeepToTheirUser(t *testing.T) {
+	s := newTeamServer(t)
+	list := func(by *http.Cookie) (answer string) {
+		t.Helper()
+		status, answer := s.call(t, by, "GET /me/notifications", "")
+		if status != http.StatusOK {
+			t.Fatalf("the notifications answered %d %s", status, answer)
+		}
+		return answer
+	}
+	others := map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin, "captain": s.captain, "member": s.member}
+	before := map[string]string{}
+	for name, cookie := range others {
+		before[name] = list(cookie)
+	}
+	// The member told the teammate of an assignment in each team.
+	var page model.NotificationPage
+	s.must(t, s.teammate, "GET /me/notifications", "", &page)
+	teams := map[string]bool{}
+	for _, notification := range page.Notifications {
+		teams[notification.Team.Name] = true
+	}
+	if !teams["Others"] || !teams["Team"] || page.Unread != len(page.Notifications) {
+		t.Fatalf("the teammate has %d unread notifications in %v", page.Unread, teams)
+	}
+
+	readAll := fmt.Sprintf(`{"up_to":%d}`, page.Notifications[0].Number)
+	for route, body := range map[string]string{
+		"GET /me/notifications": "", "PUT /me/notifications/1/read": "", "PUT /me/notifications/read": readAll,
+	} {
+		if status, _ := s.call(t, nil, route, body); status != http.StatusUnauthorized {
+			t.Errorf("%s without a session got %d", route, status)
+		}
+	}
+	var left struct{ Unread int }
+	s.must(t, s.teammate, "PUT /me/notifications/1/read", "", &left)
+	if left.Unread != page.Unread-1 {
+		t.Errorf("%d notifications are unread after reading one of %d", left.Unread, page.Unread)
+	}
+	s.must(t, s.teammate, "PUT /me/notifications/read", readAll, &left)
+	if left.Unread != 0 {
+		t.Errorf("%d notifications are unread after reading all", left.Unread)
+	}
+	for name, cookie := range others {
+		if after := list(cookie); after != before[name] {
+			t.Errorf("reading as the teammate changed the notifications of the %s from %s to %s", name, before[name], after)
+		}
+	}
+
+	s.must(t, s.admin, s.ids.Replace("DELETE /teams/"+s.otherIDs.Replace("{team}")+"/members/{user}"), "", nil)
+	if answer := list(s.teammate); strings.Contains(answer, "Others") || !strings.Contains(answer, "Baby pwn") {
+		t.Errorf("after leaving the other team, the teammate reads %s", answer)
+	}
+}

@@ -148,6 +148,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 	handlers.registerClaimHistory(api)
 	handlers.registerChanges(api)
 	handlers.registerSystemLog(api)
+	handlers.registerNotifications(api)
 	handlers.registerStream(api)
 
 	router.Get("/openapi.json", serveDocument(api.OpenAPI()))

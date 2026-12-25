@@ -28,6 +28,10 @@ var routesOutsideTeams = map[string]bool{
 	"GET /me/sessions":              true,
 	"DELETE /me/sessions":           true,
 	"DELETE /me/sessions/{session}": true,
+	// TestNotificationsKeepToTheirUser covers these.
+	"GET /me/notifications":                     true,
+	"PUT /me/notifications/{notification}/read": true,
+	"PUT /me/notifications/read":                true,
 }
 
 // The order matters, because the requests of the team succeed.
