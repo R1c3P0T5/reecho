@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -187,9 +188,10 @@ func archivedFiles(
 	for _, challenge := range written {
 		writeup := writeups[challenge.ID]
 		directory := paths.add(challenge.Category, challenge.Name)
-		text, fromRoot, shown := placePictures(writeup.Text, directory, pictures[challenge.ID])
+		shown := newPictureFiles()
+		text, fromRoot := placePictures(writeup.Text, directory, pictures[challenge.ID], shown)
 		files = append(files, archivedFile{path: path.Join(root, directory, writeupName), at: *writeup.At, text: text})
-		for _, picture := range shown {
+		for _, picture := range shown.files {
 			picture.path = path.Join(root, directory, picture.path)
 			files = append(files, picture)
 		}
@@ -198,7 +200,7 @@ func archivedFiles(
 		}
 		if challenge.State == model.StateSolved {
 			sections++
-			collected.WriteString(section(challenge, suffixLabels(fromRoot, sections)))
+			collected.WriteString(section(challenge, suffixLabels(fromRoot, strconv.Itoa(sections))))
 		}
 	}
 	if sections > 0 {
@@ -208,29 +210,18 @@ func archivedFiles(
 	return files
 }
 
-// placePictures returns the text for its own directory, the same for the root, and the pictures that it shows,
-// with paths inside the directory.
+// placePictures returns the text for its own directory and the same for the root, and adds the pictures that it
+// shows to the files of the directory.
 func placePictures(
-	text, directory string, pictures map[string]storedPicture,
-) (own, fromRoot string, shown []archivedFile) {
-	taken := map[string]bool{foldName(writeupName): true}
-	names := map[string]string{}
-	nameOf := func(picture storedPicture) string {
-		if name, ok := names[picture.name]; ok {
-			return name
-		}
-		name := pictureName(picture.name, picture.format, taken)
-		names[picture.name] = name
-		shown = append(shown, archivedFile{path: name, at: picture.at, picture: picture.hash})
-		return name
-	}
+	text, directory string, pictures map[string]storedPicture, files *pictureFiles,
+) (own, fromRoot string) {
 	own = replacePictureAddresses(text, func(address string) (string, bool) {
 		picture, ok := namedPicture(pictures, address)
 		if !ok {
 			return "", false
 		}
 		// The address stays as written while the file keeps its name.
-		name := nameOf(picture)
+		name := files.add(picture)
 		return name, name != picture.name
 	})
 	fromRoot = replacePictureAddresses(text, func(address string) (string, bool) {
@@ -238,9 +229,30 @@ func placePictures(
 		if !ok {
 			return "", false
 		}
-		return path.Join(directory, nameOf(picture)), true
+		return path.Join(directory, files.add(picture)), true
 	})
-	return own, fromRoot, shown
+	return own, fromRoot
+}
+
+// pictureFiles are the pictures of one directory, with paths inside it.
+type pictureFiles struct {
+	taken map[string]bool
+	names map[storedPicture]string
+	files []archivedFile
+}
+
+func newPictureFiles() *pictureFiles {
+	return &pictureFiles{taken: map[string]bool{foldName(writeupName): true}, names: map[storedPicture]string{}}
+}
+
+func (p *pictureFiles) add(picture storedPicture) string {
+	if name, ok := p.names[picture]; ok {
+		return name
+	}
+	name := pictureName(picture.name, picture.format, p.taken)
+	p.names[picture] = name
+	p.files = append(p.files, archivedFile{path: name, at: picture.at, picture: picture.hash})
+	return name
 }
 
 // section is the part of one challenge in the collected document.

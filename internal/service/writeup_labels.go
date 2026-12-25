@@ -1,7 +1,6 @@
 package service
 
 import (
-	"fmt"
 	"regexp"
 	"strings"
 )
@@ -13,9 +12,9 @@ var (
 	linkDefinition  = regexp.MustCompile(`^[ \t]*(?:` + destination + linkTitle + `)?\r?$`)
 )
 
-// suffixLabels ends each label that the text defines, for a link or a footnote, with the number, so that texts
+// suffixLabels ends each label that the text defines, for a link or a footnote, with the suffix, so that texts
 // joined into one document keep their own definitions.
-func suffixLabels(text string, number int) string {
+func suffixLabels(text, suffix string) string {
 	lines := strings.Split(text, "\n")
 	prose, _ := scanMarkdown(lines)
 	defined := map[string]bool{}
@@ -28,7 +27,7 @@ func suffixLabels(text string, number int) string {
 		return text
 	}
 	for _, i := range prose {
-		lines[i] = suffixInLine(lines[i], defined, fmt.Sprintf("-%d", number))
+		lines[i] = suffixInLine(lines[i], defined, "-"+suffix)
 	}
 	return strings.Join(lines, "\n")
 }
