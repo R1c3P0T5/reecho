@@ -18,6 +18,8 @@ export type TeamEventType =
   | "challenge_updated"
   | "challenge_moved"
   | "challenge_deleted"
+  | "challenge_linked"
+  | "challenge_unlinked"
   | "assigned"
   | "unassigned"
   | "claimed"

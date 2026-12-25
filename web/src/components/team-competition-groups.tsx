@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import type { Competition, Membership } from "@/api"
+import type { Competition, ListedCompetition, Membership } from "@/api"
 import { orderCompetitions } from "@/competition-order"
 import { phaseOf } from "@/competition-phase"
 import { CompetitionGroup } from "@/components/competition-group"
@@ -13,7 +13,7 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   team: Membership
-  competitions: Competition[]
+  competitions: ListedCompetition[]
   onChanged: () => Promise<void>
 }
 
@@ -45,7 +45,7 @@ export function TeamCompetitionGroups({
       )}
       {running.length > 0 && (
         <CompetitionGroup title={text.phase.running} count={running.length}>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2 *:rounded-lg *:bg-muted *:p-3 *:hover:bg-secondary">
             {running.map((competition) => (
               <RunningCompetition
                 key={competition.id}

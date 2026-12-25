@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import type { Competition } from "@/api"
+import type { ListedCompetition } from "@/api"
 import { EndedCompetition } from "@/components/ended-competition"
 import { ShowAll } from "@/components/show-all"
 import { useText } from "@/i18n/language"
@@ -8,7 +8,7 @@ import { useText } from "@/i18n/language"
 const shownAtFirst = 10
 
 type Props = {
-  competitions: Competition[]
+  competitions: ListedCompetition[]
   /** Opens the list when it holds this one further down. */
   restoredId?: string
 }
