@@ -6,14 +6,14 @@ type Kind =
   | "member"
   | "invite"
   | "event"
-  | "agent"
+  | "token"
   | "conflict"
   | "session"
 
 export const itemId = (kind: Kind, id: string) => `${kind}-${id}`
 export const membersHeadingId = "members"
 export const invitesHeadingId = "invites"
-export const agentsHeadingId = "agents"
+export const apiTokensHeadingId = "agents"
 export const sessionsHeadingId = "sessions"
 export const ctfdStateId = "ctfd"
 export const connectionHeadingId = "ctfd-connection"

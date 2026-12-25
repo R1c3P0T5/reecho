@@ -45,11 +45,13 @@ export function WorkTimeline({ competition, challenges }: Props) {
   const workingMembers = new Set(
     actors.flatMap(({ user, agent }) => (agent ? [] : user.id))
   ).size
-  const workingAgents = new Set(actors.flatMap(({ agent }) => agent?.id ?? []))
+  const workingClients = new Set(actors.flatMap(({ agent }) => agent?.id ?? []))
     .size
   const summary = [
     text.dashboard.workingMembers(workingMembers, memberCount),
-    ...(workingAgents > 0 ? [text.dashboard.workingAgents(workingAgents)] : []),
+    ...(workingClients > 0
+      ? [text.dashboard.workingClients(workingClients)]
+      : []),
   ].join(text.listSeparator)
 
   return (

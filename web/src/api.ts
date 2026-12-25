@@ -11,7 +11,7 @@ const requestTimeoutMs = 20_000
 const syncTimeoutMs = 130_000
 
 export const minPasswordLength = 8
-export const maxAgentsOfMember = 20
+export const maxApiTokensOfMember = 20
 export const maxInviteUses = 100
 export const maxPoints = 1_000_000
 export const maxDescriptionBytes = 64 * 1024
@@ -613,7 +613,7 @@ export type NotificationPage = {
 /** The newest event first. */
 export type EventPage = { events: ChallengeEvent[]; more: boolean }
 
-export type AgentDetails = {
+export type ApiTokenDetails = {
   name: string
   read_only: boolean
   /** The only competition that the agent reaches. */
@@ -622,7 +622,7 @@ export type AgentDetails = {
   expires_at?: string
 }
 
-export type Agent = {
+export type ApiToken = {
   id: string
   owner: UserIdentity
   name: string
@@ -633,7 +633,7 @@ export type Agent = {
   last_used_at: string | null
 }
 
-export type CreatedAgent = Agent & { token: string }
+export type CreatedApiToken = ApiToken & { token: string }
 export type CTFdCredentialKind = "token" | "session"
 
 export type CTFdFailureReason =
@@ -1171,13 +1171,13 @@ export const createInvite = (teamId: string, details: InviteDetails) =>
 export const deleteInvite = (id: string) => requestDeletion(`/invites/${id}`)
 
 /** Gives the user's own agents, and those of every member to a captain. */
-export const getAgents = (teamId: string) =>
-  requestJson<Agent[]>("GET", `/teams/${teamId}/agents`)
+export const getApiTokens = (teamId: string) =>
+  requestJson<ApiToken[]>("GET", `/teams/${teamId}/agents`)
 
-export const createAgent = (teamId: string, details: AgentDetails) =>
-  requestJson<CreatedAgent>("POST", `/teams/${teamId}/agents`, details)
+export const createApiToken = (teamId: string, details: ApiTokenDetails) =>
+  requestJson<CreatedApiToken>("POST", `/teams/${teamId}/agents`, details)
 
-export const revokeAgent = (id: string) => requestDeletion(`/agents/${id}`)
+export const revokeApiToken = (id: string) => requestDeletion(`/agents/${id}`)
 
 export const lookUpInvite = (token: string) =>
   requestJson<InviteOffer>("POST", "/invites/lookup", { token })

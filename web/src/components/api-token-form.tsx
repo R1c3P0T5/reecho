@@ -1,11 +1,11 @@
 import { Form } from "@base-ui/react/form"
 import { useRef, useState } from "react"
 
-import type { AgentDetails, Membership } from "@/api"
+import type { ApiTokenDetails, Membership } from "@/api"
 import {
-  AgentCompetitionField,
+  ApiTokenCompetitionField,
   type Choice,
-} from "@/components/agent-competition-field"
+} from "@/components/api-token-competition-field"
 import { FailureMessage } from "@/components/failure-message"
 import { FormActions } from "@/components/form-actions"
 import { FormFields } from "@/components/form-fields"
@@ -30,10 +30,10 @@ type Values = {
 type Props = {
   /** At least one when the form opens. */
   teams: Membership[]
-  onSubmit: (teamId: string, details: AgentDetails) => Promise<void>
+  onSubmit: (teamId: string, details: ApiTokenDetails) => Promise<void>
 }
 
-export function AgentForm({ teams, onSubmit }: Props) {
+export function ApiTokenForm({ teams, onSubmit }: Props) {
   const text = useText()
   const form = useRef<HTMLFormElement>(null)
   const [team, setTeam] = useState<Choice>(teams[0])
@@ -84,7 +84,7 @@ export function AgentForm({ teams, onSubmit }: Props) {
       className="flex flex-col gap-4"
     >
       <FormFields pending={pending}>
-        <NameField label={text.agentName} missing={text.agentNameMissing} />
+        <NameField label={text.tokenName} missing={text.tokenNameMissing} />
         {teamOptions.length > 1 && (
           <SelectField
             name="team"
@@ -99,7 +99,7 @@ export function AgentForm({ teams, onSubmit }: Props) {
             }}
           />
         )}
-        <AgentCompetitionField
+        <ApiTokenCompetitionField
           key={team.id}
           teamId={team.id}
           chosen={competition}
@@ -107,7 +107,7 @@ export function AgentForm({ teams, onSubmit }: Props) {
         />
         <RadioField
           name="access"
-          label={text.agentAccess}
+          label={text.tokenAccess}
           options={[
             { value: "write", label: text.readAndWrite },
             { value: "read", label: text.readOnly },
@@ -116,7 +116,7 @@ export function AgentForm({ teams, onSubmit }: Props) {
         />
         <RadioField<Values["days"]>
           name="days"
-          label={text.agentLifetime}
+          label={text.tokenLifetime}
           options={[
             ...lifetimes.map((days) => ({
               value: days,

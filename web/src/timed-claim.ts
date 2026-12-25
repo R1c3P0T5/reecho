@@ -11,7 +11,7 @@ export type TimedClaim = {
   state: ChallengeState
   title: string
   /** The agent that works, where the row is that of its owner. */
-  agentName?: string
+  tokenName?: string
   /** Further lines about the work, after its time. */
   details: string[]
   /** The address of the challenge, where the page is not about it. */

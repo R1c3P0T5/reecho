@@ -38,7 +38,7 @@ export function MemberHistoryRows({ history, now, isOver }: Props) {
   }
   const isIdle = ({ claims }: ActorHistory) =>
     !isOver && !claims.some(({ claim }) => timesOfClaim(claim, now).isRunning)
-  const workingAgents = history.agents.filter((agent) => !isIdle(agent)).length
+  const workingClients = history.agents.filter((agent) => !isIdle(agent)).length
 
   return (
     <MemberRows
@@ -49,7 +49,7 @@ export function MemberHistoryRows({ history, now, isOver }: Props) {
           <MemberStatus
             memberId={history.id}
             lastActivityAt={history.lastActivityAt}
-            workingAgents={workingAgents}
+            workingClients={workingClients}
           />
         )
       }

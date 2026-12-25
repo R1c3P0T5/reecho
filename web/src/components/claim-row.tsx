@@ -22,7 +22,7 @@ type Props = {
   /** The oldest first. */
   claims: TimedClaim[]
   /** Stands on lines of its own, below the claims. */
-  agentClaims?: TimedClaim[]
+  clientClaims?: TimedClaim[]
   /** Stands behind the present, where no work of the actor runs. */
   note?: ReactNode
 }
@@ -32,13 +32,13 @@ export function ClaimRow({
   label,
   actorName,
   claims,
-  agentClaims = [],
+  clientClaims = [],
   note,
 }: Props) {
   const scale = useTimeScale()
   const own = arrangeClaims(claims, scale)
   const ownLineCount = Math.max(1, own.lineCount)
-  const agents = arrangeClaims(agentClaims, scale)
+  const agents = arrangeClaims(clientClaims, scale)
   const blocks = [
     ...own.blocks,
     ...agents.blocks.map((block) => ({

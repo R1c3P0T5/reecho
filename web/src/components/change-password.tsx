@@ -7,11 +7,15 @@ import { useText } from "@/i18n/language"
 type Props = {
   userName: string
   /** Unset for a user who can have no agent tokens. */
-  agentListPath?: string
+  apiTokenListPath?: string
   onChanged: () => void
 }
 
-export function ChangePassword({ userName, agentListPath, onChanged }: Props) {
+export function ChangePassword({
+  userName,
+  apiTokenListPath,
+  onChanged,
+}: Props) {
   const text = useText()
   const [changed, setChanged] = useState(false)
   return (
@@ -22,14 +26,14 @@ export function ChangePassword({ userName, agentListPath, onChanged }: Props) {
       <div>
         <h2 className="font-semibold">{text.password}</h2>
         <p className="text-muted-foreground">{text.passwordChangeEffect}</p>
-        {agentListPath && (
+        {apiTokenListPath && (
           <p className="text-pretty text-muted-foreground">
-            {text.agentTokensKept}{" "}
+            {text.apiTokensKept}{" "}
             <Link
-              to={agentListPath}
+              to={apiTokenListPath}
               className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {text.reviewAgentTokens}
+              {text.reviewApiTokens}
             </Link>
           </p>
         )}

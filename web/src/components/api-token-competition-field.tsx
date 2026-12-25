@@ -20,7 +20,7 @@ type Props = {
 }
 
 /** Says when the team's competitions are not there, so that nobody takes every one for lack of others. */
-export function AgentCompetitionField({ teamId, chosen, onChoose }: Props) {
+export function ApiTokenCompetitionField({ teamId, chosen, onChoose }: Props) {
   const text = useText()
   const container = useRef<HTMLDivElement>(null)
   const { loaded, refresh, retry } = useLoaded(getCompetitions, teamId)
@@ -52,7 +52,7 @@ export function AgentCompetitionField({ teamId, chosen, onChoose }: Props) {
     >
       <SelectField
         name="competition"
-        label={text.agentCompetition}
+        label={text.tokenCompetition}
         options={[{ value: null, label: text.everyCompetition }, ...options]}
         value={chosen?.id ?? null}
         onChange={(id) =>

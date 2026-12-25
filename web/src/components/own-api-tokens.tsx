@@ -1,25 +1,25 @@
 import type { User } from "@/api"
-import { AgentItem } from "@/components/agent-item"
-import { NewAgent } from "@/components/new-agent"
+import { ApiTokenItem } from "@/components/api-token-item"
+import { NewApiToken } from "@/components/new-api-token"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { SettingsSection } from "@/components/settings-section"
 import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
-import { agentsHeadingId } from "@/hooks/use-item-to-focus"
+import { apiTokensHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useEventsPerTeam } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
-import { getAgentsOfTeams, teamAgentEvents } from "@/team-agents"
+import { getApiTokensOfTeams, teamApiTokenEvents } from "@/team-api-tokens"
 
 /** The user is in at least one team. */
-export function OwnAgents({ user }: { user: User }) {
+export function OwnApiTokens({ user }: { user: User }) {
   const text = useText()
   const teamIds = user.teams.map(({ id }) => id)
   const { loaded, refreshFailure, reload, refresh, retry } = useLoaded(
-    getAgentsOfTeams,
+    getApiTokensOfTeams,
     teamIds.join(" ")
   )
-  useEventsPerTeam(teamIds, teamAgentEvents, refresh)
+  useEventsPerTeam(teamIds, teamApiTokenEvents, refresh)
   const teams = loaded.state === "loaded" ? loaded.value : []
   const teamsWithOwn = teams
     .map((team) => ({
@@ -33,9 +33,9 @@ export function OwnAgents({ user }: { user: User }) {
   return (
     <SettingsSection
       title={text.agents}
-      headingId={agentsHeadingId}
+      headingId={apiTokensHeadingId}
       // Stays whatever the list does: its dialog holds input, then the only copy of a token.
-      action={<NewAgent teams={user.teams} onCreated={refresh} />}
+      action={<NewApiToken teams={user.teams} onCreated={refresh} />}
     >
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
@@ -52,10 +52,10 @@ export function OwnAgents({ user }: { user: User }) {
                     </h3>
                   )}
                   <ul className="divide-y border-y">
-                    {agents.map((agent) => (
-                      <AgentItem
-                        key={agent.id}
-                        agent={agent}
+                    {agents.map((token) => (
+                      <ApiTokenItem
+                        key={token.id}
+                        token={token}
                         competitions={competitions}
                         onRevoked={reload}
                       />
@@ -66,7 +66,7 @@ export function OwnAgents({ user }: { user: User }) {
             </div>
           ) : (
             <p className="text-pretty text-muted-foreground">
-              {text.noOwnAgents}
+              {text.noOwnApiTokens}
             </p>
           )
         }

@@ -1,43 +1,43 @@
-import type { Agent, Competition } from "@/api"
+import type { ApiToken, Competition } from "@/api"
 import { DateTime } from "@/components/date-time"
-import { RevokeAgent } from "@/components/revoke-agent"
+import { RevokeApiToken } from "@/components/revoke-api-token"
 import { UntrustedText } from "@/components/untrusted-text"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  agent: Agent
-  /** Unset where it is clear whose agent it is. */
+  token: ApiToken
+  /** Unset where it is clear whose token it is. */
   owner?: string
   competitions: Competition[]
   onRevoked: () => Promise<void>
 }
 
-export function AgentItem({ agent, owner, competitions, onRevoked }: Props) {
+export function ApiTokenItem({ token, owner, competitions, onRevoked }: Props) {
   const text = useText()
   const now = useNow()
   const isExpired =
-    agent.expires_at !== null && Date.parse(agent.expires_at) <= now
-  const competition = competitions.find(({ id }) => id === agent.competition)
+    token.expires_at !== null && Date.parse(token.expires_at) <= now
+  const competition = competitions.find(({ id }) => id === token.competition)
   return (
     <li
-      id={itemId("agent", agent.id)}
+      id={itemId("token", token.id)}
       className="flex items-center justify-between gap-4 py-2"
     >
       <div className="wrap-anywhere">
         <p>
-          <UntrustedText>{agent.name}</UntrustedText>
+          <UntrustedText>{token.name}</UntrustedText>
         </p>
         <div className="flex flex-wrap gap-x-4 text-muted-foreground">
           {owner && (
             <p>
-              <UntrustedText>{text.agentOwner(owner)}</UntrustedText>
+              <UntrustedText>{text.tokenOwner(owner)}</UntrustedText>
             </p>
           )}
-          <p>{agent.read_only ? text.readOnly : text.readAndWrite}</p>
+          <p>{token.read_only ? text.readOnly : text.readAndWrite}</p>
           <p>
-            {agent.competition ? (
+            {token.competition ? (
               <UntrustedText>
                 {competition?.name ?? text.deletedCompetition}
               </UntrustedText>
@@ -46,10 +46,10 @@ export function AgentItem({ agent, owner, competitions, onRevoked }: Props) {
             )}
           </p>
           <p>
-            {agent.expires_at ? (
+            {token.expires_at ? (
               <>
                 {isExpired ? text.expired : text.expires}{" "}
-                <DateTime>{agent.expires_at}</DateTime>
+                <DateTime>{token.expires_at}</DateTime>
               </>
             ) : (
               text.neverExpires
@@ -58,20 +58,20 @@ export function AgentItem({ agent, owner, competitions, onRevoked }: Props) {
         </div>
         <div className="flex flex-wrap gap-x-4 text-muted-foreground">
           <p>
-            {agent.last_used_at ? (
+            {token.last_used_at ? (
               <>
-                {text.lastUsed} <DateTime>{agent.last_used_at}</DateTime>
+                {text.lastUsed} <DateTime>{token.last_used_at}</DateTime>
               </>
             ) : (
               text.neverUsed
             )}
           </p>
           <p>
-            {text.created} <DateTime>{agent.created_at}</DateTime>
+            {text.created} <DateTime>{token.created_at}</DateTime>
           </p>
         </div>
       </div>
-      <RevokeAgent agent={agent} onRevoked={onRevoked} />
+      <RevokeApiToken token={token} onRevoked={onRevoked} />
     </li>
   )
 }
