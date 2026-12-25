@@ -1039,6 +1039,7 @@ export const en = {
   clientsAtWork: (names: string) => `Client: ${names}`,
   ownChallenges: "Your challenges",
   unclaimed: "Unclaimed",
+  needsAttention: "Needs attention",
   flagToCheck: "Flag to check",
   flagsToCheck: (count: number, age: string) =>
     `${count} ${count === 1 ? "flag" : "flags"} to check for ${age}`,
@@ -1190,8 +1191,8 @@ export const en = {
       count === 1
         ? `flag from ${oldestActor}`
         : `${count} flags, the oldest from ${oldestActor}`,
-    unclaimedFor: "Unclaimed for",
-    noUnclaimed: "No unclaimed challenges.",
+    needingAttentionFor: "Needs attention for",
+    noneNeedingAttention: "No challenges need attention.",
     workingMembers: (working: number, members: number) =>
       `${working} of ${members} working`,
     workingClients: (count: number) =>

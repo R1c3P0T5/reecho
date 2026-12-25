@@ -7,8 +7,8 @@ export type BoardFilter = {
   text: string
   category: string
   assignee: string
-  /** "true" for only the challenges that nobody works on. */
-  unclaimed: string
+  /** "true" for only the challenges that need attention. */
+  attention: string
   /** "true" for only the challenges with a flag to check. */
   unsubmitted: string
 }
@@ -17,7 +17,7 @@ export const noFilter: BoardFilter = {
   text: "",
   category: "",
   assignee: "",
-  unclaimed: "",
+  attention: "",
   unsubmitted: "",
 }
 
@@ -26,7 +26,7 @@ export const isFiltering = (filter: BoardFilter) =>
 
 export function filterChallenges(
   challenges: BoardChallenge[],
-  { text, category, assignee, unclaimed, unsubmitted }: BoardFilter,
+  { text, category, assignee, attention, unsubmitted }: BoardFilter,
   now: number
 ) {
   const wanted = text.trim().toLowerCase()
@@ -34,7 +34,7 @@ export function filterChallenges(
     (challenge) =>
       (!category || isSameCategory(challenge.category, category)) &&
       (!assignee || challenge.assignees.includes(assignee)) &&
-      (!unclaimed || needsAttention(challenge, now)) &&
+      (!attention || needsAttention(challenge, now)) &&
       (!unsubmitted || hasFlagToCheck(challenge)) &&
       `${challenge.name}\n${challenge.category}`.toLowerCase().includes(wanted)
   )

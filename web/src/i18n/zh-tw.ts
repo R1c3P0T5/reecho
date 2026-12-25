@@ -953,6 +953,7 @@ export const zhTW: Text = {
   clientsAtWork: (names) => `Client：${names}`,
   ownChallenges: "你的題目",
   unclaimed: "無人處理",
+  needsAttention: "待接手",
   flagToCheck: "有 flag 待確認",
   flagsToCheck: (count, age) => `${count} 個 flag 待確認，已等 ${age}`,
   startWork: "開始處理",
@@ -1094,8 +1095,8 @@ export const zhTW: Text = {
       count === 1
         ? `flag 來自 ${oldestActor}`
         : `${count} 個 flag，最早的來自 ${oldestActor}`,
-    unclaimedFor: "無人處理已",
-    noUnclaimed: "沒有無人處理的題目。",
+    needingAttentionFor: "待接手已",
+    noneNeedingAttention: "沒有待接手的題目。",
     workingMembers: (working, members) => `${members} 人中 ${working} 人處理中`,
     workingClients: (count) => `${count} 個 client 處理中`,
     workTimeline: "分工時間軸",
