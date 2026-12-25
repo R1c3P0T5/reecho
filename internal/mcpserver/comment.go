@@ -11,7 +11,7 @@ import (
 type addCommentInput struct {
 	Challenge      string         `json:"challenge" jsonschema:"The ID of the challenge"`
 	Finding        *int64         `json:"finding,omitempty" jsonschema:"The number of the finding to comment on. The comment is on the challenge when absent"`
-	Text           string         `json:"text" jsonschema:"Markdown"`
+	Text           string         `json:"text" jsonschema:"Markdown, at most 16 KiB"`
 	IdempotencyKey idempotencyKey `json:"idempotency_key,omitempty" jsonschema:"Any text that is new for each comment. Send the same key when you retry, so that nothing is added twice"`
 }
 

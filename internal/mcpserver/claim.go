@@ -14,7 +14,7 @@ import (
 
 type claimWorkInput struct {
 	Challenge string         `json:"challenge" jsonschema:"The ID of the challenge"`
-	Note      *string        `json:"note,omitempty" jsonschema:"One line on what you are about to try. When absent, a renewed claim keeps its note, unless its finding changes. Never a flag"`
+	Note      *string        `json:"note,omitempty" jsonschema:"One line on what you are about to try, at most 200 characters. When absent, a renewed claim keeps its note, unless its finding changes. Never a flag"`
 	Finding   claimedFinding `json:"finding,omitzero" jsonschema:"The number of the finding that you follow up, null for the whole challenge. When absent, a renewed claim keeps its finding"`
 	Minutes   *int64         `json:"minutes,omitempty" jsonschema:"Only for a long run without writes: how long this claim lasts without one. When absent, what the claim was given, or else the time of the team"`
 }
@@ -29,7 +29,7 @@ func (f *claimedFinding) UnmarshalJSON(data []byte) error {
 
 type releaseClaimInput struct {
 	Claim  string `json:"claim" jsonschema:"The ID of the claim, from claim_work"`
-	Result string `json:"result,omitempty" jsonschema:"One line on how the work went. Never a flag"`
+	Result string `json:"result,omitempty" jsonschema:"One line on how the work went, at most 200 characters. Never a flag"`
 }
 
 type claimedWork struct {

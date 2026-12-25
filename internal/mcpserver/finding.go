@@ -55,7 +55,7 @@ type findingWithDiscussion struct {
 
 type addFindingInput struct {
 	Challenge      string         `json:"challenge" jsonschema:"The ID of the challenge"`
-	Title          string         `json:"title" jsonschema:"One line that says what you found"`
+	Title          string         `json:"title" jsonschema:"One line that says what you found, at most 200 characters"`
 	Body           string         `json:"body,omitempty" jsonschema:"Markdown with what a teammate needs to repeat it: commands, offsets, output"`
 	BasedOn        []int64        `json:"based_on,omitempty" jsonschema:"The numbers of the findings that it builds on"`
 	IdempotencyKey idempotencyKey `json:"idempotency_key,omitempty" jsonschema:"Any text that is new for each finding. Send the same key when you retry, so that nothing is added twice"`
@@ -68,8 +68,8 @@ type updateFindingInput struct {
 	Status         *model.FindingStatus `json:"status,omitempty" jsonschema:"The new status, to judge the finding"`
 	CloseReason    *model.CloseReason   `json:"close_reason,omitempty" jsonschema:"Only to close: dead_end when it was tried and does not work, invalid when it is wrong, duplicate when another finding says the same"`
 	DuplicateOf    *int64               `json:"duplicate_of,omitempty" jsonschema:"The number of the original finding, only for a duplicate"`
-	Note           string               `json:"note,omitempty" jsonschema:"One line that says why, required to judge"`
-	Title          *string              `json:"title,omitempty" jsonschema:"The new title, to edit the finding"`
+	Note           string               `json:"note,omitempty" jsonschema:"One line that says why, at most 500 characters, required to judge"`
+	Title          *string              `json:"title,omitempty" jsonschema:"The new title, at most 200 characters, to edit the finding"`
 	Body           *string              `json:"body,omitempty" jsonschema:"The new body, to edit the finding"`
 	BasedOn        []int64              `json:"based_on,omitempty" jsonschema:"The new list, to edit the finding. An empty list clears it"`
 	IdempotencyKey idempotencyKey       `json:"idempotency_key,omitempty" jsonschema:"Only to judge: any text that is new for each verdict. Send the same key when you retry. An edit does not need it, because the version stops a repeated one"`
