@@ -15,11 +15,12 @@ import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
 type Props = {
+  teamId: string
   onSubmit: (details: CompetitionDetails) => Promise<void>
 }
 
 /** Asks a new competition for what every one has. */
-export function NewCompetitionForm({ onSubmit }: Props) {
+export function NewCompetitionForm({ teamId, onSubmit }: Props) {
   const text = useText()
   const form = useRef<HTMLFormElement>(null)
   useUnsavedInput(() => {
@@ -41,7 +42,7 @@ export function NewCompetitionForm({ onSubmit }: Props) {
       onFormSubmit={submit}
       className="flex flex-col gap-4"
     >
-      <CompetitionBasicFields />
+      <CompetitionBasicFields teamId={teamId} />
       {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.create}

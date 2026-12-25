@@ -69,6 +69,7 @@ const readInformation = (
 })
 
 type Props = {
+  teamId: string
   /** What the server has. */
   savedDetails: CompetitionInformation
   /** What the form starts from. */
@@ -77,6 +78,7 @@ type Props = {
 }
 
 export function CompetitionInformationForm({
+  teamId,
   savedDetails,
   details,
   onSubmit,
@@ -127,7 +129,7 @@ export function CompetitionInformationForm({
       className="flex min-w-0 flex-col gap-4"
     >
       <FormFields pending={pending}>
-        <CompetitionBasicFields details={details} />
+        <CompetitionBasicFields teamId={teamId} details={details} />
         <FieldSection title={text.formatAndFlags}>
           <FormField
             name="flags"

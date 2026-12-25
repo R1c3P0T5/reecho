@@ -96,6 +96,7 @@ function Edit({ competition, onSave, onDone }: Props & { onDone: () => void }) {
       <CompetitionInformationForm
         // The fields read their first value only.
         key={`form ${base.version}`}
+        teamId={competition.team}
         savedDetails={base}
         details={details}
         onSubmit={async (entered) => {
