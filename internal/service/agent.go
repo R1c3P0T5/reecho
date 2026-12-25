@@ -16,9 +16,6 @@ const (
 	agentTokenPrefix = "reecho_" //nolint:gosec // only the public part of a token
 
 	maxAgentsOfMember = 20
-
-	// Keeps most requests of an agent from waiting for the write lock.
-	agentUseInterval = time.Minute
 )
 
 var (
@@ -168,7 +165,7 @@ func (s *Service) AuthenticateAgent(ctx context.Context, token, address string) 
 	if err != nil {
 		return Actor{}, err
 	}
-	if used := actor.agent.LastUsedAt; used != nil && now.Sub(*used) < agentUseInterval {
+	if !needsUseRecord(actor.agent.LastUsedAt, now) {
 		return actor, nil
 	}
 	err = s.write(ctx, func(tx *store.Tx) error { return tx.SetAgentUsed(actor.agent.ID) })
