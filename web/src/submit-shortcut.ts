@@ -13,6 +13,19 @@ export function submitOnShortcut(
   send(form, event)
 }
 
+/**
+ * In a field of one line that wraps, Enter sends the form as the shortcut does.
+ * No Enter breaks the line.
+ */
+export function submitOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+  const { form } = event.currentTarget
+  if (!form || isComposing(event) || event.key !== "Enter") return
+  event.preventDefault()
+  const { shiftKey, ctrlKey, metaKey, altKey } = event
+  const isAlone = !(shiftKey || ctrlKey || metaKey || altKey)
+  if (isAlone || shortcutKey(event) === "ENTER") send(form, event)
+}
+
 function send(form: HTMLFormElement, { repeat }: KeyboardEvent) {
   const button = form.querySelector<HTMLElement>('[type="submit"]')
   // The button stays focusable while it is disabled, which requestSubmit() does not see.

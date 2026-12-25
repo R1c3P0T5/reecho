@@ -6,7 +6,7 @@ import { ReferenceCompletionList } from "@/components/reference-completion-list"
 import { Textarea } from "@/components/ui/textarea"
 import { fieldCompletion } from "@/hooks/use-completion"
 import { useReferenceCompletion } from "@/hooks/use-reference-completion"
-import { submitOnShortcut } from "@/submit-shortcut"
+import { submitOnEnter } from "@/submit-shortcut"
 
 type Props = {
   label: string
@@ -45,11 +45,12 @@ export function NoteField({
           onChange?.(note)
         }}
         onKeyDown={(event) => {
-          if (!completion.pressKey(event)) submitOnShortcut(event)
+          if (!completion.pressKey(event)) submitOnEnter(event)
         }}
         {...completion.props}
         aria-required={missing !== undefined}
-        render={<Textarea />}
+        // Without field-sizing, rows sets the height.
+        render={<Textarea rows={1} className="min-h-9 py-[7px]" />}
       />
       <ReferenceCompletionList completion={references} />
     </FormField>
