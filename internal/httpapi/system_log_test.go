@@ -58,7 +58,7 @@ func TestAccountOperationsLeaveEvents(t *testing.T) {
 	for range 2 {
 		s.must(t, s.member, "DELETE /session", "", nil)
 	}
-	if err := service.ResetPassword(t.Context(), "renamed", newPassword); err != nil {
+	if _, err := service.ResetPassword(t.Context(), "renamed", newPassword); err != nil {
 		t.Fatal(err)
 	}
 

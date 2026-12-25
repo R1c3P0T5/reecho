@@ -68,12 +68,12 @@ func (s *Service) CreateFirstUser(ctx context.Context, name, password string) (c
 
 // ResetPassword ends every session of the account, revokes its API tokens in every team
 // and requires a password change at the next login.
-func (s *Service) ResetPassword(ctx context.Context, name, password string) error {
+func (s *Service) ResetPassword(ctx context.Context, name, password string) (disabled bool, err error) {
 	hash, err := s.hashNewPassword(ctx, password)
 	if err != nil {
-		return err
+		return false, err
 	}
-	return s.write(ctx, func(tx *store.Tx) error {
+	err = s.write(ctx, func(tx *store.Tx) error {
 		user, _, err := tx.UserByName(name)
 		if errors.Is(err, store.ErrNotFound) {
 			return ErrUnknownUser
@@ -87,11 +87,16 @@ func (s *Service) ResetPassword(ctx context.Context, name, password string) erro
 		if err := tx.DeleteSessions(user.ID); err != nil {
 			return err
 		}
+		if err := tx.DeleteResetLink(user.ID); err != nil {
+			return err
+		}
 		if err := revokeAPITokensOnReset(tx, user); err != nil {
 			return err
 		}
+		disabled = user.Disabled
 		return recordAccount(tx, Actor{}, model.EventPasswordReset, user)
 	})
+	return disabled, err
 }
 
 func revokeAPITokensOnReset(tx *store.Tx, user model.User) error {
@@ -136,6 +141,9 @@ func (s *Service) replacePassword(ctx context.Context, actor Actor, currentPassw
 			return err
 		}
 		if err := tx.SetPassword(actor.user.ID, newHash, false); err != nil {
+			return err
+		}
+		if err := tx.DeleteResetLink(actor.user.ID); err != nil {
 			return err
 		}
 		if err := tx.DeleteOtherSessions(actor.user.ID, actor.tokenHash); err != nil {

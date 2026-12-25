@@ -105,7 +105,7 @@ func TestPasswordResetRevokesTokensOfDeletedTeam(t *testing.T) {
 	if err := s.DeleteTeam(t.Context(), captain, teamID); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.ResetPassword(t.Context(), "captain", "another long password"); err != nil {
+	if _, err := s.ResetPassword(t.Context(), "captain", "another long password"); err != nil {
 		t.Fatal(err)
 	}
 	// The reset ended the session, and restoring takes a new one with a password of the user's own.

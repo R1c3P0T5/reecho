@@ -124,8 +124,11 @@ func TestNothingHappensWithoutEvent(t *testing.T) {
 			_, err := s.ChangeName(t.Context(), actor, "renamed", "wrong")
 			return err
 		},
-		"password reset": func() error { return s.ResetPassword(t.Context(), "admin", newPassword) },
-		"logout":         func() error { return s.LogOut(t.Context(), actor) },
+		"password reset": func() error {
+			_, err := s.ResetPassword(t.Context(), "admin", newPassword)
+			return err
+		},
+		"logout": func() error { return s.LogOut(t.Context(), actor) },
 	} {
 		if err := attempt(); err == nil || errors.Is(err, ErrWrongCredentials) || errors.Is(err, ErrWrongPassword) {
 			t.Errorf("a %s without its event got %v", name, err)

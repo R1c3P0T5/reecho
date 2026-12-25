@@ -40,6 +40,9 @@ func changeRole(tx *store.Tx, actor Actor, teamID string, member model.Member, r
 	if err := recordMember(tx, actor, teamID, changed); err != nil {
 		return err
 	}
+	if member.Role != model.RoleCaptain {
+		return nil
+	}
 	return requireCaptain(tx, teamID)
 }
 
@@ -72,6 +75,9 @@ func (s *Service) RemoveMember(ctx context.Context, actor Actor, teamID, userID 
 		}
 		if err := revokeAPITokensOfRemovedMember(tx, actor, teamID, userID); err != nil {
 			return err
+		}
+		if member.Role != model.RoleCaptain {
+			return nil
 		}
 		return requireCaptain(tx, teamID)
 	})

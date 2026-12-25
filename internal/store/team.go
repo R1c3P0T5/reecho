@@ -92,9 +92,11 @@ func (t *Tx) RemoveMember(teamID, userID string) error {
 	return t.execOne("DELETE FROM memberships WHERE team_id = ? AND user_id = ?", teamID, userID)
 }
 
+// HasCaptain ignores disabled accounts.
 func (t *Tx) HasCaptain(teamID string) (bool, error) {
 	var found bool
-	err := t.row("SELECT EXISTS (SELECT 1 FROM memberships WHERE team_id = ? AND role = 'captain')", teamID).
+	err := t.row(`SELECT EXISTS (SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id
+		WHERE m.team_id = ? AND m.role = 'captain' AND u.disabled = 0)`, teamID).
 		Scan(&found)
 	return found, err
 }

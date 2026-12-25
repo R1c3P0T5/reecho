@@ -166,6 +166,8 @@ func describe(e model.Event) (summary, text string) {
 		return "added an API token", name
 	case model.EventAPITokenRevoked:
 		return "revoked an API token", name
+	case model.EventMemberPasswordReset:
+		return "reset their password with a link", ""
 	case model.EventMemberChanged:
 		return describeMember(e), name
 	case model.EventCompetitionChanged:

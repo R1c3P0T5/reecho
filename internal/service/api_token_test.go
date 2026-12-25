@@ -177,7 +177,7 @@ func TestPasswordResetRevokesClients(t *testing.T) {
 		addClient(t, s, captain, model.APIToken{TeamID: id, Name: "of captain"})
 		addClient(t, s, member, model.APIToken{TeamID: id, Name: "of member"})
 	}
-	if err := s.ResetPassword(t.Context(), "member", "second horse"); err != nil {
+	if _, err := s.ResetPassword(t.Context(), "member", "second horse"); err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []string{teamID, otherTeamID} {
@@ -232,7 +232,7 @@ func TestRevocationEndsClaims(t *testing.T) {
 		t.Fatal(err)
 	}
 	expectActive("owner", "owner / tablet")
-	if err := s.ResetPassword(t.Context(), "owner", "second horse"); err != nil {
+	if _, err := s.ResetPassword(t.Context(), "owner", "second horse"); err != nil {
 		t.Fatal(err)
 	}
 	expectActive("owner")
