@@ -44,6 +44,7 @@ export function MemberHistoryRows({ history, now, isOver }: Props) {
 
   return (
     <MemberRows
+      userId={history.id}
       name={history.name}
       claims={history.claims.map(timedClaim)}
       note={

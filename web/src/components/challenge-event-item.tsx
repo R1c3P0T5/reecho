@@ -2,6 +2,7 @@ import type { Ref } from "react"
 
 import { actorName } from "@/actors"
 import type { ChallengeEvent, FullChallenge } from "@/api"
+import { ActorAvatar } from "@/components/actor-avatar"
 import { EventDetails } from "@/components/event-details"
 import { EventSummary } from "@/components/event-summary"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -30,6 +31,10 @@ export function ChallengeEventItem({ ref, event, challenge }: Props) {
       </time>
       <div className="wrap-anywhere min-w-0">
         <p>
+          <ActorAvatar
+            actor={event.actor}
+            className="mr-1.5 align-text-bottom"
+          />
           <span className="text-foreground">
             <UntrustedText>{actorName(event.actor)}</UntrustedText>
           </span>{" "}

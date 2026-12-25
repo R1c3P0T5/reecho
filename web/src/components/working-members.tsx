@@ -21,18 +21,18 @@ type Props = {
 export function WorkingMembers({ claims, ownItem, ownActions }: Props) {
   const viewer = useViewer()
   return (
-    <ul className="flex flex-col gap-1 text-muted-foreground leading-6 [--branch-left:--spacing(1.75)]">
+    <ul className="flex flex-col gap-1 text-muted-foreground leading-6 [--branch-left:--spacing(2)]">
       {claimsByMember(claims).map(({ user, own: [ownClaim], clients }) => (
         <li key={user.id}>
           <div className="relative pt-2">
             {ownClaim ? (
               <ClaimItem
                 ref={user.id === viewer.id ? ownItem : undefined}
-                label={<MemberLabel name={user.name} />}
+                label={<MemberLabel userId={user.id} name={user.name} />}
                 claim={ownClaim}
               />
             ) : (
-              <MemberLabel name={user.name} />
+              <MemberLabel userId={user.id} name={user.name} />
             )}
             {ownClaim && user.id === viewer.id && ownActions}
             {clients.length > 0 && <BranchStart />}
@@ -42,7 +42,7 @@ export function WorkingMembers({ claims, ownItem, ownActions }: Props) {
               {clients.map(({ id, name, claims: [claim] }) => (
                 <li key={id} className="group/client relative pt-1 pl-5">
                   <ClaimItem
-                    label={<ClientLabel name={name} />}
+                    label={<ClientLabel ownerId={user.id} name={name} />}
                     claim={claim}
                   />
                 </li>

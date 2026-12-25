@@ -1,16 +1,13 @@
-import type { LucideIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
 import { UntrustedText } from "@/components/untrusted-text"
 
-type Props = { Icon: LucideIcon; name: string }
+type Props = { avatar: ReactNode; name: string }
 
-export function ActorLabel({ Icon, name }: Props) {
+export function ActorLabel({ avatar, name }: Props) {
   return (
     <span className="flex min-w-0 gap-1.5">
-      <Icon
-        className="h-lh w-3.5 shrink-0 text-muted-foreground"
-        aria-hidden="true"
-      />
+      <span className="flex h-lh shrink-0 items-center">{avatar}</span>
       <span className="wrap-anywhere line-clamp-2">
         <UntrustedText>{name}</UntrustedText>
       </span>
