@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type RefObject, useId, useState } from "react"
 
 import { useCaretAnchor } from "@/hooks/use-caret-anchor"
-import { isComposing } from "@/shortcut"
+import { isComposing, shortcutKey } from "@/shortcut"
 
 /** What is being typed after a sign, and the part of the text that an entry would replace. */
 export type TypedSign = { start: number; end: number; typed: string }
@@ -77,7 +77,10 @@ export function useCompletion<Entry>(
   function pressKey(event: KeyboardEvent) {
     const { key, shiftKey, ctrlKey, metaKey, altKey } = event
     // While an input method composes, Enter and the arrows are its own.
-    if (isComposing(event) || ctrlKey || metaKey || altKey) return false
+    if (isComposing(event)) return false
+    // The shortcut sends the text, so the list closes and takes no key.
+    if (shortcutKey(event) === "ENTER") setOpenAt(undefined)
+    if (ctrlKey || metaKey || altKey) return false
     if (!sign || found.length === 0) return false
     if (key === "ArrowDown" || key === "ArrowUp") {
       const step = key === "ArrowDown" ? 1 : -1

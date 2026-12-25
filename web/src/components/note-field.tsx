@@ -6,6 +6,7 @@ import { ReferenceCompletionList } from "@/components/reference-completion-list"
 import { Textarea } from "@/components/ui/textarea"
 import { fieldCompletion } from "@/hooks/use-completion"
 import { useReferenceCompletion } from "@/hooks/use-reference-completion"
+import { submitOnShortcut } from "@/submit-shortcut"
 
 type Props = {
   label: string
@@ -43,7 +44,9 @@ export function NoteField({
           setValue(note)
           onChange?.(note)
         }}
-        onKeyDown={completion.pressKey}
+        onKeyDown={(event) => {
+          if (!completion.pressKey(event)) submitOnShortcut(event)
+        }}
         {...completion.props}
         aria-required={missing !== undefined}
         render={<Textarea />}
