@@ -83,11 +83,9 @@ export function ChallengeTabs({ challenge, control }: Props) {
           <FindingViews challenge={challenge} onAdd={control.addFinding} />
         </FindingControls>
       </TabsContent>
-      {tabs.includes("writeup") && (
-        <TabsContent value="writeup" keepMounted>
-          <WriteupSummary challenge={challenge} />
-        </TabsContent>
-      )}
+      <TabsContent value="writeup" keepMounted>
+        <WriteupSummary challenge={challenge} />
+      </TabsContent>
       <TabsContent value="activity" keepMounted>
         <Activity challenge={challenge} />
       </TabsContent>
