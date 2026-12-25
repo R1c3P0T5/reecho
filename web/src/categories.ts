@@ -1,3 +1,20 @@
+import {
+  BlocksIcon,
+  BracesIcon,
+  BugIcon,
+  CpuIcon,
+  CrownIcon,
+  GlobeIcon,
+  HardDriveIcon,
+  MapPinIcon,
+  RewindIcon,
+  ShapesIcon,
+  SigmaIcon,
+  SmartphoneIcon,
+  SparklesIcon,
+  TagIcon,
+} from "lucide-react"
+
 import type { Challenge } from "@/api"
 
 export const isSameCategory = (one: string, other: string) =>
@@ -9,21 +26,41 @@ export const knownCategory = (category: string, categories: string[]) =>
 
 const commonCategories = ["web", "pwn", "rev", "crypto", "forensics", "misc"]
 
-const spellings = {
-  web: ["web", "web exploitation"],
-  pwn: ["pwn", "pwnable", "binary", "binary exploitation"],
-  rev: ["rev", "reverse", "reversing", "reverse engineering"],
-  crypto: ["crypto", "cryptography"],
-  forensics: ["forensics", "forensic"],
-  osint: ["osint"],
+const categoryKinds = {
+  web: { Icon: GlobeIcon, spellings: ["web", "web exploitation"] },
+  pwn: {
+    Icon: BugIcon,
+    spellings: ["pwn", "pwnable", "binary", "binary exploitation"],
+  },
+  rev: {
+    Icon: RewindIcon,
+    spellings: ["rev", "reverse", "reversing", "reverse engineering"],
+  },
+  crypto: { Icon: SigmaIcon, spellings: ["crypto", "cryptography"] },
+  forensics: { Icon: HardDriveIcon, spellings: ["forensics", "forensic"] },
+  osint: { Icon: MapPinIcon, spellings: ["osint"] },
+  misc: { Icon: ShapesIcon, spellings: ["misc", "miscellaneous"] },
+  blockchain: { Icon: BlocksIcon, spellings: ["blockchain"] },
+  hardware: { Icon: CpuIcon, spellings: ["hardware"] },
+  mobile: { Icon: SmartphoneIcon, spellings: ["mobile"] },
+  ai: { Icon: SparklesIcon, spellings: ["ai"] },
+  programming: { Icon: BracesIcon, spellings: ["ppc", "programming"] },
+  koh: { Icon: CrownIcon, spellings: ["koh", "king of the hill"] },
 }
 
-export type ColoredCategory = keyof typeof spellings
+export type CategoryKind = keyof typeof categoryKinds
 
-export const coloredCategory = (category: string) =>
-  (Object.keys(spellings) as ColoredCategory[]).find((name) =>
-    spellings[name].some((spelling) => isSameCategory(spelling, category))
+export const categoryKind = (category: string) =>
+  (Object.keys(categoryKinds) as CategoryKind[]).find((kind) =>
+    categoryKinds[kind].spellings.some((spelling) =>
+      isSameCategory(spelling, category)
+    )
   )
+
+export function categoryIcon(category: string) {
+  const kind = categoryKind(category)
+  return kind ? categoryKinds[kind].Icon : TagIcon
+}
 
 /** The categories to offer: those of the competition, then the common ones. */
 export const suggestedCategories = (categories: string[]) => [

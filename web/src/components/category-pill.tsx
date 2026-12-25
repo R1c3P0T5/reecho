@@ -1,12 +1,13 @@
 import { cn } from "cn"
 import type { ComponentProps } from "react"
 
-import { type ColoredCategory, coloredCategory } from "@/categories"
+import { type CategoryKind, categoryKind } from "@/categories"
+import { CategoryIcon } from "@/components/category-icon"
 import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = ComponentProps<"span"> & { category: string }
 
-const colors: Record<ColoredCategory, string> = {
+const colors: Partial<Record<CategoryKind, string>> = {
   web: "bg-category-web-fill text-category-web",
   pwn: "bg-category-pwn-fill text-category-pwn",
   rev: "bg-category-rev-fill text-category-rev",
@@ -16,17 +17,21 @@ const colors: Record<ColoredCategory, string> = {
 }
 
 export function CategoryPill({ category, className, ...props }: Props) {
-  const colored = coloredCategory(category)
+  const kind = categoryKind(category)
 
   return (
     <span
       {...props}
       className={cn(
         "block min-w-0 rounded-[10px] px-2 text-xs leading-5",
-        colored ? colors[colored] : "bg-foreground/8",
+        (kind && colors[kind]) ?? "bg-foreground/8",
         className
       )}
     >
+      <CategoryIcon
+        category={category}
+        className="mr-1 inline size-3 align-[-0.125em]"
+      />
       <UntrustedText>{category}</UntrustedText>
     </span>
   )
