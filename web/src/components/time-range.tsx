@@ -26,7 +26,7 @@ export function TimeRange({ hours, onChange }: Props) {
           value={choice}
           nativeButton
           render={<button type="button" />}
-          className="h-7 cursor-default border-input px-2.5 font-medium text-[13px] outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
+          className="h-7 cursor-default border-input px-2.5 font-medium text-[13px] outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] not-data-checked:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
         >
           {Number.isFinite(choice) ? text.lastHours(choice) : text.wholeTime}
         </Radio.Root>
