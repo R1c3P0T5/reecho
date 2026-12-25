@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Link } from "react-router"
 
 import type { Competition, Membership } from "@/api"
-import { competitionInformationPath } from "@/competition-path"
+import { competitionPath } from "@/competition-path"
 import { ActionsMenu } from "@/components/actions-menu"
 import { DeleteCompetition } from "@/components/delete-competition"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
@@ -23,7 +23,7 @@ export function CompetitionActions({ competition, team, onChanged }: Props) {
         <DropdownMenuItem
           render={
             <Link
-              to={competitionInformationPath(competition.id)}
+              to={competitionPath(competition, "information")}
               state={{ editing: true }}
             />
           }

@@ -2,6 +2,7 @@ import { SwordsIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import type { Competition } from "@/api"
+import { competitionPath } from "@/competition-path"
 import { SidebarItem } from "@/components/sidebar-item"
 
 type Props = {
@@ -16,7 +17,7 @@ export function SidebarCompetition({ competition, teamName }: Props) {
       Icon={SwordsIcon}
       label={competition.name}
       detail={teamName}
-      render={<Link to={`/competitions/${competition.id}`} />}
+      render={<Link to={competitionPath(competition)} />}
     />
   )
 }

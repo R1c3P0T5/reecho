@@ -1,8 +1,9 @@
 import { Link } from "react-router"
 
 import type { Attachment, FullChallenge, NotStoredReason } from "@/api"
-import { competitionCTFdPath } from "@/competition-path"
+import { competitionPath } from "@/competition-path"
 import { CTFdChallengesLink } from "@/components/ctfd-challenges-link"
+import { useCompetition } from "@/hooks/use-competition"
 import { useText } from "@/i18n/language"
 
 /** A later download can succeed after these without any change. */
@@ -28,6 +29,7 @@ export function MissingFilesAdvice({
   syncReadsFiles,
 }: Props) {
   const text = useText().attachments.notStored
+  const { competition } = useCompetition()
   const reasons = files.flatMap((file) => file.not_stored_reason ?? [])
   const canSync =
     syncReadsFiles && reasons.some((each) => transientReasons.includes(each))
@@ -47,7 +49,7 @@ export function MissingFilesAdvice({
           <>
             {text.sync.before}
             <Link
-              to={competitionCTFdPath(challenge.competition)}
+              to={competitionPath(competition, "ctfd")}
               className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {text.sync.link}

@@ -1,11 +1,11 @@
-import { useParams } from "react-router"
-
 import type { Challenge } from "@/api"
 import { categoriesOf, isSameCategory } from "@/categories"
+import { competitionPath } from "@/competition-path"
 import { DashboardSection } from "@/components/dashboard-section"
 import { NameLink } from "@/components/name-link"
 import { StateIcon, StateLabel } from "@/components/state-label"
 import { UntrustedText } from "@/components/untrusted-text"
+import { useCompetition } from "@/hooks/use-competition"
 import { useLanguage, useText } from "@/i18n/language"
 import { pointsOf } from "@/points"
 
@@ -82,7 +82,7 @@ type CategoryItemProps = CategoryPoints & {
 function CategoryItem({ category, total, parts, most }: CategoryItemProps) {
   const text = useText()
   const { language } = useLanguage()
-  const { competition = "" } = useParams()
+  const { competition } = useCompetition()
   const format = (points: number) => points.toLocaleString(language)
   const filter = new URLSearchParams({ category })
 
@@ -90,7 +90,7 @@ function CategoryItem({ category, total, parts, most }: CategoryItemProps) {
     <li className="grid grid-cols-[6rem_minmax(0,1fr)_3.5rem] gap-x-4 gap-y-1 py-2 sm:grid-cols-[8rem_minmax(0,1fr)_3.5rem]">
       <p className="wrap-anywhere">
         {category ? (
-          <NameLink to={`/competitions/${competition}?${filter}`}>
+          <NameLink to={`${competitionPath(competition)}?${filter}`}>
             <UntrustedText>{category}</UntrustedText>
           </NameLink>
         ) : (

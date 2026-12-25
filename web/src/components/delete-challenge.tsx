@@ -16,11 +16,11 @@ export function DeleteChallenge({ challenge, open, onOpenChange }: Props) {
   const text = useText()
   const location = useLocation()
   const navigate = useNavigate()
-  const { board } = useCompetition()
+  const { competition, board } = useCompetition()
 
   async function confirm() {
     await board.remove(challenge.id)
-    await navigate(boardAddress(challenge.competition, location), {
+    await navigate(boardAddress(competition, location), {
       replace: true,
     })
   }

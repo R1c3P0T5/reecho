@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 
+import { competitionPath } from "@/competition-path"
 import { phaseOf } from "@/competition-phase"
 import { ChallengesToReview } from "@/components/challenges-to-review"
 import { ClaimControls } from "@/components/claim-controls"
@@ -34,7 +35,7 @@ export function Dashboard() {
         <p className="text-muted-foreground">
           {text.noChallenges}{" "}
           <Link
-            to={`/competitions/${competition.id}`}
+            to={competitionPath(competition)}
             className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {text.dashboard.addOnBoard}

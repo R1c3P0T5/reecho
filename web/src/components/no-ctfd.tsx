@@ -1,10 +1,11 @@
-import { editCompetitionCTFdPath } from "@/competition-path"
+import type { BoardCompetition } from "@/api"
+import { competitionPath } from "@/competition-path"
 import { ButtonLink } from "@/components/button-link"
 import { useText } from "@/i18n/language"
 
-type Props = { competitionId: string; isCaptain: boolean }
+type Props = { competition: BoardCompetition; isCaptain: boolean }
 
-export function NoCTFd({ competitionId, isCaptain }: Props) {
+export function NoCTFd({ competition, isCaptain }: Props) {
   const text = useText().ctfd.none
   return (
     <div className="flex max-w-message flex-col items-start gap-4">
@@ -15,7 +16,7 @@ export function NoCTFd({ competitionId, isCaptain }: Props) {
         </p>
       </div>
       {isCaptain && (
-        <ButtonLink to={editCompetitionCTFdPath(competitionId)}>
+        <ButtonLink to={competitionPath(competition, "ctfd/edit")}>
           {text.connect}
         </ButtonLink>
       )}

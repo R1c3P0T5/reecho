@@ -1,6 +1,7 @@
 import { cn } from "cn"
 
 import type { Competition, Membership } from "@/api"
+import { competitionPath } from "@/competition-path"
 import { phaseOf } from "@/competition-phase"
 import { CompetitionActions } from "@/components/competition-actions"
 import { CompetitionTimes } from "@/components/competition-times"
@@ -29,7 +30,7 @@ export function CompetitionItem({ competition, team, onChanged }: Props) {
     >
       <div className="wrap-anywhere xl:contents">
         <p className="font-medium">
-          <NameLink to={`/competitions/${competition.id}`}>
+          <NameLink to={competitionPath(competition)}>
             <UntrustedText>{competition.name}</UntrustedText>
           </NameLink>
         </p>

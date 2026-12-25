@@ -7,7 +7,7 @@ import {
   isGone,
   setCTFdSource,
 } from "@/api"
-import { competitionCTFdPath } from "@/competition-path"
+import { competitionPath } from "@/competition-path"
 import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
 import { ReplaceCTFd } from "@/components/replace-ctfd"
@@ -27,7 +27,7 @@ export function EditCTFd() {
   const { isCaptain } = useViewer()
   const { loaded, refresh, retry } = useLoaded(getCTFdOverview, competition.id)
   useTeamEvents(competition.team, sourceEvents, refresh)
-  const pagePath = competitionCTFdPath(competition.id)
+  const pagePath = competitionPath(competition, "ctfd")
 
   const isOpen = useRef(false)
   useEffect(() => {

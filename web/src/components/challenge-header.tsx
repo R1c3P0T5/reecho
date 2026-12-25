@@ -11,6 +11,7 @@ import { PageHeading } from "@/components/page-heading"
 import { StateMenu } from "@/components/state-menu"
 import { TimeSince } from "@/components/time-since"
 import { UntrustedText } from "@/components/untrusted-text"
+import { useCompetition } from "@/hooks/use-competition"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -38,12 +39,11 @@ export function ChallengeHeader({
 }: Props) {
   const text = useText()
   const location = useLocation()
+  const { competition } = useCompetition()
   const { name, category, points, state_since, state_note } = challenge
   return (
     <header className="flex min-w-0 flex-col gap-2">
-      <BackLink to={boardAddress(challenge.competition, location)}>
-        {text.board}
-      </BackLink>
+      <BackLink to={boardAddress(competition, location)}>{text.board}</BackLink>
       <div className="flex items-start justify-between gap-4">
         <PageHeading>{name}</PageHeading>
         {actions}
