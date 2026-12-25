@@ -30,7 +30,11 @@ func newServer(t *testing.T) http.Handler {
 
 func newService(t *testing.T) *service.Service {
 	t.Helper()
-	directory := t.TempDir()
+	return newServiceIn(t, t.TempDir())
+}
+
+func newServiceIn(t *testing.T, directory string) *service.Service {
+	t.Helper()
 	s, err := service.Open(t.Context(), service.Config{
 		DatabasePath:  filepath.Join(directory, "reecho.db"),
 		KeyPath:       filepath.Join(directory, "server.key"),

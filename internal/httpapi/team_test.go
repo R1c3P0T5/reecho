@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -108,6 +109,7 @@ type teamServer struct {
 	ids, otherIDs                              *strings.Replacer
 	// The owner of each token is the captain, who is a member of the other team.
 	client, readOnlyClient, otherTeamClient, otherCompetitionClient string
+	database                                                        string
 }
 
 func newTeamServer(t *testing.T) teamServer {
@@ -117,7 +119,8 @@ func newTeamServer(t *testing.T) teamServer {
 
 func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	t.Helper()
-	s := teamServer{Handler: New(stopping, newService(t), false)}
+	directory := t.TempDir()
+	s := teamServer{Handler: New(stopping, newServiceIn(t, directory), false), database: filepath.Join(directory, "reecho.db")}
 	s.admin = logIn(t, s, adminLogin)
 	s.must(t, s.admin, "PUT /me/password", `{"current_password":"`+adminPassword+`","new_password":"second horse"}`, nil)
 
