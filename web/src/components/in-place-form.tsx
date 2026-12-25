@@ -14,6 +14,7 @@ import { FormFrameContext } from "@/hooks/use-form-frame"
 import { useLeaveCheck } from "@/hooks/use-leave-check"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { nothingUnsaved, UnsavedInputContext } from "@/hooks/use-unsaved-input"
+import { isComposing } from "@/shortcut"
 
 const firstField =
   'form :is(input, textarea, button):not([type="hidden"], [type="file"], [hidden], [tabindex="-1"])'
@@ -81,9 +82,8 @@ export function InPlaceForm({
 
   function cancelOnEscape(event: KeyboardEvent) {
     // An input method takes Escape to drop what it composes.
-    const isComposing =
-      event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229
-    if (event.key !== "Escape" || isComposing || event.defaultPrevented) return
+    if (event.key !== "Escape" || isComposing(event) || event.defaultPrevented)
+      return
     event.stopPropagation()
     cancel()
   }
