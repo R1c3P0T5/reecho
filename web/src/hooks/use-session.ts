@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { getMe, onSessionError, type RequestError, type User } from "@/api"
 import { removeDrafts } from "@/drafts"
 import { useAnyTeamEvents } from "@/hooks/use-team-events"
+import { holdUploads, keepUploadsOf, removeUploads } from "@/uploads"
 
 const membershipEvents = ["team_changed", "member_changed"] as const
 
@@ -31,6 +32,8 @@ export function useSession() {
     }
     try {
       const user = await getMe()
+      // An answer that a newer check has overtaken tells nothing about the session.
+      if (started === latestCheck.current) keepUploadsOf(user.id)
       settle(() => ({ state: "logged-in", user }))
     } catch (error) {
       const failure = error as RequestError
@@ -52,7 +55,12 @@ export function useSession() {
       recheck()
     })
     const follow = ({ data }: MessageEvent) => {
-      if (data === "logged-out") removeDrafts()
+      if (data === "logged-out") {
+        removeDrafts()
+        removeUploads()
+      }
+      // Another account may own the cookie now.
+      if (data === "logged-in") holdUploads()
       recheck()
     }
     otherTabs.addEventListener("message", follow)
@@ -82,9 +90,13 @@ export function useSession() {
       setSession({ state: "checking" })
       refresh()
     },
-    enter: (user: User) => replace({ state: "logged-in", user }),
+    enter: (user: User) => {
+      keepUploadsOf(user.id)
+      replace({ state: "logged-in", user })
+    },
     leave: () => {
       removeDrafts()
+      removeUploads()
       replace({ state: "logged-out", expired: false })
     },
   }

@@ -44,6 +44,7 @@ export const zhTW: Text = {
   unexpectedResponse: (httpStatus) =>
     `伺服器回應異常，HTTP ${httpStatus}。請查看 Reecho 或 proxy 的日誌。`,
   errors: {
+    ...attachmentsZhTW.errors,
     wrong_credentials: "名稱或密碼錯誤。",
     wrong_password: "目前的密碼錯誤。",
     invalid_password: `密碼太短或太長，請使用至少 ${minPasswordLength} 個字元、最多 1024 位元組。`,
