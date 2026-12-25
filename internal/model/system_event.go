@@ -27,6 +27,7 @@ const (
 	EventAPITokensRevoked     SystemEventType = "api_tokens_revoked" //nolint:gosec // no credential
 	EventResetLinkCreated     SystemEventType = "reset_link_created"
 	EventPasswordResetByLink  SystemEventType = "password_reset_by_link"
+	EventBackedUp             SystemEventType = "backed_up"
 )
 
 // SystemLogFilter names a group of system events.

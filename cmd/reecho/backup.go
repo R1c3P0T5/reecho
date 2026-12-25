@@ -33,6 +33,9 @@ func writeBackup(ctx context.Context, dataDir, target string) error {
 	}
 	if err == nil {
 		log.OK("backup", "wrote %s with %s", target, describe(summary))
+		if err := backup.Record(ctx, dataDir); err != nil {
+			log.Warn("backup", "record backup in the system log failed, the backup is complete, %v", err)
+		}
 	}
 	if summary.SealedCredentials > 0 {
 		log.Warn("backup", "%d CTFd credentials in the backup open only with %s: keep a copy of it apart from the backup",

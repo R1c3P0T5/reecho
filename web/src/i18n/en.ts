@@ -323,6 +323,7 @@ export const en = {
     address: "Client address",
     // {actor}, {subject}, {inviter}, {from} and {to} stand for names.
     sentences: {
+      backedUp: "A backup of the server was made",
       accountCreated: "The account {subject} was created on the server",
       signedUp: "{subject} signed up, invited by {inviter}",
       loggedIn: "{subject} logged in",

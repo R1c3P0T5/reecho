@@ -50,6 +50,11 @@ func Write(ctx context.Context, dataDir, target string) (summary Summary, err er
 	return summary, err
 }
 
+// Record notes in the system log of the data directory that a backup of it succeeded.
+func Record(ctx context.Context, dataDir string) error {
+	return store.RecordBackup(ctx, datadir.Database(dataDir))
+}
+
 // snapshot copies the database and then the content that the copy names. The server may delete
 // that content in between, and then a newer snapshot no longer names it.
 // Content that fails in two snapshots in a row is left out.
