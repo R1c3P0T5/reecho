@@ -86,5 +86,5 @@ func servedEntry(challenge writtenChallenge, routes PictureRoutes) (documentEntr
 		}
 		return address(picture), true
 	})
-	return documentEntry{challenge.Challenge, description, text}, shown
+	return documentEntry{challenge.Challenge, challenge.solver, description, text}, shown
 }

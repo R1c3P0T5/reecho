@@ -17,6 +17,8 @@ const headingBelowChallenge = 4
 // documentEntry is what a document shows of one challenge, apart from its competition and category.
 type documentEntry struct {
 	challenge model.Challenge
+	// solver is the name of who solved it, or empty.
+	solver string
 	// description is without HTML, and it and writeup have the paths of their pictures as seen from the document.
 	description, writeup string
 }
@@ -58,18 +60,15 @@ func collectedParts(competition string, entries []documentEntry) (string, []docu
 		challenge, number := entry.challenge, i+1
 		// Sites make the anchor of a heading each in its own way, so the table links to an element instead.
 		anchor := fmt.Sprintf("reecho-%d", number)
-		category, points, solver := "", "", ""
+		category, points := "", ""
 		if challenge.Category != "" {
 			category = markdownLine(challenge.Category)
 		}
 		if challenge.Points != nil {
 			points = fmt.Sprint(*challenge.Points)
 		}
-		if user, ok := solverOf(challenge); ok {
-			solver = markdownLine(user.Name)
-		}
 		fmt.Fprintf(&contents, "| %s | [%s](#%s) | %s | %s |\n",
-			category, markdownLine(challenge.Name), anchor, points, solver)
+			category, markdownLine(challenge.Name), anchor, points, markdownLine(entry.solver))
 
 		heading := ""
 		if i == 0 || foldName(challenge.Category) != foldName(entries[i-1].challenge.Category) {
@@ -91,8 +90,8 @@ func categoryHeading(category string) string {
 // section is the heading of the challenge, who solved it, what the organizers say about it, and the writeup.
 func (e documentEntry) section() string {
 	blocks := []string{"### " + markdownLine(e.challenge.Name)}
-	if solver, ok := solverOf(e.challenge); ok {
-		blocks = append(blocks, "> "+blockStart(markdownLine(solver.Name)))
+	if e.solver != "" {
+		blocks = append(blocks, "> "+blockStart(markdownLine(e.solver)))
 	}
 	if facts := authorAndPoints(e.challenge); facts != "" {
 		blocks = append(blocks, facts)

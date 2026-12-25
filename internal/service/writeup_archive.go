@@ -116,6 +116,9 @@ func writtenChallenges(tx *store.Tx, competitionID string) (written []writtenCha
 		if challenge.pictures, err = teamPictures(tx, listed.ID); err != nil {
 			return nil, err
 		}
+		if solver, ok := solverOf(challenge.Challenge); ok {
+			challenge.solver = solver.Name
+		}
 		written = append(written, challenge)
 	}
 	return written, nil
@@ -206,6 +209,8 @@ func teamPictures(tx *store.Tx, challengeID string) (map[string]storedPicture, e
 type writtenChallenge struct {
 	model.Challenge
 	writeup model.Writeup
+	// solver is the name of who solved it, or empty.
+	solver string
 	// pictures are the files of the team that the writeup can show, by name.
 	pictures map[string]storedPicture
 }
@@ -243,7 +248,7 @@ func archivedFiles(
 		text, fromRoot := placePictures(writeup.Text, directory, challenge.pictures, shown)
 		files = append(files, archivedFile{
 			path: path.Join(root, directory, writeupName), at: *writeup.At,
-			text: challengeDocument(competition, documentEntry{challenge.Challenge, description, text}),
+			text: challengeDocument(competition, documentEntry{challenge.Challenge, challenge.solver, description, text}),
 		})
 		for _, picture := range shown.files {
 			picture.path = path.Join(root, directory, picture.path)
@@ -253,7 +258,7 @@ func archivedFiles(
 			newest = *writeup.At
 		}
 		if challenge.State == model.StateSolved {
-			collected = append(collected, documentEntry{challenge.Challenge, descriptionFromRoot, fromRoot})
+			collected = append(collected, documentEntry{challenge.Challenge, challenge.solver, descriptionFromRoot, fromRoot})
 		}
 	}
 	if len(collected) > 0 {
