@@ -1,8 +1,8 @@
 import { Form } from "@base-ui/react/form"
 
 import { AccountNameField } from "@/components/account-name-field"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { PasswordField } from "@/components/password-field"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
@@ -48,7 +48,7 @@ export function RenameUserForm({ currentName, onSubmit }: Props) {
         autoComplete="current-password"
       />
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.save}
         pendingLabel={text.saving}
         pending={pending}

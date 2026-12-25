@@ -6,8 +6,8 @@ import {
   AgentCompetitionField,
   type Choice,
 } from "@/components/agent-competition-field"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { FormFields } from "@/components/form-fields"
 import { NameField } from "@/components/name-field"
 import { RadioField } from "@/components/radio-field"
@@ -128,7 +128,7 @@ export function AgentForm({ teams, onSubmit }: Props) {
         />
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.create}
         pendingLabel={text.creating}
         pending={pending}

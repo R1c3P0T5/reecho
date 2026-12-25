@@ -8,8 +8,8 @@ import {
   CompetitionBasicFields,
   readBasics,
 } from "@/components/competition-basic-fields"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
@@ -44,7 +44,7 @@ export function NewCompetitionForm({ teamId, onSubmit }: Props) {
     >
       <CompetitionBasicFields teamId={teamId} />
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.create}
         pendingLabel={text.creating}
         pending={pending}

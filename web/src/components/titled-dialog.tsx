@@ -4,6 +4,7 @@ import { type ReactNode, useRef } from "react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { DialogLock, useDialogLock } from "@/hooks/use-dialog-lock"
 import { FindingNumbers, noFindings } from "@/hooks/use-finding-numbers"
+import { FormFrameContext } from "@/hooks/use-form-frame"
 
 type Props = {
   title: string
@@ -48,7 +49,13 @@ export function TitledDialog({
         <DialogTitle className="leading-6">{title}</DialogTitle>
         {/* A link would lead to a finding behind the dialog. */}
         <FindingNumbers value={noFindings}>
-          <DialogLock value={lock}>{children}</DialogLock>
+          <DialogLock value={lock}>
+            <FormFrameContext
+              value={{ cancel: () => changeOpen(false), isInPlace: false }}
+            >
+              {children}
+            </FormFrameContext>
+          </DialogLock>
         </FindingNumbers>
       </DialogContent>
     </Dialog>

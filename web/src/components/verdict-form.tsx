@@ -3,8 +3,8 @@ import { useRef } from "react"
 
 import type { CloseReason, Finding, VerdictDetails } from "@/api"
 import { CloseReasonFields } from "@/components/close-reason-fields"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { useDraft } from "@/hooks/use-draft"
@@ -100,7 +100,7 @@ export function VerdictForm({
         ) : (
           <FailureMessage failure={formFailure} />
         ))}
-      <DialogActions
+      <FormActions
         submitLabel={action}
         pendingLabel={text.saving}
         pending={pending}

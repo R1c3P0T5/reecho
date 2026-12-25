@@ -4,8 +4,8 @@ import { useRef } from "react"
 import { type ChallengeDetails, maxDescriptionBytes, maxPoints } from "@/api"
 import { knownCategory } from "@/categories"
 import { CategoryField } from "@/components/category-field"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { MarkdownField } from "@/components/markdown-field"
@@ -139,7 +139,7 @@ export function ChallengeForm({
         />
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={submitLabel}
         pendingLabel={pendingLabel}
         pending={pending}

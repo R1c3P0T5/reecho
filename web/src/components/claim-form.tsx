@@ -2,9 +2,9 @@ import { Form } from "@base-ui/react/form"
 import { useRef } from "react"
 
 import type { ClaimDetails, Finding } from "@/api"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
 import { FindingField } from "@/components/finding-field"
+import { FormActions } from "@/components/form-actions"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { WorkMinutesField } from "@/components/work-minutes-field"
@@ -67,7 +67,7 @@ export function ClaimForm({ findings, finding, onSubmit }: Props) {
         <WorkMinutesField name="minutes" />
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.start}
         pendingLabel={text.starting}
         pending={pending}

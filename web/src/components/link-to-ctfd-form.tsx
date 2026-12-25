@@ -7,8 +7,8 @@ import {
   type NameConflict,
   RequestError,
 } from "@/api"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
+import { FormActions } from "@/components/form-actions"
 import { FormFields } from "@/components/form-fields"
 import { RadioField } from "@/components/radio-field"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -83,7 +83,7 @@ export function LinkToCTFdForm({ conflict, challenges, onLinked }: Props) {
         />
       </FormFields>
       {failure && !pending && <FailureMessage failure={failure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.link}
         pendingLabel={text.linking}
         pending={pending}

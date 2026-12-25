@@ -1,5 +1,4 @@
-import { Button } from "@/components/ui/button"
-import { DialogClose } from "@/components/ui/dialog"
+import { CancelButton } from "@/components/cancel-button"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
@@ -27,18 +26,7 @@ export function DecisionConflict({ message, note }: Props) {
           </p>
         </div>
       )}
-      <DialogClose
-        render={
-          <Button
-            ref={focus}
-            variant="outline"
-            size="lg"
-            className="justify-self-end border-input"
-          />
-        }
-      >
-        {text.close}
-      </DialogClose>
+      <CancelButton ref={focus} label={text.close} className="self-end" />
     </>
   )
 }

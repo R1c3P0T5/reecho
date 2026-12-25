@@ -2,9 +2,9 @@ import { Form } from "@base-ui/react/form"
 import { useRef } from "react"
 
 import type { Flag, FlagStatus, FullChallenge } from "@/api"
-import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
 import { FlagConsequence } from "@/components/flag-consequence"
+import { FormActions } from "@/components/form-actions"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { stateAfterJudgment } from "@/flags"
@@ -55,7 +55,7 @@ export function FlagJudgmentForm({ challenge, flag, to, onSubmit }: Props) {
         next={stateAfterJudgment(challenge, flag, to)}
       />
       {formFailure && <FailureMessage failure={formFailure} />}
-      <DialogActions
+      <FormActions
         submitLabel={text.flagJudgments[to].action}
         pendingLabel={text.saving}
         pending={pending}
