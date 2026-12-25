@@ -12,12 +12,18 @@ export function useVersionPages<Version extends { version: number }>(
   latest: number
 ) {
   const [loaded, setLoaded] = useFirstAnswer(loadNewest, id)
+  const [first] = useState(loaded)
   const [attempt, setAttempt] = useState(0)
   const [failure, setFailure] = useState<RequestError>()
   const [pending, setPending] = useState(false)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: every new version and retry asks again
   useEffect(() => {
+    const isHeld =
+      attempt === 0 &&
+      first.state === "loaded" &&
+      (first.value.versions[0]?.version ?? 0) === latest
+    if (isHeld) return
     loadNewest(id).then(
       (newest) =>
         setLoaded((current) => ({
