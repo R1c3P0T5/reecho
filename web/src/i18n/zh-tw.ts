@@ -464,7 +464,7 @@ export const zhTW: Text = {
     remove: {
       title: "移除 CTFd 連線？",
       consequence:
-        "同步會停止，Reecho 會刪除憑證。題目會留下來成為團隊自己的題目，保留狀態、負責人與發現，之後可以編輯和刪除。尚未解鎖、沒有內容且未經修改的題目會被刪除。憑證在 CTFd 上仍然有效，請到 CTFd 刪除 token 或登出。",
+        "同步會停止，Reecho 會刪除憑證。題目會留下來成為團隊自己的題目，保留狀態與發現，之後可以編輯和刪除。尚未解鎖、沒有內容且未經修改的題目會被刪除。憑證在 CTFd 上仍然有效，請到 CTFd 刪除 token 或登出。",
       action: "移除連線",
       pending: "移除中",
     },
@@ -508,7 +508,7 @@ export const zhTW: Text = {
       linkTitle: "連結到 CTFd 上的題目",
       consequence: (becomesSolved) =>
         [
-          "這一題會保留負責人與紀錄，其他內容改用 CTFd 上的。同步時新增的那一題會被刪除。",
+          "這一題會保留狀態與紀錄，其他內容改用 CTFd 上的。同步時新增的那一題會被刪除。",
           becomesSolved === undefined
             ? "如果團隊已在 CTFd 上解出它，它也會移到「已解出」，正在進行的解題都會結束。"
             : becomesSolved
@@ -803,8 +803,8 @@ export const zhTW: Text = {
   category: "分類",
   stateProperty: "狀態",
   anyCategory: "所有分類",
-  assignee: "負責人",
-  anyAssignee: "所有人",
+  whoIsWorking: "誰在解題",
+  anyMember: "所有人",
   clearFilters: "清除篩選",
   newChallenge: "新增題目",
   deleteChallenge: {
@@ -1080,7 +1080,6 @@ export const zhTW: Text = {
     solved: "已解出",
     closed: "已關閉",
   },
-  assignedTo: "負責人：",
   workingNow: "正在解題",
   moreWorking: (count) => `另有 ${count} 人正在解題`,
   stuckFor: (age) => `卡住 ${age}`,
@@ -1110,9 +1109,6 @@ export const zhTW: Text = {
   addWorkResult: "補上結果",
   workResult: "結果",
   workResultMissing: "請輸入結果。",
-  assignees: "負責人",
-  noAssignees: "無人負責",
-  notAssigned: "無法變更負責人。",
   collapseColumn: (state) => `收合「${state}」`,
   expandColumn: (state, count) => `展開「${state}」，${count} 題`,
   stateIs: (state) => `狀態：${state}`,

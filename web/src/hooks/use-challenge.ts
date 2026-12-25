@@ -1,7 +1,6 @@
 import {
   addComment,
   addFinding,
-  assignChallenge,
   type Challenge,
   type ChallengeDetails,
   type ChallengeState,
@@ -18,7 +17,6 @@ import {
   judgeFlag,
   moveChallenge,
   saveFlag,
-  unassignChallenge,
   undoVerdict,
   type VerdictDetails,
 } from "@/api"
@@ -95,12 +93,6 @@ export function useChallenge(id: string) {
     return show(moveChallenge(id, { from, to, note }))
   }
 
-  const assign = (userId: string) =>
-    show(assignChallenge(id, userId).then(() => getChallenge(id)))
-
-  const unassign = (userId: string) =>
-    show(unassignChallenge(id, userId).then(() => getChallenge(id)))
-
   const refreshAll = async () => {
     await Promise.all([refresh(), board.refresh()])
   }
@@ -131,8 +123,6 @@ export function useChallenge(id: string) {
     hasSeen: (seq: number) => covers(loaded, seq),
     edit,
     move,
-    assign,
-    unassign,
     addFinding: (details: FindingDetails) =>
       changeChallenge(addFinding(id, details), withFinding),
     editFinding: saveFinding,

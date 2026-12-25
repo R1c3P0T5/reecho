@@ -1,7 +1,7 @@
 import type { FullChallenge } from "@/api"
 import type { TeamEvent, TeamEventType } from "@/team-streams"
 
-/** They name no competition, but end claims and assignments. */
+/** They name no competition, but end claims. */
 const memberEvents: readonly TeamEventType[] = [
   "member_changed",
   "token_revoked",

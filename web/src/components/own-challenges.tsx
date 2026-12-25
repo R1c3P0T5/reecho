@@ -1,7 +1,7 @@
 import { NavLink } from "react-router"
 
-import type { Challenge, Claim } from "@/api"
-import { activeClaims, withShownState } from "@/claims"
+import type { BoardChallenge, Claim } from "@/api"
+import { activeClaims, hasExpiredClaim, withShownState } from "@/claims"
 import { SidebarItem } from "@/components/sidebar-item"
 import { SidebarSection } from "@/components/sidebar-section"
 import { stateColor, stateIcons } from "@/components/state-label"
@@ -12,9 +12,9 @@ import { visibleText } from "@/visible-text"
 
 const maxShown = 8
 
-type Props = { challenges: Challenge[]; userId: string }
+type Props = { challenges: BoardChallenge[]; userId: string }
 
-/** The unfinished challenges that a member or a client of theirs works on, then those assigned to the member. */
+/** Unfinished challenges that a member or a client of theirs works on, then those where their claim expired. */
 export function OwnChallenges({ challenges, userId }: Props) {
   const text = useText()
   const now = useNow()
@@ -31,7 +31,7 @@ export function OwnChallenges({ challenges, userId }: Props) {
     ...withClaims.filter(({ claims }) => claims.length > 0),
     ...withClaims.filter(
       ({ challenge, claims }) =>
-        challenge.assignees.includes(userId) && claims.length === 0
+        claims.length === 0 && hasExpiredClaim(challenge, userId, now)
     ),
   ].slice(0, maxShown)
   if (own.length === 0) return null

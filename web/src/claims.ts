@@ -1,4 +1,5 @@
 import {
+  type BoardChallenge,
   type Challenge,
   type Claim,
   type ClaimDetails,
@@ -58,6 +59,18 @@ export function expiredClaimants(claims: Claim[], now: number) {
       now
     )
   )
+}
+
+/** Also tells of a claim that has run out since the board was read. */
+export function hasExpiredClaim(
+  { claims, expired_claimants }: BoardChallenge,
+  userId: string,
+  now: number
+) {
+  const known = claims.some(({ actor }) => actor.user.id === userId)
+  return known
+    ? expiredClaimants(claims, now).includes(userId)
+    : expired_claimants.includes(userId)
 }
 
 /** Of all claims of a challenge. Null while one of them runs. */
