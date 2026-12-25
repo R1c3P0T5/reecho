@@ -490,7 +490,12 @@ export type ChallengeDetails = {
 }
 
 /** A challenge as the board shows it. */
+/** Whose claim ended last. */
+export type LastWorker = { actor: Actor; ended_at: string }
+
 export type BoardChallenge = Challenge & {
+  /** Null while a claim is active or when there never was one. */
+  last_worker: LastWorker | null
   /** How many there are of each status. */
   findings: Record<FindingStatus, number>
   last_finding: Pick<Finding, "number" | "title"> | null

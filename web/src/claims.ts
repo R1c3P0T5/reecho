@@ -3,6 +3,7 @@ import {
   type Claim,
   type ClaimDetails,
   claimWork,
+  type LastWorker,
   releaseClaim,
   renewClaim,
 } from "@/api"
@@ -39,14 +40,34 @@ export function withShownState<Kind extends Challenge>(
   }
 }
 
+/** Of all claims of a challenge. Null while one of them runs. */
+export function lastWorker(claims: Claim[], now: number): LastWorker | null {
+  if (activeClaims(claims, now).length > 0) return null
+  const ended = claims.map(({ actor, ended_at, expires_at }) => ({
+    actor,
+    ended_at: ended_at ?? expires_at,
+  }))
+  return latestWorker(ended)
+}
+
+export const latestWorker = (workers: LastWorker[]) =>
+  workers.toSorted(
+    (a, b) => Date.parse(b.ended_at) - Date.parse(a.ended_at)
+  )[0] ?? null
+
 /** Whether anyone can start to work on it. */
 export const acceptsWork = ({ state }: Challenge) =>
   state !== "solved" && state !== "closed"
 
-/** Started, but nobody works on it now. */
-export const isUnclaimed = ({ state, claims }: Challenge, now: number) =>
-  (state === "doing" || state === "stuck") &&
-  activeClaims(claims, now).length === 0
+/** Whether somebody has worked on it. */
+export const hasEarlierWork = ({ claims, last_claim_ended_at }: Challenge) =>
+  last_claim_ended_at !== null || claims.length > 0
+
+/** Stuck, or open after earlier work, and nobody works on it now. */
+export const isUnclaimed = (challenge: Challenge, now: number) =>
+  (challenge.state === "stuck" ||
+    (challenge.state === "open" && hasEarlierWork(challenge))) &&
+  activeClaims(challenge.claims, now).length === 0
 
 /** The members in the order in which they or their agents started, with the oldest claims first. */
 export function claimsByMember(claims: Claim[]) {

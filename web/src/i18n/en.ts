@@ -890,7 +890,8 @@ export const en = {
   sending: "Sending",
   activity: "Activity",
   timeline: "Timeline",
-  findingCount: (count: number) => `${count} findings`,
+  findingCount: (count: number) =>
+    `${count} ${count === 1 ? "finding" : "findings"}`,
   showAllActors: (count: number) => `Show all ${count}`,
   resultWas: (result: string) => `Result: ${result}`,
   findingMap: {

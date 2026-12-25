@@ -1,8 +1,10 @@
 import type { ReactNode, Ref } from "react"
 
 import type { BoardChallenge } from "@/api"
+import { hasEarlierWork } from "@/claims"
 import { CardPeople } from "@/components/card-people"
 import { CategoryPill } from "@/components/category-pill"
+import { EarlierWork } from "@/components/earlier-work"
 import { TimeSince } from "@/components/time-since"
 import { UnsubmittedFlags } from "@/components/unsubmitted-flags"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -51,6 +53,9 @@ export function ChallengeCard({ challenge, heading, categoryRef }: Props) {
       )}
       {hasFlagToCheck(challenge) && (
         <UnsubmittedFlags flags={challenge.flags} />
+      )}
+      {state === "open" && hasEarlierWork(challenge) && (
+        <EarlierWork challenge={challenge} />
       )}
       <CardPeople challenge={challenge} />
     </article>
