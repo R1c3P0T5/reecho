@@ -32,6 +32,16 @@ export function formatDateTimeToSecond(time: string, language: Language) {
   }).format(new Date(time))
 }
 
+/** Writes a month and day, with the year when it is not the given one. */
+export function formatShortDay(time: string, year: number, language: Language) {
+  const date = new Date(time)
+  return dateFormatter(language, {
+    year: date.getFullYear() === year ? undefined : "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).format(date)
+}
+
 const dayMs = 86_400_000
 
 /** Writes a short time: with the weekday within the last six days, with the date before. */

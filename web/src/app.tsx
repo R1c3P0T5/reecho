@@ -26,6 +26,8 @@ import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
 import { SystemStatusPage } from "@/components/system-status-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
+import { TeamOverview } from "@/components/team-overview"
+import { TeamRoute } from "@/components/team-route"
 import { TeamSettings } from "@/components/team-settings"
 import { UsersPage } from "@/components/users-page"
 import { WorkspaceFrame } from "@/components/workspace-frame"
@@ -42,6 +44,7 @@ import {
 } from "@/hooks/use-notifications"
 import { PageAnswersContext, useAnswersFor } from "@/hooks/use-page-answers"
 import { type SessionControl, useSession } from "@/hooks/use-session"
+import { teamPath } from "@/team-handle"
 
 export function App() {
   const control = useSession()
@@ -101,6 +104,14 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                         teams={user.teams}
                         onTeamsChanged={refresh}
                       />
+                    }
+                  />
+                  <Route
+                    path="teams/:handle"
+                    element={
+                      <TeamRoute teams={user.teams} pathOf={teamPath}>
+                        {(team) => <TeamOverview team={team} />}
+                      </TeamRoute>
                     }
                   />
                   <Route

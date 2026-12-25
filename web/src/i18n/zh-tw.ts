@@ -586,6 +586,11 @@ export const zhTW: Text = {
       `「${name}」已還原。它的網址名稱已被另一場比賽使用，現在改為 ${handle}。`,
     gone: (name: string) => `「${name}」已經不在可還原的比賽中。`,
   },
+  upcoming: "尚未開始",
+  showAllCompetitions: (count) => `全部顯示（另 ${count} 場）`,
+  noTime: "時間未定",
+  recentActivity: "最近動態",
+  allActivity: "全部動態",
   teamSettings: "團隊設定",
   editTeam: "編輯團隊",
   teamActivity: {
