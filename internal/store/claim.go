@@ -85,6 +85,33 @@ func (t *Tx) ActiveClaims(competitionID string) ([]model.Claim, error) {
 		ORDER BY cl.started_at, cl.rowid`, t.now.Unix(), competitionID)
 }
 
+// setLastWorkers leaves a challenge with an active claim without one.
+func (t *Tx) setLastWorkers(competitionID string, challenges map[string]*model.BoardChallenge) error {
+	// SQLite takes the other columns of a group from the row that has the max().
+	last, err := list(t, func(row scanner, c *model.BoardChallenge) error {
+		var endedAt int64
+		c.LastWorker = &model.LastWorker{}
+		actor := &c.LastWorker.Actor
+		err := row.Scan(&c.ID, &actor.User.ID, &actor.User.Name, agentColumn{actor}, &endedAt)
+		c.LastWorker.EndedAt = time.Unix(endedAt, 0).UTC()
+		return err
+	}, `SELECT cl.challenge_id, u.id, u.name, `+agentOf("cl")+`, max(coalesce(cl.ended_at, cl.expires_at))
+		FROM challenges h
+		JOIN claims cl ON cl.challenge_id = h.id
+		JOIN users u ON u.id = cl.user_id
+		WHERE h.competition_id = ?
+		GROUP BY cl.challenge_id`, competitionID)
+	if err != nil {
+		return err
+	}
+	for _, c := range last {
+		if challenge := challenges[c.ID]; len(challenge.Claims) == 0 {
+			challenge.LastWorker = c.LastWorker
+		}
+	}
+	return nil
+}
+
 // ExpiredClaims returns the claims past their time that no write has ended yet, longest expired first.
 func (t *Tx) ExpiredClaims(limit int) ([]model.Claim, error) {
 	return list(t, scanClaim, selectClaims+`WHERE cl.ended_at IS NULL AND cl.expires_at <= ?1

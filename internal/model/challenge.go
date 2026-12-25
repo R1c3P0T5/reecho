@@ -54,6 +54,12 @@ type BoardChallenge struct {
 	Findings    FindingCounts `json:"findings"`
 	LastFinding *FindingTitle `json:"last_finding" doc:"The newest finding that is not closed, null when there is none"`
 	Flags       FlagCounts    `json:"flags"`
+	LastWorker  *LastWorker   `json:"last_worker" doc:"Whose claim ended last, null while a claim is active or when there never was one"`
+}
+
+type LastWorker struct {
+	Actor   Actor     `json:"actor"`
+	EndedAt time.Time `json:"ended_at"`
 }
 
 type BoardCompetition struct {
