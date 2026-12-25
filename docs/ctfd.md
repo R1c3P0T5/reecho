@@ -84,14 +84,14 @@ It refuses loopback, link-local and other reserved addresses, and the addresses 
 For a CTFd at a refused address, such as one on the same host, name its network:
 
 ```sh
-./reecho serve --ctfd-network 127.0.0.1/32
+./reecho serve --platform-network 127.0.0.1/32
 ```
 
 A file download reaches a private address only where CTFd itself answered in that sync, by IP address and port.
-An object storage at another private address, to which CTFd redirects its downloads, needs `--ctfd-network`.
+An object storage at another private address, to which CTFd redirects its downloads, needs `--platform-network`.
 
 A captain, who can edit the connection, can therefore point it at any CTFd in those networks, including one that the host serves on its private addresses.
 A member who can set the CTFd address can also find out which hosts and ports answer in private networks.
 To forbid a network, block the connections from Reecho to it with a firewall rule of the host.
-A network named with `--ctfd-network` is open to files too: every captain can read any HTTP service there as an attachment, so name only what every captain may read, best a single address.
-If you named a private range with `--ctfd-network` only to reach a CTFd there, remove it.
+A network named with `--platform-network` is open to files too: every captain can read any HTTP service there as an attachment, so name only what every captain may read, best a single address.
+If you named a private range with `--platform-network` only to reach a CTFd there, remove it.

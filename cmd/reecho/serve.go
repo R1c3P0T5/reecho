@@ -48,9 +48,9 @@ func serveCommand() *cobra.Command {
 	addDataDirFlag(command, &dataDir)
 	command.Flags().BoolVar(&insecureCookie, "insecure-cookie", false,
 		"let browsers send the session cookie over plain HTTP, for development only")
-	command.Flags().StringSliceVar(&ctfdNetworks, "ctfd-network", strings.Fields(os.Getenv("REECHO_CTFD_NETWORKS")),
+	command.Flags().StringSliceVar(&ctfdNetworks, "platform-network", strings.Fields(os.Getenv("REECHO_PLATFORM_NETWORKS")),
 		"network such as 127.0.0.1/32 that CTFd connections reach although it is refused by default, repeatable, "+
-			"or set REECHO_CTFD_NETWORKS to a list separated by spaces")
+			"or set REECHO_PLATFORM_NETWORKS to a list separated by spaces")
 	return command
 }
 
@@ -159,7 +159,7 @@ func parseNetworks(texts []string) ([]netip.Prefix, error) {
 	for _, text := range texts {
 		network, err := netip.ParsePrefix(text)
 		if err != nil {
-			return nil, fmt.Errorf("read network %q of --ctfd-network, %w", text, err)
+			return nil, fmt.Errorf("read network %q of --platform-network, %w", text, err)
 		}
 		networks = append(networks, network.Masked())
 	}

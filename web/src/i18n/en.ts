@@ -151,7 +151,7 @@ export const en = {
     platform_unreachable:
       "Reecho cannot reach the address. Check the spelling and that CTFd is running.",
     platform_address_not_allowed:
-      "The server does not connect to this address. Ask the administrator of the server to allow its network with --ctfd-network.",
+      "The server does not connect to this address. Ask the administrator of the server to allow its network with --platform-network.",
     platform_key_unavailable:
       "The server cannot read the stored credential. A captain can enter it again; if that fails, ask the administrator of the server to restore server.key.",
     platform_internal_error:

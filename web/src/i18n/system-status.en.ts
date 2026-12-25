@@ -14,7 +14,7 @@ const reasons: Record<CTFdFailureReason, string> = {
   internal_error: "Reecho failed to sync",
 }
 
-const jobs: Record<string, string> = { ctfd_sync: "CTFd sync" }
+const jobs: Record<string, string> = { platform_sync: "CTFd sync" }
 
 const problemTitles: Record<ProblemType, string> = {
   low_space: "Little disk space",
