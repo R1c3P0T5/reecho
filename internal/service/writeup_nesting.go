@@ -104,6 +104,11 @@ func markdownHeadings(lines []string, prose []int) (headings []heading) {
 
 // scanMarkdown returns the numbers of the lines outside blocks of code and HTML, and the block that stays open.
 func scanMarkdown(lines []string) (prose []int, open openBlock) {
+	return scanBlocks(lines, func(i int) openBlock { return openedHTML(lines[i]) })
+}
+
+// scanBlocks is scanMarkdown, with the block that a line of prose opens left to the caller.
+func scanBlocks(lines []string, opened func(int) openBlock) (prose []int, open openBlock) {
 	// Where the text of the current list item starts, or 0 outside a list.
 	item := 0
 	indentedCode, blank := false, true
@@ -132,7 +137,7 @@ func scanMarkdown(lines []string) (prose []int, open openBlock) {
 			continue
 		}
 		prose = append(prose, i)
-		open = openedHTML(line)
+		open = opened(i)
 	}
 	return prose, open
 }
@@ -201,7 +206,7 @@ var enclosingElements = map[string]bool{
 // shows.
 func closeHTML(text string) string {
 	lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
-	prose, last := scanMarkdown(lines)
+	prose, last := scanEscapingUnended(lines)
 	code := codeSpans(lines, prose)
 	var open []string
 	for from := 0; from < len(prose); {
@@ -229,6 +234,25 @@ func closeHTML(text string) string {
 		lines = append(lines, "", "</"+name+">")
 	}
 	return strings.Join(lines, "\n") + "\n"
+}
+
+// scanEscapingUnended is scanMarkdown after it makes text of each comment block that no line ends. The lines below
+// such a comment are Markdown then, and can leave a block of their own open.
+func scanEscapingUnended(lines []string) (prose []int, open openBlock) {
+	lastEnd := -1
+	for i, line := range lines {
+		if strings.Contains(line, "-->") {
+			lastEnd = i
+		}
+	}
+	return scanBlocks(lines, func(i int) openBlock {
+		block := openedHTML(lines[i])
+		if block.htmlEnd != "-->" || i < lastEnd {
+			return block
+		}
+		lines[i] = strings.Replace(lines[i], "<!--", "&lt;!--", 1)
+		return openBlock{}
+	})
 }
 
 // withoutSpans joins the lines with spaces in place of the code spans, so that positions stay.
