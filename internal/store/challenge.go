@@ -22,8 +22,6 @@ const (
 // The first parameter is the time of the transaction, which tells the ended claims from the active ones.
 const summaryColumns = `h.id, h.name, h.category, h.points, h.connection,
 	` + stateColumn + `, ` + stateSinceColumn + `, h.state_note,
-	(SELECT json_group_array(u.id ORDER BY u.name)
-		FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.challenge_id = h.id),
 	` + lastClaimEnd + `,
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
 	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
@@ -277,10 +275,9 @@ func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 	var stateSince, lastChangeAt int64
 	var lastClaimEndedAt *int64
 	var missingSince sql.NullInt64
-	var assignees []byte
 	err := row.Scan(append([]any{
 		&c.ID, &c.Name, &c.Category, &c.Points, &c.Connection,
-		&c.State, &stateSince, &c.StateNote, &assignees, &lastClaimEndedAt, &lastChangeAt,
+		&c.State, &stateSince, &c.StateNote, &lastClaimEndedAt, &lastChangeAt,
 		&c.CTFdID, &c.Locked, &c.SolvedOnCTFd, &missingSince,
 	}, more...)...)
 	if err != nil {
@@ -295,7 +292,7 @@ func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 	if c.CTFdID != nil {
 		c.ManagedBy = model.ManagedByCTFd
 	}
-	return json.Unmarshal(assignees, &c.Assignees)
+	return nil
 }
 
 func textOrNull(text string) sql.NullString {

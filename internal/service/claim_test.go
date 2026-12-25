@@ -258,10 +258,6 @@ func TestWorkOnChallengeRestartsOwnClaim(t *testing.T) {
 	claimWork(t, s, member, challenge.ID, "")
 	setClock(20 * time.Minute)
 
-	// Assigning is no work on the challenge.
-	if err := s.Assign(t.Context(), captain, challenge.ID, captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := s.MoveChallenge(t.Context(), member, challenge.ID, "doing", "stuck", ""); err != nil {
 		t.Fatal(err)
 	}

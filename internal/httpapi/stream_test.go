@@ -153,7 +153,7 @@ func TestStreamKeepsToItsTeam(t *testing.T) {
 
 	member := openStream(t, server, s.member, path+"?since=0")
 	removed := openStream(t, server, s.teammate, path+"?since=0")
-	readUntil(t, removed, `"assigned"`)
+	readUntil(t, removed, `"commented"`)
 	s.must(t, s.captain, s.ids.Replace("DELETE /teams/{team}/members/{user}"), "", nil)
 	waitForEnd(t, removed)
 
@@ -168,7 +168,7 @@ func TestLogOutEndsStream(t *testing.T) {
 	s := newTeamServer(t)
 	server := listen(t, s)
 	stream := openStream(t, server, s.member, s.ids.Replace("/teams/{team}/stream?since=0"))
-	readUntil(t, stream, `"assigned"`)
+	readUntil(t, stream, `"commented"`)
 	s.must(t, s.member, "DELETE /session", "", nil)
 	// The session is checked at the next event or heartbeat.
 	s.must(t, s.captain, s.ids.Replace("DELETE /challenges/{challenge}"), "", nil)
@@ -219,7 +219,7 @@ func TestStreamStartsWhereReaderIs(t *testing.T) {
 	// The comment shows that the first stream has read the log.
 	readUntil(t, fromNow, ":")
 	s.must(t, s.captain, s.ids.Replace("DELETE /challenges/{challenge}"), "", nil)
-	if seen := readUntil(t, fromNow, `"challenge_deleted"`); strings.Contains(seen, `"assigned"`) {
+	if seen := readUntil(t, fromNow, `"challenge_deleted"`); strings.Contains(seen, `"commented"`) {
 		t.Errorf("a stream without since sent earlier events: %s", seen)
 	}
 }
@@ -228,7 +228,6 @@ func TestStreamMarksOnlyNotificationsOfItsReader(t *testing.T) {
 	s := newTeamServer(t)
 	server := listen(t, s)
 	stream := s.ids.Replace("/teams/{team}/stream")
-	assignment := s.ids.Replace("/challenges/{challenge}/assignees/")
 	var teammate model.Account
 	s.must(t, s.teammate, "GET /me", "", &teammate)
 	client := s.addClient(t, s.teammate, s.ids.Replace("{team}"), `{"name":"laptop"}`)
@@ -240,13 +239,13 @@ func TestStreamMarksOnlyNotificationsOfItsReader(t *testing.T) {
 	for _, lines := range seenBy {
 		readUntil(t, lines, ":")
 	}
-	s.must(t, s.member, "DELETE "+assignment+teammate.ID, "", nil)
-	s.must(t, s.member, "PUT "+assignment+teammate.ID, "", nil)
+	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/findings"), `{"title":"Overflows"}`, nil)
+	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/comments"), `{"text":"@`+teammate.Name+` look"}`, nil)
 	var page model.NotificationPage
 	s.must(t, s.teammate, "GET /me/notifications?limit=1", "", &page)
 	mark := fmt.Sprintf(`"notification":%d}`, page.Notifications[0].Number)
 	for name, lines := range seenBy {
-		seen := readUntil(t, lines, `"type":"assigned"`)
+		seen := readUntil(t, lines, `"type":"commented"`)
 		if strings.Count(seen, `"notification"`) != strings.Count(seen, mark) || strings.Contains(seen, mark) != (name == "teammate") {
 			t.Errorf("the stream of the %s has %s", name, seen)
 		}

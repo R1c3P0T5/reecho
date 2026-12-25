@@ -141,7 +141,6 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		must(err)
 		_, err = s.MoveChallenge(t.Context(), captain, challenge.ID, model.StateDoing, model.StateClosed, "Broken")
 		must(err)
-		must(s.Assign(t.Context(), captain, challenge.ID, member.user.ID))
 		finding := findingsOf(t, s, captain, challenge.ID)[0]
 		_, err = s.EditFinding(t.Context(), captain, challenge.ID, 1,
 			model.FindingEdit{Version: finding.Version, Title: new("Leaks the stack"), Body: new("With `%p`")})
@@ -163,7 +162,6 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	must(err)
 	handout := mustAddFile(t, s, captain, challenge.ID, model.SourceChallenge, "libc.so", "libc")
 	for range 2 {
-		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
 		must(s.RevokeAPIToken(t.Context(), captain, revoked.ID))
 	}
 	must(s.DeleteChallenge(t.Context(), captain, challenge.ID))
@@ -195,7 +193,6 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 			`"connection":{"from":"","to":"nc host.example 1"},"description":{},` +
 			`"name":{"from":"Baby pwn","to":"Papa pwn"},"points":{"from":null,"to":100}},"version":2}`,
 		`challenge_moved {"from":"doing","note":"Broken","to":"closed"}`,
-		`assigned {"user":"MEMBER"}`,
 		`finding_edited {"finding":1}`,
 		`finding_judged {"finding":1,"from":"open","reason":"invalid","to":"closed"}`,
 		`token_added {"expires_at":null,"name":"Revoked","read_only":true,"token":"REVOKED"}`,
@@ -204,7 +201,6 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`attachment_added {"attachment":"SCRIPT","name":"solve.py","version":1}`,
 		`attachment_added {"attachment":"HANDOUT","name":"libc.so","version":1}`,
 		`challenge_updated {"changed":{"files":{}},"version":3}`,
-		`unassigned {"user":"MEMBER"}`,
 		`token_revoked {"name":"Revoked","owner":"CAPTAIN","token":"REVOKED"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
 		`competition_changed {"change":"deleted","handle":"quals","name":"CTF"}`,

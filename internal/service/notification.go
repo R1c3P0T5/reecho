@@ -143,8 +143,6 @@ func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]str
 	switch event.Type {
 	case model.EventChallengesImported:
 		return tx.MemberIDs(event.TeamID)
-	case model.EventAssigned:
-		return []string{event.Data["user"].(string)}, nil
 	case model.EventFlagJudged:
 		flag, err := tx.Flag(event.Data["flag"].(string))
 		return []string{flag.Actor.User.ID}, err

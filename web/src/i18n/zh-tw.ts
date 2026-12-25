@@ -176,7 +176,6 @@ export const zhTW: Text = {
     invalid_team_claim_minutes: "請輸入 15 到 1440 分鐘。",
     claim_ended: "這次解題已經結束，要繼續請重新開始。",
     invalid_state_note: "最多 200 個字元，且不能包含控制字元。",
-    not_a_member: "這個人已不在團隊中。",
     state_note_required: "請輸入原因。",
     forbidden:
       "伺服器將這個請求視為來自其他網站。請確認 proxy 保留了 Host 標頭。",
