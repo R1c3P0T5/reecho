@@ -31,10 +31,11 @@ def section(title: str, text: str) -> str:
 
 def check_go_licenses(build: dict) -> None:
     """Fails on a module whose license is not allowed."""
-    tools = ROOT / "dist" / "tools"
+    target = {s["Key"]: s["Value"] for s in build["Settings"] if s["Key"].isupper()}
+    # GoReleaser runs this for all targets at once, and Windows does not replace a running program.
+    tools = ROOT / "dist" / "tools" / f"{target['GOOS']}_{target['GOARCH']}"
     host = {k: v for k, v in os.environ.items() if k not in ("GOOS", "GOARCH")}
     go("install", GO_LICENSES, env=host | {"GOBIN": str(tools)})
-    target = {s["Key"]: s["Value"] for s in build["Settings"] if s["Key"].isupper()}
     subprocess.run(
         [tools / "go-licenses", "check", "./cmd/reecho", f"--allowed_licenses={','.join(ALLOWED)}"],
         cwd=ROOT,
