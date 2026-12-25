@@ -39,18 +39,18 @@ var teamRoutes = []struct {
 	route       string
 	body        string
 	captainOnly bool
-	noAgents    bool
+	noClients   bool
 }{
 	{route: "GET /teams/{team}"},
 	{route: "PATCH /teams/{team}", body: `{"handle":"renamed","name":"Renamed","claim_minutes":90}`, captainOnly: true},
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},
-	{route: "GET /teams/{team}/agents", noAgents: true},
-	{route: "POST /teams/{team}/agents", body: `{"name":"laptop"}`, noAgents: true},
-	{route: "DELETE /agents/{agent}", noAgents: true},
-	{route: "PUT /challenges/{challenge}/assignees/{user}", noAgents: true},
-	{route: "DELETE /challenges/{challenge}/assignees/{user}", noAgents: true},
+	{route: "GET /teams/{team}/agents", noClients: true},
+	{route: "POST /teams/{team}/agents", body: `{"name":"laptop"}`, noClients: true},
+	{route: "DELETE /agents/{agent}", noClients: true},
+	{route: "PUT /challenges/{challenge}/assignees/{user}", noClients: true},
+	{route: "DELETE /challenges/{challenge}/assignees/{user}", noClients: true},
 	{route: "POST /challenges/{challenge}/claims", body: `{"note":"Leak libc"}`},
 	{route: "POST /claims/{claim}/renew"},
 	{route: "POST /claims/{claim}/release", body: `{"result":"Leaked"}`},
@@ -63,7 +63,7 @@ var teamRoutes = []struct {
 	},
 	{route: "POST /challenges/{challenge}/findings/{finding}/verdicts/{verdict}/undo"},
 	{route: "POST /challenges/{challenge}/comments", body: `{"text":"Works here","finding":1}`},
-	{route: "PUT /flags/{flag}/status", body: `{"from":"unsubmitted","to":"rejected","note":"Wrong"}`, noAgents: true},
+	{route: "PUT /flags/{flag}/status", body: `{"from":"unsubmitted","to":"rejected","note":"Wrong"}`, noClients: true},
 	{route: "POST /challenges/{challenge}/flags", body: `{"text":"EOF{second}"}`},
 	{route: "GET /challenges/{challenge}/flags"},
 	{route: "PUT /challenges/{challenge}/writeup", body: `{"version":0,"text":"Leak, then overwrite."}`},
@@ -78,13 +78,13 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/events"},
 	{route: "GET /teams/{team}/events?challenge={otherChallenge}"},
 	{route: "GET /teams/{team}/competitions"},
-	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`, noAgents: true},
-	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`, noAgents: true},
+	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`, noClients: true},
+	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`, noClients: true},
 	{route: "GET /competitions/{competition}"},
 	{route: "PUT /competitions/{competition}/ctfd", body: ctfdBody("{ctfd}"), captainOnly: true},
-	{route: "GET /competitions/{competition}/ctfd", noAgents: true},
-	{route: "POST /competitions/{competition}/ctfd/sync", noAgents: true},
-	{route: "PUT /challenges/{challenge}/ctfd-link", body: `{"ctfd_id":1}`, noAgents: true},
+	{route: "GET /competitions/{competition}/ctfd", noClients: true},
+	{route: "POST /competitions/{competition}/ctfd/sync", noClients: true},
+	{route: "PUT /challenges/{challenge}/ctfd-link", body: `{"ctfd_id":1}`, noClients: true},
 	{route: "DELETE /competitions/{competition}/ctfd", captainOnly: true},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "GET /competitions/{competition}/claims"},
@@ -92,21 +92,21 @@ var teamRoutes = []struct {
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
 	{route: "GET /challenges/{challenge}"},
 	{route: "PATCH /challenges/{challenge}", body: `{"version":2,"name":"Baby pwn 2"}`},
-	{route: "PUT /challenges/{challenge}/state", body: `{"from":"review","to":"solved"}`, noAgents: true},
+	{route: "PUT /challenges/{challenge}/state", body: `{"from":"review","to":"solved"}`, noClients: true},
 	{route: "GET /challenges/{challenge}/events"},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
 }
 
 // teamServer has a team with a captain, two members and one of each object but a CTFd connection.
-// The claim and the agent are the member's.
+// The claim and the token are the member's.
 // Everyone is in another team, whose captain is the system administrator.
 type teamServer struct {
 	http.Handler
 	admin, outsider, captain, member, teammate *http.Cookie
 	ids, otherIDs                              *strings.Replacer
 	// The owner of each token is the captain, who is a member of the other team.
-	agent, readOnlyAgent, otherTeamAgent, otherCompetitionAgent string
+	client, readOnlyClient, otherTeamClient, otherCompetitionClient string
 }
 
 func newTeamServer(t *testing.T) teamServer {
@@ -141,7 +141,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.must(t, s.admin, "PUT /challenges/"+otherChallenge.ID+"/writeup", `{"version":0,"text":"Others solved it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/attachments", uploadForm("Others notes", "Others content", ""), nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
-	s.otherTeamAgent = s.addAgent(t, s.captain, other.ID, `{"name":"Others tablet"}`)
+	s.otherTeamClient = s.addClient(t, s.captain, other.ID, `{"name":"Others tablet"}`)
 	ctfd := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Synced web", Category: "web", Value: 100, Description: "Log in."})
 	t.Cleanup(ctfd.Close)
 	s.must(t, s.admin, "PUT /competitions/"+otherCompetition.ID+"/ctfd", ctfdBody(ctfd.URL+"/Others"), nil)
@@ -160,9 +160,9 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"handle":"ctf","name":"CTF"}`, &competition)
 	var secondCompetition model.Competition
 	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"handle":"second","name":"Second CTF"}`, &secondCompetition)
-	s.agent = s.addAgent(t, s.captain, team.ID, `{"name":"writer"}`)
-	s.readOnlyAgent = s.addAgent(t, s.captain, team.ID, `{"name":"reader","read_only":true}`)
-	s.otherCompetitionAgent = s.addAgent(t, s.captain, team.ID, `{"name":"second","competition":"`+secondCompetition.ID+`"}`)
+	s.client = s.addClient(t, s.captain, team.ID, `{"name":"writer"}`)
+	s.readOnlyClient = s.addClient(t, s.captain, team.ID, `{"name":"reader","read_only":true}`)
+	s.otherCompetitionClient = s.addClient(t, s.captain, team.ID, `{"name":"second","competition":"`+secondCompetition.ID+`"}`)
 	var challenge model.Challenge
 	s.must(t, s.member, "POST /competitions/"+competition.ID+"/challenges", `{"name":"Baby pwn"}`, &challenge)
 	// The teammate has an assignment in both teams.
@@ -176,15 +176,15 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	var flag model.Flag
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/flags", `{"text":"EOF{first}"}`, &flag)
 	s.must(t, s.member, "PUT /challenges/"+challenge.ID+"/state", `{"from":"review","to":"doing"}`, nil)
-	var agent model.Agent
-	s.must(t, s.member, "POST /teams/"+team.ID+"/agents", `{"name":"laptop"}`, &agent)
+	var client model.APIToken
+	s.must(t, s.member, "POST /teams/"+team.ID+"/agents", `{"name":"laptop"}`, &client)
 	var attachment model.Attachment
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/attachments", uploadForm("notes.txt", "Leak first", ""), &attachment)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
-		"{finding}", "1", "{verdict}", "3", "{agent}", agent.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
+		"{finding}", "1", "{verdict}", "3", "{agent}", client.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
 		"{attachment}", attachment.ID, "{version}", "1",
 	)
 	return s
@@ -204,12 +204,12 @@ func (s teamServer) invite(t *testing.T, by *http.Cookie, teamID string, uses in
 	return invite
 }
 
-// addAgent returns the value of the Authorization header.
-func (s teamServer) addAgent(t *testing.T, by *http.Cookie, teamID, body string) string {
+// addAPIToken returns the value of the Authorization header.
+func (s teamServer) addClient(t *testing.T, by *http.Cookie, teamID, body string) string {
 	t.Helper()
-	var agent createdAgent
-	s.must(t, by, "POST /teams/"+teamID+"/agents", body, &agent)
-	return "Bearer " + agent.Token
+	var client createdAPIToken
+	s.must(t, by, "POST /teams/"+teamID+"/agents", body, &client)
+	return "Bearer " + client.Token
 }
 
 func (s teamServer) signUp(t *testing.T, token, name string) *http.Cookie {
@@ -250,7 +250,7 @@ func (s teamServer) must(t *testing.T, by *http.Cookie, route, body string, resu
 }
 
 // otherTeam returns everything that the captain of the other team sees.
-// The agent of the other team is in use during the test.
+// The client of the other team is in use during the test.
 var lastUse = regexp.MustCompile(`"last_used_at":("[^"]*"|null)`)
 
 func (s teamServer) otherTeam(t *testing.T) string {
@@ -286,10 +286,10 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 		r.body = s.ids.Replace(r.body)
 		_, notFound := s.call(t, s.captain, missing, r.body)
 		intruders := map[string]request{
-			"outsider": {cookie: s.outsider}, "administrator": {cookie: s.admin}, "agent of the other team": {authorization: s.otherTeamAgent},
+			"outsider": {cookie: s.outsider}, "administrator": {cookie: s.admin}, "agent of the other team": {authorization: s.otherTeamClient},
 		}
 		if inCompetition.MatchString(r.route) {
-			intruders["agent of another competition"] = request{authorization: s.otherCompetitionAgent}
+			intruders["agent of another competition"] = request{authorization: s.otherCompetitionClient}
 		}
 		for name, intruder := range intruders {
 			if status, answer := s.callAs(t, intruder, route, r.body); status != http.StatusNotFound || answer != notFound {
@@ -310,14 +310,14 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 			}
 		}
 		want := http.StatusForbidden
-		if strings.HasPrefix(route, "GET ") && !r.captainOnly && !r.noAgents {
+		if strings.HasPrefix(route, "GET ") && !r.captainOnly && !r.noClients {
 			want = http.StatusOK
 		}
-		if status, answer := s.callAs(t, request{authorization: s.readOnlyAgent}, route, r.body); status != want {
+		if status, answer := s.callAs(t, request{authorization: s.readOnlyClient}, route, r.body); status != want {
 			t.Errorf("%s: read-only agent got %d %s, want %d", r.route, status, answer, want)
 		}
-		if r.captainOnly || r.noAgents {
-			if status, _ := s.callAs(t, request{authorization: s.agent}, route, r.body); status != http.StatusForbidden {
+		if r.captainOnly || r.noClients {
+			if status, _ := s.callAs(t, request{authorization: s.client}, route, r.body); status != http.StatusForbidden {
 				t.Errorf("%s: agent got %d, want 403", r.route, status)
 			}
 		}

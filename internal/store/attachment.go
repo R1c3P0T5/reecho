@@ -12,7 +12,7 @@ const selectAttachments = `SELECT id, challenge_id, source, name, ctfd_path, not
 	FROM attachments `
 
 var selectAttachmentVersions = `SELECT v.attachment_id, v.version, v.sha256, v.size,
-	coalesce(u.id, ''), coalesce(u.name, ''), ` + agentOf("v") + `, coalesce(v.system, ''), v.at
+	coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("v") + `, coalesce(v.system, ''), v.at
 	FROM attachment_versions v LEFT JOIN users u ON u.id = v.user_id `
 
 // CTFdFile is what the last sync left of a file on CTFd.
@@ -82,7 +82,7 @@ func (t *Tx) AddAttachmentVersion(attachmentID string, v model.AttachmentVersion
 	err = t.row(`INSERT INTO attachment_versions (attachment_id, version, sha256, size, user_id, agent_id, system, at)
 		VALUES (?1, (SELECT coalesce(max(version), 0) + 1 FROM attachment_versions WHERE attachment_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7)
 		RETURNING version`,
-		attachmentID, v.SHA256, v.Size, textOrNull(v.Actor.User.ID), v.Actor.AgentID(), textOrNull(string(v.Actor.System)),
+		attachmentID, v.SHA256, v.Size, textOrNull(v.Actor.User.ID), v.Actor.ClientID(), textOrNull(string(v.Actor.System)),
 		v.At.Unix()).Scan(&version)
 	if err != nil {
 		return 0, err
@@ -205,7 +205,7 @@ type attachmentVersion struct {
 func scanAttachmentVersion(row scanner, v *attachmentVersion) error {
 	var at int64
 	err := row.Scan(&v.attachmentID, &v.Version, &v.SHA256, &v.Size,
-		&v.Actor.User.ID, &v.Actor.User.Name, agentColumn{&v.Actor}, &v.Actor.System, &at)
+		&v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor}, &v.Actor.System, &at)
 	v.At = time.Unix(at, 0).UTC()
 	return err
 }

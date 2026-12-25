@@ -38,7 +38,7 @@ func TestSessionsAreOfTheirUserOnly(t *testing.T) {
 		s.must(t, cookie, "DELETE /me/sessions", "", nil)
 	}
 	for _, route := range []string{"GET /me/sessions", "DELETE /me/sessions/" + own[1], "DELETE /me/sessions"} {
-		if status, answer := s.callAs(t, request{authorization: s.agent}, route, ""); status != http.StatusForbidden {
+		if status, answer := s.callAs(t, request{authorization: s.client}, route, ""); status != http.StatusForbidden {
 			t.Errorf("the agent of the captain got %d %s for %s", status, answer, route)
 		}
 	}

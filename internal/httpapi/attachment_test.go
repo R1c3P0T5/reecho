@@ -59,7 +59,7 @@ func TestUploadForm(t *testing.T) {
 		attachment.Source != model.SourceChallenge {
 		t.Errorf("a source after the file answered %d with the source %q", status, attachment.Source)
 	}
-	if status, attachment := upload(request{authorization: s.agent}, uploadForm("libc.so", "patched", "challenge")); status != http.StatusCreated ||
+	if status, attachment := upload(request{authorization: s.client}, uploadForm("libc.so", "patched", "challenge")); status != http.StatusCreated ||
 		attachment.Source != model.SourceTeam {
 		t.Errorf("an agent added a file from the organizers: %d with the source %q", status, attachment.Source)
 	}
@@ -123,7 +123,7 @@ func TestUploadFormHasLimit(t *testing.T) {
 	body := io.MultiReader(append(parts, strings.NewReader(uploadForm("a", "1", "")))...)
 	upload := httptest.NewRequest(http.MethodPost, s.ids.Replace("/api/v1/challenges/{challenge}/attachments"), body)
 	upload.Header.Set("Content-Type", "multipart/form-data; boundary="+formBoundary)
-	upload.Header.Set("Authorization", s.agent)
+	upload.Header.Set("Authorization", s.client)
 	response := httptest.NewRecorder()
 	s.ServeHTTP(response, upload)
 	if response.Code != http.StatusRequestEntityTooLarge || !strings.Contains(response.Body.String(), `"file_too_large"`) {
@@ -140,7 +140,7 @@ func TestIncompleteUploadIsRefused(t *testing.T) {
 	start := func(form string) net.Conn {
 		upload := httptest.NewRequest(http.MethodPost, s.ids.Replace("/api/v1/challenges/{challenge}/attachments"), nil)
 		upload.Header.Set("Content-Type", "multipart/form-data; boundary="+formBoundary)
-		upload.Header.Set("Authorization", s.agent)
+		upload.Header.Set("Authorization", s.client)
 		return sendIncomplete(t, server, upload, form)
 	}
 	form := uploadForm("cut.bin", "content", "")
@@ -201,7 +201,7 @@ func TestDownloadDoesNotWaitForBody(t *testing.T) {
 	var attachment model.Attachment
 	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/attachments"), uploadForm("a", "1", ""), &attachment)
 	download := httptest.NewRequest(http.MethodGet, "/api/v1/attachments/"+attachment.ID+"/versions/1", nil)
-	download.Header.Set("Authorization", s.agent)
+	download.Header.Set("Authorization", s.client)
 	if status := answerWithin(t, sendIncomplete(t, server, download, ""), transferStopTimeout); status != http.StatusBadRequest {
 		t.Errorf("a download that announces a body was answered %d, want 400", status)
 	}
@@ -230,7 +230,7 @@ func TestUploadOutlastsReadTimeout(t *testing.T) {
 		t.Fatal(err)
 	}
 	upload.Header.Set("Content-Type", "multipart/form-data; boundary="+formBoundary)
-	upload.Header.Set("Authorization", s.agent)
+	upload.Header.Set("Authorization", s.client)
 	response, err := http.DefaultClient.Do(upload)
 	if err != nil {
 		t.Fatalf("an upload that takes longer than the read timeout failed, %v", err)
@@ -285,7 +285,7 @@ func TestStopEndsTransfers(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		r.Header.Set("Authorization", s.agent)
+		r.Header.Set("Authorization", s.client)
 		return r
 	}
 

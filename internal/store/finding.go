@@ -16,7 +16,7 @@ func (t *Tx) CreateFinding(challenge model.Challenge, f model.Finding) error {
 	return t.exec(`INSERT INTO findings
 		(challenge_id, number, title, body, based_on, user_id, agent_id, at, challenge_version, status, version)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		challenge.ID, f.Number, f.Title, f.Body, string(basedOn), f.Actor.User.ID, f.Actor.AgentID(), f.At.Unix(),
+		challenge.ID, f.Number, f.Title, f.Body, string(basedOn), f.Actor.User.ID, f.Actor.ClientID(), f.At.Unix(),
 		challenge.Version, f.Status, f.Version)
 }
 
@@ -36,7 +36,7 @@ func (t *Tx) AddFindingRevision(challengeID string, number int64, editor model.A
 		(challenge_id, finding, version, title, body, based_on, user_id, agent_id, at)
 		SELECT challenge_id, number, version, title, body, based_on, ?, ?, ?
 		FROM findings WHERE challenge_id = ? AND number = ?`,
-		editor.User.ID, editor.AgentID(), at.Unix(), challengeID, number)
+		editor.User.ID, editor.ClientID(), at.Unix(), challengeID, number)
 }
 
 // FindingRevisions returns the replaced versions of the finding, oldest first.
@@ -45,13 +45,13 @@ func (t *Tx) FindingRevisions(challengeID string, number int64) ([]model.Finding
 		var basedOn []byte
 		var at int64
 		err := row.Scan(&r.Version, &r.Title, &r.Body, &basedOn,
-			&r.Replaced.Actor.User.ID, &r.Replaced.Actor.User.Name, agentColumn{&r.Replaced.Actor}, &at)
+			&r.Replaced.Actor.User.ID, &r.Replaced.Actor.User.Name, clientColumn{&r.Replaced.Actor}, &at)
 		if err != nil {
 			return err
 		}
 		r.Replaced.At = time.Unix(at, 0).UTC()
 		return json.Unmarshal(basedOn, &r.BasedOn)
-	}, `SELECT r.version, r.title, r.body, r.based_on, u.id, u.name, `+agentOf("r")+`, r.at
+	}, `SELECT r.version, r.title, r.body, r.based_on, u.id, u.name, `+clientOf("r")+`, r.at
 		FROM finding_revisions r JOIN users u ON u.id = r.user_id
 		WHERE r.challenge_id = ? AND r.finding = ? ORDER BY r.version`, challengeID, number)
 }
@@ -62,7 +62,7 @@ func (t *Tx) AddVerdict(challenge model.Challenge, version int64, v model.Verdic
 		(challenge_id, finding, version, challenge_version, status, reason, duplicate_of, note, user_id, agent_id, at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		challenge.ID, v.Finding, version, challenge.Version, v.Status, v.Reason, v.DuplicateOf, v.Note,
-		v.Actor.User.ID, v.Actor.AgentID(), v.At.Unix())
+		v.Actor.User.ID, v.Actor.ClientID(), v.At.Unix())
 }
 
 // UndoVerdict leaves the row, which the history of the finding shows.
@@ -85,13 +85,13 @@ func (t *Tx) verdicts(challengeID string) ([]model.Verdict, error) {
 		var at int64
 		var undoneAt *int64
 		err := row.Scan(&v.Finding, &v.Version, &v.Status, &v.Reason, &v.DuplicateOf, &v.Note,
-			&v.Actor.User.ID, &v.Actor.User.Name, agentColumn{&v.Actor}, &at, &undoneAt)
+			&v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor}, &at, &undoneAt)
 		v.At = time.Unix(at, 0).UTC()
 		if undoneAt != nil {
 			v.UndoneAt = new(time.Unix(*undoneAt, 0).UTC())
 		}
 		return err
-	}, `SELECT v.finding, v.version, v.status, v.reason, v.duplicate_of, v.note, u.id, u.name, `+agentOf("v")+`,
+	}, `SELECT v.finding, v.version, v.status, v.reason, v.duplicate_of, v.note, u.id, u.name, `+clientOf("v")+`,
 			v.at, v.undone_at
 		FROM finding_verdicts v JOIN users u ON u.id = v.user_id
 		WHERE v.challenge_id = ? ORDER BY v.finding, v.version`, challengeID)
@@ -143,8 +143,8 @@ const (
 // findings returns the findings by number, which runs from 1 without gaps because none is ever deleted.
 func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, error) {
 	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on,
-			u.id, u.name, `+agentOf("f")+`, f.at, f.status, f.version,
-			f.challenge_version, f.status <> 'closed' AND `+checkedVersion+` < `+contentVersion+`, editor.id, editor.name, `+agentOf("r")+`, r.at,
+			u.id, u.name, `+clientOf("f")+`, f.at, f.status, f.version,
+			f.challenge_version, f.status <> 'closed' AND `+checkedVersion+` < `+contentVersion+`, editor.id, editor.name, `+clientOf("r")+`, r.at,
 			`+overturned+`
 		FROM findings f
 		JOIN users u ON u.id = f.user_id
@@ -173,8 +173,8 @@ func scanFinding(row scanner, f *model.Finding) error {
 	var editor model.Actor
 	var editorID, editorName *string
 	var editedAt *int64
-	err := row.Scan(&f.Number, &f.Title, &f.Body, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name, agentColumn{&f.Actor},
-		&at, &f.Status, &f.Version, &f.ChallengeVersion, &f.BeforeUpdate, &editorID, &editorName, agentColumn{&editor}, &editedAt, &f.Overturned)
+	err := row.Scan(&f.Number, &f.Title, &f.Body, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name, clientColumn{&f.Actor},
+		&at, &f.Status, &f.Version, &f.ChallengeVersion, &f.BeforeUpdate, &editorID, &editorName, clientColumn{&editor}, &editedAt, &f.Overturned)
 	if err != nil {
 		return err
 	}

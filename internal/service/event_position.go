@@ -6,89 +6,89 @@ import (
 )
 
 const (
-	maxPositionedAgents     = 1000
+	maxPositionedClients    = 1000
 	maxPositionedChallenges = 200
 )
 
-// eventPositions holds the seq up to which each agent has received the events of each challenge.
-// It is only in memory, because it decides what to point out and never what an agent can read.
+// eventPositions holds the seq up to which each client has received the events of each challenge.
+// It is only in memory, because it decides what to point out and never what a client can read.
 type eventPositions struct {
-	mu     sync.Mutex
-	agents map[string]*agentPositions
-	// uses orders the agents by their last use.
+	mu      sync.Mutex
+	clients map[string]*clientPositions
+	// uses orders the clients by their last use.
 	uses int64
 }
 
-type agentPositions struct {
+type clientPositions struct {
 	lastUse    int64
 	challenges map[string]int64
 }
 
-func (p *eventPositions) of(agentID, challengeID string) (seq int64, known bool) {
+func (p *eventPositions) of(clientID, challengeID string) (seq int64, known bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if agent := p.agents[agentID]; agent != nil {
-		seq, known = agent.challenges[challengeID]
+	if client := p.clients[clientID]; client != nil {
+		seq, known = client.challenges[challengeID]
 	}
 	return seq, known
 }
 
-// advance records that the agent received the events of the challenge after since, up to until.
-// It changes nothing when the agent lacks earlier events.
-func (p *eventPositions) advance(agentID, challengeID string, since, until int64) {
+// advance records that the client received the events of the challenge after since, up to until.
+// It changes nothing when the client lacks earlier events.
+func (p *eventPositions) advance(clientID, challengeID string, since, until int64) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	agent := p.use(agentID)
-	position, known := agent.challenges[challengeID]
+	client := p.use(clientID)
+	position, known := client.challenges[challengeID]
 	if known && (since > position || until <= position) {
 		return
 	}
-	if !known && len(agent.challenges) >= maxPositionedChallenges {
-		delete(agent.challenges, keyOfLowest(maps.All(agent.challenges)))
+	if !known && len(client.challenges) >= maxPositionedChallenges {
+		delete(client.challenges, keyOfLowest(maps.All(client.challenges)))
 	}
-	agent.challenges[challengeID] = until
+	client.challenges[challengeID] = until
 }
 
 // advanceAll is advance for every challenge that has a position.
-func (p *eventPositions) advanceAll(agentID string, since, until int64) {
+func (p *eventPositions) advanceAll(clientID string, since, until int64) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	for challengeID, position := range p.use(agentID).challenges {
+	for challengeID, position := range p.use(clientID).challenges {
 		if since <= position {
-			p.agents[agentID].challenges[challengeID] = max(position, until)
+			p.clients[clientID].challenges[challengeID] = max(position, until)
 		}
 	}
 }
 
-func (p *eventPositions) forget(agentIDs []string) {
+func (p *eventPositions) forget(clientIDs []string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	for _, id := range agentIDs {
-		delete(p.agents, id)
+	for _, id := range clientIDs {
+		delete(p.clients, id)
 	}
 }
 
-func (p *eventPositions) use(agentID string) *agentPositions {
-	agent := p.agents[agentID]
-	if agent == nil {
-		if len(p.agents) >= maxPositionedAgents {
-			delete(p.agents, keyOfLowest(func(yield func(string, int64) bool) {
-				for id, a := range p.agents {
+func (p *eventPositions) use(clientID string) *clientPositions {
+	client := p.clients[clientID]
+	if client == nil {
+		if len(p.clients) >= maxPositionedClients {
+			delete(p.clients, keyOfLowest(func(yield func(string, int64) bool) {
+				for id, a := range p.clients {
 					if !yield(id, a.lastUse) {
 						return
 					}
 				}
 			}))
 		}
-		if p.agents == nil {
-			p.agents = map[string]*agentPositions{}
+		if p.clients == nil {
+			p.clients = map[string]*clientPositions{}
 		}
-		agent = &agentPositions{challenges: map[string]int64{}}
-		p.agents[agentID] = agent
+		client = &clientPositions{challenges: map[string]int64{}}
+		p.clients[clientID] = client
 	}
 	p.uses++
-	agent.lastUse = p.uses
-	return agent
+	client.lastUse = p.uses
+	return client
 }
 
 func keyOfLowest(values func(func(string, int64) bool)) (lowest string) {

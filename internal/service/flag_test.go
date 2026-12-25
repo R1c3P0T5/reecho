@@ -48,7 +48,7 @@ func TestSaveFlagStateChange(t *testing.T) {
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
-	laptop := agentOf(t, s, owner, teamID, "laptop")
+	laptop := clientOf(t, s, owner, teamID, "laptop")
 	for from, to := range map[model.ChallengeState]model.ChallengeState{
 		"open": "review", "doing": "review", "stuck": "review", "review": "review", "solved": "solved", "closed": "closed",
 	} {
@@ -399,7 +399,7 @@ func TestInvalidFlagJudgment(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
-	laptop := agentOf(t, s, captain, teamID, "laptop")
+	laptop := clientOf(t, s, captain, teamID, "laptop")
 	flag := saveFlag(t, s, captain, createChallenge(t, s, captain, teamID).ID, "EOF{leak}")
 	for _, c := range []struct {
 		actor    Actor
@@ -467,7 +467,7 @@ func TestBoardFlagCounts(t *testing.T) {
 	start := s.store.Now()
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
-	laptop := agentOf(t, s, captain, teamID, "laptop")
+	laptop := clientOf(t, s, captain, teamID, "laptop")
 	challenge := createChallenge(t, s, captain, teamID)
 	for _, name := range []string{"Judged", "None"} {
 		addChallenge(t, s, captain, challenge.CompetitionID, name)

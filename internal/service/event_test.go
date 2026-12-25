@@ -151,10 +151,10 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	_, err = s.JudgeFinding(t.Context(), captain, challenge.ID, 2,
 		model.Verdict{Finding: 1, Status: model.FindingClosed, Reason: invalid, Note: "Made up"})
 	must(err)
-	revoked, _, err := s.CreateAgent(t.Context(), captain, model.Agent{TeamID: teamID, Name: "Revoked", ReadOnly: true})
+	revoked, _, err := s.CreateAPIToken(t.Context(), captain, model.APIToken{TeamID: teamID, Name: "Revoked", ReadOnly: true})
 	must(err)
-	kept, _, err := s.CreateAgent(t.Context(), member,
-		model.Agent{TeamID: teamID, Name: "Kept", CompetitionID: &competition.ID, ExpiresAt: &expiresAt})
+	kept, _, err := s.CreateAPIToken(t.Context(), member,
+		model.APIToken{TeamID: teamID, Name: "Kept", CompetitionID: &competition.ID, ExpiresAt: &expiresAt})
 	must(err)
 	comment, err := s.AddComment(t.Context(), captain, challenge.ID, new(int64(1)), "Not here")
 	must(err)
@@ -164,7 +164,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	handout := mustAddFile(t, s, captain, challenge.ID, model.SourceChallenge, "libc.so", "libc")
 	for range 2 {
 		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
-		must(s.RevokeAgent(t.Context(), captain, revoked.ID))
+		must(s.RevokeAPIToken(t.Context(), captain, revoked.ID))
 	}
 	must(s.DeleteChallenge(t.Context(), captain, challenge.ID))
 	must(s.DeleteCompetition(t.Context(), captain, competition.ID))

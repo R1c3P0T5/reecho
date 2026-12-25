@@ -14,7 +14,7 @@ func (t *Tx) ClaimRecords(competitionID string, from time.Time) ([]model.ClaimRe
 	return list(t, func(row scanner, c *model.ClaimRecord) error {
 		var startedAt, expiresAt int64
 		var endedAt *int64
-		err := row.Scan(&c.ID, &c.ChallengeID, &c.UserID, &c.AgentID, &c.Note, &c.Finding, &c.Minutes,
+		err := row.Scan(&c.ID, &c.ChallengeID, &c.UserID, &c.ClientID, &c.Note, &c.Finding, &c.Minutes,
 			&startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result)
 		c.StartedAt, c.ExpiresAt, c.EndedAt = time.Unix(startedAt, 0).UTC(), time.Unix(expiresAt, 0).UTC(), utc(endedAt)
 		return err
@@ -24,14 +24,14 @@ func (t *Tx) ClaimRecords(competitionID string, from time.Time) ([]model.ClaimRe
 		`+claimRecords+"ORDER BY cl.started_at, cl.rowid", competitionID, from.Unix(), t.now.Unix())
 }
 
-// ClaimActors returns the members of the team, its agents that can write, and the actors of the claims that ClaimRecords returns.
+// ClaimActors returns the members of the team, its clients that can write, and the actors of the claims that ClaimRecords returns.
 func (t *Tx) ClaimActors(teamID, competitionID string, from time.Time) ([]model.ClaimActor, error) {
 	return list(t, func(row scanner, a *model.ClaimActor) error {
 		var lastEventAt *int64
-		err := row.Scan(&a.Actor.User.ID, &a.Actor.User.Name, agentColumn{&a.Actor}, &lastEventAt)
+		err := row.Scan(&a.Actor.User.ID, &a.Actor.User.Name, clientColumn{&a.Actor}, &lastEventAt)
 		a.LastEventAt = utc(lastEventAt)
 		return err
-	}, `SELECT u.id, u.name, `+agentOf("a")+`, (
+	}, `SELECT u.id, u.name, `+clientOf("a")+`, (
 			SELECT e.at FROM events e
 			WHERE e.competition_id = ?1 AND e.user_id = a.user_id AND e.agent_id IS a.agent_id AND e.type <> 'claim_expired'
 			ORDER BY e.seq DESC LIMIT 1

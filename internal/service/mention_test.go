@@ -70,7 +70,7 @@ func TestMentionNotifiesMember(t *testing.T) {
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	member := addMember(t, s, captain, teamID, "member")
-	laptop := agentOf(t, s, member, teamID, "laptop").WithIdempotencyKey("retried")
+	laptop := clientOf(t, s, member, teamID, "laptop").WithIdempotencyKey("retried")
 	challenge := createChallenge(t, s, captain, teamID)
 	for range 2 {
 		if _, err := s.AddComment(t.Context(), laptop, challenge.ID, nil, "@member @captain @member"); err != nil {

@@ -78,8 +78,8 @@ func authorshipOf(reader service.Actor, author model.Actor) authorship {
 		return authorship{System: author.System}
 	}
 	name := author.User.Name
-	if author.Agent != nil {
-		name += " / " + author.Agent.Name
+	if author.Client != nil {
+		name += " / " + author.Client.Name
 	}
 	return authorship{Actor: new(untrusted(name)), IsOwn: reader.Wrote(author)}
 }

@@ -34,10 +34,10 @@ func (s teamServer) comment(t *testing.T, count int) {
 	}
 }
 
-func (s teamServer) newsOf(t *testing.T, agent *mcp.ClientSession, tool, arguments string) shownNews {
+func (s teamServer) newsOf(t *testing.T, client *mcp.ClientSession, tool, arguments string) shownNews {
 	t.Helper()
 	var news shownNews
-	if err := json.Unmarshal([]byte(mustCallTool(t, agent, tool, s.ids.Replace(arguments))), &news); err != nil {
+	if err := json.Unmarshal([]byte(mustCallTool(t, client, tool, s.ids.Replace(arguments))), &news); err != nil {
 		t.Fatal(err)
 	}
 	return news
@@ -45,10 +45,10 @@ func (s teamServer) newsOf(t *testing.T, agent *mcp.ClientSession, tool, argumen
 
 func TestNewsShownOnce(t *testing.T) {
 	s := newTeamServer(t)
-	agent, sibling := connect(t, s, s.agent), connect(t, s, s.readOnlyAgent)
+	client, sibling := connect(t, s, s.client), connect(t, s, s.readOnlyClient)
 	path := s.ids.Replace("/challenges/{challenge}")
 	const flags, comment = `{"challenge":"{challenge}"}`, `{"challenge":"{challenge}","text":"Mine"}`
-	if first := s.newsOf(t, agent, "get_challenge", flags); len(first.News) > 0 {
+	if first := s.newsOf(t, client, "get_challenge", flags); len(first.News) > 0 {
 		t.Errorf("the first read has the news %s", first.summaries())
 	}
 	s.newsOf(t, sibling, "get_challenge", flags)
@@ -56,10 +56,10 @@ func TestNewsShownOnce(t *testing.T) {
 	s.must(t, s.member, "POST "+path+"/findings/1/verdicts", `{"version":1,"status":"closed","reason":"dead_end","note":"No"}`, nil)
 	s.must(t, s.member, "POST "+path+"/claims", `{"note":"Renewed"}`, nil)
 	want := "moved finding 1 from open to closed as dead_end"
-	if got := s.newsOf(t, agent, "add_comment", comment).summaries(); got != want {
+	if got := s.newsOf(t, client, "add_comment", comment).summaries(); got != want {
 		t.Errorf("the write brings %q, want %q", got, want)
 	}
-	if got := s.newsOf(t, agent, "get_flags", flags).summaries(); got != "" {
+	if got := s.newsOf(t, client, "get_flags", flags).summaries(); got != "" {
 		t.Errorf("the next result repeats %q", got)
 	}
 	want += "; commented on the challenge"
@@ -69,7 +69,7 @@ func TestNewsShownOnce(t *testing.T) {
 
 	s.must(t, s.member, "PUT "+path+"/state", `{"from":"doing","to":"solved"}`, nil)
 	for _, want := range []string{"moved the challenge from doing to solved", ""} {
-		if got := s.newsOf(t, agent, "get_flags", flags); got.State != "solved" || got.summaries() != want {
+		if got := s.newsOf(t, client, "get_flags", flags); got.State != "solved" || got.summaries() != want {
 			t.Errorf("a result on the solved challenge has state %q and news %q, want %q", got.State, got.summaries(), want)
 		}
 	}
@@ -77,11 +77,11 @@ func TestNewsShownOnce(t *testing.T) {
 
 func TestNewsLeftOutStaysUnseen(t *testing.T) {
 	s := newTeamServer(t)
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	const challenge = `{"challenge":"{challenge}"}`
-	s.newsOf(t, agent, "get_challenge", challenge)
+	s.newsOf(t, client, "get_challenge", challenge)
 	s.comment(t, 7)
-	first := s.newsOf(t, agent, "get_flags", challenge)
+	first := s.newsOf(t, client, "get_flags", challenge)
 	if len(first.News) != 5 || first.Omitted.Count != 2 {
 		t.Fatalf("the result shows %d of 7 events and leaves out %d", len(first.News), first.Omitted.Count)
 	}
@@ -89,36 +89,36 @@ func TestNewsLeftOutStaysUnseen(t *testing.T) {
 	if _, err := fmt.Sscanf(first.Omitted.Hint, "call get_updates with this challenge and since %d", &since); err != nil {
 		t.Fatal(err)
 	}
-	// A cursor beyond what the agent has does not count as a read of what lies between.
-	s.newsOf(t, agent, "get_updates", fmt.Sprintf(`{"since":%d}`, since+1))
-	if second := s.newsOf(t, agent, "get_flags", challenge); len(second.News) != 2 {
+	// A cursor beyond what the client has does not count as a read of what lies between.
+	s.newsOf(t, client, "get_updates", fmt.Sprintf(`{"since":%d}`, since+1))
+	if second := s.newsOf(t, client, "get_flags", challenge); len(second.News) != 2 {
 		t.Errorf("the next result shows %d of the 2 events left", len(second.News))
 	}
 
 	s.comment(t, 7)
-	last := s.newsOf(t, agent, "get_flags", challenge)
+	last := s.newsOf(t, client, "get_flags", challenge)
 	if _, err := fmt.Sscanf(last.Omitted.Hint, "call get_updates with this challenge and since %d", &since); err != nil {
 		t.Fatal(err)
 	}
-	page, _ := readResult[struct{ Events []any }](t, agent, "get_updates", s.ids.Replace(fmt.Sprintf(`{"since":%d,"challenge":"{challenge}"}`, since)))
+	page, _ := readResult[struct{ Events []any }](t, client, "get_updates", s.ids.Replace(fmt.Sprintf(`{"since":%d,"challenge":"{challenge}"}`, since)))
 	if len(page.Events) != 2 {
 		t.Errorf("get_updates shows %d of the 2 events left out", len(page.Events))
 	}
-	if after := s.newsOf(t, agent, "get_flags", challenge); len(after.News) != 0 {
+	if after := s.newsOf(t, client, "get_flags", challenge); len(after.News) != 0 {
 		t.Errorf("the result repeats %d events that get_updates showed", len(after.News))
 	}
 }
 
 func TestRefusedCallKeepsNews(t *testing.T) {
 	s := newTeamServer(t)
-	agent := connect(t, s, s.agent)
+	client := connect(t, s, s.client)
 	const challenge = `{"challenge":"{challenge}"}`
-	s.newsOf(t, agent, "get_challenge", challenge)
+	s.newsOf(t, client, "get_challenge", challenge)
 	s.comment(t, 1)
-	if _, refused := callTool(t, agent, "get_finding", s.ids.Replace(`{"challenge":"{challenge}","finding":99}`)); !refused {
+	if _, refused := callTool(t, client, "get_finding", s.ids.Replace(`{"challenge":"{challenge}","finding":99}`)); !refused {
 		t.Fatal("get_finding found a finding that does not exist")
 	}
-	if got := s.newsOf(t, agent, "get_flags", challenge); len(got.News) != 1 {
+	if got := s.newsOf(t, client, "get_flags", challenge); len(got.News) != 1 {
 		t.Errorf("after a refused call, the result shows %d events, want 1", len(got.News))
 	}
 }

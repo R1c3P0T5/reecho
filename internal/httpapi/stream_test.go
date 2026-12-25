@@ -231,11 +231,11 @@ func TestStreamMarksOnlyNotificationsOfItsReader(t *testing.T) {
 	assignment := s.ids.Replace("/challenges/{challenge}/assignees/")
 	var teammate model.Account
 	s.must(t, s.teammate, "GET /me", "", &teammate)
-	agent := s.addAgent(t, s.teammate, s.ids.Replace("{team}"), `{"name":"laptop"}`)
+	client := s.addClient(t, s.teammate, s.ids.Replace("{team}"), `{"name":"laptop"}`)
 
 	seenBy := map[string]<-chan string{
 		"teammate": openStream(t, server, s.teammate, stream), "captain": openStream(t, server, s.captain, stream),
-		"agent": openStreamWith(t, server, http.Header{"Authorization": {agent}}, stream),
+		"agent": openStreamWith(t, server, http.Header{"Authorization": {client}}, stream),
 	}
 	for _, lines := range seenBy {
 		readUntil(t, lines, ":")

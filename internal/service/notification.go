@@ -82,15 +82,15 @@ func addNotifications(tx *store.Tx) error {
 	return nil
 }
 
-// replaceKey lets only the latest state, the latest update and the latest mention by an agent of a challenge
-// be unread, so that an agent does not push out what else is unread.
+// replaceKey lets only the latest state, the latest update and the latest mention by a client of a challenge
+// be unread, so that a client does not push out what else is unread.
 func replaceKey(event model.Event) string {
 	switch event.Type {
 	case model.EventChallengeMoved, model.EventChallengeUpdated:
 		return fmt.Sprintf("%s %s", event.Type, *event.ChallengeID)
 	case model.EventCommented:
-		if agent := event.Actor.Agent; agent != nil {
-			return fmt.Sprintf("%s %s %s", event.Type, *event.ChallengeID, agent.ID)
+		if client := event.Actor.Client; client != nil {
+			return fmt.Sprintf("%s %s %s", event.Type, *event.ChallengeID, client.ID)
 		}
 	}
 	return ""
@@ -115,7 +115,7 @@ func eventsToNotify(tx *store.Tx) (map[topic]model.Event, error) {
 			about.challengeID = *event.ChallengeID
 		}
 		for _, about.userID = range recipients {
-			isOwnAct := event.Actor.User.ID == about.userID && event.Actor.Agent == nil
+			isOwnAct := event.Actor.User.ID == about.userID && event.Actor.Client == nil
 			// The judgment of a flag says more to its author than the move that it causes.
 			if !isOwnAct && chosen[about].Type != model.EventFlagJudged {
 				chosen[about] = event

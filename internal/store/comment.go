@@ -7,7 +7,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-var selectComments = `SELECT m.id, m.finding, m.text, m.mentioned, u.id, u.name, ` + agentOf("m") + `, m.at
+var selectComments = `SELECT m.id, m.finding, m.text, m.mentioned, u.id, u.name, ` + clientOf("m") + `, m.at
 	FROM comments m JOIN users u ON u.id = m.user_id `
 
 func (t *Tx) CreateComment(challengeID string, c model.Comment) (id string, err error) {
@@ -18,7 +18,7 @@ func (t *Tx) CreateComment(challengeID string, c model.Comment) (id string, err 
 	id = newID()
 	return id, t.exec(`INSERT INTO comments (id, challenge_id, number, finding, text, mentioned, user_id, agent_id, at)
 		VALUES (?1, ?2, (SELECT coalesce(max(number), 0) + 1 FROM comments WHERE challenge_id = ?2), ?3, ?4, ?5, ?6, ?7, ?8)`,
-		id, challengeID, c.Finding, c.Text, string(mentioned), c.Actor.User.ID, c.Actor.AgentID(), c.At.Unix())
+		id, challengeID, c.Finding, c.Text, string(mentioned), c.Actor.User.ID, c.Actor.ClientID(), c.At.Unix())
 }
 
 // CountComments counts those on the challenge and on its findings.
@@ -44,7 +44,7 @@ func (t *Tx) Comment(commentID string) (comment model.Comment, err error) {
 func scanComment(row scanner, c *model.Comment) error {
 	var mentioned []byte
 	var at int64
-	err := row.Scan(&c.ID, &c.Finding, &c.Text, &mentioned, &c.Actor.User.ID, &c.Actor.User.Name, agentColumn{&c.Actor}, &at)
+	err := row.Scan(&c.ID, &c.Finding, &c.Text, &mentioned, &c.Actor.User.ID, &c.Actor.User.Name, clientColumn{&c.Actor}, &at)
 	if err != nil {
 		return err
 	}

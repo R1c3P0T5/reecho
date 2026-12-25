@@ -105,7 +105,7 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 }
 
 // write ends expired claims first, so that their events come before those of fn.
-// After the commit it removes what only deleted attachments and revoked agents had.
+// After the commit it removes what only deleted attachments and revoked tokens had.
 func (s *Service) write(ctx context.Context, fn func(*store.Tx) error) error {
 	var released, revoked []string
 	err := s.store.Write(ctx, func(tx *store.Tx) error {
@@ -115,7 +115,7 @@ func (s *Service) write(ctx context.Context, fn func(*store.Tx) error) error {
 		if err := fn(tx); err != nil {
 			return err
 		}
-		released, revoked = tx.ReleasedContent(), tx.RevokedAgents()
+		released, revoked = tx.ReleasedContent(), tx.RevokedAPITokens()
 		return addNotifications(tx)
 	})
 	if err == nil {

@@ -7,7 +7,7 @@ import (
 )
 
 // The first parameter is the time of the transaction, which ends a claim past its time that no write has ended yet.
-var selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name, ` + agentOf("cl") + `,
+var selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name, ` + clientOf("cl") + `,
 	cl.note, cl.finding, cl.minutes, cl.started_at, cl.expires_at,
 	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, cl.expires_at, cl.ended_at),
 	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, 'expired', cl.end_reason), cl.result, cl.own_minutes
@@ -21,7 +21,7 @@ func (t *Tx) CreateClaim(c model.Claim) (id string, err error) {
 	return id, t.exec(`INSERT INTO claims
 		(id, challenge_id, user_id, agent_id, note, finding, minutes, own_minutes, started_at, expires_at, result)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '')`,
-		id, c.ChallengeID, c.Actor.User.ID, c.Actor.AgentID(), c.Note, c.Finding, c.Minutes, c.OwnMinutes,
+		id, c.ChallengeID, c.Actor.User.ID, c.Actor.ClientID(), c.Note, c.Finding, c.Minutes, c.OwnMinutes,
 		c.StartedAt.Unix(), c.ExpiresAt.Unix())
 }
 
@@ -38,7 +38,7 @@ const renewedMinutes = `iif(own_minutes, minutes, (SELECT te.claim_minutes FROM 
 func (t *Tx) RestartClaim(challengeID string, actor model.Actor) error {
 	return t.exec(`UPDATE claims SET minutes = `+renewedMinutes+`, expires_at = ?1 + 60 * `+renewedMinutes+`
 		WHERE challenge_id = ?2 AND user_id = ?3 AND agent_id IS ?4 AND ended_at IS NULL AND expires_at > ?1`,
-		t.now.Unix(), challengeID, actor.User.ID, actor.AgentID())
+		t.now.Unix(), challengeID, actor.User.ID, actor.ClientID())
 }
 
 func (t *Tx) EndClaim(claimID string, at time.Time, reason model.ClaimEndReason) error {
@@ -55,7 +55,7 @@ func (t *Tx) EndClaims(challengeID string, reason model.ClaimEndReason) error {
 		WHERE challenge_id = ?3 AND ended_at IS NULL AND expires_at > ?1`, t.now.Unix(), reason, challengeID)
 }
 
-// EndClaimsOfUser ends the active claims of the user and their agents in the team.
+// EndClaimsOfUser ends the active claims of the user and their clients in the team.
 func (t *Tx) EndClaimsOfUser(teamID, userID string, reason model.ClaimEndReason) error {
 	return t.exec(`UPDATE claims SET ended_at = ?1, end_reason = ?2
 		WHERE user_id = ?3 AND ended_at IS NULL AND expires_at > ?1 AND challenge_id IN (
@@ -63,10 +63,10 @@ func (t *Tx) EndClaimsOfUser(teamID, userID string, reason model.ClaimEndReason)
 		t.now.Unix(), reason, userID, teamID)
 }
 
-// EndClaimsOfAgent ends the active claims of the agent.
-func (t *Tx) EndClaimsOfAgent(agentID string, reason model.ClaimEndReason) error {
+// EndClaimsOfClient ends the active claims of the client.
+func (t *Tx) EndClaimsOfClient(clientID string, reason model.ClaimEndReason) error {
 	return t.exec("UPDATE claims SET ended_at = ?1, end_reason = ?2 WHERE agent_id = ?3 AND ended_at IS NULL AND expires_at > ?1",
-		t.now.Unix(), reason, agentID)
+		t.now.Unix(), reason, clientID)
 }
 
 func (t *Tx) Claim(claimID string) (claim model.Claim, err error) {
@@ -92,10 +92,10 @@ func (t *Tx) setLastWorkers(competitionID string, challenges map[string]*model.B
 		var endedAt int64
 		c.LastWorker = &model.LastWorker{}
 		actor := &c.LastWorker.Actor
-		err := row.Scan(&c.ID, &actor.User.ID, &actor.User.Name, agentColumn{actor}, &endedAt)
+		err := row.Scan(&c.ID, &actor.User.ID, &actor.User.Name, clientColumn{actor}, &endedAt)
 		c.LastWorker.EndedAt = time.Unix(endedAt, 0).UTC()
 		return err
-	}, `SELECT cl.challenge_id, u.id, u.name, `+agentOf("cl")+`, max(coalesce(cl.ended_at, cl.expires_at))
+	}, `SELECT cl.challenge_id, u.id, u.name, `+clientOf("cl")+`, max(coalesce(cl.ended_at, cl.expires_at))
 		FROM challenges h
 		JOIN claims cl ON cl.challenge_id = h.id
 		JOIN users u ON u.id = cl.user_id
@@ -127,7 +127,7 @@ func scanClaim(row scanner, c *model.Claim) error {
 	var startedAt, expiresAt int64
 	var endedAt *int64
 	err := row.Scan(&c.ID, &c.TeamID, &c.CompetitionID, &c.ChallengeID,
-		&c.Actor.User.ID, &c.Actor.User.Name, agentColumn{&c.Actor}, &c.Note, &c.Finding, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result, &c.OwnMinutes)
+		&c.Actor.User.ID, &c.Actor.User.Name, clientColumn{&c.Actor}, &c.Note, &c.Finding, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result, &c.OwnMinutes)
 	if err != nil {
 		return err
 	}

@@ -51,12 +51,12 @@ func authenticate(s *service.Service, cookieName string) func(http.Handler) http
 	}
 }
 
-// authenticateAgent accepts only the token of an agent.
-func authenticateAgent(s *service.Service) func(http.Handler) http.Handler {
+// authenticateAPIToken accepts only an API token.
+func authenticateAPIToken(s *service.Service) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			token, _ := bearerToken(r)
-			actor, err := s.AuthenticateAgent(r.Context(), token, clientAddress(r))
+			actor, err := s.AuthenticateAPIToken(r.Context(), token, clientAddress(r))
 			if err != nil {
 				writeError(w, errorResponse(r, fmt.Errorf("authenticate, %w", err)))
 				return
@@ -74,7 +74,7 @@ func authenticateAgent(s *service.Service) func(http.Handler) http.Handler {
 // requestActor ignores the cookie of a request with a bearer token, even when the token does not work.
 func requestActor(s *service.Service, r *http.Request, cookieName string) (service.Actor, error) {
 	if token, found := bearerToken(r); found {
-		return s.AuthenticateAgent(r.Context(), token, clientAddress(r))
+		return s.AuthenticateAPIToken(r.Context(), token, clientAddress(r))
 	}
 	var session string
 	if cookie, err := r.Cookie(cookieName); err == nil {
