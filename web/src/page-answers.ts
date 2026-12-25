@@ -1,3 +1,4 @@
+import type { RequestError } from "@/api"
 import { type Loaded, settle } from "@/loaded"
 import { eventCount } from "@/team-events"
 
@@ -16,6 +17,10 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 export class PageAnswers {
   /** The user that the answers are for. */
   readonly userId?: string
+  /** Unset for a page outside a competition. */
+  competitionId?: string
+  /** Why a challenge did not tell its competition. */
+  failure?: RequestError
   readonly #eventsBefore = eventCount()
   #answers: { load: unknown; key: string; loaded: Loaded<unknown> }[] = []
   #isDiscarded = false

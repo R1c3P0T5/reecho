@@ -1,10 +1,4 @@
-import type {
-  Challenge,
-  ChallengeDetails,
-  ClaimDetails,
-  Competition,
-} from "@/api"
-import { changesBoard } from "@/board-events"
+import type { Challenge, ChallengeDetails, ClaimDetails } from "@/api"
 import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
 import { competitionCTFdPath } from "@/competition-path"
 import { BoardColumns } from "@/components/board-columns"
@@ -14,29 +8,18 @@ import { ClaimControls } from "@/components/claim-controls"
 import { NewChallenge } from "@/components/new-challenge"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
-import type { BoardControl } from "@/hooks/use-board"
 import { useBoardFilter } from "@/hooks/use-board-filter"
 import { useBoardView } from "@/hooks/use-board-view"
+import { useCompetition } from "@/hooks/use-competition"
 import { useNow } from "@/hooks/use-now"
-import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 
-type Props = {
-  competition: Pick<Competition, "id" | "team">
-  board: BoardControl
-}
-
-export function Board({ competition, board }: Props) {
+export function Board() {
   const text = useText()
   const { isCaptain } = useViewer()
-  const { challenges, refresh, refreshFailure, hasSeen, create, move } = board
-  useMatchingTeamEvents(
-    competition.team,
-    (event) => changesBoard(event, competition.id),
-    refresh,
-    hasSeen
-  )
+  const { competition, board } = useCompetition()
+  const { challenges, refresh, refreshFailure, create, move } = board
   const { filter, changeFilter } = useBoardFilter()
   const now = useNow()
   const matching = filterChallenges(challenges, filter, now)

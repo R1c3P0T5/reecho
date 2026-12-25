@@ -1,25 +1,14 @@
-import { useState } from "react"
-
 import {
   type CompetitionInformation,
   type FullCompetition,
-  getBoard,
   getCompetition,
   isGone,
   isOutdated,
   updateCompetition,
 } from "@/api"
-import { covers, useLoaded } from "@/hooks/use-loaded"
-import type { Loaded } from "@/loaded"
-
-/** Asks for the board first: its cursor then covers the competition too. */
-export async function loadCompetitionInformation(id: string) {
-  const { cursor, challenges } = await getBoard(id)
-  const competition = await getCompetition(id)
-  return { competition, challenges, cursor }
-}
-
-type Content = Awaited<ReturnType<typeof loadCompetitionInformation>>
+import { useCompetition } from "@/hooks/use-competition"
+import { useLastLoaded } from "@/hooks/use-last-loaded"
+import { useLoaded } from "@/hooks/use-loaded"
 
 /** The server takes the name and the times with every change. */
 function saveCompetition(
@@ -36,36 +25,30 @@ function saveCompetition(
 }
 
 export function useCompetitionInformation(id: string) {
+  const { board } = useCompetition()
   const { loaded, retry, refresh, refreshFailure, change } = useLoaded(
-    loadCompetitionInformation,
+    getCompetition,
     id
   )
-  const [lastContent, setLastContent] = useState<Content>()
-  if (loaded.state === "loaded" && loaded.value !== lastContent) {
-    setLastContent(loaded.value)
-  }
-
   // Someone may be reading it, so it stays on the page.
+  const shown = useLastLoaded(loaded)
   const isDeleted =
     loaded.state === "failed" &&
     isGone(loaded.failure) &&
-    lastContent?.competition.id === id
-  const shown: Loaded<Content> =
-    isDeleted && lastContent ? { state: "loaded", value: lastContent } : loaded
+    shown.state === "loaded"
 
   async function edit(
     base: FullCompetition,
     changes: Partial<CompetitionInformation>
   ) {
     try {
-      await change(saveCompetition(base, changes), (content, competition) => ({
-        ...content,
-        competition,
-      }))
+      await change(saveCompetition(base, changes), (_, saved) => saved)
     } catch (error) {
       if (isOutdated(error)) await refresh()
       throw error
     }
+    // The sidebar shows its name and times.
+    board.refresh()
   }
 
   return {
@@ -74,7 +57,6 @@ export function useCompetitionInformation(id: string) {
     retry,
     refresh,
     refreshFailure: isDeleted ? undefined : refreshFailure,
-    hasSeen: (seq: number) => covers(loaded, seq),
     edit,
   }
 }

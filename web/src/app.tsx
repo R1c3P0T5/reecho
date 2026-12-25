@@ -1,23 +1,26 @@
 import { Route, Routes } from "react-router"
 
 import type { User } from "@/api"
-import { BoardPage } from "@/components/board-page"
+import { Board } from "@/components/board"
+import { BoardPages } from "@/components/board-pages"
 import { ChallengePage } from "@/components/challenge-page"
 import { CompetitionInformationPage } from "@/components/competition-information-page"
+import { CompetitionPages } from "@/components/competition-pages"
 import { Competitions } from "@/components/competitions"
-import { CTFdConnectionPage } from "@/components/ctfd-connection-page"
-import { DashboardPage } from "@/components/dashboard-page"
-import { EditCTFdPage } from "@/components/edit-ctfd-page"
+import { CTFdConnection } from "@/components/ctfd-connection"
+import { Dashboard } from "@/components/dashboard"
+import { EditCTFd } from "@/components/edit-ctfd"
 import { InvitePage } from "@/components/invite-page"
 import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
-import { MainFrame } from "@/components/main-frame"
+import { MainPages } from "@/components/main-pages"
 import { PageNotFound } from "@/components/page-not-found"
 import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
 import { UserSettings } from "@/components/user-settings"
+import { WorkspaceFrame } from "@/components/workspace-frame"
 import { WriteupPage } from "@/components/writeup-page"
 import {
   CompetitionsContext,
@@ -60,60 +63,57 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
       <LateFailureContext value={lateFailures}>
         <PageAnswersContext value={answers}>
           <Routes>
-            <Route
-              path="competitions/:competition"
-              element={<BoardPage user={user} onLeave={leave} />}
-            />
-            <Route
-              path="competitions/:competition/information"
-              element={
-                <CompetitionInformationPage user={user} onLeave={leave} />
-              }
-            />
-            <Route
-              path="competitions/:competition/ctfd"
-              element={<CTFdConnectionPage user={user} onLeave={leave} />}
-            />
-            <Route
-              path="competitions/:competition/ctfd/edit"
-              element={<EditCTFdPage user={user} onLeave={leave} />}
-            />
-            <Route
-              path="challenges/:challenge"
-              element={<ChallengePage user={user} onLeave={leave} />}
-            />
-            <Route
-              path="challenges/:challenge/writeup"
-              element={<WriteupPage user={user} onLeave={leave} />}
-            />
-            <Route
-              path="competitions/:competition/dashboard"
-              element={<DashboardPage user={user} onLeave={leave} />}
-            />
-            <Route element={<MainFrame user={user} onLeave={leave} />}>
-              <Route
-                index
-                element={
-                  <Competitions teams={user.teams} onTeamCreated={refresh} />
-                }
-              />
-              <Route
-                path="teams/:handle/settings"
-                element={<TeamSettings user={user} onTeamsChanged={refresh} />}
-              />
-              <Route
-                path="teams/:handle/activity"
-                element={<TeamActivityPage teams={user.teams} />}
-              />
-              <Route
-                path="settings"
-                element={<UserSettings user={user} onRenamed={enter} />}
-              />
-              <Route
-                path="system/log"
-                element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
-              />
-              <Route path="*" element={<PageNotFound />} />
+            <Route element={<WorkspaceFrame user={user} onLeave={leave} />}>
+              <Route element={<CompetitionPages user={user} />}>
+                <Route
+                  path="competitions/:competition"
+                  element={<BoardPages />}
+                >
+                  <Route index element={<Board />} />
+                  <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="ctfd" element={<CTFdConnection />} />
+                  <Route path="ctfd/edit" element={<EditCTFd />} />
+                </Route>
+                <Route
+                  path="competitions/:competition/information"
+                  element={<CompetitionInformationPage />}
+                />
+                <Route
+                  path="challenges/:challenge"
+                  element={<ChallengePage />}
+                />
+                <Route
+                  path="challenges/:challenge/writeup"
+                  element={<WriteupPage />}
+                />
+              </Route>
+              <Route element={<MainPages />}>
+                <Route
+                  index
+                  element={
+                    <Competitions teams={user.teams} onTeamCreated={refresh} />
+                  }
+                />
+                <Route
+                  path="teams/:handle/settings"
+                  element={
+                    <TeamSettings user={user} onTeamsChanged={refresh} />
+                  }
+                />
+                <Route
+                  path="teams/:handle/activity"
+                  element={<TeamActivityPage teams={user.teams} />}
+                />
+                <Route
+                  path="settings"
+                  element={<UserSettings user={user} onRenamed={enter} />}
+                />
+                <Route
+                  path="system/log"
+                  element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
+                />
+                <Route path="*" element={<PageNotFound />} />
+              </Route>
             </Route>
           </Routes>
         </PageAnswersContext>

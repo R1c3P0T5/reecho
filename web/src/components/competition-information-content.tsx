@@ -1,7 +1,7 @@
 import { cn } from "cn"
 
 import type { FullCompetition } from "@/api"
-import { changesOwnWork } from "@/board-events"
+import { changesCompetition } from "@/board-events"
 import { CompetitionFacts, hasFacts } from "@/components/competition-facts"
 import { CompetitionLinks, hasLinks } from "@/components/competition-links"
 import { EditCompetition } from "@/components/edit-competition"
@@ -14,7 +14,6 @@ import { TitledSection } from "@/components/titled-section"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { CompetitionInformationControl } from "@/hooks/use-competition-information"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
-import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -26,12 +25,10 @@ type Props = {
 export function CompetitionInformationContent({ competition, control }: Props) {
   const text = useText()
   const { isDeleted, refreshFailure, refresh } = control
-  const viewer = useViewer()
   useMatchingTeamEvents(
     competition.team,
-    (event) => changesOwnWork(event, competition.id, viewer.id),
-    refresh,
-    control.hasSeen
+    (event) => changesCompetition(event, competition.id),
+    refresh
   )
 
   const { name, flag_format, description } = competition

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 
-import { type BoardCompetition, type FullChallenge, isGone } from "@/api"
+import { type FullChallenge, isGone } from "@/api"
 import { changesChallenge } from "@/board-events"
 import { BackLink } from "@/components/back-link"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
@@ -15,6 +15,7 @@ import { WriteupEditor } from "@/components/writeup-editor"
 import { WriteupReading } from "@/components/writeup-reading"
 import { WriteupVersions } from "@/components/writeup-versions"
 import type { ChallengeControl } from "@/hooks/use-challenge"
+import { useCompetition } from "@/hooks/use-competition"
 import { useDraft } from "@/hooks/use-draft"
 import { FindingNumbers, FindingsPath } from "@/hooks/use-finding-numbers"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
@@ -25,14 +26,13 @@ import { writeupDraft } from "@/writeup-draft"
 const focus = (button: HTMLButtonElement | null) => button?.focus()
 
 type Props = {
-  competition: BoardCompetition
   challenge: FullChallenge
   control: ChallengeControl
 }
 
-export function WriteupContent({ competition, challenge, control }: Props) {
+export function WriteupContent({ challenge, control }: Props) {
   const text = useText().writeup
-  const { team } = competition
+  const { team } = useCompetition().competition
   useMatchingTeamEvents(
     team,
     (event) => changesChallenge(event, challenge),

@@ -1,7 +1,5 @@
 import { Link } from "react-router"
 
-import type { BoardCompetition } from "@/api"
-import { changesBoard } from "@/board-events"
 import { phaseOf } from "@/competition-phase"
 import { ChallengesToReview } from "@/components/challenges-to-review"
 import { ClaimControls } from "@/components/claim-controls"
@@ -13,26 +11,15 @@ import { RecentChanges } from "@/components/recent-changes"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { UnclaimedChallenges } from "@/components/unclaimed-challenges"
 import { WorkTimeline } from "@/components/work-timeline"
-import type { BoardControl } from "@/hooks/use-board"
+import { useCompetition } from "@/hooks/use-competition"
 import { useNow } from "@/hooks/use-now"
-import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 
-type Props = {
-  competition: BoardCompetition
-  board: BoardControl
-}
-
-export function Dashboard({ competition, board }: Props) {
+export function Dashboard() {
   const text = useText()
-  const { challenges, refresh, refreshFailure, hasSeen } = board
+  const { competition, board } = useCompetition()
+  const { challenges, refresh, refreshFailure } = board
   const isOver = phaseOf(competition, useNow()) === "over"
-  useMatchingTeamEvents(
-    competition.team,
-    (event) => changesBoard(event, competition.id),
-    refresh,
-    hasSeen
-  )
 
   return (
     <PageContent>
