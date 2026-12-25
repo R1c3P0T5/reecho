@@ -20,6 +20,10 @@ export type FindingControl = {
   closeCommentForm: (finding: Finding) => void
   /** Whether the user has just opened the comment form of this finding. True once. */
   takeCommentFocus: (number: number) => boolean
+  /** The number of the finding whose menu is open. */
+  menuFinding?: number
+  openMenu: (number: number) => void
+  closeMenu: (number: number) => void
   /** The finding whose verdict the user can still take back. */
   judgedNumber?: number
   /** The findings in edit, each as it was when the edit began. */

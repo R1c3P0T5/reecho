@@ -16,14 +16,16 @@ type Props = { finding: Finding; findings: Finding[]; isSelected: boolean }
 export function FindingItem({ finding, findings, isSelected }: Props) {
   const { number, status } = finding
   const isClosed = status === "closed"
-  const { openCommentForms, edited, questions } = useFindingControl()
-  const hasForm =
+  const { openCommentForms, edited, questions, menuFinding } =
+    useFindingControl()
+  const isInUse =
+    menuFinding === number ||
     openCommentForms.includes(number) ||
     edited.has(number) ||
     questions.has(number)
   const { key } = useLocation()
   // A link to it counts again each time that it is followed.
-  const target = isSelected ? key : hasForm
+  const target = isSelected ? key : isInUse
   const [isExpanded, setIsExpanded] = useState(Boolean(target))
   const [seenTarget, setSeenTarget] = useState(target)
   if (seenTarget !== target) {
@@ -33,8 +35,8 @@ export function FindingItem({ finding, findings, isSelected }: Props) {
   const article = useRef<HTMLElement>(null)
   // It leaves the list once it is closed or the filter hides it.
   useFocusAfterUnmount(article, () => findingOrHeading(number))
-  // Collapsing would unmount an open form.
-  const showsContent = !isClosed || isExpanded || hasForm
+  // Collapsing would unmount an open form or menu.
+  const showsContent = !isClosed || isExpanded || isInUse
 
   return (
     <article

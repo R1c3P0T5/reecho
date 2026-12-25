@@ -46,6 +46,10 @@ export function FindingControls({
   const [openCommentForms, setOpenCommentForms] = useState<readonly number[]>(
     []
   )
+  const [menuFinding, setMenuFinding] = useState<number>()
+  const closeMenu = useStableCallback((number: number) =>
+    setMenuFinding((current) => (current === number ? undefined : current))
+  )
   const commentToFocus = useRef<number>(undefined)
   const takeCommentFocus = useStableCallback((number: number) => {
     if (commentToFocus.current !== number) return false
@@ -94,6 +98,9 @@ export function FindingControls({
         ),
       takeCommentFocus,
       judgedNumber,
+      menuFinding,
+      openMenu: setMenuFinding,
+      closeMenu,
       edited,
       edit: (finding: Finding) =>
         setEdited((current) => new Map(current).set(finding.number, finding)),
@@ -111,6 +118,8 @@ export function FindingControls({
       openCommentForms,
       takeCommentFocus,
       judgedNumber,
+      menuFinding,
+      closeMenu,
       edited,
       questions,
       judge,

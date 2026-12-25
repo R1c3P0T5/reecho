@@ -1,3 +1,5 @@
+import { CircleCheckIcon, CircleIcon, CircleSlashIcon } from "lucide-react"
+
 import type { Finding } from "@/api"
 import { effectiveVerdict } from "@/findings"
 
@@ -10,6 +12,14 @@ export const judgementsOf: Record<Finding["status"], Judgement[]> = {
   open: ["confirm", "close"],
   confirmed: ["overturn"],
   closed: ["reopen"],
+}
+
+/** Those of the status that the finding gets. */
+export const judgementIcons = {
+  confirm: CircleCheckIcon,
+  overturn: CircleIcon,
+  reopen: CircleIcon,
+  close: CircleSlashIcon,
 }
 
 export const statusAfter = {

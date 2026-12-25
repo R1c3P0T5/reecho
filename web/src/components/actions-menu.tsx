@@ -13,18 +13,39 @@ import { visibleText } from "@/visible-text"
 type Props = {
   itemName: string
   children: ReactNode
+  size?: "icon" | "icon-sm"
+  /** Marks the trigger for those that return the focus to it. */
+  action?: string
+  onOpenChange?: (open: boolean) => void
+  /** Once the menu is gone and the focus is back. */
+  onClosed?: () => void
 }
 
-export function ActionsMenu({ itemName, children }: Props) {
+export function ActionsMenu({
+  itemName,
+  children,
+  size = "icon",
+  action,
+  onOpenChange,
+  onClosed,
+}: Props) {
   const text = useText()
   return (
     // A modal menu locks scrolling, which moves the page.
-    <DropdownMenu modal={false}>
+    <DropdownMenu
+      modal={false}
+      onOpenChange={onOpenChange}
+      // The focus returns to the trigger only after this call.
+      onOpenChangeComplete={(open) => {
+        if (!open && onClosed) requestAnimationFrame(onClosed)
+      }}
+    >
       <DropdownMenuTrigger
         render={
           <Button
             variant="ghost"
-            size="icon"
+            size={size}
+            data-action={action}
             aria-label={text.actionsFor(visibleText(itemName))}
           />
         }

@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { useEffect, useRef } from "react"
 
 import { actorName } from "@/actors"
@@ -41,10 +42,6 @@ export function FindingContent({ finding, findings }: Props) {
   const standing = effectiveVerdict(verdicts)
   const inEdit = edited.get(finding.number)
   const question = questions.get(finding.number)
-  // A finding has one form at a time.
-  const offeredActions = !inEdit && !question && (
-    <FindingActions finding={finding} />
-  )
   const commentForm = useRef<HTMLDivElement>(null)
   const isCommenting = openCommentForms.includes(finding.number)
   useEffect(() => {
@@ -58,24 +55,29 @@ export function FindingContent({ finding, findings }: Props) {
       ) : (
         body && <Markdown headingsBelow={3}>{body}</Markdown>
       )}
-      <div className="flex items-end justify-between gap-x-4 gap-y-1 max-lg:flex-wrap">
-        <Byline actor={actor} at={at}>
-          <FindingRelations finding={finding} findings={findings} />
-          {last_edit && (
-            <TimeSince
-              time={last_edit.at}
-              phrase={(age) =>
-                text.editedBy(visibleText(actorName(last_edit.actor)), age)
-              }
-            />
+      {/* A finding has one form at a time. The actions keep their place in the tree, so that a first verdict does not remount an open menu. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div
+          className={cn(
+            "min-w-40 flex-1",
+            verdicts.length > 0 && "basis-full border-b pb-2"
           )}
-          {finding.before_update && <OutdatedFindingMark finding={finding} />}
-        </Byline>
-        {verdicts.length === 0 && offeredActions}
-      </div>
-      {verdicts.length > 0 && (
-        <div className="flex items-end justify-between gap-x-4 gap-y-1 border-t pt-2 max-lg:flex-wrap">
-          <ol className="flex min-w-60 flex-1 flex-col gap-2">
+        >
+          <Byline actor={actor} at={at}>
+            <FindingRelations finding={finding} findings={findings} />
+            {last_edit && (
+              <TimeSince
+                time={last_edit.at}
+                phrase={(age) =>
+                  text.editedBy(visibleText(actorName(last_edit.actor)), age)
+                }
+              />
+            )}
+            {finding.before_update && <OutdatedFindingMark finding={finding} />}
+          </Byline>
+        </div>
+        {verdicts.length > 0 && (
+          <ol className="flex min-w-40 flex-1 flex-col gap-2">
             {verdicts.map((verdict, index) => (
               <VerdictItem
                 key={verdict.version}
@@ -85,9 +87,9 @@ export function FindingContent({ finding, findings }: Props) {
               />
             ))}
           </ol>
-          {offeredActions}
-        </div>
-      )}
+        )}
+        {!inEdit && !question && <FindingActions finding={finding} />}
+      </div>
       {question && (
         <JudgeFinding
           // The note starts anew for another judgement.

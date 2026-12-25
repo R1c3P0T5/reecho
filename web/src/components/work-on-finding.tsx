@@ -1,7 +1,9 @@
+import { PlayIcon } from "lucide-react"
+
 import { isUser } from "@/actors"
 import type { Finding } from "@/api"
 import { activeClaims } from "@/claims"
-import { Button } from "@/components/ui/button"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { findingOrHeading } from "@/findings"
 import { useClaimControl } from "@/hooks/use-claim-control"
 import { useFindingControl } from "@/hooks/use-finding-control"
@@ -23,9 +25,7 @@ export function WorkOnFinding({ finding: { number } }: { finding: Finding }) {
 
   if (isWorkingOnIt || isFinished) return null
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <DropdownMenuItem
       onClick={() =>
         start(challenge, {
           finding: number,
@@ -33,7 +33,8 @@ export function WorkOnFinding({ finding: { number } }: { finding: Finding }) {
         })
       }
     >
+      <PlayIcon />
       {text.startWork}
-    </Button>
+    </DropdownMenuItem>
   )
 }
