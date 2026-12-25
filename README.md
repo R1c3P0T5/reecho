@@ -71,7 +71,7 @@ On macOS, use `shasum -a 256 --check --ignore-missing checksums.txt`.
 On Windows, compare the output of `Get-FileHash` with the line in `checksums.txt`.
 The programs are not signed with a developer certificate, so macOS and Windows may block the first start.
 
-The archive holds the program with its frontend and the licenses of the software in it.
+The archive holds the program with its frontend, and `THIRD_PARTY_LICENSES.txt` with the licenses of the software in it.
 At the first start it creates its data directory, `data` in the current directory unless `--data-dir` names another one.
 
 ## Building from source

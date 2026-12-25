@@ -9,7 +9,7 @@ export default defineConfig({
     outDir: "build/dist",
     // The Content-Security-Policy rejects data: URLs.
     assetsInlineLimit: 0,
-    license: { fileName: "licenses.md" },
+    license: { fileName: "licenses.json" },
   },
   server: {
     proxy: {
