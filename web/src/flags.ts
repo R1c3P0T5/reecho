@@ -6,7 +6,7 @@ import type {
   FullChallenge,
   UnsubmittedFlags,
 } from "@/api"
-import { acceptsWork } from "@/claims"
+import { acceptsWork, withShownState } from "@/claims"
 
 /** Other pages link to it. */
 export const flagsHeadingId = "flags"
@@ -84,12 +84,20 @@ export const withFlag = (
 export const stateAfterSaving = (state: ChallengeState): ChallengeState =>
   ["open", "doing", "stuck"].includes(state) ? "review" : state
 
-export function stateAfterJudgment(
-  {
-    state,
-    flags,
-    solved_on_ctfd,
-  }: Pick<FullChallenge, "state" | "flags" | "solved_on_ctfd">,
+/** As the page shows it, which is doing for an open challenge with a running claim. */
+export const stateAfterJudgment = (
+  challenge: FullChallenge,
+  flag: Flag,
+  to: FlagStatus,
+  now: number
+) =>
+  withShownState(
+    { ...challenge, state: storedStateAfterJudgment(challenge, flag, to) },
+    now
+  ).state
+
+function storedStateAfterJudgment(
+  { state, flags, solved_on_ctfd }: FullChallenge,
   { id, status: from }: Flag,
   to: FlagStatus
 ): ChallengeState {
