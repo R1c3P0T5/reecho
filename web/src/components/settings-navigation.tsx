@@ -3,7 +3,7 @@ import {
   ScrollTextIcon,
   SlidersHorizontalIcon,
   TrophyIcon,
-  UserRoundIcon,
+  UserIcon,
 } from "lucide-react"
 import { NavLink } from "react-router"
 
@@ -30,7 +30,7 @@ export function SettingsNavigation({
       <SidebarSection title={text.settingsGroups.personal}>
         <li>
           <SidebarItem
-            Icon={UserRoundIcon}
+            Icon={UserIcon}
             label={text.account}
             render={<NavLink to="/settings/account" />}
           />
