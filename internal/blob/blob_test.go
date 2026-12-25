@@ -118,8 +118,8 @@ func TestRemoveSparesHeldContent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, isHeld := range []bool{true, false} {
-		if err := s.Remove(upload.Hash); err != nil {
-			t.Fatal(err)
+		if err := s.Remove(upload.Hash); errors.Is(err, ErrHeld) != isHeld || !isHeld && err != nil {
+			t.Errorf("the removal of content with held %t got %v", isHeld, err)
 		}
 		file, err := s.Open(upload.Hash)
 		if isHeld != (err == nil) {

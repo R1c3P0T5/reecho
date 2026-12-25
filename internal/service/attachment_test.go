@@ -16,6 +16,7 @@ import (
 	"testing/iotest"
 	"time"
 
+	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
@@ -309,6 +310,49 @@ func TestFailedAddRemovesContent(t *testing.T) {
 	}
 	if left := storedFiles(t, s, filepath.Join(dir, "attachments")); len(left) != 0 {
 		t.Errorf("the failed add left %q", left)
+	}
+}
+
+// The rows are gone and the server ended before it removed their files.
+func TestStartRemovesReleasedContent(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "reecho.db")
+	s := openService(t, path)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	deleted, kept := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
+	mustAddFile(t, s, captain, deleted.ID, model.SourceTeam, "only", "only there")
+	mustAddFile(t, s, captain, deleted.ID, model.SourceTeam, "shared", "shared")
+	mustAddFile(t, s, captain, deleted.ID, model.SourceTeam, "held", "held by a sync")
+	mustAddFile(t, s, captain, kept.ID, model.SourceTeam, "shared", "shared")
+	sync, err := s.files.Receive(strings.NewReader("held by a sync"), MaxAttachmentBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sync.Discard()
+	if err := s.files.CommitAll([]*blob.Upload{sync}); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteChallenge(t.Context(), captain, deleted.ID); err != nil {
+		t.Fatal(err)
+	}
+	other := createChallenge(t, s, captain, teamID)
+	mustAddFile(t, s, captain, other.ID, model.SourceTeam, "lost", "never removed")
+	s.removals.Wait()
+	// Without s.write, nothing removes the file of this deletion.
+	if err := s.store.Write(t.Context(), func(tx *store.Tx) error { return tx.DeleteChallenge(other.ID) }); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	s = openService(t, path)
+	if err := s.CleanAttachmentDir(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if left := storedFiles(t, s, filepath.Join(dir, "attachments")); !slices.Equal(left, []string{hashOf("shared")}) {
+		t.Errorf("the directory holds %q, want the content that a challenge still has", left)
 	}
 }
 

@@ -53,7 +53,9 @@ func (t *Tx) DeletePictures(challengeID string) error {
 	if err != nil {
 		return err
 	}
-	t.releasedContent = append(t.releasedContent, hashes...)
+	if err := t.release(hashes); err != nil {
+		return err
+	}
 	return t.exec("DELETE FROM challenge_pictures WHERE challenge_id = ?", challengeID)
 }
 
