@@ -118,18 +118,3 @@ func newFlags(flags []model.Flag) []flag {
 	}
 	return shown
 }
-
-// redactFlagErrors is needed because the SDK repeats an argument of a wrong type in its error.
-func redactFlagErrors(next mcp.MethodHandler) mcp.MethodHandler {
-	return func(ctx context.Context, method string, request mcp.Request) (mcp.Result, error) {
-		result, err := next(ctx, method, request)
-		call, isCall := request.(*mcp.CallToolRequest)
-		if !isCall || call.Params.Name != saveFlagTool {
-			return result, err
-		}
-		if answer, ok := result.(*mcp.CallToolResult); ok && answer.GetError() != nil {
-			return refuse(saveFlagTool, invalidCall("save_flag takes challenge and text, and optionally based_on, a list of numbers, and idempotency_key, at most 200 characters")), nil
-		}
-		return result, err
-	}
-}
