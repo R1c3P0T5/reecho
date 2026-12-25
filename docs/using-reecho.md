@@ -10,6 +10,20 @@ A move to `open` releases your claims, or all claims for a captain.
 It is refused when a member or client would end the claims of others.
 A claim ends by itself after one hour without a write, a time that a captain can change from 15 minutes to 24 hours.
 
+## Announcements
+
+Members add what the organizers announce on the Announcements page of the competition: an optional title and Markdown of at most 16 KiB.
+The form links the challenges that the title and the text name, and the member can change the links before saving.
+Each announcement also appears on the pages of its challenges, and notifies the other members of the team once.
+An edit notifies nobody, so add new information as a new announcement.
+A deleted one stays in the event log with its title or first line.
+A competition can have 200.
+
+```sh
+curl --cookie cookies.txt --json '{"text": "Baby pwn is back.", "challenges": ["CHALLENGE_ID"]}' \
+  http://127.0.0.1:8080/api/v1/competitions/COMPETITION_ID/announcements
+```
+
 ## Files
 
 A file belongs to a challenge, and comes from the organizers (`challenge`) or from the team (`team`, the default):
@@ -69,7 +83,8 @@ A user gets a notification in the web app when
 - a comment has `@name` with the login name of the user outside code,
 - a challenge that the user takes part in becomes `stuck`, `review`, `solved` or `closed`, or is opened again from the last two,
 - its description, connection, hints or files from the organizers change, or the team unlocks a hint of it,
-- CTFd uses its ID for another challenge, so it stays on the board as a challenge of the team, or
+- CTFd uses its ID for another challenge, so it stays on the board as a challenge of the team,
+- a member adds an announcement of the organizers, or
 - a sync with CTFd adds challenges to a competition of the team.
 
 Those who have a claim, finding, comment or flag on a challenge take part in it, also through their clients.
