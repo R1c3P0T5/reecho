@@ -1,7 +1,7 @@
 import type { Token, Tokens } from "marked"
 import type { ReactNode } from "react"
 
-import { LinkedText } from "@/components/linked-text"
+import { MentionedText } from "@/components/mentioned-text"
 import { StoredFileLink } from "@/components/stored-file-link"
 import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
@@ -82,7 +82,7 @@ function ImageName({ image }: { image: Tokens.Image }) {
 }
 
 function PlainText({ text, inLink }: { text: string; inLink: boolean }) {
-  return inLink ? text : <LinkedText>{text}</LinkedText>
+  return inLink ? text : <MentionedText>{text}</MentionedText>
 }
 
 type Props = {
