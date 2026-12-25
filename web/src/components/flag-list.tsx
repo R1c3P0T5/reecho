@@ -6,10 +6,15 @@ import type { FullChallenge } from "@/api"
 import { FlagItem } from "@/components/flag-item"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { Button } from "@/components/ui/button"
-import { flagElement, flagsByRelevance, linkedFlag } from "@/flags"
+import {
+  flagElement,
+  flagElementId,
+  flagsByRelevance,
+  linkedFlag,
+} from "@/flags"
 import { useFlagControl } from "@/hooks/use-flag-control"
 import { useFlagTexts } from "@/hooks/use-flag-texts"
-import { useLinkedFlag } from "@/hooks/use-linked-flag"
+import { useLinkedElement } from "@/hooks/use-linked-element"
 import { useText } from "@/i18n/language"
 
 const shownAtFirst = 5
@@ -24,7 +29,7 @@ export function FlagList({ challenge }: { challenge: FullChallenge }) {
   const sorted = flagsByRelevance(flags)
   const { hash } = useLocation()
   const linked = linkedFlag(sorted, hash)?.id
-  useLinkedFlag(linked)
+  useLinkedElement(linked && flagElementId(linked))
   const hidesLinked = sorted.slice(shownAtFirst).some(({ id }) => id === linked)
   // A link can name one of the others, and it stays when the address moves on.
   if (hidesLinked && !showsAll) setShowsAll(true)
