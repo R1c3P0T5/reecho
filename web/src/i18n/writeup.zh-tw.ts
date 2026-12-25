@@ -66,7 +66,7 @@ export const writeupZhTW: typeof writeupEn = {
     statuses: {
       missing: "未撰寫",
       clients_only: "僅 client 寫過",
-      edited: "隊員編輯過",
+      edited: "成員編輯過",
     },
   },
 }
