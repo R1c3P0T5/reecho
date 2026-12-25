@@ -69,7 +69,7 @@ export function ClaimBlock({
       >
         <span
           className={cn(
-            "absolute inset-y-0 flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-sm outline-foreground group-hover/block:outline-2 group-focus-visible/block:outline-2 group-focus-visible/block:outline-ring",
+            "absolute inset-y-0 flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-sm outline-foreground forced-colors:border group-hover/block:outline-2 group-focus-visible/block:outline-2 group-focus-visible/block:outline-ring",
             width >= leastIconWidth && "px-1.5",
             isRunning ? "bg-background font-medium" : "bg-secondary",
             // It goes on longer than the block shows.
