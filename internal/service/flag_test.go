@@ -124,6 +124,33 @@ func TestFlagFormatMatch(t *testing.T) {
 	}
 }
 
+func TestFlagOrderAfterClockSetBack(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	var want []string
+	for number := range 3 {
+		setClock(time.Duration(-number) * time.Second)
+		want = append(want, saveFlag(t, s, captain, challenge.ID, fmt.Sprintf("EOF{%d}", number)).ID)
+	}
+	withText, err := s.Flags(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shown, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var listed, inChallenge []string
+	for i := range want {
+		listed, inChallenge = append(listed, withText[i].ID), append(inChallenge, shown.Flags[i].ID)
+	}
+	if !slices.Equal(listed, want) || !slices.Equal(inChallenge, want) {
+		t.Errorf("the flags are listed as %q and %q, want %q", listed, inChallenge, want)
+	}
+}
+
 func TestFlagLimit(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
