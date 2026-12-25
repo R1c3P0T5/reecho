@@ -616,13 +616,15 @@ export const en = {
     title: "Deleted teams",
     justDeleted:
       "The team was deleted. A captain can restore it here within 30 days.",
+    newHandle: (name: string, handle: string) =>
+      `${name} was restored. Another team has its URL name, so it is now ${handle}.`,
+    gone: (name: string) => `${name} is no longer there to restore.`,
+  },
+  deletedItem: {
     deletedBy: "Deleted by {actor}",
     purgedAt: "Will be removed for good on",
     restore: "Restore",
     restoring: "Restoring",
-    newHandle: (name: string, handle: string) =>
-      `${name} was restored. Another team has its URL name, so it is now ${handle}.`,
-    gone: (name: string) => `${name} is no longer there to restore.`,
   },
   teamSettings: "Team settings",
   editTeam: "Edit team",

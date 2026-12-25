@@ -5,8 +5,7 @@ import { deleteTeam, getCompetitions, getTeam, type Membership } from "@/api"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { FailureMessage } from "@/components/failure-message"
 import { PendingButton } from "@/components/pending-button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { TypedNameField } from "@/components/typed-name-field"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
 
@@ -60,14 +59,11 @@ export function DeleteTeam({ team, onDeleted }: Props) {
         onOpenChange={setOpen}
         onConfirm={confirm}
       >
-        <Label className="flex flex-col items-start gap-2">
-          {text.typeName}
-          <Input
-            value={typedName}
-            autoComplete="off"
-            onChange={(event) => setTypedName(event.target.value)}
-          />
-        </Label>
+        <TypedNameField
+          label={text.typeName}
+          value={typedName}
+          onChange={setTypedName}
+        />
       </ConfirmDialog>
     </div>
   )

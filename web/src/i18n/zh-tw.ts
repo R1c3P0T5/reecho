@@ -560,13 +560,15 @@ export const zhTW: Text = {
   deletedTeams: {
     title: "已刪除的團隊",
     justDeleted: "團隊已刪除。隊長可以在 30 天內從這裡還原。",
+    newHandle: (name: string, handle: string) =>
+      `已還原「${name}」。原本的網址名稱已被其他團隊使用，現在是 ${handle}。`,
+    gone: (name: string) => `「${name}」已經不在可還原的團隊中。`,
+  },
+  deletedItem: {
     deletedBy: "刪除者：{actor}",
     purgedAt: "永久移除時間",
     restore: "還原",
     restoring: "還原中",
-    newHandle: (name: string, handle: string) =>
-      `已還原「${name}」。原本的網址名稱已被其他團隊使用，現在是 ${handle}。`,
-    gone: (name: string) => `「${name}」已經不在可還原的團隊中。`,
   },
   teamSettings: "團隊設定",
   editTeam: "編輯團隊",
