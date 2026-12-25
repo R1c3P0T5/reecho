@@ -49,7 +49,7 @@ var (
 )
 
 type ctfdFileKey struct {
-	challengeID int64
+	challengeID string
 	path        string
 }
 
@@ -224,7 +224,7 @@ func (s *Service) downloadFiles(
 			defer func() { <-slots }()
 			defer func() {
 				if cause := recover(); cause != nil {
-					run.stop(fmt.Errorf("download a file of CTFd challenge %d panicked, %v", next.key.challengeID, cause))
+					run.stop(fmt.Errorf("download a file of CTFd challenge %s panicked, %v", next.key.challengeID, cause))
 				}
 			}()
 			file, failure := s.downloadFile(limited, from, next, room, policy)

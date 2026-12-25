@@ -4,14 +4,15 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strconv"
 	"time"
 )
 
 // Solve is a challenge that the team of the account has solved, or the account itself in user mode.
 type Solve struct {
-	ChallengeID int64
+	ChallengeID string
 	// AccountID and Account are those of the user who submitted the accepted flag. The name is cut like a line.
-	AccountID int64
+	AccountID string
 	Account   string
 	// At is nil when CTFd gives no time that can be read.
 	At *time.Time
@@ -41,7 +42,9 @@ func (c *Client) Solves(ctx context.Context, source Source) ([]Solve, error) {
 		if l.User == nil || l.User.ID <= 0 {
 			continue
 		}
-		solve := Solve{ChallengeID: l.ChallengeID, AccountID: l.User.ID, Account: cut(l.User.Name, maxLineBytes)}
+		solve := Solve{
+			ChallengeID: strconv.FormatInt(l.ChallengeID, 10), AccountID: strconv.FormatInt(l.User.ID, 10), Account: cut(l.User.Name, maxLineBytes),
+		}
 		if at, err := time.Parse(time.RFC3339, l.Date); err == nil {
 			solve.At = &at
 		}

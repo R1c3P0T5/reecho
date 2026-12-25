@@ -251,7 +251,7 @@ func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
 		s.sync(t)
 
 		added := s.challenge(t, "Other")
-		if added.ID == id || added.State != model.StateOpen || added.CTFdID == nil || *added.CTFdID != 5 {
+		if added.ID == id || added.State != model.StateOpen || added.CTFdID == nil || *added.CTFdID != "5" {
 			t.Errorf("%s: the other challenge is %+v", between, added)
 		}
 		kept := s.challenge(t, "Old")
@@ -542,7 +542,7 @@ func TestLinkKeepsAnnouncementsOfDuplicate(t *testing.T) {
 	all := addAnnouncement(t, s.Service, s.captain, s.competition.ID, "Restarted", ours.ID, spare.ID, imported.ID)
 	one := addAnnouncement(t, s.Service, s.captain, s.competition.ID, "New port", imported.ID)
 
-	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 2)
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "2")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -566,27 +566,27 @@ func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 
 	for _, refused := range []struct {
 		challenge string
-		ctfdID    int64
+		ctfdID    string
 		want      error
 	}{
-		{pwn.ID, 2, ErrAlreadyManagedByCTFd},
-		{ours.ID, 99, ErrCTFdChallengeNotFound},
+		{pwn.ID, "2", ErrAlreadyManagedByCTFd},
+		{ours.ID, "99", ErrCTFdChallengeNotFound},
 	} {
 		if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, refused.challenge, refused.ctfdID); !errors.Is(err, refused.want) {
-			t.Errorf("the link to %d got %v, want %v", refused.ctfdID, err, refused.want)
+			t.Errorf("the link to %s got %v, want %v", refused.ctfdID, err, refused.want)
 		}
 	}
 	s.comment(t, pwn.ID)
-	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, 1); !errors.Is(err, ErrCTFdDuplicateInUse) {
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, "1"); !errors.Is(err, ErrCTFdDuplicateInUse) {
 		t.Errorf("the link in place of a challenge with a comment got %v", err)
 	}
 	saveFlag(t, s.Service, s.captain, s.challenge(t, "RSA").ID, "EOF{primes}")
-	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, 3); !errors.Is(err, ErrCTFdDuplicateInUse) {
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, "3"); !errors.Is(err, ErrCTFdDuplicateInUse) {
 		t.Errorf("the link in place of a challenge with a flag got %v", err)
 	}
 	saveFlag(t, s.Service, s.captain, ours.ID, "EOF{rules}")
 
-	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 2)
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "2")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -627,17 +627,17 @@ func TestNameConflicts(t *testing.T) {
 	third := s.add(t, "rsa")
 	s.sync(t)
 
-	found := map[string][]int64{}
+	found := map[string][]string{}
 	for _, conflict := range conflicts() {
 		slices.Sort(conflict.CTFdIDs)
 		found[conflict.ChallengeID] = conflict.CTFdIDs
 	}
-	want := map[string][]int64{first.ID: {5, 6}, second.ID: {3}, third.ID: {3}}
+	want := map[string][]string{first.ID: {"5", "6"}, second.ID: {"3"}, third.ID: {"3"}}
 	if !reflect.DeepEqual(found, want) {
 		t.Errorf("the conflicts are %v, want %v", found, want)
 	}
 
-	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, second.ID, 3); err != nil {
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, second.ID, "3"); err != nil {
 		t.Fatal(err)
 	}
 	for _, challenge := range []model.Challenge{first, third} {
@@ -663,7 +663,7 @@ func TestLinkKeepsToItsCompetition(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, elsewhere.ID, 3); !errors.Is(err, ErrCTFdChallengeNotFound) {
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, elsewhere.ID, "3"); !errors.Is(err, ErrCTFdChallengeNotFound) {
 		t.Errorf("the link to a CTFd challenge of another competition got %v", err)
 	}
 }
@@ -994,8 +994,8 @@ func TestFlagsAndSyncKeepTheirChanges(t *testing.T) {
 }
 
 func TestLostHintContentIsRevision(t *testing.T) {
-	stored := []model.Hint{{ID: 7, Title: "Offset", Content: new("It is 72.")}}
-	if !hintsRevised(stored, []model.Hint{{ID: 7, Title: "Offset"}}) {
+	stored := []model.Hint{{ID: "7", Title: "Offset", Content: new("It is 72.")}}
+	if !hintsRevised(stored, []model.Hint{{ID: "7", Title: "Offset"}}) {
 		t.Error("a hint that lost its content counts as unchanged")
 	}
 }
@@ -1174,7 +1174,7 @@ func TestReconnectMatchesPreviousCTFdID(t *testing.T) {
 	if !resultIs(next, model.CTFdSyncResult{Added: 1, Linked: 2}) {
 		t.Errorf("the sync with other challenges under the same IDs gave %+v", next.Result)
 	}
-	if login := s.challenge(t, "Login"); login.CTFdID == nil || *login.CTFdID != 1 {
+	if login := s.challenge(t, "Login"); login.CTFdID == nil || *login.CTFdID != "1" {
 		t.Errorf("the challenge with the name of ID 1 has ID %v", login.CTFdID)
 	}
 	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Linked: 3}) {
@@ -1227,7 +1227,7 @@ func TestRelockedChallengeReturnsUnderItsName(t *testing.T) {
 	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Added: 1, Linked: 1}) {
 		t.Errorf("the sync after the reconnect gave %+v", again.Result)
 	}
-	if got := s.challenge(t, "Heap"); got.ID != id || got.CTFdID == nil || *got.CTFdID != 4 {
+	if got := s.challenge(t, "Heap"); got.ID != id || got.CTFdID == nil || *got.CTFdID != "4" {
 		t.Errorf("the relocked challenge returned as %+v", got)
 	}
 
@@ -1282,7 +1282,7 @@ func TestLinkKeepsHintContent(t *testing.T) {
 	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Added: 1}) {
 		t.Fatalf("the sync gave %+v", synced.Result)
 	}
-	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1)
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1308,7 +1308,7 @@ func TestLinkLeavesHintContentOfOtherCTFd(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.reconnect(t, newCTFd(t, hinted("Look at the exponent.", false)))
-	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1)
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1324,7 +1324,7 @@ func TestLinkRestartsClaim(t *testing.T) {
 	claimed := claimWork(t, s.Service, s.captain, ours.ID, "Factor it")
 	later := claimed.StartedAt.Add(10 * time.Minute)
 	s.store.Now = func() time.Time { return later }
-	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1)
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "1")
 	if err != nil {
 		t.Fatal(err)
 	}

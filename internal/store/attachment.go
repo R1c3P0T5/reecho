@@ -24,7 +24,7 @@ var selectAttachmentVersions = `SELECT v.attachment_id, v.version, v.sha256, v.s
 // CTFdFile is what the last sync left of a file on CTFd.
 type CTFdFile struct {
 	// ChallengeID is the ID of the challenge on the CTFd that manages it, or that did before.
-	ChallengeID int64
+	ChallengeID string
 	// PreviousURL is the address of the CTFd that managed the challenge before, or empty for the connected one.
 	PreviousURL     string
 	Path            string

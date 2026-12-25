@@ -107,7 +107,8 @@ type Snapshot struct {
 }
 
 type Challenge struct {
-	ID       int64
+	// ID and the other IDs of this package are the numbers of CTFd in decimal.
+	ID       string
 	Name     string
 	Category string
 	Points   int64
@@ -137,7 +138,7 @@ type File struct {
 }
 
 type Hint struct {
-	ID    int64
+	ID    string
 	Title string
 	Cost  int64
 	// Content is nil until the account unlocks the hint or the CTF ends.
@@ -252,7 +253,7 @@ func (c *Client) Snapshot(ctx context.Context, source Source) (Snapshot, error) 
 			defer func() { <-slots }()
 			defer func() {
 				if cause := recover(); cause != nil {
-					cancel(fmt.Errorf("read challenge %d of CTFd panicked, %v", challenges[i].ID, cause))
+					cancel(fmt.Errorf("read challenge %s of CTFd panicked, %v", challenges[i].ID, cause))
 				}
 			}()
 			detail, err := r.detail(ctx, challenges[i].ID)
@@ -331,7 +332,7 @@ func (r *reading) list(ctx context.Context) ([]Challenge, error) {
 			}
 			seen[l.ID] = true
 			challenges = append(challenges, Challenge{
-				ID: l.ID, Name: l.Name, Category: l.Category, Points: l.Value, Solved: l.Solved, Locked: l.Type == "hidden",
+				ID: strconv.FormatInt(l.ID, 10), Name: l.Name, Category: l.Category, Points: l.Value, Solved: l.Solved, Locked: l.Type == "hidden",
 			})
 		}
 		if len(challenges) > maxChallenges {
@@ -350,7 +351,7 @@ func (r *reading) list(ctx context.Context) ([]Challenge, error) {
 	return challenges, nil
 }
 
-func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
+func (r *reading) detail(ctx context.Context, id string) (*Detail, error) {
 	var shown struct {
 		Type        string   `json:"type"`
 		Description *string  `json:"description"`
@@ -364,7 +365,7 @@ func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
 			Content *string `json:"content"`
 		} `json:"hints"`
 	}
-	if _, err := r.get(ctx, "/challenges/"+strconv.FormatInt(id, 10), &shown); err != nil {
+	if _, err := r.get(ctx, "/challenges/"+id, &shown); err != nil {
 		return nil, err
 	}
 	if shown.Type == "hidden" {
@@ -389,7 +390,7 @@ func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
 			content = new(cut(*content, maxTextBytes))
 		}
 		detail.Hints = append(detail.Hints, Hint{
-			ID: hint.ID, Title: cut(textOrEmpty(hint.Title), maxLineBytes), Cost: hint.Cost, Content: content,
+			ID: strconv.FormatInt(hint.ID, 10), Title: cut(textOrEmpty(hint.Title), maxLineBytes), Cost: hint.Cost, Content: content,
 		})
 	}
 	return detail, nil

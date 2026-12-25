@@ -19,7 +19,7 @@ var (
 // LinkChallengeToCTFd makes CTFd the manager of a challenge of the team, in place of the challenge that a sync added
 // for the same CTFd ID. That one is deleted, which is safe only while no person has changed it.
 func (s *Service) LinkChallengeToCTFd(
-	ctx context.Context, actor Actor, challengeID string, ctfdID int64,
+	ctx context.Context, actor Actor, challengeID, ctfdID string,
 ) (linked model.Challenge, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		challenge, err := authorizeChallenge(tx, actor, linkToCTFd, challengeID)
@@ -120,7 +120,7 @@ func withSyncedFields(challenge, synced model.Challenge, known []model.Hint) mod
 
 // withStoredHintContent fills in the content that an account with the unlock read before.
 func withStoredHintContent(hints, known []model.Hint) []model.Hint {
-	contents := map[int64]*string{}
+	contents := map[string]*string{}
 	for _, hint := range known {
 		contents[hint.ID] = hint.Content
 	}
@@ -136,7 +136,7 @@ func withStoredHintContent(hints, known []model.Hint) []model.Hint {
 
 // nameConflicts returns the challenges of the team that share their name with challenges from CTFd.
 func nameConflicts(challenges []model.BoardChallenge) []model.CTFdNameConflict {
-	ctfdIDs := map[string][]int64{}
+	ctfdIDs := map[string][]string{}
 	for _, challenge := range challenges {
 		if key := nameKey(challenge.Name); challenge.CTFdID != nil && key != lockedName {
 			ctfdIDs[key] = append(ctfdIDs[key], *challenge.CTFdID)

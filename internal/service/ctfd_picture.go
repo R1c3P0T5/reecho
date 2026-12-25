@@ -32,7 +32,7 @@ type fetchedPicture struct {
 
 // pictureDownloads holds what a sync saves, by the CTFd ID of the challenge.
 type pictureDownloads struct {
-	ofChallenge map[int64][]string
+	ofChallenge map[string][]string
 	byAddress   map[string]*fetchedPicture
 	room        *downloadRoom
 }
@@ -85,10 +85,10 @@ func (s *Service) wantedPictures(
 		return pictureDownloads{}, nil, err
 	}
 	type key struct {
-		challengeID int64
+		challengeID string
 		address     string
 	}
-	known, count := map[key]store.PictureRecord{}, map[int64]int{}
+	known, count := map[key]store.PictureRecord{}, map[string]int{}
 	stored, failed := map[string]store.PictureRecord{}, map[string]store.PictureRecord{}
 	for _, record := range records {
 		known[key{record.CTFdID, record.Address}] = record
@@ -99,7 +99,7 @@ func (s *Service) wantedPictures(
 			failed[record.Address] = record
 		}
 	}
-	wanted = pictureDownloads{ofChallenge: map[int64][]string{}, byAddress: map[string]*fetchedPicture{}, room: room}
+	wanted = pictureDownloads{ofChallenge: map[string][]string{}, byAddress: map[string]*fetchedPicture{}, room: room}
 	for _, remote := range snapshot.Challenges {
 		if remote.Detail == nil {
 			continue
@@ -256,7 +256,7 @@ func (s *Service) downloadPicture(
 
 // savePictures returns the number of pictures that the challenge got.
 func savePictures(
-	tx *store.Tx, storage *teamStorage, challengeID string, ctfdID int64, downloads pictureDownloads, now time.Time,
+	tx *store.Tx, storage *teamStorage, challengeID string, ctfdID string, downloads pictureDownloads, now time.Time,
 	interval time.Duration,
 ) (stored int, err error) {
 	for _, address := range downloads.ofChallenge[ctfdID] {

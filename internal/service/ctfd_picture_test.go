@@ -210,7 +210,7 @@ func TestLinkToOtherCTFdDropsPictures(t *testing.T) {
 	}
 	s.sync(t)
 
-	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, old.ID, 1)
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, old.ID, "1")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -29,7 +29,7 @@ type CTFdSource struct {
 
 // CTFdSolve is what CTFd says about who solved a challenge.
 type CTFdSolve struct {
-	AccountID int64
+	AccountID string
 	Account   string
 	// At is nil when CTFd gave no time.
 	At *time.Time
@@ -41,7 +41,7 @@ type CTFdSolve struct {
 
 // CTFdAccount is a user on CTFd who solved something of the competition.
 type CTFdAccount struct {
-	ID     int64  `json:"id"`
+	ID     string `json:"id"`
 	Name   string `json:"name"`
 	Solves int    `json:"solves" doc:"Challenges of the competition that the account solved"`
 	// Member is nil while the account belongs to nobody.
@@ -60,9 +60,9 @@ type CTFdOverview struct {
 }
 
 type CTFdNameConflict struct {
-	ChallengeID string  `json:"challenge" doc:"ID of the challenge of the team"`
-	Name        string  `json:"name"`
-	CTFdIDs     []int64 `json:"ctfd_ids" doc:"The ctfd_id of each challenge from CTFd with the name, never empty"`
+	ChallengeID string   `json:"challenge" doc:"ID of the challenge of the team"`
+	Name        string   `json:"name"`
+	CTFdIDs     []string `json:"ctfd_ids" doc:"The ctfd_id of each challenge from CTFd with the name, never empty"`
 }
 
 type CTFdFailureReason string

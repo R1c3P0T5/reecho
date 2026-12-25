@@ -293,7 +293,7 @@ export type Challenge = {
   /** CTFd owns the name, category, points and text of a challenge that it manages. */
   managed_by: "team" | "ctfd"
   /** Null for a challenge that the team manages. */
-  ctfd_id: number | null
+  ctfd_id: string | null
   /** CTFd shows no more than the name until the prerequisites are solved. */
   locked: boolean
   /** Since when CTFd no longer lists the challenge. */
@@ -408,7 +408,7 @@ export type Finding = FindingDetails & {
 }
 
 export type Hint = {
-  id: number
+  id: string
   title: string
   cost: number
   /** Null until the account of the connection unlocks it on CTFd or the CTF ends. */
@@ -667,9 +667,9 @@ export type ChallengeEvent = {
     }
   | {
       type: "challenge_linked" | "challenge_unlinked"
-      data: { ctfd_id: number }
+      data: { ctfd_id: string }
     }
-  | { type: "hints_unlocked"; data: { hints: number[] } }
+  | { type: "hints_unlocked"; data: { hints: string[] } }
   | { type: "assigned" | "unassigned"; data: { user: string } }
   | {
       type: "claimed" | "claim_renewed" | "claim_released" | "claim_expired"
@@ -826,7 +826,7 @@ export type CTFdOverview = {
 
 /** A user on CTFd. */
 export type CTFdAccount = {
-  id: number
+  id: string
   name: string
   solves: number
   /** Null while the account belongs to nobody. */
@@ -840,7 +840,7 @@ export type NameConflict = {
   challenge: string
   name: string
   /** Never empty. */
-  ctfd_ids: number[]
+  ctfd_ids: string[]
 }
 
 /** Counts challenges. */
@@ -1255,12 +1255,12 @@ export async function syncCTFd(competitionId: string) {
   return result
 }
 
-const accountMemberPath = (competitionId: string, accountId: number) =>
+const accountMemberPath = (competitionId: string, accountId: string) =>
   `/competitions/${competitionId}/ctfd/accounts/${accountId}/member`
 
 export const chooseCTFdAccountMember = async (
   competitionId: string,
-  accountId: number,
+  accountId: string,
   userId: string
 ) => {
   await request("PUT", accountMemberPath(competitionId, accountId), {
@@ -1270,13 +1270,13 @@ export const chooseCTFdAccountMember = async (
 
 export const resetCTFdAccountMember = async (
   competitionId: string,
-  accountId: number
+  accountId: string
 ) => {
   await request("DELETE", accountMemberPath(competitionId, accountId))
 }
 
 /** Replaces the challenge that a sync added by one of the team. */
-export const linkToCTFd = (challengeId: string, ctfdId: number) =>
+export const linkToCTFd = (challengeId: string, ctfdId: string) =>
   requestJson<Challenge>("PUT", `/challenges/${challengeId}/ctfd-link`, {
     ctfd_id: ctfdId,
   })

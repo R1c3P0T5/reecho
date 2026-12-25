@@ -170,7 +170,7 @@ func (s *Service) syncCTFd(
 
 	merge := &snapshotMerge{
 		address: source.URL, snapshot: snapshot, solves: solves, downloads: downloads, pictures: pictures, now: now, interval: syncInterval(source),
-		done: map[int64]bool{}, returned: map[int64]bool{}, keepsID: map[string]bool{},
+		done: map[string]bool{}, returned: map[string]bool{}, keepsID: map[string]bool{},
 		result: &model.CTFdSyncResult{Skipped: snapshot.Skipped},
 	}
 	for isDone := false; !isDone && err == nil; {
@@ -295,7 +295,7 @@ type snapshotMerge struct {
 	now       time.Time
 	interval  time.Duration
 	// done holds the IDs that a transaction has saved, and returned those of them that took their challenge back.
-	done, returned map[int64]bool
+	done, returned map[string]bool
 	// keepsID holds the challenges whose names differ from CTFd's and that no transaction has to compare again.
 	keepsID map[string]bool
 	result  *model.CTFdSyncResult
@@ -323,9 +323,9 @@ func (s *Service) mergeSnapshot(
 	if err != nil || !isDone {
 		return false, err
 	}
-	managed, ofTeam := map[int64]store.ChallengeKey{}, map[string][]store.ChallengeKey{}
+	managed, ofTeam := map[string]store.ChallengeKey{}, map[string][]store.ChallengeKey{}
 	// previous holds the challenges that this CTFd managed before, by the ID that they had.
-	previous := map[int64]store.ChallengeKey{}
+	previous := map[string]store.ChallengeKey{}
 	addToTeam := func(challenge store.ChallengeKey) {
 		if key := nameKey(challenge.Name); key != lockedName {
 			ofTeam[key] = append(ofTeam[key], challenge)
@@ -341,8 +341,8 @@ func (s *Service) mergeSnapshot(
 			addToTeam(challenge)
 		}
 	}
-	listed, onCTFd := map[int64]bool{}, map[string]int{}
-	returning := map[int64]store.ChallengeKey{}
+	listed, onCTFd := map[string]bool{}, map[string]int{}
+	returning := map[string]store.ChallengeKey{}
 	for _, remote := range snapshot.Challenges {
 		if listed[remote.ID] {
 			continue
@@ -498,7 +498,7 @@ func timeLimit(limit time.Duration) (isOver func() bool) {
 func unlinkReplaced(
 	tx *store.Tx, challenges []store.ChallengeKey, merge *snapshotMerge, isOver func() bool,
 ) (after []store.ChallengeKey, isDone bool, err error) {
-	remotes := map[int64]ctfd.Challenge{}
+	remotes := map[string]ctfd.Challenge{}
 	for _, remote := range merge.snapshot.Challenges {
 		remotes[remote.ID] = remote
 	}
@@ -591,7 +591,7 @@ func nameKey(name string) string {
 // linkChallenge keeps everything of the challenge. The update that follows writes what CTFd shows as a revision.
 // What the challenge has of CTFd counts only at the address that it left: there a solve is not new.
 func linkChallenge(
-	tx *store.Tx, actor Actor, challenge model.Challenge, ctfdID int64, address string,
+	tx *store.Tx, actor Actor, challenge model.Challenge, ctfdID, address string,
 ) (model.Challenge, error) {
 	if err := tx.ClearPreviousCTFdID(challenge.CompetitionID, ctfdID); err != nil {
 		return model.Challenge{}, err
@@ -635,7 +635,7 @@ func withRemote(challenge model.Challenge, remote ctfd.Challenge) model.Challeng
 func remoteName(remote ctfd.Challenge) string {
 	name := cleanLine(remote.Name, maxChallengeNameCharacters)
 	if !strings.ContainsFunc(name, isVisible) {
-		return fmt.Sprintf("#%d", remote.ID)
+		return "#" + remote.ID
 	}
 	return name
 }
@@ -781,7 +781,7 @@ func remoteHints(current []model.Hint, remote []ctfd.Hint) []model.Hint {
 		})
 	}
 	hints = withStoredHintContent(hints, current)
-	slices.SortFunc(hints, func(a, b model.Hint) int { return cmp.Compare(a.ID, b.ID) })
+	slices.SortFunc(hints, func(a, b model.Hint) int { return model.CompareExternalIDs(a.ID, b.ID) })
 	return hints
 }
 
@@ -802,7 +802,7 @@ func hintsRevised(before, after []model.Hint) bool {
 	return false
 }
 
-func unlockedHints(before, after []model.Hint) (ids []int64) {
+func unlockedHints(before, after []model.Hint) (ids []string) {
 	if hintsRevised(before, after) {
 		return nil
 	}

@@ -9,7 +9,7 @@ import (
 
 // SaveCTFdSolve keeps the solve of the challenge that has the ID on CTFd and is solved there.
 // It reports whether that changed what is stored.
-func (t *Tx) SaveCTFdSolve(competitionID string, ctfdID int64, solve model.CTFdSolve) (changed bool, err error) {
+func (t *Tx) SaveCTFdSolve(competitionID string, ctfdID string, solve model.CTFdSolve) (changed bool, err error) {
 	result, err := t.tx.ExecContext(t.ctx, `INSERT INTO ctfd_solves (challenge_id, account_id, account, solved_at)
 		SELECT id, ?, ?, ? FROM challenges WHERE competition_id = ? AND ctfd_id = ? AND ctfd_solved
 		ON CONFLICT (challenge_id) DO UPDATE
@@ -47,7 +47,7 @@ func (t *Tx) MoveCTFdSolve(fromChallengeID, toChallengeID string) error {
 
 // RenameCTFdAccount gives the solves and the member of an account another name, those under the former name only
 // where it is given.
-func (t *Tx) RenameCTFdAccount(competitionID string, accountID int64, former *string, name string) (renamed int, err error) {
+func (t *Tx) RenameCTFdAccount(competitionID, accountID string, former *string, name string) (renamed int, err error) {
 	result, err := t.tx.ExecContext(t.ctx, `UPDATE ctfd_solves SET account = ?
 		WHERE account_id = ? AND account IS NOT ? AND account = coalesce(?, account)
 			AND challenge_id IN (SELECT id FROM challenges WHERE competition_id = ?)`,
@@ -113,10 +113,10 @@ func (t *Tx) ctfdSolves(where string, argument any) (map[string]model.CTFdSolve,
 }
 
 // CTFdSolvesByCTFdID returns those of a competition by the ID that the challenge has on CTFd, without members.
-func (t *Tx) CTFdSolvesByCTFdID(competitionID string) (map[int64]model.CTFdSolve, error) {
-	solves := map[int64]model.CTFdSolve{}
+func (t *Tx) CTFdSolvesByCTFdID(competitionID string) (map[string]model.CTFdSolve, error) {
+	solves := map[string]model.CTFdSolve{}
 	_, err := list(t, func(row scanner, _ *struct{}) error {
-		var ctfdID int64
+		var ctfdID string
 		var solve model.CTFdSolve
 		var at sql.NullInt64
 		err := row.Scan(&ctfdID, &solve.AccountID, &solve.Account, &at)
@@ -156,7 +156,7 @@ func (t *Tx) ChooseCTFdAccountMember(competitionID, teamID string, account model
 		competitionID, account.ID, account.Name, teamID, userID)
 }
 
-func (t *Tx) DeleteCTFdAccountMember(competitionID string, accountID int64) error {
+func (t *Tx) DeleteCTFdAccountMember(competitionID, accountID string) error {
 	return t.exec("DELETE FROM ctfd_account_members WHERE competition_id = ? AND account_id = ?", competitionID, accountID)
 }
 

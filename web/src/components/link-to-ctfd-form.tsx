@@ -26,13 +26,15 @@ type Props = {
 export function LinkToCTFdForm({ conflict, challenges, onLinked }: Props) {
   const { ctfd: ctfdText, noLongerAvailable } = useText()
   const text = ctfdText.nameConflicts
-  const ids = [...conflict.ctfd_ids].sort((a, b) => a - b)
+  const ids = [...conflict.ctfd_ids].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true })
+  )
   const [first] = useState(ids[0])
   const [chosen, setChosen] = useState(first)
   useUnsavedInput(() => chosen !== first)
   // A choice stays when it is no longer offered, so that it does not change by itself.
   const offered = ids.includes(chosen) ? ids : [...ids, chosen]
-  const findSynced = (ctfdId: number) =>
+  const findSynced = (ctfdId: string) =>
     challenges.find(({ ctfd_id }) => ctfd_id === ctfdId)
   const challenge = challenges.find(({ id }) => id === conflict.challenge)
   const synced = findSynced(chosen)
@@ -42,7 +44,7 @@ export function LinkToCTFdForm({ conflict, challenges, onLinked }: Props) {
     synced?.solved_on_ctfd &&
     !challenge.solved_on_ctfd &&
     challenge.state !== "solved"
-  const { submit, failure, pending } = useSubmit<{ ctfdId: number }>(
+  const { submit, failure, pending } = useSubmit<{ ctfdId: string }>(
     async ({ ctfdId }) => {
       // The server could still accept one that the list no longer offers.
       if (!ids.includes(ctfdId)) {
@@ -53,7 +55,7 @@ export function LinkToCTFdForm({ conflict, challenges, onLinked }: Props) {
     }
   )
   return (
-    <Form<{ ctfdId: number }>
+    <Form<{ ctfdId: string }>
       onFormSubmit={submit}
       className="flex flex-col gap-4"
     >

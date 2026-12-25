@@ -88,12 +88,12 @@ func (v v1) registerCTFd(api huma.API) {
 
 type ctfdAccountInput struct {
 	CompetitionID string `path:"competition"`
-	AccountID     int64  `path:"account" doc:"The id of an account in the overview"`
+	AccountID     string `path:"account" doc:"The id of an account in the overview"`
 }
 
 type chooseCTFdAccountMemberInput struct {
 	CompetitionID string `path:"competition"`
-	AccountID     int64  `path:"account" doc:"The id of an account in the overview"`
+	AccountID     string `path:"account" doc:"The id of an account in the overview"`
 	Body          struct {
 		User string `json:"user" doc:"The user ID of a member of the team"`
 	}
@@ -110,7 +110,7 @@ func (v v1) resetCTFdAccountMember(ctx context.Context, input *ctfdAccountInput)
 type linkChallengeToCTFdInput struct {
 	ChallengeID string `path:"challenge"`
 	Body        struct {
-		CTFdID int64 `json:"ctfd_id" doc:"The ctfd_id of the challenge that the sync added"`
+		CTFdID string `json:"ctfd_id" minLength:"1" doc:"The ctfd_id of the challenge that the sync added"`
 	}
 }
 

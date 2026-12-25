@@ -7,7 +7,7 @@ export type FileChange = {
   sizeBefore: number | null
 }
 
-export type HintChange = { id: number; before?: Hint; after?: Hint }
+export type HintChange = { id: string; before?: Hint; after?: Hint }
 
 const idsOf = <Item, Id>(
   before: Item[],

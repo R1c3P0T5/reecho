@@ -78,7 +78,7 @@ func TestChosenMemberOfCTFdAccount(t *testing.T) {
 	}
 
 	since := s.lastSeq(t)
-	if err := s.ChooseCTFdAccountMember(t.Context(), s.captain, s.competition.ID, 31, member.user.ID); err != nil {
+	if err := s.ChooseCTFdAccountMember(t.Context(), s.captain, s.competition.ID, "31", member.user.ID); err != nil {
 		t.Fatal(err)
 	}
 	if solver, _ := s.solver(t, "Warm-up"); solver.ID != member.user.ID {
@@ -124,7 +124,7 @@ func TestNoSolveOfAnotherCTFdStays(t *testing.T) {
 	s := newSyncedTeam(t, baseChallenges()...)
 	s.ctfd.SetSolves(ctfdtest.Solve{ChallengeID: 2, UserID: 31, User: "Night Owl", At: time.Unix(1_800_000_000, 0)})
 	s.sync(t)
-	if err := s.ChooseCTFdAccountMember(t.Context(), s.captain, s.competition.ID, 31, s.captain.user.ID); err != nil {
+	if err := s.ChooseCTFdAccountMember(t.Context(), s.captain, s.competition.ID, "31", s.captain.user.ID); err != nil {
 		t.Fatal(err)
 	}
 	other := newCTFd(t, baseChallenges()...)
@@ -193,7 +193,7 @@ func TestLinkKeepsSolveOfCTFd(t *testing.T) {
 	s.ctfd.SetSolves(ctfdtest.Solve{ChallengeID: 2, UserID: 31, User: "Night", At: time.Unix(1_800_000_000, 0)})
 	ours, _ := s.add(t, "warm-up"), s.add(t, "WARM-UP")
 	s.sync(t)
-	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 2); err != nil {
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "2"); err != nil {
 		t.Fatal(err)
 	}
 	if solver, _ := s.solver(t, "Warm-up"); solver.Name != "Night" {

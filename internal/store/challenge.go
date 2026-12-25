@@ -89,7 +89,7 @@ func (t *Tx) UnlinkCTFdChallenges(competitionID, address string) error {
 }
 
 // ClearPreviousCTFdID makes room for the challenge that CTFd manages under the ID from now on.
-func (t *Tx) ClearPreviousCTFdID(competitionID string, ctfdID int64) error {
+func (t *Tx) ClearPreviousCTFdID(competitionID, ctfdID string) error {
 	return t.exec("UPDATE challenges SET ctfd_previous_id = NULL WHERE competition_id = ? AND ctfd_previous_id = ?",
 		competitionID, ctfdID)
 }
@@ -186,9 +186,9 @@ func (t *Tx) ChallengesWithoutFindings(competitionID string) ([]model.Challenge,
 type ChallengeKey struct {
 	ID, Name string
 	// CTFdID, PreviousCTFdURL and PreviousCTFdID are those of model.Challenge.
-	CTFdID          *int64
+	CTFdID          *string
 	PreviousCTFdURL string
-	PreviousCTFdID  *int64
+	PreviousCTFdID  *string
 	IsMissing       bool
 }
 
@@ -200,14 +200,14 @@ func (t *Tx) ChallengeKeys(competitionID string) ([]ChallengeKey, error) {
 		FROM challenges WHERE competition_id = ? ORDER BY id`, competitionID)
 }
 
-func (t *Tx) ChallengeOfCTFd(competitionID string, ctfdID int64) (challenge model.Challenge, err error) {
+func (t *Tx) ChallengeOfCTFd(competitionID, ctfdID string) (challenge model.Challenge, err error) {
 	query := selectChallenges + "WHERE h.competition_id = ?2 AND h.ctfd_id = ?3"
 	err = scanChallenge(t.row(query, t.now.Unix(), competitionID, ctfdID), &challenge)
 	return challenge, err
 }
 
 // LinkChallengeToCTFd makes CTFd the manager of the challenge.
-func (t *Tx) LinkChallengeToCTFd(challengeID string, ctfdID int64) error {
+func (t *Tx) LinkChallengeToCTFd(challengeID, ctfdID string) error {
 	return t.exec(`UPDATE challenges SET ctfd_id = ?, ctfd_previous_url = NULL, ctfd_previous_id = NULL
 		WHERE id = ?`, ctfdID, challengeID)
 }
