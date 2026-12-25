@@ -63,11 +63,12 @@ export const acceptsWork = ({ state }: Challenge) =>
 export const hasEarlierWork = ({ claims, last_claim_ended_at }: Challenge) =>
   last_claim_ended_at !== null || claims.length > 0
 
-/** Stuck, or open after earlier work, and nobody works on it now. */
+/** Stuck, which asks for help, or open after earlier work that nobody goes on with. */
 export const needsAttention = (challenge: Challenge, now: number) =>
-  (challenge.state === "stuck" ||
-    (challenge.state === "open" && hasEarlierWork(challenge))) &&
-  activeClaims(challenge.claims, now).length === 0
+  challenge.state === "stuck" ||
+  (challenge.state === "open" &&
+    hasEarlierWork(challenge) &&
+    activeClaims(challenge.claims, now).length === 0)
 
 /** The members in the order in which they or their clients started, with the oldest claims first. */
 export function claimsByMember(claims: Claim[]) {

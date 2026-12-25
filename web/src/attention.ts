@@ -1,9 +1,10 @@
 import type { Challenge } from "@/api"
 import { needsAttention } from "@/claims"
 
-/** When the last claim ended, or the challenge came to its state after that. */
-const waitingSince = (challenge: Challenge) =>
-  Math.max(
+/** Since it got stuck, or since its last claim ended. */
+const waitingSince = (challenge: Challenge) => {
+  if (challenge.state === "stuck") return Date.parse(challenge.state_since)
+  return Math.max(
     ...[
       challenge.state_since,
       challenge.last_claim_ended_at ?? challenge.state_since,
@@ -13,8 +14,9 @@ const waitingSince = (challenge: Challenge) =>
       ),
     ].map((time) => Date.parse(time))
   )
+}
 
-/** The started challenges without a running claim. Stuck ones go first, then the longest unclaimed ones. */
+/** Stuck ones go first, then those that have waited longest. */
 export const challengesNeedingAttention = (
   challenges: Challenge[],
   now: number
