@@ -35,8 +35,6 @@ export const zhTW: Text = {
   currentPassword: "目前的密碼",
   newPassword: "新密碼",
   newPasswordHint: `至少 ${minPasswordLength} 個字元。`,
-  show: "顯示",
-  hide: "隱藏",
   showPassword: (label) => `顯示${label}`,
   hidePassword: (label) => `隱藏${label}`,
   saving: "儲存中",
