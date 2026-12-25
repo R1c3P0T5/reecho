@@ -1,7 +1,8 @@
-import type { ReactNode } from "react"
+import type { ReactNode, Ref } from "react"
 
 import type { BoardChallenge } from "@/api"
 import { CardPeople } from "@/components/card-people"
+import { CategoryPill } from "@/components/category-pill"
 import { TimeSince } from "@/components/time-since"
 import { UnsubmittedFlags } from "@/components/unsubmitted-flags"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -12,9 +13,10 @@ type Props = {
   challenge: BoardChallenge
   /** Shows the name of the challenge. */
   heading: ReactNode
+  categoryRef?: Ref<HTMLSpanElement>
 }
 
-export function ChallengeCard({ challenge, heading }: Props) {
+export function ChallengeCard({ challenge, heading, categoryRef }: Props) {
   const text = useText()
   const { category, points, state, state_since, state_note, last_change_at } =
     challenge
@@ -27,9 +29,11 @@ export function ChallengeCard({ challenge, heading }: Props) {
       <p className="flex justify-between gap-2 whitespace-nowrap tabular-nums">
         <span className="flex min-w-0 gap-2">
           {category && (
-            <span className="truncate">
-              <UntrustedText>{category}</UntrustedText>
-            </span>
+            <CategoryPill
+              ref={categoryRef}
+              category={category}
+              className="max-w-40 truncate"
+            />
           )}
           {points}
         </span>

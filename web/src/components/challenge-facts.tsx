@@ -1,5 +1,5 @@
 import type { Challenge } from "@/api"
-import { UntrustedText } from "@/components/untrusted-text"
+import { CategoryPill } from "@/components/category-pill"
 import { useText } from "@/i18n/language"
 
 /** The category and points of a challenge, those of them that it has. */
@@ -12,8 +12,8 @@ export function ChallengeFacts({ challenge }: { challenge: Challenge }) {
       {category && (
         <div className="min-w-0">
           <dt className="sr-only">{text.category}</dt>
-          <dd className="wrap-anywhere">
-            <UntrustedText>{category}</UntrustedText>
+          <dd>
+            <CategoryPill category={category} className="w-fit wrap-anywhere" />
           </dd>
         </div>
       )}
