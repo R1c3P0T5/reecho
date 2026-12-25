@@ -27,7 +27,7 @@ var (
 )
 
 // RFC 9106 section 4, second recommended option.
-var hashParams = &argon2id.Params{
+var defaultHashParams = &argon2id.Params{
 	Memory:      64 * 1024,
 	Iterations:  3,
 	Parallelism: 4,
@@ -54,7 +54,7 @@ func (s *Service) hashPassword(ctx context.Context, password string) (string, er
 		return "", err
 	}
 	defer s.releaseHashSlot()
-	return argon2id.CreateHash(password, hashParams)
+	return argon2id.CreateHash(password, s.hashParams)
 }
 
 func (s *Service) matchPassword(ctx context.Context, password, hash string) (bool, error) {
