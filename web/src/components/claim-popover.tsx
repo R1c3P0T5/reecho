@@ -1,9 +1,7 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { cn } from "cn"
-import { Link } from "react-router"
 
+import { ButtonLink } from "@/components/button-link"
 import { ClaimDescription } from "@/components/claim-description"
-import { buttonVariants } from "@/components/ui/button"
 import { Popover, PopoverContent } from "@/components/ui/popover"
 import { useText } from "@/i18n/language"
 import type { TimedClaim } from "@/timed-claim"
@@ -23,15 +21,9 @@ export function ClaimPopover() {
           <PopoverContent aria-label={text.workDetails}>
             <ClaimDescription timed={timed} />
             {timed.to && (
-              <Link
-                to={timed.to}
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "sm" }),
-                  "self-start border-input max-md:h-10"
-                )}
-              >
+              <ButtonLink to={timed.to} size="sm" className="self-start">
                 {text.openChallenge}
-              </Link>
+              </ButtonLink>
             )}
           </PopoverContent>
         )
