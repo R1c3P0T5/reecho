@@ -33,6 +33,8 @@ func newSyncedTeam(t *testing.T, challenges ...ctfdtest.Challenge) syncedTeam {
 	team.captain = addUser(t, team.Service, "captain")
 	team.teamID = addTeam(t, team.Service, team.captain)
 	team.competition = addCompetition(t, team.Service, team.captain, team.teamID)
+	// A slow machine would split a sync into several transactions, with their events interleaved.
+	team.maxSyncWriteTime = time.Hour
 	if _, err := team.SetCTFdSource(t.Context(), team.captain, team.competition.ID, tokenInput(team.ctfd)); err != nil {
 		t.Fatal(err)
 	}
