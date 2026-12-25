@@ -17,6 +17,14 @@ export const flagElementId = (id: string) => `flag-${id}`
 export const flagElement = (id: string) =>
   document.getElementById(flagElementId(id))
 
+/** The flag that the hash of an address names. */
+export const linkedFlag = (flags: Flag[], hash: string) =>
+  flags.find(({ id }) => hash === `#${flagElementId(id)}`)
+
+/** Whether the hash of an address names the flags or one of them. */
+export const namesFlags = (hash: string) =>
+  hash === `#${flagsHeadingId}` || hash.startsWith(`#${flagElementId("")}`)
+
 const withStatus = (flags: Flag[], wanted: FlagStatus) =>
   flags.filter(({ status }) => status === wanted)
 
