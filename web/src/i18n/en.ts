@@ -1188,7 +1188,6 @@ export const en = {
     `${count} ${count === 1 ? "flag" : "flags"} to check for ${age}`,
   startWork: "Start work",
   startingWork: "Starting",
-  renewWork: (time: string) => `Renew for ${time}`,
   endWork: "End work",
   endingWork: "Ending",
   endWorkOf: (member: string) => `End work of ${member}`,
