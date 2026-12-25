@@ -43,6 +43,16 @@ A new version of a file from the organizers is also a new version of the challen
 The web app shows a PNG, JPEG or GIF of at most 10 MiB, 40 megapixels and 16384 pixels on a side that is not animated.
 Any other file is only downloaded.
 
+## Deleting a team file
+
+The member who uploaded every version of a team file, or a captain, can delete it on the challenge page, with all its versions.
+Nobody can read it from then on, and an upload of its name makes another file.
+For 30 days, those who can delete it can restore it, or permanently delete it at once.
+After 30 days the server permanently deletes it.
+Until then it counts toward the storage limit of the team, and its versions count toward the 500 file versions of the challenge.
+A file that the current writeup of the challenge names cannot be deleted, nor can a file from the organizers.
+API tokens cannot delete, restore or remove files.
+
 ## Writeups
 
 Each challenge has one writeup in Markdown, of at most 64 KiB.
