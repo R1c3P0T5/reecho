@@ -26,6 +26,7 @@ import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { UploadLeaveQuestion } from "@/components/upload-leave-question"
+import { WriteupSection } from "@/components/writeup-section"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { FindingNumbers } from "@/hooks/use-finding-numbers"
 import { useIsWide } from "@/hooks/use-is-wide"
@@ -183,6 +184,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                   source="team"
                   onUploaded={control.refresh}
                 />
+                <WriteupSection challenge={challenge} />
                 <Activity challenge={challenge} />
               </aside>
             </div>

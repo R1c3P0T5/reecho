@@ -10,6 +10,7 @@ import {
 } from "@/api"
 import { attachmentsZhTW } from "@/i18n/attachments.zh-tw"
 import type { Text } from "@/i18n/en"
+import { writeupZhTW } from "@/i18n/writeup.zh-tw"
 
 export const zhTW: Text = {
   loading: "載入中",
@@ -380,6 +381,7 @@ export const zhTW: Text = {
     notUnlocked: "尚未在 CTFd 上解鎖。",
   },
   attachments: attachmentsZhTW,
+  writeup: writeupZhTW,
   newCompetition: "新增比賽",
   editCompetition: "編輯比賽",
   competitionName: "比賽名稱",

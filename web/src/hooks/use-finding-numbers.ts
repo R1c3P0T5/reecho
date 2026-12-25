@@ -6,3 +6,6 @@ export const noFindings: ReadonlySet<number> = new Set()
 export const FindingNumbers = createContext(noFindings)
 
 export const useFindingNumbers = () => useContext(FindingNumbers)
+
+/** The page that holds the findings, unless it is the one with the text. */
+export const FindingsPath = createContext<string | undefined>(undefined)

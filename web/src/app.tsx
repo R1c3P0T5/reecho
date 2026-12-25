@@ -17,6 +17,7 @@ import { SystemLogPage } from "@/components/system-log-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
 import { UserSettings } from "@/components/user-settings"
+import { WriteupPage } from "@/components/writeup-page"
 import {
   CompetitionsContext,
   useCompetitionsOfTeams,
@@ -73,6 +74,10 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           <Route
             path="challenges/:challenge"
             element={<ChallengePage user={user} onLeave={leave} />}
+          />
+          <Route
+            path="challenges/:challenge/writeup"
+            element={<WriteupPage user={user} onLeave={leave} />}
           />
           <Route
             path="competitions/:competition/dashboard"
