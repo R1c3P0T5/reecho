@@ -1,3 +1,4 @@
+import { PencilIcon } from "lucide-react"
 import { useId, useState } from "react"
 
 import type { Membership } from "@/api"
@@ -54,6 +55,7 @@ export function TeamInformation({ team, onEdited }: Props) {
             className="border-input"
             onClick={() => setIsEditing(true)}
           >
+            <PencilIcon data-icon="inline-start" />
             {text.editTeam}
           </Button>
         )}

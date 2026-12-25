@@ -1,3 +1,4 @@
+import { PlusIcon } from "lucide-react"
 import { useId } from "react"
 
 import type { FullChallenge } from "@/api"
@@ -29,6 +30,7 @@ export function Flags({ challenge }: { challenge: FullChallenge }) {
               className="border-input"
               onClick={openFlagForm}
             >
+              <PlusIcon data-icon="inline-start" />
               {text.newFlag}
             </Button>
           </ChallengeFieldset>
