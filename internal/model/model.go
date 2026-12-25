@@ -39,12 +39,15 @@ type Team struct {
 	Handle  string   `json:"handle"`
 	Name    string   `json:"name"`
 	Members []Member `json:"members"`
+	// ClaimMinutes is how long a claim lasts without a write, unless it was given its own minutes.
+	ClaimMinutes int64 `json:"claim_minutes"`
 }
 
 // TeamEdit changes only the fields that are not nil.
 type TeamEdit struct {
-	Handle *string
-	Name   *string
+	Handle       *string
+	Name         *string
+	ClaimMinutes *int64
 }
 
 type Member struct {

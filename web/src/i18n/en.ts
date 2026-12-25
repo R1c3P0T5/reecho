@@ -192,6 +192,7 @@ export const en = {
       "Use at most 200 characters and no control characters.",
     invalid_claim_minutes: "Choose from 5 minutes to 4 hours.",
     challenge_finished: "This challenge is solved or closed by now.",
+    invalid_team_claim_minutes: "Enter from 15 to 1440 minutes.",
     claim_ended: "This work has ended already. Start again to go on.",
     invalid_state_note: "Use at most 200 characters and no control characters.",
     not_a_member: "This person is no longer in the team.",

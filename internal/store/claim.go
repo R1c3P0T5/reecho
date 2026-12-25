@@ -10,7 +10,7 @@ import (
 var selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name, ` + agentOf("cl") + `,
 	cl.note, cl.finding, cl.minutes, cl.started_at, cl.expires_at,
 	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, cl.expires_at, cl.ended_at),
-	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, 'expired', cl.end_reason), cl.result
+	iif(cl.ended_at IS NULL AND cl.expires_at <= ?1, 'expired', cl.end_reason), cl.result, cl.own_minutes
 	FROM claims cl
 	JOIN users u ON u.id = cl.user_id
 	JOIN challenges h ON h.id = cl.challenge_id
@@ -19,19 +19,24 @@ var selectClaims = `SELECT cl.id, c.team_id, c.id, cl.challenge_id, u.id, u.name
 func (t *Tx) CreateClaim(c model.Claim) (id string, err error) {
 	id = newID()
 	return id, t.exec(`INSERT INTO claims
-		(id, challenge_id, user_id, agent_id, note, finding, minutes, started_at, expires_at, result)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '')`,
-		id, c.ChallengeID, c.Actor.User.ID, c.Actor.AgentID(), c.Note, c.Finding, c.Minutes, c.StartedAt.Unix(), c.ExpiresAt.Unix())
+		(id, challenge_id, user_id, agent_id, note, finding, minutes, own_minutes, started_at, expires_at, result)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '')`,
+		id, c.ChallengeID, c.Actor.User.ID, c.Actor.AgentID(), c.Note, c.Finding, c.Minutes, c.OwnMinutes,
+		c.StartedAt.Unix(), c.ExpiresAt.Unix())
 }
 
 func (t *Tx) UpdateClaim(c model.Claim) error {
-	return t.exec("UPDATE claims SET note = ?, finding = ?, minutes = ?, expires_at = ? WHERE id = ?",
-		c.Note, c.Finding, c.Minutes, c.ExpiresAt.Unix(), c.ID)
+	return t.exec("UPDATE claims SET note = ?, finding = ?, minutes = ?, own_minutes = ?, expires_at = ? WHERE id = ?",
+		c.Note, c.Finding, c.Minutes, c.OwnMinutes, c.ExpiresAt.Unix(), c.ID)
 }
 
-// RestartClaim gives the active claim of the actor on the challenge its minutes again.
+// The minutes that a renewed claim on the challenge ?2 takes.
+const renewedMinutes = `iif(own_minutes, minutes, (SELECT te.claim_minutes FROM teams te
+	JOIN competitions c ON c.team_id = te.id JOIN challenges h ON h.competition_id = c.id WHERE h.id = ?2))`
+
+// RestartClaim gives the active claim of the actor on the challenge its time again.
 func (t *Tx) RestartClaim(challengeID string, actor model.Actor) error {
-	return t.exec(`UPDATE claims SET expires_at = ?1 + minutes * 60
+	return t.exec(`UPDATE claims SET minutes = `+renewedMinutes+`, expires_at = ?1 + 60 * `+renewedMinutes+`
 		WHERE challenge_id = ?2 AND user_id = ?3 AND agent_id IS ?4 AND ended_at IS NULL AND expires_at > ?1`,
 		t.now.Unix(), challengeID, actor.User.ID, actor.AgentID())
 }
@@ -95,7 +100,7 @@ func scanClaim(row scanner, c *model.Claim) error {
 	var startedAt, expiresAt int64
 	var endedAt *int64
 	err := row.Scan(&c.ID, &c.TeamID, &c.CompetitionID, &c.ChallengeID,
-		&c.Actor.User.ID, &c.Actor.User.Name, agentColumn{&c.Actor}, &c.Note, &c.Finding, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result)
+		&c.Actor.User.ID, &c.Actor.User.Name, agentColumn{&c.Actor}, &c.Note, &c.Finding, &c.Minutes, &startedAt, &expiresAt, &endedAt, &c.EndReason, &c.Result, &c.OwnMinutes)
 	if err != nil {
 		return err
 	}

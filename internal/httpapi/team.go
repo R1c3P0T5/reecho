@@ -25,8 +25,9 @@ type createTeamInput struct {
 type updateTeamInput struct {
 	TeamID string `path:"team"`
 	Body   struct {
-		Handle *string `json:"handle,omitempty"`
-		Name   *string `json:"name,omitempty"`
+		Handle       *string `json:"handle,omitempty"`
+		Name         *string `json:"name,omitempty"`
+		ClaimMinutes *int64  `json:"claim_minutes,omitempty" doc:"How long work on a challenge lasts without a write, from 15 to 1440"`
 	}
 }
 
@@ -77,8 +78,9 @@ func (v v1) team(ctx context.Context, input *teamInput) (*teamOutput, error) {
 
 func (v v1) updateTeam(ctx context.Context, input *updateTeamInput) (*teamOutput, error) {
 	team, err := v.service.UpdateTeam(ctx, actorFrom(ctx), input.TeamID, model.TeamEdit{
-		Handle: input.Body.Handle,
-		Name:   input.Body.Name,
+		Handle:       input.Body.Handle,
+		Name:         input.Body.Name,
+		ClaimMinutes: input.Body.ClaimMinutes,
 	})
 	if err != nil {
 		return nil, err

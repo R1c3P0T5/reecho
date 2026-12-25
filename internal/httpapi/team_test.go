@@ -42,7 +42,7 @@ var teamRoutes = []struct {
 	noAgents    bool
 }{
 	{route: "GET /teams/{team}"},
-	{route: "PATCH /teams/{team}", body: `{"handle":"renamed","name":"Renamed"}`, captainOnly: true},
+	{route: "PATCH /teams/{team}", body: `{"handle":"renamed","name":"Renamed","claim_minutes":90}`, captainOnly: true},
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
 	{route: "DELETE /invites/{invite}", captainOnly: true},

@@ -760,6 +760,7 @@ export const isOutdated = (error: unknown) =>
     "version_conflict",
     "challenge_finished",
     "claim_ended",
+    "invalid_team_claim_minutes",
     "finding_not_open",
     "flag_changed",
     "undo_not_allowed",

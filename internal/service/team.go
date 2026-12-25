@@ -2,10 +2,19 @@ package service
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
+
+const (
+	minTeamClaimMinutes = 15
+	maxTeamClaimMinutes = 24 * 60
+)
+
+var ErrInvalidTeamClaimMinutes = fmt.Errorf(
+	"the claim time of the team must be from %d to %d minutes", minTeamClaimMinutes, maxTeamClaimMinutes)
 
 // CreateTeam takes the handle and the name of the draft.
 func (s *Service) CreateTeam(ctx context.Context, actor Actor, draft model.Team) (team model.Team, err error) {
@@ -73,9 +82,16 @@ func (s *Service) UpdateTeam(
 				return err
 			}
 		}
+		if edit.ClaimMinutes != nil {
+			team.ClaimMinutes = *edit.ClaimMinutes
+			if team.ClaimMinutes < minTeamClaimMinutes || team.ClaimMinutes > maxTeamClaimMinutes {
+				return ErrInvalidTeamClaimMinutes
+			}
+		}
 		changed := changedFields([]fieldChange{
 			{"name", current.Name, team.Name},
 			{"handle", current.Handle, team.Handle},
+			{"claim_minutes", current.ClaimMinutes, team.ClaimMinutes},
 		})
 		if len(changed) == 0 {
 			return nil

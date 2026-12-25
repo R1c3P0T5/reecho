@@ -170,6 +170,7 @@ export const zhTW: Text = {
     invalid_claim_result: "最多 200 個字元，且不能包含控制字元。",
     invalid_claim_minutes: "請選擇 5 分鐘到 4 小時。",
     challenge_finished: "這道題目已經解出或關閉。",
+    invalid_team_claim_minutes: "請輸入 15 到 1440 分鐘。",
     claim_ended: "這次處理已經結束，要繼續請重新開始。",
     invalid_state_note: "最多 200 個字元，且不能包含控制字元。",
     not_a_member: "這個人已不在團隊中。",
