@@ -24,6 +24,7 @@ export type ChallengeField = keyof ChallengeDetails
 export const challengeFields: Fields<ChallengeDetails> = {
   name: trimmed,
   category: trimmed,
+  author: trimmed,
   points: (points) => points,
   connection: trimmed,
   description: withPlainLineEnds,

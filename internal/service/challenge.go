@@ -12,6 +12,7 @@ import (
 const (
 	maxChallengeNameCharacters = 100
 	maxCategoryCharacters      = 100
+	maxAuthorCharacters        = 200
 	maxConnectionCharacters    = 500
 	maxMarkdownBytes           = 64 * 1024
 	maxPoints                  = 1_000_000
@@ -23,6 +24,8 @@ var (
 		maxChallengeNameCharacters)
 	ErrInvalidCategory = fmt.Errorf(
 		"the category must have at most %d characters and no line breaks or control characters", maxCategoryCharacters)
+	ErrInvalidAuthor = fmt.Errorf(
+		"the author must have at most %d characters and no line breaks or control characters", maxAuthorCharacters)
 	ErrInvalidConnection = fmt.Errorf(
 		"the connection must have at most %d characters and no line breaks or control characters", maxConnectionCharacters)
 	ErrInvalidDescription  = fmt.Errorf("the description must have at most %d bytes", maxMarkdownBytes)
@@ -68,7 +71,7 @@ func (s *Service) Board(ctx context.Context, actor Actor, competitionID string) 
 	return board, err
 }
 
-// CreateChallenge uses the competition, name, category, points, connection and description of the draft.
+// CreateChallenge uses the competition, name, category, author, points, connection and description of the draft.
 func (s *Service) CreateChallenge(
 	ctx context.Context, actor Actor, draft model.Challenge,
 ) (created model.Challenge, err error) {
@@ -134,6 +137,7 @@ func (s *Service) EditChallenge(
 func applyEdit(challenge model.Challenge, edit model.ChallengeEdit) model.Challenge {
 	setIfGiven(&challenge.Name, edit.Name)
 	setIfGiven(&challenge.Category, edit.Category)
+	setIfGiven(&challenge.Author, edit.Author)
 	setIfGiven(&challenge.Description, edit.Description)
 	setIfGiven(&challenge.Connection, edit.Connection)
 	setIfGiven(&challenge.Points, edit.Points)
@@ -152,6 +156,7 @@ func saveEdit(tx *store.Tx, actor Actor, current, edited model.Challenge) error 
 	changed := changedFields([]fieldChange{
 		{"name", current.Name, edited.Name},
 		{"category", current.Category, edited.Category},
+		{"author", current.Author, edited.Author},
 		{"connection", current.Connection, edited.Connection},
 		{"points", current.Points, edited.Points},
 	})
@@ -185,6 +190,7 @@ func revisedFields(before, after model.Challenge) (fields []string) {
 	for _, field := range []struct{ name, before, after string }{
 		{"name", before.Name, after.Name},
 		{"category", before.Category, after.Category},
+		{"author", before.Author, after.Author},
 		{"description", before.Description, after.Description},
 		{"connection", before.Connection, after.Connection},
 	} {
@@ -229,6 +235,9 @@ func validateChallenge(c *model.Challenge) (err error) {
 		return err
 	}
 	if c.Category, err = trimLine(c.Category, maxCategoryCharacters, ErrInvalidCategory); err != nil {
+		return err
+	}
+	if c.Author, err = trimLine(c.Author, maxAuthorCharacters, ErrInvalidAuthor); err != nil {
 		return err
 	}
 	if c.Connection, err = trimLine(c.Connection, maxConnectionCharacters, ErrInvalidConnection); err != nil {

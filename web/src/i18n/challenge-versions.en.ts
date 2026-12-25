@@ -21,6 +21,7 @@ export const challengeVersionsEn = {
   fields: {
     name: "the name",
     category: "the category",
+    author: "the author",
     description: "the description",
     connection: "the connection",
     hints: "the hints",

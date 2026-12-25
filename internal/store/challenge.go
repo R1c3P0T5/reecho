@@ -28,7 +28,7 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection,
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
 	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
 
-var selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.version, r.at,
+var selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.author, h.description, h.hints, h.version, r.at,
 		` + contentVersion + `,
 		(SELECT r.at ` + contentRevisions + ` ORDER BY r.version DESC LIMIT 1),
 		coalesce(h.ctfd_previous_url, ''), h.ctfd_previous_id, h.ctfd_id IS NULL AND h.ctfd_solved
@@ -44,11 +44,11 @@ func (t *Tx) CreateChallenge(c model.Challenge) (id string, err error) {
 	id = newID()
 	return id, t.exec(`INSERT INTO challenges
 		(id, competition_id, name, category, points, connection, state, state_since, state_note, version, description,
-			ctfd_id, ctfd_locked, ctfd_solved, hints)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			ctfd_id, ctfd_locked, ctfd_solved, hints, author)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, c.CompetitionID, c.Name, c.Category, c.Points, c.Connection,
 		c.State, c.StateSince.Unix(), c.StateNote, c.Version, c.Description,
-		c.CTFdID, c.Locked, c.SolvedOnCTFd, hints)
+		c.CTFdID, c.Locked, c.SolvedOnCTFd, hints, c.Author)
 }
 
 // UpdateChallenge leaves the state and the CTFd ID as they are,
@@ -61,9 +61,9 @@ func (t *Tx) UpdateChallenge(c model.Challenge) error {
 	return t.exec(`UPDATE challenges
 		SET name = ?, category = ?, points = ?, connection = ?, version = ?, description = ?,
 			ctfd_locked = ?, ctfd_solved = iif(ctfd_id IS NULL, ctfd_solved, ?), ctfd_missing_since = ?,
-			hints = ? WHERE id = ?`,
+			hints = ?, author = ? WHERE id = ?`,
 		c.Name, c.Category, c.Points, c.Connection, c.Version, c.Description,
-		c.Locked, c.SolvedOnCTFd, unixOrNull(c.MissingOnCTFdSince), hints, c.ID)
+		c.Locked, c.SolvedOnCTFd, unixOrNull(c.MissingOnCTFdSince), hints, c.Author, c.ID)
 }
 
 func encodeHints(hints []model.Hint) (string, error) {
@@ -103,8 +103,8 @@ func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Acto
 		return err
 	}
 	err = t.exec(`INSERT INTO challenge_revisions
-		(challenge_id, version, name, category, description, connection, hints, changed, user_id, agent_id, system, at)
-		SELECT id, version, name, category, description, connection, hints, ?, ?, ?, ?, ? FROM challenges WHERE id = ?`,
+		(challenge_id, version, name, category, author, description, connection, hints, changed, user_id, agent_id, system, at)
+		SELECT id, version, name, category, author, description, connection, hints, ?, ?, ?, ?, ? FROM challenges WHERE id = ?`,
 		string(encoded), textOrNull(editor.User.ID), editor.ClientID(), textOrNull(string(editor.System)), at.Unix(), challengeID)
 	if err != nil {
 		return err
@@ -259,7 +259,7 @@ func scanChallenge(row scanner, c *model.Challenge) error {
 	var contentUpdatedAt sql.NullInt64
 	var hints []byte
 	err := scanSummary(row, &c.ChallengeSummary,
-		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &c.Version, &updatedAt, &c.ContentVersion, &contentUpdatedAt,
+		&c.TeamID, &c.CompetitionID, &c.Author, &c.Description, &hints, &c.Version, &updatedAt, &c.ContentVersion, &contentUpdatedAt,
 		&c.PreviousCTFdURL, &c.PreviousCTFdID, &c.SolvedOnPreviousCTFd)
 	if err != nil {
 		return err

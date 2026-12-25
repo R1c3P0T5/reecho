@@ -63,7 +63,7 @@ export function RevisionComparison({ before, after }: Revisions) {
           <ChangedText before={before.description} after={after.description} />
         </ChangedField>
       )}
-      {(["name", "category"] as const).map(
+      {(["name", "category", "author"] as const).map(
         (field) =>
           texts.includes(field) && (
             <ChangedField key={field} label={text[field]}>

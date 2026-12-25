@@ -19,6 +19,7 @@ export const challengeVersionsZhTW: typeof challengeVersionsEn = {
   fields: {
     name: "名稱",
     category: "分類",
+    author: "作者",
     description: "敘述",
     connection: "連線資訊",
     hints: "提示",

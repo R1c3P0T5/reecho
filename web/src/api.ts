@@ -460,6 +460,8 @@ export type ChallengePicture = {
 /** A challenge as its own page shows it. */
 export type FullChallenge = Challenge & {
   competition: string
+  /** Empty when unknown. */
+  author: string
   description: string
   hints: Hint[]
   /** Those from the organizers first, each group by name. */
@@ -513,6 +515,7 @@ export type RevisionFile = {
 export type ChallengeRevision = ChallengeVersion & {
   name: string
   category: string
+  author: string
   description: string
   connection: string
   hints: Hint[]
@@ -523,6 +526,7 @@ export type ChallengeRevision = ChallengeVersion & {
 export type ChallengeDetails = {
   name: string
   category: string
+  author: string
   points: number | null
   connection: string
   description: string
@@ -570,6 +574,7 @@ export type ChallengeEvent = {
         changed: {
           name?: Change<string>
           category?: Change<string>
+          author?: Change<string>
           connection?: Change<string>
           points?: Change<number | null>
           /** Those without values tell only that they changed. */

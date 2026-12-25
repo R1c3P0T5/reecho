@@ -158,6 +158,7 @@ export const en = {
     invalid_challenge_name:
       "Use 1 to 100 characters. At least one must be visible, and none may be a control character.",
     invalid_category: "Use at most 100 characters and no control characters.",
+    invalid_author: "Use at most 200 characters and no control characters.",
     invalid_points: `Enter a whole number from 0 to ${maxPoints}, or leave it empty.`,
     invalid_connection: "Use at most 500 characters and no control characters.",
     invalid_description: `The description is longer than ${maxDescriptionBytes / 1024} KiB.`,
@@ -1126,6 +1127,7 @@ export const en = {
   addedText: "added",
   unchangedText: "Unchanged text left out.",
   challengeName: "Challenge name",
+  author: "Author",
   challengeNameMissing: "Enter a challenge name.",
   points: "Points",
   connection: "Connection",

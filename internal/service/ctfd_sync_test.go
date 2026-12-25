@@ -96,9 +96,9 @@ func baseChallenges() []ctfdtest.Challenge {
 	return []ctfdtest.Challenge{
 		{
 			ID: 1, Name: "Baby pwn", Category: "pwn", Value: 500, Description: "Overflow the buffer.",
-			Connection: "nc pwn.example 1337", Files: []string{"/files/0a1b2c/baby-pwn.tar.gz"},
+			Author: "alice", Connection: "nc pwn.example 1337", Files: []string{"/files/0a1b2c/baby-pwn.tar.gz"},
 		},
-		{ID: 2, Name: "Warm-up", Category: "misc", Value: 50, Description: "Read the rules.", Solved: true},
+		{ID: 2, Name: "Warm-up", Category: "misc", Value: 50, Author: "bob", Description: "Read the rules.", Solved: true},
 		{ID: 3, Name: "RSA", Category: "crypto", Value: 200, Description: "Factor it."},
 		{ID: 4, Name: "Sequel", Category: "pwn", Value: 500, Description: "Overflow it again.", Locked: true},
 	}
@@ -111,7 +111,7 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 		t.Fatalf("the first sync gave %+v with %d opened challenges", first.Result, first.OpenedChallenges)
 	}
 	pwn, warmUp := s.challenge(t, "Baby pwn"), s.challenge(t, "Warm-up")
-	if pwn.ManagedBy != model.ManagedByCTFd || pwn.Description != "Overflow the buffer." || pwn.Connection != "nc pwn.example 1337" ||
+	if pwn.ManagedBy != model.ManagedByCTFd || pwn.Author != "alice" || pwn.Description != "Overflow the buffer." || pwn.Connection != "nc pwn.example 1337" ||
 		*pwn.Points != 500 || len(pwn.Attachments) != 1 || *pwn.Attachments[0].CTFdPath != "/files/0a1b2c/baby-pwn.tar.gz" || pwn.Version != 1 {
 		t.Errorf("the imported challenge is %+v", pwn)
 	}
@@ -517,6 +517,10 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 		*linked.Points != 500 || linked.Version != 2 {
 		t.Errorf("the linked challenge is %+v", linked)
 	}
+	revision, err := s.ChallengeRevision(t.Context(), s.captain, pwn.ID, 0)
+	if err != nil || revision.Author != "alice" {
+		t.Errorf("the version of the linked challenge has the author %q, %v", revision.Author, err)
+	}
 	if linked.State != model.StateClosed || linked.StateNote != "later" || len(linked.Assignees) != 1 {
 		t.Errorf("the linked challenge lost its state or assignee: %+v", linked)
 	}
@@ -569,7 +573,7 @@ func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 		t.Fatal(err)
 	}
 	if linked.ID != ours.ID || linked.ManagedBy != model.ManagedByCTFd || linked.Name != "Warm-up" ||
-		linked.Description != "Read the rules." || *linked.Points != 50 || linked.Version != 2 {
+		linked.Author != "bob" || linked.Description != "Read the rules." || *linked.Points != 50 || linked.Version != 2 {
 		t.Errorf("the linked challenge is %+v", linked)
 	}
 	if len(linked.Flags) != 1 || linked.Flags[0].Status != model.FlagUnsubmitted {

@@ -29,6 +29,7 @@ type Values = Omit<ChallengeDetails, "points"> & { points: string }
 const noDetails: ChallengeDetails = {
   name: "",
   category: "",
+  author: "",
   points: null,
   connection: "",
   description: "",
@@ -87,6 +88,7 @@ export function ChallengeForm({
     {
       invalid_challenge_name: "name",
       invalid_category: "category",
+      invalid_author: "author",
       invalid_points: "points",
       invalid_connection: "connection",
       invalid_description: "description",
@@ -136,6 +138,13 @@ export function ChallengeForm({
             />
           </FormField>
         </div>
+        <FormField name="author" label={text.author}>
+          <Input
+            defaultValue={details.author}
+            autoComplete="off"
+            className="h-9"
+          />
+        </FormField>
         <FormField
           name="connection"
           label={text.connection}

@@ -234,7 +234,7 @@ func unlinkChallenges(tx *store.Tx, actor Actor, competition model.Competition, 
 
 // isBlankChallenge reports whether the challenge has neither content nor a change by a user.
 func isBlankChallenge(tx *store.Tx, challenge model.Challenge) (bool, error) {
-	if challenge.Description != "" || challenge.Connection != "" || len(challenge.Hints) > 0 {
+	if challenge.Author != "" || challenge.Description != "" || challenge.Connection != "" || len(challenge.Hints) > 0 {
 		return false, nil
 	}
 	files, err := tx.Attachments(challenge.ID)

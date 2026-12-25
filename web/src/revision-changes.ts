@@ -53,7 +53,13 @@ function hintChanges(before: Hint[], after: Hint[]) {
   })
 }
 
-const textFields = ["connection", "description", "name", "category"] as const
+const textFields = [
+  "connection",
+  "description",
+  "name",
+  "category",
+  "author",
+] as const
 
 /** What differs between two versions of a challenge. */
 export function revisionChanges(

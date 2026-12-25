@@ -4,6 +4,7 @@ import { visibleText } from "@/visible-text"
 const namedFields = [
   "name",
   "category",
+  "author",
   "description",
   "connection",
   "hints",
