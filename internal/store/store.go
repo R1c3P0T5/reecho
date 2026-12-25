@@ -33,6 +33,7 @@ type Tx struct {
 	now time.Time
 	// teamsWithEvents are signaled after the commit.
 	teamsWithEvents []string
+	releasedContent []string
 }
 
 func Open(ctx context.Context, path string) (*Store, error) {

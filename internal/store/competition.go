@@ -38,6 +38,9 @@ func (t *Tx) UpdateCompetition(c model.Competition) error {
 }
 
 func (t *Tx) DeleteCompetition(competitionID string) error {
+	if err := t.releaseContent("h.competition_id = ?", competitionID); err != nil {
+		return err
+	}
 	return t.exec("DELETE FROM competitions WHERE id = ?", competitionID)
 }
 
