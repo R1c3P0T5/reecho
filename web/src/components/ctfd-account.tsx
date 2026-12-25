@@ -1,5 +1,5 @@
-import type { CTFdSource } from "@/api"
-import { editCompetitionCTFdPath } from "@/competition-path"
+import type { BoardCompetition, CTFdSource } from "@/api"
+import { competitionPath } from "@/competition-path"
 import { ButtonLink } from "@/components/button-link"
 import { OutsideLink } from "@/components/outside-link"
 import { RemoveCTFd } from "@/components/remove-ctfd"
@@ -11,7 +11,7 @@ import { webAddress } from "@/web-address"
 
 type Props = {
   source: CTFdSource
-  competitionId: string
+  competition: BoardCompetition
   isCaptain: boolean
   /** False while the server cannot store a credential. */
   canChange: boolean
@@ -21,7 +21,7 @@ type Props = {
 /** The account on CTFd that Reecho reads as. */
 export function CTFdAccount({
   source,
-  competitionId,
+  competition,
   isCaptain,
   canChange,
   onRemoved,
@@ -61,12 +61,12 @@ export function CTFdAccount({
         {isCaptain && (
           <div className="flex flex-wrap gap-2">
             {canChange && (
-              <ButtonLink to={editCompetitionCTFdPath(competitionId)}>
+              <ButtonLink to={competitionPath(competition, "ctfd/edit")}>
                 {text.change}
               </ButtonLink>
             )}
             <RemoveCTFd
-              competitionId={competitionId}
+              competitionId={competition.id}
               url={url}
               onRemoved={onRemoved}
             />

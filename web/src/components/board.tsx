@@ -1,6 +1,6 @@
 import type { Challenge, ChallengeDetails, ClaimDetails } from "@/api"
 import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
-import { competitionCTFdPath } from "@/competition-path"
+import { competitionPath } from "@/competition-path"
 import { BoardColumns } from "@/components/board-columns"
 import { BoardFilters } from "@/components/board-filters"
 import { ButtonLink } from "@/components/button-link"
@@ -78,7 +78,7 @@ export function Board() {
                     : text.noChallenges}
                 </p>
                 {challenges.length === 0 && isCaptain && (
-                  <ButtonLink to={competitionCTFdPath(competition.id)}>
+                  <ButtonLink to={competitionPath(competition, "ctfd")}>
                     {text.ctfd.title}
                   </ButtonLink>
                 )}

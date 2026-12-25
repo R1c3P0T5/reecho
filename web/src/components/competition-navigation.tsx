@@ -8,11 +8,7 @@ import {
 import { NavLink } from "react-router"
 
 import type { Board } from "@/api"
-import {
-  competitionCTFdPath,
-  competitionDashboardPath,
-  competitionInformationPath,
-} from "@/competition-path"
+import { competitionPath } from "@/competition-path"
 import { CurrentCompetition } from "@/components/current-competition"
 import { OwnChallenges } from "@/components/own-challenges"
 import { SidebarItem } from "@/components/sidebar-item"
@@ -45,7 +41,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
               <SidebarItem
                 Icon={Columns3Icon}
                 label={text.board}
-                render={<NavLink to={`/competitions/${competition.id}`} end />}
+                render={<NavLink to={competitionPath(competition)} end />}
               />
             </li>
             <li>
@@ -53,7 +49,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
                 Icon={LayoutDashboardIcon}
                 label={text.dashboard.title}
                 render={
-                  <NavLink to={competitionDashboardPath(competition.id)} />
+                  <NavLink to={competitionPath(competition, "dashboard")} />
                 }
               />
             </li>
@@ -62,7 +58,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
                 Icon={InfoIcon}
                 label={text.information}
                 render={
-                  <NavLink to={competitionInformationPath(competition.id)} />
+                  <NavLink to={competitionPath(competition, "information")} />
                 }
               />
             </li>
@@ -70,7 +66,7 @@ export function CompetitionNavigation({ board, userId }: Props) {
               <SidebarItem
                 Icon={CableIcon}
                 label={text.ctfd.title}
-                render={<NavLink to={competitionCTFdPath(competition.id)} />}
+                render={<NavLink to={competitionPath(competition, "ctfd")} />}
               />
             </li>
           </ul>

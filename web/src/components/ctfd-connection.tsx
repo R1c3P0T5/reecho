@@ -55,7 +55,7 @@ export function CTFdConnection() {
                 </div>
                 <CTFdAccount
                   source={source}
-                  competitionId={competition.id}
+                  competition={competition}
                   isCaptain={isCaptain}
                   canChange={!server_key_missing}
                   onRemoved={refreshAll}
@@ -64,7 +64,7 @@ export function CTFdConnection() {
             ) : server_key_missing ? (
               <ServerKeyMissing />
             ) : (
-              <NoCTFd competitionId={competition.id} isCaptain={isCaptain} />
+              <NoCTFd competition={competition} isCaptain={isCaptain} />
             )
           }
         </WhenLoaded>
