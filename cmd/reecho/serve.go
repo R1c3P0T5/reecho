@@ -11,12 +11,12 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	"github.com/R1c3P0T5/reecho/internal/datadir"
 	"github.com/R1c3P0T5/reecho/internal/httpapi"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/service"
@@ -137,9 +137,9 @@ func openService(ctx context.Context, dir string, ctfdNetworks []netip.Prefix) (
 		return nil, err
 	}
 	return service.Open(ctx, service.Config{
-		DatabasePath:  databasePath(dir),
-		AttachmentDir: attachmentDir(dir),
-		KeyPath:       filepath.Join(dir, "server.key"),
+		DatabasePath:  datadir.Database(dir),
+		AttachmentDir: datadir.Attachments(dir),
+		KeyPath:       datadir.ServerKey(dir),
 		CTFdNetworks:  ctfdNetworks,
 	})
 }
