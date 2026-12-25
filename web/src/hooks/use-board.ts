@@ -16,7 +16,9 @@ import { claimChanges, withShownState } from "@/claims"
 import { forBoard } from "@/findings"
 import { covers, useLoaded } from "@/hooks/use-loaded"
 import { useNow } from "@/hooks/use-now"
+import { markStateSeen } from "@/seen-states"
 import { serverNow } from "@/server-clock"
+import { sessionUser } from "@/session-user"
 
 /** Without a competition, there is no board to wait for. */
 export const loadBoard = (competitionId: string) =>
@@ -90,11 +92,12 @@ export function useBoard(competitionId: string) {
     }
     setMoving((all) => [...all, expected])
     try {
-      await changeChallenge(
-        id,
-        moveChallenge(id, { from, to, note }),
-        (_, moved) => forBoard(moved)
-      )
+      const answer = moveChallenge(id, { from, to, note }).then((moved) => {
+        const user = sessionUser()
+        if (user) markStateSeen(user.id, moved)
+        return forBoard(moved)
+      })
+      await changeChallenge(id, answer, (_, moved) => moved)
     } finally {
       setMoving((all) => all.filter((each) => each !== expected))
     }

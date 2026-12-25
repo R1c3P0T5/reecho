@@ -9,6 +9,7 @@ import { TimeSince } from "@/components/time-since"
 import { UnsubmittedFlags } from "@/components/unsubmitted-flags"
 import { UntrustedText } from "@/components/untrusted-text"
 import { hasFlagToCheck } from "@/flags"
+import { useHasUnseenState } from "@/hooks/use-seen-states"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -22,6 +23,7 @@ export function ChallengeCard({ challenge, heading, categoryRef }: Props) {
   const text = useText()
   const { category, points, state, state_since, state_note, last_change_at } =
     challenge
+  const hasUnseenState = useHasUnseenState(challenge.id)
 
   return (
     <article className="wrap-anywhere flex flex-col gap-1 rounded-md border bg-card px-3 py-2 supporting-text text-muted-foreground leading-5">
@@ -39,7 +41,14 @@ export function ChallengeCard({ challenge, heading, categoryRef }: Props) {
           )}
           {points}
         </span>
-        <TimeSince time={last_change_at} phrase={text.ago} />
+        <span className="flex items-center gap-1.5">
+          <TimeSince time={last_change_at} phrase={text.ago} />
+          {hasUnseenState && (
+            <span className="size-2 rounded-full bg-foreground">
+              <span className="sr-only">{text.unseenState}</span>
+            </span>
+          )}
+        </span>
       </p>
       {state === "stuck" && (
         <p className="pt-1">

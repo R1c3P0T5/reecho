@@ -140,6 +140,10 @@ export function BoardColumns({
       <p id="card-keys" className="sr-only">
         {text.cardKeys}
       </p>
+      {/* Read only where a card refers to it. */}
+      <p id="card-unseen" hidden>
+        {text.unseenState}
+      </p>
       <p aria-live="assertive" className="sr-only">
         {dragged
           ? text.cardLifted(

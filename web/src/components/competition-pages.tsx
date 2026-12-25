@@ -12,6 +12,7 @@ import { CompetitionContext } from "@/hooks/use-competition"
 import { useCompetitionAddress } from "@/hooks/use-competition-address"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { usePageAnswers, usePageReload } from "@/hooks/use-page-answers"
+import { useNotedStates } from "@/hooks/use-seen-states"
 import { useStartPageOnDeletion } from "@/hooks/use-start-page-on-deletion"
 import { useStartPageWithoutTeam } from "@/hooks/use-start-page-without-team"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
@@ -66,6 +67,9 @@ function CompetitionPage({ competition, board }: CompetitionPageProps) {
     (event) => changesBoard(event, competition.id),
     board.refresh,
     board.hasSeen
+  )
+  useNotedStates(
+    board.loaded.state === "loaded" ? board.loaded.value.challenges : undefined
   )
   const { pathname } = useLocation()
   const page = usePageAnswers()
