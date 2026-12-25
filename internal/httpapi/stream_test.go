@@ -36,14 +36,20 @@ func openStream(t *testing.T, server *httptest.Server, cookie *http.Cookie, path
 
 func reconnectStream(t *testing.T, server *httptest.Server, cookie *http.Cookie, path, lastEventID string) <-chan string {
 	t.Helper()
+	header := http.Header{"Cookie": {cookie.Name + "=" + cookie.Value}}
+	if lastEventID != "" {
+		header.Set("Last-Event-ID", lastEventID)
+	}
+	return openStreamWith(t, server, header, path)
+}
+
+func openStreamWith(t *testing.T, server *httptest.Server, header http.Header, path string) <-chan string {
+	t.Helper()
 	request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL+"/api/v1"+path, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	request.AddCookie(cookie)
-	if lastEventID != "" {
-		request.Header.Set("Last-Event-ID", lastEventID)
-	}
+	request.Header = header
 	response, err := server.Client().Do(request)
 	if err != nil {
 		t.Fatal(err)
@@ -215,5 +221,34 @@ func TestStreamStartsWhereReaderIs(t *testing.T) {
 	s.must(t, s.captain, s.ids.Replace("DELETE /challenges/{challenge}"), "", nil)
 	if seen := readUntil(t, fromNow, `"challenge_deleted"`); strings.Contains(seen, `"assigned"`) {
 		t.Errorf("a stream without since sent earlier events: %s", seen)
+	}
+}
+
+func TestStreamMarksOnlyNotificationsOfItsReader(t *testing.T) {
+	s := newTeamServer(t)
+	server := listen(t, s)
+	stream := s.ids.Replace("/teams/{team}/stream")
+	assignment := s.ids.Replace("/challenges/{challenge}/assignees/")
+	var teammate model.Account
+	s.must(t, s.teammate, "GET /me", "", &teammate)
+	agent := s.addAgent(t, s.teammate, s.ids.Replace("{team}"), `{"name":"laptop"}`)
+
+	seenBy := map[string]<-chan string{
+		"teammate": openStream(t, server, s.teammate, stream), "captain": openStream(t, server, s.captain, stream),
+		"agent": openStreamWith(t, server, http.Header{"Authorization": {agent}}, stream),
+	}
+	for _, lines := range seenBy {
+		readUntil(t, lines, ":")
+	}
+	s.must(t, s.member, "DELETE "+assignment+teammate.ID, "", nil)
+	s.must(t, s.member, "PUT "+assignment+teammate.ID, "", nil)
+	var page model.NotificationPage
+	s.must(t, s.teammate, "GET /me/notifications?limit=1", "", &page)
+	mark := fmt.Sprintf(`"notification":%d}`, page.Notifications[0].Number)
+	for name, lines := range seenBy {
+		seen := readUntil(t, lines, `"type":"assigned"`)
+		if strings.Count(seen, `"notification"`) != strings.Count(seen, mark) || strings.Contains(seen, mark) != (name == "teammate") {
+			t.Errorf("the stream of the %s has %s", name, seen)
+		}
 	}
 }
