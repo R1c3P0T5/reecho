@@ -1173,6 +1173,7 @@ export const zhTW: Text = {
     originalPicture: "開啟原圖",
     imageNamed: (name) => `圖片：${name}`,
     enlarge: (name) => `放大 ${name}`,
+    pictureFailed: "無法載入圖片。",
     done: "已完成",
     notDone: "未完成",
     copyCode: "複製程式碼",
