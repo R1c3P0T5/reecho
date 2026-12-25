@@ -1,4 +1,6 @@
-import { type Challenge, getChanges } from "@/api"
+import { useMemo } from "react"
+
+import type { Challenge } from "@/api"
 import { ChangedChallenge } from "@/components/changed-challenge"
 import { DashboardSection } from "@/components/dashboard-section"
 import { ShowAll } from "@/components/show-all"
@@ -8,9 +10,9 @@ import { useLastVisit } from "@/hooks/use-last-visit"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useNow } from "@/hooks/use-now"
 import { useShortened } from "@/hooks/use-shortened"
-import { useStableCallback } from "@/hooks/use-stable-callback"
 import { formatMoment } from "@/i18n/format-date-time"
 import { useLanguage, useText } from "@/i18n/language"
+import { loadChangesSince } from "@/last-visit"
 
 type Props = {
   competitionId: string
@@ -46,10 +48,11 @@ function ChangesSince({ competitionId, challenges, since }: ChangesSinceProps) {
   const text = useText()
   const { language } = useLanguage()
   const now = useNow()
-  const load = useStableCallback((seq: number) =>
-    getChanges(competitionId, seq)
+  const request = useMemo(
+    () => ({ competitionId, since }),
+    [competitionId, since]
   )
-  const { loaded, retry } = useLoaded(load, since)
+  const { loaded, retry } = useLoaded(loadChangesSince, request)
   const { at, changes } =
     loaded.state === "loaded"
       ? { at: loaded.value.since.at, changes: loaded.value.challenges }

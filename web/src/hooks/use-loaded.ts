@@ -1,23 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { isGone, type RequestError } from "@/api"
-
-export type Loaded<Value> =
-  | { state: "loading" }
-  | { state: "failed"; failure: RequestError }
-  | { state: "loaded"; value: Value }
+import { type Loaded, settle } from "@/loaded"
 
 /** Whether the value covers an event of the team. */
 export const covers = (loaded: Loaded<{ cursor: number }>, seq: number) =>
   loaded.state === "loaded" && loaded.value.cursor >= seq
-
-async function settle<Value>(request: Promise<Value>): Promise<Loaded<Value>> {
-  try {
-    return { state: "loaded", value: await request }
-  } catch (error) {
-    return { state: "failed", failure: error as RequestError }
-  }
-}
 
 /** What a page has asked for one argument. Late answers for an earlier argument do not count. */
 function newSource<Value>(load: () => Promise<Value>) {

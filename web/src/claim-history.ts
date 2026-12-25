@@ -1,5 +1,41 @@
-import type { Actor, Challenge, ClaimHistory, ClaimRecord } from "@/api"
+import {
+  type Actor,
+  type Challenge,
+  type ClaimHistory,
+  type ClaimRecord,
+  type Competition,
+  getClaimHistory,
+} from "@/api"
+import { nowOrEnd, phaseOf } from "@/competition-phase"
 import { groupBy } from "@/group-by"
+import { serverNow } from "@/server-clock"
+
+const hourMs = 3_600_000
+
+type ShownHistory = Pick<Competition, "ends_at"> & {
+  competitionId: string
+  /** Infinity for the whole competition. */
+  hours: number
+}
+
+/** Requests the claims of the last hours, or of the last ones before the end. */
+export function loadClaimHistory({
+  competitionId,
+  ends_at,
+  hours,
+}: ShownHistory) {
+  const end = nowOrEnd({ ends_at }, serverNow())
+  return getClaimHistory(
+    competitionId,
+    new Date(Math.max(0, end - hours * hourMs))
+  )
+}
+
+/** The dashboard opens with the present, or with all of a competition that is over. */
+export const hoursShownAtFirst = (
+  competition: Pick<Competition, "starts_at" | "ends_at">
+) =>
+  phaseOf(competition, serverNow()) === "over" ? Number.POSITIVE_INFINITY : 12
 
 export type ChallengeClaim = { claim: ClaimRecord; challenge: Challenge }
 

@@ -9,7 +9,8 @@ import {
   isOutdated,
   updateCompetition,
 } from "@/api"
-import { covers, type Loaded, useLoaded } from "@/hooks/use-loaded"
+import { covers, useLoaded } from "@/hooks/use-loaded"
+import type { Loaded } from "@/loaded"
 
 /** Asks for the board first: its cursor then covers the competition too. */
 async function loadContent(id: string) {

@@ -29,7 +29,8 @@ import {
 import { claimChanges } from "@/claims"
 import { forBoard, withComment, withFinding } from "@/findings"
 import { withFlag } from "@/flags"
-import { covers, type Loaded, useLoaded } from "@/hooks/use-loaded"
+import { covers, useLoaded } from "@/hooks/use-loaded"
+import type { Loaded } from "@/loaded"
 
 async function loadChallenge(id: string) {
   const { cursor, ...challenge } = await getChallenge(id)

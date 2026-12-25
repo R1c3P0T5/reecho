@@ -1,3 +1,5 @@
+import { getChanges } from "@/api"
+
 const breakMs = 30 * 60_000
 
 type Visit = {
@@ -56,3 +58,12 @@ export function recordVisit(
   }
   return since
 }
+
+type ChangesRequest = {
+  competitionId: string
+  /** The last event of the visit before. */
+  since: number
+}
+
+export const loadChangesSince = ({ competitionId, since }: ChangesRequest) =>
+  getChanges(competitionId, since)

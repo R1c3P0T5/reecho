@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import type { Loaded } from "@/hooks/use-loaded"
+import type { Loaded } from "@/loaded"
 
 /** Gives the last value in place of a later failure, so that what someone reads or types stays on the page. */
 export function useLastLoaded<Value>(loaded: Loaded<Value>): Loaded<Value> {
