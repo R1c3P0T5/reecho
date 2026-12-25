@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import type { Comment } from "@/api"
 import { Byline } from "@/components/byline"
-import { Markdown } from "@/components/markdown"
+import { CommentText } from "@/components/comment-text"
 import { Button } from "@/components/ui/button"
 import { commentElementId } from "@/findings"
 import { useLinkedComment } from "@/hooks/use-linked-comment"
@@ -48,16 +48,20 @@ export function Comments({ comments, headingsBelow, commentToFocus }: Props) {
         </Button>
       )}
       <ul className="flex flex-col gap-3">
-        {comments.slice(hidden).map(({ id, text, actor, at }) => (
+        {comments.slice(hidden).map((comment) => (
           <li
-            key={id}
-            id={commentElementId(id)}
-            ref={id === commentToFocus || id === revealed ? focus : undefined}
+            key={comment.id}
+            id={commentElementId(comment.id)}
+            ref={
+              comment.id === commentToFocus || comment.id === revealed
+                ? focus
+                : undefined
+            }
             tabIndex={-1}
             className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Byline actor={actor} at={at} />
-            <Markdown headingsBelow={headingsBelow}>{text}</Markdown>
+            <Byline actor={comment.actor} at={comment.at} />
+            <CommentText comment={comment} headingsBelow={headingsBelow} />
           </li>
         ))}
       </ul>

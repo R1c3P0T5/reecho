@@ -43,3 +43,32 @@ export function matchingNames(names: readonly string[], typed: string) {
       (a, b) => Number(rank(a) > 0) - Number(rank(b) > 0) || a.localeCompare(b)
     )
 }
+
+const writtenMention = /((?<![A-Za-z0-9+@＠])[@＠][A-Za-z0-9._-]{1,32})/
+
+/** The member that the word names. Punctuation after a name can also be part of it, so the longest name wins. */
+function nameIn(word: string, names: readonly string[]) {
+  const lower = word.toLowerCase()
+  return names
+    .filter((name) => {
+      const wanted = name.toLowerCase()
+      return (
+        lower.startsWith(wanted) && /^[._-]*$/.test(lower.slice(wanted.length))
+      )
+    })
+    .sort((a, b) => b.length - a.length)[0]
+}
+
+/** `name` is set where the text is a mention of that member. */
+type Part = { text: string; name?: string }
+
+/** Cuts the text at the mentions of the named members. */
+export function splitMentions(text: string, names: readonly string[]): Part[] {
+  // split() puts what the pattern captures at the odd places.
+  return text.split(writtenMention).flatMap((part, index) => {
+    const name = index % 2 === 1 ? nameIn(part.slice(1), names) : undefined
+    if (!name) return { text: part }
+    const end = name.length + 1
+    return [{ text: part.slice(0, end), name }, { text: part.slice(end) }]
+  })
+}
