@@ -10,8 +10,7 @@ import {
 import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = {
-  /** Unset for an item that a collapsed sidebar does not show. */
-  Icon?: LucideIcon
+  Icon: LucideIcon
   /** The color of the icon, where it has one of its own. */
   iconColor?: string
   label: string
@@ -42,7 +41,7 @@ export function SidebarItem({ Icon, iconColor, label, detail, render }: Props) {
           detail && "py-1"
         )}
       >
-        {Icon && <Icon className={cn("size-4 shrink-0", iconColor)} />}
+        <Icon className={cn("size-4 shrink-0", iconColor)} />
         {/* Transparent, not hidden: screen readers still read it. */}
         <span className="sidebar-open:opacity-100 flex min-w-0 flex-col opacity-0 transition-opacity motion-reduce:transition-none">
           <span ref={labelElement} className="truncate">

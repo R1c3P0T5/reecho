@@ -18,12 +18,15 @@ export function SidebarCompetitions({ competitions, teams }: Props) {
   const shown = orderCompetitions(competitions, useNow()).slice(0, maxShown)
   if (shown.length === 0) return null
 
-  const teamNameOf = ({ team: teamId }: Competition) =>
-    teams.length > 1 ? teams.find(({ id }) => id === teamId)?.name : undefined
+  // Two teams can take part in the same competition.
+  const teamNameOf = ({ name, team: teamId }: Competition) =>
+    shown.filter((other) => other.name === name).length > 1
+      ? teams.find(({ id }) => id === teamId)?.name
+      : undefined
 
   return (
     // A sidebar that opens keeps the room, or its icons would move away from the pointer.
-    <div className="in-data-[sidebar=collapsed]:hidden">
+    <div className="sidebar-open:opacity-100 opacity-0 transition-opacity in-data-[sidebar=collapsed]:hidden motion-reduce:transition-none">
       <SidebarSection title={text.recentCompetitions}>
         {shown.map((competition) => (
           <li key={competition.id}>

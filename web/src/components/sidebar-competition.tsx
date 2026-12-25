@@ -1,21 +1,21 @@
+import { SwordsIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import type { Competition } from "@/api"
 import { SidebarItem } from "@/components/sidebar-item"
-import { useCompetitionClock } from "@/hooks/use-competition-clock"
 
 type Props = {
   competition: Competition
-  /** Unset where it is clear which team is meant. */
+  /** Unset where the name of the competition is enough. */
   teamName?: string
 }
 
 export function SidebarCompetition({ competition, teamName }: Props) {
-  const clock = useCompetitionClock(competition)
   return (
     <SidebarItem
+      Icon={SwordsIcon}
       label={competition.name}
-      detail={teamName ? `${clock} · ${teamName}` : clock}
+      detail={teamName}
       render={<Link to={`/competitions/${competition.id}`} />}
     />
   )
