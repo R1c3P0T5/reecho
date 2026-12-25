@@ -37,8 +37,6 @@ export const en = {
   currentPassword: "Current password",
   newPassword: "New password",
   newPasswordHint: `At least ${minPasswordLength} characters.`,
-  show: "Show",
-  hide: "Hide",
   showPassword: (label: string) => `Show ${label.toLowerCase()}`,
   hidePassword: (label: string) => `Hide ${label.toLowerCase()}`,
   saving: "Saving",

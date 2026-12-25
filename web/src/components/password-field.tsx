@@ -1,8 +1,14 @@
+import { EyeIcon, EyeOffIcon } from "lucide-react"
 import { type ComponentProps, useState } from "react"
 
 import { FormField } from "@/components/form-field"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useText } from "@/i18n/language"
 
 /** 1Password, LastPass, Bitwarden, Dashlane and Proton Pass each read their own attribute. */
@@ -29,6 +35,10 @@ export function PasswordField({
 }: Props) {
   const text = useText()
   const [shown, setShown] = useState(false)
+  const toggleLabel = shown
+    ? text.hidePassword(field.label)
+    : text.showPassword(field.label)
+  const Icon = shown ? EyeOffIcon : EyeIcon
 
   return (
     <FormField {...field}>
@@ -41,20 +51,26 @@ export function PasswordField({
           autoCapitalize="none"
           spellCheck={false}
           aria-required
-          className="h-9 pr-16"
+          className="h-9 pr-10"
         />
-        <Button
-          variant="ghost"
-          aria-label={
-            shown
-              ? text.hidePassword(field.label)
-              : text.showPassword(field.label)
-          }
-          onClick={() => setShown(!shown)}
-          className="absolute inset-y-0 right-0 h-full"
-        >
-          {shown ? text.hide : text.show}
-        </Button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                aria-label={toggleLabel}
+                className="absolute top-0 right-0 text-muted-foreground"
+                // The input keeps the focus and the caret, and a phone its keyboard.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => setShown(!shown)}
+              />
+            }
+          >
+            <Icon />
+          </TooltipTrigger>
+          <TooltipContent>{toggleLabel}</TooltipContent>
+        </Tooltip>
       </div>
     </FormField>
   )
