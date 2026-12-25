@@ -53,7 +53,8 @@ func (t *Tx) NotificationsBefore(userID string, number int64, limit int) ([]mode
 		JOIN teams t ON t.id = e.team_id
 		LEFT JOIN competitions c ON c.id = e.competition_id
 		LEFT JOIN challenges h ON h.id = e.challenge_id
-		WHERE n.user_id = ? AND n.number < ? AND t.deleted_at IS NULL ORDER BY n.number DESC LIMIT ?`, userID, number, limit)
+		WHERE n.user_id = ? AND n.number < ? AND t.deleted_at IS NULL `+ofLiveCompetition+`
+		ORDER BY n.number DESC LIMIT ?`, userID, number, limit)
 }
 
 func scanNotification(row scanner, n *model.Notification) error {
@@ -83,18 +84,22 @@ func (t *Tx) NotificationNumbers(userID, teamID string, seq int64) (map[int64]in
 	return numbers, err
 }
 
+// isReadableNotification leaves out those that lead to a deleted team or competition.
+const isReadableNotification = "team_id IN " + liveTeams + " AND EXISTS (SELECT 1 FROM events e " +
+	"WHERE e.team_id = notifications.team_id AND e.seq = notifications.seq " + ofLiveCompetition + ")"
+
 func (t *Tx) CountUnreadNotifications(userID string) (count int, err error) {
-	err = t.row("SELECT count(*) FROM notifications WHERE user_id = ? AND read_at IS NULL AND team_id IN "+liveTeams, userID).Scan(&count)
+	err = t.row("SELECT count(*) FROM notifications WHERE user_id = ? AND read_at IS NULL AND "+isReadableNotification, userID).Scan(&count)
 	return count, err
 }
 
 func (t *Tx) ReadNotification(userID string, number int64) error {
-	return t.execOne("UPDATE notifications SET read_at = coalesce(read_at, ?) WHERE user_id = ? AND number = ? AND team_id IN "+liveTeams,
+	return t.execOne("UPDATE notifications SET read_at = coalesce(read_at, ?) WHERE user_id = ? AND number = ? AND "+isReadableNotification,
 		t.now.Unix(), userID, number)
 }
 
 func (t *Tx) ReadNotificationsUpTo(userID string, number int64) error {
-	return t.exec("UPDATE notifications SET read_at = ? WHERE user_id = ? AND number <= ? AND read_at IS NULL AND team_id IN "+liveTeams,
+	return t.exec("UPDATE notifications SET read_at = ? WHERE user_id = ? AND number <= ? AND read_at IS NULL AND "+isReadableNotification,
 		t.now.Unix(), userID, number)
 }
 

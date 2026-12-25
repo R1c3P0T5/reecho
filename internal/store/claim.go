@@ -114,7 +114,7 @@ func (t *Tx) setLastWorkers(competitionID string, challenges map[string]*model.B
 
 // ExpiredClaims returns the claims past their time that no write has ended yet, longest expired first.
 func (t *Tx) ExpiredClaims(limit int) ([]model.Claim, error) {
-	return list(t, scanClaim, selectClaims+`WHERE cl.ended_at IS NULL AND cl.expires_at <= ?1
+	return list(t, scanClaim, selectClaims+`WHERE cl.ended_at IS NULL AND cl.expires_at <= ?1 AND c.id IN `+liveCompetitions+`
 		ORDER BY cl.expires_at, cl.rowid LIMIT ?2`, t.now.Unix(), limit)
 }
 

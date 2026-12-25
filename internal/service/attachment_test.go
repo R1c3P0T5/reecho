@@ -217,6 +217,7 @@ func TestInterruptedUploadLeavesNothing(t *testing.T) {
 
 func TestDeletionKeepsContentOfOtherAttachments(t *testing.T) {
 	s, dir := openServiceWithFiles(t)
+	setClock := stopClock(s)
 	captain, other := addUser(t, s, "captain"), addUser(t, s, "other")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, other, "others")
 	challenge, otherChallenge := createChallenge(t, s, captain, teamID), createChallenge(t, s, other, otherTeamID)
@@ -227,6 +228,12 @@ func TestDeletionKeepsContentOfOtherAttachments(t *testing.T) {
 	if err := s.DeleteCompetition(t.Context(), captain, challenge.CompetitionID); err != nil {
 		t.Fatal(err)
 	}
+	setClock(deletionRetention)
+	if err := s.purgeDeleted(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	// The sessions of the users have ended by then.
+	setClock(0)
 	if got, err := contentOf(t, s, other, kept.ID, 1); got != "in both teams" || err != nil {
 		t.Errorf("after the other team deleted its copy, the attachment holds %q, %v", got, err)
 	}

@@ -37,18 +37,11 @@ func (t *Tx) UpdateCompetition(c model.Competition) error {
 		c.Website, c.CTFtimeURL, c.Weight, c.FlagFormat, c.TeamSize, string(links), c.Description, c.Version, c.ID)
 }
 
-func (t *Tx) DeleteCompetition(competitionID string) error {
-	if err := t.releaseContent("h.competition_id = ?", competitionID); err != nil {
-		return err
-	}
-	return t.exec("DELETE FROM competitions WHERE id = ?", competitionID)
-}
-
 func (t *Tx) Competition(competitionID string) (c model.Competition, err error) {
 	var links string
 	err = scanCompetitionSummary(t.row("SELECT "+competitionSummaryColumns+`,
 		c.website, c.ctftime_url, c.weight, c.flag_format, c.team_size, c.links, c.description
-		FROM competitions c WHERE c.id = ?`, competitionID), &c.CompetitionSummary,
+		FROM competitions c WHERE c.id = ? AND c.deleted_at IS NULL`, competitionID), &c.CompetitionSummary,
 		&c.Website, &c.CTFtimeURL, &c.Weight, &c.FlagFormat, &c.TeamSize, &links, &c.Description)
 	if err != nil {
 		return model.Competition{}, err
@@ -66,7 +59,7 @@ func (t *Tx) Competitions(teamID string) ([]model.CompetitionSummary, error) {
 	return list(t, func(row scanner, c *model.CompetitionSummary) error {
 		return scanCompetitionSummary(row, c)
 	}, "SELECT "+competitionSummaryColumns+` FROM competitions c
-		WHERE c.team_id = ? ORDER BY c.starts_at DESC NULLS FIRST, c.name COLLATE NOCASE, c.id`, teamID)
+		WHERE c.team_id = ? AND c.deleted_at IS NULL ORDER BY c.starts_at DESC NULLS FIRST, c.name COLLATE NOCASE, c.id`, teamID)
 }
 
 func scanCompetitionSummary(row scanner, c *model.CompetitionSummary, more ...any) error {

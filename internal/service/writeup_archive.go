@@ -35,10 +35,11 @@ var ErrArchiveRunning = errors.New("an account can download one archive of write
 // pictures that it shows, and one document with those of the solved challenges. Close ends it.
 type WriteupArchive struct {
 	// Name is the handle of the competition, safe as a file name.
-	Name    string
-	service *Service
-	userID  string
-	files   []archivedFile
+	Name          string
+	service       *Service
+	userID        string
+	competitionID string
+	files         []archivedFile
 }
 
 // archivedFile holds its text, or the hash of a stored picture.
@@ -88,7 +89,7 @@ func (s *Service) WriteupArchive(
 	}
 	name := fileName(competition.Handle, "competition")
 	return &WriteupArchive{
-		Name: name, service: s, userID: actor.user.ID,
+		Name: name, service: s, userID: actor.user.ID, competitionID: competitionID,
 		files: archivedFiles(name, competition.Name, challenges, writeups, pictures),
 	}, nil
 }
@@ -96,9 +97,13 @@ func (s *Service) WriteupArchive(
 func (a *WriteupArchive) Close() { a.service.archives.release(a.userID) }
 
 // WriteZip writes the zip. After an error, what it wrote is no complete archive.
-func (a *WriteupArchive) WriteZip(w io.Writer) error {
+func (a *WriteupArchive) WriteZip(ctx context.Context, w io.Writer) error {
 	archive := zip.NewWriter(w)
 	for _, file := range a.files {
+		// The competition can be deleted while its archive is written.
+		if err := a.service.checkCompetitionLasts(ctx, a.competitionID); err != nil {
+			return err
+		}
 		if err := a.add(archive, file); err != nil {
 			// Without Close, which would write the directory that makes a zip readable.
 			return err

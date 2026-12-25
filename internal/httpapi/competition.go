@@ -28,6 +28,10 @@ type createCompetitionInput struct {
 	}
 }
 
+type deletedCompetitionsOutput struct {
+	Body []model.DeletedCompetition `nullable:"false"`
+}
+
 type competitionInput struct {
 	CompetitionID string `path:"competition"`
 }
@@ -94,8 +98,40 @@ func (v v1) registerCompetitions(api huma.API) {
 		Method:      http.MethodDelete,
 		Path:        "/competitions/{competition}",
 		Summary:     "Delete a competition",
+		Description: "A captain of the team can restore it for 30 days. Then it is removed with everything in it.",
 		Errors:      teamErrors,
 	}, v.deleteCompetition)
+	huma.Register(api, huma.Operation{
+		OperationID: "list-deleted-competitions",
+		Method:      http.MethodGet,
+		Path:        "/teams/{team}/deleted-competitions",
+		Summary:     "List the deleted competitions that a captain can restore",
+		Errors:      teamErrors,
+	}, v.deletedCompetitions)
+	huma.Register(api, huma.Operation{
+		OperationID: "restore-competition",
+		Method:      http.MethodPost,
+		Path:        "/competitions/{competition}/restore",
+		Summary:     "Restore a deleted competition",
+		Description: "The competition gets another handle when a new one has taken its own.",
+		Errors:      teamErrors,
+	}, v.restoreCompetition)
+}
+
+func (v v1) deletedCompetitions(ctx context.Context, input *teamInput) (*deletedCompetitionsOutput, error) {
+	competitions, err := v.service.DeletedCompetitions(ctx, actorFrom(ctx), input.TeamID)
+	if err != nil {
+		return nil, err
+	}
+	return &deletedCompetitionsOutput{Body: competitions}, nil
+}
+
+func (v v1) restoreCompetition(ctx context.Context, input *competitionInput) (*competitionOutput, error) {
+	competition, err := v.service.RestoreCompetition(ctx, actorFrom(ctx), input.CompetitionID)
+	if err != nil {
+		return nil, err
+	}
+	return &competitionOutput{Body: competition}, nil
 }
 
 func (v v1) competitions(ctx context.Context, input *teamInput) (*competitionsOutput, error) {

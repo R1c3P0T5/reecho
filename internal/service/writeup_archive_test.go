@@ -13,12 +13,12 @@ import (
 
 func TestUnreadablePictureLeavesNoArchive(t *testing.T) {
 	s := openEmptyService(t)
-	archive := &WriteupArchive{service: s, files: []archivedFile{
+	archive := &WriteupArchive{service: s, competitionID: emptyCompetition(t, s), files: []archivedFile{
 		{path: "ctf/pwn/README.md", text: "![heap](heap.png)"},
 		{path: "ctf/pwn/heap.png", picture: "no hash"},
 	}}
 	var written bytes.Buffer
-	if err := archive.WriteZip(&written); err == nil {
+	if err := archive.WriteZip(t.Context(), &written); err == nil {
 		t.Error("the unreadable picture went unnoticed")
 	}
 	if _, err := zip.NewReader(bytes.NewReader(written.Bytes()), int64(written.Len())); err == nil {
@@ -28,12 +28,12 @@ func TestUnreadablePictureLeavesNoArchive(t *testing.T) {
 
 func TestMissingPictureIsLeftOut(t *testing.T) {
 	s := openEmptyService(t)
-	archive := &WriteupArchive{service: s, files: []archivedFile{
+	archive := &WriteupArchive{service: s, competitionID: emptyCompetition(t, s), files: []archivedFile{
 		{path: "ctf/pwn/heap.png", picture: strings.Repeat("0", 64)},
 		{path: "ctf/pwn/README.md", text: "![heap](heap.png)"},
 	}}
 	var written bytes.Buffer
-	if err := archive.WriteZip(&written); err != nil {
+	if err := archive.WriteZip(t.Context(), &written); err != nil {
 		t.Fatal(err)
 	}
 	read, err := zip.NewReader(bytes.NewReader(written.Bytes()), int64(written.Len()))
@@ -105,4 +105,11 @@ func TestPictureAddresses(t *testing.T) {
 			t.Errorf("%q became %q, want %q", text, got, want)
 		}
 	}
+}
+
+// emptyCompetition is for an archive that a test builds itself.
+func emptyCompetition(t *testing.T, s *Service) string {
+	t.Helper()
+	captain := addUser(t, s, "captain")
+	return addCompetition(t, s, captain, addTeam(t, s, captain)).ID
 }

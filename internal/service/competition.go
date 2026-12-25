@@ -132,41 +132,6 @@ func changedCompetitionFields(before, after model.Competition) model.EventData {
 	return changed
 }
 
-func (s *Service) DeleteCompetition(ctx context.Context, actor Actor, competitionID string) error {
-	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		competition, err := authorizeCompetition(tx, actor, deleteCompetition, competitionID)
-		if err != nil {
-			return err
-		}
-		deleted := model.EventData{
-			"change": "deleted", "handle": competition.Handle, "name": competition.Name,
-		}
-		if err := recordCompetition(tx, actor, competition, deleted); err != nil {
-			return err
-		}
-		if err := recordDeletedChallenges(tx, actor, competition); err != nil {
-			return err
-		}
-		return tx.DeleteCompetition(competitionID)
-	})
-}
-
-func recordDeletedChallenges(tx *store.Tx, actor Actor, competition model.Competition) error {
-	challenges, err := tx.Challenges(competition.ID)
-	if err != nil {
-		return err
-	}
-	for _, deleted := range challenges {
-		challenge := model.Challenge{
-			ChallengeSummary: deleted.ChallengeSummary, TeamID: competition.TeamID, CompetitionID: competition.ID,
-		}
-		if err := recordDeletedChallenge(tx, actor, challenge); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func authorizeCompetition(
 	tx *store.Tx, actor Actor, act action, competitionID string,
 ) (competition model.Competition, err error) {

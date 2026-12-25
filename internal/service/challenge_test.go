@@ -121,24 +121,6 @@ func TestEditOfOldVersionIsRefused(t *testing.T) {
 	}
 }
 
-func TestDeletedCompetitionNamesItsChallenges(t *testing.T) {
-	s := openEmptyService(t)
-	captain := addUser(t, s, "captain")
-	teamID := addTeam(t, s, captain)
-	challenge := createChallenge(t, s, captain, teamID)
-	before := eventsAfter(t, s, captain, teamID, 0)
-	if err := s.DeleteCompetition(t.Context(), captain, challenge.CompetitionID); err != nil {
-		t.Fatal(err)
-	}
-	events := eventsAfter(t, s, captain, teamID, 0)
-	if len(events) != len(before)+2 {
-		t.Fatalf("%d events, want the %d earlier ones and two deletions", len(events), len(before))
-	}
-	if last := events[len(events)-1]; last.Type != model.EventChallengeDeleted || last.Data["name"] != challenge.Name {
-		t.Errorf("the last event is %s %v", last.Type, last.Data)
-	}
-}
-
 func TestChallengeEventPagesJoin(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
