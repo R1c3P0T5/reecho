@@ -75,6 +75,7 @@ var refusals = []struct {
 	{ErrUndoNotAllowed, Conflict, "undo_not_allowed"},
 	{ErrInvalidComment, Invalid, "invalid_comment"},
 	{ErrTooManyComments, Conflict, "too_many_comments"},
+	{ErrInvalidWriteup, Invalid, "invalid_writeup"},
 	{ErrFindingNotFound, Invalid, "finding_not_found"},
 	{ErrAgentLimitReached, Conflict, "agent_limit_reached"},
 	{ErrInvalidFlag, Invalid, "invalid_flag"},

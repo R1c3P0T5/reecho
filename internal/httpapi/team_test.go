@@ -59,6 +59,8 @@ var teamRoutes = []struct {
 	{route: "PUT /flags/{flag}/status", body: `{"from":"unsubmitted","to":"rejected","note":"Wrong"}`, noAgents: true},
 	{route: "POST /challenges/{challenge}/flags", body: `{"text":"EOF{second}"}`},
 	{route: "GET /challenges/{challenge}/flags"},
+	{route: "PUT /challenges/{challenge}/writeup", body: `{"version":0,"text":"Leak, then overwrite."}`},
+	{route: "GET /challenges/{challenge}/writeup"},
 	{route: "POST /challenges/{challenge}/attachments", body: uploadForm("solve.py", "print(1)", "")},
 	{route: "GET /attachments/{attachment}/versions/{version}"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
@@ -126,6 +128,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 		`{"version":2,"status":"confirmed","note":"Others saw it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/comments", `{"text":"Others agree","finding":1}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/flags", `{"text":"Others flag"}`, nil)
+	s.must(t, s.admin, "PUT /challenges/"+otherChallenge.ID+"/writeup", `{"version":0,"text":"Others solved it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/attachments", uploadForm("Others notes", "Others content", ""), nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
 	s.otherTeamAgent = s.addAgent(t, s.captain, other.ID, `{"name":"Others tablet"}`)
@@ -244,7 +247,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/agents",
 		"/teams/{team}/competitions", "/teams/{team}/events",
 		"/challenges/{challenge}", "/challenges/{challenge}/findings/1/revisions",
-		"/challenges/{challenge}/flags",
+		"/challenges/{challenge}/flags", "/challenges/{challenge}/writeup",
 		"/competitions/{competition}", "/competitions/{competition}/board",
 		"/competitions/{competition}/claims", "/competitions/{competition}/changes",
 		"/competitions/{competition}/ctfd",
