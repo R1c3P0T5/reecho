@@ -130,6 +130,16 @@ export type Competition = CompetitionDetails & {
   version: number
 }
 
+/** A competition in the list of those of a team, with its challenges counted as the board shows them. */
+export type ListedCompetition = Competition & {
+  states: Record<ChallengeState, number>
+  /** Without closed challenges. */
+  points: { solved: number; total: number }
+  /** Neither solved nor closed, and in review or with an unsubmitted flag. */
+  to_review: number
+  writeups_missing: number
+}
+
 /** The lists leave out what only the page of the competition shows. */
 export type FullCompetition = Competition & CompetitionInformation
 
@@ -1040,7 +1050,7 @@ export const getTeamEvents = (id: string, since: number) =>
   )
 
 export async function getCompetitions(teamId: string) {
-  const competitions = await requestJson<Competition[]>(
+  const competitions = await requestJson<ListedCompetition[]>(
     "GET",
     `/teams/${teamId}/competitions`
   )

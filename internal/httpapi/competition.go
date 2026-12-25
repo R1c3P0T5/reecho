@@ -60,7 +60,7 @@ type competitionOutput struct {
 }
 
 type competitionsOutput struct {
-	Body []model.CompetitionSummary
+	Body []model.ListedCompetition
 }
 
 func (v v1) registerCompetitions(api huma.API) {
