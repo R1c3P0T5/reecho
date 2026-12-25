@@ -28,15 +28,19 @@ type updates struct {
 }
 
 type event struct {
-	At time.Time `json:"at"`
+	At            time.Time `json:"at"`
+	CompetitionID *string   `json:"competition,omitempty"`
+	ChallengeID   *string   `json:"challenge,omitempty"`
+	eventContent
+}
+
+type eventContent struct {
 	authorship
-	CompetitionID *string            `json:"competition,omitempty"`
-	ChallengeID   *string            `json:"challenge,omitempty"`
-	Summary       string             `json:"summary"`
-	Finding       *int64             `json:"finding,omitempty"`
-	CloseReason   *model.CloseReason `json:"close_reason,omitempty"`
-	Text          *untrustedText     `json:"text,omitempty"`
-	Result        *untrustedText     `json:"result,omitempty"`
+	Summary     string             `json:"summary"`
+	Finding     *int64             `json:"finding,omitempty"`
+	CloseReason *model.CloseReason `json:"close_reason,omitempty"`
+	Text        *untrustedText     `json:"text,omitempty"`
+	Result      *untrustedText     `json:"result,omitempty"`
 }
 
 func (t tools) addEvents(server *mcp.Server) {
@@ -63,24 +67,27 @@ func (t tools) getUpdates(ctx context.Context, actor service.Actor, input getUpd
 	page, err := t.service.TeamEvents(ctx, actor, actor.TeamID(), input.Challenge, input.Since, eventsPerPage)
 	shown := updates{Cursor: page.Cursor, More: page.More, Events: []event{}}
 	for _, e := range page.Events {
-		summary, text := describe(e)
-		listed := event{
-			At: e.At, authorship: authorshipOf(actor, e.Actor), CompetitionID: e.CompetitionID, ChallengeID: e.ChallengeID,
-			Summary: summary, Text: optionalText(text),
-		}
-		switch {
-		case e.Finding != nil:
-			listed.Finding, listed.CloseReason = &e.Finding.Number, e.Finding.CloseReason
-			listed.Text = titleOf(e.Finding.Title, e.Finding.CloseReason)
-		case e.ClaimNote != nil:
-			listed.Text = optionalText(*e.ClaimNote)
-			if e.Type == model.EventClaimReleased || e.Type == model.EventClaimExpired {
-				listed.Result = optionalText(*e.ClaimResult)
-			}
-		}
-		shown.Events = append(shown.Events, listed)
+		shown.Events = append(shown.Events, event{
+			At: e.At, CompetitionID: e.CompetitionID, ChallengeID: e.ChallengeID, eventContent: newEventContent(actor, e),
+		})
 	}
 	return shown, err
+}
+
+func newEventContent(actor service.Actor, e model.Event) eventContent {
+	summary, text := describe(e)
+	content := eventContent{authorship: authorshipOf(actor, e.Actor), Summary: summary, Text: optionalText(text)}
+	switch {
+	case e.Finding != nil:
+		content.Finding, content.CloseReason = &e.Finding.Number, e.Finding.CloseReason
+		content.Text = titleOf(e.Finding.Title, e.Finding.CloseReason)
+	case e.ClaimNote != nil:
+		content.Text = optionalText(*e.ClaimNote)
+		if e.Type == model.EventClaimReleased || e.Type == model.EventClaimExpired {
+			content.Result = optionalText(*e.ClaimResult)
+		}
+	}
+	return content
 }
 
 // describe keeps the text that someone wrote out of the summary.
