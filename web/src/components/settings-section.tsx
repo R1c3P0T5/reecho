@@ -1,8 +1,9 @@
-import type { ReactNode } from "react"
+import { type ReactNode, useId } from "react"
 
 type Props = {
   title: string
-  headingId: string
+  /** For a heading that takes the focus when an item of the section is gone. */
+  headingId?: string
   /** The button beside the title. */
   action?: ReactNode
   children: ReactNode
@@ -10,16 +11,17 @@ type Props = {
 
 /** A section of the settings of a user or a team. */
 export function SettingsSection({ title, headingId, action, children }: Props) {
+  const ownId = useId()
+  const id = headingId ?? ownId
   return (
     <section
-      aria-labelledby={headingId}
+      aria-labelledby={id}
       className="flex max-w-list flex-col gap-2 xl:max-w-none"
     >
       <div className="section-header">
         <h2
-          id={headingId}
-          // Takes the focus when an item of the section is gone.
-          tabIndex={-1}
+          id={id}
+          tabIndex={headingId ? -1 : undefined}
           className="font-medium outline-none"
         >
           {title}

@@ -4,6 +4,7 @@ import { OwnAgents } from "@/components/own-agents"
 import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
 import { RenameUser } from "@/components/rename-user"
+import { SettingsSection } from "@/components/settings-section"
 import { UntrustedText } from "@/components/untrusted-text"
 import { agentsHeadingId } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
@@ -16,11 +17,10 @@ export function UserSettings({ user, onRenamed }: Props) {
     <>
       <PageHeading>{text.userSettings}</PageHeading>
       <div className="page-main">
-        <section className="flex max-w-list flex-col gap-2 xl:max-w-none">
-          <div className="section-header">
-            <h2 className="font-medium">{text.account}</h2>
-            <RenameUser currentName={user.name} onRenamed={onRenamed} />
-          </div>
+        <SettingsSection
+          title={text.account}
+          action={<RenameUser currentName={user.name} onRenamed={onRenamed} />}
+        >
           <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1">
             <dt className="text-muted-foreground">{text.name}</dt>
             <dd className="wrap-anywhere">
@@ -29,7 +29,7 @@ export function UserSettings({ user, onRenamed }: Props) {
             <dt className="text-muted-foreground">{text.role}</dt>
             <dd>{user.is_admin ? text.administrator : text.user}</dd>
           </dl>
-        </section>
+        </SettingsSection>
         <OwnTeams teams={user.teams} />
         {user.teams.length > 0 && <OwnAgents user={user} />}
         <ChangePassword
