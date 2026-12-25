@@ -104,19 +104,94 @@ func writeWithoutSpans(prose *strings.Builder, paragraph string) {
 			prose.WriteString(paragraph[i:end])
 			i = end
 		case '`':
-			length := backtickRun(paragraph[i:])
-			// Each run leaves its list once, so that unclosed runs do not search the rest again.
-			for len(runs[length]) > 0 && runs[length][0] <= i {
-				runs[length] = runs[length][1:]
-			}
-			i += length
-			if len(runs[length]) > 0 {
-				i = runs[length][0] + length
-			}
+			i, _ = endOfCodeSpan(runs, i, backtickRun(paragraph[i:]))
 			prose.WriteByte(' ')
 		default:
 			prose.WriteByte(paragraph[i])
 			i++
+		}
+	}
+}
+
+// endOfCodeSpan is the position after the span that the run at start opens, or after the run when nothing closes it.
+func endOfCodeSpan(runs map[int][]int, start, length int) (end int, closed bool) {
+	// Each run leaves its list once, so that unclosed runs do not search the rest again.
+	for len(runs[length]) > 0 && runs[length][0] <= start {
+		runs[length] = runs[length][1:]
+	}
+	if len(runs[length]) > 0 {
+		return runs[length][0] + length, true
+	}
+	return start + length, false
+}
+
+// codeSpan is the part of a line inside a code span with its backticks.
+type codeSpan struct{ start, end int }
+
+// codeSpans returns, by the number of the line, the code spans in the lines of prose. One can go over several lines.
+func codeSpans(lines []string, prose []int) [][]codeSpan {
+	spans := make([][]codeSpan, len(lines))
+	for from := 0; from < len(prose); {
+		to := from + 1
+		for to < len(prose) && prose[to] == prose[to-1]+1 && !startsBlock(lines[prose[to]]) &&
+			!headingLine.MatchString(lines[prose[from]]) {
+			to++
+		}
+		first := prose[from]
+		markSpans(lines[first:prose[to-1]+1], spans[first:])
+		from = to
+	}
+	return spans
+}
+
+// skipCode returns the position after the span at i, or i outside of one, and the spans after it.
+func skipCode(code []codeSpan, i int) (rest []codeSpan, next int) {
+	for len(code) > 0 && code[0].end <= i {
+		code = code[1:]
+	}
+	if len(code) > 0 && code[0].start <= i {
+		return code[1:], code[0].end
+	}
+	return code, i
+}
+
+func startsBlock(line string) bool {
+	return strings.TrimSpace(line) == "" || headingLine.MatchString(line) || listItem.MatchString(strings.TrimLeft(line, " ")) ||
+		strings.HasPrefix(line, "|")
+}
+
+func markSpans(lines []string, spans [][]codeSpan) {
+	paragraph := strings.Join(lines, "\n")
+	runs := backtickRuns(paragraph)
+	line, lineStart := 0, 0
+	for i := 0; i < len(paragraph); {
+		switch paragraph[i] {
+		case '\\':
+			i += 2
+			continue
+		case '`':
+		default:
+			i++
+			continue
+		}
+		start := i
+		end, closed := endOfCodeSpan(runs, i, backtickRun(paragraph[i:]))
+		i = end
+		if !closed {
+			continue
+		}
+		for start >= lineStart+len(lines[line])+1 {
+			lineStart += len(lines[line]) + 1
+			line++
+		}
+		for {
+			lineEnd := lineStart + len(lines[line])
+			spans[line] = append(spans[line], codeSpan{start - lineStart, min(end, lineEnd) - lineStart})
+			if end <= lineEnd {
+				break
+			}
+			lineStart, line = lineEnd+1, line+1
+			start = lineStart
 		}
 	}
 }

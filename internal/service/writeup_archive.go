@@ -2,13 +2,14 @@ package service
 
 import (
 	"archive/zip"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"path"
-	"strconv"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -33,7 +34,8 @@ const (
 var ErrArchiveRunning = errors.New("an account can download one archive of writeups at a time")
 
 // WriteupArchive is a zip of the current writeups of a competition: a directory for each, with the text and the
-// pictures that it shows, and one document with those of the solved challenges. Close ends it.
+// pictures that it shows below the facts of its challenge, and one document with those of the solved challenges.
+// Close ends it.
 type WriteupArchive struct {
 	// Name is the handle of the competition, safe as a file name.
 	Name          string
@@ -56,9 +58,7 @@ func (s *Service) WriteupArchive(
 	ctx context.Context, actor Actor, competitionID string,
 ) (archive *WriteupArchive, err error) {
 	var competition model.Competition
-	var challenges []model.BoardChallenge
-	var writeups map[string]model.Writeup
-	pictures := map[string]map[string]storedPicture{}
+	var written []writtenChallenge
 	acquired := false
 	defer func() {
 		if acquired && archive == nil {
@@ -72,27 +72,53 @@ func (s *Service) WriteupArchive(
 		if acquired = s.archives.acquire(actor.user.ID, 1); !acquired {
 			return ErrArchiveRunning
 		}
-		if challenges, err = tx.Challenges(competitionID); err != nil {
-			return err
-		}
-		if writeups, err = tx.CurrentWriteups(competitionID); err != nil {
-			return err
-		}
-		for id := range writeups {
-			if pictures[id], err = teamPictures(tx, id); err != nil {
-				return err
-			}
-		}
-		return nil
+		written, err = writtenChallenges(tx, competitionID)
+		return err
 	})
 	if err != nil {
 		return nil, err
 	}
 	name := fileName(competition.Handle, "competition")
+	files, err := archivedFiles(ctx, name, competition.Name, written)
+	if err != nil {
+		return nil, err
+	}
 	return &WriteupArchive{
-		Name: name, service: s, userID: actor.user.ID, competitionID: competitionID,
-		files: archivedFiles(name, competition.Name, challenges, writeups, pictures),
+		Name: name, service: s, userID: actor.user.ID, competitionID: competitionID, files: files,
 	}, nil
+}
+
+// writtenChallenges returns those with a writeup, in the order of the board.
+func writtenChallenges(tx *store.Tx, competitionID string) (written []writtenChallenge, err error) {
+	challenges, err := tx.Challenges(competitionID)
+	if err != nil {
+		return nil, err
+	}
+	writeups, err := tx.CurrentWriteups(competitionID)
+	if err != nil {
+		return nil, err
+	}
+	for _, listed := range challenges {
+		writeup, ok := writeups[listed.ID]
+		if !ok {
+			continue
+		}
+		challenge := writtenChallenge{writeup: writeup}
+		if challenge.Challenge, err = tx.ChallengeWithoutFindings(listed.ID); err != nil {
+			return nil, err
+		}
+		if challenge.Flags, err = tx.Flags(listed.ID); err != nil {
+			return nil, err
+		}
+		if challenge.Pictures, err = tx.Pictures(listed.ID); err != nil {
+			return nil, err
+		}
+		if challenge.pictures, err = teamPictures(tx, listed.ID); err != nil {
+			return nil, err
+		}
+		written = append(written, challenge)
+	}
+	return written, nil
 }
 
 func (a *WriteupArchive) Close() { a.service.archives.release(a.userID) }
@@ -167,30 +193,41 @@ func teamPictures(tx *store.Tx, challengeID string) (map[string]storedPicture, e
 	return pictures, err
 }
 
-// archivedFiles keeps the order of the challenges, which is that of the board.
-func archivedFiles(
-	root, competition string, challenges []model.BoardChallenge,
-	writeups map[string]model.Writeup, pictures map[string]map[string]storedPicture,
-) []archivedFile {
-	var written []model.BoardChallenge
-	for _, challenge := range challenges {
-		if _, ok := writeups[challenge.ID]; ok {
-			written = append(written, challenge)
-		}
-	}
+// writtenChallenge is a challenge with a writeup. The challenge has its claims, flags and stored pictures.
+type writtenChallenge struct {
+	model.Challenge
+	writeup model.Writeup
+	// pictures are the files of the team that the writeup can show, by name.
+	pictures map[string]storedPicture
+}
 
-	paths := newDirectories(written)
-	var collected strings.Builder
-	collected.WriteString("# " + markdownLine(competition) + "\n")
-	var files []archivedFile
+// archivedFiles orders the challenges by category, those without one last, and keeps the order within each.
+func archivedFiles(
+	ctx context.Context, root, competition string, challenges []writtenChallenge,
+) (files []archivedFile, err error) {
+	challenges = slices.Clone(challenges)
+	slices.SortStableFunc(challenges, func(a, b writtenChallenge) int {
+		return cmp.Or(
+			cmp.Compare(min(len(b.Category), 1), min(len(a.Category), 1)),
+			strings.Compare(foldName(a.Category), foldName(b.Category)))
+	})
+
+	paths := newDirectories(challenges)
+	var collected []documentEntry
 	var newest time.Time
-	sections := 0
-	for _, challenge := range written {
-		writeup := writeups[challenge.ID]
+	for _, challenge := range challenges {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		writeup := challenge.writeup
 		directory := paths.add(challenge.Category, challenge.Name)
 		shown := newPictureFiles()
-		text, fromRoot := placePictures(writeup.Text, directory, pictures[challenge.ID], shown)
-		files = append(files, archivedFile{path: path.Join(root, directory, writeupName), at: *writeup.At, text: text})
+		description, descriptionFromRoot := descriptionMarkdown(challenge.Challenge, directory, shown)
+		text, fromRoot := placePictures(writeup.Text, directory, challenge.pictures, shown)
+		files = append(files, archivedFile{
+			path: path.Join(root, directory, writeupName), at: *writeup.At,
+			text: challengeDocument(competition, documentEntry{challenge.Challenge, description, text}),
+		})
 		for _, picture := range shown.files {
 			picture.path = path.Join(root, directory, picture.path)
 			files = append(files, picture)
@@ -199,15 +236,16 @@ func archivedFiles(
 			newest = *writeup.At
 		}
 		if challenge.State == model.StateSolved {
-			sections++
-			collected.WriteString(section(challenge, suffixLabels(fromRoot, strconv.Itoa(sections))))
+			collected = append(collected, documentEntry{challenge.Challenge, descriptionFromRoot, fromRoot})
 		}
 	}
-	if sections > 0 {
-		document := archivedFile{path: path.Join(root, collectedName), at: newest, text: collected.String()}
+	if len(collected) > 0 {
+		document := archivedFile{
+			path: path.Join(root, collectedName), at: newest, text: collectedDocument(competition, collected),
+		}
 		files = append([]archivedFile{document}, files...)
 	}
-	return files
+	return files, nil
 }
 
 // placePictures returns the text for its own directory and the same for the root, and adds the pictures that it
@@ -255,38 +293,6 @@ func (p *pictureFiles) add(picture storedPicture) string {
 	return name
 }
 
-// section is the part of one challenge in the collected document.
-func section(challenge model.BoardChallenge, text string) string {
-	section := "\n## " + markdownLine(challenge.Name) + "\n\n"
-	var facts []string
-	if challenge.Category != "" {
-		facts = append(facts, markdownLine(challenge.Category))
-	}
-	if challenge.Points != nil {
-		facts = append(facts, fmt.Sprintf("%d pts", *challenge.Points))
-	}
-	if len(facts) > 0 {
-		section += strings.Join(facts, " · ") + "\n\n"
-	}
-	return section + nestMarkdown(text, 3)
-}
-
-// markdownLine writes a name so that Markdown shows it as it is, without the characters that hide or reorder text.
-func markdownLine(name string) string {
-	var escaped strings.Builder
-	for _, r := range name {
-		if unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
-			continue
-		}
-		// The punctuation that can format a heading. A backslash before the rest would only clutter the source.
-		if strings.ContainsRune("\\`*_[]<>&~#", r) {
-			escaped.WriteByte('\\')
-		}
-		escaped.WriteRune(r)
-	}
-	return escaped.String()
-}
-
 type directories struct {
 	// taken holds the folded paths, because some file systems ignore case.
 	taken map[string]bool
@@ -295,7 +301,7 @@ type directories struct {
 }
 
 // newDirectories reserves the directory of each category, so that no challenge without one takes it.
-func newDirectories(challenges []model.BoardChallenge) directories {
+func newDirectories(challenges []writtenChallenge) directories {
 	d := directories{taken: map[string]bool{}, categories: map[string]string{}}
 	for _, challenge := range challenges {
 		if challenge.Category == "" {

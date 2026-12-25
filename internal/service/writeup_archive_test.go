@@ -45,21 +45,132 @@ func TestMissingPictureIsLeftOut(t *testing.T) {
 	}
 }
 
-func TestCollectedLabelsStayApart(t *testing.T) {
+func solved(name string, writeup string) writtenChallenge {
 	at := time.Now()
-	text := "![a][shot] [Shot] [shot][] see[^1]\n\n[shot]: heap.png\n[^1]: note"
-	challenges := []model.BoardChallenge{
-		{ChallengeSummary: model.ChallengeSummary{ID: "a", Name: "a", State: model.StateSolved}},
-		{ChallengeSummary: model.ChallengeSummary{ID: "b", Name: "b", State: model.StateSolved}},
+	return writtenChallenge{
+		Challenge: model.Challenge{
+			ChallengeSummary: model.ChallengeSummary{ID: name, Name: name, State: model.StateSolved},
+		},
+		writeup: model.Writeup{Text: writeup, At: &at},
 	}
-	writeups := map[string]model.Writeup{"a": {Text: text, At: &at}, "b": {Text: text, At: &at}}
-	collected := archivedFiles("ctf", "CTF", challenges, writeups, nil)[0].text
+}
+
+func collected(t *testing.T, challenges ...writtenChallenge) string {
+	t.Helper()
+	files, err := archivedFiles(t.Context(), "ctf", "CTF", challenges)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files[0].text
+}
+
+func TestCollectedLabelsStayApart(t *testing.T) {
+	text := "![a][shot] [Shot] [shot][] see[^1] [out]\n\n[shot]: heap.png\n[^1]: note\n\n1. > [out]: /x"
+	document := collected(t, solved("a", text), solved("b", text))
 	for _, n := range []string{"1", "2"} {
 		want := strings.NewReplacer("N", n).Replace(
-			"![a][shot-N] [Shot][Shot-N] [shot][shot-N] see[^1-N]\n\n[shot-N]: heap.png\n[^1-N]: note")
-		if !strings.Contains(collected, want) {
-			t.Errorf("the collected document lacks %q: %q", want, collected)
+			"![a][shot-N] [Shot][Shot-N] [shot][shot-N] see[^1-N] [out][out-N]\n\n[shot-N]: heap.png\n[^1-N]: note\n\n1. > [out-N]: /x")
+		if !strings.Contains(document, want) {
+			t.Errorf("the collected document lacks %q: %q", want, document)
 		}
+	}
+}
+
+func TestCollectedDocumentLayout(t *testing.T) {
+	loose, crypto := solved("a|b", "# Steps"), solved("RSA", "Factor it.")
+	crypto.Category, crypto.Author, crypto.Connection = "crypto", "kumo", "nc rsa.example 1337"
+	crypto.Points = new(int64(200))
+	crypto.Description = "Primes\r===\r\rTwo of them."
+	document := collected(t, loose, crypto)
+	want := `# CTF
+
+| Category | Challenge | Points | Solver |
+| --- | --- | ---: | --- |
+| crypto | [RSA](#reecho-1) | 200 |  |
+|  | [a\|b](#reecho-2) |  |  |
+
+## crypto
+
+<a id="reecho-1"></a>
+
+### RSA
+
+Author: kumo · 200 pts
+
+> #### Primes
+>
+> Two of them.
+>
+> ` + "```" + `
+> nc rsa.example 1337
+> ` + "```" + `
+
+Factor it.
+
+## Uncategorized
+
+<a id="reecho-2"></a>
+
+### a\|b
+
+#### Steps
+`
+	if document != want {
+		t.Errorf("the collected document is %q, want %q", document, want)
+	}
+}
+
+func TestTwoPicturesWithOneName(t *testing.T) {
+	challenge := solved("a", "![ours](heap.png)")
+	challenge.Description = "![theirs](/files/1/heap.png)"
+	challenge.Pictures = []model.ChallengePicture{{Address: "/files/1/heap.png", SHA256: "aa", Format: "png"}}
+	challenge.pictures = map[string]storedPicture{"heap.png": {name: "heap.png", hash: "bb", format: "png"}}
+	files, err := archivedFiles(t.Context(), "ctf", "CTF", []writtenChallenge{challenge})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pictures := map[string]string{}
+	for _, file := range files {
+		if file.picture != "" {
+			pictures[file.path] = file.picture
+		}
+	}
+	if len(pictures) != 2 || pictures["ctf/a/heap.png"] != "aa" || pictures["ctf/a/heap-2.png"] != "bb" {
+		t.Errorf("the archive holds the pictures %v", pictures)
+	}
+	for i, directory := range []string{"a/", ""} {
+		for _, want := range []string{"![theirs](" + directory + "heap.png)", "![ours](" + directory + "heap-2.png)"} {
+			if !strings.Contains(files[i].text, want) {
+				t.Errorf("%s lacks %s: %s", files[i].path, want, files[i].text)
+			}
+		}
+	}
+}
+
+func TestSolverOfChallenge(t *testing.T) {
+	by := func(name string) model.Actor { return model.Actor{User: model.UserIdentity{Name: name}} }
+	ended := time.Now()
+	challenge := model.Challenge{
+		ChallengeSummary: model.ChallengeSummary{State: model.StateSolved, Claims: []model.Claim{
+			{Actor: by("early"), EndedAt: new(ended.Add(-time.Hour))},
+			{Actor: by("last"), EndedAt: &ended},
+		}},
+		Flags: []model.Flag{
+			{Actor: by("wrong"), Status: model.FlagRejected},
+			{Actor: by("first"), Status: model.FlagAccepted},
+			{Actor: by("second"), Status: model.FlagAccepted},
+		},
+	}
+	if solver, _ := solverOf(challenge); solver.Name != "first" {
+		t.Errorf("with accepted flags the solver is %q", solver.Name)
+	}
+	challenge.Flags = challenge.Flags[:1]
+	if solver, _ := solverOf(challenge); solver.Name != "last" {
+		t.Errorf("without one the solver is %q", solver.Name)
+	}
+	challenge.State = model.StateOpen
+	if _, ok := solverOf(challenge); ok {
+		t.Error("an unsolved challenge has a solver")
 	}
 }
 
@@ -98,6 +209,8 @@ func TestPictureAddresses(t *testing.T) {
 		"`` ` ![x](<a b.png>) ``":             "`` ` ![x](<a b.png>) ``",
 		"\\![x](<a b.png>)":                   "\\![x](<a b.png>)",
 		"text\n\n    ![x](<a b.png>)":         "text\n\n    ![x](<a b.png>)",
+		"`a\n` ![x](<a b.png>) `":             "`a\n` ![x](new) `",
+		"`a\n![x](<a b.png>)`":                "`a\n![x](<a b.png>)`",
 		"~~~\n![x](<a b.png>)\n~~~":           "~~~\n![x](<a b.png>)\n~~~",
 		"- item\n\n    ![x](<a b.png>)":       "- item\n\n    ![x](new)",
 	} {

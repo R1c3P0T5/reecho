@@ -205,8 +205,13 @@ Earlier versions are kept, and `?version=N` reads one.
 `GET /api/v1/challenges/{challenge}/writeup/versions` lists who wrote each version and when, newest first, in pages with `before` and `limit`.
 
 `GET /api/v1/competitions/{competition}/writeups/archive` returns the zip, one at a time for each account.
-`category/challenge/README.md` in it holds each writeup, beside the team pictures that it shows.
-`writeups.md` joins the writeups of the solved challenges into one document, with their `#` headings below the names of the challenges.
+`category/challenge/README.md` in it holds each writeup, beside the pictures that it shows.
+`writeups.md` joins the writeups of the solved challenges into one document, by category, after a table of contents.
+In both, `#` is the competition, `##` the category and `###` the challenge, and the headings of the writeup come below.
+A solved challenge names who saved the first accepted flag, or else who worked on it last.
+Above the writeup stand the solver, the author and points, and a quote with the description and connection.
+HTML in the description becomes Markdown where it has such a form, else only its text stays.
+A picture of the description that the server has not stored is a link.
 
 ### Challenge versions
 
