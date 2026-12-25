@@ -889,7 +889,7 @@ func TestCredentialIsBoundToURL(t *testing.T) {
 	}
 	requests := first.Requests()
 	// Someone who can write the database, but has no key, points the row elsewhere.
-	queryStrings(t, path, "UPDATE ctfd_sources SET url = '"+other.URL+"' RETURNING url")
+	queryStrings(t, path, "UPDATE platform_connections SET url = '"+other.URL+"' RETURNING url")
 	synced, err := s.SyncCTFd(t.Context(), captain, competition.ID)
 	if err != nil || synced.LastFailure == nil || synced.LastFailure.Reason != model.CTFdKeyUnavailable {
 		t.Errorf("a sync of a row with another address gave %+v, %v", synced.LastFailure, err)

@@ -27,8 +27,8 @@ func (t *Tx) CTFdPictures(competitionID string) ([]PictureRecord, error) {
 		err := row.Scan(&p.CTFdID, &p.Address, &hash, &size, &p.Failures, &retryAt)
 		p.SHA256, p.Size, p.RetryAt = hash.String, size.Int64, timeOrNil(retryAt)
 		return err
-	}, `SELECT h.ctfd_id, p.address, p.sha256, p.size, p.failures, p.retry_at FROM challenge_pictures p
-		JOIN challenges h ON h.id = p.challenge_id WHERE h.competition_id = ? AND h.ctfd_id IS NOT NULL`, competitionID)
+	}, `SELECT h.external_id, p.address, p.sha256, p.size, p.failures, p.retry_at FROM challenge_pictures p
+		JOIN challenges h ON h.id = p.challenge_id WHERE h.competition_id = ? AND h.external_id IS NOT NULL`, competitionID)
 }
 
 // SavePicture never replaces a picture that is stored.

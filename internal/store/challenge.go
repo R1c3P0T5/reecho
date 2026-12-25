@@ -24,12 +24,12 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection,
 	` + stateColumn + `, ` + stateSinceColumn + `, h.state_note,
 	` + lastClaimEnd + `,
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
-	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
+	h.external_id, h.locked, h.external_id IS NOT NULL AND h.solved_on_platform, h.missing_on_platform_since`
 
 var selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.author, h.description, h.hints, h.version, r.at,
 		` + contentVersion + `,
 		(SELECT r.at ` + contentRevisions + ` ORDER BY r.version DESC LIMIT 1),
-		coalesce(h.ctfd_previous_url, ''), h.ctfd_previous_id, h.ctfd_id IS NULL AND h.ctfd_solved
+		coalesce(h.previous_platform_url, ''), h.previous_external_id, h.external_id IS NULL AND h.solved_on_platform
 	FROM challenges h
 	JOIN competitions c ON c.id = h.competition_id
 	JOIN challenge_revisions r ON r.challenge_id = h.id AND r.version = h.version `
@@ -42,7 +42,7 @@ func (t *Tx) CreateChallenge(c model.Challenge) (id string, err error) {
 	id = newID()
 	return id, t.exec(`INSERT INTO challenges
 		(id, competition_id, name, category, points, connection, state, state_since, state_note, version, description,
-			ctfd_id, ctfd_locked, ctfd_solved, hints, author)
+			external_id, locked, solved_on_platform, hints, author)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, c.CompetitionID, c.Name, c.Category, c.Points, c.Connection,
 		c.State, c.StateSince.Unix(), c.StateNote, c.Version, c.Description,
@@ -50,7 +50,7 @@ func (t *Tx) CreateChallenge(c model.Challenge) (id string, err error) {
 }
 
 // UpdateChallenge leaves the state and the CTFd ID as they are,
-// and also ctfd_solved of a challenge of the team, which is what its previous CTFd last reported.
+// and also solved_on_platform of a challenge of the team, which is what its previous CTFd last reported.
 func (t *Tx) UpdateChallenge(c model.Challenge) error {
 	hints, err := encodeHints(c.Hints)
 	if err != nil {
@@ -58,7 +58,7 @@ func (t *Tx) UpdateChallenge(c model.Challenge) error {
 	}
 	return t.exec(`UPDATE challenges
 		SET name = ?, category = ?, points = ?, connection = ?, version = ?, description = ?,
-			ctfd_locked = ?, ctfd_solved = iif(ctfd_id IS NULL, ctfd_solved, ?), ctfd_missing_since = ?,
+			locked = ?, solved_on_platform = iif(external_id IS NULL, solved_on_platform, ?), missing_on_platform_since = ?,
 			hints = ?, author = ? WHERE id = ?`,
 		c.Name, c.Category, c.Points, c.Connection, c.Version, c.Description,
 		c.Locked, c.SolvedOnCTFd, unixOrNull(c.MissingOnCTFdSince), hints, c.Author, c.ID)
@@ -84,13 +84,13 @@ func (t *Tx) DeleteChallenge(challengeID string) error {
 // UnlinkCTFdChallenges hands the challenges that the CTFd at the address managed to the team.
 func (t *Tx) UnlinkCTFdChallenges(competitionID, address string) error {
 	return t.exec(`UPDATE challenges
-		SET ctfd_previous_id = ctfd_id, ctfd_id = NULL, ctfd_locked = 0, ctfd_missing_since = NULL, ctfd_previous_url = ?
-		WHERE competition_id = ? AND ctfd_id IS NOT NULL`, address, competitionID)
+		SET previous_external_id = external_id, external_id = NULL, locked = 0, missing_on_platform_since = NULL, previous_platform_url = ?
+		WHERE competition_id = ? AND external_id IS NOT NULL`, address, competitionID)
 }
 
 // ClearPreviousCTFdID makes room for the challenge that CTFd manages under the ID from now on.
 func (t *Tx) ClearPreviousCTFdID(competitionID, ctfdID string) error {
-	return t.exec("UPDATE challenges SET ctfd_previous_id = NULL WHERE competition_id = ? AND ctfd_previous_id = ?",
+	return t.exec("UPDATE challenges SET previous_external_id = NULL WHERE competition_id = ? AND previous_external_id = ?",
 		competitionID, ctfdID)
 }
 
@@ -196,26 +196,26 @@ type ChallengeKey struct {
 func (t *Tx) ChallengeKeys(competitionID string) ([]ChallengeKey, error) {
 	return list(t, func(row scanner, k *ChallengeKey) error {
 		return row.Scan(&k.ID, &k.Name, &k.CTFdID, &k.PreviousCTFdURL, &k.PreviousCTFdID, &k.IsMissing)
-	}, `SELECT id, name, ctfd_id, coalesce(ctfd_previous_url, ''), ctfd_previous_id, ctfd_missing_since IS NOT NULL
+	}, `SELECT id, name, external_id, coalesce(previous_platform_url, ''), previous_external_id, missing_on_platform_since IS NOT NULL
 		FROM challenges WHERE competition_id = ? ORDER BY id`, competitionID)
 }
 
 func (t *Tx) ChallengeOfCTFd(competitionID, ctfdID string) (challenge model.Challenge, err error) {
-	query := selectChallenges + "WHERE h.competition_id = ?2 AND h.ctfd_id = ?3"
+	query := selectChallenges + "WHERE h.competition_id = ?2 AND h.external_id = ?3"
 	err = scanChallenge(t.row(query, t.now.Unix(), competitionID, ctfdID), &challenge)
 	return challenge, err
 }
 
 // LinkChallengeToCTFd makes CTFd the manager of the challenge.
 func (t *Tx) LinkChallengeToCTFd(challengeID, ctfdID string) error {
-	return t.exec(`UPDATE challenges SET ctfd_id = ?, ctfd_previous_url = NULL, ctfd_previous_id = NULL
+	return t.exec(`UPDATE challenges SET external_id = ?, previous_platform_url = NULL, previous_external_id = NULL
 		WHERE id = ?`, ctfdID, challengeID)
 }
 
 // UnlinkChallengeFromCTFd hands the challenge to the team without its ID, which another challenge has at the address.
 func (t *Tx) UnlinkChallengeFromCTFd(challengeID, address string) error {
 	return t.exec(`UPDATE challenges
-		SET ctfd_id = NULL, ctfd_locked = 0, ctfd_missing_since = NULL, ctfd_previous_url = ?
+		SET external_id = NULL, locked = 0, missing_on_platform_since = NULL, previous_platform_url = ?
 		WHERE id = ?`, address, challengeID)
 }
 

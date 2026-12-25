@@ -150,7 +150,7 @@ INSERT INTO challenge_revision_files VALUES ('challenge000', 2, 'attachment00', 
 		t.Fatal(err)
 	}
 
-	_, files := queryRows(t, db, `SELECT coalesce(ctfd_path, 'uploaded'), substr(name, 1, 5), not_stored_reason, removed
+	_, files := queryRows(t, db, `SELECT coalesce(external_path, 'uploaded'), substr(name, 1, 5), not_stored_reason, removed
 		FROM attachments ORDER BY 1`)
 	want := [][]any{
 		{"/files/0/old.zip", "old.z", "pending", int64(1)},
@@ -161,7 +161,7 @@ INSERT INTO challenge_revision_files VALUES ('challenge000', 2, 'attachment00', 
 	if !reflect.DeepEqual(files, want) {
 		t.Errorf("the migration made the files %v, want %v", files, want)
 	}
-	_, revisions := queryRows(t, db, `SELECT f.version, coalesce(a.ctfd_path, 'uploaded'), f.attachment_version
+	_, revisions := queryRows(t, db, `SELECT f.version, coalesce(a.external_path, 'uploaded'), f.attachment_version
 		FROM challenge_revision_files f JOIN attachments a ON a.id = f.attachment_id ORDER BY 1, 2`)
 	want = [][]any{
 		{int64(1), "/files/0/old.zip", nil},
