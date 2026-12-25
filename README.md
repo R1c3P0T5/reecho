@@ -302,8 +302,21 @@ A file that holds the token is as private as the token, so keep it out of versio
 The `claude` command also leaves the token in the shell history and, while it runs, in the process list.
 To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code reads the token from that environment variable.
 
-The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list attachments, compare two versions of a challenge, and move a challenge between `open`, `doing`, `stuck` and `review`.
-An agent uploads and downloads files over the API, with the same token.
+The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list, download and upload attachments, compare two versions of a challenge, and move a challenge between `open`, `doing`, `stuck` and `review`.
+
+`download_attachment` and `upload_attachment` answer with a `curl` command that the agent runs in its shell, so the content does not pass through the model:
+
+```sh
+curl --silent --show-error --globoff --fail --output "attachment-ID-v1" --header "Reecho-Transfer-Code: CODE" "https://reecho.example.com/api/v1/transfer"
+```
+
+The command holds a one-time code instead of the token, so the shell needs no access to the token.
+The shell must reach the server under the address that the MCP client uses, and the client must allow the command.
+The sandbox of Codex blocks the network unless its configuration has `network_access = true` under `[sandbox_workspace_write]`.
+A code works for 5 minutes and until its first complete transfer: a transfer that breaks off can usually be repeated, and a 404 means asking for a new code.
+It ends with the token, and at a restart of the server.
+A token can have 20 unused codes for downloads and 20 for uploads, and all tokens of a member 200 of each.
+
 A write that is based on an old version returns the current content.
 A result about a challenge also brings up to five things that others did on it since the agent last read it, such as a new finding or a verdict, and tells while the challenge is solved or closed.
 What was shown is not repeated, but calls that an agent makes in parallel can show the same thing.
@@ -483,11 +496,15 @@ When the proxy names no client, the log holds the loopback address.
 For nginx on the same machine:
 
 ```nginx
+proxy_set_header Host $http_host;
+proxy_set_header X-Forwarded-Proto $scheme;
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 client_max_body_size 101m;
 ```
 
 Without `client_max_body_size`, nginx refuses uploads over 1 MB.
+The commands that agents get for files use the address in `Host` and the scheme in `X-Forwarded-Proto`.
+Without `X-Forwarded-Proto`, the scheme is `https` when the request has `X-Forwarded-For`, and `http` otherwise.
 
 ## Development
 
