@@ -24,8 +24,8 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   dropHint: (limit) =>
     `也可以把檔案拖到這裡，每個最大 ${limit}。同名檔案會成為新版本。`,
   dropNow: {
-    challenge: "放開以上傳到題目檔案。",
-    team: (limit) => `放開以上傳到團隊檔案，每個最大 ${limit}。`,
+    challenge: "放開即可上傳到題目檔案。",
+    team: (limit) => `放開即可上傳到團隊檔案，每個最大 ${limit}。`,
   },
   addsVersion: "將成為同名檔案的新版本。",
   waiting: "等待中",
@@ -57,12 +57,13 @@ export const attachmentsZhTW: typeof attachmentsEn = {
       "這道題目目前的 writeup 引用了這個檔案，請先從 writeup 移除。",
     organizer_file_not_deletable: "主辦方的檔案無法刪除。",
     too_many_attachment_versions: `這道題目的檔案版本已達上限 ${maxAttachmentVersions} 個。`,
-    too_many_uploads: `你的帳號已有 ${maxUploadsOfUser} 個上傳正在進行（其他分頁或用戶端）。請等其中一個完成再重試。`,
+    too_many_uploads: `你的帳號已有 ${maxUploadsOfUser} 個檔案正在上傳（其他分頁或用戶端）。請等其中一個完成再重試。`,
     invalid_attachment_name: `無法儲存這個檔名。請使用 1 到 ${maxAttachmentNameLength} 個字元，不含斜線、反斜線、換行或控制字元。`,
     request_timeout: "上傳停滯或超過一小時，請重試。",
     bad_request: "上傳的內容不完整，請重試。",
     unauthenticated: "登入已失效。請重新登入後再試。",
-    internal_server_error: "伺服器無法儲存檔案。請重試，或請管理員查看日誌。",
+    internal_server_error:
+      "伺服器無法儲存檔案。請重試，或請系統管理員查看日誌。",
   },
   download: "下載",
   deleteNamed: (name) => `刪除 ${name}`,
@@ -98,7 +99,7 @@ export const attachmentsZhTW: typeof attachmentsEn = {
       download_failed: "下載失敗",
     },
     sync: {
-      before: "和 CTFd ",
+      before: "與 CTFd ",
       link: "同步",
       after: "可下載尚未下載或下載失敗的檔案。",
     },
