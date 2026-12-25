@@ -1,4 +1,4 @@
-import { SettingsIcon, TrophyIcon } from "lucide-react"
+import { PlusIcon, SettingsIcon, TrophyIcon } from "lucide-react"
 import { NavLink } from "react-router"
 
 import type { Competition, Membership } from "@/api"
@@ -11,9 +11,10 @@ import { useText } from "@/i18n/language"
 type Props = {
   teams: Membership[]
   competitions: Competition[]
+  onNewTeam: () => void
 }
 
-export function MainNavigation({ teams, competitions }: Props) {
+export function MainNavigation({ teams, competitions, onNewTeam }: Props) {
   const text = useText()
   return (
     <nav
@@ -34,15 +35,20 @@ export function MainNavigation({ teams, competitions }: Props) {
           </ul>
           <SidebarCompetitions competitions={competitions} teams={teams} />
         </div>
-        {teams.length > 0 && (
-          <SidebarSection title={text.teams}>
-            {teams.map((team) => (
-              <li key={team.id}>
-                <TeamSidebarItem team={team} />
-              </li>
-            ))}
-          </SidebarSection>
-        )}
+        <SidebarSection title={text.teams}>
+          {teams.map((team) => (
+            <li key={team.id}>
+              <TeamSidebarItem team={team} />
+            </li>
+          ))}
+          <li>
+            <SidebarItem
+              icon={<PlusIcon />}
+              label={text.newTeam}
+              render={<button type="button" onClick={onNewTeam} />}
+            />
+          </li>
+        </SidebarSection>
       </div>
       <ul className="mt-auto shrink-0">
         <li>
