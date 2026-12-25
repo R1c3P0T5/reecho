@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router"
 
 import type { User } from "@/api"
 import { AccountPage } from "@/components/account-page"
-import { AgentsPage } from "@/components/agents-page"
+import { ApiTokensPage } from "@/components/api-tokens-page"
 import { Board } from "@/components/board"
 import { BoardPages } from "@/components/board-pages"
 import { ChallengePage } from "@/components/challenge-page"
@@ -121,7 +121,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                   />
                   <Route
                     path="settings/agents"
-                    element={<AgentsPage user={user} />}
+                    element={<ApiTokensPage user={user} />}
                   />
                   <Route
                     path="settings/system/log"

@@ -34,7 +34,7 @@ import { seenVersion, seenVersionKey } from "@/seen-version"
 import { sessionUser } from "@/session-user"
 import { loadSystemEvents } from "@/system-events"
 import { loadTeamActivity } from "@/team-activity"
-import { getAgentsOfTeams, getTeamAgents } from "@/team-agents"
+import { getApiTokensOfTeams, getTeamApiTokens } from "@/team-api-tokens"
 import { isSameHandle } from "@/team-handle"
 
 type PageRequests = (
@@ -50,7 +50,7 @@ const requestsByPath: Record<string, PageRequests> = {
     Promise.all(teams.map(({ id }) => page.request(getCompetitions, id))),
   "/settings/agents": async (page, _, { teams }) => {
     if (teams.length === 0) return
-    await page.request(getAgentsOfTeams, teams.map(({ id }) => id).join(" "))
+    await page.request(getApiTokensOfTeams, teams.map(({ id }) => id).join(" "))
   },
   "/settings/system/log": async (page, _, { is_admin }) => {
     if (is_admin) await page.request(loadSystemEvents, undefined)
@@ -61,7 +61,7 @@ const requestsByPath: Record<string, PageRequests> = {
     const requests: Promise<unknown>[] = [page.request(getTeam, team.id)]
     if (team.role === "captain") {
       requests.push(page.request(getInvites, team.id))
-      requests.push(page.request(getTeamAgents, team.id))
+      requests.push(page.request(getTeamApiTokens, team.id))
     }
     await Promise.all(requests)
   },

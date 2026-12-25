@@ -6,7 +6,7 @@ import { ChangePassword } from "@/components/change-password"
 import { OwnSessions } from "@/components/own-sessions"
 import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
-import { agentsHeadingId } from "@/hooks/use-item-to-focus"
+import { apiTokensHeadingId } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
 type Props = { user: User; onRenamed: (user: User) => void }
@@ -23,9 +23,9 @@ export function AccountPage({ user, onRenamed }: Props) {
         <OwnTeams teams={user.teams} />
         <ChangePassword
           userName={user.name}
-          agentListPath={
+          apiTokenListPath={
             user.teams.length > 0
-              ? `/settings/agents#${agentsHeadingId}`
+              ? `/settings/agents#${apiTokensHeadingId}`
               : undefined
           }
           onChanged={() => setPasswordChanges((count) => count + 1)}

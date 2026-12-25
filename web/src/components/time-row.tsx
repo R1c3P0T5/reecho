@@ -20,7 +20,7 @@ export function TimeRow({ label, lineCount, children }: Props) {
   const { x, present, ticks } = useTimeScale()
   return (
     <>
-      <div className="sticky left-0 z-10 bg-background in-data-nested:py-1 py-2 pr-3 leading-6 group-has-data-agents-toggle/rows:pl-6">
+      <div className="sticky left-0 z-10 bg-background in-data-nested:py-1 py-2 pr-3 leading-6 group-has-data-clients-toggle/rows:pl-6">
         {label}
       </div>
       <div className="relative in-data-nested:py-0.5 py-1.5">

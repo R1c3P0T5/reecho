@@ -80,12 +80,12 @@ export function claimsByMember(claims: Claim[]) {
     return {
       user: ofMember[0].actor.user,
       own: ofMember.filter(({ actor }) => !actor.agent),
-      agents: claimsByAgent(ofMember),
+      agents: claimsByClient(ofMember),
     }
   })
 }
 
-function claimsByAgent(claims: Claim[]) {
+function claimsByClient(claims: Claim[]) {
   const agents = new Map(
     claims.flatMap(({ actor: { agent } }) => (agent ? [[agent.id, agent]] : []))
   )

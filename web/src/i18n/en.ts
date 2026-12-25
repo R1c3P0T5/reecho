@@ -1,7 +1,7 @@
 import {
   type Challenge,
   type CTFdSyncResult,
-  maxAgentsOfMember,
+  maxApiTokensOfMember,
   maxCommentBytes,
   maxDescriptionBytes,
   maxFindingBodyBytes,
@@ -67,7 +67,7 @@ export const en = {
     version_conflict:
       "Someone else has changed this. Copy what you want to keep, then close this and open it again.",
     invalid_agent_expiry: "The token must expire in the future.",
-    agent_limit_reached: `You already have ${maxAgentsOfMember} active agent tokens in this team. Revoke one first.`,
+    agent_limit_reached: `You already have ${maxApiTokensOfMember} active agent tokens in this team. Revoke one first.`,
     competition_not_found: "The team no longer has this competition.",
     invalid_team_size: "Enter a whole number from 1 to 10000.",
     invalid_weight: "Enter a number from 0 to 100 with at most two decimals.",
@@ -206,8 +206,8 @@ export const en = {
     "You log in with this name. Everything you did will show the new one, and others can take the old one.",
   changePassword: "Change password",
   passwordChangeEffect: "Changing it logs you out everywhere else.",
-  agentTokensKept: "Agent tokens keep working.",
-  reviewAgentTokens: "Review agent tokens",
+  apiTokensKept: "Agent tokens keep working.",
+  reviewApiTokens: "Review agent tokens",
   passwordChanged: "Password changed. You are logged out everywhere else.",
   close: "Close",
   menu: "Menu",
@@ -220,8 +220,8 @@ export const en = {
   settings: "Settings",
   settingsGroups: { personal: "Personal", system: "System" },
   preferences: "Preferences",
-  agentsPage: "Agents",
-  agentsNeedTeam: "Agents need a team.",
+  apiTokensPage: "Agents",
+  apiTokensNeedTeam: "Agents need a team.",
   mainNavigation: "Main",
   pageNotFound: {
     title: "Page not found",
@@ -624,33 +624,33 @@ export const en = {
     consequence: "Its link stops working. Members who already joined stay.",
   },
   agents: "Agent tokens",
-  noOwnAgents:
+  noOwnApiTokens:
     "No agent tokens. An agent works in one team for you, with a token of its own.",
-  teamAgentsHint:
+  teamApiTokensHint:
     "AI agents of members work in this team with these tokens. Members create their own in their settings.",
-  noTeamAgents: "No member has an agent token for this team.",
-  agentOwner: (owner: string) => `Owner: ${owner}`,
-  newAgent: "New agent token",
-  agentName: "Agent name",
-  agentNameMissing: "Enter an agent name.",
+  noTeamApiTokens: "No member has an agent token for this team.",
+  tokenOwner: (owner: string) => `Owner: ${owner}`,
+  newApiToken: "New agent token",
+  tokenName: "Agent name",
+  tokenNameMissing: "Enter an agent name.",
   team: "Team",
-  agentCompetition: "Competition",
+  tokenCompetition: "Competition",
   loadingCompetitions:
     "Loading competitions. Until then the token covers all of them.",
   competitionsNotLoaded:
     "Could not load the competitions, so the token can only cover all of them.",
   everyCompetition: "All competitions",
   deletedCompetition: "Limited to a deleted competition",
-  agentAccess: "Access",
+  tokenAccess: "Access",
   readAndWrite: "Read and write",
   readOnly: "Read-only",
-  agentLifetime: "Expires after",
+  tokenLifetime: "Expires after",
   neverExpires: "Does not expire",
   expired: "Expired",
   lastUsed: "Last used",
   neverUsed: "Never used",
   created: "Created",
-  agentCreated: {
+  tokenCreated: {
     title: "Agent token created",
     detail:
       "Copy the token now: it cannot be shown again. Anyone who has it can act for you in the team.",
@@ -662,7 +662,7 @@ export const en = {
   },
   revoke: "Revoke",
   revoking: "Revoking",
-  revokeAgent: {
+  revokeApiToken: {
     title: "Revoke this agent token?",
     consequence:
       "The agent loses access at once, and its active claims end. What it wrote stays.",
@@ -1035,7 +1035,7 @@ export const en = {
   workingNow: "Working now",
   moreWorking: (count: number) => `+${count} more working`,
   stuckFor: (age: string) => `Stuck for ${age}`,
-  agentsAtWork: (names: string) => `Agent: ${names}`,
+  clientsAtWork: (names: string) => `Agent: ${names}`,
   ownChallenges: "Your challenges",
   unclaimed: "Unclaimed",
   flagToCheck: "Flag to check",
@@ -1193,7 +1193,7 @@ export const en = {
     noUnclaimed: "No unclaimed challenges.",
     workingMembers: (working: number, members: number) =>
       `${working} of ${members} working`,
-    workingAgents: (count: number) =>
+    workingClients: (count: number) =>
       `${count} ${count === 1 ? "agent" : "agents"} working`,
     workTimeline: "Work timeline",
     idle: (age: string) => `idle for ${age}`,

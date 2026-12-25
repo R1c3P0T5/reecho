@@ -1,5 +1,5 @@
 import {
-  maxAgentsOfMember,
+  maxApiTokensOfMember,
   maxCommentBytes,
   maxDescriptionBytes,
   maxFindingBodyBytes,
@@ -63,7 +63,7 @@ export const zhTW: Text = {
     version_conflict:
       "已有其他人變更過內容。請複製要保留的文字，關閉後再重新開啟。",
     invalid_agent_expiry: "Token 的到期時間必須晚於現在。",
-    agent_limit_reached: `你在這個團隊中已有 ${maxAgentsOfMember} 個有效的 agent token，請先撤銷一個。`,
+    agent_limit_reached: `你在這個團隊中已有 ${maxApiTokensOfMember} 個有效的 agent token，請先撤銷一個。`,
     competition_not_found: "團隊中已沒有這場比賽。",
     invalid_team_size: "請輸入 1 到 10000 的整數。",
     invalid_weight: "請輸入 0 到 100 的數字，最多兩位小數。",
@@ -184,8 +184,8 @@ export const zhTW: Text = {
     "你用這個名稱登入。變更後，你做過的事都會顯示新名稱，其他人可以使用舊名稱。",
   changePassword: "變更密碼",
   passwordChangeEffect: "變更後，其他地方的登入將會失效。",
-  agentTokensKept: "Agent token 仍然有效。",
-  reviewAgentTokens: "查看 agent token",
+  apiTokensKept: "Agent token 仍然有效。",
+  reviewApiTokens: "查看 agent token",
   passwordChanged: "密碼已變更，其他地方的登入已失效。",
   close: "關閉",
   menu: "選單",
@@ -198,8 +198,8 @@ export const zhTW: Text = {
   settings: "設定",
   settingsGroups: { personal: "個人", system: "系統" },
   preferences: "偏好設定",
-  agentsPage: "Agent",
-  agentsNeedTeam: "需要加入團隊才能使用 agent。",
+  apiTokensPage: "Agent",
+  apiTokensNeedTeam: "需要加入團隊才能使用 agent。",
   mainNavigation: "主要導覽",
   pageNotFound: {
     title: "找不到頁面",
@@ -566,31 +566,31 @@ export const zhTW: Text = {
     consequence: "連結會失效，已加入的成員不受影響。",
   },
   agents: "Agent token",
-  noOwnAgents:
+  noOwnApiTokens:
     "還沒有 agent token。每個 agent 用自己的 token，在一個團隊中代表你工作。",
-  teamAgentsHint:
+  teamApiTokensHint:
     "成員的 AI agent 用這些 token 在這個團隊中工作。每個成員在自己的設定中建立。",
-  noTeamAgents: "還沒有成員為這個團隊建立 agent token。",
-  agentOwner: (owner) => `擁有者：${owner}`,
-  newAgent: "新增 agent token",
-  agentName: "Agent 名稱",
-  agentNameMissing: "請輸入 agent 名稱。",
+  noTeamApiTokens: "還沒有成員為這個團隊建立 agent token。",
+  tokenOwner: (owner) => `擁有者：${owner}`,
+  newApiToken: "新增 agent token",
+  tokenName: "Agent 名稱",
+  tokenNameMissing: "請輸入 agent 名稱。",
   team: "團隊",
-  agentCompetition: "比賽",
+  tokenCompetition: "比賽",
   loadingCompetitions: "正在載入比賽，載入前 token 適用於所有比賽。",
   competitionsNotLoaded: "無法載入比賽，目前只能建立適用於所有比賽的 token。",
   everyCompetition: "所有比賽",
   deletedCompetition: "僅限已刪除的比賽",
-  agentAccess: "權限",
+  tokenAccess: "權限",
   readAndWrite: "可讀寫",
   readOnly: "唯讀",
-  agentLifetime: "有效期限",
+  tokenLifetime: "有效期限",
   neverExpires: "不會到期",
   expired: "已到期",
   lastUsed: "上次使用",
   neverUsed: "從未使用",
   created: "建立時間",
-  agentCreated: {
+  tokenCreated: {
     title: "Agent token 已建立",
     detail:
       "請現在複製 token，之後無法再次顯示。拿到 token 的人都能在團隊中以你的名義行動。",
@@ -602,7 +602,7 @@ export const zhTW: Text = {
   },
   revoke: "撤銷",
   revoking: "撤銷中",
-  revokeAgent: {
+  revokeApiToken: {
     title: "撤銷這個 agent token？",
     consequence:
       "這個 agent 會立即失去存取權，它進行中的處理也會結束。它寫過的內容會保留。",
@@ -949,7 +949,7 @@ export const zhTW: Text = {
   workingNow: "正在處理",
   moreWorking: (count) => `另有 ${count} 人正在處理`,
   stuckFor: (age) => `卡住 ${age}`,
-  agentsAtWork: (names) => `Agent：${names}`,
+  clientsAtWork: (names) => `Agent：${names}`,
   ownChallenges: "你的題目",
   unclaimed: "無人處理",
   flagToCheck: "有 flag 待確認",
@@ -1096,7 +1096,7 @@ export const zhTW: Text = {
     unclaimedFor: "無人處理已",
     noUnclaimed: "沒有無人處理的題目。",
     workingMembers: (working, members) => `${members} 人中 ${working} 人處理中`,
-    workingAgents: (count) => `${count} 個 agent 處理中`,
+    workingClients: (count) => `${count} 個 agent 處理中`,
     workTimeline: "分工時間軸",
     idle: (age) => `閒置 ${age}`,
     noActivity: "尚無動態",

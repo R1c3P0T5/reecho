@@ -3,7 +3,7 @@ import { BotIcon } from "lucide-react"
 import { ActorLabel } from "@/components/actor-label"
 
 /** The name of an agent on a branch of the line that starts at its owner. */
-export function AgentLabel({ name }: { name: string }) {
+export function ClientLabel({ name }: { name: string }) {
   return (
     <>
       <span className="absolute inset-y-0 left-(--branch-left) border-input border-l group-last/agent:hidden" />

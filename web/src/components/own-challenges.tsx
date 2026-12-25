@@ -39,7 +39,7 @@ export function OwnChallenges({ challenges, userId }: Props) {
   return (
     <SidebarSection title={text.ownChallenges}>
       {own.map(({ challenge: { id, name, state }, claims }) => {
-        const work = describeAgentWork(claims, text)
+        const work = describeClientWork(claims, text)
         return (
           <li key={id}>
             <SidebarItem
@@ -65,8 +65,8 @@ export function OwnChallenges({ challenges, userId }: Props) {
 }
 
 /** Names the agents where the member does not work on the challenge as well. */
-function describeAgentWork(claims: Claim[], text: Text) {
+function describeClientWork(claims: Claim[], text: Text) {
   const agents = claims.flatMap(({ actor: { agent } }) => agent?.name ?? [])
   if (agents.length === 0 || agents.length < claims.length) return
-  return text.agentsAtWork(agents.join(text.listSeparator))
+  return text.clientsAtWork(agents.join(text.listSeparator))
 }

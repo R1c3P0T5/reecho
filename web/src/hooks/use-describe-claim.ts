@@ -14,7 +14,7 @@ export function useDescribeClaim() {
   return ({
     title,
     state,
-    agentName,
+    tokenName,
     details,
     start,
     end,
@@ -28,7 +28,7 @@ export function useDescribeClaim() {
     const time = isRunning
       ? text.runningClaim(from, length)
       : text.endedClaim(from, length)
-    const agent = agentName ? text.agent(agentName) : ""
+    const agent = tokenName ? text.agent(tokenName) : ""
     // The state colors only work that runs.
     return [title, isRunning ? states[state] : "", agent, time, ...details]
       .filter(Boolean)

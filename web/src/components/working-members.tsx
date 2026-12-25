@@ -2,9 +2,9 @@ import type { ReactNode, Ref } from "react"
 
 import type { Claim } from "@/api"
 import { claimsByMember } from "@/claims"
-import { AgentLabel } from "@/components/agent-label"
 import { BranchStart } from "@/components/branch-start"
 import { ClaimItem } from "@/components/claim-item"
+import { ClientLabel } from "@/components/client-label"
 import { MemberLabel } from "@/components/member-label"
 import { useViewer } from "@/hooks/use-viewer"
 
@@ -41,7 +41,10 @@ export function WorkingMembers({ claims, ownItem, ownActions }: Props) {
             <ul>
               {agents.map(({ id, name, claims: [claim] }) => (
                 <li key={id} className="group/agent relative pt-1 pl-5">
-                  <ClaimItem label={<AgentLabel name={name} />} claim={claim} />
+                  <ClaimItem
+                    label={<ClientLabel name={name} />}
+                    claim={claim}
+                  />
                 </li>
               ))}
             </ul>

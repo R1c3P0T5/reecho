@@ -1,25 +1,27 @@
-import { AgentItem } from "@/components/agent-item"
+import { ApiTokenItem } from "@/components/api-token-item"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { SettingsSection } from "@/components/settings-section"
 import { WhenLoaded } from "@/components/when-loaded"
-import { agentsHeadingId } from "@/hooks/use-item-to-focus"
+import { apiTokensHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
-import { getTeamAgents, teamAgentEvents } from "@/team-agents"
+import { getTeamApiTokens, teamApiTokenEvents } from "@/team-api-tokens"
 
 /** Shows a captain the agents of every member. */
-export function TeamAgents({ teamId }: { teamId: string }) {
+export function TeamApiTokens({ teamId }: { teamId: string }) {
   const text = useText()
   const { loaded, refreshFailure, reload, refresh, retry } = useLoaded(
-    getTeamAgents,
+    getTeamApiTokens,
     teamId
   )
-  useTeamEvents(teamId, teamAgentEvents, refresh)
+  useTeamEvents(teamId, teamApiTokenEvents, refresh)
 
   return (
-    <SettingsSection title={text.agents} headingId={agentsHeadingId}>
-      <p className="text-pretty text-muted-foreground">{text.teamAgentsHint}</p>
+    <SettingsSection title={text.agents} headingId={apiTokensHeadingId}>
+      <p className="text-pretty text-muted-foreground">
+        {text.teamApiTokensHint}
+      </p>
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
       )}
@@ -27,11 +29,11 @@ export function TeamAgents({ teamId }: { teamId: string }) {
         {({ agents, competitions }) =>
           agents.length > 0 ? (
             <ul className="divide-y border-y">
-              {agents.map((agent) => (
-                <AgentItem
-                  key={agent.id}
-                  agent={agent}
-                  owner={agent.owner.name}
+              {agents.map((token) => (
+                <ApiTokenItem
+                  key={token.id}
+                  token={token}
+                  owner={token.owner.name}
                   competitions={competitions}
                   onRevoked={reload}
                 />
@@ -39,7 +41,7 @@ export function TeamAgents({ teamId }: { teamId: string }) {
             </ul>
           ) : (
             <p className="text-pretty text-muted-foreground">
-              {text.noTeamAgents}
+              {text.noTeamApiTokens}
             </p>
           )
         }

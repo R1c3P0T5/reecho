@@ -43,7 +43,7 @@ export function ClaimBlock({
   isTabStop,
 }: Props) {
   const { x, present, until, width: rowWidth } = useTimeScale()
-  const { claim, end, isRunning, state, title, agentName, elementId } = timed
+  const { claim, end, isRunning, state, title, tokenName, elementId } = timed
   const describe = useDescribeClaim()
   const text = useText()
   const isTitledInside = !isTitledOutside && width >= leastTitledWidth
@@ -79,7 +79,7 @@ export function ClaimBlock({
               className={cn(
                 "absolute inset-0 rounded-[inherit]",
                 stateColor[state],
-                agentName && "border border-current"
+                tokenName && "border border-current"
               )}
             >
               <span
@@ -111,7 +111,7 @@ export function ClaimBlock({
             maxWidth: rowWidth - left - width - 6,
           }}
         >
-          {agentName && (
+          {tokenName && (
             <BotIcon
               className="mt-1.25 size-3.5 shrink-0 text-muted-foreground"
               aria-hidden="true"

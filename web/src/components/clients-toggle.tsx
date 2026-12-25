@@ -12,7 +12,7 @@ type Props = {
 }
 
 /** Covers the label of the owner, so that a finger hits it. */
-export function AgentsToggle({
+export function ClientsToggle({
   ownerName,
   count,
   isExpanded,
@@ -32,7 +32,7 @@ export function AgentsToggle({
       )}
       <button
         type="button"
-        data-agents-toggle
+        data-clients-toggle
         aria-expanded={isExpanded}
         aria-label={text.agentsOf(visibleText(ownerName), count)}
         onClick={onToggle}

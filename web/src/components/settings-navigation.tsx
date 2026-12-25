@@ -45,7 +45,7 @@ export function SettingsNavigation({
         <li>
           <SidebarItem
             Icon={BotIcon}
-            label={text.agentsPage}
+            label={text.apiTokensPage}
             render={<NavLink to="/settings/agents" />}
           />
         </li>

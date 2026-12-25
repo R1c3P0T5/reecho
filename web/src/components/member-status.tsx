@@ -6,14 +6,14 @@ import { useLanguage, useText } from "@/i18n/language"
 type Props = {
   memberId: string
   lastActivityAt: number | null
-  workingAgents: number
+  workingClients: number
 }
 
 /** Tells how long a member without a running claim is idle, or that they left the team. */
 export function MemberStatus({
   memberId,
   lastActivityAt,
-  workingAgents,
+  workingClients,
 }: Props) {
   const text = useText()
   const isMember = useMemberNames().has(memberId)
@@ -21,8 +21,8 @@ export function MemberStatus({
   return (
     <>
       <IdleTime lastActivityAt={lastActivityAt} />
-      {workingAgents > 0 &&
-        text.listSeparator + text.dashboard.workingAgents(workingAgents)}
+      {workingClients > 0 &&
+        text.listSeparator + text.dashboard.workingClients(workingClients)}
     </>
   )
 }

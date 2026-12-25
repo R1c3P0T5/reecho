@@ -59,7 +59,7 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
           (claim) => timedClaim(claim).end
         )
       : members
-  const agentCounts = new Map(
+  const clientCounts = new Map(
     members.map(({ user, agents }) => [user.id, agents.length])
   )
 
@@ -88,7 +88,7 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
             key={user.id}
             name={user.name}
             claims={own.map(timedClaim)}
-            agentCount={agentCounts.get(user.id)}
+            clientCount={clientCounts.get(user.id)}
             agents={agents.map((agent) => ({
               ...agent,
               claims: agent.claims.map(timedClaim),
