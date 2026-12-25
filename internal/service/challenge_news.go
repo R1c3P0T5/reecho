@@ -10,7 +10,8 @@ import (
 // newsTypes are the events that can change what a client does next on the challenge.
 var newsTypes = []model.EventType{
 	model.EventChallengeUpdated, model.EventChallengeMoved, model.EventHintsUnlocked, model.EventAttachmentAdded,
-	model.EventFindingAdded, model.EventFindingEdited, model.EventFindingJudged, model.EventVerdictUndone,
+	model.EventAttachmentDeleted, model.EventAttachmentRestored, model.EventFindingAdded, model.EventFindingEdited,
+	model.EventFindingJudged, model.EventVerdictUndone,
 	model.EventCommented, model.EventFlagJudged,
 	model.EventAnnouncementAdded, model.EventAnnouncementEdited, model.EventAnnouncementDeleted,
 }

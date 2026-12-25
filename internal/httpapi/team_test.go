@@ -101,6 +101,8 @@ var teamRoutes = []struct {
 	{route: "POST /challenges/{challenge}/attachments", body: uploadForm("solve.py", "print(1)", "")},
 	{route: "GET /attachments/{attachment}/versions/{version}"},
 	{route: "GET /attachments/{attachment}/versions/{version}/image"},
+	{route: "DELETE /attachments/{attachment}", noClients: true},
+	{route: "POST /attachments/{attachment}/restore", noClients: true},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},

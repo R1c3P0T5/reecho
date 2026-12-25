@@ -161,6 +161,11 @@ func describe(e model.Event) (summary, text string) {
 		return describeFlagJudgment(e), ""
 	case model.EventAttachmentAdded:
 		return fmt.Sprintf("added version %v of a file to the challenge", e.Data["version"]), name
+	case model.EventAttachmentDeleted:
+		return fmt.Sprintf("deleted a file of the team, %v versions, %v bytes in the last one",
+			e.Data["versions"], e.Data["size"]), name
+	case model.EventAttachmentRestored:
+		return "restored a deleted file of the team", name
 	case model.EventWriteupUpdated:
 		return fmt.Sprintf("wrote version %v of the writeup", e.Data["version"]), ""
 	case model.EventWriteupAuthorChanged:

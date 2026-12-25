@@ -200,19 +200,21 @@ func TestPictureAddresses(t *testing.T) {
 		return "new", named
 	}
 	for text, want := range map[string]string{
-		"![x](<a b.png>)":                     "![x](new)",
-		"![heap [1]](<a b.png>)":              "![heap [1]](new)",
-		"[note]: a%20b.png shows the heap":    "[note]: a%20b.png shows the heap",
-		"![x](a%20b.png \"title\")":           "![x](new \"title\")",
-		"![x](<a&#32;b.png>) ![y](a%20b.png)": "![x](new) ![y](new)",
-		"[shot]: <./a b.png>":                 "[shot]: new",
-		"`` ` ![x](<a b.png>) ``":             "`` ` ![x](<a b.png>) ``",
-		"\\![x](<a b.png>)":                   "\\![x](<a b.png>)",
-		"text\n\n    ![x](<a b.png>)":         "text\n\n    ![x](<a b.png>)",
-		"`a\n` ![x](<a b.png>) `":             "`a\n` ![x](new) `",
-		"`a\n![x](<a b.png>)`":                "`a\n![x](<a b.png>)`",
-		"~~~\n![x](<a b.png>)\n~~~":           "~~~\n![x](<a b.png>)\n~~~",
-		"- item\n\n    ![x](<a b.png>)":       "- item\n\n    ![x](new)",
+		"![x](<a b.png>)":                      "![x](new)",
+		"![heap [1]](<a b.png>)":               "![heap [1]](new)",
+		"[note]: a%20b.png shows the heap":     "[note]: a%20b.png shows the heap",
+		"![x](a%20b.png \"title\")":            "![x](new \"title\")",
+		"![x](<a&#32;b.png>) ![y](a%20b.png)":  "![x](new) ![y](new)",
+		"[shot]: <./a b.png>":                  "[shot]: new",
+		"`` ` ![x](<a b.png>) ``":              "`` ` ![x](<a b.png>) ``",
+		"\\![x](<a b.png>)":                    "\\![x](<a b.png>)",
+		"text\n\n    ![x](<a b.png>)":          "text\n\n    ![x](<a b.png>)",
+		"`a\n` ![x](<a b.png>) `":              "`a\n` ![x](new) `",
+		"`a\n![x](<a b.png>)`":                 "`a\n![x](<a b.png>)`",
+		"~~~\n![x](<a b.png>)\n~~~":            "~~~\n![x](<a b.png>)\n~~~",
+		"- item\n\n    ![x](<a b.png>)":        "- item\n\n    ![x](new)",
+		"- [m]: a%20b.png\n> [n]: a%20b.png":   "- [m]: new\n> [n]: new",
+		"[m]:\n<a b.png>\r\n![x](\na%20b.png)": "[m]:\nnew\r\n![x](\nnew)",
 	} {
 		if got := replacePictureAddresses(text, replace); got != want {
 			t.Errorf("%q became %q, want %q", text, got, want)

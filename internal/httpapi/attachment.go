@@ -35,6 +35,14 @@ type uploadAttachmentInput struct {
 	ChallengeID string `path:"challenge"`
 }
 
+type attachmentInput struct {
+	AttachmentID string `path:"attachment"`
+}
+
+type attachmentOutput struct {
+	Body model.Attachment
+}
+
 type downloadAttachmentInput struct {
 	AttachmentID string `path:"attachment"`
 	Version      int64  `path:"version" minimum:"1"`
@@ -81,6 +89,25 @@ func (v v1) registerAttachments(api huma.API) {
 		}}},
 	}
 	huma.Register(api, huma.Operation{
+		OperationID: "delete-attachment",
+		Method:      http.MethodDelete,
+		Path:        "/attachments/{attachment}",
+		Summary:     "Delete a file of the team with all its versions",
+		Description: "Only the member who uploaded every version and captains can, and no API token. " +
+			"They can restore the file for 30 days. Meanwhile it stays in the challenge without versions, " +
+			"and an upload of its name makes another file. " +
+			"A file from the organizers, or one that the current writeup names, is answered with 409.",
+		Errors: challengeWriteErrors,
+	}, v.deleteAttachment)
+	huma.Register(api, huma.Operation{
+		OperationID: "restore-attachment",
+		Method:      http.MethodPost,
+		Path:        "/attachments/{attachment}/restore",
+		Summary:     "Restore a deleted file with all its versions",
+		Description: "For those who can delete it. It is answered with 409 while another team file of the challenge has its name.",
+		Errors:      challengeWriteErrors,
+	}, v.restoreAttachment)
+	huma.Register(api, huma.Operation{
 		OperationID: "download-attachment",
 		Method:      http.MethodGet,
 		Path:        "/attachments/{attachment}/versions/{version}",
@@ -103,6 +130,18 @@ func (v v1) registerAttachments(api huma.API) {
 		},
 		Errors: append([]int{http.StatusBadRequest}, teamErrors...),
 	}, v.showAttachmentImage)
+}
+
+func (v v1) deleteAttachment(ctx context.Context, input *attachmentInput) (*struct{}, error) {
+	return nil, v.service.DeleteAttachment(ctx, actorFrom(ctx), input.AttachmentID)
+}
+
+func (v v1) restoreAttachment(ctx context.Context, input *attachmentInput) (*attachmentOutput, error) {
+	attachment, err := v.service.RestoreAttachment(ctx, actorFrom(ctx), input.AttachmentID)
+	if err != nil {
+		return nil, err
+	}
+	return &attachmentOutput{Body: attachment}, nil
 }
 
 func (v v1) uploadAttachment(_ context.Context, input *uploadAttachmentInput) (*huma.StreamResponse, error) {

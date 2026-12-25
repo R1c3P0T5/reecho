@@ -2,18 +2,24 @@ package store
 
 import (
 	"database/sql"
+	"slices"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const selectAttachments = `SELECT id, challenge_id, source, name, ctfd_path, not_stored_reason, coalesce(ctfd_etag, ''),
-	ctfd_failures, ctfd_retry_at, removed
-	FROM attachments `
+const selectAttachments = `SELECT a.id, a.challenge_id, a.source, a.name, a.ctfd_path, a.not_stored_reason,
+	coalesce(a.ctfd_etag, ''), a.ctfd_failures, a.ctfd_retry_at, a.removed, a.deleted_at, d.id, d.name,
+	(SELECT iif(count(DISTINCT user_id) = 1, max(user_id), NULL) FROM attachment_versions
+		WHERE attachment_id = a.id AND a.deleted_at IS NOT NULL)
+	FROM attachments a LEFT JOIN users d ON d.id = a.deleted_by `
 
 var selectAttachmentVersions = `SELECT v.attachment_id, v.version, v.sha256, v.size,
 	coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("v") + `, coalesce(v.system, ''), v.at, i.format, i.width, i.height
-	FROM attachment_versions v LEFT JOIN users u ON u.id = v.user_id LEFT JOIN content_images i ON i.sha256 = v.sha256 `
+	FROM attachment_versions v
+	-- A deleted file has no version that can be read.
+	JOIN attachments a ON a.id = v.attachment_id AND a.deleted_at IS NULL
+	LEFT JOIN users u ON u.id = v.user_id LEFT JOIN content_images i ON i.sha256 = v.sha256 `
 
 // CTFdFile is what the last sync left of a file on CTFd.
 type CTFdFile struct {
@@ -33,9 +39,9 @@ func (f CTFdFile) IsDue(now time.Time) bool {
 	return f.NotStoredReason != nil && f.NotStoredReason.CanPass() && (f.RetryAt == nil || !now.Before(*f.RetryAt))
 }
 
-// AttachmentID returns ErrNotFound when the challenge has no such file.
+// AttachmentID returns ErrNotFound when the challenge has no such file, and leaves out the deleted ones.
 func (t *Tx) AttachmentID(challengeID string, source model.AttachmentSource, name string) (id string, err error) {
-	err = t.row("SELECT id FROM attachments WHERE challenge_id = ? AND source = ? AND name = ?",
+	err = t.row("SELECT id FROM attachments WHERE challenge_id = ? AND source = ? AND name = ? AND deleted_at IS NULL",
 		challengeID, source, name).Scan(&id)
 	return id, err
 }
@@ -92,8 +98,19 @@ func (t *Tx) AddAttachmentVersion(attachmentID string, v model.AttachmentVersion
 		ctfd_failures = 0, ctfd_retry_at = NULL, ctfd_path = iif(removed, NULL, ctfd_path) WHERE id = ?`, attachmentID)
 }
 
+// DeleteAttachment keeps the file and its versions until PurgeAttachment.
+func (t *Tx) DeleteAttachment(attachmentID, userID string) error {
+	return t.execOne("UPDATE attachments SET deleted_at = ?, deleted_by = ? WHERE id = ? AND deleted_at IS NULL",
+		t.now.Unix(), userID, attachmentID)
+}
+
+func (t *Tx) RestoreAttachment(attachmentID string) error {
+	return t.execOne("UPDATE attachments SET deleted_at = NULL, deleted_by = NULL WHERE id = ? AND deleted_at IS NOT NULL",
+		attachmentID)
+}
+
 func (t *Tx) Attachment(attachmentID string) (attachment model.Attachment, err error) {
-	if err = scanAttachment(t.row(selectAttachments+"WHERE id = ?", attachmentID), &attachment); err != nil {
+	if err = scanAttachment(t.row(selectAttachments+"WHERE a.id = ?", attachmentID), &attachment); err != nil {
 		return attachment, err
 	}
 	versions, err := list(t, scanAttachmentVersion, selectAttachmentVersions+
@@ -106,7 +123,9 @@ func (t *Tx) Attachment(attachmentID string) (attachment model.Attachment, err e
 
 // Attachments returns the files from the organizers first, each group by name, without the removed ones.
 func (t *Tx) Attachments(challengeID string) ([]model.Attachment, error) {
-	return t.attachments("NOT a.removed", challengeID)
+	attachments, err := t.attachments("NOT a.removed", challengeID)
+	now := t.Now()
+	return slices.DeleteFunc(attachments, func(a model.Attachment) bool { return a.IsExpired(now) }), err
 }
 
 // FilesOfOrganizers returns the removed ones too.
@@ -117,12 +136,12 @@ func (t *Tx) FilesOfOrganizers(challengeID string) ([]model.Attachment, error) {
 // attachments takes a condition on the attachment a.
 func (t *Tx) attachments(condition, challengeID string) ([]model.Attachment, error) {
 	attachments, err := list(t, scanAttachment, selectAttachments+
-		"a WHERE a.challenge_id = ? AND "+condition+" ORDER BY a.source, a.name COLLATE NOCASE, a.id", challengeID)
+		"WHERE a.challenge_id = ? AND "+condition+" ORDER BY a.source, a.name COLLATE NOCASE, a.id", challengeID)
 	if err != nil || len(attachments) == 0 {
 		return attachments, err
 	}
 	versions, err := list(t, scanAttachmentVersion, selectAttachmentVersions+
-		"JOIN attachments a ON a.id = v.attachment_id WHERE a.challenge_id = ? AND "+condition+" ORDER BY v.version", challengeID)
+		"WHERE a.challenge_id = ? AND "+condition+" ORDER BY v.version", challengeID)
 	byID := map[string]*model.Attachment{}
 	for i := range attachments {
 		byID[attachments[i].ID] = &attachments[i]
@@ -217,10 +236,19 @@ func scanString(row scanner, value *string) error { return row.Scan(value) }
 
 func scanAttachment(row scanner, a *model.Attachment) error {
 	a.Versions = []model.AttachmentVersion{}
-	var retryAt sql.NullInt64
+	var retryAt, deletedAt sql.NullInt64
+	var userID, userName sql.NullString
+	var uploaderID *string
 	err := row.Scan(&a.ID, &a.ChallengeID, &a.Source, &a.Name, &a.CTFdPath, &a.NotStoredReason, &a.CTFdETag,
-		&a.CTFdFailures, &retryAt, &a.Removed)
+		&a.CTFdFailures, &retryAt, &a.Removed, &deletedAt, &userID, &userName, &uploaderID)
 	a.CTFdRetryAt = timeOrNil(retryAt)
+	if deletedAt.Valid {
+		at := time.Unix(deletedAt.Int64, 0).UTC()
+		a.Deletion = &model.AttachmentDeletion{
+			By: model.UserIdentity{ID: userID.String, Name: userName.String}, At: at,
+			PurgedAt: at.Add(model.DeletionRetention), UploaderID: uploaderID,
+		}
+	}
 	return err
 }
 
