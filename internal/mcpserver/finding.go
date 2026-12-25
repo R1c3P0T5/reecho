@@ -152,6 +152,7 @@ func (t tools) updateFinding(
 				Finding: input.Finding, Status: *input.Status, Reason: input.CloseReason,
 				DuplicateOf: input.DuplicateOf, Note: input.Note,
 			})
+		err = nameMissingArgument(err, input)
 	default:
 		return writtenFinding{}, invalidCall("give status and note to judge the finding, or title, body or based_on to edit it")
 	}
@@ -165,6 +166,17 @@ func (t tools) updateFinding(
 		return writtenFinding{}, conflict{err, findingExcerpt(actor, current)}
 	}
 	return newWrittenFinding(updated), err
+}
+
+// nameMissingArgument tells which argument the refused verdict lacks, when it lacks one.
+func nameMissingArgument(err error, input updateFindingInput) error {
+	switch {
+	case errors.Is(err, service.ErrInvalidVerdict) && *input.Status == model.FindingClosed && input.CloseReason == nil:
+		return explained{err, "give close_reason to close a finding: dead_end, invalid or duplicate"}
+	case errors.Is(err, service.ErrInvalidDuplicate) && input.DuplicateOf == nil:
+		return explained{err, "give duplicate_of, the number of the original finding"}
+	}
+	return err
 }
 
 func (t tools) undoVerdict(ctx context.Context, actor service.Actor, input undoVerdictInput) (writtenFinding, error) {
