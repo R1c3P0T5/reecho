@@ -228,6 +228,32 @@ func TestErrorOmitsResponseText(t *testing.T) {
 	}
 }
 
+func TestAccountNeedsTeamOnlyWhereCTFdDoes(t *testing.T) {
+	redirect := func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/team", http.StatusFound) }
+	for name, test := range map[string]struct {
+		path     string
+		override http.HandlerFunc
+		isNeeded bool
+	}{
+		"while the CTF runs": {isNeeded: true},
+		"before the start":   {path: "/api/v1/challenges", override: redirect, isNeeded: true},
+		"in user mode":       {path: "/api/v1/teams/me", override: respondWith(http.StatusNotFound, ctfdtest.Refusal)},
+		"as administrator":   {path: "/api/v1/challenges", override: respondWith(http.StatusOK, `{"success":true,"data":[]}`)},
+	} {
+		server := ctfdtest.NewServer(fixtures()...)
+		defer server.Close()
+		server.LeaveTeam()
+		if test.override != nil {
+			server.Override(onPath(test.path, test.override))
+		}
+		account, err := newClient().Account(t.Context(), tokenSource(server))
+		failure, isFailure := errors.AsType[*Error](err)
+		if test.isNeeded && (!isFailure || failure.Reason != TeamRequired) || !test.isNeeded && (err != nil || account != ctfdtest.AccountName) {
+			t.Errorf("%s: an account without a team got %q, %v", name, account, err)
+		}
+	}
+}
+
 func TestSnapshotIsNeverAnonymous(t *testing.T) {
 	server := ctfdtest.NewServer(fixtures()...)
 	defer server.Close()

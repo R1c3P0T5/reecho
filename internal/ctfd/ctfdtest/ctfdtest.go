@@ -53,6 +53,7 @@ type Server struct {
 
 	mu         sync.Mutex
 	challenges []Challenge
+	teamless   bool
 	pageSize   int
 	override   func(http.ResponseWriter, *http.Request) bool
 	files      map[string]http.Handler
@@ -71,6 +72,13 @@ func (s *Server) SetChallenges(challenges ...Challenge) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.challenges = challenges
+}
+
+// LeaveTeam takes the account out of its team, without which CTFd shows it no challenge.
+func (s *Server) LeaveTeam() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.teamless = true
 }
 
 // SetFile makes the content of a file differ from its path.
@@ -162,7 +170,13 @@ func (s *Server) answer(w http.ResponseWriter, r *http.Request) (file http.Handl
 	case r.Method != http.MethodGet:
 		refuse(w, http.StatusForbidden)
 	case path == "/users/me":
-		succeed(w, map[string]any{"id": 7, "name": AccountName, "score": 0}, nil)
+		account := map[string]any{"id": 7, "name": AccountName, "team_id": 3, "score": 0}
+		if s.teamless {
+			account["team_id"] = nil
+		}
+		succeed(w, account, nil)
+	case s.teamless && (path == "/teams/me" || strings.HasPrefix(path, "/challenges")):
+		refuse(w, http.StatusForbidden)
 	case path == "/challenges":
 		s.list(w, r)
 	case strings.HasPrefix(path, "/challenges/"):

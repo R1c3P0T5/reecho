@@ -260,7 +260,7 @@ A reset ends every session of the account and revokes its agents, and the passwo
 
 A captain connects a competition to its CTFd on the page "CTFd connection" of the competition, or with `PUT /api/v1/competitions/{competition}/ctfd`.
 The body holds the address and an access token, or the value of the session cookie of a logged-in browser where the platform gives no token.
-Reecho asks CTFd for the account of the credential, and stores the connection only if CTFd accepts it.
+Reecho asks CTFd for the account of the credential, and stores the connection only if CTFd accepts it and the account has a team where CTFd requires one.
 `GET` on the same path answers with the connection as `source`, `null` without one, and with `server_key_missing`.
 
 The credential is encrypted with `server.key` in the data directory and never returned.

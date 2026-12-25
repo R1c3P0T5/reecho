@@ -61,6 +61,8 @@ const (
 	TooLarge           Reason = "too_large"
 	Unreachable        Reason = "unreachable"
 	AddressNotAllowed  Reason = "address_not_allowed"
+	// TeamRequired comes only from Account.
+	TeamRequired Reason = "team_required"
 )
 
 type Error struct {
@@ -158,22 +160,54 @@ func (c *Client) read(source Source) *reading {
 	return r
 }
 
-// Account returns the name of the account that the credential belongs to.
+// Account returns the name of the account that the credential belongs to. It fails with TeamRequired
+// when CTFd shows the account no challenge before it joins a team.
 func (c *Client) Account(ctx context.Context, source Source) (name string, err error) {
-	return c.read(source).account(ctx)
+	r := c.read(source)
+	found, err := r.account(ctx)
+	if err != nil {
+		return "", err
+	}
+	if found.TeamID == nil {
+		err = r.checkTeam(ctx)
+	}
+	return found.Name, err
 }
 
-func (r *reading) account(ctx context.Context) (string, error) {
-	var account struct {
-		Name string `json:"name"`
+// checkTeam is for an account without a team, which misses one only in team mode and unless it is an administrator.
+func (r *reading) checkTeam(ctx context.Context) error {
+	var ignored json.RawMessage
+	// CTFd answers 404 in user mode.
+	_, err := r.get(ctx, "/teams/me", &ignored)
+	failure, isFailure := errors.AsType[*Error](err)
+	if err != nil && !isFailure {
+		return err
 	}
-	_, err := r.get(ctx, "/users/me", &account)
+	if err == nil || failure.Reason != Forbidden {
+		return nil
+	}
+	// CTFd answers 403, and a redirect to the page of the team before the start.
+	_, err = r.get(ctx, "/challenges", &ignored)
+	if failure, ok := errors.AsType[*Error](err); ok && (failure.Reason == Forbidden || failure.Reason == Redirected) {
+		failure.Reason = TeamRequired
+	}
+	return err
+}
+
+type account struct {
+	Name   string `json:"name"`
+	TeamID *int64 `json:"team_id"`
+}
+
+func (r *reading) account(ctx context.Context) (account, error) {
+	var found account
+	_, err := r.get(ctx, "/users/me", &found)
 	// CTFd answers 403 to a session that is not logged in. It rejects a token with 401,
 	// and its 403 for one is a ban or an import that runs, which can pass.
 	if failure, ok := errors.AsType[*Error](err); ok && failure.Reason == Forbidden && r.source.Kind == Session {
 		failure.Reason = CredentialRejected
 	}
-	return account.Name, err
+	return found, err
 }
 
 // Snapshot opens every challenge that is not locked, which CTFd records for the account.
