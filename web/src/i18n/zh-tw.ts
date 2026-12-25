@@ -800,6 +800,8 @@ export const zhTW: Text = {
     },
     fileAdded: "新增了檔案",
     fileVersionAdded: (version) => `新增了檔案的第 ${version} 版`,
+    writeupAdded: "新增了 writeup",
+    writeupUpdated: "更新了 writeup",
     unknown: "進行了無法辨識的變更",
     formerMember: "前成員",
   },

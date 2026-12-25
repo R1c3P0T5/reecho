@@ -17,6 +17,7 @@ const writingEvents: readonly TeamEventType[] = [
   "flag_added",
   "flag_judged",
   "attachment_added",
+  "writeup_updated",
 ]
 
 // Any other type counts, because a newer server can send one that is not known here.

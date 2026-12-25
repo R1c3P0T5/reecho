@@ -461,6 +461,7 @@ export type ChallengeEvent = {
     }
   | { type: "commented"; data: { comment: string; finding?: number } }
   | { type: "flag_added"; data: { flag: string } }
+  | { type: "writeup_updated"; data: { version: number } }
   | { type: "flag_judged"; data: Change<FlagStatus> & { flag: string } }
   | {
       type: "attachment_added"
