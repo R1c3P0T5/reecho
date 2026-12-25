@@ -13,6 +13,32 @@ export const activeClaims = (claims: Claim[], now: number) =>
     ({ ended_at, expires_at }) => !ended_at && Date.parse(expires_at) > now
   )
 
+/** The server does not store doing and tells nothing when a claim runs out, so the page derives it. */
+export function withShownState<Kind extends Challenge>(
+  challenge: Kind,
+  now: number
+): Kind {
+  const { state, claims } = challenge
+  if (state !== "open" && state !== "doing") return challenge
+  const active = activeClaims(claims, now)
+  const shown = active.length > 0 ? "doing" : "open"
+  if (shown === state) return challenge
+  const times =
+    shown === "doing"
+      ? [Math.min(...active.map(({ started_at }) => Date.parse(started_at)))]
+      : claims.map(({ ended_at, expires_at }) =>
+          Date.parse(ended_at ?? expires_at)
+        )
+  return {
+    ...challenge,
+    state: shown,
+    state_since:
+      times.length > 0
+        ? new Date(Math.max(...times)).toISOString()
+        : challenge.state_since,
+  }
+}
+
 /** Whether anyone can start to work on it. */
 export const acceptsWork = ({ state }: Challenge) =>
   state !== "solved" && state !== "closed"
@@ -56,22 +82,6 @@ export const withClaim = <Kind extends Challenge>(
   claims: [...challenge.claims.filter(({ id }) => id !== claim.id), claim],
 })
 
-/** The server starts an open challenge that somebody works on. */
-export function withStartedWork<Kind extends Challenge>(
-  challenge: Kind,
-  claim: Claim
-): Kind {
-  const claimed = withClaim(challenge, claim)
-  return challenge.state === "open"
-    ? {
-        ...claimed,
-        state: "doing",
-        state_since: claim.started_at,
-        state_note: "",
-      }
-    : claimed
-}
-
 /** The requests about work. `change` shows the answer of one. */
 export const claimChanges = <Kind extends Challenge>(
   change: (
@@ -81,7 +91,7 @@ export const claimChanges = <Kind extends Challenge>(
   ) => Promise<unknown>
 ) => ({
   claim: async (challenge: Challenge, work: ClaimDetails) => {
-    await change(claimWork(challenge.id, work), withStartedWork, challenge)
+    await change(claimWork(challenge.id, work), withClaim, challenge)
   },
   renew: async (challenge: Challenge, { id }: Claim) => {
     await change(renewClaim(id), withClaim, challenge)

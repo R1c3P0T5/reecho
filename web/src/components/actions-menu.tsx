@@ -10,13 +10,17 @@ import {
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
-type Props = { itemName: string; children: ReactNode }
+type Props = {
+  itemName: string
+  onOpenChange?: (open: boolean) => void
+  children: ReactNode
+}
 
-export function ActionsMenu({ itemName, children }: Props) {
+export function ActionsMenu({ itemName, onOpenChange, children }: Props) {
   const text = useText()
   return (
     // A modal menu locks scrolling, which moves the page.
-    <DropdownMenu modal={false}>
+    <DropdownMenu modal={false} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         render={
           <Button

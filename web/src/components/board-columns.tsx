@@ -58,8 +58,9 @@ export function BoardColumns({
 }: Props) {
   const text = useText()
   const { drag, draggedCard, handle } = useCardDrag(drop)
-  // A card must not change its place under the pointer.
-  const challenges = useFrozenValue(matching, drag !== undefined)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  // A card must not change its place under the pointer or under its open menu.
+  const challenges = useFrozenValue(matching, drag !== undefined || isMenuOpen)
   const { shownState, show, follow } = view
   const { isCollapsed, toggle } = useColumnCollapse()
   const [outcome, setOutcome] = useState("")
@@ -102,7 +103,9 @@ export function BoardColumns({
 
   function startMove(challenge: BoardChallenge, to: ChallengeState) {
     setOutcome("")
-    return requestMove(challenge, to)
+    // A claim can have run out since the card or its menu was drawn.
+    const latest = all.find(({ id }) => id === challenge.id) ?? challenge
+    if (latest.state !== to) return requestMove(latest, to)
   }
 
   function drop(id: string, to?: ChallengeState) {
@@ -202,6 +205,7 @@ export function BoardColumns({
                           isLifted={challenge.id === dragged?.id}
                           handle={handle}
                           onMove={moveFromMenu}
+                          onMenuOpenChange={setIsMenuOpen}
                         />
                       )
                     )}

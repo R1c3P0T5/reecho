@@ -12,9 +12,10 @@ import {
   isOutdated,
   moveChallenge,
 } from "@/api"
-import { claimChanges } from "@/claims"
+import { claimChanges, withShownState } from "@/claims"
 import { forBoard } from "@/findings"
 import { covers, useLoaded } from "@/hooks/use-loaded"
+import { useNow } from "@/hooks/use-now"
 import { serverNow } from "@/server-clock"
 
 /** Without a competition, there is no board to wait for. */
@@ -78,7 +79,9 @@ export function useBoard(competitionId: string) {
     to: ChallengeState,
     note = ""
   ) {
-    const { id, state: from } = challenge
+    const { id } = challenge
+    // A claim may have run out since the page showed the state.
+    const from = withShownState(challenge, serverNow()).state
     const expected = {
       ...challenge,
       state: to,
@@ -104,8 +107,11 @@ export function useBoard(competitionId: string) {
   ) => changeChallenge(id, request, apply)
 
   const answered = loaded.state === "loaded" ? loaded.value.challenges : []
+  const now = useNow()
   const challenges = answered.map(
-    (challenge) => moving.findLast(({ id }) => id === challenge.id) ?? challenge
+    (challenge) =>
+      moving.findLast(({ id }) => id === challenge.id) ??
+      withShownState(challenge, now)
   )
 
   return {
