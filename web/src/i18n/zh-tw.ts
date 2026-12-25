@@ -1254,7 +1254,6 @@ export const zhTW: Text = {
     noneNeedingAttention: "沒有待接手的題目。",
     workingMembers: (working, members) => `${members} 人中 ${working} 人解題中`,
     workingClients: (count) => `${count} 個 client 解題中`,
-    workTimeline: "分工時間軸",
     idle: (age) => `閒置 ${age}`,
     noActivity: "尚無動態",
     leftTeam: "已離開團隊",
