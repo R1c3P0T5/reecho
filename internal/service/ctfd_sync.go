@@ -182,6 +182,9 @@ func (s *Service) syncCTFd(
 	if err != nil || failure != nil {
 		return nil, err
 	}
+	if len(downloads.committed()) > 0 {
+		s.ReadStoredImages()
+	}
 	return merge.result, nil
 }
 

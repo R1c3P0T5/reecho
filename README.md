@@ -158,6 +158,10 @@ Content that a team has several times counts once.
 While the disk of `attachments` has less than 1 GiB free, or less than 5 % of a disk under 20 GiB, an upload is answered with 507 `disk_space_low`, a CTFd sync leaves its files `pending`, and text is still saved.
 On a full disk, a write is answered with 507 `disk_full`, a login too.
 
+`GET /api/v1/attachments/{attachment}/versions/{version}/image` shows a PNG, JPEG or GIF of at most 10 MiB, 40 megapixels and 16384 pixels on a side that is not animated, and `image` of a version is its size.
+Any other file has `image` null and is only downloaded.
+Files from before this route get their size in the background after the start of the server.
+
 The content is in `attachments` in the data directory, under its SHA-256.
 An attachment whose content is missing there cannot be downloaded.
 The server deletes content after its last attachment is deleted.

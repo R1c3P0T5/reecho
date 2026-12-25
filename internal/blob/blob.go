@@ -109,6 +109,9 @@ func (s *Store) receive(content io.Reader, maxBytes int64) (upload *Upload, err 
 	return upload, nil
 }
 
+// Open reads the content before Commit or Discard.
+func (u *Upload) Open() (*os.File, error) { return os.Open(u.path) }
+
 // Commit takes the same steps for new content and for content that is there already, so that its time tells neither.
 func (u *Upload) Commit() error {
 	if err := u.moveIntoPlace(); err != nil {

@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"image"
+	"image/png"
 	"io"
 	"os"
 	"path/filepath"
@@ -411,5 +413,62 @@ func TestAttachmentKeepsToItsTeam(t *testing.T) {
 	}
 	if _, err := contentOf(t, s, captain, attachment.ID, 2); !errors.Is(err, ErrNotFound) {
 		t.Errorf("a version that does not exist got %v", err)
+	}
+}
+
+func TestPictureStoredBeforeItsSizeIsFound(t *testing.T) {
+	s, _ := openServiceWithFiles(t)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	var picture strings.Builder
+	if err := png.Encode(&picture, image.NewGray(image.Rect(0, 0, 30, 20))); err != nil {
+		t.Fatal(err)
+	}
+	shot := mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "shot.png", picture.String())
+	want := &model.AttachmentImage{Format: "png", Width: 30, Height: 20}
+	if got := shot.Current().Image; got == nil || *got != *want {
+		t.Errorf("the upload has the picture %+v, want %+v", got, want)
+	}
+
+	// As a server left it that did not read pictures.
+	err := s.store.Write(t.Context(), func(tx *store.Tx) error { return tx.DeleteContentImage(shot.Current().SHA256) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.ReadStoredImages()
+	s.imageReads.Wait()
+	files, err := s.Attachments(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := files[0].Current().Image; got == nil || *got != *want {
+		t.Errorf("after the start, the file has the picture %+v, want %+v", got, want)
+	}
+}
+
+func TestPictureThatCannotBeReadIsReadAgain(t *testing.T) {
+	s, attachmentDir := openServiceWithFiles(t)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	sha := mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "shot.png", "content").Current().SHA256
+	err := s.store.Write(t.Context(), func(tx *store.Tx) error { return tx.DeleteContentImage(sha) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A directory opens like a file and fails to be read.
+	path := filepath.Join(attachmentDir, sha)
+	if err := errors.Join(os.Remove(path), os.Mkdir(path, 0o700)); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.readStoredImages(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	var unread []store.StoredContent
+	err = s.store.Read(t.Context(), func(tx *store.Tx) (err error) {
+		unread, err = tx.ContentWithoutImage()
+		return err
+	})
+	if err != nil || len(unread) != 1 {
+		t.Errorf("unread content %v, %v, want the file that failed", unread, err)
 	}
 }

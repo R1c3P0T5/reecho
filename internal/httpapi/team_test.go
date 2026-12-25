@@ -73,6 +73,7 @@ var teamRoutes = []struct {
 	{route: "GET /challenges/{challenge}/versions/{version}"},
 	{route: "POST /challenges/{challenge}/attachments", body: uploadForm("solve.py", "print(1)", "")},
 	{route: "GET /attachments/{attachment}/versions/{version}"},
+	{route: "GET /attachments/{attachment}/versions/{version}/image"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
@@ -179,7 +180,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	var client model.APIToken
 	s.must(t, s.member, "POST /teams/"+team.ID+"/tokens", `{"name":"laptop"}`, &client)
 	var attachment model.Attachment
-	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/attachments", uploadForm("notes.txt", "Leak first", ""), &attachment)
+	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/attachments", uploadForm("shot.png", testPicture(t), ""), &attachment)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
@@ -279,7 +280,7 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1")
-	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag)}`)
+	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag|attachment)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
 		missing := placeholder.ReplaceAllString(numbers.Replace(r.route), "nosuchobject")

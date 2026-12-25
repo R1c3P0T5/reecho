@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/raster"
+)
 
 type AttachmentSource string
 
@@ -60,6 +64,14 @@ type AttachmentVersion struct {
 	Size    int64     `json:"size" doc:"In bytes"`
 	Actor   Actor     `json:"actor"`
 	At      time.Time `json:"at"`
+	// Image is nil for content that is no picture, or one that a browser should not decode.
+	Image *AttachmentImage `json:"image" doc:"The size of a PNG, JPEG or GIF that the image route shows, in pixels, or null"`
+}
+
+type AttachmentImage struct {
+	Format raster.Format `json:"-"`
+	Width  int           `json:"width"`
+	Height int           `json:"height"`
 }
 
 // Current is the newest version, or an empty one without any.
