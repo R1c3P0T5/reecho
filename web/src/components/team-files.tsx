@@ -54,6 +54,7 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
               ref={button}
               label={text.upload}
               name={text.uploadTo.team}
+              size="sm"
               onFiles={add}
             />
           </ChallengeFieldset>

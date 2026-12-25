@@ -34,7 +34,6 @@ export function RemoveCTFd({ competitionId, url, onRemoved }: Props) {
     <>
       <Button
         variant="destructive"
-        size="lg"
         className="max-md:min-h-10"
         onClick={() => setOpen(true)}
       >
