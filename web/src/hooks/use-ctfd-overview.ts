@@ -10,7 +10,8 @@ const pollMs = 10_000
 export function useCTFdOverview(competitionId: string, teamId: string) {
   const control = useLoaded(getCTFdOverview, competitionId)
   const { loaded, refresh } = control
-  const isConnected = loaded.state === "loaded" && Boolean(loaded.value.source)
+  const isConnected =
+    loaded.state === "loaded" && Boolean(loaded.value.connection)
   useMatchingTeamEvents(
     teamId,
     (event) => changesBoard(event, competitionId),

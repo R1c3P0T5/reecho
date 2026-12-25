@@ -15,7 +15,7 @@ export function SyncHealth({ source }: { source: CTFdSource }) {
           {text.ctfd.failing}
         </p>
         <p className="text-pretty">
-          {text.errors[`ctfd_${last_failure.reason}`]}
+          {text.errors[`platform_${last_failure.reason}`]}
         </p>
       </div>
     )

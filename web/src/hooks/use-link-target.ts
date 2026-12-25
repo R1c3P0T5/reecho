@@ -26,7 +26,7 @@ function findFile(address: string, files: Attachment[]) {
     return
   }
   return files.find(
-    (file) => file.ctfd_path === path && file.versions.length > 0
+    (file) => file.external_path === path && file.versions.length > 0
   )
 }
 

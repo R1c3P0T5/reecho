@@ -28,7 +28,7 @@ func (t *Tx) CountAdministrators() (count int, err error) {
 
 // CTFdHealth is what tells whether the syncs of one CTFd connection fail.
 type CTFdHealth struct {
-	Source   model.CTFdSource
+	Source   model.PlatformConnection
 	Sealed   []byte
 	TeamName string
 	// Reason is empty after a sync that succeeded.

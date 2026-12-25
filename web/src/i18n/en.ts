@@ -106,55 +106,55 @@ export const en = {
       "The server is low on disk space and takes no files for now. Ask its administrator to free disk space. Text is still saved.",
     disk_full:
       "Not saved: the disk of the server is full. Keep a copy of your text, and ask the administrator to free disk space.",
-    invalid_ctfd_url:
+    invalid_platform_url:
       "Enter a web address, such as ctf.example.com, without a user name.",
-    invalid_ctfd_credential:
+    invalid_platform_credential:
       "Copy the value alone, without spaces, quotes, commas or semicolons.",
     invalid_sync_interval: `Enter a whole number from 1 to ${maxSyncMinutes}.`,
-    ctfd_source_not_found:
+    platform_connection_not_found:
       "The connection has been removed. Reload the page to see the current state.",
-    ctfd_sync_running: "A sync is already running. Try again in a moment.",
-    too_many_ctfd_syncs:
+    platform_sync_running: "A sync is already running. Try again in a moment.",
+    too_many_platform_syncs:
       "The server is syncing other competitions. Try again in a minute.",
-    ctfd_source_changed:
+    platform_connection_changed:
       "The connection to CTFd changed during the sync, which then stopped. Sync again.",
-    ctfd_source_replaced:
+    platform_connection_replaced:
       "Not saved: the connection changed while you were here. Read the notice above, then save again.",
-    managed_by_ctfd:
+    managed_by_platform:
       "CTFd manages this challenge now, so its details come from CTFd and cannot be edited here.",
     managed_challenge_not_deletable:
       "CTFd manages this challenge now, so it cannot be deleted. Close it instead.",
     server_key_missing:
       "The server lacks the key that protects credentials. Ask its administrator to restore server.key in the data directory.",
-    already_managed_by_ctfd:
+    already_managed_by_platform:
       "CTFd already manages this challenge. Reload the page to see the current state.",
-    ctfd_challenge_not_found:
+    platform_challenge_not_found:
       "The challenge from CTFd is no longer here. Sync again, then look at the list.",
-    ctfd_duplicate_in_use:
+    platform_duplicate_in_use:
       "Someone has already worked on the challenge from CTFd, and Reecho does not merge the two. Keep that one, and close or delete this one.",
-    ctfd_credential_rejected:
+    platform_credential_rejected:
       "CTFd, or a proxy in front of it, rejected the credential. Check that it is complete and has not expired, or create a new one.",
-    ctfd_forbidden:
+    platform_forbidden:
       "CTFd does not let the account read the challenges. That is normal before the start and after the end; while the competition runs, check the account on CTFd.",
-    ctfd_team_required:
+    platform_team_required:
       "The account has no team on CTFd, which shows the challenges only to teams. Join a team there, then connect again.",
-    ctfd_redirected:
+    platform_redirected:
       "The address leads to another page. Check that CTFd is set up there and that the account has joined a team.",
-    ctfd_rate_limited:
+    platform_rate_limited:
       "CTFd limits the number of requests. Wait a few minutes, or use a longer interval.",
-    ctfd_server_error:
+    platform_server_error:
       "CTFd reported a server error. Try again later, and tell the organizers if it stays that way.",
-    ctfd_unexpected_response:
+    platform_unexpected_response:
       "The address does not respond as CTFd does. Check that it is the front page of the CTFd.",
-    ctfd_too_large:
+    platform_too_large:
       "The response of CTFd is larger than Reecho reads. Tell the administrator of the server.",
-    ctfd_unreachable:
+    platform_unreachable:
       "Reecho cannot reach the address. Check the spelling and that CTFd is running.",
-    ctfd_address_not_allowed:
+    platform_address_not_allowed:
       "The server does not connect to this address. Ask the administrator of the server to allow its network with --ctfd-network.",
-    ctfd_key_unavailable:
+    platform_key_unavailable:
       "The server cannot read the stored credential. A captain can enter it again; if that fails, ask the administrator of the server to restore server.key.",
-    ctfd_internal_error:
+    platform_internal_error:
       "Reecho itself failed to sync. Ask the administrator of the server to look at its log.",
     invalid_challenge_name:
       "Use 1 to 100 characters. At least one must be visible, and none may be a control character.",

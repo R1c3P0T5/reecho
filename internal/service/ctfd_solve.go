@@ -15,7 +15,7 @@ import (
 // readSolves asks CTFd only when a requested sync checks them again or a solved challenge has none stored.
 // A sync goes on without them when CTFd fails to list them, and returns that failure to pause after it.
 func (s *Service) readSolves(
-	ctx context.Context, source model.CTFdSource, from ctfd.Source, snapshot ctfd.Snapshot, policy downloadPolicy,
+	ctx context.Context, source model.PlatformConnection, from ctfd.Source, snapshot ctfd.Snapshot, policy downloadPolicy,
 ) (solves []ctfd.Solve, failure *ctfd.Error, err error) {
 	solved := []string{}
 	for _, challenge := range snapshot.Challenges {

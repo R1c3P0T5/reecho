@@ -23,8 +23,8 @@ const (
 type Manager string
 
 const (
-	ManagedByTeam Manager = "team"
-	ManagedByCTFd Manager = "ctfd"
+	ManagedByTeam     Manager = "team"
+	ManagedByPlatform Manager = "platform"
 )
 
 // ChallengeSummary is what a list of challenges shows.
@@ -41,11 +41,11 @@ type ChallengeSummary struct {
 	Claims             []Claim    `json:"claims"`
 	LastClaimEndedAt   *time.Time `json:"last_claim_ended_at" doc:"Null when no claim has ended"`
 	LastChangeAt       time.Time  `json:"last_change_at"`
-	ManagedBy          Manager    `json:"managed_by" enum:"team,ctfd"`
-	CTFdID             *string    `json:"ctfd_id" doc:"Null for a challenge that the team manages"`
+	ManagedBy          Manager    `json:"managed_by" enum:"team,platform"`
+	CTFdID             *string    `json:"external_id" doc:"Null for a challenge that the team manages"`
 	Locked             bool       `json:"locked" doc:"CTFd lists the challenge and shows the rest only after its prerequisites are solved"`
-	SolvedOnCTFd       bool       `json:"solved_on_ctfd"`
-	MissingOnCTFdSince *time.Time `json:"missing_on_ctfd_since" doc:"Since when CTFd no longer lists the challenge: deleted, hidden or behind a new prerequisite"`
+	SolvedOnCTFd       bool       `json:"solved_on_platform"`
+	MissingOnCTFdSince *time.Time `json:"missing_on_platform_since" doc:"Since when CTFd no longer lists the challenge: deleted, hidden or behind a new prerequisite"`
 }
 
 type Board struct {
@@ -89,7 +89,7 @@ type BoardCompetition struct {
 	EndsAt     *time.Time `json:"ends_at"`
 	FlagFormat string     `json:"flag_format" doc:"Text for people, not a pattern"`
 	// CTFdSyncFailing is never true for an API token, which may not read the connection.
-	CTFdSyncFailing bool `json:"ctfd_sync_failing,omitempty" doc:"The syncs with CTFd fail"`
+	CTFdSyncFailing bool `json:"platform_sync_failing,omitempty" doc:"The syncs with CTFd fail"`
 }
 
 // ChallengePicture is a picture of the description or a hint that the server holds a copy of.

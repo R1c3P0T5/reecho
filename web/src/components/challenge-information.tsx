@@ -36,7 +36,7 @@ export function ChallengeInformation({ challenge, control }: Props) {
   /** What the open form changes. It stays when a link to CTFd happens meanwhile, so that the input is not lost. */
   const [form, setForm] = useState<"details" | "files">()
   const close = () => setForm(undefined)
-  const isFromCTFd = challenge.managed_by === "ctfd"
+  const isFromCTFd = challenge.managed_by === "platform"
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <BackLink to={boardAddress(competition, location)}>{text.board}</BackLink>

@@ -16,7 +16,7 @@ export function NoCTFd({ competition, isCaptain }: Props) {
         </p>
       </div>
       {isCaptain && (
-        <ButtonLink to={competitionPath(competition, "ctfd/edit")}>
+        <ButtonLink to={competitionPath(competition, "connection/edit")}>
           {text.connect}
         </ButtonLink>
       )}

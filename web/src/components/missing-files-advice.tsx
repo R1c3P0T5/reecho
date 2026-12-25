@@ -35,7 +35,8 @@ export function MissingFilesAdvice({
     syncReadsFiles && reasons.some((each) => transientReasons.includes(each))
   const canUpload = reasons.some((each) => !limitReasons.includes(each))
   // CTFd may not show the files of such a challenge.
-  const isHidden = challenge.locked || challenge.missing_on_ctfd_since !== null
+  const isHidden =
+    challenge.locked || challenge.missing_on_platform_since !== null
   const hasOverLimit = reasons.some((each) => limitReasons.includes(each))
   const sentences = [
     canUpload && (isHidden ? text.uploadCopy : text.upload),
@@ -49,7 +50,7 @@ export function MissingFilesAdvice({
           <>
             {text.sync.before}
             <Link
-              to={competitionPath(competition, "ctfd")}
+              to={competitionPath(competition, "connection")}
               className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {text.sync.link}
@@ -58,7 +59,7 @@ export function MissingFilesAdvice({
         )}
         {text.join(canSync ? [text.sync.after, ...sentences] : sentences)}
       </p>
-      {challenge.managed_by === "ctfd" && !isHidden && (
+      {challenge.managed_by === "platform" && !isHidden && (
         <CTFdChallengesLink competitionId={challenge.competition} />
       )}
     </div>

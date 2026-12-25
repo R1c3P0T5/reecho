@@ -239,7 +239,7 @@ func TestLostServerKeyIsNotReplaced(t *testing.T) {
 	expectOverview := func(connected, keyMissing bool) {
 		t.Helper()
 		overview, err := s.CTFdOverview(t.Context(), captain, competition.ID)
-		if err != nil || (overview.Source != nil) != connected || overview.ServerKeyMissing != keyMissing {
+		if err != nil || (overview.Connection != nil) != connected || overview.ServerKeyMissing != keyMissing {
 			t.Errorf("the overview is %+v, %v, want connected %t and key missing %t", overview, err, connected, keyMissing)
 		}
 	}

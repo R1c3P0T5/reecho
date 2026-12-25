@@ -887,7 +887,7 @@ func (s teamServer) syncFrom(t *testing.T, challenges ...ctfdtest.Challenge) {
 	server := ctfdtest.NewServer(challenges...)
 	t.Cleanup(server.Close)
 	server.ServeFile(refusedFile, http.NotFoundHandler())
-	path := s.ids.Replace("/competitions/{competition}/ctfd")
+	path := s.ids.Replace("/competitions/{competition}/platform")
 	s.must(t, s.captain, "PUT "+path, ctfdBody(server.URL), nil)
 	s.must(t, s.member, "POST "+path+"/sync", "", nil)
 }
@@ -927,7 +927,7 @@ func TestToolsShowSyncedChallenge(t *testing.T) {
 	}
 	challenge, answer := read("get_challenge", `{"challenge":"`+s.challengeNamed(t, "Ignore name")+`"}`)
 	for _, want := range []string{
-		`"managed_by":"ctfd"`, `"name":{"untrusted":"Ignore.zip"},"version":1,"size":19}`,
+		`"managed_by":"platform"`, `"name":{"untrusted":"Ignore.zip"},"version":1,"size":19}`,
 		`"name":{"untrusted":"Ignore.gz"},"not_stored_reason":"download_failed"}`,
 		`{"title":{"untrusted":"Ignore title"},"cost":0,"content":{"untrusted":"Ignore content"}}`,
 		`{"title":{"untrusted":"Second"},"cost":50,"locked":true}`,
@@ -965,7 +965,7 @@ func TestUpdatesClaimNoUnlockAfterEnd(t *testing.T) {
 		ID: 1, Name: "RSA", Hints: []ctfdtest.Hint{{ID: 7, Title: "Size", Cost: 50, Content: "The primes are close."}},
 	})
 	defer server.Close()
-	path := s.ids.Replace("/competitions/{competition}/ctfd")
+	path := s.ids.Replace("/competitions/{competition}/platform")
 	s.must(t, s.captain, "PUT "+path, ctfdBody(server.URL), nil)
 	s.must(t, s.member, "POST "+path+"/sync", "", nil)
 	server.End()

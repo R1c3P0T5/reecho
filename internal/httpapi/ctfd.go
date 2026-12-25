@@ -9,7 +9,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-type setCTFdSourceInput struct {
+type setPlatformConnectionInput struct {
 	CompetitionID string `path:"competition"`
 	Body          struct {
 		URL             string                   `json:"url" doc:"Address of the CTFd front page"`
@@ -19,66 +19,66 @@ type setCTFdSourceInput struct {
 	}
 }
 
-type ctfdSourceOutput struct {
-	Body model.CTFdSource
+type platformConnectionOutput struct {
+	Body model.PlatformConnection
 }
 
-type ctfdOverviewOutput struct {
-	Body model.CTFdOverview
+type platformOverviewOutput struct {
+	Body model.PlatformOverview
 }
 
-type ctfdSyncOutput struct {
-	Body model.CTFdSync
+type platformSyncOutput struct {
+	Body model.PlatformSync
 }
 
 func (v v1) registerCTFd(api huma.API) {
 	huma.Register(api, huma.Operation{
-		OperationID: "get-ctfd-overview",
+		OperationID: "get-platform-overview",
 		Method:      http.MethodGet,
-		Path:        "/competitions/{competition}/ctfd",
+		Path:        "/competitions/{competition}/platform",
 		Summary:     "Get the CTFd connection of a competition, and whether the server can store one",
 		Errors:      teamErrors,
 	}, v.ctfdOverview)
 	huma.Register(api, huma.Operation{
-		OperationID:  "set-ctfd-source",
+		OperationID:  "set-platform-connection",
 		Method:       http.MethodPut,
-		Path:         "/competitions/{competition}/ctfd",
+		Path:         "/competitions/{competition}/platform",
 		Summary:      "Set or replace the CTFd connection of a competition, after CTFd accepts the credential",
 		MaxBodyBytes: maxCredentialsBytes,
 		Errors:       append([]int{http.StatusServiceUnavailable}, teamErrors...),
 	}, v.setCTFdSource)
 	huma.Register(api, huma.Operation{
-		OperationID: "delete-ctfd-source",
+		OperationID: "delete-platform-connection",
 		Method:      http.MethodDelete,
-		Path:        "/competitions/{competition}/ctfd",
+		Path:        "/competitions/{competition}/platform",
 		Summary:     "Remove the CTFd connection of a competition",
 		Errors:      teamErrors,
 	}, v.deleteCTFdSource)
 	huma.Register(api, huma.Operation{
-		OperationID: "sync-ctfd",
+		OperationID: "sync-platform",
 		Method:      http.MethodPost,
-		Path:        "/competitions/{competition}/ctfd/sync",
+		Path:        "/competitions/{competition}/platform/sync",
 		Summary:     "Read the challenges from CTFd now, and respond when that has succeeded or failed",
 		Errors:      append([]int{http.StatusConflict, http.StatusServiceUnavailable}, teamErrors...),
 	}, v.syncCTFd)
 	huma.Register(api, huma.Operation{
-		OperationID: "choose-ctfd-account-member",
+		OperationID: "choose-platform-account-member",
 		Method:      http.MethodPut,
-		Path:        "/competitions/{competition}/ctfd/accounts/{account}/member",
+		Path:        "/competitions/{competition}/platform/accounts/{account}/member",
 		Summary:     "Choose the member whose solves those of a CTFd account are, whatever their names",
 		Errors:      teamErrors,
 	}, v.chooseCTFdAccountMember)
 	huma.Register(api, huma.Operation{
-		OperationID: "reset-ctfd-account-member",
+		OperationID: "reset-platform-account-member",
 		Method:      http.MethodDelete,
-		Path:        "/competitions/{competition}/ctfd/accounts/{account}/member",
+		Path:        "/competitions/{competition}/platform/accounts/{account}/member",
 		Summary:     "Give a CTFd account back to the member with its name",
 		Errors:      teamErrors,
 	}, v.resetCTFdAccountMember)
 	huma.Register(api, huma.Operation{
-		OperationID: "link-challenge-to-ctfd",
+		OperationID: "link-challenge-to-platform",
 		Method:      http.MethodPut,
-		Path:        "/challenges/{challenge}/ctfd-link",
+		Path:        "/challenges/{challenge}/platform-link",
 		Summary:     "Let CTFd manage a challenge of the team in place of the one that a sync added",
 		Description: "The challenge keeps its state and history and takes the rest from CTFd. " +
 			"The challenge that the sync added is deleted, so nobody may have changed it.",
@@ -86,12 +86,12 @@ func (v v1) registerCTFd(api huma.API) {
 	}, v.linkChallengeToCTFd)
 }
 
-type ctfdAccountInput struct {
+type platformAccountInput struct {
 	CompetitionID string `path:"competition"`
 	AccountID     string `path:"account" doc:"The id of an account in the overview"`
 }
 
-type chooseCTFdAccountMemberInput struct {
+type choosePlatformAccountMemberInput struct {
 	CompetitionID string `path:"competition"`
 	AccountID     string `path:"account" doc:"The id of an account in the overview"`
 	Body          struct {
@@ -99,22 +99,22 @@ type chooseCTFdAccountMemberInput struct {
 	}
 }
 
-func (v v1) chooseCTFdAccountMember(ctx context.Context, input *chooseCTFdAccountMemberInput) (*struct{}, error) {
+func (v v1) chooseCTFdAccountMember(ctx context.Context, input *choosePlatformAccountMemberInput) (*struct{}, error) {
 	return nil, v.service.ChooseCTFdAccountMember(ctx, actorFrom(ctx), input.CompetitionID, input.AccountID, input.Body.User)
 }
 
-func (v v1) resetCTFdAccountMember(ctx context.Context, input *ctfdAccountInput) (*struct{}, error) {
+func (v v1) resetCTFdAccountMember(ctx context.Context, input *platformAccountInput) (*struct{}, error) {
 	return nil, v.service.ResetCTFdAccountMember(ctx, actorFrom(ctx), input.CompetitionID, input.AccountID)
 }
 
-type linkChallengeToCTFdInput struct {
+type linkChallengeToPlatformInput struct {
 	ChallengeID string `path:"challenge"`
 	Body        struct {
-		CTFdID string `json:"ctfd_id" minLength:"1" doc:"The ctfd_id of the challenge that the sync added"`
+		CTFdID string `json:"external_id" minLength:"1" doc:"The external_id of the challenge that the sync added"`
 	}
 }
 
-func (v v1) linkChallengeToCTFd(ctx context.Context, input *linkChallengeToCTFdInput) (*challengeOutput, error) {
+func (v v1) linkChallengeToCTFd(ctx context.Context, input *linkChallengeToPlatformInput) (*challengeOutput, error) {
 	challenge, err := v.service.LinkChallengeToCTFd(ctx, actorFrom(ctx), input.ChallengeID, input.Body.CTFdID)
 	if err != nil {
 		return nil, err
@@ -122,15 +122,15 @@ func (v v1) linkChallengeToCTFd(ctx context.Context, input *linkChallengeToCTFdI
 	return &challengeOutput{Body: challenge}, nil
 }
 
-func (v v1) ctfdOverview(ctx context.Context, input *competitionInput) (*ctfdOverviewOutput, error) {
+func (v v1) ctfdOverview(ctx context.Context, input *competitionInput) (*platformOverviewOutput, error) {
 	overview, err := v.service.CTFdOverview(ctx, actorFrom(ctx), input.CompetitionID)
 	if err != nil {
 		return nil, err
 	}
-	return &ctfdOverviewOutput{Body: overview}, nil
+	return &platformOverviewOutput{Body: overview}, nil
 }
 
-func (v v1) setCTFdSource(ctx context.Context, input *setCTFdSourceInput) (*ctfdSourceOutput, error) {
+func (v v1) setCTFdSource(ctx context.Context, input *setPlatformConnectionInput) (*platformConnectionOutput, error) {
 	source, err := v.service.SetCTFdSource(ctx, actorFrom(ctx), input.CompetitionID, model.CTFdSourceInput{
 		URL:             input.Body.URL,
 		CredentialKind:  input.Body.CredentialKind,
@@ -140,17 +140,17 @@ func (v v1) setCTFdSource(ctx context.Context, input *setCTFdSourceInput) (*ctfd
 	if err != nil {
 		return nil, err
 	}
-	return &ctfdSourceOutput{Body: source}, nil
+	return &platformConnectionOutput{Body: source}, nil
 }
 
 func (v v1) deleteCTFdSource(ctx context.Context, input *competitionInput) (*struct{}, error) {
 	return nil, v.service.DeleteCTFdSource(ctx, actorFrom(ctx), input.CompetitionID)
 }
 
-func (v v1) syncCTFd(ctx context.Context, input *competitionInput) (*ctfdSyncOutput, error) {
+func (v v1) syncCTFd(ctx context.Context, input *competitionInput) (*platformSyncOutput, error) {
 	synced, err := v.service.SyncCTFd(ctx, actorFrom(ctx), input.CompetitionID)
 	if err != nil {
 		return nil, err
 	}
-	return &ctfdSyncOutput{Body: synced}, nil
+	return &platformSyncOutput{Body: synced}, nil
 }

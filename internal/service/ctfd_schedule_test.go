@@ -13,7 +13,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-func (s syncedTeam) source(t *testing.T) model.CTFdSource {
+func (s syncedTeam) source(t *testing.T) model.PlatformConnection {
 	t.Helper()
 	source, err := s.CTFdSource(t.Context(), s.captain, s.competition.ID)
 	if err != nil {

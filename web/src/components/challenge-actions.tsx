@@ -15,7 +15,7 @@ export function ChallengeActions({ challenge }: { challenge: FullChallenge }) {
   const { isCaptain } = useViewer()
   const [deleting, setDeleting] = useState(false)
   const canEndWork = useReleasableClaims(challenge).length > 0
-  const canDelete = isCaptain && challenge.managed_by !== "ctfd"
+  const canDelete = isCaptain && challenge.managed_by !== "platform"
   const hasActions = canDelete || canEndWork
   // An open dialog stays when a link happens meanwhile, to show why the server refuses.
   if (!hasActions && !deleting) return null

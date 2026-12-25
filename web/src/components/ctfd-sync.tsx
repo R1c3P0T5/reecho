@@ -39,7 +39,7 @@ export function CTFdSync({ source, competition, onSynced }: Props) {
   if (refused.failure !== failure) setRefused({ failure, source })
   // A later answer of the server can show that the other sync has ended.
   const isOver =
-    failure?.code === "ctfd_sync_running" && refused.source !== source
+    failure?.code === "platform_sync_running" && refused.source !== source
   const { last_success_at, last_failure } = source
   return (
     <TitledSection

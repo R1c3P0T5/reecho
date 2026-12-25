@@ -48,7 +48,7 @@ var (
 )
 
 // SyncCTFd reports a failure of CTFd in the connection, not as an error.
-func (s *Service) SyncCTFd(ctx context.Context, actor Actor, competitionID string) (synced model.CTFdSync, err error) {
+func (s *Service) SyncCTFd(ctx context.Context, actor Actor, competitionID string) (synced model.PlatformSync, err error) {
 	var competition model.Competition
 	err = s.store.Read(ctx, func(tx *store.Tx) (err error) {
 		if competition, err = authorizeCompetition(tx, actor, syncCTFd, competitionID); err != nil {
@@ -58,20 +58,20 @@ func (s *Service) SyncCTFd(ctx context.Context, actor Actor, competitionID strin
 		return err
 	})
 	if err != nil {
-		return model.CTFdSync{}, err
+		return model.PlatformSync{}, err
 	}
 	if !s.syncsOfTeams.acquire(competition.TeamID, maxRequestedSyncsOfTeam) {
-		return model.CTFdSync{}, ErrTooManyCTFdSyncs
+		return model.PlatformSync{}, ErrTooManyCTFdSyncs
 	}
 	defer s.syncsOfTeams.release(competition.TeamID)
 	select {
 	case s.requestedSyncs <- struct{}{}:
 		defer func() { <-s.requestedSyncs }()
 	default:
-		return model.CTFdSync{}, ErrTooManyCTFdSyncs
+		return model.PlatformSync{}, ErrTooManyCTFdSyncs
 	}
 	if _, running := s.syncing.LoadOrStore(competitionID, true); running {
-		return model.CTFdSync{}, ErrCTFdSyncRunning
+		return model.PlatformSync{}, ErrCTFdSyncRunning
 	}
 	defer s.syncing.Delete(competitionID)
 
@@ -83,9 +83,9 @@ func (s *Service) SyncCTFd(ctx context.Context, actor Actor, competitionID strin
 		return err
 	})
 	if err != nil {
-		return model.CTFdSync{}, err
+		return model.PlatformSync{}, err
 	}
-	synced.CTFdSource, err = s.CTFdSource(ctx, actor, competitionID)
+	synced.PlatformConnection, err = s.CTFdSource(ctx, actor, competitionID)
 	return synced, err
 }
 
@@ -105,8 +105,8 @@ func (s *Service) recordSyncRequest(ctx context.Context, actor Actor, competitio
 // syncCTFd returns no result when CTFd fails, and stores why. The caller holds the competition in s.syncing.
 func (s *Service) syncCTFd(
 	ctx context.Context, competitionID string, now time.Time, policy downloadPolicy,
-) (*model.CTFdSyncResult, error) {
-	var source model.CTFdSource
+) (*model.PlatformSyncResult, error) {
+	var source model.PlatformConnection
 	var sealed []byte
 	var competition model.Competition
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
@@ -171,7 +171,7 @@ func (s *Service) syncCTFd(
 	merge := &snapshotMerge{
 		address: source.URL, snapshot: snapshot, solves: solves, downloads: downloads, pictures: pictures, now: now, interval: syncInterval(source),
 		done: map[string]bool{}, returned: map[string]bool{}, keepsID: map[string]bool{},
-		result: &model.CTFdSyncResult{Skipped: snapshot.Skipped},
+		result: &model.PlatformSyncResult{Skipped: snapshot.Skipped},
 	}
 	for isDone := false; !isDone && err == nil; {
 		err = s.write(ctx, func(tx *store.Tx) error {
@@ -185,7 +185,7 @@ func (s *Service) syncCTFd(
 			}
 			if failure != nil {
 				isDone = true
-				return tx.RecordCTFdFailure(competitionID, model.CTFdFailure{At: now, Reason: failure.reason},
+				return tx.RecordCTFdFailure(competitionID, model.PlatformFailure{At: now, Reason: failure.reason},
 					retryTime(source, *failure, now))
 			}
 			competition, err := tx.Competition(competitionID)
@@ -219,7 +219,7 @@ func (s *Service) syncCTFd(
 
 // filesMissingSince starts the time for the missing files again with each requested sync.
 func filesMissingSince(
-	tx *store.Tx, source model.CTFdSource, now time.Time, policy downloadPolicy,
+	tx *store.Tx, source model.PlatformConnection, now time.Time, policy downloadPolicy,
 ) (since *time.Time, err error) {
 	misses, err := tx.MissesCTFdFiles(source.CompetitionID)
 	switch {
@@ -231,7 +231,7 @@ func filesMissingSince(
 	return source.FilesMissingSince, nil
 }
 
-func nextSync(source model.CTFdSource, downloads fileDownloads, now time.Time) time.Time {
+func nextSync(source model.PlatformConnection, downloads fileDownloads, now time.Time) time.Time {
 	switch {
 	case downloads.retryAfter > 0:
 		return now.Add(max(syncInterval(source), min(downloads.retryAfter, maxRetryAfter)))
@@ -248,7 +248,7 @@ type failedRead struct {
 }
 
 // openCTFd returns a failedRead when the server key is missing or does not fit.
-func (s *Service) openCTFd(source model.CTFdSource, sealed []byte) (ctfd.Source, *failedRead) {
+func (s *Service) openCTFd(source model.PlatformConnection, sealed []byte) (ctfd.Source, *failedRead) {
 	if s.key == nil {
 		return ctfd.Source{}, &failedRead{reason: model.CTFdKeyUnavailable}
 	}
@@ -264,7 +264,7 @@ func (s *Service) openCTFd(source model.CTFdSource, sealed []byte) (ctfd.Source,
 
 // readCTFd returns a failedRead when CTFd fails, and an error only when the server does.
 func (s *Service) readCTFd(
-	ctx context.Context, source model.CTFdSource, from ctfd.Source,
+	ctx context.Context, source model.PlatformConnection, from ctfd.Source,
 ) (ctfd.Snapshot, *failedRead, error) {
 	limited, cancel := context.WithTimeout(ctx, ctfdSyncTimeout)
 	defer cancel()
@@ -298,7 +298,7 @@ type snapshotMerge struct {
 	done, returned map[string]bool
 	// keepsID holds the challenges whose names differ from CTFd's and that no transaction has to compare again.
 	keepsID map[string]bool
-	result  *model.CTFdSyncResult
+	result  *model.PlatformSyncResult
 }
 
 // mergeSnapshot touches only challenges that CTFd manages, and only the fields that CTFd owns,
@@ -599,7 +599,7 @@ func linkChallenge(
 	if err := tx.LinkChallengeToCTFd(challenge.ID, ctfdID); err != nil {
 		return model.Challenge{}, err
 	}
-	challenge.CTFdID, challenge.ManagedBy, challenge.PreviousCTFdID = &ctfdID, model.ManagedByCTFd, nil
+	challenge.CTFdID, challenge.ManagedBy, challenge.PreviousCTFdID = &ctfdID, model.ManagedByPlatform, nil
 	if sameCTFd(challenge.PreviousCTFdURL, address) {
 		challenge.SolvedOnCTFd = challenge.SolvedOnPreviousCTFd
 	}

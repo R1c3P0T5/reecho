@@ -236,8 +236,8 @@ function competitionRoutes(path: string) {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="announcements" element={<Announcements />} />
         <Route path="writeups" element={<Writeups />} />
-        <Route path="ctfd" element={<CTFdConnection />} />
-        <Route path="ctfd/edit" element={<EditCTFd />} />
+        <Route path="connection" element={<CTFdConnection />} />
+        <Route path="connection/edit" element={<EditCTFd />} />
       </Route>
       <Route
         path={`${path}/information`}

@@ -148,7 +148,7 @@ func (t *Tx) StoreCTFdAccountMatches(competitionID string) error {
 }
 
 // ChooseCTFdAccountMember keeps the name that the account has now.
-func (t *Tx) ChooseCTFdAccountMember(competitionID, teamID string, account model.CTFdAccount, userID string) error {
+func (t *Tx) ChooseCTFdAccountMember(competitionID, teamID string, account model.PlatformAccount, userID string) error {
 	return t.exec(`INSERT INTO platform_account_members (competition_id, account_id, account, team_id, user_id, is_chosen)
 		VALUES (?, ?, ?, ?, ?, 1)
 		ON CONFLICT (competition_id, account_id) DO UPDATE

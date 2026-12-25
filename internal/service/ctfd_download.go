@@ -106,7 +106,7 @@ type wantedFile struct {
 // wantedFiles goes by the path of a file: CTFd gives every upload a new one, and only an upload that names a path
 // overwrites its content. The files that are not stored come first.
 func (s *Service) wantedFiles(
-	ctx context.Context, source model.CTFdSource, snapshot ctfd.Snapshot, now time.Time, policy downloadPolicy,
+	ctx context.Context, source model.PlatformConnection, snapshot ctfd.Snapshot, now time.Time, policy downloadPolicy,
 ) (wanted []wantedFile, room *downloadRoom, err error) {
 	known := map[ctfdFileKey]store.CTFdFile{}
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
@@ -196,7 +196,7 @@ func (r *downloadRoom) settle(reserved, received int64) {
 
 // downloadFiles returns an error only when ctx ends or the server itself fails. The caller discards the downloads.
 func (s *Service) downloadFiles(
-	ctx context.Context, source model.CTFdSource, from ctfd.Source, snapshot ctfd.Snapshot, now time.Time, policy downloadPolicy,
+	ctx context.Context, source model.PlatformConnection, from ctfd.Source, snapshot ctfd.Snapshot, now time.Time, policy downloadPolicy,
 ) (fileDownloads, error) {
 	run := &downloadRun{downloads: fileDownloads{files: map[ctfdFileKey]fileDownload{}}}
 	wanted, room, err := s.wantedFiles(ctx, source, snapshot, now, policy)

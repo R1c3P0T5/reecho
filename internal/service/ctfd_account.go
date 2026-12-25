@@ -56,7 +56,7 @@ func (s *Service) ResetCTFdAccountMember(
 // ctfdAccount authorizes a change of the member of an account, which has to have solved something.
 func ctfdAccount(
 	tx *store.Tx, actor Actor, competitionID string, accountID string,
-) (competition model.Competition, account model.CTFdAccount, err error) {
+) (competition model.Competition, account model.PlatformAccount, err error) {
 	if competition, err = authorizeCompetition(tx, actor, manageCTFd, competitionID); err != nil {
 		return competition, account, err
 	}
@@ -64,15 +64,15 @@ func ctfdAccount(
 	return competition, account, err
 }
 
-func solvingAccount(tx *store.Tx, competitionID string, accountID string) (model.CTFdAccount, error) {
+func solvingAccount(tx *store.Tx, competitionID string, accountID string) (model.PlatformAccount, error) {
 	solves, err := tx.CTFdSolves(competitionID)
 	if err != nil {
-		return model.CTFdAccount{}, err
+		return model.PlatformAccount{}, err
 	}
 	accounts := ctfdAccounts(solves)
-	i := slices.IndexFunc(accounts, func(a model.CTFdAccount) bool { return a.ID == accountID })
+	i := slices.IndexFunc(accounts, func(a model.PlatformAccount) bool { return a.ID == accountID })
 	if i < 0 {
-		return model.CTFdAccount{}, ErrNotFound
+		return model.PlatformAccount{}, ErrNotFound
 	}
 	return accounts[i], nil
 }

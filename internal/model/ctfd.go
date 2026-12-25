@@ -9,18 +9,18 @@ const (
 	CTFdSession CTFdCredentialKind = "session"
 )
 
-// CTFdSource is the CTFd connection of a competition, without its credential.
-type CTFdSource struct {
+// PlatformConnection is the CTFd connection of a competition, without its credential.
+type PlatformConnection struct {
 	CompetitionID  string             `json:"-"`
 	URL            string             `json:"url"`
 	CredentialKind CTFdCredentialKind `json:"credential_kind" enum:"token,session"`
 	Account        string             `json:"account" doc:"Name of the CTFd account that the credential belongs to. CTFd records that this account opened every challenge that Reecho reads"`
 	// OpenedChallenges counts the challenges of the competition that a sync has read in full.
-	OpenedChallenges int          `json:"opened_challenges" doc:"Challenges that CTFd shows as opened by the account, because a sync read them"`
-	LastSuccessAt    *time.Time   `json:"last_success_at"`
-	LastFailure      *CTFdFailure `json:"last_failure" doc:"Null after a sync that succeeded"`
-	IntervalMinutes  int          `json:"interval_minutes" doc:"Minutes between two syncs while the competition runs"`
-	NextSyncAt       *time.Time   `json:"next_sync_at" doc:"Later than the interval after failures. Null after CTFd rejected the credential: only a new credential or a requested sync helps"`
+	OpenedChallenges int              `json:"opened_challenges" doc:"Challenges that CTFd shows as opened by the account, because a sync read them"`
+	LastSuccessAt    *time.Time       `json:"last_success_at"`
+	LastFailure      *PlatformFailure `json:"last_failure" doc:"Null after a sync that succeeded"`
+	IntervalMinutes  int              `json:"interval_minutes" doc:"Minutes between two syncs while the competition runs"`
+	NextSyncAt       *time.Time       `json:"next_sync_at" doc:"Later than the interval after failures. Null after CTFd rejected the credential: only a new credential or a requested sync helps"`
 	// Failures counts the failed syncs since the last success.
 	Failures int `json:"-"`
 	// FilesMissingSince is the first sync that left files for the next, or nil when none can bring more.
@@ -39,8 +39,8 @@ type CTFdSolve struct {
 	IsChosen bool
 }
 
-// CTFdAccount is a user on CTFd who solved something of the competition.
-type CTFdAccount struct {
+// PlatformAccount is a user on CTFd who solved something of the competition.
+type PlatformAccount struct {
 	ID     string `json:"id"`
 	Name   string `json:"name"`
 	Solves int    `json:"solves" doc:"Challenges of the competition that the account solved"`
@@ -49,20 +49,20 @@ type CTFdAccount struct {
 	IsChosen bool          `json:"is_chosen" doc:"A captain has chosen the member"`
 }
 
-// CTFdOverview is what a competition has of CTFd, with or without a connection.
-type CTFdOverview struct {
-	Source           *CTFdSource `json:"source" doc:"The connection, or null without one"`
-	ServerKeyMissing bool        `json:"server_key_missing" doc:"The server has lost the key that seals credentials, so it accepts none and no sync works until its administrator restores the key and restarts it"`
+// PlatformOverview is what a competition has of CTFd, with or without a connection.
+type PlatformOverview struct {
+	Connection       *PlatformConnection `json:"connection" doc:"The connection, or null without one"`
+	ServerKeyMissing bool                `json:"server_key_missing" doc:"The server has lost the key that seals credentials, so it accepts none and no sync works until its administrator restores the key and restarts it"`
 	// NameConflicts is never nil.
-	NameConflicts []CTFdNameConflict `json:"name_conflicts" doc:"One for each challenge of the team that is not closed and has the name of a challenge from CTFd, compared as a sync does. Linking it to one of ctfd_ids, or closing it, resolves the conflict"`
+	NameConflicts []PlatformNameConflict `json:"name_conflicts" doc:"One for each challenge of the team that is not closed and has the name of a challenge from CTFd, compared as a sync does. Linking it to one of external_ids, or closing it, resolves the conflict"`
 	// Accounts is never nil.
-	Accounts []CTFdAccount `json:"accounts" doc:"The CTFd accounts that solved something of the competition, by name"`
+	Accounts []PlatformAccount `json:"accounts" doc:"The CTFd accounts that solved something of the competition, by name"`
 }
 
-type CTFdNameConflict struct {
+type PlatformNameConflict struct {
 	ChallengeID string   `json:"challenge" doc:"ID of the challenge of the team"`
 	Name        string   `json:"name"`
-	CTFdIDs     []string `json:"ctfd_ids" doc:"The ctfd_id of each challenge from CTFd with the name, never empty"`
+	CTFdIDs     []string `json:"external_ids" doc:"The external_id of each challenge from CTFd with the name, never empty"`
 }
 
 type CTFdFailureReason string
@@ -74,19 +74,19 @@ const (
 	CTFdInternalError CTFdFailureReason = "internal_error"
 )
 
-type CTFdFailure struct {
+type PlatformFailure struct {
 	At     time.Time         `json:"at"`
 	Reason CTFdFailureReason `json:"reason" enum:"credential_rejected,forbidden,redirected,rate_limited,server_error,unexpected_response,too_large,unreachable,address_not_allowed,key_unavailable,internal_error" doc:"internal_error is a failure of Reecho, which its log explains"`
 }
 
-// CTFdSync is the connection after a sync.
-type CTFdSync struct {
-	CTFdSource
-	Result *CTFdSyncResult `json:"result" doc:"Null when the sync failed"`
+// PlatformSync is the connection after a sync.
+type PlatformSync struct {
+	PlatformConnection
+	Result *PlatformSyncResult `json:"result" doc:"Null when the sync failed"`
 }
 
-// CTFdSyncResult counts challenges.
-type CTFdSyncResult struct {
+// PlatformSyncResult counts challenges.
+type PlatformSyncResult struct {
 	Added   int `json:"added"`
 	Linked  int `json:"linked" doc:"Challenges of the team that CTFd manages from now on, because exactly one had the name of exactly one challenge on CTFd"`
 	Updated int `json:"updated"`

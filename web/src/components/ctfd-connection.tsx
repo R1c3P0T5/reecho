@@ -35,7 +35,12 @@ export function CTFdConnection() {
       {failure && <RefreshFailure failure={failure} onRetry={refreshAll} />}
       <div id={ctfdStateId} tabIndex={-1} className="outline-none">
         <WhenLoaded loaded={loaded} onRetry={retry}>
-          {({ source, server_key_missing, name_conflicts, accounts }) =>
+          {({
+            connection: source,
+            server_key_missing,
+            name_conflicts,
+            accounts,
+          }) =>
             source ? (
               <div className="page-split">
                 <div className="flex min-w-0 flex-col gap-8">

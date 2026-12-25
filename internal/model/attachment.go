@@ -47,7 +47,7 @@ type Attachment struct {
 	Name        string              `json:"name"`
 	Versions    []AttachmentVersion `json:"versions" doc:"Oldest first. The last one is the current content. Empty while no content of a file on CTFd is stored"`
 	// CTFdPath is nil for a file that no sync has seen on CTFd.
-	CTFdPath        *string          `json:"ctfd_path" doc:"Path on CTFd, without the token that a download there can need. Null for a file that is not from CTFd"`
+	CTFdPath        *string          `json:"external_path" doc:"Path on CTFd, without the token that a download there can need. Null for a file that is not from CTFd"`
 	NotStoredReason *NotStoredReason `json:"not_stored_reason" enum:"pending,too_large,quota_exceeded,too_many_versions,address_not_allowed,download_failed" doc:"Why the content that CTFd has now is not stored, so that the versions are older content or none. Null when it is stored"`
 	// CTFdETag is the tag of the content that a sync stored last, or empty.
 	CTFdETag string `json:"-"`

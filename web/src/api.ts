@@ -291,14 +291,14 @@ export type Challenge = {
   state_since: string
   state_note: string
   /** CTFd owns the name, category, points and text of a challenge that it manages. */
-  managed_by: "team" | "ctfd"
+  managed_by: "team" | "platform"
   /** Null for a challenge that the team manages. */
-  ctfd_id: string | null
+  external_id: string | null
   /** CTFd shows no more than the name until the prerequisites are solved. */
   locked: boolean
   /** Since when CTFd no longer lists the challenge. */
-  missing_on_ctfd_since: string | null
-  solved_on_ctfd: boolean
+  missing_on_platform_since: string | null
+  solved_on_platform: boolean
   /** The page of a challenge has the ended ones too, the board only those that run. */
   claims: Claim[]
   /** Null when no claim has ended. */
@@ -444,7 +444,7 @@ export type Attachment = {
   /** The oldest first. Empty while no content of a file on CTFd is stored. */
   versions: AttachmentVersion[]
   /** Null for a file that is not from CTFd. */
-  ctfd_path: string | null
+  external_path: string | null
   /** Why the content that CTFd has now is not among the versions, or null. */
   not_stored_reason: NotStoredReason | null
   /** Set while the file is deleted and can be restored. It then has no versions. */
@@ -623,7 +623,7 @@ export type BoardCompetition = Omit<
   "solved" | "total" | "version"
 > &
   Pick<CompetitionInformation, "flag_format"> & {
-    ctfd_sync_failing?: boolean
+    platform_sync_failing?: boolean
   }
 
 export type Board = {
@@ -816,7 +816,7 @@ export type CTFdSource = Omit<CTFdSourceInput, "credential"> & {
 
 /** What a competition has of CTFd, with or without a connection. */
 export type CTFdOverview = {
-  source: CTFdSource | null
+  connection: CTFdSource | null
   /** The server can neither store a credential nor sync. */
   server_key_missing: boolean
   name_conflicts: NameConflict[]
@@ -840,7 +840,7 @@ export type NameConflict = {
   challenge: string
   name: string
   /** Never empty. */
-  ctfd_ids: string[]
+  external_ids: string[]
 }
 
 /** Counts challenges. */
@@ -912,7 +912,8 @@ export class RequestError extends Error {
 }
 
 const isSourceNotFound = (error: unknown) =>
-  error instanceof RequestError && error.code === "ctfd_source_not_found"
+  error instanceof RequestError &&
+  error.code === "platform_connection_not_found"
 
 export const isGone = (error: unknown) =>
   error instanceof RequestError && error.code === "not_found"
@@ -1230,15 +1231,19 @@ export const deleteAnnouncement = (id: string) =>
   requestDeletion(`/announcements/${id}`)
 
 export const getCTFdOverview = (competitionId: string) =>
-  requestJson<CTFdOverview>("GET", `/competitions/${competitionId}/ctfd`)
+  requestJson<CTFdOverview>("GET", `/competitions/${competitionId}/platform`)
 
 export const setCTFdSource = (competitionId: string, input: CTFdSourceInput) =>
-  requestJson<CTFdSource>("PUT", `/competitions/${competitionId}/ctfd`, input)
+  requestJson<CTFdSource>(
+    "PUT",
+    `/competitions/${competitionId}/platform`,
+    input
+  )
 
 /** Counts a connection that is gone already as deleted. */
 export async function deleteCTFdSource(competitionId: string) {
   try {
-    await request("DELETE", `/competitions/${competitionId}/ctfd`)
+    await request("DELETE", `/competitions/${competitionId}/platform`)
   } catch (error) {
     if (!isSourceNotFound(error)) throw error
   }
@@ -1248,7 +1253,7 @@ export async function deleteCTFdSource(competitionId: string) {
 export async function syncCTFd(competitionId: string) {
   const { result } = await requestJson<{ result: CTFdSyncResult | null }>(
     "POST",
-    `/competitions/${competitionId}/ctfd/sync`,
+    `/competitions/${competitionId}/platform/sync`,
     undefined,
     syncTimeoutMs
   )
@@ -1256,7 +1261,7 @@ export async function syncCTFd(competitionId: string) {
 }
 
 const accountMemberPath = (competitionId: string, accountId: string) =>
-  `/competitions/${competitionId}/ctfd/accounts/${accountId}/member`
+  `/competitions/${competitionId}/platform/accounts/${accountId}/member`
 
 export const chooseCTFdAccountMember = async (
   competitionId: string,
@@ -1277,8 +1282,8 @@ export const resetCTFdAccountMember = async (
 
 /** Replaces the challenge that a sync added by one of the team. */
 export const linkToCTFd = (challengeId: string, ctfdId: string) =>
-  requestJson<Challenge>("PUT", `/challenges/${challengeId}/ctfd-link`, {
-    ctfd_id: ctfdId,
+  requestJson<Challenge>("PUT", `/challenges/${challengeId}/platform-link`, {
+    external_id: ctfdId,
   })
 
 export const createChallenge = (

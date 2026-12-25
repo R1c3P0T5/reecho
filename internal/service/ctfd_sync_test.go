@@ -49,7 +49,7 @@ func newSyncedTeam(t *testing.T, challenges ...ctfdtest.Challenge) syncedTeam {
 	return team
 }
 
-func (s syncedTeam) sync(t *testing.T) model.CTFdSync {
+func (s syncedTeam) sync(t *testing.T) model.PlatformSync {
 	t.Helper()
 	synced, err := s.SyncCTFd(t.Context(), s.captain, s.competition.ID)
 	if err != nil {
@@ -96,7 +96,7 @@ func (s syncedTeam) lastSeq(t *testing.T) int64 {
 	return page.Cursor
 }
 
-func resultIs(synced model.CTFdSync, want model.CTFdSyncResult) bool {
+func resultIs(synced model.PlatformSync, want model.PlatformSyncResult) bool {
 	return synced.Result != nil && *synced.Result == want
 }
 
@@ -115,11 +115,11 @@ func baseChallenges() []ctfdtest.Challenge {
 func TestSyncKeepsTeamFields(t *testing.T) {
 	s := newSyncedTeam(t, baseChallenges()...)
 	first := s.sync(t)
-	if first.Result == nil || !resultIs(first, model.CTFdSyncResult{Added: 4}) || first.OpenedChallenges != 3 {
+	if first.Result == nil || !resultIs(first, model.PlatformSyncResult{Added: 4}) || first.OpenedChallenges != 3 {
 		t.Fatalf("the first sync gave %+v with %d opened challenges", first.Result, first.OpenedChallenges)
 	}
 	pwn, warmUp := s.challenge(t, "Baby pwn"), s.challenge(t, "Warm-up")
-	if pwn.ManagedBy != model.ManagedByCTFd || pwn.Author != "alice" || pwn.Description != "Overflow the buffer." || pwn.Connection != "nc pwn.example 1337" ||
+	if pwn.ManagedBy != model.ManagedByPlatform || pwn.Author != "alice" || pwn.Description != "Overflow the buffer." || pwn.Connection != "nc pwn.example 1337" ||
 		*pwn.Points != 500 || len(pwn.Attachments) != 1 || *pwn.Attachments[0].CTFdPath != "/files/0a1b2c/baby-pwn.tar.gz" || pwn.Version != 1 {
 		t.Errorf("the imported challenge is %+v", pwn)
 	}
@@ -143,7 +143,7 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	s.ctfd.SetChallenges(changed[0], changed[1], changed[3])
 	before := s.lastSeq(t)
 
-	if second := s.sync(t); !resultIs(second, model.CTFdSyncResult{Updated: 2, Missing: 1}) {
+	if second := s.sync(t); !resultIs(second, model.PlatformSyncResult{Updated: 2, Missing: 1}) {
 		t.Errorf("the second sync gave %+v", second.Result)
 	}
 	pwn = s.challenge(t, "Baby pwn")
@@ -172,7 +172,7 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	}
 
 	before = s.lastSeq(t)
-	if third := s.sync(t); !resultIs(third, model.CTFdSyncResult{}) {
+	if third := s.sync(t); !resultIs(third, model.PlatformSyncResult{}) {
 		t.Errorf("a sync without changes on CTFd gave %+v", third.Result)
 	}
 	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"platform_sync_requested by captain"}) {
@@ -270,7 +270,7 @@ func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
 		again := old
 		again.ID, again.Solved = 6, false
 		s.ctfd.SetChallenges(other, again)
-		if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Linked: 1}) {
+		if synced := s.sync(t); !resultIs(synced, model.PlatformSyncResult{Linked: 1}) {
 			t.Errorf("%s: the sync after the replaced challenge was created again gave %+v", between, synced.Result)
 		}
 	}
@@ -298,7 +298,7 @@ func TestRenamedChallengeStaysOne(t *testing.T) {
 	}
 	onCTFd[1].Description, onCTFd[3].Locked = "Read the stack of the new binary.", false
 	s.ctfd.SetChallenges(onCTFd...)
-	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Updated: 4}) {
+	if synced := s.sync(t); !resultIs(synced, model.PlatformSyncResult{Updated: 4}) {
 		t.Errorf("the sync after the renames gave %+v", synced.Result)
 	}
 	for name, id := range ids {
@@ -329,7 +329,7 @@ func TestRenamedChallengeWaitsForItsDetails(t *testing.T) {
 			return isDetail
 		})
 		s.syncOnSchedule(t)
-		if kept := s.challenge(t, "Heap"); kept.ManagedBy != model.ManagedByCTFd {
+		if kept := s.challenge(t, "Heap"); kept.ManagedBy != model.ManagedByPlatform {
 			t.Errorf("%s: without its details the renamed challenge left CTFd", name)
 		}
 
@@ -348,7 +348,7 @@ func TestSameTextWithOtherFilesIsAnotherChallenge(t *testing.T) {
 	id := s.challenge(t, "Heap").ID
 	claimWork(t, s.Service, s.captain, id, "Reading the binary")
 	s.ctfd.SetChallenges(ctfdtest.Challenge{ID: 1, Name: "Stack", Description: "See the attachment.", Files: []string{"/files/a0/chall.zip"}})
-	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Added: 1}) {
+	if synced := s.sync(t); !resultIs(synced, model.PlatformSyncResult{Added: 1}) {
 		t.Errorf("the sync gave %+v, want 1 added", synced.Result)
 	}
 	if s.challenge(t, "Stack").ID == id {
@@ -408,7 +408,7 @@ func TestOnlySyncEditsManagedChallenge(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The locked challenge went with the connection.
-	if again := s.sync(t); !resultIs(again, model.CTFdSyncResult{Added: 1, Linked: 3}) {
+	if again := s.sync(t); !resultIs(again, model.PlatformSyncResult{Added: 1, Linked: 3}) {
 		t.Errorf("the sync after a new connection gave %+v, so the board has every challenge twice", again.Result)
 	}
 }
@@ -429,7 +429,7 @@ func TestReconnectKeepsSolvedStateAndHints(t *testing.T) {
 	if _, err := s.MoveChallenge(t.Context(), s.captain, warmUp.ID, model.StateSolved, model.StateOpen, ""); err != nil {
 		t.Fatal(err)
 	}
-	reconnect := func(to *ctfdtest.Server) model.CTFdSync {
+	reconnect := func(to *ctfdtest.Server) model.PlatformSync {
 		if err := s.DeleteCTFdSource(t.Context(), s.captain, s.competition.ID); err != nil {
 			t.Fatal(err)
 		}
@@ -447,7 +447,7 @@ func TestReconnectKeepsSolvedStateAndHints(t *testing.T) {
 
 	// Another account of the same CTFd has not unlocked the hint.
 	s.ctfd.SetChallenges(hinted(false)...)
-	if again := reconnect(s.ctfd); !resultIs(again, model.CTFdSyncResult{Linked: 5}) {
+	if again := reconnect(s.ctfd); !resultIs(again, model.PlatformSyncResult{Linked: 5}) {
 		t.Errorf("the sync after the reconnect gave %+v, so a name that Reecho changed was not matched", again.Result)
 	}
 	if warmUp = s.challenge(t, "Warm-up"); warmUp.State != model.StateOpen || !warmUp.SolvedOnCTFd {
@@ -458,7 +458,7 @@ func TestReconnectKeepsSolvedStateAndHints(t *testing.T) {
 	}
 
 	other := newCTFd(t, hinted(false)...)
-	if moved := reconnect(other); !resultIs(moved, model.CTFdSyncResult{Linked: 5}) {
+	if moved := reconnect(other); !resultIs(moved, model.PlatformSyncResult{Linked: 5}) {
 		t.Errorf("the sync with another CTFd gave %+v", moved.Result)
 	}
 	if hint := s.challenge(t, "RSA").Hints[0]; hint.Content != nil {
@@ -503,7 +503,7 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	}
 	seq := s.lastSeq(t)
 
-	want := model.CTFdSyncResult{Added: 4, Linked: 2}
+	want := model.PlatformSyncResult{Added: 4, Linked: 2}
 	if first := s.sync(t); !resultIs(first, want) {
 		t.Fatalf("the sync gave %+v, want %+v", first.Result, want)
 	}
@@ -511,7 +511,7 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if linked.ManagedBy != model.ManagedByCTFd || linked.Name != "Baby pwn" || linked.Description != "Overflow the buffer." ||
+	if linked.ManagedBy != model.ManagedByPlatform || linked.Name != "Baby pwn" || linked.Description != "Overflow the buffer." ||
 		*linked.Points != 500 || linked.Version != 2 {
 		t.Errorf("the linked challenge is %+v", linked)
 	}
@@ -522,13 +522,13 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	if linked.State != model.StateClosed || linked.StateNote != "later" {
 		t.Errorf("the linked challenge lost its state: %+v", linked)
 	}
-	if got, _, err := s.Challenge(t.Context(), s.captain, rsa.ID); err != nil || got.ManagedBy != model.ManagedByCTFd {
+	if got, _, err := s.Challenge(t.Context(), s.captain, rsa.ID); err != nil || got.ManagedBy != model.ManagedByPlatform {
 		t.Errorf("the challenge with a name in another Unicode form is %+v, %v", got, err)
 	}
 	if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_linked by sync") {
 		t.Errorf("the events of the sync are %v", types)
 	}
-	if again := s.sync(t); !resultIs(again, model.CTFdSyncResult{}) {
+	if again := s.sync(t); !resultIs(again, model.PlatformSyncResult{}) {
 		t.Errorf("the second sync gave %+v", again.Result)
 	}
 }
@@ -590,7 +590,7 @@ func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if linked.ID != ours.ID || linked.ManagedBy != model.ManagedByCTFd || linked.Name != "Warm-up" ||
+	if linked.ID != ours.ID || linked.ManagedBy != model.ManagedByPlatform || linked.Name != "Warm-up" ||
 		linked.Author != "bob" || linked.Description != "Read the rules." || *linked.Points != 50 || linked.Version != 2 {
 		t.Errorf("the linked challenge is %+v", linked)
 	}
@@ -603,7 +603,7 @@ func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 	if _, _, err := s.Challenge(t.Context(), s.captain, imported.ID); !errors.Is(err, ErrNotFound) {
 		t.Errorf("the challenge that the sync added got %v after the link", err)
 	}
-	if after := s.sync(t); !resultIs(after, model.CTFdSyncResult{}) {
+	if after := s.sync(t); !resultIs(after, model.PlatformSyncResult{}) {
 		t.Errorf("the sync after the link gave %+v", after.Result)
 	}
 }
@@ -611,7 +611,7 @@ func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 func TestNameConflicts(t *testing.T) {
 	s := newSyncedTeam(t, append(baseChallenges(),
 		ctfdtest.Challenge{ID: 5, Name: "Straße"}, ctfdtest.Challenge{ID: 6, Name: "STRASSE"})...)
-	conflicts := func() []model.CTFdNameConflict {
+	conflicts := func() []model.PlatformNameConflict {
 		t.Helper()
 		overview, err := s.CTFdOverview(t.Context(), s.captain, s.competition.ID)
 		if err != nil {
@@ -708,7 +708,7 @@ func TestFailedSyncKeepsChallenges(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, challenge := range board.Challenges {
-		if challenge.MissingOnCTFdSince != nil || challenge.ManagedBy != model.ManagedByCTFd {
+		if challenge.MissingOnCTFdSince != nil || challenge.ManagedBy != model.ManagedByPlatform {
 			t.Errorf("a failed sync changed %s", challenge.Name)
 		}
 	}
@@ -781,7 +781,7 @@ func TestUnlinkDeletesUnchangedLockedChallenge(t *testing.T) {
 	if _, err := s.SetCTFdSource(t.Context(), s.captain, s.competition.ID, respelled); err != nil {
 		t.Fatal(err)
 	}
-	if open := s.challenge(t, "Open"); open.ManagedBy != model.ManagedByCTFd {
+	if open := s.challenge(t, "Open"); open.ManagedBy != model.ManagedByPlatform {
 		t.Error("another spelling of the address unlinked the challenges")
 	}
 	s.Service.ctfd = &ctfd.Client{HTTP: &http.Client{Transport: overPlainHTTP{}}}
@@ -789,7 +789,7 @@ func TestUnlinkDeletesUnchangedLockedChallenge(t *testing.T) {
 	if source, err := s.SetCTFdSource(t.Context(), s.captain, s.competition.ID, respelled); err != nil || source.URL != respelled.URL {
 		t.Fatalf("the connection over https is %+v, %v", source, err)
 	}
-	if open := s.challenge(t, "Open"); open.ManagedBy != model.ManagedByCTFd {
+	if open := s.challenge(t, "Open"); open.ManagedBy != model.ManagedByPlatform {
 		t.Error("https in place of http unlinked the challenges")
 	}
 	if sameCTFd("https://ctf.example", "https://ctf.example/play") {
@@ -1141,7 +1141,7 @@ func TestManagedChallengeIsNotDeletable(t *testing.T) {
 }
 
 // reconnect removes the connection, sets one to the given CTFd and syncs.
-func (s syncedTeam) reconnect(t *testing.T, to *ctfdtest.Server) model.CTFdSync {
+func (s syncedTeam) reconnect(t *testing.T, to *ctfdtest.Server) model.PlatformSync {
 	t.Helper()
 	if err := s.DeleteCTFdSource(t.Context(), s.captain, s.competition.ID); err != nil {
 		t.Fatal(err)
@@ -1157,12 +1157,12 @@ func TestReconnectMatchesPreviousCTFdID(t *testing.T) {
 		ctfdtest.Challenge{ID: 1, Name: "RSA"}, ctfdtest.Challenge{ID: 2, Name: "Login"}, ctfdtest.Challenge{ID: 3, Name: "Renamed"})
 	s.add(t, "rsa")
 	s.add(t, "LOGIN")
-	if first := s.sync(t); !resultIs(first, model.CTFdSyncResult{Added: 1, Linked: 2}) {
+	if first := s.sync(t); !resultIs(first, model.PlatformSyncResult{Added: 1, Linked: 2}) {
 		t.Fatalf("the first sync gave %+v", first.Result)
 	}
 	s.add(t, "rsa")
 	for range 2 {
-		if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Linked: 3}) {
+		if again := s.reconnect(t, s.ctfd); !resultIs(again, model.PlatformSyncResult{Linked: 3}) {
 			t.Fatalf("the sync after a reconnect gave %+v, so a name that two challenges of the team have was imported again", again.Result)
 		}
 	}
@@ -1171,20 +1171,20 @@ func TestReconnectMatchesPreviousCTFdID(t *testing.T) {
 	s.ctfd.SetChallenges(
 		ctfdtest.Challenge{ID: 1, Name: "Login"}, ctfdtest.Challenge{ID: 2, Name: "Renamed"}, ctfdtest.Challenge{ID: 3, Name: "Sequel"})
 	next := s.reconnect(t, s.ctfd)
-	if !resultIs(next, model.CTFdSyncResult{Added: 1, Linked: 2}) {
+	if !resultIs(next, model.PlatformSyncResult{Added: 1, Linked: 2}) {
 		t.Errorf("the sync with other challenges under the same IDs gave %+v", next.Result)
 	}
 	if login := s.challenge(t, "Login"); login.CTFdID == nil || *login.CTFdID != "1" {
 		t.Errorf("the challenge with the name of ID 1 has ID %v", login.CTFdID)
 	}
-	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Linked: 3}) {
+	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.PlatformSyncResult{Linked: 3}) {
 		t.Errorf("the reconnect after that gave %+v", again.Result)
 	}
 
 	// At another address the ID says nothing, and the name has two candidates.
 	s.add(t, "login")
 	elsewhere := s.reconnect(t, newCTFd(t, ctfdtest.Challenge{ID: 1, Name: "Login"}))
-	if !resultIs(elsewhere, model.CTFdSyncResult{Added: 1}) {
+	if !resultIs(elsewhere, model.PlatformSyncResult{Added: 1}) {
 		t.Errorf("the sync with another CTFd gave %+v", elsewhere.Result)
 	}
 }
@@ -1203,7 +1203,7 @@ func TestRelockedChallengeReturnsOnlyByID(t *testing.T) {
 	s.sync(t)
 
 	elsewhere := s.reconnect(t, newCTFd(t, otherLocked))
-	if !resultIs(elsewhere, model.CTFdSyncResult{Added: 1}) {
+	if !resultIs(elsewhere, model.PlatformSyncResult{Added: 1}) {
 		t.Errorf("the sync with another CTFd that has a locked challenge gave %+v", elsewhere.Result)
 	}
 	if got, _, err := s.Challenge(t.Context(), s.captain, id); err != nil || got.ManagedBy != model.ManagedByTeam || got.Description != "Read before." {
@@ -1224,7 +1224,7 @@ func TestRelockedChallengeReturnsUnderItsName(t *testing.T) {
 	s.sync(t)
 
 	s.ctfd.SetChallenges(heap, ctfdtest.Challenge{ID: 9, Name: "Stack", Locked: true})
-	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Added: 1, Linked: 1}) {
+	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.PlatformSyncResult{Added: 1, Linked: 1}) {
 		t.Errorf("the sync after the reconnect gave %+v", again.Result)
 	}
 	if got := s.challenge(t, "Heap"); got.ID != id || got.CTFdID == nil || *got.CTFdID != "4" {
@@ -1234,7 +1234,7 @@ func TestRelockedChallengeReturnsUnderItsName(t *testing.T) {
 	// Locked again while the connection is away, it is ??? on CTFd and Heap here.
 	s.ctfd.SetChallenges(relocked)
 	s.reconnect(t, s.ctfd)
-	if got, _, err := s.Challenge(t.Context(), s.captain, id); err != nil || got.ManagedBy != model.ManagedByCTFd {
+	if got, _, err := s.Challenge(t.Context(), s.captain, id); err != nil || got.ManagedBy != model.ManagedByPlatform {
 		t.Errorf("the challenge that CTFd locked meanwhile is %+v, %v", got, err)
 	}
 }
@@ -1247,7 +1247,7 @@ func TestChallengeUnlockedWhileDisconnectedReturns(t *testing.T) {
 	s.comment(t, id)
 	hidden.Locked = false
 	s.ctfd.SetChallenges(hidden)
-	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Linked: 1}) {
+	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.PlatformSyncResult{Linked: 1}) {
 		t.Errorf("the sync after the reconnect gave %+v", again.Result)
 	}
 	if got := s.challenge(t, "Sequel"); got.ID != id {
@@ -1279,7 +1279,7 @@ func TestLinkKeepsHintContent(t *testing.T) {
 	if _, err := s.SetCTFdSource(t.Context(), s.captain, s.competition.ID, tokenInput(s.ctfd)); err != nil {
 		t.Fatal(err)
 	}
-	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Added: 1}) {
+	if synced := s.sync(t); !resultIs(synced, model.PlatformSyncResult{Added: 1}) {
 		t.Fatalf("the sync gave %+v", synced.Result)
 	}
 	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "1")

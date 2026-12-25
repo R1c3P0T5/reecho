@@ -130,7 +130,7 @@ func (s *Service) EditChallenge(
 		if err != nil {
 			return err
 		}
-		if current.ManagedBy == model.ManagedByCTFd {
+		if current.ManagedBy == model.ManagedByPlatform {
 			return ErrManagedByCTFd
 		}
 		if edit.Version != current.Version {
@@ -222,7 +222,7 @@ func (s *Service) DeleteChallenge(ctx context.Context, actor Actor, challengeID 
 		if err != nil {
 			return err
 		}
-		if challenge.ManagedBy == model.ManagedByCTFd {
+		if challenge.ManagedBy == model.ManagedByPlatform {
 			return ErrDeleteManagedByCTFd
 		}
 		if err := tx.DeleteChallenge(challengeID); err != nil {

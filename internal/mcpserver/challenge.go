@@ -113,7 +113,7 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"get_challenge_changes with its challenge_version as since_version shows what changed. " +
 			"One with overturned was confirmed once and is not any more, so check what is based on it. A flag based on one has premise_overturned. " +
 			"What you wrote yourself has is_own. " +
-			"When managed_by is ctfd, the name, category, author, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
+			"When managed_by is platform, the name, category, author, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
 			"Attachments are the files, and download_attachment gets one. " +
 			"One with not_stored_reason has other content on CTFd, which is not stored here: ask a person to download it there. " +

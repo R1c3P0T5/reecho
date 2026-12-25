@@ -63,8 +63,8 @@ export function CTFdForm({ source, onSubmit, onCancel }: Props) {
 
   // An error under a field blocks the form until that field changes, so what CTFd answers is not one.
   const fieldErrors = useFieldErrors(failure, {
-    invalid_ctfd_url: "url",
-    invalid_ctfd_credential: "credential",
+    invalid_platform_url: "url",
+    invalid_platform_credential: "credential",
     invalid_sync_interval: "minutes",
   })
 
@@ -78,7 +78,7 @@ export function CTFdForm({ source, onSubmit, onCancel }: Props) {
     const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(address)
       ? address
       : `https://${address}`
-    return webAddress(withScheme) ? null : text.errors.invalid_ctfd_url
+    return webAddress(withScheme) ? null : text.errors.invalid_platform_url
   }
 
   function validateMinutes(entered: unknown) {
