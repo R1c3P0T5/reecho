@@ -12,6 +12,7 @@ var newsTypes = []model.EventType{
 	model.EventChallengeUpdated, model.EventChallengeMoved, model.EventHintsUnlocked, model.EventAttachmentAdded,
 	model.EventFindingAdded, model.EventFindingEdited, model.EventFindingJudged, model.EventVerdictUndone,
 	model.EventCommented, model.EventFlagJudged,
+	model.EventAnnouncementAdded, model.EventAnnouncementEdited, model.EventAnnouncementDeleted,
 }
 
 // ChallengeNews returns at most limit events of what others did on the challenge that the client has not received.

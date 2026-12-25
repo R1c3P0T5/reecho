@@ -130,6 +130,9 @@ func scanEventAnd(row scanner, e *model.Event, more ...any) error {
 
 // HasEventsOfUsers reports whether a person has changed the challenge.
 func (t *Tx) HasEventsOfUsers(challengeID string) (has bool, err error) {
-	err = t.row("SELECT EXISTS (SELECT 1 FROM events WHERE challenge_id = ? AND user_id IS NOT NULL)", challengeID).Scan(&has)
+	// An announcement names a challenge and leaves it as it was.
+	err = t.row(`SELECT EXISTS (SELECT 1 FROM events WHERE challenge_id = ? AND user_id IS NOT NULL
+		AND type NOT IN (?, ?, ?))`,
+		challengeID, model.EventAnnouncementAdded, model.EventAnnouncementEdited, model.EventAnnouncementDeleted).Scan(&has)
 	return has, err
 }

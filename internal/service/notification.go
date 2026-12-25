@@ -96,8 +96,9 @@ func replaceKey(event model.Event) string {
 	return ""
 }
 
-// topic is what a user gets one notification about. The challenge is empty for all those that a sync added.
-type topic struct{ userID, challengeID string }
+// topic is what a user gets one notification about: a challenge or an announcement.
+// The subject is empty for all the challenges that a sync added.
+type topic struct{ userID, subject string }
 
 func eventsToNotify(tx *store.Tx) (map[topic]model.Event, error) {
 	participants, err := participantsToNotify(tx)
@@ -110,10 +111,7 @@ func eventsToNotify(tx *store.Tx) (map[topic]model.Event, error) {
 		if err != nil {
 			return nil, err
 		}
-		about := topic{}
-		if event.ChallengeID != nil {
-			about.challengeID = *event.ChallengeID
-		}
+		about := topic{subject: subjectOf(event)}
 		for _, about.userID = range recipients {
 			isOwnAct := event.Actor.User.ID == about.userID && event.Actor.Client == nil
 			// The judgment of a flag says more to its author than the move that it causes.
@@ -123,6 +121,17 @@ func eventsToNotify(tx *store.Tx) (map[topic]model.Event, error) {
 		}
 	}
 	return chosen, nil
+}
+
+// subjectOf names one announcement, whose events are one for each of its challenges.
+func subjectOf(event model.Event) string {
+	switch {
+	case event.Type == model.EventAnnouncementAdded:
+		return event.Data["announcement"].(string)
+	case event.ChallengeID != nil:
+		return *event.ChallengeID
+	}
+	return ""
 }
 
 // participantsToNotify reads the participants of all challenges at once, because a sync can change hundreds.
@@ -141,7 +150,7 @@ func participantsToNotify(tx *store.Tx) (map[string][]string, error) {
 
 func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]string) ([]string, error) {
 	switch event.Type {
-	case model.EventChallengesImported:
+	case model.EventChallengesImported, model.EventAnnouncementAdded:
 		return tx.MemberIDs(event.TeamID)
 	case model.EventFlagJudged:
 		flag, err := tx.Flag(event.Data["flag"].(string))

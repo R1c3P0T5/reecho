@@ -50,6 +50,9 @@ func (s *Service) LinkChallengeToCTFd(
 		if err != nil {
 			return err
 		}
+		if err := tx.MoveAnnouncementLinks(duplicate.ID, challengeID); err != nil {
+			return err
+		}
 		if err := tx.DeleteChallenge(duplicate.ID); err != nil {
 			return err
 		}

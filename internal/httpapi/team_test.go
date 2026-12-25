@@ -87,6 +87,13 @@ var teamRoutes = []struct {
 	{route: "PUT /challenges/{challenge}/writeup", body: `{"version":0,"text":"Leak, then overwrite."}`},
 	{route: "GET /challenges/{challenge}/writeup"},
 	{route: "GET /challenges/{challenge}/writeup/versions"},
+	{route: "GET /competitions/{competition}/announcements"},
+	{
+		route: "POST /competitions/{competition}/announcements",
+		body:  `{"text":"Baby pwn is down","challenges":["{challenge}"]}`, noClients: true,
+	},
+	{route: "PATCH /announcements/{announcement}", body: `{"version":1,"text":"Baby pwn is up"}`, noClients: true},
+	{route: "DELETE /announcements/{announcement}", noClients: true},
 	{route: "GET /challenges/{challenge}/versions"},
 	{route: "GET /challenges/{challenge}/versions/{version}"},
 	{route: "POST /challenges/{challenge}/attachments", body: uploadForm("solve.py", "print(1)", "")},
@@ -166,6 +173,8 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/comments", `{"text":"Others agree","finding":1}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/flags", `{"text":"Others flag"}`, nil)
 	s.must(t, s.admin, "PUT /challenges/"+otherChallenge.ID+"/writeup", `{"version":0,"text":"Others solved it"}`, nil)
+	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/announcements",
+		`{"text":"Others must wait","challenges":["`+otherChallenge.ID+`"]}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/attachments", uploadForm("Others notes", "Others content", ""), nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/tokens", `{"name":"Others laptop"}`, nil)
 	s.otherTeamClient = s.addClient(t, s.captain, other.ID, `{"name":"Others tablet"}`)
@@ -211,11 +220,14 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	var attachment model.Attachment
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/attachments", uploadForm("shot.png", testPicture(t), ""), &attachment)
 
+	var announcement model.Announcement
+	s.must(t, s.member, "POST /competitions/"+competition.ID+"/announcements", `{"text":"Teams have 5 members"}`, &announcement)
+
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{member}", member.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
 		"{finding}", "1", "{verdict}", "3", "{token}", client.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
-		"{attachment}", attachment.ID, "{version}", "1",
+		"{attachment}", attachment.ID, "{version}", "1", "{announcement}", announcement.ID,
 	)
 	return s
 }
@@ -294,7 +306,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 		"/challenges/{challenge}/writeup/versions",
 		"/competitions/{competition}", "/competitions/{competition}/board",
 		"/competitions/{competition}/claims", "/competitions/{competition}/changes",
-		"/competitions/{competition}/ctfd",
+		"/competitions/{competition}/ctfd", "/competitions/{competition}/announcements",
 	} {
 		status, answer := s.call(t, s.admin, "GET "+s.otherIDs.Replace(path), "")
 		if status != http.StatusOK {
@@ -309,7 +321,7 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1")
-	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag|attachment)}`)
+	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag|attachment|announcement)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
 		missing := placeholder.ReplaceAllString(numbers.Replace(r.route), "nosuchobject")
