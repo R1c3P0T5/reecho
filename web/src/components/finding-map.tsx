@@ -3,6 +3,7 @@ import { type ReactNode, useId, useMemo, useState } from "react"
 import type { Claim, FullChallenge } from "@/api"
 import { activeClaims } from "@/claims"
 import { FilterToggle } from "@/components/filter-toggle"
+import { FindingViewHeader } from "@/components/finding-view-header"
 import { MapFrame } from "@/components/map-frame"
 import { MapZoom } from "@/components/map-zoom"
 import { findingGraph } from "@/finding-graph"
@@ -20,10 +21,12 @@ type Props = {
   challenge: FullChallenge
   /** Stands where the heading would. */
   viewChoice: ReactNode
+  /** Goes to the end of the header. */
+  newFinding: ReactNode
 }
 
 /** What led to what: from the challenge over the findings to the flags. */
-export function FindingMap({ challenge, viewChoice }: Props) {
+export function FindingMap({ challenge, viewChoice, newFinding }: Props) {
   const text = useText()
   const headingId = useId()
   const [showsClosed, showClosed] = useClosedOnMap()
@@ -64,9 +67,8 @@ export function FindingMap({ challenge, viewChoice }: Props) {
       <h2 id={headingId} className="sr-only">
         {text.findingMap.name}
       </h2>
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {viewChoice}
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+      <FindingViewHeader viewChoice={viewChoice} newFinding={newFinding}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {(closedCount > 0 || showsClosed) && (
             // The button would fill the row of a phone.
             <div>
@@ -86,7 +88,7 @@ export function FindingMap({ challenge, viewChoice }: Props) {
             />
           )}
         </div>
-      </header>
+      </FindingViewHeader>
       {isEmpty ? (
         <p className="text-muted-foreground">
           {findings.length === 0 ? text.noFindings : text.allFindingsClosed}

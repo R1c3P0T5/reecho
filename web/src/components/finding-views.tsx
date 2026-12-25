@@ -4,6 +4,8 @@ import { useLocation, useNavigate } from "react-router"
 import type { Finding, FindingDetails, FullChallenge } from "@/api"
 import { FindingMap } from "@/components/finding-map"
 import { Findings } from "@/components/findings"
+import { NewFinding } from "@/components/new-finding"
+import { NewFindingButton } from "@/components/new-finding-button"
 import { SegmentedChoice } from "@/components/segmented-choice"
 import { linkedFinding } from "@/findings"
 import { useText } from "@/i18n/language"
@@ -50,10 +52,21 @@ export function FindingViews({ challenge, onAdd }: Props) {
   )
   const [hasListed, setHasListed] = useState(false)
   if (view === "list" && !hasListed) setHasListed(true)
+  const [isAdding, setIsAdding] = useState(false)
+
+  function addFromMap() {
+    show("list")
+    setIsAdding(true)
+  }
+
   return (
     <>
       {view === "map" && (
-        <FindingMap challenge={challenge} viewChoice={viewChoice} />
+        <FindingMap
+          challenge={challenge}
+          viewChoice={viewChoice}
+          newFinding={<NewFindingButton onClick={addFromMap} />}
+        />
       )}
       {/* The hidden list keeps what is typed in its forms. */}
       {hasListed && (
@@ -61,7 +74,14 @@ export function FindingViews({ challenge, onAdd }: Props) {
           <Findings
             findings={challenge.findings}
             viewChoice={viewChoice}
-            onAdd={onAdd}
+            newFinding={
+              <NewFinding
+                findings={challenge.findings}
+                isOpen={isAdding}
+                onOpenChange={setIsAdding}
+                onAdd={onAdd}
+              />
+            }
           />
         </div>
       )}
