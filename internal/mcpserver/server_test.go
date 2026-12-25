@@ -13,7 +13,7 @@ import (
 func TestPanicLimitedToToolCall(t *testing.T) {
 	clientSide, serverSide := mcp.NewInMemoryTransports()
 	// Every tool panics without a service.
-	if _, err := newServer(nil, func(context.Context) service.Actor { return service.Actor{} }).Connect(t.Context(), serverSide, nil); err != nil {
+	if _, err := newServer(tools{actorOf: func(context.Context) service.Actor { return service.Actor{} }}).Connect(t.Context(), serverSide, nil); err != nil {
 		t.Fatal(err)
 	}
 	session, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil).Connect(t.Context(), clientSide, nil)

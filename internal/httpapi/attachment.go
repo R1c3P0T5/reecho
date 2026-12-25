@@ -272,12 +272,13 @@ func (b *uploadBody) errorResponse(r *http.Request, err error) *errorBody {
 type openAttachment func(context.Context, service.Actor, string, int64) (service.AttachmentContent, error)
 
 func (v v1) downloadAttachment(_ context.Context, input *downloadAttachmentInput) (*huma.StreamResponse, error) {
-	open := v.openedAttachment(v.service.OpenAttachment, input)
-	return v.answerContent(open, func(header http.Header, _ service.AttachmentContent) {
-		// The type never depends on the content, so that no browser shows or runs the file.
-		header.Set("Content-Type", "application/octet-stream")
-		header.Set("Cache-Control", "private, no-store")
-	}), nil
+	return v.answerContent(v.openedAttachment(v.service.OpenAttachment, input), describeDownload), nil
+}
+
+// describeDownload gives a type that never depends on the content, so that no browser shows or runs the file.
+func describeDownload(header http.Header, _ service.AttachmentContent) {
+	header.Set("Content-Type", "application/octet-stream")
+	header.Set("Cache-Control", "private, no-store")
 }
 
 func (v v1) showAttachmentImage(_ context.Context, input *downloadAttachmentInput) (*huma.StreamResponse, error) {
@@ -318,20 +319,32 @@ func (v v1) answerContent(
 			return
 		}
 		defer func() { _ = file.Content.Close() }()
-		header := w.Header()
-		header.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": file.Name}))
-		describe(header, file)
+		nameDownload(w.Header(), file)
+		describe(w.Header(), file)
 		v.sendContent(w, r, file)
 	}}
 }
 
-func (v v1) sendContent(w http.ResponseWriter, r *http.Request, file service.AttachmentContent) {
+func nameDownload(header http.Header, file service.AttachmentContent) {
+	header.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": file.Name}))
+}
+
+// sendContent is complete when it has sent the last byte of the file.
+func (v v1) sendContent(w http.ResponseWriter, r *http.Request, file service.AttachmentContent) (complete bool) {
 	connection := http.NewResponseController(w)
 	deadline := &transferDeadline{set: connection.SetWriteDeadline, idle: downloadIdleTimeout}
 	defer deadline.limitOnStop(v.stopping)()
-	http.ServeContent(pacedResponse{w, deadline}, r, "", file.At, file.Content)
+	response := &pacedResponse{ResponseWriter: w, deadline: deadline}
+	http.ServeContent(response, r, "", file.At, file.Content)
 	// The deadline must cover the last bytes and not the next response on the connection.
-	if connection.Flush() == nil {
-		deadline.lift()
+	if connection.Flush() != nil {
+		return false
 	}
+	deadline.lift()
+	position, err := file.Content.Seek(0, io.SeekCurrent)
+	if err != nil || response.broken {
+		return false
+	}
+	size, err := file.Content.Seek(0, io.SeekEnd)
+	return err == nil && position == size
 }

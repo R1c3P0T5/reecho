@@ -32,6 +32,8 @@ var toolCalls = []toolCall{
 	{tool: "get_challenge_changes", arguments: `{"challenge":"{challenge}","since_version":1}`},
 	{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 	{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
+	{tool: "download_attachment", arguments: `{"attachment":"{attachment}"}`},
+	{tool: "upload_attachment", arguments: `{"challenge":"{challenge}","name":"solve.py"}`, writes: true},
 	{tool: "update_writeup", arguments: `{"challenge":"{challenge}","version":0,"text":"Leak, then overwrite."}`, writes: true},
 	{tool: "get_writeup", arguments: `{"challenge":"{challenge}"}`},
 	{tool: "get_updates", arguments: `{"since":0}`},
@@ -113,7 +115,7 @@ func TestToolsIsolateTeams(t *testing.T) {
 	placeholder := regexp.MustCompile(`{\w+}`)
 	for _, c := range toolCalls {
 		arguments := strings.ReplaceAll(s.ids.Replace(c.arguments), "{clientClaim}", claimed.Claim.ID)
-		if regexp.MustCompile(`{(competition|challenge|clientClaim)}`).MatchString(c.arguments) {
+		if regexp.MustCompile(`{(competition|challenge|attachment|clientClaim)}`).MatchString(c.arguments) {
 			missing, _ := callTool(t, client, c.tool, placeholder.ReplaceAllString(c.arguments, "nosuchobject"))
 			for name, intruder := range intruders {
 				if answer, refused := callTool(t, intruder, c.tool, arguments); !refused || answer != missing {

@@ -45,8 +45,9 @@ var clientMessages = map[error]string{
 }
 
 type tools struct {
-	service *service.Service
-	actorOf func(context.Context) service.Actor
+	service  *service.Service
+	actorOf  func(context.Context) service.Actor
+	originOf func(context.Context) string
 }
 
 // invalidCall is a call that no operation of the service matches.
@@ -127,7 +128,7 @@ func acceptNull(input *jsonschema.Schema) {
 
 // objectKind is what the tool works on, which its argument with the ID names.
 func objectKind(input *jsonschema.Schema) string {
-	for _, kind := range []string{"challenge", "competition", "claim"} {
+	for _, kind := range []string{"challenge", "competition", "claim", "attachment"} {
 		if input.Properties[kind] != nil {
 			return kind
 		}

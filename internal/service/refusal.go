@@ -116,6 +116,8 @@ var refusals = []struct {
 	{ErrInvalidAttachmentName, Invalid, "invalid_attachment_name"},
 	{ErrInvalidAttachmentSource, Invalid, "invalid_attachment_source"},
 	{ErrTooManyAttachmentVersions, Conflict, "too_many_attachment_versions"},
+	{ErrUnusableTransferCode, NotFound, "unusable_transfer_code"},
+	{ErrTooManyTransferCodes, RateLimited, "too_many_transfer_codes"},
 	{ErrBusy, Unavailable, "busy"},
 	{ErrInvalidCTFdURL, Invalid, "invalid_ctfd_url"},
 	{ErrInvalidCTFdCredential, Invalid, "invalid_ctfd_credential"},
