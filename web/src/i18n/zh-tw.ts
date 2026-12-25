@@ -764,6 +764,7 @@ export const zhTW: Text = {
     showLess: "每項發現顯示較少內容",
     showMore: "每項發現顯示較多內容",
     fit: "符合大小",
+    held: "指標移出發現圖後更新。",
     premiseOverturned: "前提已被推翻",
     workedOnBy: (names) => `${names.join("、")} 處理中`,
     flags: (count, status) => `${count} 個 flag：${status}`,
