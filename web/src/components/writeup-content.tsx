@@ -27,6 +27,7 @@ import { TeamFiles } from "@/hooks/use-team-files"
 import { useUploadLeaveCheck } from "@/hooks/use-upload-leave-check"
 import { useWriteup } from "@/hooks/use-writeup"
 import { useText } from "@/i18n/language"
+import { liveTeamFiles } from "@/team-file-names"
 import { writeupDraft } from "@/writeup-draft"
 
 const focus = (button: HTMLButtonElement | null) => button?.focus()
@@ -75,10 +76,7 @@ export function WriteupContent({ challenge, control }: Props) {
   const editor = useRef<ApplyEdit>(null)
   const showsReference = useIsWide() && isEditing
   const challengePath = `/challenges/${challenge.id}`
-  const teamFiles = useMemo(
-    () => challenge.attachments.filter(({ source }) => source === "team"),
-    [challenge.attachments]
-  )
+  const teamFiles = useMemo(() => liveTeamFiles(challenge), [challenge])
   const listed = challenge.findings.map(({ number }) => number).join()
   // Every text with a link renders again when the set changes.
   const numbers = useMemo(

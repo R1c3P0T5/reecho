@@ -1,5 +1,9 @@
-import { type Attachment, getAttachmentBytes } from "@/api"
+import { type Attachment, type FullChallenge, getAttachmentBytes } from "@/api"
 import { freeName } from "@/pasted-files"
+
+/** The files that the team has now. The name of a deleted one is free again. */
+export const liveTeamFiles = ({ attachments }: FullChallenge) =>
+  attachments.filter(({ source, deletion }) => source === "team" && !deletion)
 
 /** A file that is or will be among the team files. */
 export type TeamContent =

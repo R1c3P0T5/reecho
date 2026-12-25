@@ -48,6 +48,12 @@ export function EventDetails({ event, challenge, claim, finding }: Props) {
 function lineOf({ type, data }: ChallengeEvent, claim?: Claim) {
   if (type === "challenge_moved") return data.note
   if (type === "claimed") return claim?.note
-  if (type === "attachment_added") return data.name
+  if (
+    type === "attachment_added" ||
+    type === "attachment_deleted" ||
+    type === "attachment_restored"
+  ) {
+    return data.name
+  }
   if ("headline" in data) return data.headline
 }

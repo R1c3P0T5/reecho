@@ -92,6 +92,10 @@ export function EventSummary({ event, claim }: Props) {
       return text.events.announcementEdited[data.change]
     case "announcement_deleted":
       return text.events.announcementDeleted
+    case "attachment_deleted":
+      return text.events.fileDeleted
+    case "attachment_restored":
+      return text.events.fileRestored
     case "writeup_updated":
       return data.version === 1
         ? text.events.writeupAdded

@@ -31,6 +31,8 @@ export type TeamEventType =
   | "flag_added"
   | "flag_judged"
   | "attachment_added"
+  | "attachment_deleted"
+  | "attachment_restored"
   | "writeup_updated"
   | "writeup_author_changed"
   | "announcement_added"

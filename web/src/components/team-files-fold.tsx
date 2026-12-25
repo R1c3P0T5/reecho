@@ -6,6 +6,7 @@ import type { FullChallenge } from "@/api"
 import { DeletedChallenge } from "@/components/challenge-fieldset"
 import { useIsWide } from "@/hooks/use-is-wide"
 import { useText } from "@/i18n/language"
+import { liveTeamFiles } from "@/team-file-names"
 
 type Props = { challenge: FullChallenge; children: ReactNode }
 
@@ -14,9 +15,7 @@ export function TeamFilesFold({ challenge, children }: Props) {
   const text = useText().attachments
   const isWide = useIsWide()
   const [isOpen, setIsOpen] = useState(false)
-  const count = challenge.attachments.filter(
-    ({ source }) => source === "team"
-  ).length
+  const count = liveTeamFiles(challenge).length
   const isEmpty = count === 0
   const isDeleted = useContext(DeletedChallenge)
   // Without a file it shows the heading and the upload button, and stays open when the first arrives.

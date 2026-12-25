@@ -1,32 +1,41 @@
 import { cn } from "cn"
-import { useContext, useRef } from "react"
+import { useContext, useRef, useState } from "react"
 
 import { type FullChallenge, maxAttachmentBytes } from "@/api"
-import { AttachmentItem } from "@/components/attachment-item"
 import { AttachmentList } from "@/components/attachment-list"
 import {
   ChallengeFieldset,
   DeletedChallenge,
 } from "@/components/challenge-fieldset"
+import { DeletedFiles } from "@/components/deleted-files"
+import { TeamFileItem } from "@/components/team-file-item"
 import { TitledSection } from "@/components/titled-section"
 import { UploadButton } from "@/components/upload-button"
 import { filesOf, useFileDrop } from "@/hooks/use-file-drop"
+import { teamFilesHeadingId } from "@/hooks/use-item-to-focus"
 import { useViewer } from "@/hooks/use-viewer"
 import { formatSize } from "@/i18n/format-size"
 import { useLanguage, useText } from "@/i18n/language"
+import { liveTeamFiles } from "@/team-file-names"
 import { addUploads, type PickedFile } from "@/uploads"
 
 type Props = {
   challenge: FullChallenge
-  onUploaded: () => Promise<void>
+  /** Asks for the challenge again, whose files are others now. */
+  onChanged: () => Promise<void>
 }
 
 /** The files of the team, which the page takes as they come. */
-export function TeamFiles({ challenge, onUploaded }: Props) {
+export function TeamFiles({ challenge, onChanged }: Props) {
   const { language } = useLanguage()
   const text = useText().attachments
   const viewer = useViewer()
   const button = useRef<HTMLButtonElement>(null)
+  const [justDeleted, setJustDeleted] = useState<string>()
+  async function showDeleted(attachmentId: string) {
+    setJustDeleted(attachmentId)
+    await onChanged()
+  }
   const add = (files: PickedFile[]) =>
     addUploads(
       {
@@ -40,7 +49,7 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
     (data) => add(filesOf(data)),
     useContext(DeletedChallenge)
   )
-  const hasFiles = challenge.attachments.some(({ source }) => source === "team")
+  const hasFiles = liveTeamFiles(challenge).length > 0
   const limit = formatSize(maxAttachmentBytes, language)
   return (
     // Dropping is another way to do what the button does.
@@ -53,6 +62,7 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
     >
       <TitledSection
         title={text.titles.team}
+        headingId={teamFilesHeadingId}
         action={
           <ChallengeFieldset>
             <UploadButton
@@ -68,11 +78,12 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
         <AttachmentList
           challenge={challenge}
           source="team"
-          onUploaded={onUploaded}
+          onUploaded={onChanged}
           renderItem={(attachment, syncReadsFiles) => (
-            <AttachmentItem
+            <TeamFileItem
               attachment={attachment}
               syncReadsFiles={syncReadsFiles}
+              onDeleted={showDeleted}
             />
           )}
           elementToFocus={() => button.current}
@@ -89,6 +100,12 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
               </p>
             )
           }
+        />
+        <DeletedFiles
+          challenge={challenge}
+          justDeleted={justDeleted}
+          onShown={() => setJustDeleted(undefined)}
+          onChanged={onChanged}
         />
       </TitledSection>
     </div>

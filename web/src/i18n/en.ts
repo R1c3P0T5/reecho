@@ -648,7 +648,7 @@ export const en = {
     title: "Team activity",
     link: "Activity",
     detail:
-      "Changes to the team, its members, invites, API tokens and competitions. People and competitions appear under their current names. Challenge activity is not listed.",
+      "Changes to the team, its members, invites, API tokens and competitions. People and competitions appear under their current names. Of the challenge activity, only the deletion and restoring of files are listed.",
     formerMember: "a former member",
     // {actor}, {member}, {inviter}, {invite}, {token}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
     sentences: {
@@ -682,6 +682,8 @@ export const en = {
       competitionRenamed: "{actor} renamed the competition from {from} to {to}",
       competitionDeleted: "{actor} deleted the competition {competition}",
       competitionRestored: "{actor} restored the competition {competition}",
+      fileDeleted: "{actor} deleted the file {file}",
+      fileRestored: "{actor} restored the file {file}",
       competitionPurged:
         "{competition}, which {actor} deleted, was removed for good",
       announcementAdded: "{actor} added an announcement to {competition}",
@@ -1130,6 +1132,8 @@ export const en = {
       unsubmitted: "marked a flag to check again",
     },
     fileAdded: "added a file",
+    fileDeleted: "deleted a file",
+    fileRestored: "restored a file",
     fileVersionAdded: (version: number) => `added version ${version} of a file`,
     announcementAdded: "added an announcement",
     announcementEdited: {

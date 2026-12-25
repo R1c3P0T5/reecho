@@ -48,7 +48,10 @@ export function AttachmentList({
     (upload) => upload.challenge.id === challenge.id && upload.source === source
   )
   const attachments = challenge.attachments
-    .filter((attachment) => attachment.source === source)
+    // Deleted files have a section of their own.
+    .filter(
+      (attachment) => attachment.source === source && !attachment.deletion
+    )
     .sort((a, b) => byName.compare(a.name, b.name))
   // A sync reads no files of a challenge that is locked or no longer listed.
   const syncReadsFiles =

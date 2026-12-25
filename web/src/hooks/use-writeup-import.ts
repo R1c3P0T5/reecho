@@ -13,7 +13,11 @@ import {
   withTeamFiles,
 } from "@/markdown-addresses"
 import { changeText } from "@/markdown-edits"
-import { type TeamContent, teamFileNames } from "@/team-file-names"
+import {
+  liveTeamFiles,
+  type TeamContent,
+  teamFileNames,
+} from "@/team-file-names"
 import { addUploads, currentUploads, type PickedFile } from "@/uploads"
 import { visibleText } from "@/visible-text"
 import {
@@ -63,9 +67,10 @@ export function useWriteupImport({
   const note = (next: string) => setNotes((notes) => [...notes, next])
 
   function teamContents(): TeamContent[] {
-    const stored = challenge.attachments
-      .filter(({ source }) => source === "team")
-      .map((attachment) => ({ name: attachment.name, stored: attachment }))
+    const stored = liveTeamFiles(challenge).map((attachment) => ({
+      name: attachment.name,
+      stored: attachment,
+    }))
     const onTheWay = currentUploads()
       .filter(
         (upload) =>

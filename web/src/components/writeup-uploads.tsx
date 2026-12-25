@@ -27,6 +27,7 @@ import { useText } from "@/i18n/language"
 import { insertInline } from "@/markdown-edits"
 import { onlyNamesFiles, withFreeNames } from "@/pasted-files"
 import { shortcutName } from "@/shortcut"
+import { liveTeamFiles } from "@/team-file-names"
 import {
   addUploads,
   onUploadSent,
@@ -85,9 +86,7 @@ export function WriteupUploads({
 
   function add(picked: PickedFile[]) {
     const files = withFreeNames(picked, [
-      ...challenge.attachments
-        .filter(({ source }) => source === "team")
-        .map(({ name }) => name),
+      ...liveTeamFiles(challenge).map(({ name }) => name),
       ...uploads.map(({ file }) => file.name),
     ])
     addUploads(
@@ -114,9 +113,7 @@ export function WriteupUploads({
   const textarea = () => area.current?.querySelector("textarea") ?? null
   const written = useDeferredValue(markdown)
   const teamNames = [
-    ...challenge.attachments
-      .filter(({ source }) => source === "team")
-      .map(({ name }) => name),
+    ...liveTeamFiles(challenge).map(({ name }) => name),
     ...uploads.map(({ file }) => file.name),
   ].join("\n")
   const missing = useMemo(

@@ -19,7 +19,9 @@ type Props = { attachments: Attachment[]; source: AttachmentSource }
 export function ReferenceFiles({ attachments, source }: Props) {
   const text = useText().attachments
   const { shown, toggle } = useShortened(
-    attachments.filter((attachment) => attachment.source === source),
+    attachments.filter(
+      (attachment) => attachment.source === source && !attachment.deletion
+    ),
     mostShown
   )
   if (shown.length === 0) return null
