@@ -128,6 +128,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 		Errors:       append([]int{http.StatusConflict}, credentialsErrors...),
 	}, handlers.changeName)
 
+	handlers.registerSessions(api)
 	handlers.registerTeams(api)
 	handlers.registerMembers(api)
 	handlers.registerInvites(api, limitAttempts)

@@ -33,6 +33,29 @@ func (t *Tx) UserBySession(tokenHash []byte, now time.Time) (user model.User, la
 	return user, utc(lastUsedAt), err
 }
 
+// Sessions returns those of the user that have not expired, the current one first, then by last use.
+func (t *Tx) Sessions(userID string, currentTokenHash []byte, now time.Time) ([]model.Session, error) {
+	return list(t, scanSession, `SELECT id, token_hash = ?1, browser, system, address, created_at, last_used_at
+		FROM sessions WHERE user_id = ?2 AND expires_at > ?3
+		ORDER BY token_hash = ?1 DESC, coalesce(last_used_at, created_at) DESC, id`,
+		currentTokenHash, userID, now.Unix())
+}
+
+func scanSession(row scanner, s *model.Session) error {
+	var createdAt int64
+	var lastUsedAt *int64
+	err := row.Scan(&s.ID, &s.Current, &s.Browser, &s.System, &s.Address, &createdAt, &lastUsedAt)
+	s.CreatedAt, s.LastUsedAt = time.Unix(createdAt, 0).UTC(), utc(lastUsedAt)
+	return err
+}
+
+// DeleteSessionOfUser reports whether the deleted session is the current one.
+func (t *Tx) DeleteSessionOfUser(userID, sessionID string, currentTokenHash []byte) (current bool, err error) {
+	err = t.row("DELETE FROM sessions WHERE id = ? AND user_id = ? AND expires_at > ? RETURNING token_hash = ?",
+		sessionID, userID, t.now.Unix(), currentTokenHash).Scan(&current)
+	return current, err
+}
+
 // SetSessionUsed changes nothing when a use within the interval is recorded or the session has ended.
 func (t *Tx) SetSessionUsed(tokenHash []byte, interval time.Duration) error {
 	return t.exec(`UPDATE sessions SET last_used_at = ?

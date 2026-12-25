@@ -124,9 +124,12 @@ EOF
 ```
 
 A session lasts 30 days.
+`GET /api/v1/me/sessions` lists those of the account with their browser, system, client address at login and last use.
+`DELETE /api/v1/me/sessions/SESSION_ID` ends one, and `DELETE /api/v1/me/sessions` all others.
+An upload that such a session has started adds no file, and its event stream sends no further event.
 A password change ends every other session and keeps the agents of the account, and `DELETE /api/v1/session` ends the current one.
 `PUT /api/v1/me/name` changes the login name, takes the current password and keeps every session.
-The system log keeps the client address of each login, password change and name change, failed ones included, and of each sign-up and logout.
+The system log keeps the client address of each login, password change and name change, failed ones included, and of each sign-up, logout and ended session.
 The address is cleared at the first event or server start after 180 days.
 `/api/v1/openapi.json` describes every endpoint.
 
@@ -415,7 +418,7 @@ Reecho reads the client address from `X-Forwarded-For` only when the proxy conne
 | Loopback, passes the header on unchanged | Nobody: clients can forge addresses |
 | Another machine or container | All clients together |
 
-The system log records the same address, so the table also tells whose address it holds.
+The system log and the list of sessions record the same address, so the table also tells whose address they hold.
 When the proxy names no client, the log holds the loopback address.
 
 For nginx on the same machine:
