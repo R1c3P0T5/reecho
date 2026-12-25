@@ -41,7 +41,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
   const viewer = useViewer()
   useMatchingTeamEvents(
     team,
-    (event) => changesChallenge(event, challenge.id),
+    (event) => changesChallenge(event, challenge),
     control.refresh,
     control.hasSeen
   )

@@ -1,3 +1,4 @@
+import type { FullChallenge } from "@/api"
 import type { TeamEvent, TeamEventType } from "@/team-streams"
 
 /** They name no competition, but end claims and assignments. */
@@ -22,8 +23,14 @@ const writingEvents: readonly TeamEventType[] = [
 export const changesBoard = (event: TeamEvent, competitionId: string) =>
   event.competition === competitionId || memberEvents.includes(event.type)
 
-export const changesChallenge = (event: TeamEvent, challengeId: string) =>
-  event.challenge === challengeId || memberEvents.includes(event.type)
+/** The points of many challenges change in one event, which names none of them. */
+export const changesChallenge = (
+  event: TeamEvent,
+  { id, competition }: Pick<FullChallenge, "id" | "competition">
+) =>
+  event.challenge === id ||
+  (event.type === "points_changed" && event.competition === competition) ||
+  memberEvents.includes(event.type)
 
 /** Whether an event can change the competition, its challenges or what the user works on. */
 export const changesOwnWork = (
