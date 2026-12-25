@@ -114,7 +114,8 @@ func (t *Tx) CopyHintsToRevision(challengeID string) error {
 		WHERE h.id = ? AND challenge_id = h.id AND challenge_revisions.version = h.version`, challengeID)
 }
 
-// Challenge returns the challenge with all its findings, comments, attachments and flags, without the text of the flags.
+// Challenge returns the challenge with all its findings, comments, attachments and flags, without the text of the flags,
+// and the version of its writeup without the text.
 func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error) {
 	if challenge, err = t.ChallengeWithoutFindings(challengeID); err != nil {
 		return challenge, err
@@ -126,6 +127,9 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 		return challenge, err
 	}
 	if challenge.Flags, err = t.Flags(challengeID); err != nil {
+		return challenge, err
+	}
+	if challenge.Writeup, err = t.writeupVersion(challengeID); err != nil {
 		return challenge, err
 	}
 	comments, err := t.comments(challengeID, everyComment)

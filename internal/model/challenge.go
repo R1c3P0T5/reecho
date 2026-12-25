@@ -84,8 +84,10 @@ type Challenge struct {
 	Hints                []Hint       `json:"hints"`
 	Files                []File       `json:"files" doc:"Those that CTFd lists. The attachments are the stored ones"`
 	Attachments          []Attachment `json:"attachments" doc:"The files from the organizers first"`
-	Version              int64        `json:"version"`
-	UpdatedAt            time.Time    `json:"updated_at"`
+	// Writeup leaves out the text, which only a Writeup holds.
+	Writeup   *WriteupVersion `json:"writeup" doc:"The current version of the writeup without its text, null before the first write"`
+	Version   int64           `json:"version"`
+	UpdatedAt time.Time       `json:"updated_at"`
 }
 
 // Hint is a hint on CTFd.
