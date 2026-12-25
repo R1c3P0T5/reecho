@@ -33,8 +33,8 @@ export function RemoveCTFd({ competitionId, url, onRemoved }: Props) {
   return (
     <>
       <Button
-        variant="destructive"
-        className="max-md:min-h-10"
+        variant="outline"
+        className="border-input max-md:min-h-10"
         onClick={() => setOpen(true)}
       >
         {action}
