@@ -8,9 +8,17 @@ import { Button } from "@/components/ui/button"
 import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
-type Props = { teamId: string; onCreated: () => Promise<void> }
+type Props = {
+  teamId: string
+  variant?: "ghost" | "outline"
+  onCreated: () => Promise<void>
+}
 
-export function NewCompetition({ teamId, onCreated }: Props) {
+export function NewCompetition({
+  teamId,
+  variant = "ghost",
+  onCreated,
+}: Props) {
   const text = useText()
   const [open, setOpen] = useState(false)
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
@@ -24,7 +32,11 @@ export function NewCompetition({ teamId, onCreated }: Props) {
 
   return (
     <>
-      <Button variant="ghost" onClick={() => setOpen(true)}>
+      <Button
+        variant={variant}
+        className={variant === "outline" ? "border-input" : undefined}
+        onClick={() => setOpen(true)}
+      >
         <PlusIcon data-icon="inline-start" />
         {text.newCompetition}
       </Button>

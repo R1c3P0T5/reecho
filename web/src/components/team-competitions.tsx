@@ -57,6 +57,7 @@ export function TeamCompetitions({ team }: { team: Membership }) {
               <DeletedCompetitions
                 teamId={team.id}
                 competitions={competitions}
+                heading="h3"
                 onRestored={reload}
               />
             )}

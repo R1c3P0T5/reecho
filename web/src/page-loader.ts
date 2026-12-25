@@ -60,6 +60,15 @@ const requestsByPath: Record<string, PageRequests> = {
   "/settings/system/log": async (page, _, { is_admin }) => {
     if (is_admin) await page.request(loadSystemEvents, "all")
   },
+  "/teams/:handle": async (page, handle, { teams }) => {
+    const team = teams.find((team) => isSameHandle(team.handle, handle))
+    if (!team) return
+    await Promise.all([
+      page.request(getCompetitions, team.id),
+      // After many changes to challenges it takes several requests.
+      page.requestBriefly(loadTeamActivity, team.id),
+    ])
+  },
   "/teams/:handle/settings": async (page, handle, { teams }) => {
     const team = teams.find((team) => isSameHandle(team.handle, handle))
     if (!team) return

@@ -642,6 +642,11 @@ export const en = {
       `${name} was restored. Another competition has its URL name, so it is now ${handle}.`,
     gone: (name: string) => `${name} is no longer there to restore.`,
   },
+  upcoming: "Upcoming",
+  showAllCompetitions: (count: number) => `Show all (${count} more)`,
+  noTime: "No time set",
+  recentActivity: "Recent activity",
+  allActivity: "All activity",
   teamSettings: "Team settings",
   editTeam: "Edit team",
   teamActivity: {

@@ -15,13 +15,16 @@ import { useText } from "@/i18n/language"
 type Props = {
   teamId: string
   competitions: Competition[]
-  onRestored: () => Promise<void>
+  heading: "h2" | "h3"
+  /** Also without a competition, when the list has only changed. */
+  onRestored: (restored?: Competition) => Promise<void>
 }
 
 /** Shown only when the team has a competition to restore. */
 export function DeletedCompetitions({
   teamId,
   competitions,
+  heading: Heading,
   onRestored,
 }: Props) {
   const text = useText().deletedCompetitions
@@ -34,7 +37,7 @@ export function DeletedCompetitions({
   async function showRestored(restored: Competition, former: Deleted) {
     if (restored.handle !== former.handle) setRenamed(restored)
     setGone(undefined)
-    await onRestored()
+    await onRestored(restored)
     focusOnceListed(restored.id)
   }
 
@@ -63,9 +66,14 @@ export function DeletedCompetitions({
           aria-labelledby={headingId}
           className="flex flex-col gap-2 pt-4"
         >
-          <h3 id={headingId} className="text-muted-foreground">
+          <Heading
+            id={headingId}
+            className={
+              Heading === "h2" ? "font-semibold" : "text-muted-foreground"
+            }
+          >
             {text.title}
-          </h3>
+          </Heading>
           <ul className="divide-y border-y">
             {deleted.map((competition) => (
               <DeletedItem
