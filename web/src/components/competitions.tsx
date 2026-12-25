@@ -17,7 +17,7 @@ export function Competitions({ teams, onTeamCreated }: Props) {
 
   return (
     <>
-      <div className="flex max-w-table items-center justify-between gap-4 xl:max-w-none xl:items-start">
+      <div className="flex max-w-table items-start justify-between gap-4 xl:max-w-none">
         <PageHeading>{text.competitions}</PageHeading>
         {teams.length > 0 && (
           <Button
