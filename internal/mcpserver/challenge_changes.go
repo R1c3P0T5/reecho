@@ -1,7 +1,6 @@
 package mcpserver
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"maps"
@@ -104,24 +103,24 @@ func compareRevisions(from, to model.ChallengeRevision) (changed []string, diff 
 	part("connection", "connection", from.Connection, to.Connection)
 	part("description", "description", from.Description, to.Description)
 	hintsBefore, hintsAfter := hintTexts(from.Hints), hintTexts(to.Hints)
-	for _, id := range keysOfBoth(hintsBefore, hintsAfter) {
-		part("hints", fmt.Sprintf("hint %d", id), hintsBefore[id], hintsAfter[id])
+	for _, id := range keysOfBoth(hintsBefore, hintsAfter, model.CompareExternalIDs) {
+		part("hints", "hint "+id, hintsBefore[id], hintsAfter[id])
 	}
 	filesBefore, filesAfter := fileTexts(from.Files), fileTexts(to.Files)
-	for _, id := range keysOfBoth(filesBefore, filesAfter) {
+	for _, id := range keysOfBoth(filesBefore, filesAfter, strings.Compare) {
 		part("files", "file", filesBefore[id], filesAfter[id])
 	}
 	return changed, whole.String()
 }
 
-func keysOfBoth[K cmp.Ordered](before, after map[K]string) []K {
+func keysOfBoth(before, after map[string]string, compare func(a, b string) int) []string {
 	keys := slices.AppendSeq(slices.Collect(maps.Keys(before)), maps.Keys(after))
-	slices.Sort(keys)
+	slices.SortFunc(keys, compare)
 	return slices.Compact(keys)
 }
 
-func hintTexts(hints []model.Hint) map[int64]string {
-	texts := map[int64]string{}
+func hintTexts(hints []model.Hint) map[string]string {
+	texts := map[string]string{}
 	for _, h := range hints {
 		content := "(locked)"
 		if h.Content != nil {

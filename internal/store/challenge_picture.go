@@ -10,7 +10,7 @@ import (
 // PictureRecord is what a sync knows about one picture address of a challenge.
 type PictureRecord struct {
 	// CTFdID is that of the challenge, which only CTFdPictures sets.
-	CTFdID  int64
+	CTFdID  string
 	Address string
 	// SHA256 is empty until the picture is stored.
 	SHA256   string

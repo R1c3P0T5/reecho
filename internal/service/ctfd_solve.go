@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 
@@ -18,7 +17,7 @@ import (
 func (s *Service) readSolves(
 	ctx context.Context, source model.CTFdSource, from ctfd.Source, snapshot ctfd.Snapshot, policy downloadPolicy,
 ) (solves []ctfd.Solve, failure *ctfd.Error, err error) {
-	solved := []int64{}
+	solved := []string{}
 	for _, challenge := range snapshot.Challenges {
 		if challenge.Solved {
 			solved = append(solved, challenge.ID)
@@ -28,13 +27,13 @@ func (s *Service) readSolves(
 		return nil, nil, nil
 	}
 	if !policy.requested {
-		var stored map[int64]model.CTFdSolve
+		var stored map[string]model.CTFdSolve
 		err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
 			stored, err = tx.CTFdSolvesByCTFdID(source.CompetitionID)
 			return err
 		})
-		isStored := func(id int64) bool { _, ok := stored[id]; return ok }
-		if err != nil || !slices.ContainsFunc(solved, func(id int64) bool { return !isStored(id) }) {
+		isStored := func(id string) bool { _, ok := stored[id]; return ok }
+		if err != nil || !slices.ContainsFunc(solved, func(id string) bool { return !isStored(id) }) {
 			return nil, nil, err
 		}
 	}
@@ -58,7 +57,7 @@ func (s *Service) readSolves(
 // solvesOfSolved keeps one solve for each challenge that can be solved here after the sync. CTFd can list any number
 // of them, and each takes statements in the write transaction. A locked challenge keeps the state that it had.
 func solvesOfSolved(listed []ctfd.Solve, snapshot ctfd.Snapshot) []ctfd.Solve {
-	wanted := map[int64]bool{}
+	wanted := map[string]bool{}
 	for _, challenge := range snapshot.Challenges {
 		if challenge.Solved || challenge.Locked {
 			wanted[challenge.ID] = true
@@ -129,7 +128,7 @@ func followRenames(tx *store.Tx, competitionID string, solves []ctfd.Solve) (ren
 func accountName(solve ctfd.Solve) string {
 	name := cleanLine(solve.Account, maxCTFdAccountCharacters)
 	if !strings.ContainsFunc(name, isVisible) {
-		return fmt.Sprintf("#%d", solve.AccountID)
+		return "#" + solve.AccountID
 	}
 	return name
 }

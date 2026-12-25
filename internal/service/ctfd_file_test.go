@@ -331,7 +331,7 @@ func TestLinkedChallengeGetsFiles(t *testing.T) {
 	ours, _ := s.add(t, "Warm-up"), s.add(t, "warm-up")
 	mustAddFile(t, s.Service, s.captain, ours.ID, model.SourceChallenge, "handout.zip", "ours too")
 	s.sync(t)
-	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1); err != nil {
+	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, "1"); err != nil {
 		t.Fatal(err)
 	}
 	stored := func() []string { return storedFiles(t, s.Service, filepath.Join(dir, "attachments")) }

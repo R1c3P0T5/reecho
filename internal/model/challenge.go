@@ -1,6 +1,8 @@
 package model
 
 import (
+	"cmp"
+	"strings"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/raster"
@@ -40,7 +42,7 @@ type ChallengeSummary struct {
 	LastClaimEndedAt   *time.Time `json:"last_claim_ended_at" doc:"Null when no claim has ended"`
 	LastChangeAt       time.Time  `json:"last_change_at"`
 	ManagedBy          Manager    `json:"managed_by" enum:"team,ctfd"`
-	CTFdID             *int64     `json:"ctfd_id" doc:"Null for a challenge that the team manages"`
+	CTFdID             *string    `json:"ctfd_id" doc:"Null for a challenge that the team manages"`
 	Locked             bool       `json:"locked" doc:"CTFd lists the challenge and shows the rest only after its prerequisites are solved"`
 	SolvedOnCTFd       bool       `json:"solved_on_ctfd"`
 	MissingOnCTFdSince *time.Time `json:"missing_on_ctfd_since" doc:"Since when CTFd no longer lists the challenge: deleted, hidden or behind a new prerequisite"`
@@ -107,7 +109,7 @@ type Challenge struct {
 	// PreviousCTFdURL is the address of the CTFd that managed the challenge until its connection went, or empty.
 	PreviousCTFdURL string `json:"-"`
 	// PreviousCTFdID is the ID that the challenge had there. No two challenges of a competition have the same.
-	PreviousCTFdID *int64 `json:"-"`
+	PreviousCTFdID *string `json:"-"`
 	// SolvedOnPreviousCTFd is what that CTFd last reported.
 	SolvedOnPreviousCTFd bool         `json:"-"`
 	CompetitionID        string       `json:"competition"`
@@ -162,10 +164,15 @@ type RevisionFile struct {
 
 // Hint is a hint on CTFd.
 type Hint struct {
-	ID      int64   `json:"id"`
+	ID      string  `json:"id"`
 	Title   string  `json:"title"`
 	Cost    int64   `json:"cost"`
 	Content *string `json:"content" doc:"Null until the account of the connection unlocks the hint on CTFd or the CTF ends"`
+}
+
+// CompareExternalIDs orders IDs of a platform by length first, which keeps numbers in their order.
+func CompareExternalIDs(a, b string) int {
+	return cmp.Or(cmp.Compare(len(a), len(b)), strings.Compare(a, b))
 }
 
 // ChallengeEdit changes only the fields that are not nil.

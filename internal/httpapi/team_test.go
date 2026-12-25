@@ -119,7 +119,7 @@ var teamRoutes = []struct {
 	{route: "POST /competitions/{competition}/ctfd/sync", noClients: true},
 	{route: "PUT /competitions/{competition}/ctfd/accounts/{account}/member", body: `{"user":"{member}"}`, captainOnly: true},
 	{route: "DELETE /competitions/{competition}/ctfd/accounts/{account}/member", captainOnly: true},
-	{route: "PUT /challenges/{challenge}/ctfd-link", body: `{"ctfd_id":1}`, noClients: true},
+	{route: "PUT /challenges/{challenge}/ctfd-link", body: `{"ctfd_id":"1"}`, noClients: true},
 	{route: "DELETE /competitions/{competition}/ctfd", captainOnly: true},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "GET /competitions/{competition}/writeups/archive"},

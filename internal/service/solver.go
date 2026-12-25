@@ -60,7 +60,7 @@ func recordedSolver(challenge model.Challenge) (solver model.UserIdentity, ok bo
 
 // ctfdAccounts returns the accounts of the solves, by name. An account is as its latest solve has it.
 func ctfdAccounts(solves map[string]model.CTFdSolve) []model.CTFdAccount {
-	latest, counts := map[int64]model.CTFdSolve{}, map[int64]int{}
+	latest, counts := map[string]model.CTFdSolve{}, map[string]int{}
 	for _, solve := range solves {
 		if other, ok := latest[solve.AccountID]; !ok || compareSolves(solve, other) > 0 {
 			latest[solve.AccountID] = solve
@@ -74,7 +74,7 @@ func ctfdAccounts(solves map[string]model.CTFdSolve) []model.CTFdAccount {
 		})
 	}
 	slices.SortFunc(accounts, func(a, b model.CTFdAccount) int {
-		return cmp.Or(strings.Compare(foldName(a.Name), foldName(b.Name)), cmp.Compare(a.ID, b.ID))
+		return cmp.Or(strings.Compare(foldName(a.Name), foldName(b.Name)), model.CompareExternalIDs(a.ID, b.ID))
 	})
 	return accounts
 }

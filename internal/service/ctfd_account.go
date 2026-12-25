@@ -10,7 +10,7 @@ import (
 
 // ChooseCTFdAccountMember gives the solves of a CTFd account to the member, whatever its name.
 func (s *Service) ChooseCTFdAccountMember(
-	ctx context.Context, actor Actor, competitionID string, accountID int64, userID string,
+	ctx context.Context, actor Actor, competitionID string, accountID string, userID string,
 ) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		competition, account, err := ctfdAccount(tx, actor, competitionID, accountID)
@@ -36,7 +36,7 @@ func (s *Service) ChooseCTFdAccountMember(
 
 // ResetCTFdAccountMember returns the account to the member with its name.
 func (s *Service) ResetCTFdAccountMember(
-	ctx context.Context, actor Actor, competitionID string, accountID int64,
+	ctx context.Context, actor Actor, competitionID string, accountID string,
 ) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		competition, account, err := ctfdAccount(tx, actor, competitionID, accountID)
@@ -55,7 +55,7 @@ func (s *Service) ResetCTFdAccountMember(
 
 // ctfdAccount authorizes a change of the member of an account, which has to have solved something.
 func ctfdAccount(
-	tx *store.Tx, actor Actor, competitionID string, accountID int64,
+	tx *store.Tx, actor Actor, competitionID string, accountID string,
 ) (competition model.Competition, account model.CTFdAccount, err error) {
 	if competition, err = authorizeCompetition(tx, actor, manageCTFd, competitionID); err != nil {
 		return competition, account, err
@@ -64,7 +64,7 @@ func ctfdAccount(
 	return competition, account, err
 }
 
-func solvingAccount(tx *store.Tx, competitionID string, accountID int64) (model.CTFdAccount, error) {
+func solvingAccount(tx *store.Tx, competitionID string, accountID string) (model.CTFdAccount, error) {
 	solves, err := tx.CTFdSolves(competitionID)
 	if err != nil {
 		return model.CTFdAccount{}, err
@@ -78,7 +78,7 @@ func solvingAccount(tx *store.Tx, competitionID string, accountID int64) (model.
 }
 
 // recordCTFdAccount records the member that the account has after a change.
-func recordCTFdAccount(tx *store.Tx, actor Actor, competition model.Competition, accountID int64) error {
+func recordCTFdAccount(tx *store.Tx, actor Actor, competition model.Competition, accountID string) error {
 	account, err := solvingAccount(tx, competition.ID, accountID)
 	if err != nil {
 		return err
