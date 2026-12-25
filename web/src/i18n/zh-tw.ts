@@ -337,9 +337,8 @@ export const zhTW: Text = {
       minutesHint: `1 到 ${maxSyncMinutes}。Reecho 只在比賽期間同步，結束後再同步一次。`,
       effects: {
         title: "連接前注意事項",
-        opens:
-          "Reecho 會開啟每一題來讀取內容。CTFd 會記錄這個帳號看過它們，主辦方也看得到。",
-        readsOnly: "Reecho 只會讀取，不會提交 flag，也不會解鎖 hint。",
+        reads:
+          "Reecho 會開啟每一題來讀取內容，不會提交 flag，也不會解鎖 hint。",
         account:
           "使用哪個帳號由憑證決定。平台允許時，請在團隊中另開一個帳號，不要用自己的。",
         secret: "憑證儲存後不會再顯示，每次變更連線都要重新輸入。",

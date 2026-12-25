@@ -369,10 +369,8 @@ export const en = {
       minutesHint: `From 1 to ${maxSyncMinutes}. Reecho syncs only while the competition runs, and once after the end.`,
       effects: {
         title: "Before you connect",
-        opens:
-          "Reecho opens every challenge to read it. CTFd marks them as viewed by the account, and the organizers can see that.",
-        readsOnly:
-          "Reecho only reads. It never submits a flag or unlocks a hint.",
+        reads:
+          "Reecho opens every challenge to read it. It never submits a flag or unlocks a hint.",
         account:
           "The credential decides which account that is. Where the platform allows it, use a separate account in your team, not your own.",
         secret:
