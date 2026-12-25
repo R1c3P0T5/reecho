@@ -7,6 +7,7 @@ import { CompetitionActions } from "@/components/competition-actions"
 import { CompetitionTimes } from "@/components/competition-times"
 import { NameLink } from "@/components/name-link"
 import { UntrustedText } from "@/components/untrusted-text"
+import { useCompetitionClock } from "@/hooks/use-competition-clock"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
@@ -20,11 +21,12 @@ type Props = {
 export function CompetitionItem({ competition, team, onChanged }: Props) {
   const text = useText()
   const phase = phaseOf(competition, useNow())
+  const clock = useCompetitionClock(competition)
   return (
     <li
       id={itemId("competition", competition.id)}
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 lg:grid-cols-[minmax(0,1fr)_6rem_22rem_auto] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_6rem_19rem_7rem_auto]",
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 lg:grid-cols-[minmax(0,1fr)_10rem_19rem_auto] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_10rem_19rem_7rem_auto]",
         phase === "over" && "text-muted-foreground"
       )}
     >
@@ -46,7 +48,7 @@ export function CompetitionItem({ competition, team, onChanged }: Props) {
             phase !== "running" && "text-muted-foreground"
           )}
         >
-          {text.phase[phase]}
+          {clock}
         </p>
         {(competition.starts_at || competition.ends_at) && (
           <p className="text-muted-foreground lg:col-start-3 xl:col-start-4">
