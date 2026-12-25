@@ -7,7 +7,11 @@ export const writeupStatusOf = ({ writeup }: BoardChallenge): WriteupStatus => {
   return writeup.edited_by_member ? "edited" : "clients_only"
 }
 
-export const writeupFilters = ["solved_missing", "clients_only"] as const
+export const writeupFilters = [
+  "left_to_me",
+  "solved_missing",
+  "clients_only",
+] as const
 export type WriteupFilter = (typeof writeupFilters)[number]
 
 const isSolvedMissing = (challenge: BoardChallenge) =>
@@ -15,8 +19,16 @@ const isSolvedMissing = (challenge: BoardChallenge) =>
 
 export const matchesWriteupFilter = (
   challenge: BoardChallenge,
-  filter: WriteupFilter
+  filter: WriteupFilter,
+  viewerId: string
 ) => {
+  if (filter === "left_to_me") {
+    return (
+      challenge.state === "solved" &&
+      challenge.writeup_author?.id === viewerId &&
+      isWriteupLeft(challenge)
+    )
+  }
   if (filter === "solved_missing") return isSolvedMissing(challenge)
   return writeupStatusOf(challenge) === "clients_only"
 }

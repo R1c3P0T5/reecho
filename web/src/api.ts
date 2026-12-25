@@ -543,8 +543,18 @@ export type BoardChallenge = Challenge & {
   last_finding: Pick<Finding, "number" | "title"> | null
   flags: UnsubmittedFlags
   writeup: WriteupState | null
+  /** Null for nobody, and before the challenge is solved. */
+  writeup_author: WriteupAuthor | null
   /** IDs of members whose last claim here, own or of a client, expired. */
   expired_claimants: string[]
+}
+
+/** Who writes the writeup of a solved challenge. It does not limit who can. */
+export type WriteupAuthor = {
+  id: string
+  name: string
+  /** Whether a member named them, instead of the default, who solved the challenge. */
+  is_named: boolean
 }
 
 export type BoardCompetition = Omit<
@@ -618,6 +628,8 @@ export type ChallengeEvent = {
     }
   | { type: "flag_added"; data: { flag: string } }
   | { type: "writeup_updated"; data: { version: number } }
+  /** The user is null for a return to the default. */
+  | { type: "writeup_author_changed"; data: { user: string | null } }
   | { type: "flag_judged"; data: Change<FlagStatus> & { flag: string } }
   | {
       type: "attachment_added"
@@ -1227,6 +1239,21 @@ export const saveWriteup = (
     version,
     text,
   })
+
+type WriteupAuthorAnswer = { author: WriteupAuthor | null }
+
+export const nameWriteupAuthor = (challengeId: string, userId: string) =>
+  requestJson<WriteupAuthorAnswer>(
+    "PUT",
+    `/challenges/${challengeId}/writeup/author`,
+    { user: userId }
+  )
+
+export const resetWriteupAuthor = (challengeId: string) =>
+  requestJson<WriteupAuthorAnswer>(
+    "DELETE",
+    `/challenges/${challengeId}/writeup/author`
+  )
 
 export const addFinding = (challengeId: string, details: FindingDetails) =>
   requestJson<Finding>("POST", `/challenges/${challengeId}/findings`, details)

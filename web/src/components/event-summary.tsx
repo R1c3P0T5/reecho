@@ -90,6 +90,13 @@ export function EventSummary({ event, claim }: Props) {
       return data.version === 1
         ? text.events.writeupAdded
         : text.events.writeupUpdated
+    case "writeup_author_changed": {
+      const { user } = data
+      if (user === null) return text.events.writeupAuthorReset
+      if (user === actor.user?.id) return text.events.writeupAuthorSelf
+      const name = memberNames.get(user) ?? text.events.formerMember
+      return text.events.writeupAuthorNamed(visibleText(name))
+    }
     case "assigned":
     case "unassigned": {
       if (data.user === actor.user?.id) return text.events[`${type}Self`]

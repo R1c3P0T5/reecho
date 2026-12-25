@@ -32,6 +32,7 @@ export type TeamEventType =
   | "flag_judged"
   | "attachment_added"
   | "writeup_updated"
+  | "writeup_author_changed"
   /** Stands for events that were not sent one by one. */
   | "reset"
   /** Tells the position of a stream, which holds no earlier event. */
