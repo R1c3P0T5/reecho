@@ -3,20 +3,16 @@ import { useLocation } from "react-router"
 import type { FullChallenge } from "@/api"
 import { linkedFinding, namesComment } from "@/findings"
 
-export type ChallengeTab = "discussion" | "findings" | "writeup" | "activity"
+const tabs = ["discussion", "findings", "writeup", "activity"] as const
+
+export type ChallengeTab = (typeof tabs)[number]
 
 const name = "tab"
 
 /** The tab of a challenge page that its address names, directly or by what it links to. */
 export function useChallengeTab(challenge: FullChallenge) {
   const { search, hash } = useLocation()
-  const { findings, comments, writeup, state } = challenge
-  const tabs: ChallengeTab[] = [
-    "discussion",
-    "findings",
-    ...(writeup || state === "solved" ? (["writeup"] as const) : []),
-    "activity",
-  ]
+  const { findings, comments } = challenge
   const params = new URLSearchParams(search)
 
   function current(): ChallengeTab {

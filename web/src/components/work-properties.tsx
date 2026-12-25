@@ -8,6 +8,7 @@ import { InPlaceForm } from "@/components/in-place-form"
 import { LinkedNote } from "@/components/linked-note"
 import { MoveFailure } from "@/components/move-failure"
 import { PropertyRow } from "@/components/property-row"
+import { SolvedWriteupLink } from "@/components/solved-writeup-link"
 import { StateMenu } from "@/components/state-menu"
 import { StateNoteForm } from "@/components/state-note-form"
 import { TimeSince } from "@/components/time-since"
@@ -66,9 +67,12 @@ export function WorkProperties({ challenge, control }: Props) {
           <LinkedNote>{challenge.state_note}</LinkedNote>
         </p>
       )}
-      <ChallengeFieldset>
+      <ChallengeFieldset className="empty:hidden">
         <CurrentWork challenge={challenge} />
       </ChallengeFieldset>
+      {challenge.state === "solved" && (
+        <SolvedWriteupLink challenge={challenge} />
+      )}
       {failed && <MoveFailure {...failed} onDismiss={dismissFailure} />}
     </div>
   )
