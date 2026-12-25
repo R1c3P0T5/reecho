@@ -3,6 +3,7 @@ package httpapi
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/R1c3P0T5/reecho/internal/ctfd/ctfdtest"
@@ -31,6 +32,15 @@ func TestChallengePictureKeepsToItsTeam(t *testing.T) {
 
 	if status, answer := s.call(t, s.member, route(id), ""); status != http.StatusOK || answer != testPicture(t) {
 		t.Errorf("a member got %d", status)
+	}
+	// The collected writeups show the picture of the description by the same route.
+	s.must(t, s.member, "PUT /challenges/"+id+"/writeup", `{"version":0,"text":"Read the clue."}`, nil)
+	s.must(t, s.member, "PUT /challenges/"+id+"/state", `{"from":"open","to":"solved"}`, nil)
+	var document model.WriteupDocument
+	s.must(t, s.member, s.ids.Replace("GET /competitions/{competition}/writeups/document"), "", &document)
+	if len(document.Sections) != 1 || len(document.Sections[0].Pictures) != 1 ||
+		document.Sections[0].Pictures[0].Address != "/api/v1"+strings.TrimPrefix(route(id), "GET ") {
+		t.Errorf("the document is %+v", document.Sections)
 	}
 	_, notFound := s.call(t, s.captain, route("nosuchobject"), "")
 	for name, intruder := range map[string]request{

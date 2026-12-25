@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"fmt"
 	"mime"
 	"net/http"
 
@@ -10,6 +11,7 @@ import (
 
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
 type getWriteupInput struct {
@@ -73,6 +75,15 @@ func (v v1) registerWriteups(api huma.API) {
 		Errors:      challengeWriteErrors,
 	}, v.saveWriteup)
 	huma.Register(api, huma.Operation{
+		OperationID: "get-writeup-document",
+		Method:      http.MethodGet,
+		Path:        "/competitions/{competition}/writeups/document",
+		Summary:     "Get the writeups of the solved challenges as one document, in parts",
+		Description: "The text of writeups.md in the archive, with the pictures at paths on this server. " +
+			"The text of each section follows its category_heading and, on its own line, <a id=\"anchor\"></a>.",
+		Errors: teamErrors,
+	}, v.writeupDocument)
+	huma.Register(api, huma.Operation{
 		OperationID: "download-writeups",
 		Method:      http.MethodGet,
 		Path:        "/competitions/{competition}/writeups/archive",
@@ -85,6 +96,30 @@ func (v v1) registerWriteups(api huma.API) {
 		}},
 		Errors: append([]int{http.StatusTooManyRequests}, teamErrors...),
 	}, v.writeupArchive)
+}
+
+// writeupDocumentOutput is not cached, because a writeup can hold flags.
+type writeupDocumentOutput struct {
+	CacheControl string `header:"Cache-Control"`
+	Body         model.WriteupDocument
+}
+
+// The routes of show-attachment-image and show-challenge-picture.
+var pictureRoutes = service.PictureRoutes{
+	Attachment: func(attachmentID string, version int64) string {
+		return fmt.Sprintf("/api/v1/attachments/%s/versions/%d/image", attachmentID, version)
+	},
+	Challenge: func(challengeID, sha256 string) string {
+		return fmt.Sprintf("/api/v1/challenges/%s/pictures/%s/image", challengeID, sha256)
+	},
+}
+
+func (v v1) writeupDocument(ctx context.Context, input *competitionInput) (*writeupDocumentOutput, error) {
+	document, err := v.service.WriteupDocument(ctx, actorFrom(ctx), input.CompetitionID, pictureRoutes)
+	if err != nil {
+		return nil, err
+	}
+	return &writeupDocumentOutput{CacheControl: "no-store", Body: document}, nil
 }
 
 // writeupArchive keeps the archive out of every cache, because a writeup can hold flags.

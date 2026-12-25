@@ -121,6 +121,7 @@ var teamRoutes = []struct {
 	{route: "DELETE /competitions/{competition}/ctfd", captainOnly: true},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "GET /competitions/{competition}/writeups/archive"},
+	{route: "GET /competitions/{competition}/writeups/document"},
 	{route: "GET /competitions/{competition}/claims"},
 	{route: "GET /competitions/{competition}/changes"},
 	{route: "POST /competitions/{competition}/challenges", body: `{"name":"Baby pwn"}`},
