@@ -301,6 +301,7 @@ http_headers = { Authorization = "Bearer TOKEN" }
 A file that holds the token is as private as the token, so keep it out of version control.
 The `claude` command also leaves the token in the shell history and, while it runs, in the process list.
 To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code reads the token from that environment variable.
+Codex does the same with `bearer_token_env_var = "REECHO_TOKEN"` in place of `http_headers`.
 
 The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list attachments, compare two versions of a challenge, and move a challenge between `open`, `doing`, `stuck` and `review`.
 An agent uploads and downloads files over the API, with the same token.
