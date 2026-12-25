@@ -64,6 +64,7 @@ type challenge struct {
 	OmittedComments *omittedEntries  `json:"omitted_comments,omitempty"`
 	Flags           []flag           `json:"flags"`
 	OmittedFlags    *omittedEntries  `json:"omitted_flags,omitempty"`
+	Writeup         *writeupVersion  `json:"writeup,omitempty"`
 	Cursor          int64            `json:"cursor"`
 }
 
@@ -105,6 +106,7 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
 			"Files are only the names that CTFd lists: download those from CTFd that attachments lacks. " +
 			"Attachments are the files stored here, and list_attachments tells how to download one. " +
+			"writeup tells that someone wrote how to solve the challenge: get_writeup reads it. " +
 			"Long text is cut, with its full_length in bytes. Later hints, files and attachments and old findings, comments and flags of a long challenge are left out. " +
 			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
@@ -158,6 +160,9 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 		State: c.State, StateSince: c.StateSince, StateNote: optionalText(c.StateNote),
 		ManagedBy: c.ManagedBy, Locked: c.Locked,
 		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
+	}
+	if w := c.Writeup; w != nil {
+		shown.Writeup = &writeupVersion{Version: w.Version, authorship: authorshipOf(actor, w.Actor), At: w.At}
 	}
 	shown.Hints, shown.OmittedHints = firstEntries(hintExcerpts(c.Hints), maxHintsBytes, readHintsHint)
 	shown.Files, shown.OmittedFiles = firstEntries(fileNames(c.Files), maxFilesBytes, readFilesHint)

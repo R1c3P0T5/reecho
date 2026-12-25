@@ -8,7 +8,8 @@ import (
 
 // secretArguments tells what each tool takes whose arguments can hold a flag.
 var secretArguments = map[string]string{
-	saveFlagTool: "save_flag takes challenge and text, and optionally based_on, a list of numbers, and idempotency_key, at most 200 characters",
+	saveFlagTool:      "save_flag takes challenge and text, and optionally based_on, a list of numbers, and idempotency_key, at most 200 characters",
+	updateWriteupTool: "update_writeup takes challenge, text, and version, a number",
 }
 
 // redactArgumentErrors is needed because the SDK repeats an argument of a wrong type in its error.

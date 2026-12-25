@@ -33,6 +33,7 @@ const (
 	readCommentsHint          = "call get_finding with this count as comments_before"
 	readFlagsHint             = "call get_flags with this count as flags_before"
 	readAttachmentsHint       = "call list_attachments with attachments_from %d"
+	readWriteupHint           = "call get_writeup with text_from %d, and read every page before update_writeup"
 )
 
 type omittedFindings struct {

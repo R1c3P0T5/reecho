@@ -26,6 +26,7 @@ Work on a challenge in this order:
 6. Save a flag with save_flag. A person judges it.
 7. Move the challenge with move_challenge: to stuck when you need help, to review when the team should check another result.
 8. End with release_claim and say how the work went.
+9. When the challenge is solved, say how with update_writeup.
 
 ` + notice
 
@@ -64,6 +65,7 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 	t.addComments(server)
 	t.addFlags(server)
 	t.addAttachments(server)
+	t.addWriteups(server)
 	t.addEvents(server)
 	return server
 }
