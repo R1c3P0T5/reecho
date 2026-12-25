@@ -16,6 +16,7 @@ import { useText } from "@/i18n/language"
 import { kerningFor } from "@/kerning"
 import { insertLink, type MakeEdit, toggleBold } from "@/markdown-edits"
 import { shortcutKey } from "@/shortcut"
+import { submitOnShortcut } from "@/submit-shortcut"
 
 type Props = {
   value: string
@@ -69,8 +70,9 @@ export function MarkdownEditor({
     element.setSelectionRange(edit.selectionStart, edit.selectionEnd)
   }
 
-  function pressShortcut(event: KeyboardEvent) {
+  function pressShortcut(event: KeyboardEvent<HTMLInputElement>) {
     if (completion.pressKey(event)) return
+    submitOnShortcut(event)
     const key = shortcutKey(event)
     if (key !== "B" && key !== "K") return
     event.preventDefault()
