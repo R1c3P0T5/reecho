@@ -10,9 +10,12 @@ export function submitOnShortcut(
   const { form } = event.currentTarget
   if (!form || isComposing(event) || shortcutKey(event) !== "ENTER") return
   event.preventDefault()
+  send(form, event)
+}
+
+function send(form: HTMLFormElement, { repeat }: KeyboardEvent) {
   const button = form.querySelector<HTMLElement>('[type="submit"]')
   // The button stays focusable while it is disabled, which requestSubmit() does not see.
-  if (event.repeat || button?.matches(':disabled, [aria-disabled="true"]'))
-    return
+  if (repeat || button?.matches(':disabled, [aria-disabled="true"]')) return
   form.requestSubmit(button)
 }
