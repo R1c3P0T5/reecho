@@ -16,7 +16,7 @@ import { useStableCallback } from "@/hooks/use-stable-callback"
 import { nothingUnsaved, UnsavedInputContext } from "@/hooks/use-unsaved-input"
 
 const firstField =
-  'form :is(input, textarea, button):not([type="hidden"], [type="file"], [tabindex="-1"])'
+  'form :is(input, textarea, button):not([type="hidden"], [type="file"], [hidden], [tabindex="-1"])'
 
 type Props = {
   /** Names the block for assistive technology. */

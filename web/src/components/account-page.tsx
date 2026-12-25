@@ -1,12 +1,11 @@
 import { useState } from "react"
 
 import type { User } from "@/api"
+import { AccountInformation } from "@/components/account-information"
 import { ChangePassword } from "@/components/change-password"
 import { OwnSessions } from "@/components/own-sessions"
 import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
-import { RenameUser } from "@/components/rename-user"
-import { UntrustedText } from "@/components/untrusted-text"
 import { agentsHeadingId } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
@@ -20,19 +19,7 @@ export function AccountPage({ user, onRenamed }: Props) {
     <>
       <PageHeading>{text.account}</PageHeading>
       <div className="page-main">
-        <div className="flex max-w-list flex-wrap items-start justify-between gap-x-4 gap-y-2 xl:max-w-none">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-1">
-            <dt className="text-muted-foreground">{text.name}</dt>
-            <dd className="wrap-anywhere">
-              <UntrustedText>{user.name}</UntrustedText>
-            </dd>
-            <dt className="text-muted-foreground">{text.role}</dt>
-            <dd>{user.is_admin ? text.administrator : text.user}</dd>
-          </dl>
-          <div className="ml-auto">
-            <RenameUser currentName={user.name} onRenamed={onRenamed} />
-          </div>
-        </div>
+        <AccountInformation user={user} onRenamed={onRenamed} />
         <OwnTeams teams={user.teams} />
         <ChangePassword
           userName={user.name}
