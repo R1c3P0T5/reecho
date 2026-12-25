@@ -14,6 +14,7 @@ import {
   getInvites,
   getTeam,
   getTeamClaims,
+  getWriteupsDue,
   RequestError,
   type User,
 } from "@/api"
@@ -50,7 +51,13 @@ type PageRequests = (
 /** Requests what a page shows as it opens. Its components request whatever is missing here. */
 const requestsByPath: Record<string, PageRequests> = {
   "/": (page, _, { teams }) =>
-    Promise.all(teams.map(({ id }) => page.request(getCompetitions, id))),
+    Promise.all([
+      teams.length > 0 && page.request(getWriteupsDue, undefined),
+      ...teams.flatMap(({ id }) => [
+        page.request(getCompetitions, id),
+        page.request(getTeamClaims, id),
+      ]),
+    ]),
   "/settings/tokens": async (page, _, { teams }) => {
     if (teams.length === 0) return
     await page.request(getApiTokensOfTeams, teams.map(({ id }) => id).join(" "))

@@ -30,7 +30,7 @@ export function TeamNavigation({ team }: { team: Membership }) {
     >
       <SidebarItem
         icon={<ArrowLeftIcon />}
-        label={text.allCompetitions}
+        label={text.home}
         render={<NavLink to="/" end />}
       />
       <SidebarSection title={team.name}>

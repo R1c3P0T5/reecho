@@ -1,9 +1,9 @@
 import {
   ActivityIcon,
+  HouseIcon,
   KeyRoundIcon,
   ScrollTextIcon,
   SlidersHorizontalIcon,
-  TrophyIcon,
   UserIcon,
   UsersIcon,
 } from "lucide-react"
@@ -25,8 +25,8 @@ export function SettingsNavigation({
       className="mt-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden"
     >
       <SidebarItem
-        icon={<TrophyIcon />}
-        label={text.allCompetitions}
+        icon={<HouseIcon />}
+        label={text.home}
         render={<NavLink to="/" end />}
       />
       <SidebarSection title={text.settingsGroups.personal}>

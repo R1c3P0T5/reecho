@@ -86,7 +86,6 @@ export function TeamCompetitionGroups({
         <DeletedCompetitions
           teamId={team.id}
           competitions={competitions}
-          heading="h2"
           onRestored={showRestored}
         />
       )}
