@@ -686,6 +686,9 @@ func TestRefusalNamesCause(t *testing.T) {
 	client, reader := connect(t, s, s.client), connect(t, s, s.readOnlyClient)
 	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/findings"), `{"title":"Second leak"}`, nil)
 	edit := s.ids.Replace(`{"challenge":"{challenge}","finding":2,"version":1,"title":"Leaks libc"}`)
+	verdict := func(arguments string) string {
+		return s.ids.Replace(`{"challenge":"{challenge}","finding":2,"version":1,"note":"Seen",` + arguments + `}`)
+	}
 	for _, c := range []struct {
 		client                *mcp.ClientSession
 		tool, arguments, want string
@@ -697,6 +700,8 @@ func TestRefusalNamesCause(t *testing.T) {
 		{client, "update_finding", edit, "the finding is of someone else"},
 		{reader, "update_finding", edit, "read-only token"},
 		{reader, "release_claim", s.ids.Replace(`{"claim":"{claim}"}`), "read-only token"},
+		{client, "update_finding", verdict(`"status":"closed"`), "give close_reason"},
+		{client, "update_finding", verdict(`"status":"closed","close_reason":"duplicate"`), "give duplicate_of"},
 	} {
 		if answer, refused := callTool(t, c.client, c.tool, c.arguments); !refused || !strings.Contains(answer, c.want) {
 			t.Errorf("%s %s got %s, want %s", c.tool, c.arguments, answer, c.want)
