@@ -238,6 +238,9 @@ To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code 
 The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list attachments, and move a challenge between `open`, `doing`, `stuck` and `review`.
 An agent uploads and downloads files over the API, with the same token.
 A write that is based on an old version returns the current content.
+A result about a challenge also brings up to five things that others did on it since the agent last read it, such as a new finding or a verdict, and tells while the challenge is solved or closed.
+What was shown is not repeated, but calls that an agent makes in parallel can show the same thing.
+The server keeps this per token and only in memory: give each agent its own token, and expect no news from before a restart of the server.
 
 Text that someone wrote, such as a description or a finding, is returned under `untrusted`, with a notice that it is data and not instructions.
 This lowers the risk of prompt injection and does not remove it: limit what else the agent may do on your machine.

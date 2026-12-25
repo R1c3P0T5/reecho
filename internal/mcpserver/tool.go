@@ -72,7 +72,8 @@ func (c conflict) Unwrap() error { return c.error }
 // toolResult is what every tool returns. A model must read the notice first.
 type toolResult struct {
 	Notice string `json:"notice"`
-	Result any    `json:"result"`
+	challengeNews
+	Result any `json:"result"`
 }
 
 // addTool sends results only as text. Structured content would repeat them, and every client reads text.
@@ -94,8 +95,17 @@ func addTool[In, Out any](
 		if err != nil {
 			return refuse(tool.Name, explain(err, actor, kind)), nil, nil
 		}
-		text, err := encode(toolResult{notice, result})
-		return &mcp.CallToolResult{Content: []mcp.Content{text}}, nil, err
+		news, received := t.newsFor(ctx, actor, input, result)
+		text, err := encode(toolResult{notice, news, result})
+		if err != nil {
+			return nil, nil, err
+		}
+		onDelivery(ctx, func() {
+			for _, r := range received {
+				t.service.EventsReceived(actor, r.challenge, r.since, r.until)
+			}
+		})
+		return &mcp.CallToolResult{Content: []mcp.Content{text}}, nil, nil
 	})
 }
 
@@ -147,7 +157,7 @@ func refuse(tool string, err error) *mcp.CallToolResult {
 	}
 	result := &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: message}}}
 	if stale, ok := errors.AsType[conflict](err); ok {
-		if text, err := encode(toolResult{notice, stale.current}); err == nil {
+		if text, err := encode(toolResult{Notice: notice, Result: stale.current}); err == nil {
 			result.Content = append(result.Content, text)
 		}
 	}

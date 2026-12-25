@@ -56,13 +56,21 @@ type claim struct {
 	Result    *untrustedText `json:"result,omitempty"`
 }
 
+type releasedClaim struct {
+	claim
+	challenge string
+}
+
+func (c releasedClaim) challengeID() string { return c.challenge }
+
 func (t tools) addClaims(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
 		Name: "claim_work",
 		Description: "Tell the team that you work on a challenge, before you start. An open challenge moves to doing. " +
 			"Call it again to renew the claim: each write on the challenge renews it too. " +
 			"When you move it to another finding, give a new note, because the old one is cleared. " +
-			"The result lists what others work on and what does not work.",
+			"The result lists what others work on and what does not work. " +
+			"When a result has challenge_state, the challenge is solved or closed and its claims have ended: the work can stop.",
 		Annotations: changes,
 	}, t.claimWork)
 	addTool(t, server, mcp.Tool{
@@ -83,12 +91,12 @@ func (t tools) claimWork(ctx context.Context, actor service.Actor, input claimWo
 	return shown, err
 }
 
-func (t tools) releaseClaim(ctx context.Context, actor service.Actor, input releaseClaimInput) (claim, error) {
+func (t tools) releaseClaim(ctx context.Context, actor service.Actor, input releaseClaimInput) (releasedClaim, error) {
 	released, err := t.service.ReleaseClaim(ctx, actor, input.Claim, input.Result)
 	if errors.Is(err, service.ErrForbidden) {
 		err = explained{err, "the claim is of someone else, and only they or a captain can release it"}
 	}
-	return newClaim(actor, released), err
+	return releasedClaim{newClaim(actor, released), released.ChallengeID}, err
 }
 
 func newClaim(actor service.Actor, c model.Claim) claim {
