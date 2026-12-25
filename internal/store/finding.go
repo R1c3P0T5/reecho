@@ -121,9 +121,9 @@ func (t *Tx) Finding(challengeID string, number int64) (finding model.Finding, e
 const overturned = `f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
 	WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)`
 
-// contentVersion is the last version of the challenge h that changed more than the name and category.
+// contentVersion is the last version of the challenge h that changed the description or the files.
 const contentVersion = `coalesce((SELECT max(r.version) FROM challenge_revisions r, json_each(r.changed) field
-	WHERE r.challenge_id = h.id AND field.value NOT IN ('name', 'category')), 1)`
+	WHERE r.challenge_id = h.id AND (field.value IN ('description', 'files') OR field.value GLOB 'file:*')), 1)`
 
 // In place of the number of the one finding to read the body of.
 const (
