@@ -417,6 +417,10 @@ export type ChallengeEvent = {
   | { type: "commented"; data: { comment: string; finding?: number } }
   | { type: "flag_added"; data: { flag: string } }
   | { type: "flag_judged"; data: Change<FlagStatus> & { flag: string } }
+  | {
+      type: "attachment_added"
+      data: { attachment: string; name: string; version: number }
+    }
 )
 
 /** The newest event first. */

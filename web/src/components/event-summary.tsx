@@ -80,6 +80,10 @@ export function EventSummary({ event, claim }: Props) {
       return text.events.flagAdded
     case "flag_judged":
       return text.events.flagJudged[data.to]
+    case "attachment_added":
+      return data.version === 1
+        ? text.events.fileAdded
+        : text.events.fileVersionAdded(data.version)
     case "assigned":
     case "unassigned": {
       if (data.user === actor.user?.id) return text.events[`${type}Self`]

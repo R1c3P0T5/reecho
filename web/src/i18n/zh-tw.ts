@@ -751,6 +751,8 @@ export const zhTW: Text = {
       rejected: "將 flag 標為錯誤",
       unsubmitted: "將 flag 標為未提交",
     },
+    fileAdded: "新增了檔案",
+    fileVersionAdded: (version) => `新增了檔案的第 ${version} 版`,
     unknown: "進行了無法辨識的變更",
     formerMember: "前成員",
   },
