@@ -5,7 +5,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development.
-The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings with a map of what led to what, comments, flags, attachments, writeups and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
+The web pages cover accounts, teams with their activity, invites, API tokens, competitions with a challenge board and a CTFd connection, findings with a map of what led to what, comments, flags, attachments, writeups and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
 The page of a challenge shows what others changed in it since the member last looked, lists all its versions, and marks findings written before a change of its description or files.
 Agents also reach challenges and the changes between their versions, findings, flags, writeups, the list of attachments and the event log through MCP.
@@ -23,7 +23,7 @@ Challenges by state, with who works on each one and for how long.
 
 ### Dashboard
 
-What to check, what nobody works on, and a timeline of members and their agents.
+What to check, what nobody works on, and a timeline of members and their clients.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
@@ -129,7 +129,7 @@ Settings, under Account, lists the logged-in devices and ends one or all others.
 `GET /api/v1/me/sessions` lists those of the account with their browser, system, client address at login and last use.
 `DELETE /api/v1/me/sessions/SESSION_ID` ends one, and `DELETE /api/v1/me/sessions` all others.
 An upload that such a session has started adds no file, and its event stream sends no further event.
-A password change ends every other session and keeps the agents of the account, and `DELETE /api/v1/session` ends the current one.
+A password change ends every other session and keeps the API tokens of the account, and `DELETE /api/v1/session` ends the current one.
 `PUT /api/v1/me/name` changes the login name, takes the current password and keeps every session.
 The system log keeps the client address of each login, password change and name change, failed ones included, and of each sign-up, logout and ended session.
 The address is cleared at the first event or server start after 180 days.
@@ -152,7 +152,7 @@ The page of a challenge lists the files with their SHA-256, downloads any versio
 A new version of a file from the organizers is also a new version of the challenge.
 
 A file can have 100 MiB, the files of a team 10 GiB together, and the files of a challenge 500 versions together.
-An account and its agents can have 8 uploads in progress.
+An account and its clients can have 8 uploads in progress.
 Content that a team has several times counts once.
 
 While the disk of `attachments` has less than 1 GiB free, or less than 5 % of a disk under 20 GiB, an upload is answered with 507 `disk_space_low`, a CTFd sync leaves its files `pending`, and text is still saved.
@@ -203,17 +203,17 @@ A user gets one when
 - CTFd uses its ID for another challenge, so it stays on the board as a challenge of the team, or
 - a sync with CTFd adds challenges to a competition of the team.
 
-Those who are assigned to a challenge, or have a claim, finding, comment or flag there, take part in it, also through their agents.
-One operation gives a user at most one notification about a challenge, and none about what the user did, but what an agent of the user did counts.
+Those who are assigned to a challenge, or have a claim, finding, comment or flag there, take part in it, also through their clients.
+One operation gives a user at most one notification about a challenge, and none about what the user did, but what a client of the user did counts.
 A comment can mention at most 10 members.
 
 `PUT /api/v1/me/notifications/NUMBER/read` marks one as read, and `PUT /api/v1/me/notifications/read` with `{"up_to": NUMBER}` that one and all before it.
 In `/api/v1/teams/TEAM_ID/stream`, an event that the reader got a notification for has its number in `notification`.
 A newer notification about the state of a challenge replaces the unread one before it, and so does one about a change by the organizers.
-So does a mention by an agent, among those by the same agent on the same challenge.
+So does a mention by a client, among those by the same client on the same challenge.
 The server keeps the newest 500 of a user in a team.
 Leaving a team deletes the notifications from it.
-An agent cannot read notifications.
+A client cannot read notifications.
 
 The web app shows the unread number in the sidebar and lists the notifications, each leading to the challenge, comment or flag that it is about.
 In a comment form, `@` offers the members of the team.
@@ -221,26 +221,27 @@ In a comment form, `@` offers the members of the team.
 In a text, `#` offers the findings of the challenge and the other challenges of the competition, and in a note the findings only.
 A link to a challenge shows its present name and state, or only the typed text to someone who cannot open it, and notifies nobody.
 
-### Agents
+### API tokens
 
-An agent acts for one member in one team, and its changes show both names.
-A member creates its token under Settings, Agents, which then shows the MCP configuration once.
+Scripts and AI agents such as Claude Code read and update the challenges of one team with an API token.
+Whoever connects with it is a client, which acts for one member in one team, and its changes show the names of the member and the token.
+A member creates a token under Settings, API tokens, which then shows the MCP configuration once.
 Captains see and revoke the tokens of the team in the team settings.
 Through the API, create a token with the session of the member:
 
 ```sh
-curl --cookie cookies.txt --json '{"name": "laptop"}' http://127.0.0.1:8080/api/v1/teams/TEAM_ID/agents
+curl --cookie cookies.txt --json '{"name": "laptop"}' http://127.0.0.1:8080/api/v1/teams/TEAM_ID/tokens
 ```
 
 The answer shows the token once.
-A member can have at most 20 active agents in a team.
+A member can have at most 20 active API tokens in a team.
 `read_only`, `competition` and `expires_at` limit it further.
-The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
+The client sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
-An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
+A client reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
 It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, or manage the team, its competitions or assignees.
-`DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
-The active claims of the agent end with it.
+`DELETE /api/v1/tokens/TOKEN_ID` revokes the token, as does removing the member from the team or resetting their password.
+The active claims of the client end with it.
 
 A request that creates a challenge, finding, verdict, comment or flag accepts an `Idempotency-Key`.
 A retry within 24 hours with the same key and content creates nothing.
@@ -249,12 +250,12 @@ A retried claim renews the first one.
 
 A challenge is `doing` while it is `open` and someone's claim on it is active.
 `claim_work`, a move to `doing` and a new finding start a claim, and each write of its owner on the challenge renews it.
-A move to `open` releases your claims, or all claims for a captain, and is refused with `others_working` when a member or agent would end the claims of others.
+A move to `open` releases your claims, or all claims for a captain, and is refused with `others_working` when a member or client would end the claims of others.
 It ends by itself after one hour without a write, a time that a captain can change from 15 minutes to 24 hours with `claim_minutes` of `PATCH /api/v1/teams/{team}`.
 
 ### Connecting an MCP client
 
-`/mcp` serves the [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP and accepts only the token of an agent.
+`/mcp` serves the [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP and accepts only an API token.
 Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`) and Gemini CLI (`settings.json`) take this configuration:
 
 ```json
@@ -307,7 +308,7 @@ Run this on the server, with the same data directory as `reecho serve`:
 ```
 
 It asks for the new password, or reads one line from standard input when that is not a terminal.
-A reset ends every session of the account and revokes its agents, and the password must be changed at the next login.
+A reset ends every session of the account and revokes its API tokens, and the password must be changed at the next login.
 
 ### CTFd
 
@@ -426,7 +427,7 @@ cp server.key.copy data/server.key
 Without the key, everything works except CTFd sync, and the server logs that the key is missing.
 Copy the key and restart, or remove those connections and restart.
 
-Passwords, sessions and agent tokens return to their state at the backup: a session ended or a token revoked since then works again.
+Passwords, sessions and API tokens return to their state at the backup: a session ended or a token revoked since then works again.
 
 ### Upgrading
 
