@@ -21,10 +21,20 @@ type ActorWork = {
 }
 export type AgentWork = ActorWork & { id: string }
 
-type Props = ActorWork & { agents?: AgentWork[] }
+type Props = ActorWork & {
+  agents?: AgentWork[]
+  /** Also those that have no row here. */
+  agentCount?: number
+}
 
 /** The work of a member, and of each of their agents below. */
-export function MemberRows({ name, claims, note, agents = [] }: Props) {
+export function MemberRows({
+  name,
+  claims,
+  note,
+  agents = [],
+  agentCount = agents.length,
+}: Props) {
   const text = useText()
   const [expandedByUser, setExpandedByUser] = useState<boolean>()
   const isExpanded = expandedByUser ?? agents.length <= maxExpandedAgents
@@ -42,7 +52,7 @@ export function MemberRows({ name, claims, note, agents = [] }: Props) {
             {agents.length > 0 && (
               <AgentsToggle
                 ownerName={name}
-                count={agents.length}
+                count={agentCount}
                 isExpanded={isExpanded}
                 onToggle={() => setExpandedByUser(!isExpanded)}
               />
