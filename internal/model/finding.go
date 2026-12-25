@@ -20,19 +20,20 @@ const (
 
 // Finding is something that the team learned about a challenge. Its number is unique within the challenge.
 type Finding struct {
-	Number       int64          `json:"number"`
-	Title        string         `json:"title"`
-	Body         string         `json:"body"`
-	BasedOn      []int64        `json:"based_on" doc:"The numbers of the earlier findings that it builds on"`
-	Actor        Actor          `json:"actor"`
-	At           time.Time      `json:"at"`
-	Status       FindingStatus  `json:"status"`
-	Version      int64          `json:"version"`
-	LastEdit     *FindingEditor `json:"last_edit" doc:"Null when nobody has edited it"`
-	Verdicts     []Verdict      `json:"verdicts" doc:"Oldest first. The last one that is not undone gave the finding its status"`
-	Comments     []Comment      `json:"comments" doc:"Oldest first"`
-	BeforeUpdate bool           `json:"before_update" doc:"True when the description, connection, hints or files of the challenge changed after the finding was added, and the finding is not closed"`
-	Overturned   bool           `json:"overturned" doc:"True when the finding was confirmed once, by a verdict that is not undone, and is not any more. What builds on it needs another look"`
+	Number           int64          `json:"number"`
+	Title            string         `json:"title"`
+	Body             string         `json:"body"`
+	BasedOn          []int64        `json:"based_on" doc:"The numbers of the earlier findings that it builds on"`
+	Actor            Actor          `json:"actor"`
+	At               time.Time      `json:"at"`
+	Status           FindingStatus  `json:"status"`
+	Version          int64          `json:"version"`
+	LastEdit         *FindingEditor `json:"last_edit" doc:"Null when nobody has edited it"`
+	Verdicts         []Verdict      `json:"verdicts" doc:"Oldest first. The last one that is not undone gave the finding its status"`
+	Comments         []Comment      `json:"comments" doc:"Oldest first"`
+	ChallengeVersion int64          `json:"challenge_version" doc:"The version of the challenge that the finding was written for"`
+	BeforeUpdate     bool           `json:"before_update" doc:"True when the description, connection, hints or files of the challenge changed after the finding was added, and the finding is not closed"`
+	Overturned       bool           `json:"overturned" doc:"True when the finding was confirmed once, by a verdict that is not undone, and is not any more. What builds on it needs another look"`
 }
 
 type FindingEditor struct {
