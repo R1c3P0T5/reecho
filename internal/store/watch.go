@@ -3,6 +3,8 @@ package store
 import (
 	"slices"
 	"sync"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
 // watchers hold a signal for each reader that waits for events of a team.
@@ -36,11 +38,11 @@ func (w *watchers) remove(teamID string, removed chan struct{}) {
 	w.byTeam[teamID] = kept
 }
 
-func (w *watchers) signal(teamIDs []string) {
+func (w *watchers) signal(events []model.Event) {
 	w.mutex.Lock()
 	defer w.mutex.Unlock()
-	for _, teamID := range teamIDs {
-		for _, added := range w.byTeam[teamID] {
+	for _, event := range events {
+		for _, added := range w.byTeam[event.TeamID] {
 			select {
 			case added <- struct{}{}:
 			default:

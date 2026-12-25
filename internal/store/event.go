@@ -20,12 +20,18 @@ func (t *Tx) AddEvent(e model.Event) error {
 	if err != nil {
 		return err
 	}
-	t.teamsWithEvents = append(t.teamsWithEvents, e.TeamID)
-	return t.exec(`INSERT INTO events
+	err = t.row(`INSERT INTO events
 		(team_id, seq, type, competition_id, challenge_id, user_id, agent_id, system, data, at)
-		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+		VALUES (?1, (SELECT coalesce(max(seq), 0) + 1 FROM events WHERE team_id = ?1), ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+		RETURNING seq`,
 		e.TeamID, e.Type, e.CompetitionID, e.ChallengeID,
-		textOrNull(e.Actor.User.ID), e.Actor.AgentID(), textOrNull(string(e.Actor.System)), string(data), e.At.Unix())
+		textOrNull(e.Actor.User.ID), e.Actor.AgentID(), textOrNull(string(e.Actor.System)), string(data), e.At.Unix()).
+		Scan(&e.Seq)
+	if err != nil {
+		return err
+	}
+	t.addedEvents = append(t.addedEvents, e)
+	return nil
 }
 
 // LastSeq is 0 for a team without events.
