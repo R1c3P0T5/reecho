@@ -45,18 +45,20 @@ export function selfContained(markdown: string) {
   return fence && leavesRestAlone(closed) ? closed : codeBlock(markdown)
 }
 
-/** Puts the text behind the selection, apart from the word before it. */
+/** Puts the text behind the selection, apart from the word before it. Then selects the given part of it. */
 export const insertInline =
-  (markdown: string): MakeEdit =>
+  (markdown: string, part = ""): MakeEdit =>
   (text, _start, end) => {
     const space = /[\w.,:;!?)]/.test(text.charAt(end - 1)) ? " " : ""
-    const caret = end + space.length + markdown.length
+    const start = end + space.length
+    const selectionStart =
+      start + (part ? markdown.indexOf(part) : markdown.length)
     return {
       start: end,
       end,
       replacement: space + markdown,
-      selectionStart: caret,
-      selectionEnd: caret,
+      selectionStart,
+      selectionEnd: selectionStart + part.length,
     }
   }
 

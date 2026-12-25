@@ -22,9 +22,30 @@ function fileAddress(name: string) {
 export const fileLink = (name: string) =>
   `[${labelOf(name)}](${fileAddress(name)})`
 
-/** The name without its ending says what the picture shows, until someone says it better. */
+/**
+ * The name without its ending says what the picture shows, until someone says it better.
+ * The page shows a backslash in this label as it is, so a backtick is replaced instead of escaped.
+ */
+const pictureLabel = (name: string) =>
+  asPlainText(name.replace(/(?!^)\.[^.]*$/, "").replaceAll("`", "'"))
+
 export const filePicture = (name: string) =>
-  `![${asPlainText(name.replace(/\.[^.]*$/, "").replaceAll("`", "'"))}](${fileAddress(name)})`
+  `![${pictureLabel(name)}](${fileAddress(name)})`
+
+/** Names new files in the text. Of a single one, the label is what the user may want to replace. */
+export function fileReferences(files: File[]) {
+  const isPicture = ({ type }: File) =>
+    type === "image/png" || type === "image/jpeg"
+  const markdown = files
+    .map((file) => (isPicture(file) ? filePicture : fileLink)(file.name))
+    .join("\n\n")
+  const [first] = files
+  const label =
+    files.length > 1
+      ? undefined
+      : (isPicture(first) ? pictureLabel : labelOf)(first.name)
+  return { markdown, label }
+}
 
 export function fileCode(name: string, content: string) {
   const [, extension] = /\.([a-z\d]+)$/i.exec(name) ?? []

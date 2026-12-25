@@ -175,6 +175,7 @@ The web app reads and writes it on a page of its own, which the challenge page l
 The editor has the flags, connection, findings and files of the challenge beside it, to read and to insert.
 `![Heap after the overflow](heap.png)` shows the current version of the team file `heap.png`, and `[Exploit](solve.py)` downloads a file.
 A picture from another server is a link.
+A picture or file that is pasted or dropped on the editor becomes a team file and is named in the text.
 It restores an earlier version by saving its text as a new one.
 `GET /api/v1/challenges/{challenge}/writeup` reads it, with version 0 before the first write.
 `PUT` on the same path writes the whole text, with the version that it is based on:

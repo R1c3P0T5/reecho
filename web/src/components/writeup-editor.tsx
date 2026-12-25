@@ -18,13 +18,16 @@ import { SubmitButton } from "@/components/submit-button"
 import { Button } from "@/components/ui/button"
 import { WriteupConflict } from "@/components/writeup-conflict"
 import { WriteupReference } from "@/components/writeup-reference"
+import { WriteupUploads } from "@/components/writeup-uploads"
 import { hasChanges, writeupFields } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useHoldTab } from "@/hooks/use-hold-tab"
 import { useIsWide } from "@/hooks/use-is-wide"
 import { useLeaveCheck } from "@/hooks/use-leave-check"
+import { useUploads } from "@/hooks/use-uploads"
 import { useText } from "@/i18n/language"
+import { isUnderWay } from "@/uploads"
 import { visibleText } from "@/visible-text"
 import { writeupDraft } from "@/writeup-draft"
 import { writeupPath } from "@/writeup-path"
@@ -83,6 +86,13 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
     { invalid_writeup: "text" }
   )
   const hasConflict = conflict !== undefined
+  // A save would name files that may still fail, on a page that no longer shows them.
+  const isUploading = useUploads().some(
+    (upload) =>
+      upload.challenge.id === challenge.id &&
+      upload.source === "team" &&
+      isUnderWay(upload)
+  )
 
   // A conflict takes the focus itself.
   useEffect(() => {
@@ -112,24 +122,28 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
         className="flex flex-col gap-3"
       >
         <FormFields pending={pending}>
-          <div className="**:data-[slot=textarea]:max-h-[70dvh] **:data-[slot=textarea]:min-h-[50dvh]">
-            <MarkdownField
-              // The field reads its first value only.
-              key={base.version}
-              name="text"
-              label={text.writeup.title}
-              defaultValue={details.text}
-              missing={text.writeup.missing}
-              maxBytes={maxWriteupBytes}
-              headingsBelow={1}
-              variant="document"
-              reference={!isWide && <WriteupReference challenge={challenge} />}
-              onChange={(next) => {
-                typed.current = next
-                keep({ text: next })
-              }}
-            />
-          </div>
+          <WriteupUploads challenge={challenge} isSaving={pending}>
+            <div className="**:data-[slot=textarea]:max-h-[70dvh] **:data-[slot=textarea]:min-h-[50dvh]">
+              <MarkdownField
+                // The field reads its first value only.
+                key={base.version}
+                name="text"
+                label={text.writeup.title}
+                defaultValue={details.text}
+                missing={text.writeup.missing}
+                maxBytes={maxWriteupBytes}
+                headingsBelow={1}
+                variant="document"
+                reference={
+                  !isWide && <WriteupReference challenge={challenge} />
+                }
+                onChange={(next) => {
+                  typed.current = next
+                  keep({ text: next })
+                }}
+              />
+            </div>
+          </WriteupUploads>
         </FormFields>
         {formFailure && <FailureMessage failure={formFailure} />}
         <div className="flex justify-end gap-2">
@@ -151,6 +165,7 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
               label={text.save}
               pendingLabel={text.saving}
               pending={pending}
+              disabled={isUploading}
             />
           </ChallengeFieldset>
         </div>

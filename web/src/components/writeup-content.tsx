@@ -24,6 +24,7 @@ import { FindingNumbers, FindingsPath } from "@/hooks/use-finding-numbers"
 import { useIsWide } from "@/hooks/use-is-wide"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { TeamFiles } from "@/hooks/use-team-files"
+import { useUploadLeaveCheck } from "@/hooks/use-upload-leave-check"
 import { useWriteup } from "@/hooks/use-writeup"
 import { useText } from "@/i18n/language"
 import { writeupDraft } from "@/writeup-draft"
@@ -47,6 +48,7 @@ export function WriteupContent({ challenge, control }: Props) {
   const writeup = useWriteup(challenge.id, team)
   const latest =
     writeup.loaded.state === "loaded" ? writeup.loaded.value.version : 0
+  useUploadLeaveCheck(challenge.id)
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
   const draft = useDraft<{ entered: unknown }>(writeupDraft(challenge.id))
