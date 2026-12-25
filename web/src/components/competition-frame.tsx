@@ -8,7 +8,6 @@ import { MembersLoader } from "@/components/members-loader"
 import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
 import { WhenLoaded } from "@/components/when-loaded"
-import { useCompetitions } from "@/hooks/use-competitions-of-teams"
 import type { Loaded } from "@/hooks/use-loaded"
 import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
 
@@ -24,7 +23,6 @@ type Props<Content> = {
 export function CompetitionFrame<
   Content extends Pick<Board, "competition" | "challenges" | "cursor">,
 >({ user, onLeave, loaded, onRetry, children }: Props<Content>) {
-  const competitions = useCompetitions()
   const isMissing = loaded.state === "failed" && isGone(loaded.failure)
 
   return (
@@ -35,8 +33,6 @@ export function CompetitionFrame<
         <CompetitionNavigation
           board={loaded.state === "loaded" ? loaded.value : undefined}
           userId={user.id}
-          competitions={competitions}
-          teams={user.teams}
         />
       }
     >

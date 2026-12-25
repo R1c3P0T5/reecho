@@ -61,11 +61,7 @@ export function MainNavigation({
           </li>
         )}
       </ul>
-      <SidebarCompetitions
-        title={text.recentCompetitions}
-        competitions={competitions}
-        teams={teams}
-      />
+      <SidebarCompetitions competitions={competitions} teams={teams} />
     </nav>
   )
 }

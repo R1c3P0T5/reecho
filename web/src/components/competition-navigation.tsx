@@ -7,7 +7,7 @@ import {
 } from "lucide-react"
 import { NavLink } from "react-router"
 
-import type { Board, Competition, Membership } from "@/api"
+import type { Board } from "@/api"
 import {
   competitionCTFdPath,
   competitionDashboardPath,
@@ -15,7 +15,6 @@ import {
 } from "@/competition-path"
 import { CurrentCompetition } from "@/components/current-competition"
 import { OwnChallenges } from "@/components/own-challenges"
-import { SidebarCompetitions } from "@/components/sidebar-competitions"
 import { SidebarItem } from "@/components/sidebar-item"
 import { useText } from "@/i18n/language"
 
@@ -23,16 +22,9 @@ type Props = {
   /** Unset until it is loaded. */
   board?: Pick<Board, "competition" | "challenges">
   userId: string
-  competitions: Competition[]
-  teams: Membership[]
 }
 
-export function CompetitionNavigation({
-  board,
-  userId,
-  competitions,
-  teams,
-}: Props) {
+export function CompetitionNavigation({ board, userId }: Props) {
   const text = useText()
   const competition = board?.competition
   return (
@@ -83,13 +75,6 @@ export function CompetitionNavigation({
             </li>
           </ul>
           <OwnChallenges challenges={board.challenges} userId={userId} />
-          <SidebarCompetitions
-            title={text.otherCompetitions}
-            competitions={competitions.filter(
-              ({ id }) => id !== competition.id
-            )}
-            teams={teams}
-          />
         </>
       )}
     </nav>
