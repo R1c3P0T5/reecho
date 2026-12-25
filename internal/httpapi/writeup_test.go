@@ -33,8 +33,8 @@ func TestWriteupTextConfidentiality(t *testing.T) {
 		if !strings.HasPrefix(route, "GET ") || route == "GET "+writeup {
 			continue
 		}
-		// The flags hold the same text for their own reason.
-		if strings.HasSuffix(route, "/flags") {
+		// The flags hold the same text for their own reason, and the archive holds the writeups.
+		if strings.HasSuffix(route, "/flags") || strings.HasSuffix(route, "/writeups/archive") {
 			continue
 		}
 		if status, answer := s.call(t, s.captain, route, ""); status != http.StatusOK || strings.Contains(answer, "s3cret") {

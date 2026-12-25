@@ -107,6 +107,7 @@ var refusals = []struct {
 	{ErrInvalidPassword, Invalid, "invalid_password"},
 	{ErrPasswordReused, Invalid, "password_reused"},
 	{ErrTooManyUploads, RateLimited, "too_many_uploads"},
+	{ErrArchiveRunning, RateLimited, "archive_download_running"},
 	{ErrFileTooLarge, TooLarge, "file_too_large"},
 	{ErrQuotaExceeded, Conflict, "quota_exceeded"},
 	{blob.ErrLowSpace, StorageFull, "disk_space_low"},

@@ -65,3 +65,25 @@ func (t *Tx) writeupStates(condition, id string) (map[string]*model.WriteupState
 	}
 	return states, err
 }
+
+// CurrentWriteups returns the text and time of the current writeup of each challenge that has one.
+func (t *Tx) CurrentWriteups(competitionID string) (map[string]model.Writeup, error) {
+	type row struct {
+		challengeID string
+		writeup     model.Writeup
+	}
+	rows, err := list(t, func(scanned scanner, r *row) error {
+		var at int64
+		err := scanned.Scan(&r.challengeID, &r.writeup.Text, &at)
+		r.writeup.At = new(time.Unix(at, 0).UTC())
+		return err
+	}, `SELECT w.challenge_id, w.text, w.at FROM challenges h
+		JOIN writeup_versions w ON w.challenge_id = h.id
+			AND w.version = (SELECT max(version) FROM writeup_versions WHERE challenge_id = h.id)
+		WHERE h.competition_id = ?`, competitionID)
+	writeups := map[string]model.Writeup{}
+	for _, r := range rows {
+		writeups[r.challengeID] = r.writeup
+	}
+	return writeups, err
+}

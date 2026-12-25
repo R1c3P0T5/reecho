@@ -2,10 +2,13 @@ package httpapi
 
 import (
 	"context"
+	"mime"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 
+	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
@@ -69,6 +72,50 @@ func (v v1) registerWriteups(api huma.API) {
 		Description: "Answers 409 when there is a newer version than the given one. The current text changes nothing, whatever the version. Earlier versions are kept.",
 		Errors:      challengeWriteErrors,
 	}, v.saveWriteup)
+	huma.Register(api, huma.Operation{
+		OperationID: "download-writeups",
+		Method:      http.MethodGet,
+		Path:        "/competitions/{competition}/writeups/archive",
+		Summary:     "Download the writeups of a competition as a zip of Markdown files",
+		Description: "category/challenge/README.md holds each writeup, beside the pictures that it shows, " +
+			"and writeups.md those of the solved challenges. An answer that ends early is no archive.",
+		Responses: map[string]*huma.Response{"200": {
+			Description: "The archive",
+			Content:     map[string]*huma.MediaType{"application/zip": {}},
+		}},
+		Errors: append([]int{http.StatusTooManyRequests}, teamErrors...),
+	}, v.writeupArchive)
+}
+
+// writeupArchive keeps the archive out of every cache, because a writeup can hold flags.
+func (v v1) writeupArchive(ctx context.Context, input *competitionInput) (*huma.StreamResponse, error) {
+	archive, err := v.service.WriteupArchive(ctx, actorFrom(ctx), input.CompetitionID)
+	if err != nil {
+		return nil, err
+	}
+	return &huma.StreamResponse{Body: func(ctx huma.Context) {
+		defer archive.Close()
+		r, w := humachi.Unwrap(ctx)
+		header := w.Header()
+		header.Set("Content-Type", "application/zip")
+		header.Set("Content-Disposition",
+			mime.FormatMediaType("attachment", map[string]string{"filename": archive.Name + "-writeups.zip"}))
+		header.Set("Cache-Control", "no-store")
+
+		connection := http.NewResponseController(w)
+		deadline := &transferDeadline{set: connection.SetWriteDeadline, idle: downloadIdleTimeout}
+		defer deadline.limitOnStop(v.stopping)()
+		if err := archive.WriteZip(pacedResponse{w, deadline}); err != nil {
+			if r.Context().Err() == nil {
+				log.Error("httpapi", "write writeup archive of competition %s failed, %v", input.CompetitionID, err)
+			}
+			// Ends the response without its last chunk, so that the download fails instead of passing for complete.
+			panic(http.ErrAbortHandler)
+		}
+		if connection.Flush() == nil {
+			deadline.lift()
+		}
+	}}, nil
 }
 
 func (v v1) writeup(ctx context.Context, input *getWriteupInput) (*readWriteupOutput, error) {
