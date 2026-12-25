@@ -3,7 +3,9 @@ package httpapi
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -82,6 +84,37 @@ func readUntil(t *testing.T, lines <-chan string, text string) string {
 	}
 }
 
+// sendIncomplete announces more bytes of the body than it sends, and keeps the connection open.
+func sendIncomplete(t *testing.T, server *httptest.Server, request *http.Request, body string) net.Conn {
+	t.Helper()
+	connection, err := (&net.Dialer{}).DialContext(t.Context(), "tcp", server.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = connection.Close() })
+	var head strings.Builder
+	fmt.Fprintf(&head, "%s %s HTTP/1.1\r\nHost: reecho\r\nContent-Length: %d\r\n", request.Method, request.URL.RequestURI(), len(body)+100)
+	_ = request.Header.Write(&head)
+	if _, err := io.WriteString(connection, head.String()+"\r\n"+body); err != nil {
+		t.Fatal(err)
+	}
+	return connection
+}
+
+// answerWithin returns the status 0 when the connection gets no answer in time.
+func answerWithin(t *testing.T, connection net.Conn, patience time.Duration) (status int) {
+	t.Helper()
+	if err := connection.SetReadDeadline(time.Now().Add(patience)); err != nil {
+		t.Fatal(err)
+	}
+	response, err := http.ReadResponse(bufio.NewReader(connection), nil)
+	if err != nil {
+		return 0
+	}
+	_ = response.Body.Close()
+	return response.StatusCode
+}
+
 func waitForEnd(t *testing.T, lines <-chan string) {
 	t.Helper()
 	timeout := time.After(streamPatience)
@@ -134,6 +167,17 @@ func TestLogOutEndsStream(t *testing.T) {
 	// The session is checked at the next event or heartbeat.
 	s.must(t, s.captain, s.ids.Replace("DELETE /challenges/{challenge}"), "", nil)
 	waitForEnd(t, stream)
+}
+
+func TestStreamDoesNotWaitForBody(t *testing.T) {
+	s := newTeamServer(t)
+	server := listen(t, s)
+	request := httptest.NewRequest(http.MethodGet, s.ids.Replace("/api/v1/teams/{team}/stream"), nil)
+	request.AddCookie(s.member)
+	connection := sendIncomplete(t, server, request, "")
+	if status := answerWithin(t, connection, streamPatience); status != http.StatusBadRequest {
+		t.Errorf("a stream request that announces a body was answered %d, want 400", status)
+	}
 }
 
 func TestStopEndsStreams(t *testing.T) {
