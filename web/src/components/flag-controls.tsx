@@ -13,6 +13,7 @@ import { stateAfterJudgment, stateAfterSaving } from "@/flags"
 import { FlagControlContext, type FlagQuestion } from "@/hooks/use-flag-control"
 import { useFlagsLink } from "@/hooks/use-flags-link"
 import { useStableCallback } from "@/hooks/use-stable-callback"
+import { serverNow } from "@/server-clock"
 
 type Props = {
   challenge: FullChallenge
@@ -59,7 +60,7 @@ export function FlagControls({ challenge, onSave, onJudge, children }: Props) {
         kind: "judged",
         id: flag.id,
         status: to,
-        state: stateAfterJudgment(challenge, flag, to),
+        state: stateAfterJudgment(challenge, flag, to, serverNow()),
       })
       setLastChanged(flag.id)
       closeQuestion(flag.id)

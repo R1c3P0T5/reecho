@@ -10,6 +10,7 @@ import { NoteField, oneLine } from "@/components/note-field"
 import { stateAfterJudgment } from "@/flags"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useLateReport } from "@/hooks/use-late-failure"
+import { useNow } from "@/hooks/use-now"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
@@ -23,6 +24,7 @@ type Props = {
 export function FlagJudgmentForm({ challenge, flag, to, onSubmit }: Props) {
   const text = useText()
   const entered = useRef("")
+  const now = useNow()
   useUnsavedInput(() => entered.current.trim() !== "")
   const reportLate = useLateReport(challenge, (text) =>
     // The note can hold a flag by mistake, so nothing keeps it.
@@ -52,7 +54,7 @@ export function FlagJudgmentForm({ challenge, flag, to, onSubmit }: Props) {
       </FormFields>
       <FlagConsequence
         current={challenge.state}
-        next={stateAfterJudgment(challenge, flag, to)}
+        next={stateAfterJudgment(challenge, flag, to, now)}
       />
       {formFailure && <FailureMessage failure={formFailure} />}
       <FormActions
