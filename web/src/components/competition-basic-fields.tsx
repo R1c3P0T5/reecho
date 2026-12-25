@@ -50,8 +50,18 @@ type Props = {
   details?: CompetitionDetails
 }
 
-/** What every competition has. A new one gets a handle from its name. */
+/** What every competition has. */
 export function CompetitionBasicFields({ teamId, details }: Props) {
+  return (
+    <>
+      <CompetitionNameFields teamId={teamId} details={details} />
+      <CompetitionTimeFields details={details} />
+    </>
+  )
+}
+
+/** The name and the ID. A new competition gets an ID from its name. */
+export function CompetitionNameFields({ teamId, details }: Props) {
   const text = useText()
   const [name, setName] = useState("")
   const [enteredHandle, setEnteredHandle] = useState(details?.handle)
@@ -59,13 +69,6 @@ export function CompetitionBasicFields({ teamId, details }: Props) {
   const describeUrl = details ? text.changedCompetitionUrl : text.competitionUrl
   // By ID once the user is no longer in the team.
   const path = competitionPath({ id: "", team: teamId, handle })
-
-  function validateEnd(ends: string, { starts }: Partial<BasicValues>) {
-    const start = toServerTime(starts, details?.starts_at)
-    const end = toServerTime(ends, details?.ends_at)
-    const valid = !start || !end || Date.parse(start) < Date.parse(end)
-    return valid ? null : text.errors.invalid_times
-  }
 
   return (
     <>
@@ -84,6 +87,22 @@ export function CompetitionBasicFields({ teamId, details }: Props) {
         }
         onChange={setEnteredHandle}
       />
+    </>
+  )
+}
+
+export function CompetitionTimeFields({ details }: Pick<Props, "details">) {
+  const text = useText()
+
+  function validateEnd(ends: string, { starts }: Partial<BasicValues>) {
+    const start = toServerTime(starts, details?.starts_at)
+    const end = toServerTime(ends, details?.ends_at)
+    const valid = !start || !end || Date.parse(start) < Date.parse(end)
+    return valid ? null : text.errors.invalid_times
+  }
+
+  return (
+    <>
       <div className="@container">
         <div className="grid items-start gap-4 @md:grid-cols-2">
           <DateTimeField
