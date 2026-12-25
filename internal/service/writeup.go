@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -29,6 +30,24 @@ func (s *Service) Writeup(
 		return err
 	})
 	return writeup, err
+}
+
+// WriteupVersions returns the versions before the given one, newest first, or the newest when before is 0.
+func (s *Service) WriteupVersions(
+	ctx context.Context, actor Actor, challengeID string, before int64, limit int,
+) (versions []model.WriteupVersion, more bool, err error) {
+	if before == 0 {
+		before = math.MaxInt64
+	}
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		if _, err := authorizeChallenge(tx, actor, viewTeam, challengeID); err != nil {
+			return err
+		}
+		found, err := tx.WriteupVersionsBefore(challengeID, before, limit+1)
+		versions, more = cutPage(found, limit)
+		return err
+	})
+	return versions, more, err
 }
 
 // SaveWriteup replaces the text of the version, which is 0 for the first write. A challenge in any state takes it.

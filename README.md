@@ -132,6 +132,7 @@ curl --cookie cookies.txt --request PUT --json '{"version": 0, "text": "How to s
 
 When there is a newer version, the answer is 409 and nothing changes.
 Earlier versions are kept, and `?version=N` reads one.
+`GET /api/v1/challenges/{challenge}/writeup/versions` lists who wrote each version and when, newest first, in pages with `before` and `limit`.
 
 ### Agents
 

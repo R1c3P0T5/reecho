@@ -14,6 +14,19 @@ type getWriteupInput struct {
 	Version     int64  `query:"version" minimum:"1" doc:"An earlier version, instead of the current one"`
 }
 
+type writeupVersionsInput struct {
+	ChallengeID string `path:"challenge"`
+	Before      int64  `query:"before" minimum:"1" doc:"Return the versions before this one instead of the newest"`
+	Limit       int    `query:"limit" minimum:"1" maximum:"200" default:"50"`
+}
+
+type writeupVersionsOutput struct {
+	Body struct {
+		Versions []model.WriteupVersion `json:"versions"`
+		More     bool                   `json:"more"`
+	}
+}
+
 type saveWriteupInput struct {
 	ChallengeID string `path:"challenge"`
 	Body        struct {
@@ -42,6 +55,13 @@ func (v v1) registerWriteups(api huma.API) {
 		Errors:      teamErrors,
 	}, v.writeup)
 	huma.Register(api, huma.Operation{
+		OperationID: "list-writeup-versions",
+		Method:      http.MethodGet,
+		Path:        "/challenges/{challenge}/writeup/versions",
+		Summary:     "List the versions of a writeup without their texts, newest first",
+		Errors:      teamErrors,
+	}, v.writeupVersions)
+	huma.Register(api, huma.Operation{
 		OperationID: "save-writeup",
 		Method:      http.MethodPut,
 		Path:        "/challenges/{challenge}/writeup",
@@ -57,6 +77,16 @@ func (v v1) writeup(ctx context.Context, input *getWriteupInput) (*readWriteupOu
 		return nil, err
 	}
 	return &readWriteupOutput{CacheControl: "no-store", Body: writeup}, nil
+}
+
+func (v v1) writeupVersions(ctx context.Context, input *writeupVersionsInput) (*writeupVersionsOutput, error) {
+	versions, more, err := v.service.WriteupVersions(ctx, actorFrom(ctx), input.ChallengeID, input.Before, input.Limit)
+	if err != nil {
+		return nil, err
+	}
+	var output writeupVersionsOutput
+	output.Body.Versions, output.Body.More = versions, more
+	return &output, nil
 }
 
 func (v v1) saveWriteup(ctx context.Context, input *saveWriteupInput) (*writeupOutput, error) {

@@ -30,6 +30,17 @@ func (t *Tx) Writeup(challengeID string, version int64) (writeup model.Writeup, 
 	return writeup, nil
 }
 
+// WriteupVersionsBefore returns the versions below the number, newest first, without their texts.
+func (t *Tx) WriteupVersionsBefore(challengeID string, number int64, limit int) ([]model.WriteupVersion, error) {
+	return list(t, func(row scanner, v *model.WriteupVersion) error {
+		var at int64
+		err := row.Scan(&v.Version, &v.Actor.User.ID, &v.Actor.User.Name, agentColumn{&v.Actor}, &at)
+		v.At = time.Unix(at, 0).UTC()
+		return err
+	}, `SELECT w.version, u.id, u.name, `+agentOf("w")+`, w.at FROM writeup_versions w JOIN users u ON u.id = w.user_id
+		WHERE w.challenge_id = ? AND w.version < ? ORDER BY w.version DESC LIMIT ?`, challengeID, number, limit)
+}
+
 // writeupVersion is nil for a challenge without a writeup.
 func (t *Tx) writeupVersion(challengeID string) (*model.WriteupVersion, error) {
 	writeup, err := t.Writeup(challengeID, 0)
