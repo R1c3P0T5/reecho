@@ -1,4 +1,5 @@
 import { getCompetitions, isGone, type Membership } from "@/api"
+import { competitionProgressEvents } from "@/competition-events"
 import { NewCompetition } from "@/components/new-competition"
 import { PageHeading } from "@/components/page-heading"
 import { RecentActivity } from "@/components/recent-activity"
@@ -8,18 +9,9 @@ import { itemId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useTeamEvents } from "@/hooks/use-team-events"
 
-const competitionEvents = [
-  "competition_changed",
-  // These change the number of solved challenges.
-  "challenge_added",
-  "challenge_moved",
-  "challenge_deleted",
-  "challenges_imported",
-] as const
-
 export function TeamOverview({ team }: { team: Membership }) {
   const { loaded, reload, refresh, retry } = useLoaded(getCompetitions, team.id)
-  useTeamEvents(team.id, competitionEvents, refresh)
+  useTeamEvents(team.id, competitionProgressEvents, refresh)
 
   // The user has just left the team, which the next answer about the user tells.
   if (loaded.state === "failed" && isGone(loaded.failure)) return null

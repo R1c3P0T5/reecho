@@ -660,6 +660,11 @@ export const en = {
   upcoming: "Upcoming",
   showAllCompetitions: (count: number) => `Show all (${count} more)`,
   noTime: "No time set",
+  pointsOfTotal: (solved: string, total: string) =>
+    `${solved} / ${total} points`,
+  stuckCount: (count: number) => `${count} stuck`,
+  awaitingReview: (count: number) => `${count} to review`,
+  writeupsMissing: (count: number) => `${count} without writeup`,
   recentActivity: "Recent activity",
   allActivity: "All activity",
   teamSettings: "Team settings",

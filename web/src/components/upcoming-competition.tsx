@@ -1,5 +1,6 @@
-import type { Competition } from "@/api"
+import type { ListedCompetition } from "@/api"
 import { competitionPath } from "@/competition-path"
+import { solvedCount } from "@/competition-progress"
 import { CompetitionTimes } from "@/components/competition-times"
 import { NameLink } from "@/components/name-link"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -11,10 +12,11 @@ import { useText } from "@/i18n/language"
 export function UpcomingCompetition({
   competition,
 }: {
-  competition: Competition
+  competition: ListedCompetition
 }) {
   const text = useText()
   const clock = useCompetitionClock(competition)
+  const counted = solvedCount(competition)
   const hasTimes = competition.starts_at || competition.ends_at
   return (
     <li
@@ -40,7 +42,7 @@ export function UpcomingCompetition({
         {/* A practice competition has no times and still has challenges. */}
         {competition.total > 0 && (
           <p className="text-muted-foreground tabular-nums">
-            {text.solvedOf(competition.solved, competition.total)}
+            {text.solvedOf(counted.solved, counted.total)}
           </p>
         )}
       </div>
