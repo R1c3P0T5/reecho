@@ -84,6 +84,10 @@ export function EventSummary({ event, claim }: Props) {
       return data.version === 1
         ? text.events.fileAdded
         : text.events.fileVersionAdded(data.version)
+    case "writeup_updated":
+      return data.version === 1
+        ? text.events.writeupAdded
+        : text.events.writeupUpdated
     case "assigned":
     case "unassigned": {
       if (data.user === actor.user?.id) return text.events[`${type}Self`]

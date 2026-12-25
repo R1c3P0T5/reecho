@@ -866,6 +866,8 @@ export const en = {
     },
     fileAdded: "added a file",
     fileVersionAdded: (version: number) => `added version ${version} of a file`,
+    writeupAdded: "added the writeup",
+    writeupUpdated: "updated the writeup",
     unknown: "made an unrecognized change",
     formerMember: "a former member",
   },
