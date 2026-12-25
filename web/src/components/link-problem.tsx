@@ -4,7 +4,7 @@ import { useText } from "@/i18n/language"
 
 type Props = { problem: { title: string; detail: string } }
 
-export function InviteProblem({ problem }: Props) {
+export function LinkProblem({ problem }: Props) {
   const text = useText()
   return (
     <CenteredPage title={problem.title} description={problem.detail}>

@@ -2,9 +2,9 @@ import { useState } from "react"
 import { Navigate } from "react-router"
 
 import { lookUpInvite, type User } from "@/api"
-import { InviteProblem } from "@/components/invite-problem"
 import { JoinAsUser } from "@/components/join-as-user"
 import { JoinLoggedOut } from "@/components/join-logged-out"
+import { LinkProblem } from "@/components/link-problem"
 import { LoadingFailedPage } from "@/components/loading-failed-page"
 import { LoadingPage } from "@/components/loading-page"
 import { SessionGate } from "@/components/session-gate"
@@ -33,7 +33,7 @@ export function Invitation({ token, control }: Props) {
     if (failure.code !== "unusable_invite") {
       return <LoadingFailedPage failure={failure} onRetry={retry} />
     }
-    return <InviteProblem problem={text.inviteUnusable} />
+    return <LinkProblem problem={text.inviteUnusable} />
   }
 
   function enterTeam(user: User) {
