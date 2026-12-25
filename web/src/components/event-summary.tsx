@@ -53,12 +53,18 @@ export function EventSummary({ event, claim }: Props) {
       return data.finding
         ? text.events.commentedOn(`#${data.finding}`)
         : text.events.commented
+    case "flag_added":
+      return text.events.flagAdded
+    case "flag_judged":
+      return text.events.flagJudged[data.to]
     case "assigned":
     case "unassigned": {
       if (data.user === actor.user.id) return text.events[`${type}Self`]
       const name = memberNames.get(data.user) ?? text.events.formerMember
       return text.events[type](visibleText(name))
     }
+    default:
+      return text.events.unknown
   }
 }
 

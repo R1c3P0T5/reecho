@@ -374,6 +374,13 @@ export const en = {
     verdictUndone: (finding: string) => `undid the verdict on ${finding}`,
     commented: "commented",
     commentedOn: (finding: string) => `commented on ${finding}`,
+    flagAdded: "added a flag",
+    flagJudged: {
+      accepted: "marked a flag as accepted",
+      rejected: "marked a flag as rejected",
+      unsubmitted: "marked a flag as unsubmitted",
+    },
+    unknown: "made an unrecognized change",
     formerMember: "a former member",
   },
   editChallenge: "Edit challenge",
