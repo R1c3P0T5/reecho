@@ -110,8 +110,14 @@ function NotificationContent({
         </span>
         <span className="wrap-anywhere line-clamp-2 supporting-text text-muted-foreground">
           {place.map((part, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: names can be equal
-            <span key={index}>
+            <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: names can be equal
+              key={index}
+              // The first part is the name of the challenge, if there is one.
+              className={cn(
+                !isRead && challenge && index === 0 && "text-foreground"
+              )}
+            >
               {index > 0 && " · "}
               <UntrustedText>{part}</UntrustedText>
             </span>
