@@ -760,6 +760,8 @@ export const en = {
   timeRows: {
     now: (clock: string) => `Now ${clock}`,
     end: (clock: string) => `End ${clock}`,
+    laterActivity:
+      "There is activity after the end, which the timeline does not show.",
     timeShown: "Time shown",
     lastHours: (hours: number) => `${hours} h`,
     wholeTime: "All",

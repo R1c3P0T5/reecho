@@ -718,6 +718,7 @@ export const zhTW: Text = {
   timeRows: {
     now: (clock) => `現在 ${clock}`,
     end: (clock) => `結束 ${clock}`,
+    laterActivity: "結束後仍有紀錄，時間圖不顯示。",
     timeShown: "顯示的時間",
     lastHours: (hours) => `${hours} 小時`,
     wholeTime: "全部",
