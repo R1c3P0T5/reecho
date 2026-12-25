@@ -1,3 +1,6 @@
+import { cn } from "cn"
+import { useLocation } from "react-router"
+
 import type { Finding, Flag, FullChallenge } from "@/api"
 import { Byline } from "@/components/byline"
 import { CopyableFlag } from "@/components/copyable-flag"
@@ -21,8 +24,16 @@ export function FlagItem({ challenge, flag, flagText, findings }: Props) {
   const { actor, at, based_on, status, judgment } = flag
   const { questions } = useFlagControl()
   const question = questions.get(flag.id)
+  const { hash } = useLocation()
   return (
-    <li className="flex flex-col gap-1 py-3">
+    <li
+      className={cn(
+        "flex flex-col gap-1 py-3",
+        // Focus that follows a click shows no ring.
+        hash === `#${flagElementId(flag.id)}` &&
+          "rounded-sm outline-1 outline-foreground outline-offset-4 outline-solid"
+      )}
+    >
       {flagText === undefined ? (
         <p className="py-1.5 text-muted-foreground leading-5 max-md:py-2.5">
           …

@@ -1,4 +1,6 @@
+import { cn } from "cn"
 import { useState } from "react"
+import { useLocation } from "react-router"
 
 import type { Comment } from "@/api"
 import { Byline } from "@/components/byline"
@@ -32,6 +34,7 @@ export function Comments({ comments, headingsBelow, commentToFocus }: Props) {
   const [revealed, setRevealed] = useState<string>()
   // A link can name one of the earlier ones.
   const isLinked = useLinkedComment(comments)
+  const { hash } = useLocation()
   if (isLinked && hidden > 0) setHidden(0)
   return (
     <>
@@ -58,7 +61,12 @@ export function Comments({ comments, headingsBelow, commentToFocus }: Props) {
                 : undefined
             }
             tabIndex={-1}
-            className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={cn(
+              "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              // Focus that follows a click shows no ring.
+              hash === `#${commentElementId(comment.id)}` &&
+                "outline-1 outline-foreground outline-offset-4 outline-solid"
+            )}
           >
             <Byline actor={comment.actor} at={comment.at} />
             <CommentText comment={comment} headingsBelow={headingsBelow} />
