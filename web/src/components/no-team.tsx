@@ -1,3 +1,5 @@
+import { PlusIcon } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
 
@@ -13,6 +15,7 @@ export function NoTeam({ onCreateTeam }: { onCreateTeam: () => void }) {
           </p>
         </div>
         <Button size="lg" onClick={onCreateTeam}>
+          <PlusIcon data-icon="inline-start" />
           {text.newTeam}
         </Button>
       </section>

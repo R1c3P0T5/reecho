@@ -1,3 +1,4 @@
+import { PlusIcon } from "lucide-react"
 import { useState } from "react"
 
 import type { Membership } from "@/api"
@@ -25,6 +26,7 @@ export function Competitions({ teams, onTeamCreated }: Props) {
             className="border-input"
             onClick={createTeam}
           >
+            <PlusIcon data-icon="inline-start" />
             {text.newTeam}
           </Button>
         )}
