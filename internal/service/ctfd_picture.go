@@ -208,8 +208,8 @@ func (s *Service) downloadPictures(
 		return pictureDownloads{}, err
 	}
 	if failures > 0 {
-		log.Warn("ctfd", "download %d pictures of competition %s failed, first: %v",
-			failures, source.CompetitionID, firstFailure)
+		log.Warn("ctfd", "download pictures of competition %s failed, count %d, first: %v",
+			source.CompetitionID, failures, firstFailure)
 	}
 	return downloads, nil
 }
