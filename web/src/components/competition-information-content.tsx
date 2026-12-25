@@ -4,6 +4,7 @@ import type { FullCompetition } from "@/api"
 import { changesOwnWork } from "@/board-events"
 import { CompetitionFacts, hasFacts } from "@/components/competition-facts"
 import { CompetitionLinks, hasLinks } from "@/components/competition-links"
+import { EditCompetition } from "@/components/edit-competition"
 import { FlagFormat } from "@/components/flag-format"
 import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
@@ -47,11 +48,16 @@ export function CompetitionInformationContent({ competition, control }: Props) {
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
       )}
-      <header className="flex min-w-0 flex-col gap-1">
-        <PageHeading>{text.competitionInformation}</PageHeading>
-        <p className="wrap-anywhere text-muted-foreground">
-          <UntrustedText>{name}</UntrustedText>
-        </p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <PageHeading>{text.competitionInformation}</PageHeading>
+          <p className="wrap-anywhere text-muted-foreground">
+            <UntrustedText>{name}</UntrustedText>
+          </p>
+        </div>
+        <fieldset disabled={isDeleted}>
+          <EditCompetition competition={competition} onSave={control.edit} />
+        </fieldset>
       </header>
       <div
         className={isSplit ? "page-split xl:grid-rows-[auto_1fr]" : "page-main"}

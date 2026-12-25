@@ -15,7 +15,12 @@ type Options<Details, Item> = {
   item: Item
   fields: Fields<Details>
   load: () => Promise<Item>
-  onSave: (version: number, changes: Partial<Details>) => Promise<void>
+  /** `base` is the item of that version. */
+  onSave: (
+    version: number,
+    changes: Partial<Details>,
+    base: Item
+  ) => Promise<void>
 }
 
 /** Edits an item. After a conflict, the edit goes on from the current item and keeps what the user changed. */
@@ -36,7 +41,7 @@ export function useEdit<Details, Item extends Details & { version: number }>({
     const changes = changesBetween(fields, base, entered)
     if (Object.keys(changes).length === 0) return true
     try {
-      await onSave(base.version, changes)
+      await onSave(base.version, changes, base)
       return true
     } catch (error) {
       const isConflict =
@@ -47,7 +52,7 @@ export function useEdit<Details, Item extends Details & { version: number }>({
     const conflict = conflictOf(fields, base, current, entered)
     if (conflict.otherChanges.length === 0) {
       // Others undid their change.
-      await onSave(current.version, changes)
+      await onSave(current.version, changes, current)
       return true
     }
     setEditing({

@@ -1,4 +1,9 @@
-import type { ChallengeDetails, FindingDetails } from "@/api"
+import type {
+  ChallengeDetails,
+  CompetitionInformation,
+  CompetitionLink,
+  FindingDetails,
+} from "@/api"
 
 /** Gives each field that a form edits as it is after the form and the server have handled it. */
 export type Fields<Details> = {
@@ -7,6 +12,11 @@ export type Fields<Details> = {
 
 const trimmed = (value: string) => value.trim()
 const withPlainLineEnds = (value: string) => value.replace(/\r\n?/g, "\n")
+const timeOf = (time: string | null) => time && Date.parse(time)
+
+/** Gives each link a line of its own. */
+export const linkLines = (links: CompetitionLink[]) =>
+  links.map(({ label, url }) => `${label.trim()}  ${url.trim()}`).join("\n")
 
 export type ChallengeField = keyof ChallengeDetails
 
@@ -22,6 +32,23 @@ export const findingFields: Fields<FindingDetails> = {
   title: trimmed,
   body: withPlainLineEnds,
   based_on: (numbers) => numbers.toSorted((a, b) => a - b).join(),
+}
+
+export type CompetitionField = keyof CompetitionInformation
+
+export const competitionFields: Fields<CompetitionInformation> = {
+  name: trimmed,
+  handle: trimmed,
+  starts_at: timeOf,
+  ends_at: timeOf,
+  format: (format) => format,
+  team_size: (size) => size,
+  weight: (weight) => weight,
+  flag_format: trimmed,
+  website: trimmed,
+  ctftime_url: trimmed,
+  links: linkLines,
+  description: withPlainLineEnds,
 }
 
 const namesOf = <Details>(fields: Fields<Details>) =>

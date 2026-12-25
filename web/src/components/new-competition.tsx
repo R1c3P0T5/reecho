@@ -2,7 +2,7 @@ import { PlusIcon } from "lucide-react"
 import { useState } from "react"
 
 import { type CompetitionDetails, createCompetition } from "@/api"
-import { CompetitionForm } from "@/components/competition-form"
+import { NewCompetitionForm } from "@/components/new-competition-form"
 import { TitledDialog } from "@/components/titled-dialog"
 import { Button } from "@/components/ui/button"
 import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
@@ -34,11 +34,7 @@ export function NewCompetition({ teamId, onCreated }: Props) {
         onOpenChange={setOpen}
         elementToFocus={takeItemToFocus}
       >
-        <CompetitionForm
-          submitLabel={text.create}
-          pendingLabel={text.creating}
-          onSubmit={create}
-        />
+        <NewCompetitionForm onSubmit={create} />
       </TitledDialog>
     </>
   )

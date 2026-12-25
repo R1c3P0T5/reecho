@@ -2,8 +2,8 @@ const pattern = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})\s+(\d{1,2}):(\d{2})$/
 
 const twoDigits = (value: number) => String(value).padStart(2, "0")
 
-// Chinese input methods type full-width digits and colons.
-const normalize = (text: string) => text.normalize("NFKC").trim()
+/** Turns the full-width digits and colons of Chinese input methods into plain ones. */
+export const normalizeEntered = (text: string) => text.normalize("NFKC").trim()
 
 /** Writes a time as "2026-12-24 18:00" in the browser's time zone. */
 export function writeDateTime(date: Date) {
@@ -16,7 +16,7 @@ export function writeDateTime(date: Date) {
 
 /** Reads what writeDateTime() writes. Unset for a time that does not exist. */
 export function readDateTime(text: string) {
-  const parts = pattern.exec(normalize(text))
+  const parts = pattern.exec(normalizeEntered(text))
   if (!parts) return undefined
   const [year, month, day, hour, minute] = parts.slice(1).map(Number)
   const date = new Date(year, month - 1, day, hour, minute)
@@ -39,6 +39,6 @@ export function toServerTime(entered = "", original: string | null = null) {
 
 /** Puts a date in front of the time that the text ends with. */
 export function replaceDate(text: string, date: Date) {
-  const time = /\d{1,2}:\d{2}$/.exec(normalize(text))?.[0] ?? "00:00"
+  const time = /\d{1,2}:\d{2}$/.exec(normalizeEntered(text))?.[0] ?? "00:00"
   return writeDateTime(date).replace(/\S+$/, time)
 }

@@ -1,9 +1,10 @@
 import { useState } from "react"
+import { Link } from "react-router"
 
 import type { Competition, Membership } from "@/api"
+import { competitionInformationPath } from "@/competition-path"
 import { ActionsMenu } from "@/components/actions-menu"
 import { DeleteCompetition } from "@/components/delete-competition"
-import { EditCompetition } from "@/components/edit-competition"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { useText } from "@/i18n/language"
 
@@ -15,18 +16,17 @@ type Props = {
 
 export function CompetitionActions({ competition, team, onChanged }: Props) {
   const text = useText()
-  const [editing, setEditing] = useState(false)
-  // A reload under the open dialog must not give old text the new version.
-  const [original, setOriginal] = useState(competition)
   const [deleting, setDeleting] = useState(false)
   return (
     <>
       <ActionsMenu itemName={competition.name}>
         <DropdownMenuItem
-          onClick={() => {
-            setOriginal(competition)
-            setEditing(true)
-          }}
+          render={
+            <Link
+              to={competitionInformationPath(competition.id)}
+              state={{ editing: true }}
+            />
+          }
         >
           {text.edit}
         </DropdownMenuItem>
@@ -39,12 +39,6 @@ export function CompetitionActions({ competition, team, onChanged }: Props) {
           </DropdownMenuItem>
         )}
       </ActionsMenu>
-      <EditCompetition
-        competition={original}
-        open={editing}
-        onOpenChange={setEditing}
-        onSaved={onChanged}
-      />
       <DeleteCompetition
         competition={competition}
         open={deleting}
