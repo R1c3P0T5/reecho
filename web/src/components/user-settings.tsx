@@ -1,6 +1,9 @@
+import { useState } from "react"
+
 import type { User } from "@/api"
 import { ChangePassword } from "@/components/change-password"
 import { OwnAgents } from "@/components/own-agents"
+import { OwnSessions } from "@/components/own-sessions"
 import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
 import { RenameUser } from "@/components/rename-user"
@@ -13,6 +16,8 @@ type Props = { user: User; onRenamed: (user: User) => void }
 
 export function UserSettings({ user, onRenamed }: Props) {
   const text = useText()
+  // A password change ends the other sessions, so their list loads again.
+  const [passwordChanges, setPasswordChanges] = useState(0)
   return (
     <>
       <PageHeading>{text.userSettings}</PageHeading>
@@ -35,7 +40,9 @@ export function UserSettings({ user, onRenamed }: Props) {
         <ChangePassword
           userName={user.name}
           agentListId={user.teams.length > 0 ? agentsHeadingId : undefined}
+          onChanged={() => setPasswordChanges((count) => count + 1)}
         />
+        <OwnSessions key={passwordChanges} />
       </div>
     </>
   )

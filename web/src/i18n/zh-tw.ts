@@ -203,6 +203,7 @@ export const zhTW: Text = {
       loginRefused: "以 {subject} 登入遭拒：密碼錯誤",
       unknownLoginRefused: "登入遭拒：沒有這個名稱的帳號",
       loggedOut: "{subject} 登出",
+      sessionEnded: "{subject} 登出了自己的另一個裝置",
       passwordChanged: "{subject} 變更了密碼",
       passwordChangeRefused: "{subject} 變更密碼遭拒：目前的密碼錯誤",
       passwordReset: "在伺服器上重設了 {subject} 的密碼",
@@ -212,6 +213,29 @@ export const zhTW: Text = {
       unknown: "無法辨識的紀錄",
       nowNamed: "，現在的名稱是 {subject}",
       doneBy: "（操作者：{actor}）",
+    },
+  },
+  sessions: {
+    title: "已登入的裝置",
+    current: "目前的裝置",
+    loggedIn: "登入時間",
+    browserOnSystem: (browser, system) => `${system} 上的 ${browser}`,
+    unknownBrowserOnSystem: (system) => `${system} 上無法辨識的瀏覽器`,
+    unknownDevice: "無法辨識的裝置",
+    noOthers: "沒有其他已登入的裝置。",
+    deviceSince: (device, time) => `${device}，登入時間 ${time}`,
+    ending: "登出中",
+    deviceCount: (count) => `${count} 個裝置`,
+    end: {
+      title: "登出這個裝置？",
+      consequence: "該裝置要重新登入才能使用 Reecho。",
+    },
+    endOthers: {
+      button: "登出其他裝置",
+      title: (count: number) =>
+        count === 1 ? "登出另一個裝置？" : "登出其他所有裝置？",
+      consequence: (count: number) =>
+        `${count === 1 ? "這個裝置" : "這些裝置"}要重新登入才能使用 Reecho，目前的裝置保持登入。`,
     },
   },
   language: "語言",
