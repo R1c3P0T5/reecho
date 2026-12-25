@@ -464,6 +464,7 @@ export const zhTW: Text = {
       teamCreated: "{actor} 建立了團隊 {to}",
       teamRenamed: "{actor} 把團隊名稱從 {from} 改為 {to}",
       handleChanged: "{actor} 把團隊的網址名稱從 {fromHandle} 改為 {toHandle}",
+      claimTimeChanged: "{actor} 將處理時限從 {from} 分鐘改為 {to} 分鐘",
       alsoHandleChanged: "，網址名稱從 {fromHandle} 改為 {toHandle}",
       joined: "{member} 加入，由 {inviter} 邀請",
       withInvite: "，使用邀請 {invite}",
@@ -966,6 +967,10 @@ export const zhTW: Text = {
   addWorkNote: "加上說明",
   editWorkNote: "編輯說明",
   workNote: "說明",
+  claimTime: "處理時限",
+  claimTimeMinutes: "分鐘",
+  claimTimeEffect:
+    "超過這段時間沒有更新，處理就會結束；進行中的題目沒有人處理時回到待處理。可填 15 到 1440。",
   workNoteHint: "全隊都看得到，請不要填入 flag。",
   addWorkResult: "補上結果",
   workResult: "結果",
