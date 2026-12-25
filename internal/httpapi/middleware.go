@@ -80,7 +80,8 @@ func requestActor(s *service.Service, r *http.Request, cookieName string) (servi
 	if cookie, err := r.Cookie(cookieName); err == nil {
 		session = cookie.Value
 	}
-	return s.Authenticate(r.Context(), session, clientAddress(r))
+	actor, err := s.Authenticate(r.Context(), session, clientAddress(r))
+	return actor.WithUserAgent(r.UserAgent()), err
 }
 
 func bearerToken(r *http.Request) (token string, found bool) {

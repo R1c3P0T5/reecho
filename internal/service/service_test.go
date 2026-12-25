@@ -81,7 +81,7 @@ func TestExpiredSessionIsRefused(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		return tx.CreateSession(hashToken(token), user.ID, time.Now().Add(-time.Minute))
+		return tx.CreateSession(hashToken(token), user.ID, model.Session{}, time.Now().Add(-time.Minute))
 	})
 	if err != nil {
 		t.Fatal(err)

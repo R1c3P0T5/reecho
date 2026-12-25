@@ -91,7 +91,7 @@ func TestAgentStreamLimitedByToken(t *testing.T) {
 func withSession(t *testing.T, s *Service, actor Actor) Actor {
 	t.Helper()
 	err := s.store.Write(t.Context(), func(tx *store.Tx) error {
-		session, err := startSession(tx, actor.user.ID)
+		session, err := startSession(tx, actor.user.ID, Actor{})
 		actor.tokenHash = hashToken(session.Token)
 		return err
 	})

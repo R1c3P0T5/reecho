@@ -45,6 +45,7 @@ type Service struct {
 	maxAttachmentBytes, maxTeamAttachmentBytes int64
 	maxAttachmentVersions                      int
 	maxSyncWriteTime                           time.Duration
+	sessionUses                                useRecorder
 }
 
 type Config struct {
@@ -68,9 +69,9 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	// A server without account events clears them here.
-	if err := db.Write(ctx, clearOldAddresses); err != nil {
-		return nil, errors.Join(fmt.Errorf("clear old client addresses, %w", err), db.Close())
+	// A server without account events or logins clears them here.
+	if err := db.Write(ctx, clearOutdated); err != nil {
+		return nil, errors.Join(fmt.Errorf("clear expired sessions and old client addresses, %w", err), db.Close())
 	}
 	s := &Service{
 		store: db, files: files, hashSlots: make(chan struct{}, maxConcurrentHashes),
@@ -144,6 +145,7 @@ func (s *Service) Stop() {
 
 func (s *Service) Close() error {
 	s.stop()
+	s.sessionUses.writes.Wait()
 	s.removals.Wait()
 	s.files.Close()
 	return s.store.Close()

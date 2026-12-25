@@ -25,9 +25,11 @@ var ErrWrongCredentials = errors.New("the name or the password is wrong")
 type Actor struct {
 	user model.User
 	// agent is nil when the user acts.
-	agent          *model.Agent
-	tokenHash      []byte
-	address        string
+	agent     *model.Agent
+	tokenHash []byte
+	address   string
+	// userAgent is the User-Agent of the request, which only a login reads.
+	userAgent      string
 	idempotencyKey string
 	// system is set instead of the user for changes that the server makes. It passes no permission check.
 	system model.System
@@ -69,7 +71,7 @@ func (s *Service) completeLogIn(
 		if latestHash != checkedHash {
 			return ErrWrongCredentials
 		}
-		if session, err = startSession(tx, user.ID); err != nil {
+		if session, err = startSession(tx, user.ID, actor); err != nil {
 			return err
 		}
 		if err := recordAccount(tx, Actor{user: user, address: actor.address}, model.EventLoggedIn, user); err != nil {
@@ -81,13 +83,27 @@ func (s *Service) completeLogIn(
 	return session, account, err
 }
 
-func startSession(tx *store.Tx, userID string) (Session, error) {
+// WithUserAgent sets what a login tells about the client.
+func (a Actor) WithUserAgent(userAgent string) Actor {
+	a.userAgent = userAgent
+	return a
+}
+
+// startSession records what client, the actor of the request, tells about itself.
+func startSession(tx *store.Tx, userID string, client Actor) (Session, error) {
 	now := tx.Now()
 	if err := tx.DeleteExpiredSessions(now); err != nil {
 		return Session{}, err
 	}
 	session := Session{Token: newToken(), ExpiresAt: now.Add(sessionLifetime)}
-	return session, tx.CreateSession(hashToken(session.Token), userID, session.ExpiresAt)
+	details := model.Session{
+		Browser: productIn(client.userAgent, browsers),
+		System:  productIn(client.userAgent, systems),
+	}
+	if client.address != "" {
+		details.Address = &client.address
+	}
+	return session, tx.CreateSession(hashToken(session.Token), userID, details, session.ExpiresAt)
 }
 
 // checkCredentials returns the account of a wrong password too, and the zero user for an unknown name.
@@ -187,12 +203,18 @@ func (s *Service) Authenticate(ctx context.Context, sessionToken, address string
 		return Actor{address: address}, nil
 	}
 	actor := Actor{tokenHash: hashToken(sessionToken), address: address}
+	var lastUsed *time.Time
+	var now time.Time
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
-		actor.user, err = tx.UserBySession(actor.tokenHash, tx.Now())
+		now = tx.Now()
+		actor.user, lastUsed, err = tx.UserBySession(actor.tokenHash, now)
 		return err
 	})
 	if errors.Is(err, store.ErrNotFound) {
 		return Actor{address: address}, nil
+	}
+	if err == nil && needsUseRecord(lastUsed, now) {
+		s.recordSessionUse(actor, now)
 	}
 	return actor, err
 }
@@ -203,7 +225,7 @@ func currentUser(tx *store.Tx, actor Actor) (model.User, error) {
 	if actor.agent != nil {
 		return actor.user, nil
 	}
-	user, err := tx.UserBySession(actor.tokenHash, tx.Now())
+	user, _, err := tx.UserBySession(actor.tokenHash, tx.Now())
 	if errors.Is(err, store.ErrNotFound) {
 		return model.User{}, ErrUnauthenticated
 	}

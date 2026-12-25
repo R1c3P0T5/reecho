@@ -185,6 +185,37 @@ func TestMigrationNumbersHaveNoGap(t *testing.T) {
 	}
 }
 
+func TestSessionMigrationKeepsLogins(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reecho.db")
+	if err := migrate(t.Context(), path, migrationsBefore(t, "_session_details.sql")); err != nil {
+		t.Fatal(err)
+	}
+	db, err := connect(path, 1, map[string][]string{"_foreign_keys": {"on"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	_, err = db.ExecContext(t.Context(), `
+INSERT INTO users (id, name, password_hash, is_admin, password_change_required) VALUES ('user00000000', 'captain', '', 0, 0);
+INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (x'01', 'user00000000', 3000000), (x'02', 'user00000000', 3000001);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := migrate(t.Context(), path, migrations); err != nil {
+		t.Fatal(err)
+	}
+	_, got := queryRows(t, db, `SELECT token_hash, user_id, created_at, expires_at FROM sessions
+		WHERE length(id) = 12 AND id NOT GLOB '*[^a-z2-7]*' AND last_used_at IS NULL ORDER BY expires_at`)
+	want := [][]any{
+		{[]byte{1}, "user00000000", int64(408000), int64(3000000)},
+		{[]byte{2}, "user00000000", int64(408001), int64(3000001)},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("the sessions became %v, want %v", got, want)
+	}
+}
+
 // migrationsBefore returns the migrations that come before the one whose name has the suffix.
 func migrationsBefore(t *testing.T, suffix string) fstest.MapFS {
 	t.Helper()
