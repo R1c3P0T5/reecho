@@ -88,7 +88,7 @@ export function useCompletion<Entry>(
         write(found[(activeIndex + step + found.length) % found.length])
       )
     } else if (key === "Enter" && isWritten(found[activeIndex], sign.typed)) {
-      // It is written out, so Enter is for a new line.
+      // It is written out, so Enter is for the field.
       return false
     } else if ((key === "Enter" || key === "Tab") && !shiftKey) {
       choose(found[activeIndex])
