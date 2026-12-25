@@ -7,8 +7,8 @@ import type {
   Finding,
   RequestError,
 } from "@/api"
-import { ChallengeNotice } from "@/components/challenge-notice"
 import { ClaimDialog } from "@/components/claim-dialog"
+import { ItemNotice } from "@/components/item-notice"
 import {
   type ClaimControl,
   ClaimControlContext,
@@ -125,8 +125,8 @@ export function ClaimControls({
         />
       )}
       {failed && (
-        <ChallengeNotice
-          challengeName={failed.challenge.name}
+        <ItemNotice
+          itemName={failed.challenge.name}
           message={describeFailure(failed.failure, text)}
           onDismiss={() => setFailed(undefined)}
         />

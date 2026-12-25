@@ -1,6 +1,6 @@
 import { useContext } from "react"
 
-import { ChallengeNotice } from "@/components/challenge-notice"
+import { ItemNotice } from "@/components/item-notice"
 import { LateFailureContext } from "@/hooks/use-late-failure"
 import { describeFailure } from "@/i18n/describe-failure"
 import { useText } from "@/i18n/language"
@@ -10,10 +10,10 @@ export function LateFailureNotice() {
   const text = useText()
   const { failed, setFailed } = useContext(LateFailureContext)
   if (!failed) return null
-  const { challenge, failure } = failed
+  const { item, failure } = failed
   return (
-    <ChallengeNotice
-      challengeName={challenge.name}
+    <ItemNotice
+      itemName={item.name}
       message={
         failure.code === "version_conflict"
           ? text.notSavedAfterChange

@@ -1,5 +1,5 @@
 import { type Challenge, isGone, type RequestError } from "@/api"
-import { ChallengeNotice } from "@/components/challenge-notice"
+import { ItemNotice } from "@/components/item-notice"
 import { describeFailure } from "@/i18n/describe-failure"
 import { useText } from "@/i18n/language"
 
@@ -25,8 +25,8 @@ export function MoveFailure({ challenge, latest, failure, onDismiss }: Props) {
   }
 
   return (
-    <ChallengeNotice
-      challengeName={challenge.name}
+    <ItemNotice
+      itemName={challenge.name}
       message={describe()}
       onDismiss={onDismiss}
     />
