@@ -37,6 +37,12 @@ export function UpcomingCompetition({
         </p>
         {/* With only an end time, this tells that the start is unset. */}
         {hasTimes && <p>{clock}</p>}
+        {/* A practice competition has no times and still has challenges. */}
+        {competition.total > 0 && (
+          <p className="text-muted-foreground tabular-nums">
+            {text.solvedOf(competition.solved, competition.total)}
+          </p>
+        )}
       </div>
     </li>
   )
