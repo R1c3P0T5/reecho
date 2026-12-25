@@ -48,7 +48,11 @@ export function CompetitionFrame<
         >
           {(content) => (
             <ViewerContext value={viewerIn(content.competition.team, user)}>
-              <MembersLoader teamId={content.competition.team}>
+              <MembersLoader
+                // The names of one team never stand in for another.
+                key={content.competition.team}
+                teamId={content.competition.team}
+              >
                 <LastVisitTracker
                   key={content.competition.id}
                   competitionId={content.competition.id}
