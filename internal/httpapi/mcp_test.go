@@ -934,8 +934,9 @@ func TestToolsShowSyncedChallenge(t *testing.T) {
 			t.Errorf("an event has nobody as its actor: %v", event)
 		}
 	}
-	if bySystem != 2 {
-		t.Errorf("%d events are by CTFd, want 2", bySystem)
+	// Each challenge has one, and the import of both.
+	if bySystem != 3 {
+		t.Errorf("%d events are by CTFd, want 3", bySystem)
 	}
 }
 

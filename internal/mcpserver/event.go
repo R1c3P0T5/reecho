@@ -169,6 +169,8 @@ func describe(e model.Event) (summary, text string) {
 		return "added the content of hints to the challenge", ""
 	case model.EventPointsChanged:
 		return fmt.Sprintf("changed the points of %v challenges", e.Data["count"]), ""
+	case model.EventChallengesImported:
+		return fmt.Sprintf("challenges added by the sync: %v", e.Data["count"]), ""
 	}
 	return string(e.Type), ""
 }
