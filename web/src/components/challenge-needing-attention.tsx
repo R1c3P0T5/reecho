@@ -1,7 +1,9 @@
 import { useRef } from "react"
 
 import type { Challenge } from "@/api"
+import { activeClaims } from "@/claims"
 import { ChallengeLink } from "@/components/challenge-link"
+import { ClaimActor } from "@/components/claim-actor"
 import { StateLabel } from "@/components/state-label"
 import { TimeSince } from "@/components/time-since"
 import { Button } from "@/components/ui/button"
@@ -9,12 +11,14 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { cardHandleId, cardOrHeading } from "@/hooks/use-card-focus"
 import { useClaimControl } from "@/hooks/use-claim-control"
 import { useFocusAfterUnmount } from "@/hooks/use-focus-after-unmount"
+import { useNow } from "@/hooks/use-now"
+import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
 type Props = {
   challenge: Challenge
-  /** When the last claim ended. */
+  /** Since when it has needed attention. */
   since: number
   /** Takes the focus when someone else claims this one. */
   neighbor?: Challenge
@@ -28,6 +32,11 @@ export function ChallengeNeedingAttention({
   const text = useText()
   const { start } = useClaimControl()
   const row = useRef<HTMLLIElement>(null)
+  const viewer = useViewer()
+  const claims = activeClaims(challenge.claims, useNow())
+  const isOwnWork = claims.some(
+    ({ actor }) => actor.user.id === viewer.id && !actor.client
+  )
   useFocusAfterUnmount(row, () => cardOrHeading(neighbor?.id ?? ""))
   return (
     <li ref={row} className="flex items-center gap-4 py-2">
@@ -39,24 +48,40 @@ export function ChallengeNeedingAttention({
             <UntrustedText>{challenge.state_note}</UntrustedText>
           </span>
         </p>
+        {claims.length > 0 && (
+          <ul
+            aria-label={text.workingNow}
+            className="flex flex-col items-start gap-1 text-[13px] text-muted-foreground"
+          >
+            {claims.map((claim) => (
+              <li key={claim.id}>
+                <ClaimActor claim={claim} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <span className="shrink-0 text-[13px]">
         <span className="sr-only">{text.dashboard.unclaimedFor} </span>
         <TimeSince time={new Date(since).toISOString()} phrase={(age) => age} />
       </span>
-      <Button
-        id={cardHandleId(challenge.id)}
-        variant="outline"
-        className="border-input"
-        aria-label={text.labelled(text.startWork) + visibleText(challenge.name)}
-        onClick={() =>
-          start(challenge, {
-            elementToFocus: () => cardOrHeading(challenge.id),
-          })
-        }
-      >
-        {text.startWork}
-      </Button>
+      {!isOwnWork && (
+        <Button
+          id={cardHandleId(challenge.id)}
+          variant="outline"
+          className="border-input"
+          aria-label={
+            text.labelled(text.startWork) + visibleText(challenge.name)
+          }
+          onClick={() =>
+            start(challenge, {
+              elementToFocus: () => row.current?.querySelector("a") ?? null,
+            })
+          }
+        >
+          {text.startWork}
+        </Button>
+      )}
     </li>
   )
 }
