@@ -77,6 +77,7 @@ var refusals = []struct {
 	{ErrInvalidBasedOn, Invalid, "invalid_based_on"},
 	{ErrFindingNotOpen, Conflict, "finding_not_open"},
 	{ErrInvalidVerdict, Invalid, "invalid_verdict"},
+	{ErrCloseReasonRequired, Invalid, "invalid_verdict"},
 	{ErrInvalidDuplicate, Invalid, "invalid_duplicate"},
 	{ErrVerdictNoteRequired, Invalid, "verdict_note_required"},
 	{ErrInvalidVerdictNote, Invalid, "invalid_verdict_note"},
