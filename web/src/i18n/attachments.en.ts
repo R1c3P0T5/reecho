@@ -18,7 +18,6 @@ const titles: Record<AttachmentSource, string> = {
 
 export const attachmentsEn = {
   titles,
-  noTeamFiles: "Nothing from the team yet.",
   upload: "Upload",
   onSave: "new version on save",
   newVersion: "New version",
@@ -35,8 +34,9 @@ export const attachmentsEn = {
     `Or drop files here, up to ${limit} each. A file with the same name becomes a new version.`,
   dropNow: {
     challenge: "Drop to upload to challenge files.",
-    team: "Drop to upload to team files.",
-  } satisfies Record<AttachmentSource, string>,
+    team: (limit: string) =>
+      `Drop to upload to team files, up to ${limit} each.`,
+  },
   addsVersion: "Becomes a new version of the file with this name.",
   waiting: "Waiting",
   uploading: (percent: number) => `Uploading, ${percent}%`,

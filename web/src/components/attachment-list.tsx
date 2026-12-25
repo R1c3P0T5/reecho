@@ -23,7 +23,6 @@ type Props = {
   item: ComponentType<{ attachment: Attachment; syncReadsFiles: boolean }>
   /** Names the list where no heading does. */
   label?: string
-  whenEmpty?: ReactNode
   /** Leaves only the uploads and their announcements. */
   hidesFiles?: boolean
   hint?: ReactNode
@@ -39,7 +38,6 @@ export function AttachmentList({
   onUploaded,
   item: Item,
   label,
-  whenEmpty,
   hidesFiles = false,
   hint,
   elementToFocus = () => null,
@@ -96,7 +94,7 @@ export function AttachmentList({
       )}
       {!hidesFiles && (
         <>
-          {attachments.length > 0 ? (
+          {attachments.length > 0 && (
             <ul aria-label={label} className="divide-y">
               {shown.map((attachment) => (
                 <Item
@@ -106,8 +104,6 @@ export function AttachmentList({
                 />
               ))}
             </ul>
-          ) : (
-            whenEmpty
           )}
           {toggle && <ShowAll {...toggle} />}
           <MissingFilesAdvice

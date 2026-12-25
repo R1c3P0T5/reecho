@@ -1,9 +1,10 @@
 import { CircleStopIcon, PlayIcon } from "lucide-react"
-import { useRef, useState } from "react"
+import { useContext, useRef, useState } from "react"
 
 import { isUser } from "@/actors"
 import type { Challenge } from "@/api"
 import { acceptsWork, activeClaims } from "@/claims"
+import { DeletedChallenge } from "@/components/challenge-fieldset"
 import { PendingButton } from "@/components/pending-button"
 import { TitledSection } from "@/components/titled-section"
 import { Button } from "@/components/ui/button"
@@ -36,9 +37,12 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
     ({ id, ended_at }) => id === endedId && ended_at
   )
   const canStart = !own && acceptsWork(challenge)
+  const isDeleted = useContext(DeletedChallenge)
 
   // The note stays open when the work runs out, so that nothing typed is lost.
   if (!acceptsWork(challenge) && !isNoting && !ended) return null
+  // A deleted challenge takes no work, so that the heading would stand alone.
+  if (isDeleted && claims.length === 0 && !isNoting && !ended) return null
   return (
     <TitledSection
       title={text.workingNow}
@@ -61,7 +65,7 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
         )
       }
     >
-      {claims.length > 0 ? (
+      {claims.length > 0 && (
         <WorkingMembers
           claims={claims}
           ownItem={ownItem}
@@ -106,8 +110,6 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
             )
           }
         />
-      ) : (
-        <p className="pt-2 text-muted-foreground">{text.unclaimed}</p>
       )}
       {isNoting && (
         <WorkNote

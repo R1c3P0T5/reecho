@@ -12,7 +12,6 @@ const teamLimit = `${maxTeamAttachmentBytes / 1024 ** 3} GiB`
 
 export const attachmentsZhTW: typeof attachmentsEn = {
   titles: { challenge: "題目檔案", team: "團隊檔案" },
-  noTeamFiles: "團隊還沒有上傳檔案。",
   upload: "上傳",
   onSave: "儲存後換成新版本",
   newVersion: "新版本",
@@ -26,7 +25,7 @@ export const attachmentsZhTW: typeof attachmentsEn = {
     `也可以把檔案拖到這裡，每個最大 ${limit}。同名檔案會成為新版本。`,
   dropNow: {
     challenge: "放開以上傳到題目檔案。",
-    team: "放開以上傳到團隊檔案。",
+    team: (limit) => `放開以上傳到團隊檔案，每個最大 ${limit}。`,
   },
   addsVersion: "將成為同名檔案的新版本。",
   waiting: "等待中",

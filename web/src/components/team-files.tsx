@@ -40,6 +40,8 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
     (data) => add(filesOf(data)),
     useContext(DeletedChallenge)
   )
+  const hasFiles = challenge.attachments.some(({ source }) => source === "team")
+  const limit = formatSize(maxAttachmentBytes, language)
   return (
     // Dropping is another way to do what the button does.
     <div
@@ -68,22 +70,19 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
           source="team"
           onUploaded={onUploaded}
           item={AttachmentItem}
-          whenEmpty={
-            <p className="text-muted-foreground">{text.noTeamFiles}</p>
-          }
           elementToFocus={() => button.current}
           className="pt-2"
           hint={
-            <p
-              className={cn(
-                "supporting-text text-muted-foreground",
-                !isOver && "pointer-coarse:hidden"
-              )}
-            >
-              {isOver
-                ? text.dropNow.team
-                : text.dropHint(formatSize(maxAttachmentBytes, language))}
-            </p>
+            (hasFiles || isOver) && (
+              <p
+                className={cn(
+                  "supporting-text text-muted-foreground",
+                  !isOver && "pointer-coarse:hidden"
+                )}
+              >
+                {isOver ? text.dropNow.team(limit) : text.dropHint(limit)}
+              </p>
+            )
           }
         />
       </TitledSection>

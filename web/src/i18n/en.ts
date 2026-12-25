@@ -983,7 +983,6 @@ export const en = {
     `${names} ${count === 1 ? "is" : "are"} working on it. Ask them or a captain to move it.`,
   showOlderComments: (count: number) => `Show ${count} older`,
   flags: "Flags",
-  noFlags: "No flags yet.",
   flagStatuses: {
     unsubmitted: "To check",
     accepted: "Accepted",

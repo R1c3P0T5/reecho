@@ -902,7 +902,6 @@ export const zhTW: Text = {
   othersWorking: (names) => `${names} 正在解題，請由對方或隊長移動。`,
   showOlderComments: (count) => `顯示較早的 ${count} 則`,
   flags: "Flag",
-  noFlags: "還沒有 flag。",
   flagStatuses: {
     unsubmitted: "待確認",
     accepted: "正確",
