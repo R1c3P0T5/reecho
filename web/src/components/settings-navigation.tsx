@@ -4,6 +4,7 @@ import {
   SlidersHorizontalIcon,
   TrophyIcon,
   UserIcon,
+  UsersIcon,
 } from "lucide-react"
 import { NavLink } from "react-router"
 
@@ -52,6 +53,13 @@ export function SettingsNavigation({
       </SidebarSection>
       {isAdministrator && (
         <SidebarSection title={text.settingsGroups.system}>
+          <li>
+            <SidebarItem
+              Icon={UsersIcon}
+              label={text.users.title}
+              render={<NavLink to="/settings/system/users" />}
+            />
+          </li>
           <li>
             <SidebarItem
               Icon={ScrollTextIcon}

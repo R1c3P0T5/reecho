@@ -34,17 +34,24 @@ export function TeamMembers({ team, userId, onOwnRoleChanged }: Props) {
     <SettingsSection title={text.members} headingId={membersHeadingId}>
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {({ members }) => (
-          <ul className="divide-y border-y">
-            {members.map((member) => (
-              <MemberItem
-                key={member.id}
-                member={member}
-                team={team}
-                isYou={member.id === userId}
-                onChanged={reload}
-              />
-            ))}
-          </ul>
+          <>
+            <ul className="divide-y border-y">
+              {members.map((member) => (
+                <MemberItem
+                  key={member.id}
+                  member={member}
+                  team={team}
+                  isYou={member.id === userId}
+                  onChanged={reload}
+                />
+              ))}
+            </ul>
+            {team.role === "captain" && (
+              <p className="text-pretty text-muted-foreground">
+                {text.forgottenPassword}
+              </p>
+            )}
+          </>
         )}
       </WhenLoaded>
     </SettingsSection>

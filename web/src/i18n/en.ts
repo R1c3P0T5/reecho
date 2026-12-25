@@ -81,6 +81,11 @@ export const en = {
       "Use at most 64 characters for a name. An address starts with https:// or http://, has no spaces or user name, and at most 2000 characters.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
+    own_account: "Use the account page for your own account.",
+    last_administrator:
+      "The server needs a system administrator. Make another account one first.",
+    account_disabled: "This account is disabled.",
+    unusable_reset_link: "This link no longer works.",
     last_captain:
       "A team needs at least one captain. Make another member captain first, or delete the team.",
     invalid_invite_limits: `Use a number from 1 to ${maxInviteUses}, and an expiry within 30 days.`,
@@ -230,6 +235,80 @@ export const en = {
   },
   noEvents: "Nothing recorded yet.",
   showOlderEvents: "Show older",
+  forgottenPassword:
+    "A system administrator can make a link to reset a forgotten password.",
+  users: {
+    title: "Users",
+    you: " (you)",
+    administrator: "System administrator",
+    disabled: "Disabled",
+    noTeam: "No team",
+    invitedBy: (name: string) => `Invited by ${name}`,
+    created: "Created",
+    lastLogin: "Last login",
+    neverLoggedIn: "Never logged in",
+    yourPassword: "Your password",
+    resetLink: {
+      action: "Password reset link",
+      title: "Create a password reset link?",
+      consequence:
+        "It works once, for one hour, and ends an earlier link. Using it logs the account out everywhere; its API tokens stay.",
+      confirm: "Create link",
+      pending: "Creating",
+      createdTitle: "Password reset link",
+      created: "Send it to the user. It is shown only now.",
+      link: "Link",
+    },
+    disable: {
+      action: "Disable",
+      title: "Disable this account?",
+      consequence:
+        "It is logged out, cannot log in, and its API tokens stop working until it is enabled again.",
+      onlyCaptainOf: (teams: string) => `It is the only captain of ${teams}.`,
+      pending: "Disabling",
+    },
+    enable: {
+      action: "Enable",
+      title: "Enable this account?",
+      consequence: "It can log in again, and its API tokens work again.",
+      pending: "Enabling",
+    },
+    addAdministrator: {
+      action: "Make administrator",
+      title: "Make this account a system administrator?",
+      consequence:
+        "It can manage every account on this server, including yours.",
+      pending: "Saving",
+    },
+    removeAdministrator: {
+      action: "Remove administrator",
+      title: "Remove the system administrator role?",
+      consequence: "It can no longer manage this server.",
+      pending: "Removing",
+    },
+    revokeApiTokens: {
+      action: "Revoke API tokens",
+      title: "Revoke every API token of this account?",
+      consequence:
+        "Its clients lose access at once in every team, and their active claims end. What they wrote stays.",
+      pending: "Revoking",
+    },
+  },
+  resetPassword: {
+    title: "Reset password",
+    detail: "Choose a new password for this account.",
+    submit: "Set password",
+    pending: "Saving",
+    doneTitle: "Password changed",
+    done: "Log in with the new password.",
+    logIn: "Log in",
+    missingTitle: "Open the reset link again",
+    missing:
+      "This page does not keep the link, so reloading it is not enough. Open the whole link that you were sent.",
+    unusableTitle: "This link does not work",
+    unusable:
+      "It has expired, was used or was replaced. Ask a system administrator for a new one.",
+  },
   systemLog: {
     title: "System log",
     detail:
@@ -241,6 +320,7 @@ export const en = {
       signedUp: "{subject} signed up, invited by {inviter}",
       loggedIn: "{subject} logged in",
       loginRefused: "Login as {subject} refused: wrong password",
+      disabledLoginRefused: "Login as {subject} refused: account disabled",
       unknownLoginRefused: "Login refused: no account had the name entered",
       loggedOut: "{subject} logged out",
       sessionEnded: "{subject} logged out another of their devices",
@@ -249,6 +329,15 @@ export const en = {
         "Password change by {subject} refused: wrong current password",
       passwordReset: "The password of {subject} was reset on the server",
       renamed: "{from} changed their name to {to}",
+      passwordResetByLink: "{subject} reset their password with a link",
+      resetLinkCreated: "A password reset link was made for {subject}",
+      accountDisabled: "The account {subject} was disabled",
+      accountEnabled: "The account {subject} was enabled",
+      administratorAdded: "{subject} was made a system administrator",
+      administratorRemoved: "{subject} is no longer a system administrator",
+      apiTokensRevoked: "Every API token of {subject} was revoked",
+      accountChangeRefused:
+        "Change to the account {subject} refused: wrong password",
       renameRefused: "Name change by {subject} refused: wrong password",
       teamDeleted:
         "{actor} deleted the team {team} (URL name {handle}). Members: {members}. Competitions: {competitions}.",
@@ -548,6 +637,7 @@ export const en = {
       joined: "{member} joined, invited by {inviter}",
       withInvite: " with the invite {invite}",
       joinedAsCaptain: "{member} joined as captain",
+      passwordReset: "{actor} reset their password with a link",
       left: "{member} left the team",
       removed: "{actor} removed {member} from the team",
       madeCaptain: "{actor} made {member} a captain",

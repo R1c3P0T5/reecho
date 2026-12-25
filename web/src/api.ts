@@ -1262,3 +1262,47 @@ export const joinWithNewAccount = (
   name: string,
   password: string
 ) => requestJson<User>("POST", "/invites/accept", { token, name, password })
+
+export type UserSummary = {
+  id: string
+  name: string
+  is_admin: boolean
+  disabled: boolean
+  teams: string[]
+  only_captain_of: string[]
+  invited_by: UserIdentity | null
+  created_at: string | null
+  last_login_at: string | null
+}
+
+export type UserChange =
+  | "disable"
+  | "enable"
+  | "add-administrator"
+  | "remove-administrator"
+  | "revoke-api-tokens"
+
+export type ResetLinkLookup = { name: string; expires_at: string }
+
+export const getUsers = () => requestJson<UserSummary[]>("GET", "/system/users")
+
+/** `password` is that of the administrator. */
+export async function changeUser(
+  userId: string,
+  change: UserChange,
+  password: string
+) {
+  await request("POST", `/system/users/${userId}/${change}`, { password })
+}
+
+export const createResetLink = (userId: string, password: string) =>
+  requestJson<{ token: string }>("POST", `/system/users/${userId}/reset-link`, {
+    password,
+  })
+
+export const lookUpResetLink = (token: string) =>
+  requestJson<ResetLinkLookup>("POST", "/password-resets/lookup", { token })
+
+export async function resetPassword(token: string, password: string) {
+  await request("POST", "/password-resets/use", { token, password })
+}
