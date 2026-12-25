@@ -6,6 +6,7 @@ import type { FullChallenge } from "@/api"
 import { CodeBlock } from "@/components/code-block"
 import { MarkdownText } from "@/components/markdown"
 import { Button } from "@/components/ui/button"
+import { ChallengePictures } from "@/hooks/use-challenge-picture"
 import { useCTFdChallengesAddress } from "@/hooks/use-ctfd-challenges-address"
 import { RelativeTargets } from "@/hooks/use-link-target"
 import { useText } from "@/i18n/language"
@@ -100,6 +101,10 @@ export function OrganizerText({
     [children]
   )
   const needsTargets = useMemo(() => hasRelativeLink(tokens), [tokens])
+  const pictures = useMemo(
+    () => ({ challengeId: challenge.id, pictures: challenge.pictures }),
+    [challenge.id, challenge.pictures]
+  )
   const text = (
     <MarkdownText
       source={children}
@@ -109,11 +114,13 @@ export function OrganizerText({
   )
   return (
     <div className="min-w-0">
-      {needsTargets ? (
-        <RelativeLinks challenge={challenge}>{text}</RelativeLinks>
-      ) : (
-        text
-      )}
+      <ChallengePictures value={pictures}>
+        {needsTargets ? (
+          <RelativeLinks challenge={challenge}>{text}</RelativeLinks>
+        ) : (
+          text
+        )}
+      </ChallengePictures>
       {differsFromSource && (
         <OrganizerSource
           key={children}

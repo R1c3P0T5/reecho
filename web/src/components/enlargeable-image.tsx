@@ -21,6 +21,8 @@ type Props = {
   alt: string
   maxHeight: string
   fallback?: ReactNode
+  /** Stands by the close button of the dialog. */
+  action?: ReactNode
 }
 
 /** Shows its own size on request, because a screenshot is often wider than the text. */
@@ -31,6 +33,7 @@ export function EnlargeableImage({
   alt,
   maxHeight,
   fallback,
+  action,
 }: Props) {
   const text = useText()
   const image = { src, size, alt, fallback }
@@ -49,15 +52,18 @@ export function EnlargeableImage({
         showCloseButton={false}
         className="max-h-[calc(100dvh-2rem)] w-max grid-rows-[auto_minmax(0,1fr)] sm:max-w-[calc(100%-2rem)]"
       >
-        <div className="flex items-center justify-between gap-4">
-          <DialogTitle className="min-w-0 leading-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <DialogTitle className="min-w-0 flex-1 basis-40 leading-5">
             <FileName>{name}</FileName>
           </DialogTitle>
-          <DialogClose
-            render={<Button variant="outline" className="border-input" />}
-          >
-            {text.close}
-          </DialogClose>
+          <div className="ml-auto flex shrink-0 items-center gap-4">
+            {action}
+            <DialogClose
+              render={<Button variant="outline" className="border-input" />}
+            >
+              {text.close}
+            </DialogClose>
+          </div>
         </div>
         <div
           // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls it
