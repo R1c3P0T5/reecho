@@ -66,7 +66,7 @@ func (v v1) registerCTFd(api huma.API) {
 		Method:      http.MethodPut,
 		Path:        "/challenges/{challenge}/ctfd-link",
 		Summary:     "Let CTFd manage a challenge of the team in place of the one that a sync added",
-		Description: "The challenge keeps its state, assignees and history and takes the rest from CTFd. " +
+		Description: "The challenge keeps its state and history and takes the rest from CTFd. " +
 			"The challenge that the sync added is deleted, so nobody may have changed it.",
 		Errors: append([]int{http.StatusConflict}, teamErrors...),
 	}, v.linkChallengeToCTFd)

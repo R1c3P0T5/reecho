@@ -44,13 +44,13 @@ func unreadTypes(t *testing.T, s *Service, actor Actor) (types []model.EventType
 }
 
 func TestNotificationRecipients(t *testing.T) {
-	const assigned, moved, updated, judged = model.EventAssigned, model.EventChallengeMoved, model.EventChallengeUpdated, model.EventFlagJudged
+	const moved, updated, judged = model.EventChallengeMoved, model.EventChallengeUpdated, model.EventFlagJudged
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	people := map[string]Actor{"captain": captain}
 	// Each takes part in the challenge in another way, except the last one.
-	for _, name := range []string{"assignee", "claimer", "finder", "commenter", "saver", "former", "bystander"} {
+	for _, name := range []string{"claimer", "finder", "commenter", "saver", "former", "bystander"} {
 		people[name] = addMember(t, s, captain, teamID, name)
 	}
 	laptop := clientOf(t, s, people["saver"], teamID, "laptop")
@@ -80,9 +80,6 @@ func TestNotificationRecipients(t *testing.T) {
 		do   func() error
 		told map[string]model.EventType
 	}{
-		{"assign", func() error {
-			return s.Assign(t.Context(), captain, challenge.ID, people["assignee"].user.ID)
-		}, map[string]model.EventType{"assignee": assigned}},
 		{"first claim", func() error { claimWork(t, s, people["claimer"], challenge.ID, "Leak"); return nil }, nil},
 		{"first finding", func() error { addFinding(t, s, people["finder"], challenge.ID, "Leaks"); return nil }, nil},
 		{"finding of a member who leaves", func() error {
@@ -91,28 +88,28 @@ func TestNotificationRecipients(t *testing.T) {
 		}, nil},
 		{"first comment", func() error { return comment(people["commenter"]) }, nil},
 		{"flag of an agent", func() error { flag = saveFlag(t, s, laptop, challenge.ID, "EOF{leak}"); return nil }, map[string]model.EventType{
-			"assignee": moved, "claimer": moved, "finder": moved, "commenter": moved, "saver": moved,
+			"claimer": moved, "finder": moved, "commenter": moved, "saver": moved,
 		}},
 		{"rejected flag", func() error { return judge(people["finder"], model.FlagUnsubmitted, model.FlagRejected) }, map[string]model.EventType{
 			"saver": judged,
 		}},
 		{"flag to check again", func() error { return judge(people["finder"], model.FlagRejected, model.FlagUnsubmitted) }, map[string]model.EventType{
-			"assignee": moved, "claimer": moved, "commenter": moved, "saver": judged,
+			"claimer": moved, "commenter": moved, "saver": judged,
 		}},
 		{"accepted flag", func() error { return judge(people["finder"], model.FlagUnsubmitted, model.FlagAccepted) }, map[string]model.EventType{
-			"assignee": moved, "claimer": moved, "commenter": moved, "saver": judged,
+			"claimer": moved, "commenter": moved, "saver": judged,
 		}},
 		{"solved back to doing", func() error { return move(people["claimer"], model.StateSolved, model.StateDoing, "") }, map[string]model.EventType{
-			"assignee": moved, "finder": moved, "commenter": moved, "saver": moved,
+			"finder": moved, "commenter": moved, "saver": moved,
 		}},
 		{"doing to open", func() error { return move(captain, model.StateDoing, model.StateOpen, "") }, nil},
 		{"stuck", func() error { return move(people["saver"], model.StateOpen, model.StateStuck, "") }, map[string]model.EventType{
-			"assignee": moved, "claimer": moved, "finder": moved, "commenter": moved,
+			"claimer": moved, "finder": moved, "commenter": moved,
 		}},
 		{"other note on stuck", func() error { return move(captain, model.StateStuck, model.StateStuck, "Needs a leak") }, nil},
 		{"new name", func() error { return edit(1, model.ChallengeEdit{Name: new("Renamed")}) }, nil},
 		{"new description", func() error { return edit(2, model.ChallengeEdit{Description: new("Overflow it.")}) }, map[string]model.EventType{
-			"assignee": updated, "claimer": updated, "finder": updated, "commenter": updated, "saver": updated,
+			"claimer": updated, "finder": updated, "commenter": updated, "saver": updated,
 		}},
 		{"second challenge by hand", func() error {
 			addChallenge(t, s, captain, challenge.CompetitionID, "Second")
@@ -153,9 +150,7 @@ func testSyncNotifications(t *testing.T, writeTime time.Duration) {
 	expect("sync without a change")
 
 	for _, name := range []string{"Baby pwn", "RSA"} {
-		if err := s.Assign(t.Context(), s.captain, s.challenge(t, name).ID, s.captain.user.ID); err != nil {
-			t.Fatal(err)
-		}
+		s.comment(t, s.challenge(t, name).ID)
 	}
 	changed := baseChallenges()
 	changed[0].Description, changed[0].Solved = "Overflow the heap.", true
@@ -200,12 +195,14 @@ func TestSyncThatBrokeOffIsAnnouncedByTheNext(t *testing.T) {
 	}
 }
 
-// assignTo gives the user one notification about a new challenge.
-func assignTo(t *testing.T, s *Service, captain, assignee Actor, competitionID string) model.Challenge {
+// mentionIn gives the member one notification about a new challenge, on which the member has commented.
+func mentionIn(t *testing.T, s *Service, captain, member Actor, competitionID string) model.Challenge {
 	t.Helper()
 	challenge := addChallenge(t, s, captain, competitionID, "Baby pwn")
-	if err := s.Assign(t.Context(), captain, challenge.ID, assignee.user.ID); err != nil {
-		t.Fatal(err)
+	for actor, text := range map[*Actor]string{&member: "Mine to try", &captain: "@" + member.user.Name + " look"} {
+		if _, err := s.AddComment(t.Context(), *actor, challenge.ID, nil, text); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return challenge
 }
@@ -220,7 +217,7 @@ func TestLeavingTeamDeletesItsNotifications(t *testing.T) {
 			t.Fatal(err)
 		}
 		teams, competitions = append(teams, teamID), append(competitions, addCompetition(t, s, captain, teamID).ID)
-		assignTo(t, s, captain, member, competitions[len(competitions)-1])
+		mentionIn(t, s, captain, member, competitions[len(competitions)-1])
 	}
 	seen := notificationsOf(t, s, member).Notifications[0].Number
 	expect := func(when string, unread int, wantTeams ...string) {
@@ -246,7 +243,7 @@ func TestLeavingTeamDeletesItsNotifications(t *testing.T) {
 	expect("back in the team", 1, teams[0])
 
 	// A number that was used again would be read by those who only saw its first notification.
-	assignTo(t, s, captain, member, competitions[1])
+	mentionIn(t, s, captain, member, competitions[1])
 	if _, err := s.ReadNotificationsUpTo(t.Context(), member, seen); err != nil {
 		t.Fatal(err)
 	}
@@ -259,7 +256,7 @@ func TestNotificationOfDeletedObjectSaysSo(t *testing.T) {
 	teamID := addTeam(t, s, captain)
 	member := addMember(t, s, captain, teamID, "member")
 	competition := addCompetition(t, s, captain, teamID)
-	challenge := assignTo(t, s, captain, member, competition.ID)
+	challenge := mentionIn(t, s, captain, member, competition.ID)
 	expect := func(when string, wantCompetition *model.CompetitionName, deleted bool) {
 		t.Helper()
 		got := notificationsOf(t, s, member).Notifications[0]
@@ -289,9 +286,9 @@ func TestReadingLeavesOtherNotificationsUnread(t *testing.T) {
 	member, other := addMember(t, s, captain, teamID, "member"), addMember(t, s, captain, teamID, "other")
 	competition := addCompetition(t, s, captain, teamID)
 	for range 4 {
-		assignTo(t, s, captain, member, competition.ID)
+		mentionIn(t, s, captain, member, competition.ID)
 	}
-	assignTo(t, s, captain, other, competition.ID)
+	mentionIn(t, s, captain, other, competition.ID)
 
 	expect := func(when string, unread int, err error, want ...int64) {
 		t.Helper()
@@ -322,7 +319,7 @@ func TestFloodKeepsOtherNotifications(t *testing.T) {
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	member := addMember(t, s, captain, teamID, "member")
-	challenge := assignTo(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
+	challenge := mentionIn(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
 	for range 3 {
 		moveChallenge(t, s, captain, challenge.ID, model.StateOpen, model.StateStuck)
 		moveChallenge(t, s, captain, challenge.ID, model.StateStuck, model.StateOpen)
@@ -333,7 +330,7 @@ func TestFloodKeepsOtherNotifications(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	want := []model.EventType{model.EventChallengeUpdated, model.EventChallengeMoved, model.EventAssigned}
+	want := []model.EventType{model.EventChallengeUpdated, model.EventChallengeMoved, model.EventCommented}
 	if got := unreadTypes(t, s, member); !slices.Equal(got, want) {
 		t.Errorf("the member is told of %q, want %q", got, want)
 	}
@@ -348,14 +345,14 @@ func TestMentionsOfClientKeepOtherNotifications(t *testing.T) {
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
 	member := addMember(t, s, captain, teamID, "member")
-	challenge := assignTo(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
+	challenge := mentionIn(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
 	laptop := clientOf(t, s, captain, teamID, "laptop")
 	for i := range 3 {
 		if _, err := s.AddComment(t.Context(), laptop, challenge.ID, nil, fmt.Sprint("@member look ", i)); err != nil {
 			t.Fatal(err)
 		}
 	}
-	want := []model.EventType{model.EventCommented, model.EventAssigned}
+	want := []model.EventType{model.EventCommented, model.EventCommented}
 	if got := unreadTypes(t, s, member); !slices.Equal(got, want) {
 		t.Errorf("the member is told of %q, want %q", got, want)
 	}
@@ -370,7 +367,7 @@ func TestNotificationsInTeamAreBounded(t *testing.T) {
 	if _, err := s.JoinTeam(t.Context(), member, addInvite(t, s, captain, other)); err != nil {
 		t.Fatal(err)
 	}
-	assignTo(t, s, captain, member, addCompetition(t, s, captain, other).ID)
+	mentionIn(t, s, captain, member, addCompetition(t, s, captain, other).ID)
 	err := s.store.Write(t.Context(), func(tx *store.Tx) error {
 		for number := range maxNotificationsInTeam + more - 1 {
 			event := model.Event{TeamID: teamID, Type: model.EventTeamChanged, Data: model.EventData{"name": fmt.Sprint(number)}}
@@ -389,7 +386,7 @@ func TestNotificationsInTeamAreBounded(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Through the service, which trims those of the team.
-	assignTo(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
+	mentionIn(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
 	var numbers []int64
 	for before, isLast := int64(0), false; !isLast; {
 		page, err := s.Notifications(t.Context(), member, before, 200)

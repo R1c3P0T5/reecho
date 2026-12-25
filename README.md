@@ -223,14 +223,14 @@ A confirmation after the change clears the mark, so a confirmed finding is reope
 `GET /api/v1/me/notifications` lists the notifications of the logged-in user from every team, newest first, with the number of unread ones.
 A user gets one when
 
-- someone assigns the user to a challenge or judges a flag of the user,
+- someone judges a flag of the user,
 - a comment has `@name` with the login name of the user outside code,
 - a challenge that the user takes part in becomes `stuck`, `review`, `solved` or `closed`, or is opened again from the last two,
 - its description, connection, hints or files from the organizers change, or the team unlocks a hint of it,
 - CTFd uses its ID for another challenge, so it stays on the board as a challenge of the team, or
 - a sync with CTFd adds challenges to a competition of the team.
 
-Those who are assigned to a challenge, or have a claim, finding, comment or flag there, take part in it, also through their clients.
+Those who have a claim, finding, comment or flag on a challenge take part in it, also through their clients.
 One operation gives a user at most one notification about a challenge, and none about what the user did, but what a client of the user did counts.
 A comment can mention at most 10 members.
 
@@ -266,7 +266,7 @@ A member can have at most 20 active API tokens in a team.
 The client sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
 A client reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
-It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, or manage the team, its competitions or assignees.
+It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, or manage the team or its competitions.
 `DELETE /api/v1/tokens/TOKEN_ID` revokes the token, as does removing the member from the team or resetting their password.
 The active claims of the client end with it.
 
@@ -387,9 +387,9 @@ After CTFd rejects the credential, it waits for a new credential or a requested 
 The `source` shows the last success, the reason of the last failure and the time of the next sync.
 
 Only a sync changes those fields of a synced challenge, and nobody can delete it: close it with a reason instead.
-State, assignees, claims, findings, flags and comments stay with the team, except that a sync moves a challenge to `solved` and ends its claims when CTFd first reports it solved.
+State, claims, findings, flags and comments stay with the team, except that a sync moves a challenge to `solved` and ends its claims when CTFd first reports it solved.
 A sync judges no flag, and while CTFd reports the solve, setting an accepted flag back to `unsubmitted` leaves the challenge in `solved`.
-A challenge that the team added by hand is linked to CTFd when exactly one has the name of exactly one challenge on CTFd, ignoring case: it keeps its state, assignees and history.
+A challenge that the team added by hand is linked to CTFd when exactly one has the name of exactly one challenge on CTFd, ignoring case: it keeps its state and history.
 A connection that is removed and set again takes its challenges back by their IDs on CTFd where the names still agree or CTFd hides one of them as `???`, and a solve that its CTFd had reported moves nothing a second time.
 Where a name is ambiguous, the sync adds the challenge and a member links the one of the team to CTFd in its place.
 `GET /api/v1/competitions/{competition}/ctfd` lists those challenges of the team as `name_conflicts`, with the CTFd IDs to link them to.

@@ -103,15 +103,15 @@ func (t *Tx) ReadNotificationsUpTo(userID string, number int64) error {
 		t.now.Unix(), userID, number)
 }
 
-// Participants returns who is assigned to each challenge, or has claimed, written or saved something there,
-// also through a client. Some may have left the team.
+// Participants returns who has claimed, written or saved something on each challenge, also through a client.
+// Some may have left the team.
 func (t *Tx) Participants(challengeIDs []string) (map[string][]string, error) {
 	encoded, err := json.Marshal(challengeIDs)
 	if err != nil {
 		return nil, err
 	}
 	var queries []string
-	for _, table := range []string{"assignments", "claims", "findings", "comments", "flags"} {
+	for _, table := range []string{"claims", "findings", "comments", "flags"} {
 		queries = append(queries, "SELECT challenge_id, user_id FROM "+table+
 			" WHERE challenge_id IN (SELECT value FROM json_each(?1))")
 	}

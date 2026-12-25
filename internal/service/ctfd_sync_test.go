@@ -27,6 +27,14 @@ type syncedTeam struct {
 	ctfd        *ctfdtest.Server
 }
 
+// comment makes the captain one who has worked on the challenge.
+func (s syncedTeam) comment(t *testing.T, challengeID string) {
+	t.Helper()
+	if _, err := s.AddComment(t.Context(), s.captain, challengeID, nil, "Looked at it"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func newSyncedTeam(t *testing.T, challenges ...ctfdtest.Challenge) syncedTeam {
 	t.Helper()
 	team := syncedTeam{Service: openEmptyService(t), ctfd: newCTFd(t, challenges...)}
@@ -125,9 +133,6 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	if _, err := s.MoveChallenge(t.Context(), s.captain, pwn.ID, model.StateOpen, "doing", "trying ret2libc"); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Assign(t.Context(), s.captain, pwn.ID, s.captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := s.MoveChallenge(t.Context(), s.captain, warmUp.ID, model.StateSolved, model.StateOpen, ""); err != nil {
 		t.Fatal(err)
 	}
@@ -145,8 +150,8 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	if pwn.Description != changed[0].Description || *pwn.Points != 480 || pwn.Version != 2 {
 		t.Errorf("the changed challenge is %+v", pwn)
 	}
-	if pwn.State != "doing" || pwn.StateNote != "trying ret2libc" || !slices.Equal(pwn.Assignees, []string{s.captain.user.ID}) {
-		t.Errorf("the sync changed the state or the assignees: %s %q %v", pwn.State, pwn.StateNote, pwn.Assignees)
+	if pwn.State != "doing" || pwn.StateNote != "trying ret2libc" {
+		t.Errorf("the sync changed the state: %s %q", pwn.State, pwn.StateNote)
 	}
 	if warmUp = s.challenge(t, "Warm-up"); warmUp.State != model.StateOpen {
 		t.Errorf("the sync moved a challenge back to %s after the team moved it out", warmUp.State)
@@ -236,9 +241,7 @@ func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
 		s := newSyncedTeam(t, old)
 		s.sync(t)
 		id := s.challenge(t, "Old").ID
-		if err := s.Assign(t.Context(), s.captain, id, s.captain.user.ID); err != nil {
-			t.Fatal(err)
-		}
+		s.comment(t, id)
 		if onCTFd != nil {
 			s.ctfd.SetChallenges(onCTFd...)
 			s.sync(t)
@@ -248,19 +251,19 @@ func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
 		s.sync(t)
 
 		added := s.challenge(t, "Other")
-		if added.ID == id || len(added.Assignees) != 0 || added.State != model.StateOpen || added.CTFdID == nil || *added.CTFdID != 5 {
+		if added.ID == id || added.State != model.StateOpen || added.CTFdID == nil || *added.CTFdID != 5 {
 			t.Errorf("%s: the other challenge is %+v", between, added)
 		}
 		kept := s.challenge(t, "Old")
-		if kept.ID != id || kept.ManagedBy != model.ManagedByTeam || kept.Description != "Read the heap." || len(kept.Assignees) != 1 {
+		if kept.ID != id || kept.ManagedBy != model.ManagedByTeam || kept.Description != "Read the heap." {
 			t.Errorf("%s: the replaced challenge is %+v", between, kept)
 		}
 		if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_unlinked by ctfd") {
 			t.Errorf("%s: the events are %q", between, types)
 		}
-		// The assignee has to learn that the work is no longer on the challenge of CTFd.
+		// Those who worked there have to learn that the work is no longer on the challenge of CTFd.
 		if got := unreadTypes(t, s.Service, s.captain); !slices.Contains(got, model.EventChallengeUnlinked) {
-			t.Errorf("%s: the assignee is told of %q", between, got)
+			t.Errorf("%s: the commenter is told of %q", between, got)
 		}
 
 		// Created again under the next ID, the replaced challenge is the one with its name.
@@ -287,9 +290,7 @@ func TestRenamedChallengeStaysOne(t *testing.T) {
 		ids[challenge.Name] = s.challenge(t, challenge.Name).ID
 	}
 	for _, name := range []string{"Heap", "Stack", "Pipe"} {
-		if err := s.Assign(t.Context(), s.captain, ids[name], s.captain.user.ID); err != nil {
-			t.Fatal(err)
-		}
+		s.comment(t, ids[name])
 	}
 
 	for i := range onCTFd {
@@ -497,9 +498,6 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	s.add(t, "warm-up")
 	s.add(t, "WARM-UP")
 	s.add(t, "Twin")
-	if err := s.Assign(t.Context(), s.captain, pwn.ID, s.captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
 	if _, err := s.MoveChallenge(t.Context(), s.captain, pwn.ID, model.StateOpen, model.StateClosed, "later"); err != nil {
 		t.Fatal(err)
 	}
@@ -521,8 +519,8 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	if err != nil || revision.Author != "alice" {
 		t.Errorf("the version of the linked challenge has the author %q, %v", revision.Author, err)
 	}
-	if linked.State != model.StateClosed || linked.StateNote != "later" || len(linked.Assignees) != 1 {
-		t.Errorf("the linked challenge lost its state or assignee: %+v", linked)
+	if linked.State != model.StateClosed || linked.StateNote != "later" {
+		t.Errorf("the linked challenge lost its state: %+v", linked)
 	}
 	if got, _, err := s.Challenge(t.Context(), s.captain, rsa.ID); err != nil || got.ManagedBy != model.ManagedByCTFd {
 		t.Errorf("the challenge with a name in another Unicode form is %+v, %v", got, err)
@@ -556,11 +554,9 @@ func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 			t.Errorf("the link to %d got %v, want %v", refused.ctfdID, err, refused.want)
 		}
 	}
-	if err := s.Assign(t.Context(), s.captain, pwn.ID, s.captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
+	s.comment(t, pwn.ID)
 	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, 1); !errors.Is(err, ErrCTFdDuplicateInUse) {
-		t.Errorf("the link in place of a challenge with an assignee got %v", err)
+		t.Errorf("the link in place of a challenge with a comment got %v", err)
 	}
 	saveFlag(t, s.Service, s.captain, s.challenge(t, "RSA").ID, "EOF{primes}")
 	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, spare.ID, 3); !errors.Is(err, ErrCTFdDuplicateInUse) {
@@ -751,9 +747,7 @@ func TestUnlinkDeletesUnchangedLockedChallenge(t *testing.T) {
 			planned = challenge.ID
 		}
 	}
-	if err := s.Assign(t.Context(), s.captain, planned, s.captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
+	s.comment(t, planned)
 	// CTFd lists a locked challenge as "???", also one that it showed before.
 	s.ctfd.SetChallenges(
 		ctfdtest.Challenge{ID: 1, Name: "First", Locked: true}, ctfdtest.Challenge{ID: 2, Name: "Second", Locked: true},
@@ -1182,9 +1176,7 @@ func TestRelockedChallengeReturnsOnlyByID(t *testing.T) {
 	s := newSyncedTeam(t, heap)
 	s.sync(t)
 	id := s.challenge(t, "Heap").ID
-	if err := s.Assign(t.Context(), s.captain, id, s.captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
+	s.comment(t, id)
 	s.ctfd.SetChallenges(relocked)
 	s.sync(t)
 
@@ -1205,9 +1197,7 @@ func TestRelockedChallengeReturnsUnderItsName(t *testing.T) {
 	s := newSyncedTeam(t, heap)
 	s.sync(t)
 	id := s.challenge(t, "Heap").ID
-	if err := s.Assign(t.Context(), s.captain, id, s.captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
+	s.comment(t, id)
 	s.ctfd.SetChallenges(relocked)
 	s.sync(t)
 
@@ -1215,7 +1205,7 @@ func TestRelockedChallengeReturnsUnderItsName(t *testing.T) {
 	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Added: 1, Linked: 1}) {
 		t.Errorf("the sync after the reconnect gave %+v", again.Result)
 	}
-	if got := s.challenge(t, "Heap"); got.ID != id || len(got.Assignees) != 1 || got.CTFdID == nil || *got.CTFdID != 4 {
+	if got := s.challenge(t, "Heap"); got.ID != id || got.CTFdID == nil || *got.CTFdID != 4 {
 		t.Errorf("the relocked challenge returned as %+v", got)
 	}
 
@@ -1232,15 +1222,13 @@ func TestChallengeUnlockedWhileDisconnectedReturns(t *testing.T) {
 	s := newSyncedTeam(t, hidden)
 	s.sync(t)
 	id := s.challenge(t, "???").ID
-	if err := s.Assign(t.Context(), s.captain, id, s.captain.user.ID); err != nil {
-		t.Fatal(err)
-	}
+	s.comment(t, id)
 	hidden.Locked = false
 	s.ctfd.SetChallenges(hidden)
 	if again := s.reconnect(t, s.ctfd); !resultIs(again, model.CTFdSyncResult{Linked: 1}) {
 		t.Errorf("the sync after the reconnect gave %+v", again.Result)
 	}
-	if got := s.challenge(t, "Sequel"); got.ID != id || len(got.Assignees) != 1 {
+	if got := s.challenge(t, "Sequel"); got.ID != id {
 		t.Errorf("the unlocked challenge is %+v", got)
 	}
 }

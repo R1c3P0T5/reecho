@@ -99,7 +99,8 @@ INSERT INTO events (team_id, seq, type, user_id, agent_id, competition_id, chall
 		_, before[table] = queryRows(t, db, queries[table])
 	}
 
-	_, indexes := queryRows(t, db, "SELECT name FROM sqlite_schema WHERE type = 'index'")
+	// A later migration drops the table assignments.
+	_, indexes := queryRows(t, db, "SELECT name FROM sqlite_schema WHERE type = 'index' AND tbl_name != 'assignments'")
 
 	if err := migrate(t.Context(), path, migrations); err != nil {
 		t.Fatal(err)

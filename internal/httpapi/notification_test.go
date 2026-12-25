@@ -24,7 +24,7 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 	for name, cookie := range others {
 		before[name] = list(cookie)
 	}
-	// The member told the teammate of an assignment in each team.
+	// The member mentioned the teammate in each team.
 	var page model.NotificationPage
 	s.must(t, s.teammate, "GET /me/notifications", "", &page)
 	teams := map[string]bool{}

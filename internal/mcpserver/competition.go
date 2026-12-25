@@ -37,16 +37,15 @@ type challengeList struct {
 }
 
 type challengeSummary struct {
-	ID        string               `json:"id"`
-	Name      untrustedText        `json:"name"`
-	Category  *untrustedText       `json:"category,omitempty"`
-	Points    *int64               `json:"points,omitempty"`
-	State     model.ChallengeState `json:"state"`
-	StateNote *untrustedText       `json:"state_note,omitempty"`
-	assignment
-	Claims      []claim             `json:"claims"`
-	Findings    model.FindingCounts `json:"findings"`
-	LastFinding *lastFinding        `json:"last_finding,omitempty"`
+	ID          string               `json:"id"`
+	Name        untrustedText        `json:"name"`
+	Category    *untrustedText       `json:"category,omitempty"`
+	Points      *int64               `json:"points,omitempty"`
+	State       model.ChallengeState `json:"state"`
+	StateNote   *untrustedText       `json:"state_note,omitempty"`
+	Claims      []claim              `json:"claims"`
+	Findings    model.FindingCounts  `json:"findings"`
+	LastFinding *lastFinding         `json:"last_finding,omitempty"`
 }
 
 type lastFinding struct {
@@ -63,9 +62,8 @@ func (t tools) addCompetitions(server *mcp.Server) {
 	}, t.listCompetitions)
 	addTool(t, server, mcp.Tool{
 		Name: "list_challenges",
-		Description: "List the challenges of a competition with their state, assignees, active claims, findings count and last finding that is not closed. " +
+		Description: "List the challenges of a competition with their state, active claims, findings count and last finding that is not closed. " +
 			"Use it to choose what to work on: prefer a challenge that nobody has claimed. " +
-			"Its assignees are the members meant to work on it; assigned_to_owner means that your owner is one. " +
 			"A long list has solved and closed challenges too: give state or category to shorten it. " +
 			"Give the cursor to get_updates as since.",
 		Annotations: reads,
@@ -97,7 +95,6 @@ func (t tools) listChallenges(
 	if err != nil {
 		return list, err
 	}
-	names, err := t.memberNames(ctx, actor)
 	for _, c := range board.Challenges {
 		if input.State != nil && c.State != *input.State ||
 			input.Category != "" && !strings.EqualFold(c.Category, input.Category) {
@@ -106,7 +103,7 @@ func (t tools) listChallenges(
 		summary := challengeSummary{
 			ID: c.ID, Name: untrusted(c.Name), Category: optionalText(c.Category), Points: c.Points,
 			State: c.State, StateNote: optionalText(c.StateNote),
-			assignment: assignmentOf(actor, c.Assignees, names), Claims: activeClaims(actor, c.Claims), Findings: c.Findings,
+			Claims: activeClaims(actor, c.Claims), Findings: c.Findings,
 			LastFinding: newLastFinding(c),
 		}
 		list.Challenges = append(list.Challenges, summary)

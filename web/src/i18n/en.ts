@@ -200,7 +200,6 @@ export const en = {
     invalid_team_claim_minutes: "Enter from 15 to 1440 minutes.",
     claim_ended: "This work has ended already. Start again to go on.",
     invalid_state_note: "Use at most 200 characters and no control characters.",
-    not_a_member: "This person is no longer in the team.",
     state_note_required: "Enter a reason.",
     forbidden:
       "The server took this for a request from another site. Check that the proxy keeps the Host header.",

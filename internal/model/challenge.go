@@ -35,7 +35,6 @@ type ChallengeSummary struct {
 	State      ChallengeState `json:"state"`
 	StateSince time.Time      `json:"state_since"`
 	StateNote  string         `json:"state_note"`
-	Assignees  []string       `json:"assignees"`
 	// Claims holds the active claims in a list of challenges, and every claim in a Challenge.
 	Claims             []Claim    `json:"claims"`
 	LastClaimEndedAt   *time.Time `json:"last_claim_ended_at" doc:"Null when no claim has ended"`

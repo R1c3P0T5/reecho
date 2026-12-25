@@ -12,8 +12,6 @@ const (
 	EventChallengeUpdated    EventType = "challenge_updated"
 	EventChallengeMoved      EventType = "challenge_moved"
 	EventChallengeDeleted    EventType = "challenge_deleted"
-	EventAssigned            EventType = "assigned"
-	EventUnassigned          EventType = "unassigned"
 	EventClaimed             EventType = "claimed"
 	EventClaimRenewed        EventType = "claim_renewed"
 	EventClaimReleased       EventType = "claim_released"
@@ -41,6 +39,9 @@ const (
 	EventPointsChanged EventType = "points_changed"
 	// EventChallengesImported ends a sync, with the number of challenges added since the last one, also by a sync that broke off.
 	EventChallengesImported EventType = "challenges_imported"
+	// Nothing writes these two any more, but stored events have them.
+	EventAssigned   EventType = "assigned"
+	EventUnassigned EventType = "unassigned"
 )
 
 // EventData holds IDs and short values, never full text.

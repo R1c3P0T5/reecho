@@ -68,8 +68,6 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/tokens", noClients: true},
 	{route: "POST /teams/{team}/tokens", body: `{"name":"laptop"}`, noClients: true},
 	{route: "DELETE /tokens/{token}", noClients: true},
-	{route: "PUT /challenges/{challenge}/assignees/{user}", noClients: true},
-	{route: "DELETE /challenges/{challenge}/assignees/{user}", noClients: true},
 	{route: "POST /challenges/{challenge}/claims", body: `{"note":"Leak libc"}`},
 	{route: "POST /claims/{claim}/renew"},
 	{route: "POST /claims/{claim}/release", body: `{"result":"Leaked"}`},
@@ -191,9 +189,11 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.otherCompetitionClient = s.addClient(t, s.captain, team.ID, `{"name":"second","competition":"`+secondCompetition.ID+`"}`)
 	var challenge model.Challenge
 	s.must(t, s.member, "POST /competitions/"+competition.ID+"/challenges", `{"name":"Baby pwn"}`, &challenge)
-	// The teammate has an assignment in both teams.
-	for _, id := range []string{otherChallenge.ID, challenge.ID} {
-		s.must(t, s.member, "PUT /challenges/"+id+"/assignees/"+teammate.ID, "", nil)
+	// The teammate has a notification in both teams, from a challenge that no test reads the comments of.
+	var mentionedOn model.Challenge
+	s.must(t, s.member, "POST /competitions/"+secondCompetition.ID+"/challenges", `{"name":"Baby pwn"}`, &mentionedOn)
+	for _, id := range []string{otherChallenge.ID, mentionedOn.ID} {
+		s.must(t, s.member, "POST /challenges/"+id+"/comments", `{"text":"@`+teammate.Name+` look"}`, nil)
 	}
 
 	var claimed model.ClaimedWork
