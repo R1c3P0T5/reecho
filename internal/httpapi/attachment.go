@@ -108,6 +108,14 @@ func (v v1) registerAttachments(api huma.API) {
 		Errors:      challengeWriteErrors,
 	}, v.restoreAttachment)
 	huma.Register(api, huma.Operation{
+		OperationID: "purge-attachment",
+		Method:      http.MethodPost,
+		Path:        "/attachments/{attachment}/purge",
+		Summary:     "Permanently delete a deleted file",
+		Description: "For those who can delete it. Without it, a deleted file is removed after 30 days.",
+		Errors:      challengeWriteErrors,
+	}, v.purgeAttachment)
+	huma.Register(api, huma.Operation{
 		OperationID: "download-attachment",
 		Method:      http.MethodGet,
 		Path:        "/attachments/{attachment}/versions/{version}",
@@ -142,6 +150,10 @@ func (v v1) restoreAttachment(ctx context.Context, input *attachmentInput) (*att
 		return nil, err
 	}
 	return &attachmentOutput{Body: attachment}, nil
+}
+
+func (v v1) purgeAttachment(ctx context.Context, input *attachmentInput) (*struct{}, error) {
+	return nil, v.service.PurgeAttachment(ctx, actorFrom(ctx), input.AttachmentID)
 }
 
 func (v v1) uploadAttachment(_ context.Context, input *uploadAttachmentInput) (*huma.StreamResponse, error) {

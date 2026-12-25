@@ -4,11 +4,13 @@ import (
 	"errors"
 	"image"
 	"image/png"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
 // deletedFile returns a team file of two versions, which the captain has uploaded and deleted.
@@ -197,6 +199,127 @@ func TestRestoreWaitsForTakenName(t *testing.T) {
 	}
 	if _, err := s.RestoreAttachment(t.Context(), captain, deleted.ID); err != nil {
 		t.Errorf("restore after the name is free: %v", err)
+	}
+}
+
+func TestPurgeReleasesOnlyUnusedContent(t *testing.T) {
+	s, dir := openServiceWithFiles(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge := createChallenge(t, s, captain, teamID)
+	stranger := addUser(t, s, "stranger")
+	otherChallenge := createChallenge(t, s, stranger, addTeamWithHandle(t, s, stranger, "others"))
+	mustAddFile(t, s, stranger, otherChallenge.ID, model.SourceTeam, "theirs", "shared with a team")
+	mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "copy", "shared in the team")
+	file := mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "dump", "shared with a team")
+	mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "dump", "shared in the team")
+	mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "dump", "only here")
+	if err := s.PurgeAttachment(t.Context(), captain, file.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("purge of a file that is not deleted: %v", err)
+	}
+	if err := s.DeleteAttachment(t.Context(), captain, file.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.PurgeAttachment(t.Context(), stranger, file.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("purge by another team: %v, want not found", err)
+	}
+
+	bytesOfTeam := func() (used int64) {
+		t.Helper()
+		err := s.store.Read(t.Context(), func(tx *store.Tx) (err error) {
+			used, err = tx.AttachmentBytes(teamID)
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return used
+	}
+	all := []string{hashOf("only here"), hashOf("shared in the team"), hashOf("shared with a team")}
+	slices.Sort(all)
+	s.removals.Wait()
+	if got := storedFiles(t, s, dir); !slices.Equal(got, all) {
+		t.Errorf("after the deletion the directory holds %v, want %v", got, all)
+	}
+	if want := int64(len("only here" + "shared in the team" + "shared with a team")); bytesOfTeam() != want {
+		t.Errorf("after the deletion the files of the team take %d bytes, want %d", bytesOfTeam(), want)
+	}
+
+	if err := s.PurgeAttachment(t.Context(), captain, file.ID); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{hashOf("shared in the team"), hashOf("shared with a team")}
+	slices.Sort(want)
+	if got := storedFiles(t, s, dir); !slices.Equal(got, want) {
+		t.Errorf("after the purge the directory holds %v, want %v", got, want)
+	}
+	if want := int64(len("shared in the team")); bytesOfTeam() != want {
+		t.Errorf("after the purge the files of the team take %d bytes, want %d", bytesOfTeam(), want)
+	}
+}
+
+func TestExpiredFileIsPurged(t *testing.T) {
+	s, dir := openServiceWithFiles(t)
+	// The session of the captain ends before a deletion expires, so the deletions lie in the past.
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge := createChallenge(t, s, captain, teamID)
+	setClock(time.Second - deletionRetention)
+	file := deletedFile(t, s, captain, challenge.ID)
+
+	setClock(0)
+	s.purgeDeletedFiles(t.Context())
+	if _, err := s.RestoreAttachment(t.Context(), captain, file.ID); err != nil {
+		t.Fatalf("the file cannot be restored before its time: %v", err)
+	}
+	setClock(-deletionRetention)
+	if err := s.DeleteAttachment(t.Context(), captain, file.ID); err != nil {
+		t.Fatal(err)
+	}
+	setClock(0)
+	if _, err := s.RestoreAttachment(t.Context(), captain, file.ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("restore after the time: %v, want not found", err)
+	}
+	s.purgeDeletedFiles(t.Context())
+	s.removals.Wait()
+	listed, err := s.Attachments(t.Context(), captain, challenge.ID)
+	if err != nil || len(listed) != 0 {
+		t.Errorf("the list holds %+v, %v, want nothing", listed, err)
+	}
+	if got := storedFiles(t, s, dir); len(got) != 0 {
+		t.Errorf("the directory holds %v", got)
+	}
+}
+
+// The upload has received its content before the purge releases the same content.
+func TestUploadOfContentUnderPurgeKeepsIt(t *testing.T) {
+	s, _ := openServiceWithFiles(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge := createChallenge(t, s, captain, teamID)
+	file := mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "old", "content")
+	upload, err := s.StartUpload(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer upload.Close()
+	if err := upload.Receive("new", strings.NewReader("content")); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteAttachment(t.Context(), captain, file.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.PurgeAttachment(t.Context(), captain, file.ID); err != nil {
+		t.Fatal(err)
+	}
+	s.removals.Wait()
+	added, _, err := upload.Add(t.Context(), model.SourceTeam)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := contentOf(t, s, captain, added.ID, 1); got != "content" || err != nil {
+		t.Errorf("the uploaded file holds %q, %v", got, err)
 	}
 }
 
