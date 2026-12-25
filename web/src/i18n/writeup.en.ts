@@ -18,7 +18,9 @@ export const writeupEn = {
     invalid_writeup: `The writeup needs something to read and at most ${maxWriteupBytes / 1024} KiB.`,
     not_text: "This file is not text, so its content cannot be inserted.",
   },
-  pasteHint: "Pasted or dropped pictures and files become team files.",
+  pasteHint: (keys: string) =>
+    `Press ${keys} to paste a screenshot, or drop files. Drop a .md with its pictures to import it.`,
+  dropNow: "Drop to upload or import.",
   import: {
     hasText: "The writeup already has text",
     replace: "Replace text",

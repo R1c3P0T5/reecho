@@ -18,7 +18,9 @@ export const writeupZhTW: typeof writeupEn = {
     invalid_writeup: `Writeup 需要有可閱讀的內容，且最多 ${maxWriteupBytes / 1024} KiB。`,
     not_text: "這個檔案不是文字，無法插入內容。",
   },
-  pasteHint: "貼上或拖入的圖片與檔案會成為團隊檔案。",
+  pasteHint: (keys) =>
+    `按 ${keys} 貼上截圖，或拖入檔案。.md 連同圖片資料夾拖入可匯入。`,
+  dropNow: "放開以上傳或匯入。",
   import: {
     hasText: "內文已有內容",
     replace: "取代內文",
