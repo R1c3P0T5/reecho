@@ -6,6 +6,7 @@ import { FlagItem } from "@/components/flag-item"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { Button } from "@/components/ui/button"
 import { flagElement, flagsByRelevance } from "@/flags"
+import { useFlagControl } from "@/hooks/use-flag-control"
 import { useFlagTexts } from "@/hooks/use-flag-texts"
 import { useText } from "@/i18n/language"
 
@@ -16,9 +17,14 @@ export function FlagList({ challenge }: { challenge: FullChallenge }) {
   const text = useText()
   const { id, flags, findings } = challenge
   const { texts, failure, retry } = useFlagTexts(id, flags)
+  const { lastChanged } = useFlagControl()
   const [showsAll, setShowsAll] = useState(false)
   const sorted = flagsByRelevance(flags)
-  const shown = showsAll ? sorted : sorted.slice(0, shownAtFirst)
+  const hasHiddenChange = sorted
+    .slice(shownAtFirst)
+    .some((flag) => flag.id === lastChanged)
+  const shown =
+    showsAll || hasHiddenChange ? sorted : sorted.slice(0, shownAtFirst)
   const hiddenCount = sorted.length - shown.length
 
   function showAll() {

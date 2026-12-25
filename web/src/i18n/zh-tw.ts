@@ -133,6 +133,9 @@ export const zhTW: Text = {
     invalid_finding_title:
       "請使用 1 到 200 個字元，至少一個看得見，且不能包含控制字元。",
     invalid_finding_body: `內容超過 ${maxFindingBodyBytes / 1024} KiB。`,
+    invalid_flag: "請輸入 1 到 1,000 個字元，至少一個可見，且不能有控制字元。",
+    flag_limit_reached:
+      "這道題目的 flag 已達上限：100 個待確認，或總共 1,000 個。",
     invalid_based_on: "請選擇這道題目較早的發現。",
     too_many_findings: "這道題目的發現已達上限 500 則。",
     finding_not_open:
@@ -706,6 +709,16 @@ export const zhTW: Text = {
   },
   flag: "Flag",
   flagNotAscii: "含有非 ASCII 字元。",
+  newFlag: "新增 flag",
+  flagHint: "Reecho 不會代為提交，請由隊員到比賽平台提交。",
+  flagMissing: "請輸入 flag。",
+  flagBasedOnHint: "這個 flag 由哪些發現得出。",
+  flagSaved: "已儲存 flag。",
+  flagKnown: (status) => `這個 flag 之前已儲存，狀態為「${status}」。`,
+  flagFormatMismatch: "這個 flag 不符合比賽的 flag 格式，提交前請先檢查。",
+  flagNotKept: "Flag 可能沒有儲存，請重新新增。",
+  challengeMovesTo: (state) => `題目會移到「${state}」。`,
+  challengeStaysIn: (state) => `題目會留在「${state}」。`,
   copyFlag: "複製 flag",
   showMoreFlags: (count) => `再顯示 ${count} 個`,
   discussion: "討論",

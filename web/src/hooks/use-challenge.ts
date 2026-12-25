@@ -11,6 +11,7 @@ import {
   editChallenge,
   editFinding,
   type FindingDetails,
+  type FlagDetails,
   type FullChallenge,
   getBoard,
   getChallenge,
@@ -18,12 +19,14 @@ import {
   isOutdated,
   judgeFinding,
   moveChallenge,
+  saveFlag,
   unassignChallenge,
   undoVerdict,
   type VerdictDetails,
 } from "@/api"
 import { claimChanges } from "@/claims"
 import { forBoard, withComment, withFinding } from "@/findings"
+import { withFlag } from "@/flags"
 import { covers, type Loaded, useLoaded } from "@/hooks/use-loaded"
 
 async function loadChallenge(id: string) {
@@ -168,6 +171,12 @@ export function useChallenge(id: string) {
       changeChallenge(judgeFinding(id, number, version, verdict), withFinding),
     undoVerdict: async (number: number, version: number) => {
       await changeChallenge(undoVerdict(id, number, version), withFinding)
+    },
+    saveFlag: async (details: FlagDetails) => {
+      const saved = await changeChallenge(saveFlag(id, details), withFlag)
+      // It can move the challenge, which the answer does not tell.
+      await refresh()
+      return saved
     },
     ...claimChanges<FullChallenge>(changeChallenge),
   }

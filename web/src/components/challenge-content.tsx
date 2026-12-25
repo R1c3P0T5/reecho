@@ -19,6 +19,7 @@ import { Discussion } from "@/components/discussion"
 import { EditChallenge } from "@/components/edit-challenge"
 import { FindingControls } from "@/components/finding-controls"
 import { Findings } from "@/components/findings"
+import { FlagControls } from "@/components/flag-controls"
 import { Flags } from "@/components/flags"
 import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
@@ -104,77 +105,83 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
           onRelease={control.release}
           onReport={(...work) => reportLate(control.report(...work))}
         >
-          <div className="page-split border-b pb-8">
-            <div className="flex min-w-0 flex-col gap-6">
-              <ChallengeFieldset>
-                <ChallengeHeader
-                  challenge={challenge}
-                  actions={<ChallengeActions challenge={challenge} />}
-                  editButton={
-                    <EditChallenge
-                      challenge={challenge}
-                      categories={categoriesOf(control.otherChallenges)}
-                      onSave={control.edit}
-                    />
-                  }
-                  onMove={control.move}
-                  onAssign={control.assign}
-                  onUnassign={control.unassign}
-                />
-              </ChallengeFieldset>
-              {!isWide && handouts}
-              <section aria-labelledby={descriptionId}>
-                <h2 id={descriptionId} className="sr-only">
-                  {text.description}
-                </h2>
-                {challenge.description ? (
-                  <Markdown headingsBelow={2}>{challenge.description}</Markdown>
-                ) : (
-                  <p className="text-muted-foreground">{text.noDescription}</p>
+          <FlagControls challenge={challenge} onSave={control.saveFlag}>
+            <div className="page-split border-b pb-8">
+              <div className="flex min-w-0 flex-col gap-6">
+                <ChallengeFieldset>
+                  <ChallengeHeader
+                    challenge={challenge}
+                    actions={<ChallengeActions challenge={challenge} />}
+                    editButton={
+                      <EditChallenge
+                        challenge={challenge}
+                        categories={categoriesOf(control.otherChallenges)}
+                        onSave={control.edit}
+                      />
+                    }
+                    onMove={control.move}
+                    onAssign={control.assign}
+                    onUnassign={control.unassign}
+                  />
+                </ChallengeFieldset>
+                {!isWide && handouts}
+                <section aria-labelledby={descriptionId}>
+                  <h2 id={descriptionId} className="sr-only">
+                    {text.description}
+                  </h2>
+                  {challenge.description ? (
+                    <Markdown headingsBelow={2}>
+                      {challenge.description}
+                    </Markdown>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      {text.noDescription}
+                    </p>
+                  )}
+                </section>
+                {challenge.hints.length > 0 && (
+                  <ChallengeHints hints={challenge.hints} />
                 )}
-              </section>
-              {challenge.hints.length > 0 && (
-                <ChallengeHints hints={challenge.hints} />
-              )}
+              </div>
+              {isWide && handouts}
             </div>
-            {isWide && handouts}
-          </div>
-          {/* The space lets the end of the page scroll above a notice. */}
-          <div className="page-split pb-16">
-            <div className="flex min-w-0 flex-col gap-8">
-              {!isWide && currentWork}
-              {!isWide && flags}
-              <ChallengeTimeline
-                competition={competition}
-                challenge={challenge}
-              />
-              <FindingControls
-                challenge={challenge}
-                onComment={control.comment}
-                onEdit={control.editFinding}
-                onJudge={control.judgeFinding}
-                onUndo={(...verdict) =>
-                  reportLate(control.undoVerdict(...verdict))
-                }
-              >
-                <Findings
-                  findings={challenge.findings}
-                  onAdd={control.addFinding}
+            {/* The space lets the end of the page scroll above a notice. */}
+            <div className="page-split pb-16">
+              <div className="flex min-w-0 flex-col gap-8">
+                {!isWide && currentWork}
+                {!isWide && flags}
+                <ChallengeTimeline
+                  competition={competition}
+                  challenge={challenge}
                 />
-              </FindingControls>
+                <FindingControls
+                  challenge={challenge}
+                  onComment={control.comment}
+                  onEdit={control.editFinding}
+                  onJudge={control.judgeFinding}
+                  onUndo={(...verdict) =>
+                    reportLate(control.undoVerdict(...verdict))
+                  }
+                >
+                  <Findings
+                    findings={challenge.findings}
+                    onAdd={control.addFinding}
+                  />
+                </FindingControls>
+              </div>
+              <aside className="flex min-w-0 flex-col gap-8">
+                {isWide && currentWork}
+                {isWide && flags}
+                <Discussion challenge={challenge} onComment={control.comment} />
+                <AttachmentSection
+                  challenge={challenge}
+                  source="team"
+                  onUploaded={control.refresh}
+                />
+                <Activity challenge={challenge} />
+              </aside>
             </div>
-            <aside className="flex min-w-0 flex-col gap-8">
-              {isWide && currentWork}
-              {isWide && flags}
-              <Discussion challenge={challenge} onComment={control.comment} />
-              <AttachmentSection
-                challenge={challenge}
-                source="team"
-                onUploaded={control.refresh}
-              />
-              <Activity challenge={challenge} />
-            </aside>
-          </div>
+          </FlagControls>
         </ClaimControls>
       </PageContent>
     </FindingNumbers>

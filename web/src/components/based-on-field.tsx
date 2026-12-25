@@ -23,12 +23,18 @@ import { useText } from "@/i18n/language"
 type Props = {
   /** The findings to choose from. */
   findings: Finding[]
+  hint: string
   defaultValue?: number[]
-  onChange: (numbers: number[]) => void
+  onChange?: (numbers: number[]) => void
 }
 
-/** Chooses the findings that another one builds on. Its value is their numbers, as text. */
-export function BasedOnField({ findings, defaultValue = [], onChange }: Props) {
+/** Chooses the findings that something builds on. Its value is their numbers, as text. */
+export function BasedOnField({
+  findings,
+  hint,
+  defaultValue = [],
+  onChange,
+}: Props) {
   const text = useText()
   const chips = useComboboxAnchor()
   const byNumber = new Map(findings.map((each) => [each.number, each]))
@@ -36,11 +42,7 @@ export function BasedOnField({ findings, defaultValue = [], onChange }: Props) {
   const labelOf = (number: number) => findingLabel(byNumber.get(number), number)
 
   return (
-    <FormField
-      name="based_on"
-      label={text.basedOnLabel}
-      hint={text.basedOnHint}
-    >
+    <FormField name="based_on" label={text.basedOnLabel} hint={hint}>
       <Combobox
         multiple
         items={newestFirst}

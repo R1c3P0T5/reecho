@@ -77,6 +77,7 @@ export function FindingForm({
         {earlier.length > 0 && (
           <BasedOnField
             findings={earlier}
+            hint={text.basedOnHint}
             defaultValue={details?.based_on}
             onChange={(based_on) => onChange({ based_on })}
           />
