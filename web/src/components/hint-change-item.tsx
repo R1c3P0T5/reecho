@@ -4,6 +4,7 @@ import { Markdown } from "@/components/markdown"
 import { UntrustedText } from "@/components/untrusted-text"
 import { ValueChange } from "@/components/value-change"
 import { useText } from "@/i18n/language"
+import { parseOrganizerText } from "@/read-organizer-text"
 import type { HintChange } from "@/revision-changes"
 
 /** What happened to a hint. A new one shows its content to read. */
@@ -47,6 +48,8 @@ function HintContent({ content }: { content: string | null }) {
   return content === null ? (
     <p className="text-muted-foreground">{text.notUnlocked}</p>
   ) : (
-    <Markdown headingsBelow={3}>{content}</Markdown>
+    <Markdown parse={parseOrganizerText} headingsBelow={3}>
+      {content}
+    </Markdown>
   )
 }
