@@ -146,6 +146,10 @@ export const en = {
     invalid_finding_title:
       "Use 1 to 200 characters. At least one must be visible, and none may be a control character.",
     invalid_finding_body: `The text is longer than ${maxFindingBodyBytes / 1024} KiB.`,
+    invalid_flag:
+      "Use 1 to 1,000 characters. At least one must be visible, and none may be a control character.",
+    flag_limit_reached:
+      "This challenge has as many flags as it can hold: 100 to check, or 1,000 in all.",
     invalid_based_on: "Choose earlier findings of this challenge.",
     too_many_findings:
       "This challenge has as many findings as it can hold, 500.",
@@ -764,6 +768,18 @@ export const en = {
   },
   flag: "Flag",
   flagNotAscii: "Contains characters that are not ASCII.",
+  newFlag: "Add flag",
+  flagHint: "Reecho does not submit it. A member submits it to the CTF.",
+  flagMissing: "Enter the flag.",
+  flagBasedOnHint: "The findings that led to this flag.",
+  flagSaved: "Flag saved.",
+  flagKnown: (status: string) =>
+    `This flag was saved before. Its status: ${status}.`,
+  flagFormatMismatch:
+    "The flag does not match the flag format of the competition. Check it before you submit it.",
+  flagNotKept: "The flag may not be saved. Add it again.",
+  challengeMovesTo: (state: string) => `The challenge moves to ${state}.`,
+  challengeStaysIn: (state: string) => `The challenge stays in ${state}.`,
   copyFlag: "Copy flag",
   showMoreFlags: (count: number) => `Show ${count} more`,
   discussion: "Discussion",

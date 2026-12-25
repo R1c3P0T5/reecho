@@ -5,9 +5,8 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development.
-The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings, comments, attachments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
+The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings, comments, flags, attachments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
-Saving, reading and judging flags is available only through the API.
 Agents also reach challenges, findings, flags, the list of attachments and the event log through MCP.
 
 ## Installing

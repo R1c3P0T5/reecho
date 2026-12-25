@@ -257,6 +257,15 @@ export type Flag = {
   judgment: { actor: Actor; at: string; note: string } | null
 }
 
+export type FlagDetails = { text: string; based_on: number[] }
+
+export type SavedFlag = Flag & {
+  /** Set when the text clearly does not match the flag format of the competition. */
+  warning: "flag_format_mismatch" | null
+  /** False when the challenge had the text before. */
+  isNew: boolean
+}
+
 export type UnsubmittedFlags = {
   unsubmitted: number
   /** The one that has waited longest, with the time since when it does. */
@@ -663,7 +672,10 @@ async function requestJson<T>(
   body?: unknown,
   timeoutMs?: number
 ) {
-  const response = await request(method, path, body, timeoutMs)
+  return readJson<T>(await request(method, path, body, timeoutMs))
+}
+
+async function readJson<T>(response: Response) {
   try {
     return (await response.json()) as T
   } catch {
@@ -893,6 +905,14 @@ export const getFlags = (challengeId: string) =>
     "GET",
     `/challenges/${challengeId}/flags`
   )
+
+/** Gives the earlier flag when the challenge has the text already. */
+export async function saveFlag(challengeId: string, details: FlagDetails) {
+  const path = `/challenges/${challengeId}/flags`
+  const response = await request("POST", path, details)
+  const flag = await readJson<Omit<SavedFlag, "isNew">>(response)
+  return { ...flag, isNew: response.status === 201 }
+}
 
 export const claimWork = async (challengeId: string, work: ClaimDetails) => {
   const path = `/challenges/${challengeId}/claims`

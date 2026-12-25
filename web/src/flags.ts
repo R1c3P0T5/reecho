@@ -1,4 +1,11 @@
-import type { BoardChallenge, Flag, FlagStatus, UnsubmittedFlags } from "@/api"
+import type {
+  BoardChallenge,
+  ChallengeState,
+  Flag,
+  FlagStatus,
+  FullChallenge,
+  UnsubmittedFlags,
+} from "@/api"
 import { acceptsWork } from "@/claims"
 
 export const flagElementId = (id: string) => `flag-${id}`
@@ -49,3 +56,19 @@ export const challengesToReview = (challenges: BoardChallenge[]) =>
       return { challenge, since: oldest?.at ?? challenge.state_since }
     })
     .sort((a, b) => Date.parse(a.since) - Date.parse(b.since))
+
+/** Keeps the order, which is by age. */
+export const withFlag = (
+  challenge: FullChallenge,
+  flag: Flag
+): FullChallenge => ({
+  ...challenge,
+  flags: challenge.flags.some(({ id }) => id === flag.id)
+    ? challenge.flags.map((each) => (each.id === flag.id ? flag : each))
+    : [...challenge.flags, flag],
+})
+
+// The server moves the challenge by the same rules.
+
+export const stateAfterSaving = (state: ChallengeState): ChallengeState =>
+  ["open", "doing", "stuck"].includes(state) ? "review" : state
