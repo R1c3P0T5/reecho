@@ -92,7 +92,7 @@ func (w *syncedFileWriter) saveFiles(
 			}
 			i, stored = len(stored), append(stored, &added)
 		}
-		changed, err := w.saveFile(tx, challenge.ID, stored[i], file, isKnown)
+		changed, err := w.saveFile(tx, challenge, stored[i], file, isKnown)
 		if err != nil {
 			return nil, err
 		}
@@ -139,7 +139,7 @@ func numberedName(name string, number int) string {
 
 // saveFile reports whether the current files of the challenge are others than before.
 func (w *syncedFileWriter) saveFile(
-	tx *store.Tx, challengeID string, a *model.Attachment, file syncedFile, isKnown bool,
+	tx *store.Tx, challenge model.Challenge, a *model.Attachment, file syncedFile, isKnown bool,
 ) (changed bool, err error) {
 	before := *a
 	a.CTFdPath, a.Removed = &file.path, false
@@ -149,7 +149,7 @@ func (w *syncedFileWriter) saveFile(
 		reason = ""
 		a.CTFdETag = file.etag
 		if len(a.Versions) == 0 || a.Current().SHA256 != file.version.SHA256 {
-			if reason, err = w.addVersion(tx, challengeID, a.ID, *file.version); err != nil {
+			if reason, err = w.addVersion(tx, challenge.ID, a.ID, *file.version); err != nil {
 				return false, err
 			}
 			changed = reason == ""
@@ -167,8 +167,28 @@ func (w *syncedFileWriter) saveFile(
 		a.NotStoredReason, a.CTFdETag = &reason, ""
 	}
 	w.setRetry(a, before, file, isKnown)
-	changed = changed || before.Removed || (before.NotStoredReason == nil) != (a.NotStoredReason == nil)
-	return changed, tx.UpdateCTFdFile(*a)
+	if err := tx.UpdateCTFdFile(*a); err != nil {
+		return false, err
+	}
+	if isKnown && !before.Removed && before.NotStoredReason != nil && reason == "" {
+		return false, w.completeRevision(tx, challenge, *a, len(before.Versions), changed)
+	}
+	return changed || before.Removed || (before.NotStoredReason == nil) != (a.NotStoredReason == nil), nil
+}
+
+// completeRevision adds content that CTFd listed already, so the challenge did not change.
+func (w *syncedFileWriter) completeRevision(
+	tx *store.Tx, challenge model.Challenge, a model.Attachment, versions int, added bool,
+) error {
+	if added {
+		versions++
+	}
+	if err := tx.CopyFileToRevision(challenge.ID, a.ID); err != nil {
+		return err
+	}
+	return recordChallenge(tx, ctfdSync, challenge, model.EventAttachmentAdded, model.EventData{
+		"attachment": a.ID, "version": versions, "name": a.Name,
+	})
 }
 
 // setRetry lets the scheduled syncs wait longer after each failed download of the path.
