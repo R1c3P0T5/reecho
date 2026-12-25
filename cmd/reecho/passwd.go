@@ -12,6 +12,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
+	"github.com/R1c3P0T5/reecho/internal/datadir"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
@@ -31,7 +32,7 @@ func passwdCommand() *cobra.Command {
 }
 
 func passwd(ctx context.Context, dataDir, name string) error {
-	database := databasePath(dataDir)
+	database := datadir.Database(dataDir)
 	// service.Open creates a missing database.
 	if _, err := os.Stat(database); err != nil {
 		return fmt.Errorf("open the database of the server, %w", err)
@@ -40,7 +41,7 @@ func passwd(ctx context.Context, dataDir, name string) error {
 	if err != nil {
 		return err
 	}
-	app, err := service.Open(ctx, service.Config{DatabasePath: database, AttachmentDir: attachmentDir(dataDir)})
+	app, err := service.Open(ctx, service.Config{DatabasePath: database, AttachmentDir: datadir.Attachments(dataDir)})
 	if err != nil {
 		return err
 	}
