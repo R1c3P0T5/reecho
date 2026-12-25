@@ -89,6 +89,30 @@ export const insertParagraphs =
     }
   }
 
+/** Changes the text into what `change` makes of it, in one undo step that spans no more than differs. */
+export const changeText =
+  (change: (text: string) => string): MakeEdit =>
+  (text) => {
+    const next = change(text)
+    const shorter = Math.min(text.length, next.length)
+    let start = 0
+    while (start < shorter && text[start] === next[start]) start++
+    let same = 0
+    while (same < shorter - start && text.at(-1 - same) === next.at(-1 - same))
+      same++
+    const replacement = next.slice(start, next.length - same)
+    // The end of the change may lie within an address, where the next file would be named.
+    const lineEnd = next.indexOf("\n", start + replacement.length)
+    const caret = lineEnd < 0 ? next.length : lineEnd
+    return {
+      start,
+      end: text.length - same,
+      replacement,
+      selectionStart: caret,
+      selectionEnd: caret,
+    }
+  }
+
 /** Signs next to a space would not count as Markdown. */
 function withoutOuterSpace(text: string, start: number, end: number) {
   const selected = text.slice(start, end)

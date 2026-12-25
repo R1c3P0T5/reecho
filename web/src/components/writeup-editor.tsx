@@ -61,9 +61,10 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
       label: (text) => text.writeup.open,
     },
   })
-  const typed = useRef<string>(undefined)
+  const [typed, setTyped] = useState<string>()
+  const written = typed ?? details.text
   const hasUnsavedInput = () =>
-    hasChanges(writeupFields, base, { text: typed.current ?? details.text })
+    hasChanges(writeupFields, base, { text: written })
   useHoldTab(hasUnsavedInput)
   useLeaveCheck({
     subject: "input",
@@ -86,6 +87,12 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
     { invalid_writeup: "text" }
   )
   const hasConflict = conflict !== undefined
+  // A save would drop the text that a running import has yet to insert.
+  const [importCount, setImportCount] = useState(0)
+  function countImport(running: Promise<void>) {
+    setImportCount((count) => count + 1)
+    running.finally(() => setImportCount((count) => count - 1))
+  }
   // A save would name files that may still fail, on a page that no longer shows them.
   const isUploading = useUploads().some(
     (upload) =>
@@ -122,7 +129,12 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
         className="flex flex-col gap-3"
       >
         <FormFields pending={pending}>
-          <WriteupUploads challenge={challenge} isSaving={pending}>
+          <WriteupUploads
+            challenge={challenge}
+            isSaving={pending}
+            markdown={written}
+            onImport={countImport}
+          >
             <div className="**:data-[slot=textarea]:max-h-[70dvh] **:data-[slot=textarea]:min-h-[50dvh]">
               <MarkdownField
                 // The field reads its first value only.
@@ -138,7 +150,7 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
                   !isWide && <WriteupReference challenge={challenge} />
                 }
                 onChange={(next) => {
-                  typed.current = next
+                  setTyped(next)
                   keep({ text: next })
                 }}
               />
@@ -165,7 +177,7 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
               label={text.save}
               pendingLabel={text.saving}
               pending={pending}
-              disabled={isUploading}
+              disabled={isUploading || importCount > 0}
             />
           </ChallengeFieldset>
         </div>

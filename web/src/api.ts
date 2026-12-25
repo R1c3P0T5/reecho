@@ -1164,22 +1164,31 @@ export const challengePictureAddress = (challengeId: string, sha256: string) =>
 export const attachmentImageAddress = (id: string, version: number) =>
   `${attachmentAddress(id, version)}/image`
 
-/** Throws not_text for content that is not text. */
-export async function getAttachmentText(id: string, version: number) {
+export async function getAttachmentBytes(id: string, version: number) {
   const response = await request(
     "GET",
     `/attachments/${id}/versions/${version}`
   )
-  const content = await response.arrayBuffer().catch(() => {
+  return response.arrayBuffer().catch(() => {
     throw new RequestError()
   })
+}
+
+/** Throws not_text for content that is not text. */
+export async function getAttachmentText(id: string, version: number) {
+  const text = textOf(await getAttachmentBytes(id, version))
+  if (text !== undefined) return text
+  throw new RequestError(422, "not_text")
+}
+
+/** Gives nothing for content that is not UTF-8 text. */
+export function textOf(content: ArrayBuffer) {
   try {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(content)
     if (!text.includes("\0")) return text
   } catch {
     // Not UTF-8.
   }
-  throw new RequestError(422, "not_text")
 }
 
 export const writeupArchiveAddress = (competitionId: string) =>

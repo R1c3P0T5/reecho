@@ -19,6 +19,23 @@ export const writeupEn = {
     not_text: "This file is not text, so its content cannot be inserted.",
   },
   pasteHint: "Pasted or dropped pictures and files become team files.",
+  import: {
+    hasText: "The writeup already has text",
+    replace: "Replace text",
+    append: "Append",
+    chooseFiles: "Choose files",
+    oneDocument: "Import one .md at a time.",
+    unreadable: (name: string) =>
+      `${name} was not imported: it is not UTF-8 text, or it is larger than 1 MiB.`,
+    skipped: (count: number) =>
+      count === 1
+        ? "A file that the text does not name was not uploaded."
+        : `${count} files that the text does not name were not uploaded.`,
+    missing: (count: number) =>
+      count === 1
+        ? "A file is missing. Drop it here."
+        : `${count} files are missing. Drop them here.`,
+  },
   insert: "Insert",
   insertNamed: (name: string) => `Insert ${name}`,
   insertContent: "Insert content",
