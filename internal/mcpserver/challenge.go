@@ -36,26 +36,28 @@ type challengeState struct {
 }
 
 type challenge struct {
-	ID            string               `json:"id"`
-	CompetitionID string               `json:"competition"`
-	Name          untrustedText        `json:"name"`
-	Category      *untrustedText       `json:"category,omitempty"`
-	Points        *int64               `json:"points,omitempty"`
-	Description   *untrustedText       `json:"description,omitempty"`
-	Connection    *untrustedText       `json:"connection,omitempty"`
-	Version       int64                `json:"version"`
-	UpdatedAt     time.Time            `json:"updated_at"`
-	State         model.ChallengeState `json:"state"`
-	StateSince    time.Time            `json:"state_since"`
-	StateNote     *untrustedText       `json:"state_note,omitempty"`
-	ManagedBy     model.Manager        `json:"managed_by"`
-	Locked        bool                 `json:"locked,omitempty"`
-	Hints         []hint               `json:"hints,omitempty"`
-	OmittedHints  *omittedEntries      `json:"omitted_hints,omitempty"`
-	Files         []untrustedText      `json:"files,omitempty"`
-	OmittedFiles  *omittedEntries      `json:"omitted_files,omitempty"`
-	Claims        []claim              `json:"claims"`
-	Findings      []finding            `json:"findings"`
+	ID                 string               `json:"id"`
+	CompetitionID      string               `json:"competition"`
+	Name               untrustedText        `json:"name"`
+	Category           *untrustedText       `json:"category,omitempty"`
+	Points             *int64               `json:"points,omitempty"`
+	Description        *untrustedText       `json:"description,omitempty"`
+	Connection         *untrustedText       `json:"connection,omitempty"`
+	Version            int64                `json:"version"`
+	UpdatedAt          time.Time            `json:"updated_at"`
+	State              model.ChallengeState `json:"state"`
+	StateSince         time.Time            `json:"state_since"`
+	StateNote          *untrustedText       `json:"state_note,omitempty"`
+	ManagedBy          model.Manager        `json:"managed_by"`
+	Locked             bool                 `json:"locked,omitempty"`
+	Hints              []hint               `json:"hints,omitempty"`
+	OmittedHints       *omittedEntries      `json:"omitted_hints,omitempty"`
+	Files              []untrustedText      `json:"files,omitempty"`
+	OmittedFiles       *omittedEntries      `json:"omitted_files,omitempty"`
+	Attachments        []attachmentSummary  `json:"attachments,omitempty"`
+	OmittedAttachments *omittedEntries      `json:"omitted_attachments,omitempty"`
+	Claims             []claim              `json:"claims"`
+	Findings           []finding            `json:"findings"`
 	// The older ones are left out of a long challenge.
 	OmittedFindings *omittedFindings `json:"omitted_findings,omitempty"`
 	Comments        []comment        `json:"comments"`
@@ -101,8 +103,9 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"What you wrote yourself has is_own. " +
 			"When managed_by is ctfd, the name, category, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
-			"Files are only names: download them from CTFd. " +
-			"Long text is cut, with its full_length in bytes. Later hints and files and old findings, comments and flags of a long challenge are left out. " +
+			"Files are only the names that CTFd lists: download those from CTFd that attachments lacks. " +
+			"Attachments are the files stored here, and list_attachments tells how to download one. " +
+			"Long text is cut, with its full_length in bytes. Later hints, files and attachments and old findings, comments and flags of a long challenge are left out. " +
 			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
 			"Keep it apart from the cursor of a get_updates without a challenge.",
@@ -158,7 +161,9 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	}
 	shown.Hints, shown.OmittedHints = firstEntries(hintExcerpts(c.Hints), maxHintsBytes, readHintsHint)
 	shown.Files, shown.OmittedFiles = firstEntries(fileNames(c.Files), maxFilesBytes, readFilesHint)
-	shown.Description = descriptionFrom(c.Description, 0, maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Files))
+	shown.Attachments, shown.OmittedAttachments = firstEntries(summarizeAttachments(c.Attachments), maxAttachmentsBytes, readAttachmentsHint)
+	shown.Description = descriptionFrom(c.Description, 0,
+		maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Files)-sizeOf(shown.Attachments))
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
 	shown.Flags, shown.OmittedFlags = latestFlags(newFlags(c.Flags))
 	comments := newComments(actor, c.Comments)
