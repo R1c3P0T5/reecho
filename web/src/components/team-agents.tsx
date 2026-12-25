@@ -30,6 +30,7 @@ export function TeamAgents({ teamId }: { teamId: string }) {
           {text.agents}
         </h2>
       </div>
+      <p className="text-pretty text-muted-foreground">{text.teamAgentsHint}</p>
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
       )}
