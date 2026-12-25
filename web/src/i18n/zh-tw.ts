@@ -986,6 +986,7 @@ export const zhTW: Text = {
     mentionedYou: "提及了你",
     mentionedYouOn: (finding) => `在 ${finding} 提及了你`,
     assignedYou: "將你設為負責人",
+    namedYouWriteupAuthor: "指定你撰寫 writeup",
     imported: (count) => `新增了 ${count} 題`,
   },
   events: {
@@ -1034,6 +1035,9 @@ export const zhTW: Text = {
     fileVersionAdded: (version) => `新增了檔案的第 ${version} 版`,
     writeupAdded: "新增了 writeup",
     writeupUpdated: "更新了 writeup",
+    writeupAuthorNamed: (name) => `指定 ${name} 撰寫 writeup`,
+    writeupAuthorSelf: "認領了 writeup",
+    writeupAuthorReset: "將 writeup 撰寫人改回預設",
     unknown: "進行了無法辨識的變更",
     formerMember: "前成員",
   },

@@ -15,6 +15,7 @@ const countedEvents = {
     "challenge_updated",
     "finding_edited",
     "writeup_updated",
+    "writeup_author_changed",
     "verdict_undone",
     "assigned",
     "unassigned",

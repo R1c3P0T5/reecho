@@ -1074,6 +1074,7 @@ export const en = {
     mentionedYou: "mentioned you",
     mentionedYouOn: (finding: string) => `mentioned you on ${finding}`,
     assignedYou: "assigned you",
+    namedYouWriteupAuthor: "asked you to write the writeup",
     imported: (count: number) =>
       count === 1 ? "added a challenge" : `added ${count} challenges`,
   },
@@ -1126,6 +1127,9 @@ export const en = {
     fileVersionAdded: (version: number) => `added version ${version} of a file`,
     writeupAdded: "added the writeup",
     writeupUpdated: "updated the writeup",
+    writeupAuthorNamed: (name: string) => `asked ${name} to write the writeup`,
+    writeupAuthorSelf: "took on the writeup",
+    writeupAuthorReset: "returned the writeup to its default writer",
     unknown: "made an unrecognized change",
     formerMember: "a former member",
   },

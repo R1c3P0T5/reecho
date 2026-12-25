@@ -8,6 +8,7 @@ import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { WriteupRow } from "@/components/writeup-row"
 import { useCompetition } from "@/hooks/use-competition"
+import { useViewer } from "@/hooks/use-viewer"
 import { useWriteupFilter } from "@/hooks/use-writeup-filter"
 import { useText } from "@/i18n/language"
 import {
@@ -21,9 +22,10 @@ export function Writeups() {
   const text = useText()
   const { competition, board } = useCompetition()
   const { challenges, refresh, refreshFailure } = board
+  const { id: viewerId } = useViewer()
   const [filter, changeFilter] = useWriteupFilter()
   const matching = byRemainingWork(challenges).filter(
-    (challenge) => !filter || matchesWriteupFilter(challenge, filter)
+    (challenge) => !filter || matchesWriteupFilter(challenge, filter, viewerId)
   )
 
   return (
@@ -45,8 +47,9 @@ export function Writeups() {
                 key={show}
                 label={text.writeup.list.filters[show]}
                 count={
-                  challenges.filter((each) => matchesWriteupFilter(each, show))
-                    .length
+                  challenges.filter((each) =>
+                    matchesWriteupFilter(each, show, viewerId)
+                  ).length
                 }
                 active={filter === show}
                 onChange={(active) => changeFilter(active ? show : undefined)}
@@ -60,7 +63,14 @@ export function Writeups() {
             className="@container divide-y border-y"
           >
             {matching.map((challenge) => (
-              <WriteupRow key={challenge.id} challenge={challenge} />
+              <WriteupRow
+                key={challenge.id}
+                challenge={challenge}
+                onNameAuthor={(userId) =>
+                  board.nameWriteupAuthor(challenge.id, userId)
+                }
+                onResetAuthor={() => board.resetWriteupAuthor(challenge.id)}
+              />
             ))}
           </ul>
         ) : challenges.length > 0 ? (

@@ -18,6 +18,7 @@ export const writeupZhTW: typeof writeupEn = {
   errors: {
     invalid_writeup: `Writeup 需要有可閱讀的內容，且最多 ${maxWriteupBytes / 1024} KiB。`,
     not_text: "這個檔案不是文字，無法插入內容。",
+    challenge_unsolved: "這道題目已不是解出狀態。",
   },
   pasteHint: (keys) =>
     `按 ${keys} 貼上截圖，或拖入檔案。.md 連同圖片資料夾拖入可匯入。`,
@@ -51,7 +52,14 @@ export const writeupZhTW: typeof writeupEn = {
   list: {
     title: "Writeup",
     download: "下載 zip",
+    writer: "撰寫人",
+    writerIs: (name) => `撰寫人：${name}`,
+    noWriter: "沒有撰寫人",
+    writerOf: (challenge, writer) => `${challenge}，${writer}`,
+    defaultWriter: "改回預設",
+    writerNotChanged: "撰寫人未變更。",
     filters: {
+      left_to_me: "待我完成",
       solved_missing: "已解出、未撰寫",
       clients_only: "僅 client 寫過",
     },

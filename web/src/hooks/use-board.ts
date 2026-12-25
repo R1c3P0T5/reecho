@@ -11,6 +11,9 @@ import {
   getBoard,
   isOutdated,
   moveChallenge,
+  nameWriteupAuthor,
+  resetWriteupAuthor,
+  type WriteupAuthor,
 } from "@/api"
 import { claimChanges, withShownState } from "@/claims"
 import { forBoard } from "@/findings"
@@ -23,6 +26,12 @@ import { sessionUser } from "@/session-user"
 /** Without a competition, there is no board to wait for. */
 export const loadBoard = (competitionId: string) =>
   competitionId ? getBoard(competitionId) : new Promise<never>(() => {})
+
+/** The answer of a change does not tell the writeup author, which only a board does. */
+const keepingAuthor = (
+  shown: BoardChallenge,
+  changed: BoardChallenge
+): BoardChallenge => ({ ...changed, writeup_author: shown.writeup_author })
 
 /** An empty ID stands for no competition. */
 export function useBoard(competitionId: string) {
@@ -63,12 +72,17 @@ export function useBoard(competitionId: string) {
 
   /** Takes over the answer of a change on the page of the challenge. */
   async function replace(changed: BoardChallenge) {
-    await changeChallenge(
-      changed.id,
-      Promise.resolve(changed),
-      (_, challenge) => challenge
-    )
+    await changeChallenge(changed.id, Promise.resolve(changed), keepingAuthor)
   }
+
+  const changeWriteupAuthor = (
+    challengeId: string,
+    request: Promise<{ author: WriteupAuthor | null }>
+  ) =>
+    changeChallenge(challengeId, request, (challenge, { author }) => ({
+      ...challenge,
+      writeup_author: author,
+    }))
 
   const remove = (challengeId: string) =>
     change(deleteChallenge(challengeId), (board) => ({
@@ -97,7 +111,7 @@ export function useBoard(competitionId: string) {
         if (user) markStateSeen(user.id, moved)
         return forBoard(moved)
       })
-      await changeChallenge(id, answer, (_, moved) => moved)
+      await changeChallenge(id, answer, keepingAuthor)
     } finally {
       setMoving((all) => all.filter((each) => each !== expected))
     }
@@ -128,6 +142,10 @@ export function useBoard(competitionId: string) {
     replace,
     remove,
     move,
+    nameWriteupAuthor: (challengeId: string, userId: string) =>
+      changeWriteupAuthor(challengeId, nameWriteupAuthor(challengeId, userId)),
+    resetWriteupAuthor: (challengeId: string) =>
+      changeWriteupAuthor(challengeId, resetWriteupAuthor(challengeId)),
     ...claimChanges(changeClaim),
   }
 }

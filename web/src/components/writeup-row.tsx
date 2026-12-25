@@ -6,6 +6,7 @@ import type { BoardChallenge } from "@/api"
 import { Byline } from "@/components/byline"
 import { StateLabel } from "@/components/state-label"
 import { UntrustedText } from "@/components/untrusted-text"
+import { WriteupAuthorMenu } from "@/components/writeup-author-menu"
 import { useText } from "@/i18n/language"
 import { writeupPath } from "@/writeup-path"
 import {
@@ -20,8 +21,14 @@ const statusIcons: Record<WriteupStatus, typeof SquareTerminalIcon> = {
   edited: UserPenIcon,
 }
 
-/** A challenge and the state of its writeup. The whole row leads to the writeup. */
-export function WriteupRow({ challenge }: { challenge: BoardChallenge }) {
+type Props = {
+  challenge: BoardChallenge
+  onNameAuthor: (userId: string) => Promise<void>
+  onResetAuthor: () => Promise<void>
+}
+
+/** A challenge and the state of its writeup. The row leads to the writeup, apart from its writer. */
+export function WriteupRow({ challenge, onNameAuthor, onResetAuthor }: Props) {
   const text = useText()
   const { writeup, points, category } = challenge
   const status = writeupStatusOf(challenge)
@@ -33,7 +40,7 @@ export function WriteupRow({ challenge }: { challenge: BoardChallenge }) {
   ].filter((note) => typeof note === "string")
 
   return (
-    <li className="relative grid @3xl:grid-cols-[minmax(0,1fr)_6rem_5.5rem_13rem_minmax(0,14rem)] items-start gap-x-4 gap-y-1 px-2 py-2.5 hover:bg-muted/50">
+    <li className="relative grid @4xl:grid-cols-[minmax(0,1fr)_5rem_4.5rem_11rem_10rem_minmax(0,12rem)] items-start gap-x-4 gap-y-1 px-2 py-2.5 hover:bg-muted/50">
       <div className="flex min-w-0 flex-col">
         <Link
           to={writeupPath(challenge.id)}
@@ -53,11 +60,11 @@ export function WriteupRow({ challenge }: { challenge: BoardChallenge }) {
           </p>
         )}
       </div>
-      <div className="@3xl:contents flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="@4xl:contents flex flex-wrap items-center gap-x-4 gap-y-1">
         <span className="flex h-5 items-center">
           <StateLabel state={challenge.state} />
         </span>
-        <span className="@3xl:text-right supporting-text leading-5 text-muted-foreground tabular-nums">
+        <span className="@4xl:text-right supporting-text leading-5 text-muted-foreground tabular-nums">
           {points !== null && text.pointCount(points)}
         </span>
         <span
@@ -69,6 +76,17 @@ export function WriteupRow({ challenge }: { challenge: BoardChallenge }) {
           <Icon className="size-3.5 shrink-0" aria-hidden="true" />
           {text.writeup.list.statuses[status]}
         </span>
+        {challenge.state === "solved" ? (
+          <WriteupAuthorMenu
+            challengeName={challenge.name}
+            author={challenge.writeup_author}
+            onName={onNameAuthor}
+            onReset={onResetAuthor}
+          />
+        ) : (
+          // Holds the column.
+          <span className="@4xl:block hidden" />
+        )}
       </div>
       {writeup && (
         <Byline actor={writeup.actor} at={writeup.at}>

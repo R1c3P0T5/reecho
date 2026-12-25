@@ -92,6 +92,8 @@ export function forBoard(challenge: FullChallenge): BoardChallenge {
   const count = (status: FindingStatus) => withStatus(findings, status).length
   return {
     ...challenge,
+    // Only the board knows it, so what it has stays.
+    writeup_author: null,
     findings: {
       open: count("open"),
       confirmed: count("confirmed"),

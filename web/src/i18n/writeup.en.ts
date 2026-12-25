@@ -18,6 +18,7 @@ export const writeupEn = {
   errors: {
     invalid_writeup: `The writeup needs something to read and at most ${maxWriteupBytes / 1024} KiB.`,
     not_text: "This file is not text, so its content cannot be inserted.",
+    challenge_unsolved: "The challenge is not solved any more.",
   },
   pasteHint: (keys: string) =>
     `Press ${keys} to paste a screenshot, or drop files. Drop a .md with its pictures to import it.`,
@@ -58,7 +59,14 @@ export const writeupEn = {
   list: {
     title: "Writeups",
     download: "Download zip",
+    writer: "Writer",
+    writerIs: (name: string) => `Writer: ${name}`,
+    noWriter: "No writer",
+    writerOf: (challenge: string, writer: string) => `${writer}, ${challenge}`,
+    defaultWriter: "Return to default",
+    writerNotChanged: "Writer not changed.",
     filters: {
+      left_to_me: "Left to me",
       solved_missing: "Solved, not written",
       clients_only: "By clients only",
     },

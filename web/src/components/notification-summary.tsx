@@ -15,6 +15,8 @@ export function NotificationSummary({
       const { finding } = event.data
       return finding ? text.mentionedYouOn(`#${finding}`) : text.mentionedYou
     }
+    case "writeup_author_changed":
+      return text.namedYouWriteupAuthor
     case "assigned":
       return text.assignedYou
     case "challenges_imported":
