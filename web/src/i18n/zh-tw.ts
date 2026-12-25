@@ -1054,6 +1054,7 @@ export const zhTW: Text = {
     membersFound: (count) => `可提及 ${count} 位成員`,
     edit: "編輯",
     preview: "預覽",
+    reference: "參考資料",
     empty: "沒有內容可以預覽。",
     formatting: "格式",
     bold: "粗體",

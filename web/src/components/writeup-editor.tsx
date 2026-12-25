@@ -17,10 +17,12 @@ import { MarkdownField } from "@/components/markdown-field"
 import { SubmitButton } from "@/components/submit-button"
 import { Button } from "@/components/ui/button"
 import { WriteupConflict } from "@/components/writeup-conflict"
+import { WriteupReference } from "@/components/writeup-reference"
 import { hasChanges, writeupFields } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useHoldTab } from "@/hooks/use-hold-tab"
+import { useIsWide } from "@/hooks/use-is-wide"
 import { useLeaveCheck } from "@/hooks/use-leave-check"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -37,6 +39,7 @@ type Props = {
 
 export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
   const text = useText()
+  const isWide = useIsWide()
   const form = useRef<HTMLFormElement>(null)
   const { base, details, conflict, save, keep, forget } = useEdit<
     WriteupDetails,
@@ -120,6 +123,7 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
               maxBytes={maxWriteupBytes}
               headingsBelow={1}
               variant="document"
+              reference={!isWide && <WriteupReference challenge={challenge} />}
               onChange={(next) => {
                 typed.current = next
                 keep({ text: next })

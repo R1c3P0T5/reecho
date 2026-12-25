@@ -16,7 +16,14 @@ export const writeupEn = {
   // Keys are server error codes.
   errors: {
     invalid_writeup: `The writeup needs something to read and at most ${maxWriteupBytes / 1024} KiB.`,
+    not_text: "This file is not text, so its content cannot be inserted.",
   },
+  insert: "Insert",
+  insertNamed: (name: string) => `Insert ${name}`,
+  insertContent: "Insert content",
+  insertContentOf: (name: string) => `Insert the content of ${name}`,
+  showClosed: (count: number) => `Show ${count} closed`,
+  hideClosed: "Hide closed",
   copy: "Copy as Markdown",
   versions: "Versions",
   versionOf: (version: number, latest: number) =>

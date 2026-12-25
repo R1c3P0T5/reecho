@@ -1146,6 +1146,7 @@ export const en = {
       `${count} ${count === 1 ? "member" : "members"} to mention`,
     edit: "Edit",
     preview: "Preview",
+    reference: "Reference",
     empty: "Nothing to preview.",
     formatting: "Formatting",
     bold: "Bold",

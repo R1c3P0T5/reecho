@@ -16,7 +16,14 @@ export const writeupZhTW: typeof writeupEn = {
     `你撰寫期間，${name} 儲存了新版本。你的內容維持原樣。`,
   errors: {
     invalid_writeup: `Writeup 需要有可閱讀的內容，且最多 ${maxWriteupBytes / 1024} KiB。`,
+    not_text: "這個檔案不是文字，無法插入內容。",
   },
+  insert: "插入",
+  insertNamed: (name) => `插入 ${name}`,
+  insertContent: "插入內容",
+  insertContentOf: (name) => `插入 ${name} 的內容`,
+  showClosed: (count) => `顯示 ${count} 項已關閉的發現`,
+  hideClosed: "隱藏已關閉的發現",
   copy: "複製 Markdown",
   versions: "版本紀錄",
   versionOf: (version, latest) =>

@@ -3,6 +3,7 @@ import type {
   Comment,
   Finding,
   FindingStatus,
+  Flag,
   FullChallenge,
   Verdict,
 } from "@/api"
@@ -100,6 +101,24 @@ export function forBoard(challenge: FullChallenge): BoardChallenge {
     last_finding: notClosed(findings).at(-1) ?? null,
     flags: unsubmittedFlags(challenge.flags),
   }
+}
+
+/** Those that the accepted flags build on go first, however far back. */
+export function flagPremisesFirst(findings: Finding[], flags: Flag[]) {
+  const premises = new Set(
+    flags
+      .filter(({ status }) => status === "accepted")
+      .flatMap(({ based_on }) => based_on)
+  )
+  // A set also goes over what is added on the way.
+  for (const number of premises) {
+    const finding = findings.find((each) => each.number === number)
+    for (const premise of finding?.based_on ?? []) premises.add(premise)
+  }
+  return [
+    ...findings.filter(({ number }) => premises.has(number)),
+    ...findings.filter(({ number }) => !premises.has(number)),
+  ]
 }
 
 /** The findings that build on this one. */

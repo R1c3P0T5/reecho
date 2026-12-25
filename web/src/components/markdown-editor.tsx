@@ -1,7 +1,14 @@
 import { Field } from "@base-ui/react/field"
 import { cn } from "cn"
 import type { Token } from "marked"
-import { type KeyboardEvent, useRef, useState } from "react"
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useContext,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react"
 import { Markdown, type MarkdownVariant } from "@/components/markdown"
 import { MarkdownToolbar } from "@/components/markdown-toolbar"
 import { MemberCompletionList } from "@/components/member-completion-list"
@@ -10,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useBoardChallenges } from "@/hooks/use-board-challenges"
 import { fieldCompletion } from "@/hooks/use-completion"
+import { EditTarget } from "@/hooks/use-edit-target"
 import { useMentionCompletion } from "@/hooks/use-mention-completion"
 import { useReferenceCompletion } from "@/hooks/use-reference-completion"
 import { useText } from "@/i18n/language"
@@ -28,7 +36,12 @@ type Props = {
   variant?: MarkdownVariant
   /** How the preview reads the text. */
   parse?: (text: string) => Token[]
+  /** What the text is written from, for a tab of its own. */
+  reference?: ReactNode
 }
+
+const panelStyles =
+  "max-h-[50dvh] min-h-32 overflow-y-auto rounded-lg border px-2.5 py-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 
 /** The control of a form field. */
 export function MarkdownEditor({
@@ -38,11 +51,15 @@ export function MarkdownEditor({
   headingsBelow,
   variant,
   parse,
+  reference,
 }: Props) {
   const text = useText().editor
   const textarea = useRef<HTMLTextAreaElement>(null)
-  const [tab, setTab] = useState<"edit" | "preview">("edit")
+  const [tab, setTab] = useState<"edit" | "preview" | "reference">("edit")
+  if (tab === "reference" && !reference) setTab("edit")
   const isEditing = tab === "edit"
+  /** A new editor has its caret at the start, where nobody put it. */
+  const hasPlacedCaret = useRef(false)
   const mentions = useMentionCompletion(textarea, value)
   const references = useReferenceCompletion(
     textarea,
@@ -52,8 +69,10 @@ export function MarkdownEditor({
   const completion = fieldCompletion([mentions, references])
 
   function applyEdit(makeEdit: MakeEdit) {
+    hasPlacedCaret.current = true
     const element = textarea.current
-    if (!element) return
+    // While the form is being sent, it takes no text.
+    if (!element || element.matches(":disabled")) return
     const edit = makeEdit(
       element.value,
       element.selectionStart,
@@ -70,7 +89,16 @@ export function MarkdownEditor({
     element.setSelectionRange(edit.selectionStart, edit.selectionEnd)
   }
 
-  function pressShortcut(event: KeyboardEvent<HTMLInputElement>) {
+  useImperativeHandle(useContext(EditTarget), () => (makeEdit: MakeEdit) => {
+    const element = textarea.current
+    if (!hasPlacedCaret.current && element) {
+      element.selectionStart = element.value.length
+    }
+    applyEdit(makeEdit)
+  })
+
+  function pressKey(event: KeyboardEvent<HTMLInputElement>) {
+    hasPlacedCaret.current = true
     if (completion.pressKey(event)) return
     submitOnShortcut(event)
     const key = shortcutKey(event)
@@ -89,6 +117,11 @@ export function MarkdownEditor({
           <TabsTrigger value="preview" className="flex-none px-2.5">
             {text.preview}
           </TabsTrigger>
+          {reference && (
+            <TabsTrigger value="reference" className="flex-none px-2.5">
+              {text.reference}
+            </TabsTrigger>
+          )}
         </TabsList>
         {isEditing && <MarkdownToolbar onEdit={applyEdit} />}
       </div>
@@ -106,8 +139,11 @@ export function MarkdownEditor({
           ref={textarea}
           value={value}
           onValueChange={onChange}
-          onKeyDown={pressShortcut}
+          onKeyDown={pressKey}
           {...completion.props}
+          onPointerDown={() => {
+            hasPlacedCaret.current = true
+          }}
           onFocus={() => setTab("edit")}
           tabIndex={isEditing ? 0 : -1}
           aria-required={required}
@@ -123,10 +159,7 @@ export function MarkdownEditor({
         <MemberCompletionList completion={mentions} />
         <ReferenceCompletionList completion={references} />
       </TabsContent>
-      <TabsContent
-        value="preview"
-        className="max-h-[50dvh] min-h-32 overflow-y-auto rounded-lg border px-2.5 py-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
+      <TabsContent value="preview" className={panelStyles}>
         {value.trim() ? (
           <Markdown
             variant={variant}
@@ -139,6 +172,14 @@ export function MarkdownEditor({
           <p className="text-muted-foreground">{text.empty}</p>
         )}
       </TabsContent>
+      {reference && (
+        <TabsContent
+          value="reference"
+          className={cn(panelStyles, "max-h-[70dvh]")}
+        >
+          {reference}
+        </TabsContent>
+      )}
     </Tabs>
   )
 }

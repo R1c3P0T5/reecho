@@ -1,3 +1,5 @@
+import { parseMarkdown } from "@/parse-markdown"
+
 /** The text from start to end becomes the replacement. The caret then selects a part of it. */
 export type Edit = {
   start: number
@@ -16,6 +18,74 @@ function fenceFor(code: string, minLength: number) {
     runs.reduce((length, run) => Math.max(length, run.length + 1), minLength)
   )
 }
+
+export function inlineCode(code: string) {
+  const fence = fenceFor(code, 1)
+  const space = fence.length > 1 ? " " : ""
+  return fence + space + code + space + fence
+}
+
+export function codeBlock(code: string, language = "") {
+  const fence = fenceFor(code, 3)
+  return `${fence}${language}\n${code.trimEnd()}\n${fence}`
+}
+
+/** Whether a paragraph below the text stays a paragraph, as no block of the text takes it in. */
+function leavesRestAlone(markdown: string) {
+  const last = parseMarkdown(`${markdown}\n\nx`).at(-1)
+  return last?.type === "paragraph" && last.raw === "x"
+}
+
+/** The text as it is, with its open fence closed, or else as code, so that what comes after it stays outside. */
+export function selfContained(markdown: string) {
+  if (leavesRestAlone(markdown)) return markdown
+  const last = parseMarkdown(markdown).at(-1)
+  const [, fence] = /^ {0,3}(`{3,}|~{3,})/.exec(last?.raw ?? "") ?? []
+  const closed = `${markdown.trimEnd()}\n${fence}`
+  return fence && leavesRestAlone(closed) ? closed : codeBlock(markdown)
+}
+
+/** Puts the text behind the selection, apart from the word before it. */
+export const insertInline =
+  (markdown: string): MakeEdit =>
+  (text, _start, end) => {
+    const space = /[\w.,:;!?)]/.test(text.charAt(end - 1)) ? " " : ""
+    const caret = end + space.length + markdown.length
+    return {
+      start: end,
+      end,
+      replacement: space + markdown,
+      selectionStart: caret,
+      selectionEnd: caret,
+    }
+  }
+
+/** Puts the text in paragraphs of its own below the line of the caret, which goes to the line after them. */
+export const insertParagraphs =
+  (markdown: string): MakeEdit =>
+  (text, _start, end) => {
+    const isLineStart = end === 0 || text[end - 1] === "\n"
+    const lineEnd = text.indexOf("\n", end)
+    const at = isLineStart ? end : lineEnd < 0 ? text.length : lineEnd
+    const before = text.slice(0, at)
+    const after = text.slice(at)
+    const breaksBefore = before.length - before.replace(/\n+$/, "").length
+    const breaksAfter = after.length - after.replace(/^\n+/, "").length
+    const opening = before.trim()
+      ? "\n".repeat(Math.max(0, 2 - breaksBefore))
+      : ""
+    const closing = "\n".repeat(
+      Math.max(0, (after.trim() ? 2 : 1) - breaksAfter)
+    )
+    const caret = at + opening.length + markdown.length + 1
+    return {
+      start: at,
+      end: at,
+      replacement: opening + markdown + closing,
+      selectionStart: caret,
+      selectionEnd: caret,
+    }
+  }
 
 /** Signs next to a space would not count as Markdown. */
 function withoutOuterSpace(text: string, start: number, end: number) {
