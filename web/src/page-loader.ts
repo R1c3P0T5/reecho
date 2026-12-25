@@ -11,6 +11,7 @@ import {
   getCTFdOverview,
   getInvites,
   getTeam,
+  RequestError,
   type User,
 } from "@/api"
 import { hoursShownAtFirst, loadClaimHistory } from "@/claim-history"
@@ -21,6 +22,7 @@ import { loadNewestEvents } from "@/hooks/use-challenge-events"
 import { loadFlagTexts } from "@/hooks/use-flag-texts"
 import { loadCurrentWriteup } from "@/hooks/use-writeup"
 import { loadNewestVersions } from "@/hooks/use-writeup-versions"
+import { knownCompetition } from "@/known-competitions"
 import { lastEventBefore, loadChangesSince } from "@/last-visit"
 import { PageAnswers } from "@/page-answers"
 import { endPageReload, isPageReloadRequested } from "@/page-reload"
@@ -139,6 +141,30 @@ async function requestChallengeWithFlags(page: PageAnswers, id: string) {
   if (challenge?.flags.length) await page.requestBriefly(loadFlagTexts, id)
 }
 
+/**
+ * Gives the path by ID for a path that names a competition by handles, because the requests go by ID.
+ * Unset when the page has failed to find the competition.
+ */
+async function pathById(page: PageAnswers, path: string, { teams }: User) {
+  const match = matchPath("/teams/:handle/competitions/:competition/*", path)
+  if (!match) return path
+  const { handle = "", competition = "", "*": rest = "" } = match.params
+  const team = teams.find((team) => isSameHandle(team.handle, handle))
+  if (team && !knownCompetition(team.id, competition)) {
+    const listed = await page.request(getCompetitions, team.id)
+    if (listed.state === "failed") {
+      page.failure = listed.failure
+      return
+    }
+  }
+  const id = team && knownCompetition(team.id, competition)?.id
+  if (!id) {
+    page.failure = new RequestError(404, "not_found")
+    return
+  }
+  return `/competitions/${id}/${rest}`
+}
+
 /** Answers before the router opens the page, so that the last one stays until then. */
 export async function loadPage({
   params,
@@ -147,8 +173,10 @@ export async function loadPage({
   const user = sessionUser()
   const page = new PageAnswers(user?.id)
   if (!user) return page
+  const opened = await pathById(page, `/${params["*"]}`, user)
+  if (opened === undefined) return page
   for (const [path, request] of Object.entries(requestsByPath)) {
-    const match = matchPath(path, `/${params["*"]}`)
+    const match = matchPath(path, opened)
     if (!match) continue
     await request(page, Object.values(match.params)[0] ?? "", user)
   }

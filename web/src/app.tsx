@@ -65,19 +65,8 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           <Routes>
             <Route element={<WorkspaceFrame user={user} onLeave={leave} />}>
               <Route element={<CompetitionPages user={user} />}>
-                <Route
-                  path="competitions/:competition"
-                  element={<BoardPages />}
-                >
-                  <Route index element={<Board />} />
-                  <Route path="dashboard" element={<Dashboard />} />
-                  <Route path="ctfd" element={<CTFdConnection />} />
-                  <Route path="ctfd/edit" element={<EditCTFd />} />
-                </Route>
-                <Route
-                  path="competitions/:competition/information"
-                  element={<CompetitionInformationPage />}
-                />
+                {competitionRoutes("competitions/:competition")}
+                {competitionRoutes("teams/:handle/competitions/:competition")}
                 <Route
                   path="challenges/:challenge"
                   element={<ChallengePage />}
@@ -119,5 +108,22 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
         </PageAnswersContext>
       </LateFailureContext>
     </CompetitionsContext>
+  )
+}
+
+function competitionRoutes(path: string) {
+  return (
+    <>
+      <Route path={path} element={<BoardPages />}>
+        <Route index element={<Board />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="ctfd" element={<CTFdConnection />} />
+        <Route path="ctfd/edit" element={<EditCTFd />} />
+      </Route>
+      <Route
+        path={`${path}/information`}
+        element={<CompetitionInformationPage />}
+      />
+    </>
   )
 }

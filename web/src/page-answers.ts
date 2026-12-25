@@ -19,7 +19,7 @@ export class PageAnswers {
   readonly userId?: string
   /** Unset for a page outside a competition. */
   competitionId?: string
-  /** Why a challenge did not tell its competition. */
+  /** Why the competition of the page could not be told. */
   failure?: RequestError
   readonly #eventsBefore = eventCount()
   #answers: { load: unknown; key: string; loaded: Loaded<unknown> }[] = []
