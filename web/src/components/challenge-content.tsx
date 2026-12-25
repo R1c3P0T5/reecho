@@ -105,7 +105,11 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
           onRelease={control.release}
           onReport={(...work) => reportLate(control.report(...work))}
         >
-          <FlagControls challenge={challenge} onSave={control.saveFlag}>
+          <FlagControls
+            challenge={challenge}
+            onSave={control.saveFlag}
+            onJudge={control.judgeFlag}
+          >
             <div className="page-split border-b pb-8">
               <div className="flex min-w-0 flex-col gap-6">
                 <ChallengeFieldset>

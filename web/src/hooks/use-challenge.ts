@@ -12,12 +12,14 @@ import {
   editFinding,
   type FindingDetails,
   type FlagDetails,
+  type FlagJudgmentDetails,
   type FullChallenge,
   getBoard,
   getChallenge,
   isGone,
   isOutdated,
   judgeFinding,
+  judgeFlag,
   moveChallenge,
   saveFlag,
   unassignChallenge,
@@ -177,6 +179,10 @@ export function useChallenge(id: string) {
       // It can move the challenge, which the answer does not tell.
       await refresh()
       return saved
+    },
+    judgeFlag: async (flagId: string, judgment: FlagJudgmentDetails) => {
+      await changeChallenge(judgeFlag(flagId, judgment), withFlag)
+      await refresh()
     },
     ...claimChanges<FullChallenge>(changeChallenge),
   }
