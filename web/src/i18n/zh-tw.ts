@@ -761,6 +761,7 @@ export const zhTW: Text = {
   beforeUpdate: "題目更新前",
   editedBy: (member, age) => `${member} 在 ${age}前修改`,
   ago: (age) => `${age}前`,
+  othersWorking: (names) => `${names} 正在處理，請由對方或隊長移動。`,
   showOlderComments: (count) => `顯示較早的 ${count} 則`,
   flags: "Flag",
   noFlags: "還沒有 flag。",

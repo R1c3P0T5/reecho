@@ -831,6 +831,8 @@ export const en = {
   beforeUpdate: "Before challenge update",
   editedBy: (member: string, age: string) => `Edited by ${member} ${age} ago`,
   ago: (age: string) => `${age} ago`,
+  othersWorking: (names: string, count: number) =>
+    `${names} ${count === 1 ? "is" : "are"} working on it. Ask them or a captain to move it.`,
   showOlderComments: (count: number) => `Show ${count} older`,
   flags: "Flags",
   noFlags: "No flags yet.",
