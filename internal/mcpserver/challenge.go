@@ -12,11 +12,14 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
+const getChallengeTool = "get_challenge"
+
 type getChallengeInput struct {
-	Challenge       string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
-	DescriptionFrom *int   `json:"description_from,omitempty" jsonschema:"The position in bytes that a cut description names, to read on from there. The result has only the parts that you ask for with this and the next arguments. When its version differs from the last result, these parts may have changed: start again without the arguments"`
-	HintsFrom       *int   `json:"hints_from,omitempty" jsonschema:"The position that a cut hint or omitted_hints names, to read the hints from there"`
-	CommentsBefore  *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result"`
+	Challenge         string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
+	DescriptionFrom   *int   `json:"description_from,omitempty" jsonschema:"The position in bytes that a cut description names, to read on from there. The result has only the parts that you ask for with this and the next arguments. When its version differs from the last result, these parts may have changed: start again without the arguments"`
+	HintsFrom         *int   `json:"hints_from,omitempty" jsonschema:"The position that a cut hint or omitted_hints names, to read the hints from there"`
+	AnnouncementsFrom *int   `json:"announcements_from,omitempty" jsonschema:"The position that a cut announcement or omitted_announcements names, to read the announcements from there"`
+	CommentsBefore    *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result"`
 }
 
 // workState is a state that an agent may move a challenge from and to.
@@ -35,30 +38,32 @@ type challengeState struct {
 }
 
 type challenge struct {
-	ID                 string               `json:"id"`
-	CompetitionID      string               `json:"competition"`
-	Name               untrustedText        `json:"name"`
-	Category           *untrustedText       `json:"category,omitempty"`
-	Author             *untrustedText       `json:"author,omitempty"`
-	Points             *int64               `json:"points,omitempty"`
-	Description        *untrustedText       `json:"description,omitempty"`
-	Connection         *untrustedText       `json:"connection,omitempty"`
-	Version            int64                `json:"version"`
-	UpdatedAt          time.Time            `json:"updated_at"`
-	ContentVersion     int64                `json:"content_version"`
-	ContentUpdatedAt   *time.Time           `json:"content_updated_at,omitempty"`
-	State              model.ChallengeState `json:"state"`
-	StateSince         time.Time            `json:"state_since"`
-	StateNote          *untrustedText       `json:"state_note,omitempty"`
-	ManagedBy          model.Manager        `json:"managed_by"`
-	Locked             bool                 `json:"locked,omitempty"`
-	HasPictures        bool                 `json:"has_pictures,omitempty" jsonschema:"The description or a hint has pictures, which can be part of the challenge. This tool does not show them: ask a person"`
-	Hints              []hint               `json:"hints,omitempty"`
-	OmittedHints       *omittedEntries      `json:"omitted_hints,omitempty"`
-	Attachments        []attachmentSummary  `json:"attachments,omitempty"`
-	OmittedAttachments *omittedEntries      `json:"omitted_attachments,omitempty"`
-	Claims             []claim              `json:"claims"`
-	Findings           []finding            `json:"findings"`
+	ID                   string               `json:"id"`
+	CompetitionID        string               `json:"competition"`
+	Name                 untrustedText        `json:"name"`
+	Category             *untrustedText       `json:"category,omitempty"`
+	Author               *untrustedText       `json:"author,omitempty"`
+	Points               *int64               `json:"points,omitempty"`
+	Description          *untrustedText       `json:"description,omitempty"`
+	Connection           *untrustedText       `json:"connection,omitempty"`
+	Version              int64                `json:"version"`
+	UpdatedAt            time.Time            `json:"updated_at"`
+	ContentVersion       int64                `json:"content_version"`
+	ContentUpdatedAt     *time.Time           `json:"content_updated_at,omitempty"`
+	State                model.ChallengeState `json:"state"`
+	StateSince           time.Time            `json:"state_since"`
+	StateNote            *untrustedText       `json:"state_note,omitempty"`
+	ManagedBy            model.Manager        `json:"managed_by"`
+	Locked               bool                 `json:"locked,omitempty"`
+	HasPictures          bool                 `json:"has_pictures,omitempty" jsonschema:"The description or a hint has pictures, which can be part of the challenge. This tool does not show them: ask a person"`
+	Hints                []hint               `json:"hints,omitempty"`
+	OmittedHints         *omittedEntries      `json:"omitted_hints,omitempty"`
+	Attachments          []attachmentSummary  `json:"attachments,omitempty"`
+	OmittedAttachments   *omittedEntries      `json:"omitted_attachments,omitempty"`
+	Announcements        []announcement       `json:"announcements,omitempty"`
+	OmittedAnnouncements *omittedEntries      `json:"omitted_announcements,omitempty"`
+	Claims               []claim              `json:"claims"`
+	Findings             []finding            `json:"findings"`
 	// The older ones are left out of a long challenge.
 	OmittedFindings *omittedFindings `json:"omitted_findings,omitempty"`
 	Comments        []comment        `json:"comments"`
@@ -73,13 +78,15 @@ func (c challenge) received() receivedEvents { return receivedEvents{c.ID, 0, c.
 
 // challengePage has only the parts that the agent asks for.
 type challengePage struct {
-	ID              string          `json:"id"`
-	Version         int64           `json:"version"`
-	Description     *untrustedText  `json:"description,omitempty"`
-	Hints           []hint          `json:"hints,omitzero"`
-	OmittedHints    *omittedEntries `json:"omitted_hints,omitempty"`
-	Comments        []comment       `json:"comments,omitzero"`
-	OmittedComments *omittedEntries `json:"omitted_comments,omitempty"`
+	ID                   string          `json:"id"`
+	Version              int64           `json:"version"`
+	Description          *untrustedText  `json:"description,omitempty"`
+	Hints                []hint          `json:"hints,omitzero"`
+	OmittedHints         *omittedEntries `json:"omitted_hints,omitempty"`
+	Announcements        []announcement  `json:"announcements,omitzero"`
+	OmittedAnnouncements *omittedEntries `json:"omitted_announcements,omitempty"`
+	Comments             []comment       `json:"comments,omitzero"`
+	OmittedComments      *omittedEntries `json:"omitted_comments,omitempty"`
 }
 
 type hint struct {
@@ -97,7 +104,7 @@ type comment struct {
 
 func (t tools) addChallenges(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
-		Name: "get_challenge",
+		Name: getChallengeTool,
 		Description: "Read a challenge with its active claims, findings, comments and flags without their text. Use it before any work on the challenge: " +
 			"findings closed as dead_end are what does not work, and claims are what others do now. " +
 			"content_version is the last version that changed the description or files. " +
@@ -110,8 +117,10 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
 			"Attachments are the files, and download_attachment gets one. " +
 			"One with not_stored_reason has other content on CTFd, which is not stored here: ask a person to download it there. " +
+			"announcements are what the organizers said about the challenge, newest first, and actor is who passed it on. " +
+			"When the newest says that it is broken, stop, and release your claim with that as the result. " +
 			"writeup tells that someone wrote how to solve the challenge: get_writeup reads it. " +
-			"Long text is cut, with its full_length in bytes. Later hints and attachments and old findings, comments and flags of a long challenge are left out. " +
+			"Long text is cut, with its full_length in bytes. Later hints and attachments and old announcements, findings, comments and flags of a long challenge are left out. " +
 			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
 			"Keep it apart from the cursor of a get_updates without a challenge.",
@@ -155,7 +164,8 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	if err != nil {
 		return nil, err
 	}
-	if input.DescriptionFrom != nil || input.HintsFrom != nil || input.CommentsBefore != nil {
+	if input.DescriptionFrom != nil || input.HintsFrom != nil ||
+		input.AnnouncementsFrom != nil || input.CommentsBefore != nil {
 		return pageOf(actor, c, input), nil
 	}
 	shown := challenge{
@@ -172,8 +182,9 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	}
 	shown.Hints, shown.OmittedHints = firstEntries(hintExcerpts(c.Hints), maxHintsBytes, readHintsHint)
 	shown.Attachments, shown.OmittedAttachments = firstEntries(summarizeAttachments(c.Attachments), maxAttachmentsBytes, readAttachmentsHint)
-	shown.Description = textFrom(c.Description, 0,
-		maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Attachments), readDescriptionHint)
+	shown.Announcements, shown.OmittedAnnouncements = announcementExcerpts(actor, c.Announcements, getChallengeTool)
+	shown.Description = textFrom(c.Description, 0, maxDescriptionBytes-sizeOf(shown.Hints)-
+		sizeOf(shown.Attachments)-sizeOf(shown.Announcements), readDescriptionHint)
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
 	shown.Flags, shown.OmittedFlags = latestFlags(newFlags(c.Flags))
 	comments := newComments(actor, c.Comments)
@@ -189,6 +200,9 @@ func pageOf(actor service.Actor, c model.Challenge, input getChallengeInput) cha
 	}
 	if input.HintsFrom != nil {
 		page.Hints, page.OmittedHints = entriesFrom(newHints(c.Hints), *input.HintsFrom, maxPageBytes, readHintsHint)
+	}
+	if input.AnnouncementsFrom != nil {
+		page.Announcements, page.OmittedAnnouncements = announcementsFrom(actor, c.Announcements, *input.AnnouncementsFrom, getChallengeTool)
 	}
 	if input.CommentsBefore != nil {
 		page.Comments, page.OmittedComments = latestEntries(

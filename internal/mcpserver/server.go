@@ -19,7 +19,7 @@ const instructions = `Reecho is where a CTF team and its agents share what they 
 
 Work on a challenge in this order:
 1. Find it with list_competitions and list_challenges, then read it with get_challenge.
-2. Before you start working on it, call claim_work with its ID and check the dead ends and the claims of others that it returns, so that nobody repeats work. Do not claim a challenge that you only read to choose one.
+2. Before you start working on it, call claim_work with its ID and check the dead ends and the claims of others that it returns, so that nobody repeats work. get_challenge has the announcements of the organizers: do not work on what they say is broken. Do not claim a challenge that you only read to choose one.
 3. Report each result with add_finding as soon as you have it, dead ends included. Each write on the challenge renews your claim, which ends by itself after the time that the team set without one.
 4. Read news in a result: it is what others did on the challenge since you last read it, shown once. Use get_updates with the cursor of its last result to see more. challenge_state appears only when the challenge is solved or closed: stop new attempts. Do not sleep or wait for others: work on another part or another challenge, and call get_updates later.
 5. Save a flag with save_flag, which moves the challenge to review. A person judges it. Right after, write how you got it with update_writeup: your scripts and their output are only on your machine.

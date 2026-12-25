@@ -25,15 +25,20 @@ type competitionList struct {
 	Competitions []competition `json:"competitions"`
 }
 
+const listChallengesTool = "list_challenges"
+
 type listChallengesInput struct {
-	Competition string                `json:"competition" jsonschema:"The ID of the competition, from list_competitions"`
-	State       *model.ChallengeState `json:"state,omitempty" jsonschema:"Return only the challenges in this state"`
-	Category    string                `json:"category,omitempty" jsonschema:"Return only the challenges of this category, in any case"`
+	Competition       string                `json:"competition" jsonschema:"The ID of the competition, from list_competitions"`
+	State             *model.ChallengeState `json:"state,omitempty" jsonschema:"Return only the challenges in this state"`
+	Category          string                `json:"category,omitempty" jsonschema:"Return only the challenges of this category, in any case"`
+	AnnouncementsFrom *int                  `json:"announcements_from,omitempty" jsonschema:"The position that a cut announcement or omitted_announcements names. The result then has only the announcements from there"`
 }
 
 type challengeList struct {
-	Cursor     int64              `json:"cursor"`
-	Challenges []challengeSummary `json:"challenges"`
+	Cursor               int64              `json:"cursor"`
+	Challenges           []challengeSummary `json:"challenges,omitzero"`
+	Announcements        []announcement     `json:"announcements,omitempty"`
+	OmittedAnnouncements *omittedEntries    `json:"omitted_announcements,omitempty"`
 }
 
 type challengeSummary struct {
@@ -61,10 +66,12 @@ func (t tools) addCompetitions(server *mcp.Server) {
 		Annotations: reads,
 	}, t.listCompetitions)
 	addTool(t, server, mcp.Tool{
-		Name: "list_challenges",
+		Name: listChallengesTool,
 		Description: "List the challenges of a competition with their state, active claims, findings count and last finding that is not closed. " +
 			"Use it to choose what to work on: prefer a challenge that nobody has claimed. " +
 			"A long list has solved and closed challenges too: give state or category to shorten it. " +
+			"announcements are what the organizers said during the competition, newest first, with the challenges that they are about: " +
+			"one without a challenge is about the competition. " +
 			"Give the cursor to get_updates as since.",
 		Annotations: reads,
 	}, t.listChallenges)
@@ -90,11 +97,22 @@ func (t tools) listCompetitions(ctx context.Context, actor service.Actor, _ stru
 func (t tools) listChallenges(
 	ctx context.Context, actor service.Actor, input listChallengesInput,
 ) (challengeList, error) {
+	// The announcements come first, so that the older cursor misses nothing of either.
+	announcements, cursor, err := t.service.Announcements(ctx, actor, input.Competition)
+	if err != nil {
+		return challengeList{}, err
+	}
+	list := challengeList{Cursor: cursor}
+	if input.AnnouncementsFrom != nil {
+		list.Announcements, list.OmittedAnnouncements = announcementsFrom(actor, announcements, *input.AnnouncementsFrom, listChallengesTool)
+		return list, nil
+	}
+	list.Announcements, list.OmittedAnnouncements = announcementExcerpts(actor, announcements, listChallengesTool)
 	board, err := t.service.Board(ctx, actor, input.Competition)
-	list := challengeList{Cursor: board.Cursor, Challenges: []challengeSummary{}}
 	if err != nil {
 		return list, err
 	}
+	list.Challenges = []challengeSummary{}
 	for _, c := range board.Challenges {
 		if input.State != nil && c.State != *input.State ||
 			input.Category != "" && !strings.EqualFold(c.Category, input.Category) {

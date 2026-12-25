@@ -33,10 +33,14 @@ func optionalText(text string) *untrustedText {
 }
 
 func excerpt(text, fullTextHint string) *untrustedText {
-	if len(text) <= maxExcerptBytes {
+	return textWithin(text, maxExcerptBytes, fullTextHint)
+}
+
+func textWithin(text string, maxBytes int, fullTextHint string) *untrustedText {
+	if len(text) <= maxBytes {
 		return optionalText(text)
 	}
-	return &untrustedText{Text: text[:characterStart(text, maxExcerptBytes)], FullLength: len(text), FullTextHint: fullTextHint}
+	return &untrustedText{Text: text[:characterStart(text, maxBytes)], FullLength: len(text), FullTextHint: fullTextHint}
 }
 
 // textFrom returns at most maxBytes, encoded, from the position, and names the position of the rest in the hint.
