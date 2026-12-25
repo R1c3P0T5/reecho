@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"slices"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -14,13 +13,24 @@ var ErrInvalidTimes = errors.New("the end must be after the start, both within t
 
 func (s *Service) Competitions(
 	ctx context.Context, actor Actor, teamID string,
-) (competitions []model.CompetitionSummary, err error) {
+) (competitions []model.ListedCompetition, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		if err := authorizeInTeam(tx, actor, viewTeam, teamID); err != nil {
 			return err
 		}
-		competitions, err = tx.Competitions(teamID)
-		competitions = slices.DeleteFunc(competitions, func(c model.CompetitionSummary) bool { return !actor.reaches(c.ID) })
+		summaries, err := tx.Competitions(teamID)
+		if err != nil {
+			return err
+		}
+		progress, err := tx.CompetitionProgress(teamID)
+		competitions = []model.ListedCompetition{}
+		for _, summary := range summaries {
+			if actor.reaches(summary.ID) {
+				competitions = append(competitions, model.ListedCompetition{
+					CompetitionSummary: summary, CompetitionProgress: progress[summary.ID],
+				})
+			}
+		}
 		return err
 	})
 	return competitions, err

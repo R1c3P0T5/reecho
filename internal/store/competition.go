@@ -62,6 +62,39 @@ func (t *Tx) Competitions(teamID string) ([]model.CompetitionSummary, error) {
 		WHERE c.team_id = ? AND c.deleted_at IS NULL ORDER BY c.starts_at DESC NULLS FIRST, c.name COLLATE NOCASE, c.id`, teamID)
 }
 
+// CompetitionProgress holds no entry for a competition without challenges.
+// Without MATERIALIZED, SQLite evaluates the state anew for each count.
+func (t *Tx) CompetitionProgress(teamID string) (map[string]model.CompetitionProgress, error) {
+	type row struct {
+		competitionID string
+		progress      model.CompetitionProgress
+	}
+	rows, err := list(t, func(scanned scanner, r *row) error {
+		p := &r.progress
+		return scanned.Scan(&r.competitionID, &p.States.Open, &p.States.Doing, &p.States.Stuck, &p.States.Review,
+			&p.States.Solved, &p.States.Closed, &p.Points.Solved, &p.Points.Total, &p.ToReview, &p.WriteupsMissing)
+	}, `WITH challenge AS MATERIALIZED (
+			SELECT h.competition_id, h.points, `+stateColumn+` AS state,
+				EXISTS (SELECT 1 FROM flags WHERE challenge_id = h.id AND status = 'unsubmitted') AS unsubmitted,
+				EXISTS (SELECT 1 FROM writeup_versions WHERE challenge_id = h.id) AS written
+			FROM competitions c JOIN challenges h ON h.competition_id = c.id
+			WHERE c.team_id = ?2 AND c.deleted_at IS NULL)
+		SELECT competition_id,
+			count(*) FILTER (WHERE state = 'open'), count(*) FILTER (WHERE state = 'doing'),
+			count(*) FILTER (WHERE state = 'stuck'), count(*) FILTER (WHERE state = 'review'),
+			count(*) FILTER (WHERE state = 'solved'), count(*) FILTER (WHERE state = 'closed'),
+			coalesce(sum(points) FILTER (WHERE state = 'solved'), 0),
+			coalesce(sum(points) FILTER (WHERE state <> 'closed'), 0),
+			count(*) FILTER (WHERE state NOT IN ('solved', 'closed') AND (state = 'review' OR unsubmitted)),
+			count(*) FILTER (WHERE state = 'solved' AND NOT written)
+		FROM challenge GROUP BY competition_id`, t.now.Unix(), teamID)
+	progress := map[string]model.CompetitionProgress{}
+	for _, r := range rows {
+		progress[r.competitionID] = r.progress
+	}
+	return progress, err
+}
+
 func scanCompetitionSummary(row scanner, c *model.CompetitionSummary, more ...any) error {
 	var startsAt, endsAt sql.NullInt64
 	columns := []any{&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Format, &c.Version, &c.Solved, &c.Total}

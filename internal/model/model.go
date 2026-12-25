@@ -87,6 +87,35 @@ type CompetitionSummary struct {
 	Version  int64             `json:"version"`
 }
 
+// ListedCompetition is a competition in the list of those of a team.
+type ListedCompetition struct {
+	CompetitionSummary
+	CompetitionProgress
+}
+
+// CompetitionProgress counts the challenges as the board shows them.
+type CompetitionProgress struct {
+	States          StateCounts `json:"states"`
+	Points          PointTotals `json:"points"`
+	ToReview        int         `json:"to_review" doc:"Neither solved nor closed, and in review or with an unsubmitted flag"`
+	WriteupsMissing int         `json:"writeups_missing" doc:"Solved without a writeup"`
+}
+
+type StateCounts struct {
+	Open   int `json:"open"`
+	Doing  int `json:"doing"`
+	Stuck  int `json:"stuck"`
+	Review int `json:"review"`
+	Solved int `json:"solved"`
+	Closed int `json:"closed"`
+}
+
+// PointTotals leaves out closed challenges and counts a challenge without points as 0.
+type PointTotals struct {
+	Solved int64 `json:"solved"`
+	Total  int64 `json:"total"`
+}
+
 // Competition has a version that changes with every edit.
 type Competition struct {
 	CompetitionSummary
