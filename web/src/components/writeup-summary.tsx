@@ -1,3 +1,4 @@
+import { PencilIcon } from "lucide-react"
 import { useId } from "react"
 
 import type { FullChallenge } from "@/api"
@@ -29,6 +30,7 @@ export function WriteupSummary({ challenge }: { challenge: FullChallenge }) {
         size="sm"
         className="self-start"
       >
+        {!writeup && <PencilIcon data-icon="inline-start" />}
         {writeup ? text.read : text.write}
       </ButtonLink>
     </section>

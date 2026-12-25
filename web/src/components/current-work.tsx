@@ -1,3 +1,4 @@
+import { CircleStopIcon, PlayIcon } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { isUser } from "@/actors"
@@ -48,6 +49,7 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
             variant="outline"
             size="sm"
             className="border-input"
+            icon={PlayIcon}
             label={text.startWork}
             pendingLabel={text.startingWork}
             pending={isStarting}
@@ -73,6 +75,7 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
                   variant="outline"
                   size="sm"
                   className="mr-1 border-input text-foreground"
+                  icon={CircleStopIcon}
                   label={text.endWork}
                   pendingLabel={text.endingWork}
                   pending={isEnding}

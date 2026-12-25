@@ -1,3 +1,4 @@
+import { CheckIcon, CopyIcon } from "lucide-react"
 import { useId, useRef } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -34,6 +35,11 @@ export function CopyField({ label, value }: Props) {
           size="lg"
           onClick={copy}
         >
+          {outcome === "copied" ? (
+            <CheckIcon data-icon="inline-start" />
+          ) : (
+            <CopyIcon data-icon="inline-start" />
+          )}
           {text.copy}
         </Button>
       </div>

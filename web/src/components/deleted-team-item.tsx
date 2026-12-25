@@ -1,3 +1,4 @@
+import { Undo2Icon } from "lucide-react"
 import { type DeletedTeam, isGone, restoreTeam, type Team } from "@/api"
 import { DateTime } from "@/components/date-time"
 import { FailureMessage } from "@/components/failure-message"
@@ -47,6 +48,7 @@ export function DeletedTeamItem({ team, onRestored, onGone }: Props) {
           variant="outline"
           className="border-input"
           size="default"
+          icon={Undo2Icon}
           label={text.restore}
           pendingLabel={text.restoring}
           pending={pending}

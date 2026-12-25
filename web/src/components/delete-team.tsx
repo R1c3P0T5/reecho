@@ -1,3 +1,4 @@
+import { Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
 import { deleteTeam, getCompetitions, getTeam, type Membership } from "@/api"
@@ -41,6 +42,7 @@ export function DeleteTeam({ team, onDeleted }: Props) {
       <PendingButton
         variant="destructive"
         size="default"
+        icon={Trash2Icon}
         label={text.action}
         pendingLabel={text.action}
         pending={pending}

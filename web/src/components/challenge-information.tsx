@@ -1,4 +1,4 @@
-import { PencilIcon, PlusIcon } from "lucide-react"
+import { PencilIcon, UploadIcon } from "lucide-react"
 import { useId, useState } from "react"
 import { useLocation } from "react-router"
 
@@ -67,7 +67,7 @@ export function ChallengeInformation({ challenge, control }: Props) {
                   onClick={() => setForm(isFromCTFd ? "files" : "details")}
                 >
                   {isFromCTFd ? (
-                    <PlusIcon data-icon="inline-start" />
+                    <UploadIcon data-icon="inline-start" />
                   ) : (
                     <PencilIcon data-icon="inline-start" />
                   )}

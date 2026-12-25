@@ -1,3 +1,4 @@
+import { Undo2Icon } from "lucide-react"
 import { useId } from "react"
 
 import { Notice } from "@/components/notice"
@@ -32,6 +33,7 @@ export function VerdictNotice({
           variant="outline"
           size="sm"
           className="shrink-0 border-input"
+          icon={Undo2Icon}
           label={text.undo}
           pendingLabel={text.undoing}
           pending={pending}
