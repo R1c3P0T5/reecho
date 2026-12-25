@@ -146,7 +146,8 @@ export const zhTW: Text = {
     invalid_finding_title:
       "請使用 1 到 200 個字元，至少一個看得見，且不能包含控制字元。",
     invalid_finding_body: `內容超過 ${maxFindingBodyBytes / 1024} KiB。`,
-    invalid_flag: "請輸入 1 到 1,000 個字元，至少一個可見，且不能有控制字元。",
+    invalid_flag:
+      "請輸入 1 到 1,000 個字元，至少一個看得見，且不能包含控制字元。",
     flag_limit_reached:
       "這道題目的 flag 已達上限：100 個待確認，或總共 1,000 個。",
     invalid_flag_note: "備註最多 500 個字元。",
@@ -261,7 +262,7 @@ export const zhTW: Text = {
     collapsed: "固定收合",
     expand: "展開側邊欄",
     collapse: "收合側邊欄",
-    triggers: { button: "使用按鈕", hover: "滑過時展開" },
+    triggers: { button: "使用按鈕", hover: "游標移入時" },
   },
   competitions: "比賽",
   recentCompetitions: "最近的比賽",
@@ -598,7 +599,7 @@ export const zhTW: Text = {
   },
   mcpConfiguration: {
     title: "MCP 設定",
-    hint: "適用於 Claude Code、Cursor 與 Gemini CLI，其他用戶端的格式可能不同。其中含有 token。",
+    hint: "適用於 Claude Code、Cursor 與 Gemini CLI，其他 client 的格式可能不同。其中含有 token。",
   },
   revoke: "撤銷",
   revoking: "撤銷中",
@@ -830,7 +831,7 @@ export const zhTW: Text = {
     showLess: "每項發現顯示較少內容",
     showMore: "每項發現顯示較多內容",
     fit: "符合大小",
-    held: "指標移出發現圖後更新。",
+    held: "游標移出發現圖後更新。",
     premiseOverturned: "前提已被推翻",
     workedOnBy: (names) => `${names.join("、")} 處理中`,
     flags: (count, status) => `${count} 個 flag：${status}`,
@@ -997,7 +998,7 @@ export const zhTW: Text = {
   notMoved: "無法移動。",
   movedByOthers: (state) =>
     `沒有移動：其他人已先移動這道題目，目前在「${state}」。`,
-  notSavedAfterChange: "你的修改沒有儲存：內容已先被更動。",
+  notSavedAfterChange: "你的修改沒有儲存：內容已被變更。",
   moreFailures: (count) => `另有 ${count} 項失敗`,
   inputKept: (place) => `下次開啟${place}時，會帶入你輸入的內容。`,
   noteKept: (place) => `下次開啟${place}時，會帶入你的說明。`,

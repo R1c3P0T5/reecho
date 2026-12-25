@@ -25,8 +25,8 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   dropHint: (limit) =>
     `也可以把檔案拖到這裡，每個最大 ${limit}。同名檔案會成為新版本。`,
   dropNow: {
-    challenge: "放開以上傳到題目檔案。",
-    team: "放開以上傳到團隊檔案。",
+    challenge: "放開即可上傳到題目檔案。",
+    team: "放開即可上傳到團隊檔案。",
   },
   addsVersion: "將成為同名檔案的新版本。",
   waiting: "等待中",
@@ -59,7 +59,8 @@ export const attachmentsZhTW: typeof attachmentsEn = {
     request_timeout: "上傳停滯或超過一小時，請重試。",
     bad_request: "上傳的內容不完整，請重試。",
     unauthenticated: "登入已失效。請重新登入後再試。",
-    internal_server_error: "伺服器無法儲存檔案。請重試，或請管理員查看日誌。",
+    internal_server_error:
+      "伺服器無法儲存檔案。請重試，或請系統管理員查看日誌。",
   },
   download: "下載",
   downloadNamed: (name, version) => `下載 ${name} 第 ${version} 版`,
@@ -82,7 +83,7 @@ export const attachmentsZhTW: typeof attachmentsEn = {
       download_failed: "下載失敗",
     },
     sync: {
-      before: "和 CTFd ",
+      before: "與 CTFd ",
       link: "同步",
       after: "可下載尚未下載或下載失敗的檔案。",
     },
