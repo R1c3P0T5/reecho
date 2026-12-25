@@ -93,10 +93,14 @@ func newAttachment(actor service.Actor, a model.Attachment) attachment {
 	for _, v := range a.Versions[omitted:] {
 		shown.Versions = append(shown.Versions, attachmentVersion{
 			Version: v.Version, authorship: authorshipOf(actor, v.Actor), At: v.At, Size: v.Size, SHA256: v.SHA256,
-			Path: fmt.Sprintf("/api/v1/attachments/%s/versions/%d", a.ID, v.Version),
+			Path: downloadPath(a.ID, v.Version),
 		})
 	}
 	return shown
+}
+
+func downloadPath(attachmentID string, version int64) string {
+	return fmt.Sprintf("/api/v1/attachments/%s/versions/%d", attachmentID, version)
 }
 
 func summarizeAttachments(attachments []model.Attachment) []attachmentSummary {
