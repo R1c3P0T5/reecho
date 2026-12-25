@@ -21,13 +21,21 @@ type Question = { flag: Flag; flagText: string; to: FlagStatus }
 
 type Props = {
   challenge: FullChallenge
+  /** The flag format of the competition, or empty. */
+  flagFormat: string
   onSave: (details: FlagDetails) => Promise<SavedFlag>
   onJudge: (flagId: string, judgment: FlagJudgmentDetails) => Promise<void>
   children: ReactNode
 }
 
 /** Gives the flags below it their actions, with the dialogs. They outlast a change of the layout. */
-export function FlagControls({ challenge, onSave, onJudge, children }: Props) {
+export function FlagControls({
+  challenge,
+  flagFormat,
+  onSave,
+  onJudge,
+  children,
+}: Props) {
   const text = useText()
   useFlagsLink()
   const [isAdding, setIsAdding] = useState(false)
@@ -86,7 +94,7 @@ export function FlagControls({ challenge, onSave, onJudge, children }: Props) {
         onOpenChange={setIsAdding}
         elementToFocus={() => (change ? flagElement(change.id) : null)}
       >
-        <FlagForm challenge={challenge} onSubmit={save} />
+        <FlagForm challenge={challenge} format={flagFormat} onSubmit={save} />
       </FormDialog>
       {question && (
         <JudgeFlag

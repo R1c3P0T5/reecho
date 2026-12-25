@@ -436,7 +436,11 @@ export type BoardChallenge = Challenge & {
   flags: UnsubmittedFlags
 }
 
-export type BoardCompetition = Omit<Competition, "solved" | "total" | "version">
+export type BoardCompetition = Omit<
+  Competition,
+  "solved" | "total" | "version"
+> &
+  Pick<CompetitionInformation, "flag_format">
 
 export type Board = {
   /** The last event that the answer covers. */
