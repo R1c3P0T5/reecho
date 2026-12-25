@@ -109,7 +109,7 @@ A captain can delete a team in its settings, which ends all access to it at once
 For 30 days, those who were its captains can restore it on the start page.
 
 A captain can delete a competition on its information page, which ends all access to it at once, also for API tokens and CTFd syncs.
-For 30 days, any captain of the team can restore it on the start page.
+For 30 days, any captain of the team can restore it on the team page.
 It gets another URL name when a new competition has taken its own.
 Until the removal, its files count toward the storage limit of the team.
 

@@ -6,7 +6,7 @@ Whoever connects with it is a client, which acts for one member in one team, and
 ## API tokens
 
 A member creates a token under Settings, API tokens, which then shows the token and an MCP configuration once.
-Captains see and revoke the tokens of the team in the team settings.
+Captains see and revoke the tokens of the team on its API tokens page.
 Through the API, create a token with the [session of the member](administration.md#logging-in):
 
 ```sh

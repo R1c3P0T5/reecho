@@ -6,6 +6,7 @@ import { Announcements } from "@/components/announcements"
 import { ApiTokensPage } from "@/components/api-tokens-page"
 import { Board } from "@/components/board"
 import { BoardPages } from "@/components/board-pages"
+import { CaptainPage } from "@/components/captain-page"
 import { ChallengePage } from "@/components/challenge-page"
 import { CompetitionInformationPage } from "@/components/competition-information-page"
 import { CompetitionPages } from "@/components/competition-pages"
@@ -26,9 +27,11 @@ import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
 import { SystemStatusPage } from "@/components/system-status-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
+import { TeamMembersPage } from "@/components/team-members-page"
 import { TeamOverview } from "@/components/team-overview"
 import { TeamRoute } from "@/components/team-route"
-import { TeamSettings } from "@/components/team-settings"
+import { TeamSettingsPage } from "@/components/team-settings-page"
+import { TeamTokensPage } from "@/components/team-tokens-page"
 import { UsersPage } from "@/components/users-page"
 import { WorkspaceFrame } from "@/components/workspace-frame"
 import { WriteupPage } from "@/components/writeup-page"
@@ -44,7 +47,13 @@ import {
 } from "@/hooks/use-notifications"
 import { PageAnswersContext, useAnswersFor } from "@/hooks/use-page-answers"
 import { type SessionControl, useSession } from "@/hooks/use-session"
-import { teamPath } from "@/team-handle"
+import {
+  teamActivityPath,
+  teamMembersPath,
+  teamPath,
+  teamSettingsPath,
+  teamTokensPath,
+} from "@/team-handle"
 
 export function App() {
   const control = useSession()
@@ -115,14 +124,53 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                     }
                   />
                   <Route
-                    path="teams/:handle/settings"
+                    path="teams/:handle/members"
                     element={
-                      <TeamSettings user={user} onTeamsChanged={refresh} />
+                      <TeamRoute teams={user.teams} pathOf={teamMembersPath}>
+                        {(team) => (
+                          <TeamMembersPage
+                            team={team}
+                            user={user}
+                            onTeamsChanged={refresh}
+                          />
+                        )}
+                      </TeamRoute>
+                    }
+                  />
+                  <Route
+                    path="teams/:handle/tokens"
+                    element={
+                      <TeamRoute teams={user.teams} pathOf={teamTokensPath}>
+                        {(team) => (
+                          <CaptainPage team={team}>
+                            <TeamTokensPage team={team} />
+                          </CaptainPage>
+                        )}
+                      </TeamRoute>
                     }
                   />
                   <Route
                     path="teams/:handle/activity"
-                    element={<TeamActivityPage teams={user.teams} />}
+                    element={
+                      <TeamRoute teams={user.teams} pathOf={teamActivityPath}>
+                        {(team) => <TeamActivityPage team={team} />}
+                      </TeamRoute>
+                    }
+                  />
+                  <Route
+                    path="teams/:handle/settings"
+                    element={
+                      <TeamRoute teams={user.teams} pathOf={teamSettingsPath}>
+                        {(team) => (
+                          <CaptainPage team={team}>
+                            <TeamSettingsPage
+                              team={team}
+                              onTeamsChanged={refresh}
+                            />
+                          </CaptainPage>
+                        )}
+                      </TeamRoute>
+                    }
                   />
                   <Route
                     path="settings"

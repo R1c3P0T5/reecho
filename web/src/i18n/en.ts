@@ -610,13 +610,15 @@ export const en = {
   deleteCompetition: {
     title: "Delete this competition?",
     consequence:
-      "Its challenges, writeups, flags and files disappear for the whole team, and API tokens limited to it stop reaching it. A captain can restore it on the competitions page within 30 days. Its files count toward the storage limit of the team until then.",
+      "Its challenges, writeups, flags and files disappear for the whole team, and API tokens limited to it stop reaching it. A captain can restore it on the team page within 30 days. Its files count toward the storage limit of the team until then.",
     typeName: "Type the competition name to confirm",
   },
   teams: "Teams",
   deleteTeam: {
     title: "Delete this team?",
     action: "Delete team",
+    effect:
+      "All members and their API tokens lose access at once. A captain can restore the team on the start page within 30 days.",
     pending: "Deleting team",
     consequence: (competitions: number, members: number) =>
       `Competitions: ${competitions}. Members: ${members}, who all lose access at once, with their API tokens. A captain can restore the team on the start page within 30 days. After that it is removed with its challenges, writeups, flags and files.`,
@@ -642,6 +644,8 @@ export const en = {
       `${name} was restored. Another competition has its URL name, so it is now ${handle}.`,
     gone: (name: string) => `${name} is no longer there to restore.`,
   },
+  overview: "Overview",
+  nameAndUrl: "Name and URL",
   upcoming: "Upcoming",
   showAllCompetitions: (count: number) => `Show all (${count} more)`,
   noTime: "No time set",

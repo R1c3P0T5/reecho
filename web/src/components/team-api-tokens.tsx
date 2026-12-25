@@ -1,8 +1,6 @@
 import { ApiTokenItem } from "@/components/api-token-item"
 import { RefreshFailure } from "@/components/refresh-failure"
-import { SettingsSection } from "@/components/settings-section"
 import { WhenLoaded } from "@/components/when-loaded"
-import { apiTokensHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
@@ -18,7 +16,7 @@ export function TeamApiTokens({ teamId }: { teamId: string }) {
   useTeamEvents(teamId, teamApiTokenEvents, refresh)
 
   return (
-    <SettingsSection title={text.apiTokens} headingId={apiTokensHeadingId}>
+    <div className="flex max-w-list flex-col gap-2">
       <p className="text-pretty text-muted-foreground">
         {text.teamApiTokensHint}
       </p>
@@ -46,6 +44,6 @@ export function TeamApiTokens({ teamId }: { teamId: string }) {
           )
         }
       </WhenLoaded>
-    </SettingsSection>
+    </div>
   )
 }

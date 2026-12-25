@@ -555,13 +555,15 @@ export const zhTW: Text = {
   deleteCompetition: {
     title: "刪除這場比賽？",
     consequence:
-      "整個團隊都會看不到它的題目、writeup、flag 和檔案，僅限這場比賽的 API token 也無法再存取。隊長可以在 30 天內從比賽頁面還原。在那之前，它的檔案仍計入團隊的儲存空間上限。",
+      "整個團隊都會看不到它的題目、writeup、flag 和檔案，僅限這場比賽的 API token 也無法再存取。隊長可以在 30 天內從團隊頁面還原。在那之前，它的檔案仍計入團隊的儲存空間上限。",
     typeName: "輸入比賽名稱以確認",
   },
   teams: "團隊",
   deleteTeam: {
     title: "刪除這個團隊？",
     action: "刪除團隊",
+    effect:
+      "所有成員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊。",
     pending: "刪除團隊中",
     consequence: (competitions: number, members: number) =>
       `比賽 ${competitions} 場，成員 ${members} 人。所有成員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊，期限過後，題目、writeup、flag 和附件會一併永久移除。`,
@@ -586,6 +588,8 @@ export const zhTW: Text = {
       `「${name}」已還原。它的網址名稱已被另一場比賽使用，現在改為 ${handle}。`,
     gone: (name: string) => `「${name}」已經不在可還原的比賽中。`,
   },
+  overview: "總覽",
+  nameAndUrl: "名稱與網址",
   upcoming: "尚未開始",
   showAllCompetitions: (count) => `全部顯示（另 ${count} 場）`,
   noTime: "時間未定",
