@@ -1133,6 +1133,7 @@ export const zhTW: Text = {
     closed: "已關閉",
   },
   workingNow: "正在解題",
+  solver: "解題人",
   moreWorking: (count) => `另有 ${count} 人正在解題`,
   stuckFor: (age) => `卡住 ${age}`,
   clientsAtWork: (names) => `Client：${names}`,

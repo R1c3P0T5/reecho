@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from "react"
 import type { BoardChallenge } from "@/api"
 import { hasEarlierWork } from "@/claims"
 import { CardPeople } from "@/components/card-people"
+import { CardSolver } from "@/components/card-solver"
 import { CategoryPill } from "@/components/category-pill"
 import { EarlierWork } from "@/components/earlier-work"
 import { TimeSince } from "@/components/time-since"
@@ -21,8 +22,15 @@ type Props = {
 
 export function ChallengeCard({ challenge, heading, categoryRef }: Props) {
   const text = useText()
-  const { category, points, state, state_since, state_note, last_change_at } =
-    challenge
+  const {
+    category,
+    points,
+    state,
+    state_since,
+    state_note,
+    solver,
+    last_change_at,
+  } = challenge
   const hasUnseenState = useHasUnseenState(challenge.id)
 
   return (
@@ -67,6 +75,8 @@ export function ChallengeCard({ challenge, heading, categoryRef }: Props) {
         <EarlierWork challenge={challenge} />
       )}
       <CardPeople challenge={challenge} />
+      {/* A move shown ahead of its answer can still carry the solver. */}
+      {state === "solved" && solver && <CardSolver solver={solver} />}
     </article>
   )
 }
