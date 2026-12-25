@@ -181,6 +181,7 @@ A change of the points does not.
 `GET /api/v1/challenges/{challenge}/versions/{version}` reads the texts and files of a version.
 A file with a `version` there downloads from `/api/v1/attachments/{attachment}/versions/{version}`, also after CTFd no longer lists it.
 A finding that is not closed has `before_update` when the description or files changed after it was added.
+A confirmation after the change clears the mark, so a confirmed finding is reopened and confirmed again.
 
 ### Agents
 
