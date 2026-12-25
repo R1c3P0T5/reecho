@@ -19,7 +19,7 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.stat
 
 var selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.version, r.at,
 		` + contentVersion + `,
-		(SELECT at FROM challenge_revisions WHERE challenge_id = h.id AND version > 1 AND version = ` + contentVersion + `),
+		(SELECT r.at ` + contentRevisions + ` ORDER BY r.version DESC LIMIT 1),
 		coalesce(h.ctfd_previous_url, ''), h.ctfd_previous_id, h.ctfd_id IS NULL AND h.ctfd_solved
 	FROM challenges h
 	JOIN competitions c ON c.id = h.competition_id
