@@ -1,8 +1,11 @@
 import { PlusIcon } from "lucide-react"
-import { useId } from "react"
+import { useContext, useId } from "react"
 
 import type { FullChallenge } from "@/api"
-import { ChallengeFieldset } from "@/components/challenge-fieldset"
+import {
+  ChallengeFieldset,
+  DeletedChallenge,
+} from "@/components/challenge-fieldset"
 import { FlagList } from "@/components/flag-list"
 import { NewFlag } from "@/components/new-flag"
 import { TitledSection } from "@/components/titled-section"
@@ -16,6 +19,9 @@ export function Flags({ challenge }: { challenge: FullChallenge }) {
   const text = useText()
   const { isAdding, openFlagForm } = useFlagControl()
   const buttonId = useId()
+  const isDeleted = useContext(DeletedChallenge)
+  // A deleted challenge takes no new flag, so that the heading would stand alone.
+  if (isDeleted && challenge.flags.length === 0 && !isAdding) return null
   return (
     <TitledSection
       title={text.flags}
@@ -45,11 +51,7 @@ export function Flags({ challenge }: { challenge: FullChallenge }) {
           />
         </div>
       )}
-      {challenge.flags.length > 0 ? (
-        <FlagList challenge={challenge} />
-      ) : (
-        <p className="pt-2 text-muted-foreground">{text.noFlags}</p>
-      )}
+      {challenge.flags.length > 0 && <FlagList challenge={challenge} />}
     </TitledSection>
   )
 }
