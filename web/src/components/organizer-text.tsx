@@ -1,11 +1,34 @@
 import { ChevronDownIcon } from "lucide-react"
-import { useId, useMemo, useState } from "react"
+import type { Token } from "marked"
+import { type ReactNode, useId, useMemo, useState } from "react"
 
+import type { FullChallenge } from "@/api"
 import { CodeBlock } from "@/components/code-block"
 import { MarkdownText } from "@/components/markdown"
 import { Button } from "@/components/ui/button"
+import { useCTFdChallengesAddress } from "@/hooks/use-ctfd-challenges-address"
+import { RelativeTargets } from "@/hooks/use-link-target"
 import { useText } from "@/i18n/language"
 import { readOrganizerText } from "@/read-organizer-text"
+import { someToken } from "@/some-token"
+import { isRelativeAddress } from "@/web-address"
+
+const hasRelativeLink = (tokens: Token[]) =>
+  someToken(
+    tokens,
+    (token) =>
+      (token.type === "link" || token.type === "image") &&
+      isRelativeAddress(token.href)
+  )
+
+type RelativeLinksProps = { challenge: FullChallenge; children: ReactNode }
+
+function RelativeLinks({ challenge, children }: RelativeLinksProps) {
+  const page = useCTFdChallengesAddress(challenge.competition)
+  const files = challenge.attachments
+  const targets = useMemo(() => ({ files, page }), [files, page])
+  return <RelativeTargets value={targets}>{children}</RelativeTargets>
+}
 
 type OrganizerSourceProps = {
   name: string
@@ -57,6 +80,7 @@ function OrganizerSource({ name, source, hidesContent }: OrganizerSourceProps) {
 }
 
 type Props = {
+  challenge: FullChallenge
   /** Tells this text from the others on the page. */
   name: string
   children: string
@@ -65,18 +89,31 @@ type Props = {
 }
 
 /** A description or a hint, which can have HTML in it. */
-export function OrganizerText({ name, children, headingsBelow }: Props) {
+export function OrganizerText({
+  challenge,
+  name,
+  children,
+  headingsBelow,
+}: Props) {
   const { tokens, differsFromSource, hidesContent } = useMemo(
     () => readOrganizerText(children),
     [children]
   )
+  const needsTargets = useMemo(() => hasRelativeLink(tokens), [tokens])
+  const text = (
+    <MarkdownText
+      source={children}
+      tokens={tokens}
+      headingsBelow={headingsBelow}
+    />
+  )
   return (
     <div className="min-w-0">
-      <MarkdownText
-        source={children}
-        tokens={tokens}
-        headingsBelow={headingsBelow}
-      />
+      {needsTargets ? (
+        <RelativeLinks challenge={challenge}>{text}</RelativeLinks>
+      ) : (
+        text
+      )}
       {differsFromSource && (
         <OrganizerSource
           key={children}

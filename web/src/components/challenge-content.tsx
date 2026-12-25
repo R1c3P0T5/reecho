@@ -133,7 +133,11 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                     {text.description}
                   </h2>
                   {challenge.description ? (
-                    <OrganizerText name={text.description} headingsBelow={2}>
+                    <OrganizerText
+                      challenge={challenge}
+                      name={text.description}
+                      headingsBelow={2}
+                    >
                       {challenge.description}
                     </OrganizerText>
                   ) : (
@@ -143,7 +147,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                   )}
                 </section>
                 {challenge.hints.length > 0 && (
-                  <ChallengeHints hints={challenge.hints} />
+                  <ChallengeHints challenge={challenge} />
                 )}
               </div>
               {isWide && handouts}
