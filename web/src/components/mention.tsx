@@ -1,8 +1,9 @@
 import { cn } from "cn"
+import { MemberCard } from "@/components/member-card"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useViewer } from "@/hooks/use-viewer"
 
-/** The text as it was typed, highlighted in another color where it means the viewer. */
+/** A mention as it was typed, in another color for the viewer. It opens the card of the member. */
 export function Mention({
   name,
   children,
@@ -11,9 +12,10 @@ export function Mention({
   children: string
 }) {
   const viewer = useViewer()
-  const isViewer = useMemberNames().get(viewer.id) === name
+  const userId = [...useMemberNames()].find(([, each]) => each === name)?.[0]
+  const isViewer = userId === viewer.id
   const Element = isViewer ? "mark" : "strong"
-  return (
+  const highlighted = (
     <Element
       className={cn(
         "rounded-sm box-decoration-clone px-0.5 font-semibold text-foreground",
@@ -23,4 +25,6 @@ export function Mention({
       {children}
     </Element>
   )
+  if (!userId) return highlighted
+  return <MemberCard userId={userId}>{highlighted}</MemberCard>
 }

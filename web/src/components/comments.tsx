@@ -68,7 +68,7 @@ export function Comments({ comments, headingsBelow, commentToFocus }: Props) {
                 "outline-1 outline-foreground outline-offset-4 outline-solid"
             )}
           >
-            <Byline actor={comment.actor} at={comment.at} />
+            <Byline actor={comment.actor} at={comment.at} hasMemberCard />
             <CommentText comment={comment} headingsBelow={headingsBelow} />
           </li>
         ))}

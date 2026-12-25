@@ -755,6 +755,10 @@ export const en = {
     },
   },
   members: "Members",
+  memberCard: {
+    solved: "Solved in this competition",
+    filterBoard: "Filter board",
+  },
   you: " (you)",
   roles: { captain: "Captain", member: "Member" },
   invitedBy: (user: string) => `Invited by ${user}`,
