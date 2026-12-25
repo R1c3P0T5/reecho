@@ -33,11 +33,17 @@ func TestDownloadGetsAddressThatAnsweredReads(t *testing.T) {
 	var given *outbound.Addresses
 	client.Files = &http.Client{Transport: roundTripper(func(request *http.Request) (*http.Response, error) {
 		given = outbound.PrivateAddresses(request.Context())
-		return &http.Response{StatusCode: http.StatusNotModified, Body: http.NoBody}, nil
+		return &http.Response{StatusCode: http.StatusNotModified, Body: http.NoBody, Request: request}, nil
 	})}
-	_, _ = client.Download(t.Context(), source, File{address: &url.URL{Path: "/files/a"}}, "tag")
-	if !given.Contains(netip.MustParseAddrPort(address.Host)) {
-		t.Errorf("the download may not reach %s, where CTFd answered", address.Host)
+	for name, download := range map[string]func(){
+		"file":    func() { _, _ = client.Download(t.Context(), source, File{address: &url.URL{Path: "/files/a"}}, "tag") },
+		"picture": func() { _, _ = client.Picture(t.Context(), source, "/files/a.png") },
+	} {
+		given = nil
+		download()
+		if !given.Contains(netip.MustParseAddrPort(address.Host)) {
+			t.Errorf("the %s may not come from %s, where CTFd answered", name, address.Host)
+		}
 	}
 }
 

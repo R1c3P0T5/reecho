@@ -67,6 +67,12 @@ func (s *Service) LinkChallengeToCTFd(
 		if !fromOtherCTFd {
 			known = challenge.Hints
 		}
+		// The same relative address leads to other pictures on another CTFd.
+		if fromOtherCTFd {
+			if err := tx.DeletePictures(managed.ID); err != nil {
+				return err
+			}
+		}
 		// The content outlives the challenge above, because this transaction gives it to another one.
 		storage, err := s.teamStorage(tx, managed.TeamID)
 		if err != nil {

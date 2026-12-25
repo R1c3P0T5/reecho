@@ -88,7 +88,11 @@ func (t *Tx) inspect() (contents Contents, err error) {
 	if has, err := t.hasTable("attachment_versions"); err != nil {
 		return contents, err
 	} else if has {
-		if contents.Content, err = t.contentWithFiles(); err != nil {
+		hasPictures, err := t.hasTable("challenge_pictures")
+		if err != nil {
+			return contents, err
+		}
+		if contents.Content, err = t.contentWithFiles(hasPictures); err != nil {
 			return contents, err
 		}
 	}
@@ -103,16 +107,22 @@ func (t *Tx) inspect() (contents Contents, err error) {
 	return contents, nil
 }
 
-func (t *Tx) contentWithFiles() ([]Content, error) {
+// contentWithFiles lists a picture of a challenge text as a file named "picture".
+func (t *Tx) contentWithFiles(hasPictures bool) ([]Content, error) {
 	type row struct {
 		sha256 string
 		file   ContentFile
 	}
+	query := `SELECT v.sha256, c.id, c.name, a.name, v.version FROM attachment_versions v
+		JOIN attachments a ON a.id = v.attachment_id
+		JOIN challenges c ON c.id = a.challenge_id`
+	if hasPictures {
+		query += ` UNION ALL SELECT p.sha256, c.id, c.name, 'picture', 1 FROM challenge_pictures p
+			JOIN challenges c ON c.id = p.challenge_id WHERE p.sha256 IS NOT NULL`
+	}
 	rows, err := list(t, func(s scanner, r *row) error {
 		return s.Scan(&r.sha256, &r.file.ChallengeID, &r.file.Challenge, &r.file.Name, &r.file.Version)
-	}, `SELECT v.sha256, c.id, c.name, a.name, v.version FROM attachment_versions v
-		JOIN attachments a ON a.id = v.attachment_id
-		JOIN challenges c ON c.id = a.challenge_id ORDER BY v.sha256, c.id, a.name, v.version`)
+	}, query+" ORDER BY 1, 2, 4, 5")
 	if err != nil {
 		return nil, err
 	}

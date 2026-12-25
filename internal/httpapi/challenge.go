@@ -7,6 +7,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
 var challengeWriteErrors = append([]int{http.StatusConflict}, teamErrors...)
@@ -164,4 +165,31 @@ func (v v1) moveChallenge(ctx context.Context, input *moveChallengeInput) (*chal
 
 func (v v1) deleteChallenge(ctx context.Context, input *challengeInput) (*struct{}, error) {
 	return nil, v.service.DeleteChallenge(ctx, actorFrom(ctx), input.ChallengeID)
+}
+
+type challengePictureInput struct {
+	ChallengeID string `path:"challenge" doc:"ID of the challenge"`
+	SHA256      string `path:"sha256" pattern:"^[0-9a-f]{64}$" doc:"sha256 of a picture of the challenge"`
+}
+
+func (v v1) registerChallengePictures(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "show-challenge-picture",
+		Method:      http.MethodGet,
+		Path:        "/challenges/{challenge}/pictures/{sha256}/image",
+		Summary:     "Show one picture of the description or a hint of a challenge",
+		Description: "Only for those in the pictures of the challenge.",
+		Responses: map[string]*huma.Response{
+			"200": {Description: "OK", Content: map[string]*huma.MediaType{"image/png": {}, "image/jpeg": {}, "image/gif": {}}},
+			"304": {Description: "The client has the picture already"},
+		},
+		Errors: append([]int{http.StatusBadRequest}, teamErrors...),
+	}, v.showChallengePicture)
+}
+
+func (v v1) showChallengePicture(_ context.Context, input *challengePictureInput) (*huma.StreamResponse, error) {
+	open := func(ctx context.Context) (service.AttachmentContent, error) {
+		return v.service.OpenChallengePicture(ctx, actorFrom(ctx), input.ChallengeID, input.SHA256)
+	}
+	return v.answerContent(open, describePicture), nil
 }

@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/raster"
+)
 
 type ChallengeState string
 
@@ -73,6 +77,15 @@ type BoardCompetition struct {
 	FlagFormat string     `json:"flag_format" doc:"Text for people, not a pattern"`
 }
 
+// ChallengePicture is a picture of the description or a hint that the server holds a copy of.
+type ChallengePicture struct {
+	Address string        `json:"address" doc:"As the text has it"`
+	SHA256  string        `json:"sha256" doc:"Names the picture in its route"`
+	Format  raster.Format `json:"-"`
+	Width   int           `json:"width"`
+	Height  int           `json:"height"`
+}
+
 // Challenge has a version that changes with the name, category, description, connection, hints and files,
 // but not with the points.
 type Challenge struct {
@@ -91,6 +104,8 @@ type Challenge struct {
 	Flags                []Flag       `json:"flags" doc:"Without their text, oldest first"`
 	Hints                []Hint       `json:"hints"`
 	Attachments          []Attachment `json:"attachments" doc:"The files from the organizers first"`
+	// Pictures also holds those that only an earlier version of the text has.
+	Pictures []ChallengePicture `json:"pictures" doc:"The stored pictures of the description and hints"`
 	// Writeup leaves out the text, which only a Writeup holds.
 	Writeup   *WriteupState `json:"writeup" doc:"The current version of the writeup without its text, null before the first write"`
 	Version   int64         `json:"version"`

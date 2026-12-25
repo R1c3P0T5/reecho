@@ -75,6 +75,8 @@ type Error struct {
 	overBudget bool
 	// detail is one of a few fixed texts, because the text of a failed request can quote the response.
 	detail string
+	// Elsewhere is true for a response from another origin than CTFd, such as its object storage.
+	Elsewhere bool
 }
 
 func (e *Error) Error() string {

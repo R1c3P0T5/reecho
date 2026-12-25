@@ -146,9 +146,13 @@ func (t *Tx) AttachmentSizes(teamID string) ([]int64, error) {
 		"SELECT size FROM (SELECT DISTINCT v.sha256, v.size "+contentOfTeam+")", teamID)
 }
 
-const contentOfTeam = `FROM attachment_versions v
+// storedContent is every content that a challenge holds, as files and as pictures of its text.
+const storedContent = `(SELECT a.challenge_id, v.sha256, v.size FROM attachment_versions v
 	JOIN attachments a ON a.id = v.attachment_id
-	JOIN challenges h ON h.id = a.challenge_id
+	UNION ALL SELECT challenge_id, sha256, size FROM challenge_pictures WHERE sha256 IS NOT NULL)`
+
+const contentOfTeam = `FROM ` + storedContent + ` v
+	JOIN challenges h ON h.id = v.challenge_id
 	JOIN competitions c ON c.id = h.competition_id
 	WHERE c.team_id = ?`
 
@@ -164,24 +168,25 @@ func (t *Tx) TeamHasContent(teamID, sha256 string) (has bool, err error) {
 	return has, err
 }
 
-// HasContent is true while an attachment of any team has the content.
+// HasContent is true while a challenge of any team has the content.
 func (t *Tx) HasContent(sha256 string) (has bool, err error) {
-	err = t.row("SELECT EXISTS (SELECT 1 FROM attachment_versions WHERE sha256 = ?)", sha256).Scan(&has)
+	err = t.row(`SELECT EXISTS (SELECT 1 FROM attachment_versions WHERE sha256 = ?1)
+		OR EXISTS (SELECT 1 FROM challenge_pictures WHERE sha256 = ?1)`, sha256).Scan(&has)
 	return has, err
 }
 
 func (t *Tx) Content() (hashes []string, err error) {
-	return list(t, scanString, "SELECT DISTINCT sha256 FROM attachment_versions")
+	return list(t, scanString, `SELECT sha256 FROM attachment_versions
+		UNION SELECT sha256 FROM challenge_pictures WHERE sha256 IS NOT NULL`)
 }
 
-// ReleasedContent returns what the attachments held that this transaction deleted. Other attachments can still hold it.
+// ReleasedContent returns what the attachments and pictures held that this transaction deleted. Other attachments can still hold it.
 func (t *Tx) ReleasedContent() []string { return t.releasedContent }
 
 // releaseContent takes a condition on the challenge h.
 func (t *Tx) releaseContent(condition, id string) error {
-	hashes, err := list(t, scanString, `SELECT DISTINCT v.sha256 FROM attachment_versions v
-		JOIN attachments a ON a.id = v.attachment_id
-		JOIN challenges h ON h.id = a.challenge_id WHERE `+condition, id)
+	hashes, err := list(t, scanString, "SELECT DISTINCT v.sha256 FROM "+storedContent+` v
+		JOIN challenges h ON h.id = v.challenge_id WHERE `+condition, id)
 	t.releasedContent = append(t.releasedContent, hashes...)
 	return err
 }

@@ -265,7 +265,8 @@ func (b *uploadBody) errorResponse(r *http.Request, err error) *errorBody {
 type openAttachment func(context.Context, service.Actor, string, int64) (service.AttachmentContent, error)
 
 func (v v1) downloadAttachment(_ context.Context, input *downloadAttachmentInput) (*huma.StreamResponse, error) {
-	return v.answerContent(input, v.service.OpenAttachment, func(header http.Header, _ service.AttachmentContent) {
+	open := v.openedAttachment(v.service.OpenAttachment, input)
+	return v.answerContent(open, func(header http.Header, _ service.AttachmentContent) {
 		// The type never depends on the content, so that no browser shows or runs the file.
 		header.Set("Content-Type", "application/octet-stream")
 		header.Set("Cache-Control", "private, no-store")
@@ -273,20 +274,30 @@ func (v v1) downloadAttachment(_ context.Context, input *downloadAttachmentInput
 }
 
 func (v v1) showAttachmentImage(_ context.Context, input *downloadAttachmentInput) (*huma.StreamResponse, error) {
-	return v.answerContent(input, v.service.OpenAttachmentImage, func(header http.Header, file service.AttachmentContent) {
-		// Browsers show an image whatever its type says, so the service lets only pictures of these types through.
-		header.Set("Content-Type", "image/"+string(file.Image.Format))
-		header.Set("Content-Security-Policy", "default-src 'none'; sandbox")
-		header.Set("Cross-Origin-Resource-Policy", "same-origin")
-		// A browser keeps the picture, but asks before each use whether the user may still see it.
-		header.Set("Cache-Control", "private, no-cache")
-		header.Set("ETag", `"`+file.Hash+`"`)
-	}), nil
+	return v.answerContent(v.openedAttachment(v.service.OpenAttachmentImage, input), describePicture), nil
+}
+
+func describePicture(header http.Header, file service.AttachmentContent) {
+	// Browsers show an image whatever its type says, so the service lets only pictures of these types through.
+	header.Set("Content-Type", "image/"+string(file.Image.Format))
+	header.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+	header.Set("Cross-Origin-Resource-Policy", "same-origin")
+	// A browser keeps the picture, but asks before each use whether the user may still see it.
+	header.Set("Cache-Control", "private, no-cache")
+	header.Set("ETag", `"`+file.Hash+`"`)
+}
+
+type openContent func(context.Context) (service.AttachmentContent, error)
+
+func (v v1) openedAttachment(open openAttachment, input *downloadAttachmentInput) openContent {
+	return func(ctx context.Context) (service.AttachmentContent, error) {
+		return open(ctx, actorFrom(ctx), input.AttachmentID, input.Version)
+	}
 }
 
 // answerContent makes a browser save the file when someone opens its address, a picture too.
 func (v v1) answerContent(
-	input *downloadAttachmentInput, open openAttachment, describe func(http.Header, service.AttachmentContent),
+	open openContent, describe func(http.Header, service.AttachmentContent),
 ) *huma.StreamResponse {
 	return &huma.StreamResponse{Body: func(ctx huma.Context) {
 		r, w := humachi.Unwrap(ctx)
@@ -294,7 +305,7 @@ func (v v1) answerContent(
 			refuseBody(w)
 			return
 		}
-		file, err := open(r.Context(), actorFrom(r.Context()), input.AttachmentID, input.Version)
+		file, err := open(r.Context())
 		if err != nil {
 			writeError(w, errorResponse(r, err))
 			return

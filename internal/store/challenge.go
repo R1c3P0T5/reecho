@@ -143,6 +143,9 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 	if challenge.Attachments, err = t.Attachments(challengeID); err != nil {
 		return challenge, err
 	}
+	if challenge.Pictures, err = t.Pictures(challengeID); err != nil {
+		return challenge, err
+	}
 	if challenge.Flags, err = t.Flags(challengeID); err != nil {
 		return challenge, err
 	}
