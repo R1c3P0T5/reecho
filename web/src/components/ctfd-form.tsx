@@ -149,8 +149,7 @@ export function CTFdForm({ source, onSubmit, onCancel }: Props) {
       <section className="flex flex-col gap-2">
         <h2 className="font-medium">{form.effects.title}</h2>
         <ul className="flex list-disc flex-col gap-1 pl-5 text-pretty">
-          <li>{form.effects.opens}</li>
-          <li>{form.effects.readsOnly}</li>
+          <li>{form.effects.reads}</li>
           <li>{form.effects.account}</li>
           <li>{form.effects.secret}</li>
         </ul>
