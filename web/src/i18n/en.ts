@@ -244,9 +244,14 @@ export const en = {
     administrator: "System administrator",
     disabled: "Disabled",
     noTeam: "No team",
-    invitedBy: (name: string) => `Invited by ${name}`,
-    created: "Created",
-    lastLogin: "Last login",
+    columns: {
+      name: "Name",
+      teams: "Teams",
+      invitedBy: "Invited by",
+      created: "Created",
+      lastLogin: "Last login",
+      actions: "Actions",
+    },
     neverLoggedIn: "Never logged in",
     yourPassword: "Your password",
     resetLink: {
