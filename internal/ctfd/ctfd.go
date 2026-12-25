@@ -122,6 +122,8 @@ type File struct {
 	Name string
 	// Path identifies the file: the token in the query of its address differs on every read.
 	Path string
+	// address has the token. A pointer keeps it out of a printed snapshot.
+	address *url.URL
 }
 
 type Hint struct {
@@ -132,9 +134,13 @@ type Hint struct {
 	Content *string
 }
 
-// Client reads through HTTP, which must be a client of package outbound.
+// Client reads through clients of package outbound.
 type Client struct {
 	HTTP *http.Client
+	// Files downloads the files, which are larger than the other responses.
+	Files *http.Client
+	// FileIdleTimeout ends a download that brings no bytes for so long.
+	FileIdleTimeout time.Duration
 }
 
 // reading is one call of the client. Its budget bounds the memory of a snapshot.
@@ -307,7 +313,7 @@ func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
 	detail.Description, detail.Connection = cut(value(shown.Description), maxTextBytes), cut(value(shown.Connection), maxLineBytes)
 	for _, address := range shown.Files[:min(len(shown.Files), maxFiles)] {
 		if location, err := url.Parse(address); err == nil && location.Path != "" && len(location.Path) <= maxLineBytes {
-			detail.Files = append(detail.Files, File{Name: path.Base(location.Path), Path: location.Path})
+			detail.Files = append(detail.Files, File{Name: path.Base(location.Path), Path: location.Path, address: location})
 		}
 	}
 	seen := map[int64]bool{}
@@ -399,6 +405,15 @@ func (r *reading) get(ctx context.Context, path string, data any) (nextPage int,
 		nextPage = *envelope.Meta.Pagination.Next
 	}
 	return nextPage, nil
+}
+
+// IsAboutServer reports whether CTFd, or the storage behind it, asks for fewer requests or does not work at all.
+func (e *Error) IsAboutServer() bool {
+	switch e.Status {
+	case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	}
+	return e.RetryAfter > 0
 }
 
 func (s Source) setCredential(request *http.Request) {
