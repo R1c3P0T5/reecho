@@ -62,6 +62,8 @@ var teamRoutes = []struct {
 	{route: "PUT /challenges/{challenge}/writeup", body: `{"version":0,"text":"Leak, then overwrite."}`},
 	{route: "GET /challenges/{challenge}/writeup"},
 	{route: "GET /challenges/{challenge}/writeup/versions"},
+	{route: "GET /challenges/{challenge}/versions"},
+	{route: "GET /challenges/{challenge}/versions/{version}"},
 	{route: "POST /challenges/{challenge}/attachments", body: uploadForm("solve.py", "print(1)", "")},
 	{route: "GET /attachments/{attachment}/versions/{version}"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
