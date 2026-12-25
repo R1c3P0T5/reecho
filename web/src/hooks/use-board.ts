@@ -7,6 +7,7 @@ import {
   type ChallengeState,
   type Claim,
   createChallenge,
+  deleteChallenge,
   getBoard,
   isOutdated,
   moveChallenge,
@@ -16,9 +17,14 @@ import { forBoard } from "@/findings"
 import { covers, useLoaded } from "@/hooks/use-loaded"
 import { serverNow } from "@/server-clock"
 
+/** Without a competition, there is no board to wait for. */
+export const loadBoard = (competitionId: string) =>
+  competitionId ? getBoard(competitionId) : new Promise<never>(() => {})
+
+/** An empty ID stands for no competition. */
 export function useBoard(competitionId: string) {
   const { loaded, refreshFailure, refresh, retry, change } = useLoaded(
-    getBoard,
+    loadBoard,
     competitionId
   )
   /** Challenges as they will be once the server confirms their move. */
@@ -51,6 +57,21 @@ export function useBoard(competitionId: string) {
       })
     )
   }
+
+  /** Takes over the answer of a change on the page of the challenge. */
+  async function replace(changed: BoardChallenge) {
+    await changeChallenge(
+      changed.id,
+      Promise.resolve(changed),
+      (_, challenge) => challenge
+    )
+  }
+
+  const remove = (challengeId: string) =>
+    change(deleteChallenge(challengeId), (board) => ({
+      ...board,
+      challenges: board.challenges.filter(({ id }) => id !== challengeId),
+    }))
 
   async function move(
     challenge: BoardChallenge,
@@ -95,6 +116,8 @@ export function useBoard(competitionId: string) {
     refreshFailure,
     hasSeen: (seq: number) => covers(loaded, seq),
     create,
+    replace,
+    remove,
     move,
     ...claimChanges(changeClaim),
   }

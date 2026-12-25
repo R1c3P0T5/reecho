@@ -6,7 +6,7 @@ import {
 
 import {
   type BoardCompetition,
-  getBoard,
+  getCompetition,
   getCompetitions,
   getCTFdOverview,
   getInvites,
@@ -14,9 +14,10 @@ import {
   type User,
 } from "@/api"
 import { hoursShownAtFirst, loadClaimHistory } from "@/claim-history"
-import { loadBoard, loadChallenge } from "@/hooks/use-challenge"
+import { heldCompetition } from "@/held-competition"
+import { loadBoard } from "@/hooks/use-board"
+import { loadChallenge } from "@/hooks/use-challenge"
 import { loadNewestEvents } from "@/hooks/use-challenge-events"
-import { loadCompetitionInformation } from "@/hooks/use-competition-information"
 import { loadFlagTexts } from "@/hooks/use-flag-texts"
 import { loadCurrentWriteup } from "@/hooks/use-writeup"
 import { loadNewestVersions } from "@/hooks/use-writeup-versions"
@@ -66,11 +67,11 @@ const requestsByPath: Record<string, PageRequests> = {
     const competition = await requestCompetition(page, id)
     if (competition) await requestDashboard(page, competition, user)
   },
-  "/competitions/:competition/information": async (page, id) => {
-    const loaded = await page.request(loadCompetitionInformation, id)
-    if (loaded.state !== "loaded") return
-    await page.request(getTeam, loaded.value.competition.team)
-  },
+  "/competitions/:competition/information": (page, id) =>
+    Promise.all([
+      requestCompetition(page, id),
+      page.request(getCompetition, id),
+    ]),
   "/competitions/:competition/ctfd": requestCTFd,
   "/competitions/:competition/ctfd/edit": requestCTFd,
   "/challenges/:challenge": (page, id) =>
@@ -88,7 +89,10 @@ const requestsByPath: Record<string, PageRequests> = {
 
 /** Requests what every page of the competition needs. */
 async function requestCompetition(page: PageAnswers, id: string) {
-  const board = await page.request(getBoard, id)
+  page.competitionId = id
+  const held = heldCompetition()
+  if (held?.id === id) return held
+  const board = await page.request(loadBoard, id)
   if (board.state !== "loaded") return
   const { competition } = board.value
   await page.request(getTeam, competition.team)
@@ -123,12 +127,10 @@ async function requestCTFd(page: PageAnswers, id: string) {
 
 async function requestChallenge(page: PageAnswers, id: string) {
   const loaded = await page.request(loadChallenge, id)
+  if (loaded.state === "failed") page.failure = loaded.failure
   if (loaded.state !== "loaded") return
   const { challenge } = loaded.value
-  const board = await page.request(loadBoard, challenge.competition)
-  if (board.state === "loaded") {
-    await page.request(getTeam, board.value.competition.team)
-  }
+  await requestCompetition(page, challenge.competition)
   return challenge
 }
 

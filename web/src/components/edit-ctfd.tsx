@@ -2,40 +2,31 @@ import { useEffect, useRef } from "react"
 import { Navigate, useNavigate } from "react-router"
 
 import {
-  type BoardCompetition,
   type CTFdSourceInput,
   getCTFdOverview,
   isGone,
   setCTFdSource,
 } from "@/api"
-import { changesBoard } from "@/board-events"
 import { competitionCTFdPath } from "@/competition-path"
 import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
 import { ReplaceCTFd } from "@/components/replace-ctfd"
 import { WhenLoaded } from "@/components/when-loaded"
-import type { BoardControl } from "@/hooks/use-board"
+import { useCompetition } from "@/hooks/use-competition"
 import { useLateFailure } from "@/hooks/use-late-failure"
 import { useLoaded } from "@/hooks/use-loaded"
-import { useMatchingTeamEvents, useTeamEvents } from "@/hooks/use-team-events"
+import { useTeamEvents } from "@/hooks/use-team-events"
 import { useViewer } from "@/hooks/use-viewer"
 
 const sourceEvents = ["ctfd_source_changed"] as const
 
-type Props = { competition: BoardCompetition; board: BoardControl }
-
 /** Lets a captain connect a competition to its CTFd or replace the connection. */
-export function EditCTFd({ competition, board }: Props) {
+export function EditCTFd() {
+  const { competition } = useCompetition()
   const navigate = useNavigate()
   const { isCaptain } = useViewer()
   const { loaded, refresh, retry } = useLoaded(getCTFdOverview, competition.id)
   useTeamEvents(competition.team, sourceEvents, refresh)
-  useMatchingTeamEvents(
-    competition.team,
-    (event) => changesBoard(event, competition.id),
-    board.refresh,
-    board.hasSeen
-  )
   const pagePath = competitionCTFdPath(competition.id)
 
   const isOpen = useRef(false)
@@ -58,7 +49,7 @@ export function EditCTFd({ competition, board }: Props) {
       throw error
     }
     // The user may have gone elsewhere meanwhile.
-    if (isOpen.current) showConnection()
+    if (isOpen.current) await showConnection()
   }
 
   if (!isCaptain) return <Navigate to={pagePath} replace />

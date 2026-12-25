@@ -7,19 +7,6 @@ const memberEvents: readonly TeamEventType[] = [
   "agent_revoked",
 ]
 
-/** They change what is written about a challenge, and restart the claim of their author. */
-const writingEvents: readonly TeamEventType[] = [
-  "finding_added",
-  "finding_edited",
-  "finding_judged",
-  "verdict_undone",
-  "commented",
-  "flag_added",
-  "flag_judged",
-  "attachment_added",
-  "writeup_updated",
-]
-
 // Any other type counts, because a newer server can send one that is not known here.
 
 export const changesBoard = (event: TeamEvent, competitionId: string) =>
@@ -34,11 +21,6 @@ export const changesChallenge = (
   (event.type === "points_changed" && event.competition === competition) ||
   memberEvents.includes(event.type)
 
-/** Whether an event can change the competition, its challenges or what the user works on. */
-export const changesOwnWork = (
-  event: TeamEvent,
-  competitionId: string,
-  userId: string
-) =>
-  changesBoard(event, competitionId) &&
-  (!writingEvents.includes(event.type) || event.actor?.user.id === userId)
+/** A sync names the competition alone too. */
+export const changesCompetition = (event: TeamEvent, competitionId: string) =>
+  changesBoard(event, competitionId) && !event.challenge

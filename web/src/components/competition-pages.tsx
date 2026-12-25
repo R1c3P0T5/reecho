@@ -1,0 +1,83 @@
+import { useEffect } from "react"
+import { Outlet, useLocation, useOutletContext } from "react-router"
+
+import type { Board, RequestError, User } from "@/api"
+import { changesBoard } from "@/board-events"
+import { LastVisitTracker } from "@/components/last-visit-tracker"
+import { MembersLoader } from "@/components/members-loader"
+import { WhenPageLoaded } from "@/components/when-page-loaded"
+import { holdCompetition } from "@/held-competition"
+import { type BoardControl, loadBoard } from "@/hooks/use-board"
+import { CompetitionContext } from "@/hooks/use-competition"
+import { useLastLoaded } from "@/hooks/use-last-loaded"
+import { usePageAnswers, usePageReload } from "@/hooks/use-page-answers"
+import { useMatchingTeamEvents } from "@/hooks/use-team-events"
+import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
+
+/** Holds the pages of a competition, which share its board and members. */
+export function CompetitionPages({ user }: { user: User }) {
+  const board = useOutletContext<BoardControl>()
+  const { failure } = usePageAnswers()
+  // Someone who was removed can still be typing on the page.
+  const shown = useLastLoaded(board.loaded)
+
+  if (failure) return <UnknownCompetition failure={failure} />
+  return (
+    <WhenPageLoaded loaded={shown} onRetry={board.retry}>
+      {({ competition, cursor }) => (
+        <ViewerContext value={viewerIn(competition.team, user)}>
+          <MembersLoader teamId={competition.team}>
+            <LastVisitTracker competitionId={competition.id} cursor={cursor}>
+              <CompetitionPage competition={competition} board={board} />
+            </LastVisitTracker>
+          </MembersLoader>
+        </ViewerContext>
+      )}
+    </WhenPageLoaded>
+  )
+}
+
+/** Stands in for the page of a challenge that did not tell its competition. */
+function UnknownCompetition({ failure }: { failure: RequestError }) {
+  const { reload, isReloading } = usePageReload()
+  return (
+    <WhenPageLoaded
+      loaded={isReloading ? { state: "loading" } : { state: "failed", failure }}
+      onRetry={reload}
+    >
+      {() => null}
+    </WhenPageLoaded>
+  )
+}
+
+type CompetitionPageProps = Pick<Board, "competition"> & { board: BoardControl }
+
+function CompetitionPage({ competition, board }: CompetitionPageProps) {
+  useMatchingTeamEvents(
+    competition.team,
+    (event) => changesBoard(event, competition.id),
+    board.refresh,
+    board.hasSeen
+  )
+  const { pathname } = useLocation()
+  const page = usePageAnswers()
+  const { refresh } = board
+  // The event stream can stay silent without an error, such as after sleep.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every page that opens asks again
+  useEffect(() => {
+    if (!page.find(loadBoard, competition.id)) refresh()
+  }, [pathname, refresh])
+  useEffect(() => holdCompetition(competition), [competition])
+  return (
+    <CompetitionContext value={{ competition, board }}>
+      <Outlet />
+    </CompetitionContext>
+  )
+}
+
+const viewerIn = (teamId: string, { id, teams }: User): Viewer => ({
+  id,
+  isCaptain: teams.some(
+    (team) => team.id === teamId && team.role === "captain"
+  ),
+})

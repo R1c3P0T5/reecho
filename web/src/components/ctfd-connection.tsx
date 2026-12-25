@@ -1,5 +1,3 @@
-import type { BoardCompetition } from "@/api"
-import { changesBoard } from "@/board-events"
 import { CTFdAccount } from "@/components/ctfd-account"
 import { CTFdSync } from "@/components/ctfd-sync"
 import { NameConflicts } from "@/components/name-conflicts"
@@ -9,28 +7,20 @@ import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { ServerKeyMissing } from "@/components/server-key-missing"
 import { WhenLoaded } from "@/components/when-loaded"
-import type { BoardControl } from "@/hooks/use-board"
+import { useCompetition } from "@/hooks/use-competition"
 import { useCTFdOverview } from "@/hooks/use-ctfd-overview"
 import { ctfdStateId } from "@/hooks/use-item-to-focus"
-import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 
-type Props = { competition: BoardCompetition; board: BoardControl }
-
 /** Shows how the challenges of a competition come from its CTFd. */
-export function CTFdConnectionContent({ competition, board }: Props) {
+export function CTFdConnection() {
   const text = useText()
+  const { competition, board } = useCompetition()
   const { isCaptain } = useViewer()
   const { loaded, refreshFailure, refresh, retry } = useCTFdOverview(
     competition.id,
     competition.team
-  )
-  useMatchingTeamEvents(
-    competition.team,
-    (event) => changesBoard(event, competition.id),
-    board.refresh,
-    board.hasSeen
   )
   const failure = refreshFailure ?? board.refreshFailure
 

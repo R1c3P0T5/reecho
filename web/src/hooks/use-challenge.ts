@@ -1,10 +1,7 @@
-import { useMemo, useState } from "react"
-
 import {
   addComment,
   addFinding,
   assignChallenge,
-  type Board,
   type Challenge,
   type ChallengeDetails,
   type ChallengeState,
@@ -14,7 +11,6 @@ import {
   type FlagDetails,
   type FlagJudgmentDetails,
   type FullChallenge,
-  getBoard,
   getChallenge,
   isGone,
   isOutdated,
@@ -29,68 +25,23 @@ import {
 import { claimChanges } from "@/claims"
 import { forBoard, withComment, withFinding } from "@/findings"
 import { withFlag } from "@/flags"
+import { useCompetition } from "@/hooks/use-competition"
+import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { covers, useLoaded } from "@/hooks/use-loaded"
-import type { Loaded } from "@/loaded"
 
 export async function loadChallenge(id: string) {
   const { cursor, ...challenge } = await getChallenge(id)
   return { challenge, cursor }
 }
 
-/** Waits as long as the challenge has not told its competition. */
-export const loadBoard = (competitionId?: string) =>
-  competitionId ? getBoard(competitionId) : new Promise<never>(() => {})
-
-type Content = Pick<Board, "competition" | "challenges" | "cursor"> & {
-  challenge: FullChallenge
-}
-
-/** The board tells the competition and the other challenges. */
-function withBoard(
-  loaded: Loaded<{ challenge: FullChallenge }>,
-  board: Loaded<Board>
-): Loaded<Content> {
-  if (loaded.state !== "loaded") return loaded
-  if (board.state !== "loaded") return board
-  const { challenge } = loaded.value
-  const { competition, cursor } = board.value
-  // The board of the last page stays until the next one is requested.
-  if (competition.id !== challenge.competition) return { state: "loading" }
-  const challenges = board.value.challenges.map((each) =>
-    each.id === challenge.id ? forBoard(challenge) : each
-  )
-  return {
-    state: "loaded",
-    value: { challenge, competition, challenges, cursor },
-  }
-}
-
 export function useChallenge(id: string) {
+  const { board } = useCompetition()
   const { loaded, retry, change, refresh, refreshFailure } = useLoaded(
     loadChallenge,
     id
   )
-  const [competitionId, setCompetitionId] = useState<string>()
-  if (loaded.state === "loaded") {
-    const { competition } = loaded.value.challenge
-    if (competition !== competitionId) setCompetitionId(competition)
-  }
-  const board = useLoaded(loadBoard, competitionId)
-
-  const content = useMemo(
-    () => withBoard(loaded, board.loaded),
-    [loaded, board.loaded]
-  )
-  const [lastContent, setLastContent] = useState<Content>()
-  if (content.state === "loaded" && content.value !== lastContent) {
-    setLastContent(content.value)
-  }
-
   // Someone may be reading or editing it, so it stays on the page.
-  const shown: Loaded<Content> =
-    content.state === "failed" && lastContent?.challenge.id === id
-      ? { state: "loaded", value: lastContent }
-      : content
+  const shown = useLastLoaded(loaded)
   const isDeleted =
     loaded.state === "failed" &&
     isGone(loaded.failure) &&
@@ -101,10 +52,17 @@ export function useChallenge(id: string) {
     apply: (challenge: FullChallenge, answer: Answer) => FullChallenge
   ) {
     try {
-      return await change(request, ({ challenge, ...rest }, answer) => ({
-        ...rest,
-        challenge: apply(challenge, answer),
-      }))
+      const answer = await change(
+        request,
+        ({ challenge, ...rest }, answer) => ({
+          ...rest,
+          challenge: apply(challenge, answer),
+        })
+      )
+      if (shown.state === "loaded") {
+        board.replace(forBoard(apply(shown.value.challenge, answer)))
+      }
+      return answer
     } catch (error) {
       if (isOutdated(error)) await refresh()
       throw error
@@ -142,23 +100,19 @@ export function useChallenge(id: string) {
     )
   }
 
-  const challenges = shown.state === "loaded" ? shown.value.challenges : []
   return {
     loaded: shown,
-    otherChallenges: challenges.filter((challenge) => challenge.id !== id),
+    otherChallenges: board.challenges.filter(
+      (challenge) => challenge.id !== id
+    ),
     isDeleted,
-    retry: () => {
-      retry()
-      board.retry()
-    },
+    retry,
     refresh,
-    refreshBoard: board.refresh,
     refreshAll,
     refreshFailure: isDeleted
       ? undefined
       : (refreshFailure ?? board.refreshFailure),
     hasSeen: (seq: number) => covers(loaded, seq),
-    hasSeenOnBoard: (seq: number) => covers(board.loaded, seq),
     edit,
     move,
     assign,

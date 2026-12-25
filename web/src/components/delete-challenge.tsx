@@ -1,8 +1,9 @@
 import { useLocation, useNavigate } from "react-router"
 
-import { deleteChallenge, type FullChallenge } from "@/api"
+import type { FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { useCompetition } from "@/hooks/use-competition"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -15,10 +16,11 @@ export function DeleteChallenge({ challenge, open, onOpenChange }: Props) {
   const text = useText()
   const location = useLocation()
   const navigate = useNavigate()
+  const { board } = useCompetition()
 
   async function confirm() {
-    await deleteChallenge(challenge.id)
-    navigate(boardAddress(challenge.competition, location), {
+    await board.remove(challenge.id)
+    await navigate(boardAddress(challenge.competition, location), {
       replace: true,
     })
   }
