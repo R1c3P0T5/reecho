@@ -1,3 +1,4 @@
+import { Undo2Icon } from "lucide-react"
 import type { FullChallenge } from "@/api"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { FailureMessage } from "@/components/failure-message"
@@ -41,6 +42,7 @@ export function RestoreWriteup({
         <PendingButton
           variant="outline"
           className="border-input max-md:min-h-10"
+          icon={Undo2Icon}
           label={text.writeup.restore}
           pendingLabel={text.writeup.restoring}
           pending={pending}

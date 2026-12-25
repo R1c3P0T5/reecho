@@ -1,3 +1,4 @@
+import { Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
 import { deleteCTFdSource } from "@/api"
@@ -37,6 +38,7 @@ export function RemoveCTFd({ competitionId, url, onRemoved }: Props) {
         className="border-input max-md:min-h-10"
         onClick={() => setOpen(true)}
       >
+        <Trash2Icon data-icon="inline-start" />
         {action}
       </Button>
       <ConfirmDialog

@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -7,6 +8,8 @@ type Props = ComponentProps<typeof Button> & {
   label: string
   pendingLabel: string
   pending: boolean
+  /** Stands before the label, and the spinner takes its place. */
+  icon?: LucideIcon
 }
 
 export function PendingButton({
@@ -14,6 +17,7 @@ export function PendingButton({
   pendingLabel,
   pending,
   disabled,
+  icon: Icon,
   ...button
 }: Props) {
   return (
@@ -23,8 +27,20 @@ export function PendingButton({
       disabled={pending || disabled}
       focusableWhenDisabled
     >
+      {Icon &&
+        (pending ? (
+          <Spinner
+            aria-hidden="true"
+            data-icon="inline-start"
+            className={button.size === "sm" ? "size-3.5" : undefined}
+          />
+        ) : (
+          <Icon data-icon="inline-start" />
+        ))}
       {pending ? pendingLabel : label}
-      {pending && <Spinner aria-hidden="true" data-icon="inline-end" />}
+      {pending && !Icon && (
+        <Spinner aria-hidden="true" data-icon="inline-end" />
+      )}
     </Button>
   )
 }

@@ -1,3 +1,4 @@
+import { PencilIcon } from "lucide-react"
 import type { BoardCompetition, CTFdSource } from "@/api"
 import { competitionPath } from "@/competition-path"
 import { ButtonLink } from "@/components/button-link"
@@ -65,6 +66,7 @@ export function CTFdAccount({
                 to={competitionPath(competition, "ctfd/edit")}
                 size="default"
               >
+                <PencilIcon data-icon="inline-start" />
                 {text.change}
               </ButtonLink>
             )}

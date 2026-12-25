@@ -1,3 +1,4 @@
+import { PencilIcon } from "lucide-react"
 import { useId, useState } from "react"
 
 import type { User } from "@/api"
@@ -48,6 +49,7 @@ export function AccountInformation({ user, onRenamed }: Props) {
         className="ml-auto"
         onClick={() => setIsRenaming(true)}
       >
+        <PencilIcon data-icon="inline-start" />
         {text.changeName}
       </Button>
     </div>

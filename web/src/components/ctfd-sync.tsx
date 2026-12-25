@@ -1,3 +1,4 @@
+import { RefreshCwIcon } from "lucide-react"
 import { useState } from "react"
 
 import {
@@ -48,6 +49,7 @@ export function CTFdSync({ source, competition, onSynced }: Props) {
           variant="outline"
           size="default"
           className="border-input max-md:min-h-10"
+          icon={RefreshCwIcon}
           label={text.syncNow}
           pendingLabel={text.syncing}
           pending={pending}

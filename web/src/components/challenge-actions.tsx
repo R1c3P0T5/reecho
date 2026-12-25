@@ -1,3 +1,4 @@
+import { PencilIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import { useNavigate } from "react-router"
 
@@ -36,6 +37,7 @@ export function ChallengeActions({ challenge }: { challenge: FullChallenge }) {
                 })
               }
             >
+              <PencilIcon />
               {text.writeup.writeNew}
             </DropdownMenuItem>
           )}
@@ -44,6 +46,7 @@ export function ChallengeActions({ challenge }: { challenge: FullChallenge }) {
               variant="destructive"
               onClick={() => setDeleting(true)}
             >
+              <Trash2Icon />
               {text.delete}
             </DropdownMenuItem>
           )}

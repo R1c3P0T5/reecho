@@ -1,3 +1,4 @@
+import { CircleStopIcon, PlayIcon, TimerResetIcon } from "lucide-react"
 import { useState } from "react"
 
 import { actorName, isUser } from "@/actors"
@@ -37,9 +38,11 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
         {own ? (
           <>
             <DropdownMenuItem onClick={() => renew(challenge, own)}>
+              <TimerResetIcon />
               {text.renewWork(formatCountdown(own.minutes * 60_000, language))}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => release(challenge, own)}>
+              <CircleStopIcon />
               {text.endWork}
             </DropdownMenuItem>
           </>
@@ -52,6 +55,7 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
               })
             }
           >
+            <PlayIcon />
             {text.startWork}
           </DropdownMenuItem>
         )}
@@ -61,6 +65,7 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
             className="wrap-anywhere"
             onClick={() => release(challenge, claim)}
           >
+            <CircleStopIcon />
             {text.endWorkOf(visibleText(actorName(claim.actor)))}
           </DropdownMenuItem>
         ))}

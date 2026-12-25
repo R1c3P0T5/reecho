@@ -1,3 +1,4 @@
+import { PlusIcon } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { isUser } from "@/actors"
@@ -46,9 +47,10 @@ export function WorkResult({ challenge, claim, onOpenChange }: Props) {
               ref={button}
               variant="ghost"
               size="sm"
-              className="-ml-2.5 text-foreground"
+              className="-ml-1.5 text-foreground"
               onClick={() => changeOpen(true)}
             >
+              <PlusIcon data-icon="inline-start" />
               {text.addWorkResult}
             </Button>
           </ChallengeFieldset>

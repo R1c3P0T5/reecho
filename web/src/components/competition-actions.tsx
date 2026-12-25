@@ -1,3 +1,4 @@
+import { PencilIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import { Link } from "react-router"
 
@@ -28,6 +29,7 @@ export function CompetitionActions({ competition, team, onChanged }: Props) {
             />
           }
         >
+          <PencilIcon />
           {text.edit}
         </DropdownMenuItem>
         {team.role === "captain" && (
@@ -35,6 +37,7 @@ export function CompetitionActions({ competition, team, onChanged }: Props) {
             variant="destructive"
             onClick={() => setDeleting(true)}
           >
+            <Trash2Icon />
             {text.delete}
           </DropdownMenuItem>
         )}

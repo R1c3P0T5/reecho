@@ -1,3 +1,4 @@
+import { PlayIcon } from "lucide-react"
 import { useRef } from "react"
 
 import type { Challenge } from "@/api"
@@ -79,6 +80,7 @@ export function ChallengeNeedingAttention({
             })
           }
         >
+          <PlayIcon data-icon="inline-start" />
           {text.startWork}
         </Button>
       )}

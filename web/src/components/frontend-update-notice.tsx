@@ -1,3 +1,4 @@
+import { RefreshCwIcon } from "lucide-react"
 import { useState, useSyncExternalStore } from "react"
 
 import { NoticeCard } from "@/components/notice-card"
@@ -49,6 +50,7 @@ function ReloadOffer() {
           className="border-input"
           onClick={reload}
         >
+          <RefreshCwIcon data-icon="inline-start" />
           {text.reload}
         </Button>
       </div>

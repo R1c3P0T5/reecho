@@ -1,3 +1,4 @@
+import { Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
 import { deleteInvite, type Invite } from "@/api"
@@ -46,6 +47,7 @@ export function DeleteInvite({ invite, onDeleted }: Props) {
         aria-label={text.labelled(text.delete) + visibleText(label)}
         onClick={() => setOpen(true)}
       >
+        <Trash2Icon data-icon="inline-start" />
         {text.delete}
       </Button>
       <ConfirmDialog
