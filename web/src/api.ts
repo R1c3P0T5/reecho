@@ -338,7 +338,7 @@ export type Finding = FindingDetails & {
   verdicts: Verdict[]
   /** The oldest first. */
   comments: Comment[]
-  /** The challenge has changed since. */
+  /** The description, connection, hints or files of the challenge have changed since. */
   before_update: boolean
   /** It was confirmed once and is not any more. */
   overturned: boolean

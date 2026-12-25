@@ -118,7 +118,8 @@ func TestFindingFromBeforeUpdate(t *testing.T) {
 	}
 	edit(model.ChallengeEdit{Version: 1, Description: new("New binary")})
 	addFinding(t, s, captain, challenge.ID, "Still leaks")
-	edit(model.ChallengeEdit{Version: 2, Points: new(new(int64(100)))})
+	edit(model.ChallengeEdit{Version: 2, Name: new("Renamed"), Category: new("pwn")})
+	edit(model.ChallengeEdit{Version: 3, Points: new(new(int64(100)))})
 
 	var got []bool
 	for _, finding := range findingsOf(t, s, captain, challenge.ID) {

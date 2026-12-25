@@ -31,7 +31,7 @@ type Finding struct {
 	LastEdit     *FindingEditor `json:"last_edit" doc:"Null when nobody has edited it"`
 	Verdicts     []Verdict      `json:"verdicts" doc:"Oldest first. The last one that is not undone gave the finding its status"`
 	Comments     []Comment      `json:"comments" doc:"Oldest first"`
-	BeforeUpdate bool           `json:"before_update" doc:"True when the challenge changed after the finding was added and the finding is not closed"`
+	BeforeUpdate bool           `json:"before_update" doc:"True when the description, connection, hints or files of the challenge changed after the finding was added, and the finding is not closed"`
 	Overturned   bool           `json:"overturned" doc:"True when the finding was confirmed once, by a verdict that is not undone, and is not any more. What builds on it needs another look"`
 }
 
