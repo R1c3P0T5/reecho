@@ -20,7 +20,7 @@ export function ChangePassword({ userName, agentListPath, onChanged }: Props) {
       onInput={() => setChanged(false)}
     >
       <div>
-        <h2 className="font-medium">{text.password}</h2>
+        <h2 className="font-semibold">{text.password}</h2>
         <p className="text-muted-foreground">{text.passwordChangeEffect}</p>
         {agentListPath && (
           <p className="text-pretty text-muted-foreground">

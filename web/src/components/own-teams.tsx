@@ -14,7 +14,7 @@ export function OwnTeams({ teams }: { teams: Membership[] }) {
       aria-labelledby={headingId}
       className="flex max-w-list flex-col gap-2 xl:max-w-none"
     >
-      <h2 id={headingId} className="font-medium">
+      <h2 id={headingId} className="font-semibold">
         {text.teams}
       </h2>
       {teams.length > 0 ? (
