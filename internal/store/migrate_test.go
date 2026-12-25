@@ -116,6 +116,61 @@ INSERT INTO events (team_id, seq, type, user_id, agent_id, competition_id, chall
 	}
 }
 
+func TestCTFdFileMigrationKeepsNames(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reecho.db")
+	if err := migrate(t.Context(), path, migrationsBefore(t, "_ctfd_files.sql")); err != nil {
+		t.Fatal(err)
+	}
+	db, err := connect(path, 1, map[string][]string{"_foreign_keys": {"on"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	_, err = db.ExecContext(t.Context(), `
+INSERT INTO users (id, name, password_hash, is_admin, password_change_required) VALUES ('user00000000', 'captain', '', 0, 0);
+INSERT INTO teams (id, handle, name) VALUES ('team00000000', 'team', 'Team');
+INSERT INTO competitions (id, team_id, handle, name) VALUES ('competition0', 'team00000000', 'ctf', 'CTF');
+INSERT INTO challenges (id, competition_id, name, category, connection, state, state_since, state_note, version, description, files)
+	VALUES ('challenge000', 'competition0', 'RSA', 'crypto', '', 'open', 1, '', 2, '',
+		'[{"name":"a.zip","path":"/files/1/a.zip"},{"name":"a.zip","path":"/files/2/a.zip"},{"name":"b.zip","path":"/files/3/b.zip"}]');
+INSERT INTO challenge_revisions (challenge_id, version, name, category, description, connection, files, changed, user_id, at) VALUES
+	('challenge000', 1, 'RSA', 'crypto', '', '', '[{"name":"old.zip","path":"/files/0/old.zip"},{"name":"b.zip","path":"/files/3/b.zip"}]',
+		'[]', 'user00000000', 1),
+	('challenge000', 2, 'RSA', 'crypto', '', '', '[{"name":"b.zip","path":"/files/3/b.zip"}]', '["files"]', 'user00000000', 2);
+INSERT INTO attachments (id, challenge_id, source, name) VALUES ('attachment00', 'challenge000', 'challenge', 'b.zip');
+INSERT INTO attachment_versions (attachment_id, version, sha256, size, user_id, at)
+	VALUES ('attachment00', 1, '`+strings.Repeat("0", 64)+`', 1, 'user00000000', 2);
+INSERT INTO challenge_revision_files VALUES ('challenge000', 2, 'attachment00', 1);`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := migrate(t.Context(), path, migrations); err != nil {
+		t.Fatal(err)
+	}
+
+	_, files := queryRows(t, db, `SELECT coalesce(ctfd_path, 'uploaded'), substr(name, 1, 5), not_stored_reason, removed
+		FROM attachments ORDER BY 1`)
+	want := [][]any{
+		{"/files/0/old.zip", "old.z", "pending", int64(1)},
+		{"/files/1/a.zip", "a.zip", "pending", int64(0)},
+		{"/files/2/a.zip", "a.zip", "pending", int64(0)},
+		{"/files/3/b.zip", "b.zip", nil, int64(0)},
+	}
+	if !reflect.DeepEqual(files, want) {
+		t.Errorf("the migration made the files %v, want %v", files, want)
+	}
+	_, revisions := queryRows(t, db, `SELECT f.version, coalesce(a.ctfd_path, 'uploaded'), f.attachment_version
+		FROM challenge_revision_files f JOIN attachments a ON a.id = f.attachment_id ORDER BY 1, 2`)
+	want = [][]any{
+		{int64(1), "/files/0/old.zip", nil},
+		{int64(1), "/files/3/b.zip", nil},
+		{int64(2), "/files/3/b.zip", int64(1)},
+	}
+	if !reflect.DeepEqual(revisions, want) {
+		t.Errorf("the revisions have the files %v, want %v", revisions, want)
+	}
+}
+
 // migrationsBefore returns the migrations that come before the one whose name has the suffix.
 func migrationsBefore(t *testing.T, suffix string) fstest.MapFS {
 	t.Helper()

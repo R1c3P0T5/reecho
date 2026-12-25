@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { type ReactNode, useContext, useEffect, useRef, useState } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
 
 import {
   type AttachmentSource,
@@ -11,6 +11,7 @@ import {
   ChallengeFieldset,
   DeletedChallenge,
 } from "@/components/challenge-fieldset"
+import { MissingFilesAdvice } from "@/components/missing-files-advice"
 import { ShowAll } from "@/components/show-all"
 import { TitledSection } from "@/components/titled-section"
 import { UploadButton } from "@/components/upload-button"
@@ -30,23 +31,17 @@ import {
 import { visibleText } from "@/visible-text"
 
 const mostShown = 5
+const byName = new Intl.Collator(undefined, { numeric: true })
 
 type Props = {
   challenge: FullChallenge
   source: AttachmentSource
   /** Asks for the challenge again, which has a new file. */
   onUploaded: () => Promise<void>
-  /** What else there is to tell about the files, below them. */
-  children?: ReactNode
 }
 
 /** The files of a challenge from one source, and those on their way there. */
-export function AttachmentSection({
-  challenge,
-  source,
-  onUploaded,
-  children,
-}: Props) {
+export function AttachmentSection({ challenge, source, onUploaded }: Props) {
   const { language } = useLanguage()
   const text = useText().attachments
   const viewer = useViewer()
@@ -54,9 +49,14 @@ export function AttachmentSection({
   const uploads = useUploads().filter(
     (upload) => upload.challenge.id === challenge.id && upload.source === source
   )
-  const attachments = challenge.attachments.filter(
-    (attachment) => attachment.source === source
-  )
+  const attachments = challenge.attachments
+    .filter((attachment) => attachment.source === source)
+    .sort((a, b) => byName.compare(a.name, b.name))
+  // A sync reads no files of a challenge that is locked or no longer listed.
+  const syncReadsFiles =
+    challenge.managed_by === "ctfd" &&
+    !challenge.locked &&
+    !challenge.missing_on_ctfd_since
   const { shown, toggle } = useShortened(attachments, mostShown)
   const [announcement, setAnnouncement] = useState("")
   const add = (files: PickedFile[]) =>
@@ -85,8 +85,11 @@ export function AttachmentSection({
     [challenge.id, source, text, onUploaded]
   )
 
-  const hasName = (name: string) =>
-    attachments.some((attachment) => attachment.name === name.trim())
+  const hasContent = (name: string) =>
+    attachments.some(
+      (attachment) =>
+        attachment.name === name.trim() && attachment.versions.length > 0
+    )
 
   return (
     // Dropping is another way to do what the button does.
@@ -117,7 +120,7 @@ export function AttachmentSection({
                 <UploadItem
                   key={upload.id}
                   upload={upload}
-                  isNewVersion={hasName(upload.file.name)}
+                  isNewVersion={hasContent(upload.file.name)}
                   elementToFocus={() => button.current}
                 />
               ))}
@@ -126,16 +129,22 @@ export function AttachmentSection({
           {attachments.length > 0 ? (
             <ul className="divide-y">
               {shown.map((attachment) => (
-                <AttachmentItem key={attachment.id} attachment={attachment} />
+                <AttachmentItem
+                  key={attachment.id}
+                  attachment={attachment}
+                  syncReadsFiles={syncReadsFiles}
+                />
               ))}
             </ul>
           ) : (
-            // What else there is names files of its own.
-            !children && (
-              <p className="text-muted-foreground">{text.none[source]}</p>
-            )
+            <p className="text-muted-foreground">{text.none[source]}</p>
           )}
           {toggle && <ShowAll {...toggle} />}
+          <MissingFilesAdvice
+            challenge={challenge}
+            files={shown}
+            syncReadsFiles={syncReadsFiles}
+          />
           <p
             className={cn(
               "text-[13px] text-muted-foreground",
@@ -149,7 +158,6 @@ export function AttachmentSection({
           <p role="status" className="sr-only">
             {announcement}
           </p>
-          {children}
         </div>
       </TitledSection>
     </div>

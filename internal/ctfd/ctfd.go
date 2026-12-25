@@ -35,6 +35,8 @@ const (
 	maxLineBytes = 2048
 	maxHints     = 50
 	maxFiles     = 100
+	// Every file is a row that a sync writes in one transaction.
+	maxSnapshotFiles = 5000
 	// Flask names the session cookie so unless the organizer changes it.
 	sessionCookie = "session"
 )
@@ -226,6 +228,15 @@ func (c *Client) Snapshot(ctx context.Context, source Source) (Snapshot, error) 
 	}
 	if failure := firstFailure.Load(); failure != nil && succeeded.Load() == 0 {
 		return Snapshot{}, failure
+	}
+	files := 0
+	for _, challenge := range challenges {
+		if challenge.Detail != nil {
+			files += len(challenge.Detail.Files)
+		}
+	}
+	if files > maxSnapshotFiles {
+		return Snapshot{}, &Error{Reason: TooLarge, overBudget: true, detail: "too many files"}
 	}
 	return Snapshot{Challenges: challenges, Skipped: int(skipped.Load())}, nil
 }

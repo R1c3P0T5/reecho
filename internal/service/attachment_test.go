@@ -14,8 +14,6 @@ import (
 	"testing/iotest"
 	"time"
 
-	"github.com/R1c3P0T5/reecho/internal/blob"
-	"github.com/R1c3P0T5/reecho/internal/ctfd/ctfdtest"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
@@ -238,109 +236,6 @@ func TestDeletionKeepsContentOfOtherAttachments(t *testing.T) {
 	}
 	if left := storedFiles(t, s, dir); len(left) != 0 {
 		t.Errorf("the directory holds %q after the last attachment was deleted", left)
-	}
-}
-
-// addFileAsCTFd adds a file from the organizers that no user uploaded.
-func addFileAsCTFd(t *testing.T, s *Service, challenge model.Challenge, name, content string) model.Attachment {
-	t.Helper()
-	received, err := s.files.Receive(strings.NewReader(content), s.maxAttachmentBytes)
-	if err != nil {
-		t.Fatal(err)
-	}
-	upload := &AttachmentUpload{service: s, actor: ctfdSync, name: name, content: received}
-	var attachment model.Attachment
-	err = s.write(t.Context(), func(tx *store.Tx) error {
-		attachment, _, err = upload.attach(tx, challenge, model.SourceChallenge)
-		return err
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return attachment
-}
-
-func TestCTFdDeletionsRemoveContent(t *testing.T) {
-	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "Warm-up"}, ctfdtest.Challenge{ID: 2, Name: "Sequel", Locked: true})
-	ours, _ := s.add(t, "Warm-up"), s.add(t, "warm-up")
-	s.sync(t)
-	board, err := s.Board(t.Context(), s.captain, s.competition.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, summary := range board.Challenges {
-		if summary.ManagedBy != model.ManagedByCTFd {
-			continue
-		}
-		challenge, _, err := s.Challenge(t.Context(), s.captain, summary.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		attachment := addFileAsCTFd(t, s.Service, challenge, "handout.zip", summary.Name)
-		if author := attachment.Current().Actor; author.System != model.SystemCTFd || author.User.ID != "" {
-			t.Errorf("a file from CTFd has the author %+v", author)
-		}
-	}
-	hasContent := func(content string) bool {
-		s.removals.Wait()
-		hash, _ := blob.ParseHash(hashOf(content))
-		file, err := s.files.Open(hash)
-		if err == nil {
-			_ = file.Close()
-		}
-		return err == nil
-	}
-
-	if !hasContent("Warm-up") || !hasContent("???") {
-		t.Fatal("the files from CTFd have no content")
-	}
-	if _, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 1); err != nil {
-		t.Fatal(err)
-	}
-	if hasContent("Warm-up") || !hasContent("???") {
-		t.Error("the link did not remove the content of just the challenge that it deleted")
-	}
-	if err := s.DeleteCTFdSource(t.Context(), s.captain, s.competition.ID); err != nil {
-		t.Fatal(err)
-	}
-	if hasContent("???") {
-		t.Error("the removal of the connection left the content of a challenge that it deleted")
-	}
-}
-
-func TestRevisionKeepsStoredAndListedFiles(t *testing.T) {
-	remote := ctfdtest.Challenge{
-		ID: 1, Name: "RSA", Files: []string{"/files/0a1b2c/rsa.py"}, Hints: []ctfdtest.Hint{{ID: 7, Title: "Offset"}},
-	}
-	path := filepath.Join(t.TempDir(), "reecho.db")
-	s := syncedTeam{Service: openService(t, path), ctfd: newCTFd(t, remote)}
-	s.captain = addUser(t, s.Service, "captain")
-	s.teamID = addTeam(t, s.Service, s.captain)
-	s.competition = addCompetition(t, s.Service, s.captain, s.teamID)
-	if _, err := s.SetCTFdSource(t.Context(), s.captain, s.competition.ID, tokenInput(s.ctfd)); err != nil {
-		t.Fatal(err)
-	}
-	s.sync(t)
-	mustAddFile(t, s.Service, s.captain, s.challenge(t, "RSA").ID, model.SourceChallenge, "handout.zip", "one")
-	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{}) {
-		t.Errorf("the sync after the upload gave %+v, want no change", synced.Result)
-	}
-	remote.Description = "Factor it."
-	s.ctfd.SetChallenges(remote)
-	s.sync(t)
-
-	got := queryStrings(t, path, `SELECT concat_ws('|', r.version, r.changed, coalesce(r.system, 'user'),
-			r.hints ->> '$[0].title', r.files ->> '$[0].name', (
-			SELECT group_concat(a.name || ' ' || f.attachment_version)
-			FROM challenge_revision_files f JOIN attachments a ON a.id = f.attachment_id
-			WHERE f.challenge_id = r.challenge_id AND f.version = r.version))
-		FROM challenge_revisions r ORDER BY r.version`)
-	want := []string{
-		`1|[]|ctfd|Offset|rsa.py`, `2|["files"]|user|Offset|rsa.py|handout.zip 1`,
-		`3|["description"]|ctfd|Offset|rsa.py|handout.zip 1`,
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("the revisions are %q, want %q", got, want)
 	}
 }
 

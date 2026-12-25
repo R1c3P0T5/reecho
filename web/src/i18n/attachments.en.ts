@@ -5,6 +5,7 @@ import {
   maxAttachmentVersions,
   maxTeamAttachmentBytes,
   maxUploadsOfUser,
+  type NotStoredReason,
 } from "@/api"
 
 const fileLimit = `${maxAttachmentBytes / 1024 ** 2} MiB`
@@ -82,7 +83,29 @@ export const attachmentsEn = {
   copyHash: (name: string, version: number) =>
     `Copy SHA-256 of ${name}, version ${version}`,
   hashNotCopied: "Could not copy. The hash is selected; copy it manually.",
-  ctfdTitle: "Listed on CTFd",
-  ctfdNames:
-    "Names only. Download these on CTFd; files with a Download button are stored here.",
+  openCTFd: "Open CTFd",
+  notStored: {
+    join: (sentences: string[]) => sentences.join(" "),
+    outdated: (reason: string) =>
+      `CTFd has a newer version; ${reason[0].toLowerCase()}${reason.slice(1)}`,
+    wasOutdated: (reason: string) =>
+      `CTFd had a newer version; ${reason[0].toLowerCase()}${reason.slice(1)}`,
+    reasons: {
+      pending: "Not downloaded yet",
+      too_large: `Larger than ${fileLimit}`,
+      quota_exceeded: `Team storage full (${teamLimit})`,
+      too_many_versions: `Version limit reached (${maxAttachmentVersions})`,
+      address_not_allowed: "Address not allowed",
+      download_failed: "Download failed",
+    } satisfies Record<NotStoredReason, string>,
+    sync: {
+      before: "",
+      link: "Sync",
+      after: " with CTFd to download what is pending or failed.",
+    },
+    upload:
+      "A file downloaded on CTFd can be uploaded here under the same name.",
+    uploadCopy: "A copy of a file can be uploaded here under the same name.",
+    download: "Files over a limit can only be downloaded on CTFd.",
+  },
 }

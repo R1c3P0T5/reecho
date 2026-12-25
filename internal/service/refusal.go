@@ -110,6 +110,7 @@ var refusals = []struct {
 	{ErrCTFdSourceNotFound, NotFound, "ctfd_source_not_found"},
 	{ErrCTFdSourceChanged, Conflict, "ctfd_source_changed"},
 	{ErrCTFdSyncRunning, Conflict, "ctfd_sync_running"},
+	{ErrTooManyCTFdSyncs, RateLimited, "too_many_ctfd_syncs"},
 	{ErrServerKeyMissing, Unavailable, "server_key_missing"},
 	{ErrAlreadyManagedByCTFd, Conflict, "already_managed_by_ctfd"},
 	{ErrCTFdDuplicateInUse, Conflict, "ctfd_duplicate_in_use"},

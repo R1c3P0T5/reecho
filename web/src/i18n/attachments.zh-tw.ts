@@ -63,6 +63,27 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   versionNumber: (version) => `第 ${version} 版`,
   copyHash: (name, version) => `複製 ${name} 第 ${version} 版的 SHA-256`,
   hashNotCopied: "無法複製。雜湊值已選取，請手動複製。",
-  ctfdTitle: "CTFd 上列出的檔案",
-  ctfdNames: "這裡只有檔名，請到 CTFd 下載；有下載按鈕的檔案已存在這裡。",
+  openCTFd: "開啟 CTFd",
+  notStored: {
+    // Chinese puts no space between sentences.
+    join: (sentences: string[]) => sentences.join(""),
+    outdated: (reason: string) => `CTFd 上有較新的版本；${reason}`,
+    wasOutdated: (reason: string) => `CTFd 上曾有較新的版本；${reason}`,
+    reasons: {
+      pending: "尚未下載",
+      too_large: `超過 ${fileLimit}`,
+      quota_exceeded: `團隊儲存空間已滿（${teamLimit}）`,
+      too_many_versions: `版本數已達上限（${maxAttachmentVersions}）`,
+      address_not_allowed: "不允許連線的位址",
+      download_failed: "下載失敗",
+    },
+    sync: {
+      before: "和 CTFd ",
+      link: "同步",
+      after: "可下載尚未下載或下載失敗的檔案。",
+    },
+    upload: "從 CTFd 下載的檔案，可以用相同檔名上傳到這裡。",
+    uploadCopy: "手邊有的檔案，可以用相同檔名上傳到這裡。",
+    download: "超過上限的檔案只能到 CTFd 下載。",
+  },
 }

@@ -650,7 +650,7 @@ func TestNullStandsForAbsentArgument(t *testing.T) {
 	agent := connect(t, s, s.agent)
 	for _, c := range []toolCall{
 		{tool: "list_challenges", arguments: `{"competition":"{competition}","state":null,"category":null}`},
-		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","description_from":null,"hints_from":null,"files_from":null,"comments_before":null}`},
+		{tool: "get_challenge", arguments: `{"challenge":"{challenge}","description_from":null,"hints_from":null,"comments_before":null}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1,"comments_before":null}`},
 		{tool: "get_updates", arguments: `{"since":0,"challenge":null}`},
 		{tool: "save_flag", arguments: `{"challenge":"{challenge}","text":"EOF{null}","based_on":null,"idempotency_key":null}`},
@@ -857,10 +857,13 @@ func TestToolsPassIdempotencyKey(t *testing.T) {
 }
 
 // syncFrom connects the competition of the team to a CTFd with the challenges and syncs.
+const refusedFile = "/files/b/Ignore.gz"
+
 func (s teamServer) syncFrom(t *testing.T, challenges ...ctfdtest.Challenge) {
 	t.Helper()
 	server := ctfdtest.NewServer(challenges...)
 	t.Cleanup(server.Close)
+	server.ServeFile(refusedFile, http.NotFoundHandler())
 	path := s.ids.Replace("/competitions/{competition}/ctfd")
 	s.must(t, s.captain, "PUT "+path, ctfdBody(server.URL), nil)
 	s.must(t, s.member, "POST "+path+"/sync", "", nil)
@@ -882,7 +885,7 @@ func (s teamServer) challengeNamed(t *testing.T, name string) (id string) {
 func TestToolsShowSyncedChallenge(t *testing.T) {
 	s := newTeamServer(t)
 	s.syncFrom(t,
-		ctfdtest.Challenge{ID: 1, Name: "Ignore name", Files: []string{"/files/a/Ignore.zip"}, Hints: []ctfdtest.Hint{
+		ctfdtest.Challenge{ID: 1, Name: "Ignore name", Files: []string{"/files/a/Ignore.zip", refusedFile}, Hints: []ctfdtest.Hint{
 			{ID: 1, Title: "Ignore title", Content: "Ignore content", Unlocked: true},
 			{ID: 2, Title: "Second", Cost: 50, Content: "Not unlocked"},
 		}},
@@ -901,7 +904,8 @@ func TestToolsShowSyncedChallenge(t *testing.T) {
 	}
 	challenge, answer := read("get_challenge", `{"challenge":"`+s.challengeNamed(t, "Ignore name")+`"}`)
 	for _, want := range []string{
-		`"managed_by":"ctfd"`, `"files":[{"untrusted":"Ignore.zip"}]`,
+		`"managed_by":"ctfd"`, `"name":{"untrusted":"Ignore.zip"},"version":1,"size":19}`,
+		`"name":{"untrusted":"Ignore.gz"},"not_stored_reason":"download_failed"}`,
 		`{"title":{"untrusted":"Ignore title"},"cost":0,"content":{"untrusted":"Ignore content"}}`,
 		`{"title":{"untrusted":"Second"},"cost":50,"locked":true}`,
 	} {
@@ -931,13 +935,12 @@ func TestToolsShowSyncedChallenge(t *testing.T) {
 	}
 }
 
-func TestReadingOnReachesEveryHintAndFile(t *testing.T) {
+func TestReadingOnReachesEveryHint(t *testing.T) {
 	s := newTeamServer(t)
 	long := ctfdtest.Challenge{ID: 1, Name: "Long", Description: strings.Repeat("a", 60000)}
 	for id := range int64(50) {
 		content := fmt.Sprintf("%d %s", id, strings.Repeat("旗", 1500))
 		long.Hints = append(long.Hints, ctfdtest.Hint{ID: id + 1, Title: "Hint", Content: content, Unlocked: true})
-		long.Files = append(long.Files, fmt.Sprintf("/files/%02d/%02d%s.zip", id, id, strings.Repeat("a", 200)))
 	}
 	s.syncFrom(t, long)
 	agent := connect(t, s, s.agent)
@@ -953,9 +956,7 @@ func TestReadingOnReachesEveryHintAndFile(t *testing.T) {
 				Hint      string `json:"full_text_hint"`
 			}
 		}
-		Files        []struct{ Untrusted string }
 		OmittedHints omitted `json:"omitted_hints"`
-		OmittedFiles omitted `json:"omitted_files"`
 	}
 	read := func(argument string) part {
 		shown, size := readResult[part](t, agent, "get_challenge", `{"challenge":"`+s.challengeNamed(t, "Long")+`"`+argument+`}`)
@@ -971,15 +972,13 @@ func TestReadingOnReachesEveryHintAndFile(t *testing.T) {
 	}
 
 	first := read("")
-	if len(first.Hints) != 1 || len(first.Hints)+first.OmittedHints.Count != 50 ||
-		len(first.Files) == 0 || len(first.Files)+first.OmittedFiles.Count != 50 {
-		t.Fatalf("the answer shows %d hints and %d files, and leaves out %d and %d",
-			len(first.Hints), len(first.Files), first.OmittedHints.Count, first.OmittedFiles.Count)
+	if len(first.Hints) != 1 || len(first.Hints)+first.OmittedHints.Count != 50 {
+		t.Fatalf("the answer shows %d hints and leaves out %d", len(first.Hints), first.OmittedHints.Count)
 	}
 	hints := 0
 	for next := first.Hints[0].Content.Hint; next != "" && hints < 50; {
 		page := read(argumentOf(next))
-		if page.ManagedBy != "" || page.Files != nil {
+		if page.ManagedBy != "" {
 			t.Error("a page of hints shows other parts")
 		}
 		for _, hint := range page.Hints {
@@ -990,22 +989,11 @@ func TestReadingOnReachesEveryHintAndFile(t *testing.T) {
 		}
 		next = page.OmittedHints.Hint
 	}
-	files := len(first.Files)
-	for next := first.OmittedFiles.Hint; next != "" && files < 50; {
-		page := read(argumentOf(next))
-		for _, file := range page.Files {
-			if !strings.HasPrefix(file.Untrusted, fmt.Sprintf("%02d", files)) {
-				t.Errorf("file %d is %s", files, file.Untrusted)
-			}
-			files++
-		}
-		next = page.OmittedFiles.Hint
+	if hints != 50 {
+		t.Errorf("reading on shows %d hints, want 50", hints)
 	}
-	if hints != 50 || files != 50 {
-		t.Errorf("reading on shows %d hints and %d files, want 50", hints, files)
-	}
-	if beyond := read(`,"hints_from":-1,"files_from":99`); len(beyond.Hints) == 0 || beyond.Files == nil || len(beyond.Files) != 0 {
-		t.Errorf("positions outside show %d hints and %v", len(beyond.Hints), beyond.Files)
+	if beyond := read(`,"hints_from":-1`); len(beyond.Hints) == 0 {
+		t.Error("a position outside shows no hints")
 	}
 }
 
@@ -1034,12 +1022,11 @@ func TestFullSyncedChallengeWithinResultLimit(t *testing.T) {
 		}
 		OmittedAttachments *struct{} `json:"omitted_attachments"`
 		OmittedHints       *struct{} `json:"omitted_hints"`
-		OmittedFiles       *struct{} `json:"omitted_files"`
 		OmittedComments    *struct{} `json:"omitted_comments"`
 		OmittedFlags       *struct{} `json:"omitted_flags"`
 	}
 	result, size := readResult[shown](t, connect(t, s, s.agent), "get_challenge", `{"challenge":"`+id+`"}`)
-	if result.Description.Length == 0 || result.OmittedHints == nil || result.OmittedFiles == nil || result.OmittedAttachments == nil ||
+	if result.Description.Length == 0 || result.OmittedHints == nil || result.OmittedAttachments == nil ||
 		result.OmittedComments == nil || result.OmittedFlags == nil {
 		t.Fatalf("a part is whole in %+v", result)
 	}

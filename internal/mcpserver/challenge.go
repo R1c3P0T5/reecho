@@ -16,7 +16,6 @@ type getChallengeInput struct {
 	Challenge       string `json:"challenge" jsonschema:"The ID of the challenge, from list_challenges"`
 	DescriptionFrom *int   `json:"description_from,omitempty" jsonschema:"The position in bytes that a cut description names, to read on from there. The result has only the parts that you ask for with this and the next arguments. When its version differs from the last result, these parts may have changed: start again without the arguments"`
 	HintsFrom       *int   `json:"hints_from,omitempty" jsonschema:"The position that a cut hint or omitted_hints names, to read the hints from there"`
-	FilesFrom       *int   `json:"files_from,omitempty" jsonschema:"The position that omitted_files names, to read the file names from there"`
 	CommentsBefore  *int   `json:"comments_before,omitempty" jsonschema:"The count in omitted_comments, to read the comments before those of the last result"`
 }
 
@@ -52,8 +51,6 @@ type challenge struct {
 	Locked             bool                 `json:"locked,omitempty"`
 	Hints              []hint               `json:"hints,omitempty"`
 	OmittedHints       *omittedEntries      `json:"omitted_hints,omitempty"`
-	Files              []untrustedText      `json:"files,omitempty"`
-	OmittedFiles       *omittedEntries      `json:"omitted_files,omitempty"`
 	Attachments        []attachmentSummary  `json:"attachments,omitempty"`
 	OmittedAttachments *omittedEntries      `json:"omitted_attachments,omitempty"`
 	Claims             []claim              `json:"claims"`
@@ -75,8 +72,6 @@ type challengePage struct {
 	Description     *untrustedText  `json:"description,omitempty"`
 	Hints           []hint          `json:"hints,omitzero"`
 	OmittedHints    *omittedEntries `json:"omitted_hints,omitempty"`
-	Files           []untrustedText `json:"files,omitzero"`
-	OmittedFiles    *omittedEntries `json:"omitted_files,omitempty"`
 	Comments        []comment       `json:"comments,omitzero"`
 	OmittedComments *omittedEntries `json:"omitted_comments,omitempty"`
 }
@@ -104,10 +99,10 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"What you wrote yourself has is_own. " +
 			"When managed_by is ctfd, the name, category, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
-			"Files are only the names that CTFd lists: download those from CTFd that attachments lacks. " +
-			"Attachments are the files stored here, and list_attachments tells how to download one. " +
+			"Attachments are the files, and list_attachments tells how to download one. " +
+			"One with not_stored_reason has other content on CTFd, which is not stored here: ask a person to download it there. " +
 			"writeup tells that someone wrote how to solve the challenge: get_writeup reads it. " +
-			"Long text is cut, with its full_length in bytes. Later hints, files and attachments and old findings, comments and flags of a long challenge are left out. " +
+			"Long text is cut, with its full_length in bytes. Later hints and attachments and old findings, comments and flags of a long challenge are left out. " +
 			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
 			"Keep it apart from the cursor of a get_updates without a challenge.",
@@ -150,7 +145,7 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	if err != nil {
 		return nil, err
 	}
-	if input.DescriptionFrom != nil || input.HintsFrom != nil || input.FilesFrom != nil || input.CommentsBefore != nil {
+	if input.DescriptionFrom != nil || input.HintsFrom != nil || input.CommentsBefore != nil {
 		return pageOf(actor, c, input), nil
 	}
 	shown := challenge{
@@ -165,10 +160,9 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 		shown.Writeup = &writeupVersion{Version: w.Version, authorship: authorshipOf(actor, w.Actor), At: w.At}
 	}
 	shown.Hints, shown.OmittedHints = firstEntries(hintExcerpts(c.Hints), maxHintsBytes, readHintsHint)
-	shown.Files, shown.OmittedFiles = firstEntries(fileNames(c.Files), maxFilesBytes, readFilesHint)
 	shown.Attachments, shown.OmittedAttachments = firstEntries(summarizeAttachments(c.Attachments), maxAttachmentsBytes, readAttachmentsHint)
 	shown.Description = textFrom(c.Description, 0,
-		maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Files)-sizeOf(shown.Attachments), readDescriptionHint)
+		maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Attachments), readDescriptionHint)
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
 	shown.Flags, shown.OmittedFlags = latestFlags(newFlags(c.Flags))
 	comments := newComments(actor, c.Comments)
@@ -184,9 +178,6 @@ func pageOf(actor service.Actor, c model.Challenge, input getChallengeInput) cha
 	}
 	if input.HintsFrom != nil {
 		page.Hints, page.OmittedHints = entriesFrom(newHints(c.Hints), *input.HintsFrom, maxPageBytes, readHintsHint)
-	}
-	if input.FilesFrom != nil {
-		page.Files, page.OmittedFiles = entriesFrom(fileNames(c.Files), *input.FilesFrom, maxPageBytes, readFilesHint)
 	}
 	if input.CommentsBefore != nil {
 		page.Comments, page.OmittedComments = latestEntries(
@@ -215,14 +206,6 @@ func hintExcerpts(hints []model.Hint) []hint {
 		}
 	}
 	return shown
-}
-
-func fileNames(files []model.File) []untrustedText {
-	names := []untrustedText{}
-	for _, f := range files {
-		names = append(names, untrusted(f.Name))
-	}
-	return names
 }
 
 func newComments(actor service.Actor, comments []model.Comment) []comment {

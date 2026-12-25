@@ -30,15 +30,12 @@ export function FindingMap({ challenge, viewChoice }: Props) {
   const [choice, setChoice] = useState<MapChoice>()
   const [area, width] = useWidth()
   const now = useNow()
-  const { connection, attachments, files, findings, flags } = challenge
+  const { connection, attachments, findings, flags } = challenge
 
   const nodes = useMemo(
     () =>
-      findingGraph(
-        { connection, attachments, files, findings, flags },
-        showsClosed
-      ),
-    [connection, attachments, files, findings, flags, showsClosed]
+      findingGraph({ connection, attachments, findings, flags }, showsClosed),
+    [connection, attachments, findings, flags, showsClosed]
   )
   const runningIds = activeClaims(challenge.claims, now)
     .map(({ id }) => id)

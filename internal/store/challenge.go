@@ -17,49 +17,45 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.stat
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
 	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
 
-const selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.files, h.version, r.at,
+const selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.version, r.at,
 		coalesce(h.ctfd_previous_url, ''), h.ctfd_previous_id, h.ctfd_id IS NULL AND h.ctfd_solved
 	FROM challenges h
 	JOIN competitions c ON c.id = h.competition_id
 	JOIN challenge_revisions r ON r.challenge_id = h.id AND r.version = h.version `
 
 func (t *Tx) CreateChallenge(c model.Challenge) (id string, err error) {
-	hints, files, err := encodeLists(c)
+	hints, err := encodeHints(c.Hints)
 	if err != nil {
 		return "", err
 	}
 	id = newID()
 	return id, t.exec(`INSERT INTO challenges
 		(id, competition_id, name, category, points, connection, state, state_since, state_note, version, description,
-			ctfd_id, ctfd_locked, ctfd_solved, hints, files)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			ctfd_id, ctfd_locked, ctfd_solved, hints)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, c.CompetitionID, c.Name, c.Category, c.Points, c.Connection,
 		c.State, c.StateSince.Unix(), c.StateNote, c.Version, c.Description,
-		c.CTFdID, c.Locked, c.SolvedOnCTFd, hints, files)
+		c.CTFdID, c.Locked, c.SolvedOnCTFd, hints)
 }
 
 // UpdateChallenge leaves the state and the CTFd ID as they are,
 // and also ctfd_solved of a challenge of the team, which is what its previous CTFd last reported.
 func (t *Tx) UpdateChallenge(c model.Challenge) error {
-	hints, files, err := encodeLists(c)
+	hints, err := encodeHints(c.Hints)
 	if err != nil {
 		return err
 	}
 	return t.exec(`UPDATE challenges
 		SET name = ?, category = ?, points = ?, connection = ?, version = ?, description = ?,
 			ctfd_locked = ?, ctfd_solved = iif(ctfd_id IS NULL, ctfd_solved, ?), ctfd_missing_since = ?,
-			hints = ?, files = ? WHERE id = ?`,
+			hints = ? WHERE id = ?`,
 		c.Name, c.Category, c.Points, c.Connection, c.Version, c.Description,
-		c.Locked, c.SolvedOnCTFd, unixOrNull(c.MissingOnCTFdSince), hints, files, c.ID)
+		c.Locked, c.SolvedOnCTFd, unixOrNull(c.MissingOnCTFdSince), hints, c.ID)
 }
 
-func encodeLists(c model.Challenge) (hints, files string, err error) {
-	encodedHints, err := json.Marshal(append([]model.Hint{}, c.Hints...))
-	if err != nil {
-		return "", "", err
-	}
-	encodedFiles, err := json.Marshal(append([]model.File{}, c.Files...))
-	return string(encodedHints), string(encodedFiles), err
+func encodeHints(hints []model.Hint) (string, error) {
+	encoded, err := json.Marshal(append([]model.Hint{}, hints...))
+	return string(encoded), err
 }
 
 func (t *Tx) SetChallengeState(challengeID string, state model.ChallengeState, since time.Time, note string) error {
@@ -87,25 +83,25 @@ func (t *Tx) ClearPreviousCTFdID(competitionID string, ctfdID int64) error {
 		competitionID, ctfdID)
 }
 
-// AddRevision copies the challenge as it is now, with the current version of each stored file from the organizers.
+// AddRevision copies the challenge as it is now, with the current version of each file from the organizers.
 func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Actor, at time.Time) error {
 	encoded, err := json.Marshal(changed)
 	if err != nil {
 		return err
 	}
 	err = t.exec(`INSERT INTO challenge_revisions
-		(challenge_id, version, name, category, description, connection, hints, files, changed, user_id, agent_id, system, at)
-		SELECT id, version, name, category, description, connection, hints, files, ?, ?, ?, ?, ? FROM challenges WHERE id = ?`,
+		(challenge_id, version, name, category, description, connection, hints, changed, user_id, agent_id, system, at)
+		SELECT id, version, name, category, description, connection, hints, ?, ?, ?, ?, ? FROM challenges WHERE id = ?`,
 		string(encoded), textOrNull(editor.User.ID), editor.AgentID(), textOrNull(string(editor.System)), at.Unix(), challengeID)
 	if err != nil {
 		return err
 	}
 	return t.exec(`INSERT INTO challenge_revision_files (challenge_id, version, attachment_id, attachment_version)
-		SELECT h.id, h.version, a.id, max(v.version)
+		SELECT h.id, h.version, a.id, iif(a.not_stored_reason IS NULL,
+			(SELECT max(version) FROM attachment_versions WHERE attachment_id = a.id), NULL)
 		FROM challenges h
-		JOIN attachments a ON a.challenge_id = h.id AND a.source = 'challenge'
-		JOIN attachment_versions v ON v.attachment_id = a.id
-		WHERE h.id = ? GROUP BY a.id`, challengeID)
+		JOIN attachments a ON a.challenge_id = h.id AND a.source = 'challenge' AND NOT a.removed
+		WHERE h.id = ?`, challengeID)
 }
 
 // CopyHintsToRevision puts the hints of the challenge into the revision of its version.
@@ -159,6 +155,24 @@ func (t *Tx) ChallengesWithoutFindings(competitionID string) ([]model.Challenge,
 		t.now.Unix(), competitionID)
 }
 
+// ChallengeKey is what a sync finds a challenge by.
+type ChallengeKey struct {
+	ID, Name string
+	// CTFdID, PreviousCTFdURL and PreviousCTFdID are those of model.Challenge.
+	CTFdID          *int64
+	PreviousCTFdURL string
+	PreviousCTFdID  *int64
+	IsMissing       bool
+}
+
+// ChallengeKeys spares a sync the text of every challenge, of which a competition can have many megabytes.
+func (t *Tx) ChallengeKeys(competitionID string) ([]ChallengeKey, error) {
+	return list(t, func(row scanner, k *ChallengeKey) error {
+		return row.Scan(&k.ID, &k.Name, &k.CTFdID, &k.PreviousCTFdURL, &k.PreviousCTFdID, &k.IsMissing)
+	}, `SELECT id, name, ctfd_id, coalesce(ctfd_previous_url, ''), ctfd_previous_id, ctfd_missing_since IS NOT NULL
+		FROM challenges WHERE competition_id = ? ORDER BY id`, competitionID)
+}
+
 func (t *Tx) ChallengeOfCTFd(competitionID string, ctfdID int64) (challenge model.Challenge, err error) {
 	query := selectChallenges + "WHERE h.competition_id = ?2 AND h.ctfd_id = ?3"
 	err = scanChallenge(t.row(query, t.now.Unix(), competitionID, ctfdID), &challenge)
@@ -199,18 +213,15 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 
 func scanChallenge(row scanner, c *model.Challenge) error {
 	var updatedAt int64
-	var hints, files []byte
+	var hints []byte
 	err := scanSummary(row, &c.ChallengeSummary,
-		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &files, &c.Version, &updatedAt,
+		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &c.Version, &updatedAt,
 		&c.PreviousCTFdURL, &c.PreviousCTFdID, &c.SolvedOnPreviousCTFd)
 	if err != nil {
 		return err
 	}
 	c.UpdatedAt = time.Unix(updatedAt, 0).UTC()
-	if err := json.Unmarshal(hints, &c.Hints); err != nil {
-		return err
-	}
-	return json.Unmarshal(files, &c.Files)
+	return json.Unmarshal(hints, &c.Hints)
 }
 
 func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {

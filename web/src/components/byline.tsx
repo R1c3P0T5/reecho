@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { BotIcon, UserIcon } from "lucide-react"
+import { BotIcon, CableIcon, UserIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { actorName } from "@/actors"
@@ -16,6 +16,11 @@ type Props = {
   className?: string
 }
 
+const iconOf = ({ agent, system }: EventActor) => {
+  if (system) return CableIcon
+  return agent ? BotIcon : UserIcon
+}
+
 /** Who wrote something, and when. */
 export function Byline({ actor, at, children, className }: Props) {
   const text = useText()
@@ -26,10 +31,7 @@ export function Byline({ actor, at, children, className }: Props) {
         className
       )}
     >
-      <ActorLabel
-        Icon={actor.agent ? BotIcon : UserIcon}
-        name={actorName(actor)}
-      />
+      <ActorLabel Icon={iconOf(actor)} name={actorName(actor)} />
       <TimeSince time={at} phrase={text.ago} />
       {children}
     </p>

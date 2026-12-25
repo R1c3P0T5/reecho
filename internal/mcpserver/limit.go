@@ -16,10 +16,9 @@ const (
 	maxFindingsBytes    = 22000
 	maxCommentsBytes    = 8000
 	maxFlagsBytes       = 3000
-	// Hints, files and attachments take their bytes from those of the description.
+	// Hints and attachments take their bytes from those of the description.
 	maxHintsBytes       = 5000
-	maxFilesBytes       = 2000
-	maxAttachmentsBytes = 2000
+	maxAttachmentsBytes = 4000
 	// Holds the longest comment whole, unless it is mostly escapes.
 	maxPageBytes = 24000
 )
@@ -28,7 +27,6 @@ const (
 	readFindingHint           = "call get_finding with the number"
 	readDescriptionHint       = "call get_challenge with description_from %d"
 	readHintsHint             = "call get_challenge with hints_from %d"
-	readFilesHint             = "call get_challenge with files_from %d"
 	readChallengeCommentsHint = "call get_challenge with this count as comments_before"
 	readCommentsHint          = "call get_finding with this count as comments_before"
 	readFlagsHint             = "call get_flags with this count as flags_before"

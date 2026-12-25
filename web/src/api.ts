@@ -360,16 +360,25 @@ export type AttachmentVersion = {
   at: string
 }
 
+export type NotStoredReason =
+  | "pending"
+  | "too_large"
+  | "quota_exceeded"
+  | "too_many_versions"
+  | "address_not_allowed"
+  | "download_failed"
+
 export type Attachment = {
   id: string
   source: AttachmentSource
   name: string
-  /** Never empty. The oldest first. */
+  /** The oldest first. Empty while no content of a file on CTFd is stored. */
   versions: AttachmentVersion[]
+  /** Null for a file that is not from CTFd. */
+  ctfd_path: string | null
+  /** Why the content that CTFd has now is not among the versions, or null. */
+  not_stored_reason: NotStoredReason | null
 }
-
-/** A file that CTFd lists. */
-export type ChallengeFile = { name: string; path: string }
 
 export const maxWriteupBytes = 64 * 1024
 
@@ -393,7 +402,6 @@ export type FullChallenge = Challenge & {
   competition: string
   description: string
   hints: Hint[]
-  files: ChallengeFile[]
   /** Those from the organizers first, each group by name. */
   attachments: Attachment[]
   /** By number. */

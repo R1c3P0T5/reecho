@@ -82,7 +82,6 @@ type Challenge struct {
 	Comments             []Comment    `json:"comments" doc:"Those on the challenge itself, oldest first"`
 	Flags                []Flag       `json:"flags" doc:"Without their text, oldest first"`
 	Hints                []Hint       `json:"hints"`
-	Files                []File       `json:"files" doc:"Those that CTFd lists. The attachments are the stored ones"`
 	Attachments          []Attachment `json:"attachments" doc:"The files from the organizers first"`
 	// Writeup leaves out the text, which only a Writeup holds.
 	Writeup   *WriteupVersion `json:"writeup" doc:"The current version of the writeup without its text, null before the first write"`
@@ -96,12 +95,6 @@ type Hint struct {
 	Title   string  `json:"title"`
 	Cost    int64   `json:"cost"`
 	Content *string `json:"content" doc:"Null until the account of the connection has unlocked the hint on CTFd"`
-}
-
-// File is a file of the challenge on CTFd. Reecho keeps no copy.
-type File struct {
-	Name string `json:"name"`
-	Path string `json:"path" doc:"Path on CTFd, without the token that a download needs"`
 }
 
 // ChallengeEdit changes only the fields that are not nil.
