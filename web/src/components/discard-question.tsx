@@ -1,13 +1,6 @@
 import { useBlocker } from "react-router"
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
+import { LeaveConfirmation } from "@/components/leave-confirmation"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -35,29 +28,14 @@ export function DiscardQuestion({
   }
 
   return (
-    <AlertDialog
+    <LeaveConfirmation
       open={isClosing || isLeaving}
-      onOpenChange={(open) => !open && keep()}
-    >
-      <AlertDialogContent className="p-6 text-sm">
-        <div className="flex flex-col gap-2">
-          <AlertDialogTitle>{text.title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-pretty">
-            {text.consequence}
-          </AlertDialogDescription>
-        </div>
-        <div className="flex justify-end gap-2">
-          <AlertDialogCancel size="lg" className="border-input">
-            {text.keepEditing}
-          </AlertDialogCancel>
-          <Button
-            size="lg"
-            onClick={isLeaving ? () => blocker.proceed() : onDiscard}
-          >
-            {text.discard}
-          </Button>
-        </div>
-      </AlertDialogContent>
-    </AlertDialog>
+      title={text.title}
+      consequence={text.consequence}
+      stayLabel={text.keepEditing}
+      leaveLabel={text.discard}
+      onStay={keep}
+      onLeave={isLeaving ? () => blocker.proceed() : onDiscard}
+    />
   )
 }
