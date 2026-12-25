@@ -111,6 +111,8 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	challenge, err := s.CreateChallenge(t.Context(), captain, draft)
 	must(err)
 	addFinding(t, s, captain, challenge.ID, "Leaks a pointer")
+	worked, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	must(err)
 	// The second round changes nothing.
 	for range 2 {
 		// Both are captains there already, unlike the member in the team.
@@ -137,7 +139,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 				Connection: new("nc host.example 1"), Points: new(new(int64(100))),
 			})
 		must(err)
-		_, err = s.MoveChallenge(t.Context(), captain, challenge.ID, model.StateOpen, model.StateClosed, "Broken")
+		_, err = s.MoveChallenge(t.Context(), captain, challenge.ID, model.StateDoing, model.StateClosed, "Broken")
 		must(err)
 		must(s.Assign(t.Context(), captain, challenge.ID, member.user.ID))
 		finding := findingsOf(t, s, captain, challenge.ID)[0]
@@ -179,6 +181,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`competition_changed {"change":"added","handle":"ctf","name":"CTF"}`,
 		`challenge_added {"name":"Baby pwn"}`,
 		`finding_added {"finding":1}`,
+		`claimed {"claim":"CLAIM"}`,
 		`team_changed {"changed":{"handle":{"from":"team","to":"renamed"},"name":{"from":"Team","to":"Renamed"}}}`,
 		`member_changed {"from":"member","to":"captain","user":"MEMBER"}`,
 		`competition_changed {"change":"updated","changed":{` +
@@ -189,7 +192,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`challenge_updated {"changed":{"category":{"from":"","to":"pwn"},` +
 			`"connection":{"from":"","to":"nc host.example 1"},"description":{},` +
 			`"name":{"from":"Baby pwn","to":"Papa pwn"},"points":{"from":null,"to":100}},"version":2}`,
-		`challenge_moved {"from":"open","note":"Broken","to":"closed"}`,
+		`challenge_moved {"from":"doing","note":"Broken","to":"closed"}`,
 		`assigned {"user":"MEMBER"}`,
 		`finding_edited {"finding":1}`,
 		`finding_judged {"finding":1,"from":"open","reason":"invalid","to":"closed"}`,
@@ -207,7 +210,8 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`agent_revoked {"agent":"KEPT","name":"Kept","owner":"MEMBER"}`,
 	}
 	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED",
-		comment.ID, "COMMENT", script.ID, "SCRIPT", handout.ID, "HANDOUT", revoked.ID, "REVOKED", kept.ID, "KEPT")
+		comment.ID, "COMMENT", script.ID, "SCRIPT", handout.ID, "HANDOUT", revoked.ID, "REVOKED", kept.ID, "KEPT",
+		worked.Claims[0].ID, "CLAIM")
 	var got []string
 	for _, event := range eventsAfter(t, s, captain, teamID, 0) {
 		for id, column := range map[string]*string{competition.ID: event.CompetitionID, challenge.ID: event.ChallengeID} {
