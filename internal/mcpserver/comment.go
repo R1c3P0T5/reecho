@@ -23,7 +23,8 @@ func (t tools) addComments(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
 		Name: "add_comment",
 		Description: "Comment on a challenge or on one of its findings. " +
-			"Use it to ask or answer a question. A result belongs in add_finding.",
+			"Use it to ask or answer a question. A result belongs in add_finding. " +
+			"@name outside code notifies that member of the team, so use it only when that person has to act.",
 		Annotations: adds,
 	}, t.addComment)
 }

@@ -556,7 +556,10 @@ export type ChallengeEvent = {
       type: "finding_judged"
       data: Change<FindingStatus> & { finding: number; reason?: CloseReason }
     }
-  | { type: "commented"; data: { comment: string; finding?: number } }
+  | {
+      type: "commented"
+      data: { comment: string; finding?: number; mentioned?: string[] }
+    }
   | { type: "flag_added"; data: { flag: string } }
   | { type: "writeup_updated"; data: { version: number } }
   | { type: "flag_judged"; data: Change<FlagStatus> & { flag: string } }

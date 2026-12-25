@@ -161,6 +161,7 @@ export const zhTW: Text = {
       "只有在判定後 10 分鐘內，且之後沒有變更或留言時才能收回。",
     invalid_duplicate: "請選擇另一項本身不是重複的發現。",
     too_many_comments: "這道題目的留言已達上限 2,000 則。",
+    too_many_mentions: "一則留言最多提及 10 位成員。",
     invalid_comment: `請輸入看得見的文字，最多 ${maxCommentBytes / 1024} KiB。`,
     finding_not_found: "這道題目沒有這項發現。",
     invalid_claim_note: "最多 200 個字元，且不能包含控制字元。",
