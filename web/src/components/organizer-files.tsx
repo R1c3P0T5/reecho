@@ -20,7 +20,12 @@ export function OrganizerFiles({ challenge, onUploaded, hidesFiles }: Props) {
         challenge={challenge}
         source="challenge"
         onUploaded={onUploaded}
-        item={OrganizerFileItem}
+        renderItem={(attachment, syncReadsFiles) => (
+          <OrganizerFileItem
+            attachment={attachment}
+            syncReadsFiles={syncReadsFiles}
+          />
+        )}
         label={text.titles.challenge}
         hidesFiles={hidesFiles}
       />
