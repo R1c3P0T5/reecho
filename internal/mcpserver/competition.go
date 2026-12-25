@@ -12,12 +12,13 @@ import (
 )
 
 type competition struct {
-	ID       string        `json:"id"`
-	Name     untrustedText `json:"name"`
-	StartsAt *time.Time    `json:"starts_at,omitempty"`
-	EndsAt   *time.Time    `json:"ends_at,omitempty"`
-	Solved   int           `json:"solved"`
-	Total    int           `json:"total"`
+	ID         string         `json:"id"`
+	Name       untrustedText  `json:"name"`
+	StartsAt   *time.Time     `json:"starts_at,omitempty"`
+	EndsAt     *time.Time     `json:"ends_at,omitempty"`
+	FlagFormat *untrustedText `json:"flag_format,omitempty"`
+	Solved     int            `json:"solved"`
+	Total      int            `json:"total"`
 }
 
 type competitionList struct {
@@ -55,7 +56,8 @@ type lastFinding struct {
 func (t tools) addCompetitions(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
 		Name:        "list_competitions",
-		Description: "List the competitions of the team. Use it first, to get the ID that list_challenges needs.",
+		Description: "List the competitions of the team. Use it first, to get the ID that list_challenges needs. " +
+			"flag_format tells what a flag of the competition looks like.",
 		Annotations: reads,
 	}, t.listCompetitions)
 	addTool(t, server, mcp.Tool{
@@ -71,8 +73,14 @@ func (t tools) listCompetitions(ctx context.Context, actor service.Actor, _ stru
 	found, err := t.service.Competitions(ctx, actor, actor.TeamID())
 	list := competitionList{Competitions: []competition{}}
 	for _, c := range found {
+		// The summary lacks the flag format.
+		details, err := t.service.Competition(ctx, actor, c.ID)
+		if err != nil {
+			return list, err
+		}
 		list.Competitions = append(list.Competitions, competition{
-			ID: c.ID, Name: untrusted(c.Name), StartsAt: c.StartsAt, EndsAt: c.EndsAt, Solved: c.Solved, Total: c.Total,
+			ID: c.ID, Name: untrusted(c.Name), StartsAt: c.StartsAt, EndsAt: c.EndsAt, FlagFormat: optionalText(details.FlagFormat),
+			Solved: c.Solved, Total: c.Total,
 		})
 	}
 	return list, err

@@ -24,6 +24,8 @@ type savedFlag struct {
 	Status  model.FlagStatus `json:"status"`
 	Created bool             `json:"created"`
 	Warning string           `json:"warning,omitempty"`
+	// FlagFormat comes with the warning.
+	FlagFormat *untrustedText `json:"flag_format,omitempty"`
 }
 
 type getFlagsInput struct {
@@ -82,6 +84,7 @@ func (t tools) saveFlag(ctx context.Context, actor service.Actor, input saveFlag
 	shown := savedFlag{ID: saved.ID, Status: saved.Status, Created: created}
 	if saved.Warning != nil {
 		shown.Warning = string(*saved.Warning) + ": the text does not match the flag format of the competition"
+		shown.FlagFormat = optionalText(saved.FlagFormat)
 	}
 	return shown, err
 }

@@ -51,4 +51,6 @@ const FlagFormatMismatch FlagWarning = "flag_format_mismatch"
 type SavedFlag struct {
 	Flag
 	Warning *FlagWarning `json:"warning" enum:"flag_format_mismatch" doc:"Null unless the text clearly does not match the flag format of the competition"`
+	// FlagFormat is set with the warning.
+	FlagFormat string `json:"-"`
 }

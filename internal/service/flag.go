@@ -49,6 +49,7 @@ func (s *Service) SaveFlag(
 		}
 		if !matchesFlagFormat(draft.Text, competition.FlagFormat) {
 			saved.Warning = new(model.FlagFormatMismatch)
+			saved.FlagFormat = competition.FlagFormat
 		}
 		earlier, err := tx.FlagByText(challengeID, draft.Text)
 		if err != nil && !errors.Is(err, store.ErrNotFound) {
