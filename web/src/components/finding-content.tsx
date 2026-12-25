@@ -19,11 +19,11 @@ type Props = { finding: Finding; findings: Finding[] }
 /** Everything about a finding below its title. */
 export function FindingContent({ finding, findings }: Props) {
   const text = useText()
-  const { challenge, comment, openCommentForms, toggleCommentForm } =
+  const { challenge, comment, openCommentForms, closeCommentForm } =
     useFindingControl()
   const { sent, send } = useCommenting(
     (text) => comment(finding, text),
-    () => toggleCommentForm(finding)
+    () => closeCommentForm(finding)
   )
   const { body, actor, at, last_edit, verdicts, comments } = finding
   const standing = effectiveVerdict(verdicts)

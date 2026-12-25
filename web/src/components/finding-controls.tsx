@@ -70,6 +70,10 @@ export function FindingControls({
             ? current.filter((each) => each !== number)
             : [...current, number]
         ),
+      closeCommentForm: ({ number }: Finding) =>
+        setOpenCommentForms((current) =>
+          current.filter((each) => each !== number)
+        ),
       judgedNumber,
       edit: (finding: Finding) => setEdited({ finding, open: true }),
       judge,
