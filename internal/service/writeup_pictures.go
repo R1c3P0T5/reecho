@@ -22,13 +22,14 @@ var (
 func replacePictureAddresses(text string, replace func(address string) (string, bool)) string {
 	lines := strings.Split(text, "\n")
 	prose, _ := scanMarkdown(lines)
+	code := codeSpans(lines, prose)
 	for _, i := range prose {
-		lines[i] = replaceInLine(lines[i], replace)
+		lines[i] = replaceInLine(lines[i], code[i], replace)
 	}
 	return strings.Join(lines, "\n")
 }
 
-func replaceInLine(line string, replace func(string) (string, bool)) string {
+func replaceInLine(line string, code []codeSpan, replace func(string) (string, bool)) string {
 	var replaced strings.Builder
 	copied := 0
 	substitute := func(start, end int) {
@@ -42,11 +43,14 @@ func replaceInLine(line string, replace func(string) (string, bool)) string {
 		substitute(found[2], found[3])
 	}
 	for i := 0; i < len(line); i++ {
+		rest, next := skipCode(code, i)
+		if code = rest; next > i {
+			i = next - 1
+			continue
+		}
 		switch line[i] {
 		case '\\':
 			i++
-		case '`':
-			i = endOfCodeSpan(line, i) - 1
 		case '!':
 			if found := pictureAddress.FindStringSubmatchIndex(line[i:]); found != nil {
 				substitute(i+found[2], i+found[3])
@@ -56,19 +60,6 @@ func replaceInLine(line string, replace func(string) (string, bool)) string {
 	}
 	replaced.WriteString(line[copied:])
 	return replaced.String()
-}
-
-// endOfCodeSpan is the position after the span that starts at start, or after its backticks when nothing closes it.
-func endOfCodeSpan(line string, start int) int {
-	length := backtickRun(line[start:])
-	for i := start + length; i < len(line); {
-		closing := backtickRun(line[i:])
-		if closing == length {
-			return i + closing
-		}
-		i += max(closing, 1)
-	}
-	return start + length
 }
 
 // addressOf reads a destination as the page does.

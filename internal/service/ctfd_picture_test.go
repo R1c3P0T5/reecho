@@ -57,6 +57,24 @@ func TestSyncFetchesPictures(t *testing.T) {
 	if len(challenge.Pictures) != 2 {
 		t.Fatalf("stored %d pictures, want 2", len(challenge.Pictures))
 	}
+	if _, err := s.SaveWriteup(t.Context(), s.captain, challenge.ID, 0, "Done."); err != nil {
+		t.Fatal(err)
+	}
+	archive, err := s.WriteupArchive(t.Context(), s.captain, s.competition.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	archive.Close()
+	held := 0
+	for _, file := range archive.files {
+		if file.picture != "" {
+			held++
+		}
+	}
+	// The two have one name and one content.
+	if held != 1 {
+		t.Errorf("the archive holds %d pictures of the description, want 1", held)
+	}
 	if host.credentials["/files/picture.png"] == "" {
 		t.Error("CTFd got no credential for its own picture")
 	}

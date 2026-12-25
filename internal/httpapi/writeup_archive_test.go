@@ -45,8 +45,9 @@ func TestWriteupArchive(t *testing.T) {
 	s.must(t, s.member, s.ids.Replace("PUT /challenges/{challenge}/writeup"), `{"version":0,"text":"# Baby\n\n`+"```"+`\nunclosed"}`, nil)
 	s.must(t, s.member, s.ids.Replace("PUT /challenges/{challenge}/state"), `{"from":"doing","to":"solved"}`, nil)
 	want := map[string]string{
-		"ctf/writeups.md":        "# CTF\n\n## Baby pwn\n\n### Baby\n\n```\nunclosed\n```\n",
-		"ctf/baby-pwn/readme.md": "# Baby\n\n```\nunclosed",
+		"ctf/writeups.md": "# CTF\n\n| Category | Challenge | Points | Solver |\n| --- | --- | ---: | --- |\n|  | [Baby pwn](#reecho-1) |  | member |\n\n" +
+			"## Uncategorized\n\n<a id=\"reecho-1\"></a>\n\n### Baby pwn\n\n> member\n\n#### Baby\n\n```\nunclosed\n```\n",
+		"ctf/baby-pwn/readme.md": "# CTF\n\n## Uncategorized\n\n### Baby pwn\n\n> member\n\n#### Baby\n\n```\nunclosed\n```\n",
 	}
 	for i, c := range []struct{ category, name, directory string }{
 		{"../..", "../../etc/passwd", "ctf/category/etc-passwd"},
@@ -66,8 +67,8 @@ func TestWriteupArchive(t *testing.T) {
 		var challenge model.Challenge
 		body := `{"category":` + strconv.Quote(c.category) + `,"name":` + strconv.Quote(c.name) + `}`
 		s.must(t, s.member, s.ids.Replace("POST /competitions/{competition}/challenges"), body, &challenge)
-		text := "writeup " + strconv.Itoa(i)
-		s.must(t, s.member, "PUT /challenges/"+challenge.ID+"/writeup", `{"version":0,"text":"`+text+`"}`, nil)
+		text := "writeup " + strconv.Itoa(i) + "\n"
+		s.must(t, s.member, "PUT /challenges/"+challenge.ID+"/writeup", `{"version":0,"text":`+strconv.Quote(text)+`}`, nil)
 		want[c.directory+"/readme.md"] = text
 	}
 
@@ -81,8 +82,8 @@ func TestWriteupArchive(t *testing.T) {
 		got, held := files[path]
 		if !held {
 			t.Errorf("the archive lacks %q", path)
-		} else if text != "" && got != text {
-			t.Errorf("%q holds %q, want %q", path, got, text)
+		} else if text != "" && !strings.HasSuffix(got, text) {
+			t.Errorf("%q holds %q, want it to end in %q", path, got, text)
 		}
 	}
 	for path, text := range files {
@@ -130,7 +131,7 @@ func TestWriteupArchiveHoldsShownPictures(t *testing.T) {
 	if len(files) != 4 {
 		t.Errorf("the archive holds %d files", len(files))
 	}
-	if got, want := files["ctf/baby-pwn/readme.md"], strings.Replace(text, "<Screen shot.png>", "Screen-shot.png", 1); got != want {
+	if got, want := files["ctf/baby-pwn/readme.md"], strings.Replace(text, "<Screen shot.png>", "Screen-shot.png", 1); !strings.HasSuffix(got, want+"\n") {
 		t.Errorf("the writeup is %q, want %q", got, want)
 	}
 	collected := files["ctf/writeups.md"]
