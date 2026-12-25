@@ -9,9 +9,9 @@ import { StoredFileLink } from "@/components/stored-file-link"
 import { StoredImage } from "@/components/stored-image"
 import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
-import { useChallengePicture } from "@/hooks/use-challenge-picture"
 import { type LinkTarget, useLinkTarget } from "@/hooks/use-link-target"
 import { useTeamFile } from "@/hooks/use-team-files"
+import { useTextPicture } from "@/hooks/use-text-picture"
 import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
 import { referencedChallenge } from "@/references"
@@ -88,9 +88,9 @@ type PictureProps = { image: Tokens.Image; inLink: boolean }
 
 function Picture({ image, inLink }: PictureProps) {
   const address = decodeCharacterReferences(image.href)
-  const copy = useChallengePicture(address)
-  if (copy) {
-    return <OrganizerPicture image={image} copy={copy} inLink={inLink} />
+  const stored = useTextPicture(address)
+  if (stored) {
+    return <CopiedPicture image={image} copy={stored} inLink={inLink} />
   }
   return inLink ? (
     <ImageName image={image} />
@@ -99,12 +99,12 @@ function Picture({ image, inLink }: PictureProps) {
   )
 }
 
-type OrganizerPictureProps = PictureProps & {
-  copy: NonNullable<ReturnType<typeof useChallengePicture>>
+type CopiedPictureProps = PictureProps & {
+  copy: NonNullable<ReturnType<typeof useTextPicture>>
 }
 
-/** A picture of a text from the organizers, of which the server holds a copy. */
-function OrganizerPicture({ image, copy, inLink }: OrganizerPictureProps) {
+/** A picture that is given with the text, such as the copy of one from the organizers. */
+function CopiedPicture({ image, copy, inLink }: CopiedPictureProps) {
   const text = useText().markdown
   const address = decodeCharacterReferences(image.href)
   const outside = useLinkTarget(address)

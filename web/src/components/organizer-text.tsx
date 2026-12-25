@@ -2,13 +2,13 @@ import { ChevronDownIcon } from "lucide-react"
 import type { Token } from "marked"
 import { type ReactNode, useId, useMemo, useState } from "react"
 
-import type { FullChallenge } from "@/api"
+import { challengePictureAddress, type FullChallenge } from "@/api"
 import { CodeBlock } from "@/components/code-block"
 import { MarkdownText } from "@/components/markdown"
 import { Button } from "@/components/ui/button"
-import { ChallengePictures } from "@/hooks/use-challenge-picture"
 import { useCTFdChallengesAddress } from "@/hooks/use-ctfd-challenges-address"
 import { RelativeTargets } from "@/hooks/use-link-target"
+import { TextPictures } from "@/hooks/use-text-picture"
 import { useText } from "@/i18n/language"
 import { readOrganizerText } from "@/read-organizer-text"
 import { someToken } from "@/some-token"
@@ -102,7 +102,11 @@ export function OrganizerText({
   )
   const needsTargets = useMemo(() => hasRelativeLink(tokens), [tokens])
   const pictures = useMemo(
-    () => ({ challengeId: challenge.id, pictures: challenge.pictures }),
+    () =>
+      challenge.pictures.map((picture) => ({
+        ...picture,
+        src: challengePictureAddress(challenge.id, picture.sha256),
+      })),
     [challenge.id, challenge.pictures]
   )
   const text = (
@@ -114,13 +118,13 @@ export function OrganizerText({
   )
   return (
     <div className="min-w-0">
-      <ChallengePictures value={pictures}>
+      <TextPictures value={pictures}>
         {needsTargets ? (
           <RelativeLinks challenge={challenge}>{text}</RelativeLinks>
         ) : (
           text
         )}
-      </ChallengePictures>
+      </TextPictures>
       {differsFromSource && (
         <OrganizerSource
           key={children}
