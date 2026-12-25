@@ -41,6 +41,8 @@ type Service struct {
 	seen    eventPositions
 	// Close waits for the removals, because no later start repeats them.
 	removals sync.WaitGroup
+	// Close waits for ReadStoredImages.
+	imageReads sync.WaitGroup
 	// Tests lower the limits.
 	maxAttachmentBytes, maxTeamAttachmentBytes int64
 	maxAttachmentVersions                      int
@@ -149,6 +151,7 @@ func (s *Service) Close() error {
 	s.stop()
 	s.sessionUses.writes.Wait()
 	s.removals.Wait()
+	s.imageReads.Wait()
 	s.files.Close()
 	return s.store.Close()
 }

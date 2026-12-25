@@ -90,6 +90,19 @@ func (v v1) registerAttachments(api huma.API) {
 		},
 		Errors: append([]int{http.StatusBadRequest}, teamErrors...),
 	}, v.downloadAttachment)
+	huma.Register(api, huma.Operation{
+		OperationID: "show-attachment-image",
+		Method:      http.MethodGet,
+		Path:        "/attachments/{attachment}/versions/{version}/image",
+		Summary:     "Show one version of an attachment that is a picture",
+		Description: "Only for a version whose image is not null. " +
+			"That is a PNG, JPEG or GIF of at most 10 MiB, 40 megapixels and 16384 pixels on a side that is not animated. The answer is 404 for any other.",
+		Responses: map[string]*huma.Response{
+			"200": {Description: "OK", Content: map[string]*huma.MediaType{"image/png": {}, "image/jpeg": {}, "image/gif": {}}},
+			"304": {Description: "The client has the picture already"},
+		},
+		Errors: append([]int{http.StatusBadRequest}, teamErrors...),
+	}, v.showAttachmentImage)
 }
 
 func (v v1) uploadAttachment(_ context.Context, input *uploadAttachmentInput) (*huma.StreamResponse, error) {
@@ -249,26 +262,49 @@ func (b *uploadBody) errorResponse(r *http.Request, err error) *errorBody {
 	return errorResponse(r, err)
 }
 
+type openAttachment func(context.Context, service.Actor, string, int64) (service.AttachmentContent, error)
+
 func (v v1) downloadAttachment(_ context.Context, input *downloadAttachmentInput) (*huma.StreamResponse, error) {
+	return v.answerContent(input, v.service.OpenAttachment, func(header http.Header, _ service.AttachmentContent) {
+		// The type never depends on the content, so that no browser shows or runs the file.
+		header.Set("Content-Type", "application/octet-stream")
+		header.Set("Cache-Control", "private, no-store")
+	}), nil
+}
+
+func (v v1) showAttachmentImage(_ context.Context, input *downloadAttachmentInput) (*huma.StreamResponse, error) {
+	return v.answerContent(input, v.service.OpenAttachmentImage, func(header http.Header, file service.AttachmentContent) {
+		// Browsers show an image whatever its type says, so the service lets only pictures of these types through.
+		header.Set("Content-Type", "image/"+string(file.Image.Format))
+		header.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+		header.Set("Cross-Origin-Resource-Policy", "same-origin")
+		// A browser keeps the picture, but asks before each use whether the user may still see it.
+		header.Set("Cache-Control", "private, no-cache")
+		header.Set("ETag", `"`+file.Hash+`"`)
+	}), nil
+}
+
+// answerContent makes a browser save the file when someone opens its address, a picture too.
+func (v v1) answerContent(
+	input *downloadAttachmentInput, open openAttachment, describe func(http.Header, service.AttachmentContent),
+) *huma.StreamResponse {
 	return &huma.StreamResponse{Body: func(ctx huma.Context) {
 		r, w := humachi.Unwrap(ctx)
 		if r.ContentLength != 0 {
 			refuseBody(w)
 			return
 		}
-		file, err := v.service.OpenAttachment(r.Context(), actorFrom(r.Context()), input.AttachmentID, input.Version)
+		file, err := open(r.Context(), actorFrom(r.Context()), input.AttachmentID, input.Version)
 		if err != nil {
 			writeError(w, errorResponse(r, err))
 			return
 		}
 		defer func() { _ = file.Content.Close() }()
 		header := w.Header()
-		// The type never depends on the content, so that no browser shows or runs the file.
-		header.Set("Content-Type", "application/octet-stream")
 		header.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": file.Name}))
-		header.Set("Cache-Control", "private, no-store")
+		describe(header, file)
 		v.sendContent(w, r, file)
-	}}, nil
+	}}
 }
 
 func (v v1) sendContent(w http.ResponseWriter, r *http.Request, file service.AttachmentContent) {

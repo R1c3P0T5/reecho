@@ -12,8 +12,8 @@ const selectAttachments = `SELECT id, challenge_id, source, name, ctfd_path, not
 	FROM attachments `
 
 var selectAttachmentVersions = `SELECT v.attachment_id, v.version, v.sha256, v.size,
-	coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("v") + `, coalesce(v.system, ''), v.at
-	FROM attachment_versions v LEFT JOIN users u ON u.id = v.user_id `
+	coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("v") + `, coalesce(v.system, ''), v.at, i.format, i.width, i.height
+	FROM attachment_versions v LEFT JOIN users u ON u.id = v.user_id LEFT JOIN content_images i ON i.sha256 = v.sha256 `
 
 // CTFdFile is what the last sync left of a file on CTFd.
 type CTFdFile struct {
@@ -204,8 +204,11 @@ type attachmentVersion struct {
 
 func scanAttachmentVersion(row scanner, v *attachmentVersion) error {
 	var at int64
+	var image imageColumns
 	err := row.Scan(&v.attachmentID, &v.Version, &v.SHA256, &v.Size,
-		&v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor}, &v.Actor.System, &at)
+		&v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor}, &v.Actor.System, &at,
+		&image.format, &image.width, &image.height)
 	v.At = time.Unix(at, 0).UTC()
+	v.Image = image.image()
 	return err
 }

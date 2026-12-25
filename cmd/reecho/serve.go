@@ -83,6 +83,8 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 		log.Warn("serve", "clean attachment directory failed, %v", err)
 	}
 
+	app.ReadStoredImages()
+
 	background, stopBackground := context.WithCancel(ctx)
 	defer stopBackground()
 	var tasks sync.WaitGroup

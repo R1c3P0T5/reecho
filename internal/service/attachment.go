@@ -14,6 +14,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/raster"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
@@ -46,12 +47,18 @@ type AttachmentUpload struct {
 	challengeID string
 	name        string
 	content     *blob.Upload
+	image       *raster.Image
+	// isImageUnread keeps a failed read from being stored as content that is no picture.
+	isImageUnread bool
 }
 
 // AttachmentContent is one version of an attachment. The reader closes the content.
 type AttachmentContent struct {
-	Name    string
-	At      time.Time
+	Name string
+	At   time.Time
+	// Hash is the SHA-256 of the content in hexadecimal.
+	Hash    string
+	Image   *model.AttachmentImage
 	Content io.ReadSeekCloser
 }
 
@@ -93,7 +100,21 @@ func (u *AttachmentUpload) Receive(name string, content io.Reader) (err error) {
 	if err != nil {
 		return fmt.Errorf("receive file, %w", err)
 	}
+	if u.image, err = readUploadedImage(u.content); err != nil {
+		// The next start reads it. Until then the web app shows the name.
+		u.isImageUnread = true
+		log.Warn("attachment", "read picture of upload to challenge %s failed, %v", u.challengeID, err)
+	}
 	return nil
+}
+
+func readUploadedImage(content *blob.Upload) (*raster.Image, error) {
+	file, err := content.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = file.Close() }()
+	return readImage(file, content.Size)
 }
 
 // Add makes the received file the next version of the attachment with the same source and name.
@@ -164,6 +185,11 @@ func (u *AttachmentUpload) attach(
 	})
 	if err != nil {
 		return attachment, false, err
+	}
+	if !u.isImageUnread {
+		if err := tx.SaveContentImage(hash, u.image); err != nil {
+			return attachment, false, err
+		}
 	}
 	if err := recordAttachment(tx, u.actor, challenge, source, model.EventData{
 		"attachment": id, "version": version, "name": u.name,
@@ -270,7 +296,7 @@ func (s *Service) OpenAttachment(
 			return ErrNotFound
 		}
 		stored := attachment.Versions[version-1]
-		content = AttachmentContent{Name: attachment.Name, At: stored.At}
+		content = AttachmentContent{Name: attachment.Name, At: stored.At, Hash: stored.SHA256, Image: stored.Image}
 		hash, _ = blob.ParseHash(stored.SHA256)
 		return nil
 	})
@@ -287,6 +313,20 @@ func (s *Service) OpenAttachment(
 		return content, fmt.Errorf("open content of attachment %s, %w", attachmentID, err)
 	}
 	content.Content = file
+	return content, nil
+}
+
+// OpenAttachmentImage is OpenAttachment for a picture that a browser can show. Other content is not found.
+func (s *Service) OpenAttachmentImage(
+	ctx context.Context, actor Actor, attachmentID string, version int64,
+) (AttachmentContent, error) {
+	content, err := s.OpenAttachment(ctx, actor, attachmentID, version)
+	if err != nil {
+		return content, err
+	}
+	if content.Image == nil {
+		return AttachmentContent{}, errors.Join(ErrNotFound, content.Content.Close())
+	}
 	return content, nil
 }
 
@@ -319,7 +359,7 @@ func (s *Service) removeIfUnused(tx *store.Tx, sha256 string) error {
 		return err
 	}
 	hash, _ := blob.ParseHash(sha256)
-	return s.files.Remove(hash)
+	return errors.Join(tx.DeleteContentImage(sha256), s.files.Remove(hash))
 }
 
 // CleanAttachmentDir removes the temporary files that a crash left.

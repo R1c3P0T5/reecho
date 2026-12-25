@@ -3,6 +3,8 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"image"
+	"image/png"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -92,7 +94,7 @@ func TestUploadForm(t *testing.T) {
 	for _, attachment := range challenge.Attachments {
 		names = append(names, string(attachment.Source)+" "+attachment.Name)
 	}
-	if want := "challenge libc.so, team libc.so, team notes.txt, team quo\"te%20.txt"; strings.Join(names, ", ") != want {
+	if want := "challenge libc.so, team libc.so, team quo\"te%20.txt, team shot.png"; strings.Join(names, ", ") != want {
 		t.Errorf("the challenge has the files %q, want %q", names, want)
 	}
 }
@@ -191,6 +193,63 @@ func TestDownloadIsNeverShownByBrowser(t *testing.T) {
 		if header.Get("Content-Type") != "application/octet-stream" || header.Get("X-Content-Type-Options") != "nosniff" {
 			t.Errorf("%q: a browser may show the download, %v", name, header)
 		}
+	}
+}
+
+func testPicture(t *testing.T) string {
+	t.Helper()
+	var picture strings.Builder
+	if err := png.Encode(&picture, image.NewGray(image.Rect(0, 0, 30, 20))); err != nil {
+		t.Fatal(err)
+	}
+	return picture.String()
+}
+
+func TestOnlyPictureIsShown(t *testing.T) {
+	s := newTeamServer(t)
+	path := "/api/v1" + s.ids.Replace("/attachments/{attachment}/versions/{version}/image")
+	show := func(path, etag string) *httptest.ResponseRecorder {
+		t.Helper()
+		r := httptest.NewRequest(http.MethodGet, path, nil)
+		r.AddCookie(s.member)
+		if etag != "" {
+			r.Header.Set("If-None-Match", etag)
+		}
+		response := httptest.NewRecorder()
+		s.ServeHTTP(response, r)
+		return response
+	}
+
+	shown := show(path, "")
+	if shown.Code != http.StatusOK || shown.Body.String() != testPicture(t) {
+		t.Errorf("the picture answered %d", shown.Code)
+	}
+	for name, want := range map[string]string{
+		"Content-Type": "image/png", "X-Content-Type-Options": "nosniff",
+		"Content-Security-Policy": "default-src 'none'; sandbox", "Cross-Origin-Resource-Policy": "same-origin",
+		"Content-Disposition": "attachment; filename=shot.png", "Cache-Control": "private, no-cache",
+	} {
+		if got := shown.Header().Get(name); got != want {
+			t.Errorf("%s is %q, want %q", name, got, want)
+		}
+	}
+
+	var page model.Attachment
+	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/attachments"),
+		uploadForm("page.png", "<script>alert(1)</script>", ""), &page)
+	if status := show("/api/v1/attachments/"+page.ID+"/versions/1/image", "").Code; status != http.StatusNotFound {
+		t.Errorf("a page named as a picture answered %d, want 404", status)
+	}
+
+	etag := shown.Header().Get("ETag")
+	if status := show(path, etag).Code; status != http.StatusNotModified {
+		t.Errorf("a picture that the browser has answered %d, want 304", status)
+	}
+	var member model.Account
+	s.must(t, s.member, "GET /me", "", &member)
+	s.must(t, s.captain, s.ids.Replace("DELETE /teams/{team}/members/")+member.ID, "", nil)
+	if status := show(path, etag).Code; status != http.StatusNotFound {
+		t.Errorf("after the membership, a picture that the browser has answered %d, want 404", status)
 	}
 }
 
