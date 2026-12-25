@@ -9,7 +9,8 @@ const pollMs = 10_000
 
 export function useCTFdOverview(competitionId: string, teamId: string) {
   const control = useLoaded(getCTFdOverview, competitionId)
-  const { refresh } = control
+  const { loaded, refresh } = control
+  const isConnected = loaded.state === "loaded" && Boolean(loaded.value.source)
   useMatchingTeamEvents(
     teamId,
     (event) => changesBoard(event, competitionId),
@@ -18,6 +19,7 @@ export function useCTFdOverview(competitionId: string, teamId: string) {
 
   // No event tells that a sync has ended.
   useEffect(() => {
+    if (!isConnected) return
     let timer: ReturnType<typeof setTimeout>
     let isStopped = false
     // The next poll waits for this one, so that slow answers do not discard each other.
@@ -32,7 +34,7 @@ export function useCTFdOverview(competitionId: string, teamId: string) {
       isStopped = true
       clearTimeout(timer)
     }
-  }, [refresh])
+  }, [isConnected, refresh])
 
   return control
 }
