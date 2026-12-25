@@ -1,19 +1,12 @@
-import { useRef } from "react"
-
 import { CopyButton } from "@/components/copy-button"
 import { CopyStatus } from "@/components/copy-status"
-import { useCopy } from "@/hooks/use-copy"
+import { useCopyableCode } from "@/hooks/use-copyable-code"
 import { useText } from "@/i18n/language"
 import { visibleLines } from "@/visible-text"
 
 export function CodeBlock({ code }: { code: string }) {
   const text = useText().markdown
-  const codeElement = useRef<HTMLElement>(null)
-  const { copy, outcome } = useCopy(code, () => {
-    if (codeElement.current) {
-      getSelection()?.selectAllChildren(codeElement.current)
-    }
-  })
+  const { codeElement, copy, outcome } = useCopyableCode(code)
 
   return (
     <div>
