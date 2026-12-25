@@ -4,6 +4,7 @@ import { MapCanvas } from "@/components/map-canvas"
 import { useDragScroll } from "@/hooks/use-drag-scroll"
 import { useOverflow } from "@/hooks/use-overflow"
 import { usePointing } from "@/hooks/use-pointing"
+import { useScrollToLinked } from "@/hooks/use-scroll-to-linked"
 import { useSteadyLayout } from "@/hooks/use-steady-layout"
 import { useText } from "@/i18n/language"
 import type { MapDrawing } from "@/map-drawing"
@@ -18,6 +19,7 @@ export function MapFrame({ drawing }: { drawing: MapDrawing }) {
   const isTooHigh = useOverflow(frame, "height")
   const scrolls = isTooWide || isTooHigh
   const dragScroll = useDragScroll()
+  useScrollToLinked(frame)
 
   return (
     <>
