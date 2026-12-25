@@ -74,6 +74,7 @@ async function updateNames(teamId: string, { users, competitions }: TeamNames) {
 const fileDeletionEvents = new Set<TeamEvent["type"]>([
   "attachment_deleted",
   "attachment_restored",
+  "attachment_purged",
 ])
 
 /** Some events are about many challenges and name none of them. */

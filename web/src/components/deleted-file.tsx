@@ -7,6 +7,7 @@ import { FailureMessage } from "@/components/failure-message"
 import { FileName } from "@/components/file-name"
 import { NamedSentence } from "@/components/named-sentence"
 import { PendingButton } from "@/components/pending-button"
+import { PurgeFileMenu } from "@/components/purge-file-menu"
 import {
   Tooltip,
   TooltipContent,
@@ -31,7 +32,8 @@ type Props = {
   /** The viewer has just deleted it, so its row takes the focus. */
   isNew: boolean
   onShown: () => void
-  onRestored: () => Promise<void>
+  /** After a restore or a permanent deletion. */
+  onChanged: () => Promise<void>
   onGone: (file: DeletedAttachment) => Promise<void>
 }
 
@@ -39,7 +41,7 @@ export function DeletedFile({
   file,
   isNew,
   onShown,
-  onRestored,
+  onChanged,
   onGone,
 }: Props) {
   const { id, name, deletion } = file
@@ -61,7 +63,7 @@ export function DeletedFile({
       if (!isGone(error)) throw error
       return onGone(file)
     }
-    await onRestored()
+    await onChanged()
   })
   useEffect(() => {
     if (!isNew) return
@@ -88,6 +90,12 @@ export function DeletedFile({
               pendingLabel={text.deletedItem.restoring}
               pending={pending}
               onClick={() => submit()}
+            />
+            <PurgeFileMenu
+              id={id}
+              name={name}
+              onPurged={onChanged}
+              onGone={() => onGone(file)}
             />
           </div>
         )}

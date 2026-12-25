@@ -592,7 +592,7 @@ export const zhTW: Text = {
     title: "團隊動態",
     link: "動態",
     detail:
-      "團隊、成員、邀請、API token 與比賽的變更，成員與比賽以現在的名稱顯示。題目的動態只列出檔案的刪除與還原。",
+      "團隊、成員、邀請、API token 與比賽的變更，成員與比賽以現在的名稱顯示。題目的動態只列出檔案的刪除、還原與永久刪除。",
     formerMember: "前成員",
     sentences: {
       teamCreated: "{actor} 建立了團隊 {to}",
@@ -629,6 +629,8 @@ export const zhTW: Text = {
       announcementDeleted: "{actor} 刪除了 {competition} 的公告",
       fileDeleted: "{actor} 刪除了檔案 {file}",
       fileRestored: "{actor} 還原了檔案 {file}",
+      filePurged: "{actor} 永久刪除了檔案 {file}",
+      expiredFilePurged: "{actor} 先前刪除的檔案 {file} 已永久刪除",
       ctfdConnected: "{actor} 將 {competition} 連接到 CTFd",
       ctfdConnectionChanged: "{actor} 變更了 {competition} 的 CTFd 連線",
       ctfdDisconnected: "{actor} 移除了 {competition} 的 CTFd 連線",
@@ -1042,6 +1044,8 @@ export const zhTW: Text = {
     fileAdded: "新增了檔案",
     fileDeleted: "刪除了檔案",
     fileRestored: "還原了檔案",
+    filePurged: "永久刪除了檔案",
+    expiredFilePurged: "刪除的檔案已永久刪除",
     fileVersionAdded: (version) => `新增了檔案的第 ${version} 版`,
     announcementAdded: "新增了公告",
     announcementEdited: {

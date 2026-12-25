@@ -12,6 +12,8 @@ import { visibleText } from "@/visible-text"
 
 type Props = {
   itemName: string
+  /** Of the button that opens the menu. */
+  id?: string
   children: ReactNode
   size?: "icon" | "icon-sm"
   /** Styles the trigger. */
@@ -25,6 +27,7 @@ type Props = {
 
 export function ActionsMenu({
   itemName,
+  id,
   children,
   size = "icon",
   className,
@@ -46,6 +49,7 @@ export function ActionsMenu({
       <DropdownMenuTrigger
         render={
           <Button
+            id={id}
             variant="ghost"
             size={size}
             className={className}

@@ -33,6 +33,7 @@ export type TeamEventType =
   | "attachment_added"
   | "attachment_deleted"
   | "attachment_restored"
+  | "attachment_purged"
   | "writeup_updated"
   | "writeup_author_changed"
   | "announcement_added"

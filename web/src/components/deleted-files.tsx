@@ -83,7 +83,7 @@ export function DeletedFiles({
                   file={file}
                   isNew={file.id === justDeleted}
                   onShown={keepOpen}
-                  onRestored={showChanged}
+                  onChanged={showChanged}
                   onGone={showMissed}
                 />
               ))}

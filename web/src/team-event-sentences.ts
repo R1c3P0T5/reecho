@@ -101,6 +101,11 @@ export function describeTeamEvent(
         ],
         names: { ...names, file: data.name },
       }
+    case "attachment_purged":
+      return {
+        sentences: [data.expired ? "expiredFilePurged" : "filePurged"],
+        names: { ...names, file: data.name },
+      }
     default:
       return { sentences: ["unknown"], names }
   }

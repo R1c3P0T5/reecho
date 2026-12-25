@@ -96,6 +96,10 @@ export function EventSummary({ event, claim }: Props) {
       return text.events.fileDeleted
     case "attachment_restored":
       return text.events.fileRestored
+    case "attachment_purged":
+      return data.expired
+        ? text.events.expiredFilePurged
+        : text.events.filePurged
     case "writeup_updated":
       return data.version === 1
         ? text.events.writeupAdded

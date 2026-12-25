@@ -94,6 +94,11 @@ export const attachmentsEn = {
     purgedAt: "Permanently deleted",
     restored: (name: string) => `${name} has been restored.`,
     gone: (name: string) => `${name} can no longer be restored.`,
+    purge: "Delete permanently now",
+    purging: "Deleting…",
+    purgeTitle: "Delete this file permanently?",
+    purgeConsequence:
+      "All its versions are removed for the whole team. This cannot be undone.",
   },
   downloadNamed: (name: string, version: number) =>
     `Download ${name}, version ${version}`,
