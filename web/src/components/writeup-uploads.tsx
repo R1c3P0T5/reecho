@@ -26,6 +26,7 @@ import { useWriteupImport } from "@/hooks/use-writeup-import"
 import { useText } from "@/i18n/language"
 import { insertInline } from "@/markdown-edits"
 import { onlyNamesFiles, withFreeNames } from "@/pasted-files"
+import { shortcutName } from "@/shortcut"
 import {
   addUploads,
   onUploadSent,
@@ -156,7 +157,9 @@ export function WriteupUploads({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="supporting-text text-muted-foreground">
-          {isOver ? text.attachments.dropNow.team : text.writeup.pasteHint}
+          {isOver
+            ? text.writeup.dropNow
+            : text.writeup.pasteHint(shortcutName("V"))}
         </p>
         {!isDisabled && (
           <UploadButton
