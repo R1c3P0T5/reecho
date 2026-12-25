@@ -43,7 +43,7 @@ export function Discussion({ challenge, onComment }: Props) {
         </ChallengeFieldset>
         {isWriting && (
           <CommentForm
-            subject={challenge.id}
+            challenge={challenge}
             headingsBelow={2}
             onSubmit={send}
           />

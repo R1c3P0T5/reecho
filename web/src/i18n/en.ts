@@ -912,6 +912,15 @@ export const en = {
     "Your changes were not saved: someone else changed it first.",
   moreFailures: (count: number) =>
     count === 1 ? "1 more failure" : `${count} more failures`,
+  inputKept: (place: string) =>
+    `The next time you open ${place}, it starts with what you entered.`,
+  noteKept: (place: string) =>
+    `The next time you open ${place}, it starts with your note.`,
+  showInput: "Show what you entered",
+  enteredInput: "What you entered",
+  quoted: (title: string) => `“${title}”`,
+  commentFormOf: (finding: string) => `the comment form of ${finding}`,
+  discussionForm: "the comment form of the discussion",
   challengeDeleted: "Not moved: someone else deleted this challenge.",
   stateNote: {
     hint: "The whole team can read this later. Do not put a flag in it.",

@@ -75,7 +75,8 @@ export function FindingContent({ finding, findings }: Props) {
       )}
       {openCommentForms.includes(finding.number) && (
         <CommentForm
-          subject={`${challenge.id} #${finding.number}`}
+          challenge={challenge}
+          finding={finding.number}
           headingsBelow={3}
           onSubmit={send}
         />

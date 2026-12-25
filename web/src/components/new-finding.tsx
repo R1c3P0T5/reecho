@@ -7,10 +7,11 @@ import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { FindingForm } from "@/components/finding-form"
 import { TitledDialog } from "@/components/titled-dialog"
 import { Button } from "@/components/ui/button"
-import { findingTitleId } from "@/findings"
+import { findingTitleId, listed } from "@/findings"
 import { useDraft } from "@/hooks/use-draft"
 import { useFindingControl } from "@/hooks/use-finding-control"
 import { useItemToFocus } from "@/hooks/use-item-to-focus"
+import { enteredFields, useLateReport } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -66,6 +67,9 @@ type DraftedFindingProps = {
 function DraftedFinding({ earlier, onSubmit }: DraftedFindingProps) {
   const text = useText()
   const { challenge } = useFindingControl()
+  const reportLate = useLateReport(challenge, (text) =>
+    text.inputKept(text.quoted(text.newFinding))
+  )
   const draft = useDraft<FindingDetails>(`${challenge.id} new finding`)
   return (
     <FindingForm
@@ -75,7 +79,13 @@ function DraftedFinding({ earlier, onSubmit }: DraftedFindingProps) {
       pendingLabel={text.adding}
       onChange={draft.keep}
       onSubmit={async (details) => {
-        await onSubmit(details)
+        await reportLate(onSubmit(details), (text) =>
+          enteredFields([
+            [text.findingTitle, details.title],
+            [text.findingBody, details.body],
+            [text.basedOnLabel, listed(details.based_on, text)],
+          ])
+        )
         draft.forget()
       }}
     />

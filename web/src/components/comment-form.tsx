@@ -1,7 +1,7 @@
 import { Form } from "@base-ui/react/form"
 import { useEffect, useRef } from "react"
 
-import { maxCommentBytes } from "@/api"
+import { type Challenge, maxCommentBytes } from "@/api"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { FailureMessage } from "@/components/failure-message"
 import { FormFields } from "@/components/form-fields"
@@ -9,25 +9,41 @@ import { MarkdownField } from "@/components/markdown-field"
 import { SubmitButton } from "@/components/submit-button"
 import { useDraft } from "@/hooks/use-draft"
 import { useFieldErrors } from "@/hooks/use-field-errors"
+import { useLateReport } from "@/hooks/use-late-failure"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  /** Names what the comment is on, for the draft. */
-  subject: string
+  challenge: Challenge
+  /** The number of the finding that the comment is on, if not on the challenge itself. */
+  finding?: number
   /** The level of the heading that the comment belongs to. */
   headingsBelow: number
   onSubmit: (text: string) => Promise<void>
 }
 
 /** Takes the focus when it appears. */
-export function CommentForm({ subject, headingsBelow, onSubmit }: Props) {
+export function CommentForm({
+  challenge,
+  finding,
+  headingsBelow,
+  onSubmit,
+}: Props) {
   const text = useText()
   const form = useRef<HTMLFormElement>(null)
-  const draft = useDraft<{ text: string }>(subject)
+  const draft = useDraft<{ text: string }>(
+    finding ? `${challenge.id} #${finding}` : challenge.id
+  )
+  const reportLate = useLateReport(challenge, (text) =>
+    text.inputKept(
+      finding ? text.commentFormOf(`#${finding}`) : text.discussionForm
+    )
+  )
   const { submit, failure, pending } = useSubmit<{ text: string }>(
     async (values) => {
-      await onSubmit(values.text)
+      await reportLate(onSubmit(values.text), (text) => [
+        { label: text.yourComment, value: values.text },
+      ])
       draft.forget()
     }
   )

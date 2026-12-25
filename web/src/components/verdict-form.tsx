@@ -1,4 +1,5 @@
 import { Form } from "@base-ui/react/form"
+import { useRef } from "react"
 
 import type { CloseReason, Finding, VerdictDetails } from "@/api"
 import { CloseReasonFields } from "@/components/close-reason-fields"
@@ -8,6 +9,8 @@ import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { useDraft } from "@/hooks/use-draft"
 import { useFieldErrors } from "@/hooks/use-field-errors"
+import { useFindingControl } from "@/hooks/use-finding-control"
+import { enteredFields, useLateReport } from "@/hooks/use-late-failure"
 import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
 import { type Judgement, statusAfter } from "@/judgements"
@@ -22,6 +25,7 @@ type Props = {
   /** Names the decision, for the draft of its note. */
   subject: string
   judgement: Judgement
+  finding: Finding
   /** The findings that this one can be a duplicate of. */
   originals: Finding[]
   onSubmit: (verdict: VerdictDetails) => Promise<void>
@@ -29,21 +33,39 @@ type Props = {
 
 export function VerdictForm({
   subject,
+  finding,
   judgement,
   originals,
   onSubmit,
 }: Props) {
   const text = useText()
   const draft = useDraft<{ note: string }>(subject)
+  const enteredNote = useRef(draft.initial.note ?? "")
+  const { challenge } = useFindingControl()
+  const reportLate = useLateReport(challenge, (text) =>
+    enteredNote.current.trim()
+      ? text.noteKept(
+          text.quoted(text.judgements[judgement].title(`#${finding.number}`))
+        )
+      : undefined
+  )
   const { label, missing, action } = text.judgements[judgement]
   const { submit, failure, pending } = useSubmit<Values>(
     async ({ note, reason, duplicate_of }) => {
-      await onSubmit({
-        status: statusAfter[judgement],
-        reason,
-        duplicate_of: duplicate_of ? Number(duplicate_of) : undefined,
-        note: oneLine(note),
-      })
+      await reportLate(
+        onSubmit({
+          status: statusAfter[judgement],
+          reason,
+          duplicate_of: duplicate_of ? Number(duplicate_of) : undefined,
+          note: oneLine(note),
+        }),
+        (text) =>
+          enteredFields([
+            [text.closeReason, reason && text.closeReasons[reason]],
+            [text.original, duplicate_of && `#${duplicate_of}`],
+            [text.judgements[judgement].label, note],
+          ])
+      )
       draft.forget()
     }
   )
@@ -65,7 +87,10 @@ export function VerdictForm({
           hint={text.stateNote.hint}
           missing={missing}
           defaultValue={draft.initial.note}
-          onChange={(note) => draft.keep({ note })}
+          onChange={(note) => {
+            enteredNote.current = note
+            draft.keep({ note })
+          }}
         />
       </FormFields>
       {failure &&
