@@ -90,6 +90,10 @@ export const zhTW: Text = {
       "同步期間連線被更改，因此沒有採用這次的結果，請再同步一次。",
     ctfd_source_replaced:
       "尚未儲存：你停留在此頁時，連線被更改了。請看上方的說明後再儲存一次。",
+    managed_by_ctfd:
+      "這道題目現在由 CTFd 管理，內容以 CTFd 為準，無法在這裡編輯。",
+    managed_challenge_not_deletable:
+      "這道題目現在由 CTFd 管理，無法刪除。請改為關閉。",
     server_key_missing:
       "伺服器缺少保護憑證的金鑰。請系統管理員還原資料目錄中的 server.key。",
     already_managed_by_ctfd: "這一題已由 CTFd 管理，請重新整理頁面。",
@@ -240,6 +244,11 @@ export const zhTW: Text = {
   edit: "編輯",
   actionsFor: (name) => `${name} 的操作`,
   ctfd: {
+    origin: {
+      from: "來自 CTFd",
+      locked: "CTFd 上尚未解鎖",
+      missing: "CTFd 上已看不到",
+    },
     title: "CTFd 連線",
     none: {
       title: "這場比賽還沒有連接 CTFd。",

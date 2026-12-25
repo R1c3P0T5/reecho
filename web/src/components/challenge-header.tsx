@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router"
 import type { Challenge, ChallengeState, FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
 import { Assignees } from "@/components/assignees"
+import { CTFdOrigin } from "@/components/ctfd-origin"
 import { LinkedNote } from "@/components/linked-note"
 import { PageHeading } from "@/components/page-heading"
 import { StateMenu } from "@/components/state-menu"
@@ -57,6 +58,9 @@ export function ChallengeHeader({
         {category && <UntrustedText>{category}</UntrustedText>}
         {points !== null && (
           <span className="tabular-nums">{text.pointCount(points)}</span>
+        )}
+        {challenge.managed_by === "ctfd" && (
+          <CTFdOrigin challenge={challenge} />
         )}
         <Assignees
           assignees={challenge.assignees}

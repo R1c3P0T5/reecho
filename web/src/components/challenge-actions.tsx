@@ -14,20 +14,25 @@ export function ChallengeActions({ challenge }: { challenge: FullChallenge }) {
   const { isCaptain } = useViewer()
   const [deleting, setDeleting] = useState(false)
 
-  if (!isCaptain && !acceptsWork(challenge)) return null
+  const canDelete = isCaptain && challenge.managed_by !== "ctfd"
+  const hasActions = canDelete || acceptsWork(challenge)
+  // An open dialog stays when a link happens meanwhile, to show why the server refuses.
+  if (!hasActions && !deleting) return null
   return (
     <>
-      <ActionsMenu itemName={challenge.name}>
-        <ClaimActions challenge={challenge} />
-        {isCaptain && (
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => setDeleting(true)}
-          >
-            {text.delete}
-          </DropdownMenuItem>
-        )}
-      </ActionsMenu>
+      {hasActions && (
+        <ActionsMenu itemName={challenge.name}>
+          <ClaimActions challenge={challenge} />
+          {canDelete && (
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setDeleting(true)}
+            >
+              {text.delete}
+            </DropdownMenuItem>
+          )}
+        </ActionsMenu>
+      )}
       <DeleteChallenge
         challenge={challenge}
         open={deleting}

@@ -222,8 +222,14 @@ export type Challenge = {
   state_note: string
   /** IDs of members. */
   assignees: string[]
+  /** CTFd owns the name, category, points and text of a challenge that it manages. */
+  managed_by: "team" | "ctfd"
   /** Null for a challenge that the team manages. */
   ctfd_id: number | null
+  /** CTFd shows no more than the name until the prerequisites are solved. */
+  locked: boolean
+  /** Since when CTFd no longer lists the challenge. */
+  missing_on_ctfd_since: string | null
   solved_on_ctfd: boolean
   /** The page of a challenge has the ended ones too, the board only those that run. */
   claims: Claim[]
