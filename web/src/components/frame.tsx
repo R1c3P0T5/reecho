@@ -23,8 +23,11 @@ type Props = {
 export function Frame({ user, onLeave, navigation, children }: Props) {
   const { key } = useLocation()
   const isNavigating = useNavigation().state !== "idle"
-  // Keyed by location, so that every navigation closes the menu.
   const [menuOpenAt, setMenuOpenAt] = useState<string>()
+  // Forgets it at every navigation, so that Back does not open the menu again.
+  if (menuOpenAt !== undefined && (menuOpenAt !== key || isNavigating)) {
+    setMenuOpenAt(undefined)
+  }
   const { logOut, failure, dismiss } = useLogOut(onLeave)
 
   const accountMenu = (
@@ -42,7 +45,7 @@ export function Frame({ user, onLeave, navigation, children }: Props) {
       <div className="md:flex xl:w-screen">
         <Sidebar navigation={navigation} accountMenu={accountMenu} />
         <TopBar
-          menuOpen={menuOpenAt === key && !isNavigating}
+          menuOpen={menuOpenAt !== undefined}
           onMenuOpenChange={(open) => setMenuOpenAt(open ? key : undefined)}
           navigation={navigation}
           accountMenu={accountMenu}
