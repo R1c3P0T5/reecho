@@ -191,6 +191,30 @@ A file with a `version` there downloads from `/api/v1/attachments/{attachment}/v
 A finding that is not closed has `before_update` when the description or files changed after it was added.
 A confirmation after the change clears the mark, so a confirmed finding is reopened and confirmed again.
 
+### Notifications
+
+`GET /api/v1/me/notifications` lists the notifications of the logged-in user from every team, newest first, with the number of unread ones.
+A user gets one when
+
+- someone assigns the user to a challenge or judges a flag of the user,
+- a comment has `@name` with the login name of the user outside code,
+- a challenge that the user takes part in becomes `stuck`, `review`, `solved` or `closed`, or is opened again from the last two,
+- its description, connection, hints or files from the organizers change, or the team unlocks a hint of it,
+- CTFd uses its ID for another challenge, so it stays on the board as a challenge of the team, or
+- a sync with CTFd adds challenges to a competition of the team.
+
+Those who are assigned to a challenge, or have a claim, finding, comment or flag there, take part in it, also through their agents.
+One operation gives a user at most one notification about a challenge, and none about what the user did, but what an agent of the user did counts.
+A comment can mention at most 10 members.
+
+`PUT /api/v1/me/notifications/NUMBER/read` marks one as read, and `PUT /api/v1/me/notifications/read` with `{"up_to": NUMBER}` that one and all before it.
+In `/api/v1/teams/TEAM_ID/stream`, an event that the reader got a notification for has its number in `notification`.
+A newer notification about the state of a challenge replaces the unread one before it, and so does one about a change by the organizers.
+So does a mention by an agent, among those by the same agent on the same challenge.
+The server keeps the newest 500 of a user in a team.
+Leaving a team deletes the notifications from it.
+An agent cannot read notifications.
+
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
