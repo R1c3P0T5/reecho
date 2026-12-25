@@ -1,5 +1,6 @@
 import { Autocomplete } from "@base-ui/react/autocomplete"
 
+import { suggestedCategories } from "@/categories"
 import { FormField } from "@/components/form-field"
 import {
   ComboboxContent,
@@ -13,14 +14,14 @@ import { useText } from "@/i18n/language"
 
 type Props = { categories: string[]; defaultValue?: string }
 
-/** Offers the known categories and takes a new one. */
+/** Offers categories and takes a new one. */
 export function CategoryField({ categories, defaultValue }: Props) {
   const text = useText()
   return (
     <FormField name="category" label={text.category}>
       {/* Combobox.Root would refuse text that is not in the list. */}
       <Autocomplete.Root
-        items={categories}
+        items={suggestedCategories(categories)}
         defaultValue={defaultValue}
         openOnInputClick
       >
@@ -31,9 +32,7 @@ export function CategoryField({ categories, defaultValue }: Props) {
           spellCheck={false}
           className="h-9 max-md:h-10"
         >
-          {categories.length > 0 && (
-            <ComboboxTrigger className="flex items-center justify-center self-stretch pl-2" />
-          )}
+          <ComboboxTrigger className="flex items-center justify-center self-stretch pl-2" />
         </ComboboxInput>
         <ComboboxContent className="data-empty:hidden">
           <ComboboxList className="[scrollbar-width:thin]">
