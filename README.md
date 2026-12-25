@@ -180,7 +180,7 @@ A change of the points does not.
 `GET /api/v1/challenges/{challenge}/versions` lists who changed which of them and when, newest first, in pages with `before` and `limit`.
 `GET /api/v1/challenges/{challenge}/versions/{version}` reads the texts and files of a version.
 A file with a `version` there downloads from `/api/v1/attachments/{attachment}/versions/{version}`, also after CTFd no longer lists it.
-A finding that is not closed has `before_update` when the description, connection, hints or files changed after it was added.
+A finding that is not closed has `before_update` when the description or files changed after it was added.
 
 ### Agents
 

@@ -340,7 +340,7 @@ export type Finding = FindingDetails & {
   comments: Comment[]
   /** The version of the challenge that it was written for. */
   challenge_version: number
-  /** The description, connection, hints or files of the challenge have changed since. */
+  /** The description or files of the challenge have changed since. */
   before_update: boolean
   /** It was confirmed once and is not any more. */
   overturned: boolean
@@ -420,7 +420,7 @@ export type FullChallenge = Challenge & {
   writeup: WriteupVersion | null
   /** Changes with every field that an edit can change, except the points. */
   version: number
-  /** The last version that changed the description, connection, hints or files, 1 when none did. */
+  /** The last version that changed the description or files, 1 when none did. */
   content_version: number
   /** Null when none did. */
   content_updated_at: string | null
