@@ -102,7 +102,8 @@ func (t tools) addFindings(server *mcp.Server) {
 		Name: "add_finding",
 		Description: "Tell the team what you learned about a challenge. Use it for each result as soon as you have it, " +
 			"and one finding for each result. When you reproduced a finding that is there already, confirm it with update_finding instead. " +
-			"When something does not work, add it and close it as dead_end with update_finding.",
+			"When something does not work, add it and close it as dead_end with update_finding. " +
+			"When you have no claim on the challenge, this makes one.",
 		Annotations: adds,
 	}, t.addFinding)
 	addTool(t, server, mcp.Tool{

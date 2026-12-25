@@ -16,7 +16,7 @@ type claimWorkInput struct {
 	Challenge string         `json:"challenge" jsonschema:"The ID of the challenge"`
 	Note      *string        `json:"note,omitempty" jsonschema:"One line on what you are about to try. When absent, a renewed claim keeps its note, unless its finding changes. Never a flag"`
 	Finding   claimedFinding `json:"finding,omitzero" jsonschema:"The number of the finding that you follow up, null for the whole challenge. When absent, a renewed claim keeps its finding"`
-	Minutes   *int64         `json:"minutes,omitempty" jsonschema:"The time until the claim expires, from 5 to 240. When absent, 30 or what the renewed claim has"`
+	Minutes   *int64         `json:"minutes,omitempty" jsonschema:"Only for a long run without writes: how long this claim lasts without one. When absent, what the claim was given, or else the time of the team"`
 }
 
 // claimedFinding tells null, the challenge as a whole, from an absent finding.
@@ -66,16 +66,18 @@ func (c releasedClaim) challengeID() string { return c.challenge }
 func (t tools) addClaims(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
 		Name: "claim_work",
-		Description: "Tell the team that you work on a challenge, before you start. An open challenge moves to doing. " +
-			"Call it again to renew the claim: each write on the challenge renews it too. " +
+		Description: "Tell the team that you start to work on a challenge. Its ID is enough. " +
+			"Each write on the challenge renews the claim, so do not call this again for that. " +
+			"The claim ends by itself at expires_at. " +
 			"When you move it to another finding, give a new note, because the old one is cleared. " +
 			"The result lists what others work on and what does not work. " +
 			"When a result has challenge_state, the challenge is solved or closed and its claims have ended: the work can stop.",
 		Annotations: changes,
 	}, t.claimWork)
 	addTool(t, server, mcp.Tool{
-		Name:        "release_claim",
-		Description: "End your claim when you stop the work, whether it succeeded or not. Report what you learned with add_finding first.",
+		Name: "release_claim",
+		Description: "End your claim when you stop before the challenge is finished. " +
+			"Report what you learned with add_finding first, because a later finding claims the challenge again.",
 		Annotations: repeatableChanges,
 	}, t.releaseClaim)
 }
