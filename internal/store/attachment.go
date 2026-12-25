@@ -183,12 +183,34 @@ func (t *Tx) Content() (hashes []string, err error) {
 // ReleasedContent returns what the attachments and pictures held that this transaction deleted. Other attachments can still hold it.
 func (t *Tx) ReleasedContent() []string { return t.releasedContent }
 
+// release lists the content with the deletion of its rows, so that a start removes what this run does not.
+func (t *Tx) release(hashes []string) error {
+	t.releasedContent = append(t.releasedContent, hashes...)
+	for _, hash := range hashes {
+		if err := t.exec("INSERT OR IGNORE INTO released_content (sha256) VALUES (?)", hash); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ListedContent returns the released content that may still have a file.
+func (t *Tx) ListedContent() ([]string, error) {
+	return list(t, scanString, "SELECT sha256 FROM released_content")
+}
+
+func (t *Tx) UnlistContent(sha256 string) error {
+	return t.exec("DELETE FROM released_content WHERE sha256 = ?", sha256)
+}
+
 // releaseContent takes a condition on the challenge h.
 func (t *Tx) releaseContent(condition, id string) error {
 	hashes, err := list(t, scanString, "SELECT DISTINCT v.sha256 FROM "+storedContent+` v
 		JOIN challenges h ON h.id = v.challenge_id WHERE `+condition, id)
-	t.releasedContent = append(t.releasedContent, hashes...)
-	return err
+	if err != nil {
+		return err
+	}
+	return t.release(hashes)
 }
 
 func scanString(row scanner, value *string) error { return row.Scan(value) }

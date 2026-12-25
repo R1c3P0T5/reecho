@@ -12,7 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/ctfd/ctfdtest"
+	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
 // pictureHost answers /picture.png with a picture and every other path with 404.
@@ -32,6 +34,35 @@ func (h *pictureHost) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = png.Encode(w, image.NewGray(image.Rect(0, 0, 30, 20)))
+}
+
+// A sync dropped the picture of a challenge and the server ended before it removed the file.
+func TestStartRemovesDroppedPicture(t *testing.T) {
+	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "Old", Description: "![](/files/picture.png)"})
+	host := &pictureHost{requests: map[string]int{}, credentials: map[string]string{}}
+	s.ctfd.Override(func(w http.ResponseWriter, r *http.Request) bool {
+		if r.URL.Path != "/files/picture.png" {
+			return false
+		}
+		host.ServeHTTP(w, r)
+		return true
+	})
+	s.sync(t)
+	challenge := s.challenge(t, "Old")
+	s.removals.Wait()
+	// Without s.write, nothing removes the file of this deletion.
+	err := s.store.Write(t.Context(), func(tx *store.Tx) error { return tx.DeletePictures(challenge.ID) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CleanAttachmentDir(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	s.removals.Wait()
+	left, _, err := s.Service.files.Unused(func(blob.Hash) bool { return false })
+	if err != nil || left != 0 {
+		t.Errorf("the directory holds %d files, %v", left, err)
+	}
 }
 
 func TestSyncFetchesPictures(t *testing.T) {

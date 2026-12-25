@@ -25,6 +25,7 @@ const (
 var (
 	ErrTooLarge = errors.New("the content is larger than the limit")
 	ErrDamaged  = errors.New("the content does not have its hash")
+	ErrHeld     = errors.New("an upload holds the content")
 )
 
 type Hash [sha256.Size]byte
@@ -236,12 +237,12 @@ func Check(dir string, hash Hash, out io.Writer) (size int64, err error) {
 }
 
 // Remove takes the content away at once and deletes its file in the background.
-// It does nothing while an upload of CommitAll holds the content, whose owner then removes what no row names.
+// It returns ErrHeld while an upload of CommitAll holds the content, whose owner then removes what no row names.
 func (s *Store) Remove(hash Hash) error {
 	s.holding.Lock()
 	defer s.holding.Unlock()
 	if s.held[hash] > 0 {
-		return nil
+		return ErrHeld
 	}
 	err := s.remove(s.path(hash))
 	if errors.Is(err, fs.ErrNotExist) {
@@ -267,6 +268,9 @@ func (s *Store) remove(path string) error {
 	})
 	return nil
 }
+
+// Sync makes the removals so far last through a crash.
+func (s *Store) Sync() error { return SyncDir(s.dir) }
 
 // RemoveTemporary removes what a crash left of uploads and removals. No upload may run meanwhile.
 func (s *Store) RemoveTemporary() error {

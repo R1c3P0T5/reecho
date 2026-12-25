@@ -356,38 +356,69 @@ func (s *Service) removeUnusedContent(ctx context.Context, hashes []string) {
 		return
 	}
 	s.removals.Go(func() {
-		// The write lock keeps every upload from adding a row for content that is being removed.
-		for some := range slices.Chunk(hashes, maxRemovalsPerWrite) {
-			err := s.store.Write(context.WithoutCancel(ctx), func(tx *store.Tx) error {
-				var failures []error
-				for _, hash := range some {
-					failures = append(failures, s.removeIfUnused(tx, hash))
-				}
-				return errors.Join(failures...)
-			})
-			if err != nil {
-				log.Warn("attachment", "remove unused content failed, %v", err)
-			}
+		if err := s.removeContent(context.WithoutCancel(ctx), hashes); err != nil {
+			log.Warn("attachment", "remove unused content failed, %v", err)
 		}
 	})
 }
 
-func (s *Service) removeIfUnused(tx *store.Tx, sha256 string) error {
-	used, err := tx.HasContent(sha256)
-	if err != nil || used {
-		return err
+func (s *Service) removeContent(ctx context.Context, hashes []string) error {
+	var failures []error
+	// The write lock keeps every upload from adding a row for content that is being removed.
+	for some := range slices.Chunk(hashes, maxRemovalsPerWrite) {
+		failures = append(failures, s.store.Write(ctx, func(tx *store.Tx) error {
+			var failures []error
+			for _, hash := range some {
+				failures = append(failures, s.removeIfUnused(tx, hash))
+			}
+			// The files must be gone on disk before the list forgets them.
+			return errors.Join(append(failures, s.files.Sync())...)
+		}))
 	}
-	hash, _ := blob.ParseHash(sha256)
-	return errors.Join(tx.DeleteContentImage(sha256), s.files.Remove(hash))
+	return errors.Join(failures...)
 }
 
-// CleanAttachmentDir removes the temporary files that a crash left.
+func (s *Service) removeIfUnused(tx *store.Tx, sha256 string) error {
+	used, err := tx.HasContent(sha256)
+	if err != nil {
+		return err
+	}
+	if !used {
+		if err := tx.DeleteContentImage(sha256); err != nil {
+			return err
+		}
+		hash, _ := blob.ParseHash(sha256)
+		err := s.files.Remove(hash)
+		// It stays listed, so that a start removes it if the holder never does.
+		if errors.Is(err, blob.ErrHeld) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return tx.UnlistContent(sha256)
+}
+
+// CleanAttachmentDir removes the temporary files that a crash left, and released content that still has its file.
 // Only the server may call it, at its start, because it takes a running upload for one that did not end.
-// Content that the database does not name stays, because the database can be the wrong one.
+// Other content that the database does not name stays, because the database can be the wrong one.
 // It also logs when the disk has too little space for files.
 func (s *Service) CleanAttachmentDir(ctx context.Context) error {
 	defer s.files.HasSpace()
-	return errors.Join(s.files.RemoveTemporary(), s.reportUnusedContent(ctx))
+	return errors.Join(s.files.RemoveTemporary(), s.removeListedContent(ctx), s.reportUnusedContent(ctx))
+}
+
+func (s *Service) removeListedContent(ctx context.Context) error {
+	var hashes []string
+	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
+		hashes, err = tx.ListedContent()
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	return s.removeContent(ctx, hashes)
 }
 
 func (s *Service) reportUnusedContent(ctx context.Context) error {
