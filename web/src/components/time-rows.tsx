@@ -75,8 +75,9 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
             <div ref={plot} className="overflow-hidden">
               {width > 0 && <TimeAxis isNow={isNow} />}
             </div>
+            {/* Also without a width, as the rows set the columns that the width depends on. */}
             <ul className="contents *:col-span-full *:grid *:grid-cols-subgrid *:border-input/70 *:border-t">
-              {width > 0 && children}
+              {children}
             </ul>
           </div>
         </TimeScaleContext>
