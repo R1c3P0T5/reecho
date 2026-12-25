@@ -1,13 +1,16 @@
+import { useId } from "react"
+
 import { ConnectionLine } from "@/components/connection-line"
-import { TitledSection } from "@/components/titled-section"
 import { useText } from "@/i18n/language"
 
 export function Connection({ connection }: { connection: string }) {
+  const headingId = useId()
   return (
-    <TitledSection title={useText().connection}>
-      <div className="pt-1">
-        <ConnectionLine connection={connection} />
-      </div>
-    </TitledSection>
+    <section aria-labelledby={headingId} className="rounded-md bg-card px-3">
+      <h2 id={headingId} className="sr-only">
+        {useText().connection}
+      </h2>
+      <ConnectionLine connection={connection} />
+    </section>
   )
 }

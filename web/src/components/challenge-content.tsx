@@ -8,10 +8,11 @@ import { ChallengeProgress } from "@/components/challenge-progress"
 import { ChallengeTabs } from "@/components/challenge-tabs"
 import { ClaimControls } from "@/components/claim-controls"
 import { FlagControls } from "@/components/flag-controls"
-import { MaterialProperties } from "@/components/material-properties"
+import { Flags } from "@/components/flags"
 import { PageContent } from "@/components/page-content"
 import { PropertyFold } from "@/components/property-fold"
 import { RefreshFailure } from "@/components/refresh-failure"
+import { TeamFiles } from "@/components/team-files"
 import { WorkProperties } from "@/components/work-properties"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import {
@@ -85,10 +86,13 @@ export function ChallengeContent({ challenge, control }: Props) {
                 <aside className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
                   <WorkProperties challenge={challenge} control={control} />
                   <PropertyFold>
-                    <MaterialProperties
-                      challenge={challenge}
-                      onUploaded={control.refresh}
-                    />
+                    <div className="flex min-w-0 flex-col gap-8">
+                      <Flags challenge={challenge} />
+                      <TeamFiles
+                        challenge={challenge}
+                        onUploaded={control.refresh}
+                      />
+                    </div>
                   </PropertyFold>
                 </aside>
                 <div className="flex min-w-0 flex-col gap-8 xl:col-start-1 xl:row-start-2">

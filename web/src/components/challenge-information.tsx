@@ -1,4 +1,4 @@
-import { PencilIcon } from "lucide-react"
+import { PencilIcon, PlusIcon } from "lucide-react"
 import { useId, useState } from "react"
 import { useLocation } from "react-router"
 
@@ -12,8 +12,10 @@ import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { ChallengeHints } from "@/components/challenge-hints"
 import { ChallengeVersions } from "@/components/challenge-versions"
+import { Connection } from "@/components/connection"
 import { EditChallenge } from "@/components/edit-challenge"
 import { InPlaceForm } from "@/components/in-place-form"
+import { OrganizerFiles } from "@/components/organizer-files"
 import { OrganizerText } from "@/components/organizer-text"
 import { Button } from "@/components/ui/button"
 import { UnseenUpdate } from "@/components/unseen-update"
@@ -23,7 +25,7 @@ import { useText } from "@/i18n/language"
 
 type Props = { challenge: FullChallenge; control: ChallengeControl }
 
-/** What the organizers say about a challenge, and the form that changes it in its place. */
+/** What the organizers say about a challenge, and the forms that change it in place. */
 export function ChallengeInformation({ challenge, control }: Props) {
   const text = useText()
   const location = useLocation()
@@ -33,25 +35,22 @@ export function ChallengeInformation({ challenge, control }: Props) {
   /** What the open form changes. It stays when a link to CTFd happens meanwhile, so that the input is not lost. */
   const [form, setForm] = useState<"details" | "files">()
   const close = () => setForm(undefined)
+  const isFromCTFd = challenge.managed_by === "ctfd"
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <BackLink to={boardAddress(competition, location)}>{text.board}</BackLink>
-      {form ? (
+      {form === "details" ? (
         <InPlaceForm
           label={text.editChallenge}
           onClose={close}
           elementToFocus={() => document.getElementById(editId)}
         >
-          {form === "files" ? (
-            <AddOrganizerFiles challenge={challenge} onDone={close} />
-          ) : (
-            <EditChallenge
-              challenge={challenge}
-              categories={categoriesOf(control.otherChallenges)}
-              onSave={control.edit}
-              onDone={close}
-            />
-          )}
+          <EditChallenge
+            challenge={challenge}
+            categories={categoriesOf(control.otherChallenges)}
+            onSave={control.edit}
+            onDone={close}
+          />
         </InPlaceForm>
       ) : (
         <ChallengeFieldset>
@@ -59,42 +58,61 @@ export function ChallengeInformation({ challenge, control }: Props) {
             challenge={challenge}
             actions={<ChallengeActions challenge={challenge} />}
             editButton={
-              <Button
-                id={editId}
-                variant="ghost"
-                className="-mx-2.5"
-                onClick={() =>
-                  setForm(challenge.managed_by === "ctfd" ? "files" : "details")
-                }
-              >
-                <PencilIcon data-icon="inline-start" />
-                {text.edit}
-              </Button>
+              // The open form takes its place.
+              form !== "files" && (
+                <Button
+                  id={editId}
+                  variant="ghost"
+                  className="-mx-2.5"
+                  onClick={() => setForm(isFromCTFd ? "files" : "details")}
+                >
+                  {isFromCTFd ? (
+                    <PlusIcon data-icon="inline-start" />
+                  ) : (
+                    <PencilIcon data-icon="inline-start" />
+                  )}
+                  {isFromCTFd ? text.attachments.addFiles : text.edit}
+                </Button>
+              )
             }
             versionsButton={<ChallengeVersions challenge={challenge} />}
           />
         </ChallengeFieldset>
       )}
       <UnseenUpdate challenge={challenge} />
-      {!form && (
+      {form !== "details" && challenge.description && (
         <section aria-labelledby={descriptionId}>
           <h2 id={descriptionId} className="sr-only">
             {text.description}
           </h2>
-          {challenge.description ? (
-            <OrganizerText
-              challenge={challenge}
-              name={text.description}
-              headingsBelow={2}
-            >
-              {challenge.description}
-            </OrganizerText>
-          ) : (
-            <p className="text-muted-foreground">{text.noDescription}</p>
-          )}
+          <OrganizerText
+            challenge={challenge}
+            name={text.description}
+            headingsBelow={2}
+          >
+            {challenge.description}
+          </OrganizerText>
         </section>
       )}
       {challenge.hints.length > 0 && <ChallengeHints challenge={challenge} />}
+      {form !== "details" && challenge.connection && (
+        <Connection connection={challenge.connection} />
+      )}
+      {form === "files" && (
+        <InPlaceForm
+          label={text.attachments.addFiles}
+          onClose={close}
+          elementToFocus={() => document.getElementById(editId)}
+        >
+          <AddOrganizerFiles challenge={challenge} onDone={close} />
+        </InPlaceForm>
+      )}
+      <OrganizerFiles
+        challenge={challenge}
+        onUploaded={control.refresh}
+        // An open form lists them itself.
+        hidesFiles={form !== undefined}
+      />
     </div>
   )
 }
