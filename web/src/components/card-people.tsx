@@ -2,7 +2,7 @@ import { UserXIcon } from "lucide-react"
 
 import { isUser } from "@/actors"
 import type { Challenge, Claim } from "@/api"
-import { activeClaims, isUnclaimed } from "@/claims"
+import { activeClaims } from "@/claims"
 import { ClaimActor } from "@/components/claim-actor"
 import { Button } from "@/components/ui/button"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -48,7 +48,8 @@ export function CardPeople({ challenge }: { challenge: Challenge }) {
       {claims.length > maxShown && (
         <p>{text.moreWorking(claims.length - maxShown)}</p>
       )}
-      {isUnclaimed(challenge, now) && (
+      {/* An open card tells its earlier work instead. */}
+      {challenge.state === "stuck" && claims.length === 0 && (
         <p className="flex items-center gap-1.5 text-foreground">
           <UserXIcon className="size-3 shrink-0" aria-hidden="true" />
           {text.unclaimed}
