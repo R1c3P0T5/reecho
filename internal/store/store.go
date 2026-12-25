@@ -16,6 +16,7 @@ import (
 	sqlite3 "modernc.org/sqlite/lib"
 
 	"github.com/R1c3P0T5/reecho/internal/log"
+	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
 const maxReaders = 8
@@ -39,8 +40,8 @@ type Tx struct {
 	ctx context.Context
 	tx  *sql.Tx
 	now time.Time
-	// teamsWithEvents are signaled after the commit.
-	teamsWithEvents []string
+	// The teams of the added events are signaled after the commit.
+	addedEvents     []model.Event
 	releasedContent []string
 	revokedAgents   []string
 }
@@ -107,14 +108,14 @@ func (s *Store) Read(ctx context.Context, fn func(*Tx) error) error {
 }
 
 func (s *Store) Write(ctx context.Context, fn func(*Tx) error) error {
-	var changed []string
+	var added []model.Event
 	err := transact(ctx, s.write, s.Now, func(tx *Tx) error {
 		err := fn(tx)
-		changed = tx.teamsWithEvents
+		added = tx.addedEvents
 		return err
 	})
 	if err == nil {
-		s.watchers.signal(changed)
+		s.watchers.signal(added)
 	}
 	return s.explainFullDisk(err)
 }
