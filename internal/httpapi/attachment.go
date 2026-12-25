@@ -106,6 +106,13 @@ func (v v1) registerAttachments(api huma.API) {
 }
 
 func (v v1) uploadAttachment(_ context.Context, input *uploadAttachmentInput) (*huma.StreamResponse, error) {
+	return v.receiveUpload(func(r *http.Request, body *uploadBody) (any, bool, error) {
+		return v.addUploadedFile(r, body, input.ChallengeID)
+	}), nil
+}
+
+// receiveUpload answers with the result of receive, and with 201 when it added something.
+func (v v1) receiveUpload(receive func(*http.Request, *uploadBody) (result any, added bool, err error)) *huma.StreamResponse {
 	return &huma.StreamResponse{Body: func(ctx huma.Context) {
 		r, w := humachi.Unwrap(ctx)
 		body := &uploadBody{
@@ -119,7 +126,7 @@ func (v v1) uploadAttachment(_ context.Context, input *uploadAttachmentInput) (*
 		defer body.deadline.limitOnStop(v.stopping)()
 		// net/http reads the rest of a refused upload before it answers.
 		defer body.deadline.endWithin(transferStopTimeout)
-		attachment, added, err := v.addUploadedFile(r, body, input.ChallengeID)
+		result, added, err := receive(r, body)
 		if err != nil {
 			writeError(w, body.errorResponse(r, err))
 			return
@@ -128,8 +135,8 @@ func (v v1) uploadAttachment(_ context.Context, input *uploadAttachmentInput) (*
 		if added {
 			w.WriteHeader(http.StatusCreated)
 		}
-		_ = json.NewEncoder(w).Encode(attachment)
-	}}, nil
+		_ = json.NewEncoder(w).Encode(result)
+	}}
 }
 
 // addUploadedFile reads the whole form before it adds the file, because the source can follow the file.
@@ -162,7 +169,7 @@ func (v v1) addUploadedFile(
 		read[field] = true
 		switch field {
 		case "file":
-			err = upload.Receive(browserEscapes.Replace(part.FileName()), body.contentOf(part))
+			err = upload.Receive(browserEscapes.Replace(part.FileName()), body.contentFrom(part))
 			// Writing the content to disk can outlast the deadline of the last read.
 			body.deadline.extend()
 		case "source":
@@ -222,11 +229,11 @@ func (b *uploadBody) Read(buffer []byte) (int, error) {
 	return b.record(n, err)
 }
 
-// contentOf extends the deadline only for the content of the file. The rest of the form keeps the read timeout of the server.
-func (b *uploadBody) contentOf(part *multipart.Part) io.Reader {
+// contentFrom extends the deadline only for the content of the file. The rest of a form keeps the read timeout of the server.
+func (b *uploadBody) contentFrom(source io.Reader) io.Reader {
 	return readerFunc(func(buffer []byte) (int, error) {
 		b.deadline.extend()
-		return b.record(part.Read(buffer))
+		return b.record(source.Read(buffer))
 	})
 }
 
