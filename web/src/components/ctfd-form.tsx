@@ -75,7 +75,10 @@ export function CTFdForm({ source, onSubmit, onCancel }: Props) {
     const address = String(entered ?? "").trim()
     if (!address) return form.addressMissing
     // Refused here, a typing error does not cost the credential.
-    return webAddress(address) ? null : text.errors.invalid_ctfd_url
+    const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(address)
+      ? address
+      : `https://${address}`
+    return webAddress(withScheme) ? null : text.errors.invalid_ctfd_url
   }
 
   function validateMinutes(entered: unknown) {

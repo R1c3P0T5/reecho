@@ -109,8 +109,7 @@ func TestInvalidSourceIsNotStored(t *testing.T) {
 	}
 	requests := server.Requests()
 	for _, address := range []string{
-		"https://reader:made-up@" + server.Listener.Addr().String(), server.URL + "/?token=made-up",
-		server.URL + "/#made-up", "ftp://" + server.Listener.Addr().String(), "//" + server.Listener.Addr().String(), "",
+		"https://reader:made-up@" + server.Listener.Addr().String(), "reader@" + server.Listener.Addr().String(), "ftp://" + server.Listener.Addr().String(), "//" + server.Listener.Addr().String(), "",
 	} {
 		connection := tokenInput(server)
 		connection.URL = address
@@ -258,11 +257,25 @@ func TestLostServerKeyIsNotReplaced(t *testing.T) {
 
 func TestNormalizeCTFdURL(t *testing.T) {
 	for address, want := range map[string]string{
-		" HTTPS://CTF.Example:443/ ":  "https://ctf.example",
-		"http://ctf.example:80/play/": "http://ctf.example/play",
-		"https://ctf.example:8443":    "https://ctf.example:8443",
-		"http://[2001:DB8::1]:80":     "http://[2001:db8::1]",
-		"http://[2001:db8::1]:8000/":  "http://[2001:db8::1]:8000",
+		" HTTPS://CTF.Example:443/ ":                      "https://ctf.example",
+		"http://ctf.example:80/play/":                     "http://ctf.example/play",
+		"https://ctf.example:8443":                        "https://ctf.example:8443",
+		"http://[2001:DB8::1]:80":                         "http://[2001:db8::1]",
+		"http://[2001:db8::1]:8000/":                      "http://[2001:db8::1]:8000",
+		" ctf.example/challenges ":                        "https://ctf.example",
+		"ctf.example:8000":                                "https://ctf.example:8000",
+		"ctf.example/login?next=https://ctf.example/team": "https://ctf.example",
+
+		"https://ctf.example/challenges#name-12":    "https://ctf.example",
+		"https://ctf.example/scoreboard/?page=2":    "https://ctf.example",
+		"https://ctf.example/users/12":              "https://ctf.example",
+		"https://ctf.example/teams/new":             "https://ctf.example",
+		"https://ctf.example/admin/challenges/3":    "https://ctf.example",
+		"https://example.org/ctfd/challenges":       "https://example.org/ctfd",
+		"https://example.org/ctfd/":                 "https://example.org/ctfd",
+		"https://example.org/team/ctfd":             "https://example.org/team/ctfd",
+		"https://example.org/my-challenges":         "https://example.org/my-challenges",
+		"https://example.org/play/challenges/login": "https://example.org/play/challenges",
 	} {
 		if got, err := normalizeCTFdURL(address); err != nil || got != want {
 			t.Errorf("%q became %q, %v, want %q", address, got, err, want)
