@@ -28,6 +28,19 @@ var (
 	ErrChallengeFinished = errors.New("the challenge is solved or closed")
 )
 
+// TeamClaims returns the active claims in the competitions of the team that the actor reaches.
+func (s *Service) TeamClaims(ctx context.Context, actor Actor, teamID string) (claims []model.TeamClaim, err error) {
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		if err := authorizeInTeam(tx, actor, viewTeam, teamID); err != nil {
+			return err
+		}
+		claims, err = tx.ActiveTeamClaims(teamID)
+		claims = slices.DeleteFunc(claims, func(c model.TeamClaim) bool { return !actor.reaches(c.Competition) })
+		return err
+	})
+	return claims, err
+}
+
 // ClaimWork renews the claim that the actor already has on the challenge, where nil keeps its note, finding or minutes.
 func (s *Service) ClaimWork(
 	ctx context.Context, actor Actor, challengeID string, note *string, finding **int64, minutes *int64,

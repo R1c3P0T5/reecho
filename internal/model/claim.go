@@ -35,3 +35,16 @@ type ClaimedWork struct {
 	OtherClaims []Claim   `json:"other_claims"`
 	DeadEnds    []DeadEnd `json:"dead_ends" doc:"What was tried on the challenge and does not work"`
 }
+
+// TeamClaim is an active claim in the list of those of a team.
+type TeamClaim struct {
+	Competition string        `json:"competition"`
+	Challenge   ChallengeName `json:"challenge"`
+	Actor       Actor         `json:"actor"`
+	ExpiresAt   time.Time     `json:"expires_at"`
+}
+
+type ChallengeName struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}

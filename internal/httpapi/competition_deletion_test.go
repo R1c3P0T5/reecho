@@ -40,7 +40,7 @@ func TestDeletedCompetitionIsClosed(t *testing.T) {
 			}
 		}
 	}
-	for _, route := range []string{"GET /teams/{team}/competitions", "GET /teams/{team}/events", "GET /teams/{team}/events?challenge={challenge}"} {
+	for _, route := range []string{"GET /teams/{team}/claims", "GET /teams/{team}/competitions", "GET /teams/{team}/events", "GET /teams/{team}/events?challenge={challenge}"} {
 		_, answer := s.call(t, s.member, s.ids.Replace(route), "")
 		if strings.Contains(answer, s.ids.Replace("{challenge}")) {
 			t.Errorf("%s still names a challenge: %s", route, answer)

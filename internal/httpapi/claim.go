@@ -38,7 +38,18 @@ type claimOutput struct {
 	Body model.Claim
 }
 
+type teamClaimsOutput struct {
+	Body []model.TeamClaim `nullable:"false"`
+}
+
 func (v v1) registerClaims(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "list-team-claims",
+		Method:      http.MethodGet,
+		Path:        "/teams/{team}/claims",
+		Summary:     "List the active claims in the competitions of a team",
+		Errors:      teamErrors,
+	}, v.teamClaims)
 	huma.Register(api, huma.Operation{
 		OperationID:   "claim-work",
 		Method:        http.MethodPost,
@@ -63,6 +74,14 @@ func (v v1) registerClaims(api huma.API) {
 		Description: "After the end, the user of the claim can still give it a result when it has none.",
 		Errors:      teamErrors,
 	}, v.releaseClaim)
+}
+
+func (v v1) teamClaims(ctx context.Context, input *teamInput) (*teamClaimsOutput, error) {
+	claims, err := v.service.TeamClaims(ctx, actorFrom(ctx), input.TeamID)
+	if err != nil {
+		return nil, err
+	}
+	return &teamClaimsOutput{Body: claims}, nil
 }
 
 func (v v1) claimWork(ctx context.Context, input *claimWorkInput) (*claimedWorkOutput, error) {

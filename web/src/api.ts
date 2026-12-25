@@ -259,6 +259,14 @@ export type Claim = {
   result: string
 }
 
+/** An active claim in the list of those of a team. */
+export type TeamClaim = {
+  competition: string
+  challenge: { id: string; name: string }
+  actor: Actor
+  expires_at: string
+}
+
 export type ClaimDetails = {
   /** Absent keeps the one of the running claim. */
   note?: string
@@ -1057,6 +1065,10 @@ export async function getCompetitions(teamId: string) {
   rememberCompetitionsOf(teamId, competitions)
   return competitions
 }
+
+/** Those that expire first come first. */
+export const getTeamClaims = (teamId: string) =>
+  requestJson<TeamClaim[]>("GET", `/teams/${teamId}/claims`)
 
 export const getCompetition = (id: string) =>
   requestJson<FullCompetition>("GET", `/competitions/${id}`)
