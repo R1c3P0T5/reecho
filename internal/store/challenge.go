@@ -9,9 +9,14 @@ import (
 )
 
 // Every reader of a challenge selects its state with these, from the table as h.
+// doing is not stored: an open challenge reads as doing while a claim on it is active at ?1, the time of the transaction.
 const (
-	stateColumn      = `h.state`
-	stateSinceColumn = `h.state_since`
+	activeClaimStart = `(SELECT min(started_at) FROM claims WHERE challenge_id = h.id AND ended_at IS NULL AND expires_at > ?1)`
+	lastClaimEnd     = `(SELECT max(coalesce(ended_at, expires_at)) FROM claims
+		WHERE challenge_id = h.id AND (ended_at IS NOT NULL OR expires_at <= ?1))`
+	stateColumn      = `iif(h.state = 'open' AND ` + activeClaimStart + ` IS NOT NULL, 'doing', h.state)`
+	stateSinceColumn = `iif(h.state = 'open',
+		max(h.state_since, coalesce(` + activeClaimStart + `, ` + lastClaimEnd + `, 0)), h.state_since)`
 )
 
 // The first parameter is the time of the transaction, which tells the ended claims from the active ones.
@@ -19,8 +24,7 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection,
 	` + stateColumn + `, ` + stateSinceColumn + `, h.state_note,
 	(SELECT json_group_array(u.id ORDER BY u.name)
 		FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.challenge_id = h.id),
-	(SELECT max(coalesce(ended_at, expires_at)) FROM claims
-		WHERE challenge_id = h.id AND (ended_at IS NOT NULL OR expires_at <= ?1)),
+	` + lastClaimEnd + `,
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
 	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
 

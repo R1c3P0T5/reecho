@@ -141,6 +141,8 @@ export const zhTW: Text = {
     invalid_points: `請輸入 0 到 ${maxPoints} 的整數，或留空。`,
     invalid_connection: "最多 500 個字元，且不能包含控制字元。",
     invalid_description: `敘述超過 ${maxDescriptionBytes / 1024} KiB。`,
+    others_working:
+      "還有其他人在處理這道題目。請結束自己的處理，或請對方或隊長移動。",
     state_changed: "其他人先移動了這道題目。請確認它目前的狀態後再試。",
     invalid_finding_title:
       "請使用 1 到 200 個字元，至少一個看得見，且不能包含控制字元。",
