@@ -33,6 +33,8 @@ export function followPress(press: PointerEvent, drag: Drag) {
   const { signal } = listeners
 
   function lift() {
+    // A change by somebody else can replace the pressed element before the lift.
+    if (!(press.target as Node).isConnected) return stop()
     lifted = true
     drag.onLift()
     follow()

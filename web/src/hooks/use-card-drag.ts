@@ -70,10 +70,11 @@ export function useCardDrag(
       if (event.button !== 0 || !event.isPrimary) return
       const card = event.currentTarget.closest("li")
       if (!card) return
+      // Read now, because others' moves can shift the card before the lift.
+      const origin = card.getBoundingClientRect()
       cancelPress.current?.()
       cancelPress.current = followPress(event.nativeEvent, {
-        onLift: () =>
-          setDrag({ challengeId: id, origin: card.getBoundingClientRect() }),
+        onLift: () => setDrag({ challengeId: id, origin }),
         onFrame: (position, { x, y }) => {
           if (draggedCard.current) {
             draggedCard.current.style.transform = `translate(${x}px, ${y}px)`
