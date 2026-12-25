@@ -55,7 +55,7 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 			Capabilities: &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}},
 		},
 	)
-	server.AddReceivingMiddleware(recoverPanics, redactFlagErrors)
+	server.AddReceivingMiddleware(recoverPanics, redactArgumentErrors)
 	t := tools{s, actorOf}
 	t.addCompetitions(server)
 	t.addChallenges(server)
