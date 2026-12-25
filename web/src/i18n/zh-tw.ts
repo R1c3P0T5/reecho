@@ -1126,6 +1126,7 @@ export const zhTW: Text = {
       : `${challenge}：不在任何狀態上方。`,
   cardMoved: (challenge, state) => `${challenge} 已移到「${state}」。`,
   cardReturned: (challenge) => `${challenge} 已回到原位。`,
+  unseenState: "你上次開啟後狀態有變",
   listSeparator: "、",
   sentences: (first, second) => `${first}${second}`,
   notMoved: "無法移動。",

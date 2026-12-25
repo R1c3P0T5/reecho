@@ -24,6 +24,7 @@ import { useCompetition } from "@/hooks/use-competition"
 import { FindingNumbers } from "@/hooks/use-finding-numbers"
 import { useLateReport } from "@/hooks/use-late-failure"
 import { useRefuseStrayDrops } from "@/hooks/use-refuse-stray-drops"
+import { useStateSeen } from "@/hooks/use-seen-states"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useUploadLeaveCheck } from "@/hooks/use-upload-leave-check"
 
@@ -44,6 +45,7 @@ export function ChallengeContent({ challenge, control }: Props) {
   const versions = useVersionList(challenge.id, challenge.version)
   const reportLate = useLateReport(challenge)
   useRefuseStrayDrops()
+  useStateSeen(challenge)
   useUploadLeaveCheck(challenge.id)
   const listed = challenge.findings.map(({ number }) => number).join()
   // Every text with a link renders again when the set changes.

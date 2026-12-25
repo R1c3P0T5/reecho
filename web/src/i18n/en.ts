@@ -1221,6 +1221,7 @@ export const en = {
   cardMoved: (challenge: string, state: string) =>
     `${challenge} moved to ${state}.`,
   cardReturned: (challenge: string) => `${challenge} went back to its place.`,
+  unseenState: "State changed since you last opened it",
   listSeparator: ", ",
   sentences: (first: string, second: string) => `${first} ${second}`,
   notMoved: "Could not move it.",

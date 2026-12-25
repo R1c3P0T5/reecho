@@ -10,6 +10,7 @@ import { UntrustedText } from "@/components/untrusted-text"
 import type { DragHandle } from "@/hooks/use-card-drag"
 import { cardHandleId } from "@/hooks/use-card-focus"
 import { useOverflow } from "@/hooks/use-overflow"
+import { useHasUnseenState } from "@/hooks/use-seen-states"
 
 type Props = {
   challenge: BoardChallenge
@@ -27,6 +28,7 @@ export const BoardCard = memo(function BoardCard({
   const location = useLocation()
   const pill = useRef<HTMLSpanElement>(null)
   const isCut = useOverflow(pill, "width")
+  const hasUnseenState = useHasUnseenState(challenge.id)
   return (
     <li className={cn("relative shrink-0", isLifted && "opacity-35")}>
       <ChallengeCard
@@ -44,7 +46,9 @@ export const BoardCard = memo(function BoardCard({
               id={cardHandleId(challenge.id)}
               to={`/challenges/${challenge.id}`}
               state={fromBoard(location)}
-              aria-describedby="card-keys"
+              aria-describedby={
+                hasUnseenState ? "card-unseen card-keys" : "card-keys"
+              }
               // The browser would drag the address.
               draggable={false}
               className="select-none text-left outline-none [-webkit-touch-callout:none] after:absolute after:inset-0 after:rounded-md hover:after:border hover:after:border-input focus-visible:after:border-2 focus-visible:after:border-ring"
