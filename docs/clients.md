@@ -31,7 +31,7 @@ A retried claim renews the first one.
 ## Connecting an MCP client
 
 `/mcp` serves the [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP and accepts only an API token.
-Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`) and Gemini CLI (`settings.json`) take this configuration:
+Claude Code (`.mcp.json`), Grok Build (formerly Cursor, `.cursor/mcp.json`), Antigravity (`.agents/mcp_config.json`) and Gemini CLI (`.gemini/settings.json`) take this configuration:
 
 ```json
 {
@@ -52,17 +52,26 @@ Claude Code can also add the server with one command:
 claude mcp add --transport http reecho https://reecho.example.com/mcp --header "Authorization: Bearer TOKEN"
 ```
 
-Codex takes it in `~/.codex/config.toml`:
+Codex reads the token from an environment variable, which `bearer_token_env_var` names in `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.reecho]
 url = "https://reecho.example.com/mcp"
-http_headers = { Authorization = "Bearer TOKEN" }
+bearer_token_env_var = "REECHO_TOKEN"
 ```
+
+This command adds the same entry:
+
+```sh
+codex mcp add reecho --url https://reecho.example.com/mcp --bearer-token-env-var REECHO_TOKEN
+```
+
+Set `REECHO_TOKEN` to the token before starting Codex.
 
 A file that holds the token is as private as the token, so keep it out of version control.
 The `claude` command also leaves the token in the shell history and, while it runs, in the process list.
-To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code reads the token from that environment variable.
+To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json` or `.gemini/settings.json`, and Claude Code or Gemini CLI reads the token from that environment variable.
+Grok Build does the same with `"Bearer ${env:REECHO_TOKEN}"` in `.cursor/mcp.json`.
 
 ## What an agent can do
 
