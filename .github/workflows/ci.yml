@@ -27,6 +27,8 @@ jobs:
           key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
       - name: Run the hooks
         run: uv run pre-commit run --all-files --show-diff-on-failure
+      - name: Scan the commit history for secrets
+        run: uv run pre-commit run gitleaks --hook-stage pre-push --all-files
 
   go-test:
     runs-on: ubuntu-latest

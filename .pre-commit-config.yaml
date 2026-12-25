@@ -28,6 +28,9 @@ repos:
       - id: gitleaks
         name: Detect hardcoded secrets in the commit history
         entry: gitleaks git --redact --verbose
+        stages: [pre-push]
+        # A secret that was added and removed again leaves no changed file.
+        always_run: true
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.8
