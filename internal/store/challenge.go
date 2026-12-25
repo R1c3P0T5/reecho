@@ -129,8 +129,8 @@ func (t *Tx) CopyFileToRevision(challengeID, attachmentID string) error {
 		challengeID, attachmentID)
 }
 
-// Challenge returns the challenge with all its findings, comments, attachments and flags, without the text of the flags,
-// and the version of its writeup without the text.
+// Challenge returns the challenge with all its findings, comments, attachments, announcements and flags, without the text
+// of the flags, and the version of its writeup without the text.
 func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error) {
 	if challenge, err = t.ChallengeWithoutFindings(challengeID); err != nil {
 		return challenge, err
@@ -145,6 +145,9 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 		return challenge, err
 	}
 	if challenge.Flags, err = t.Flags(challengeID); err != nil {
+		return challenge, err
+	}
+	if challenge.Announcements, err = t.announcementsAbout(challengeID); err != nil {
 		return challenge, err
 	}
 	writeups, err := t.writeupStates("h.id = ?", challengeID)

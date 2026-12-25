@@ -36,6 +36,7 @@ const (
 	editCompetitions   action = "edit competitions"
 	deleteCompetition  action = "delete competition"
 	restoreCompetition action = "restore competition"
+	editAnnouncements  action = "edit announcements"
 	editChallenges     action = "edit challenges"
 	finishChallenge    action = "move a challenge into or out of solved and closed"
 	deleteChallenge    action = "delete challenge"
@@ -99,6 +100,7 @@ var permissions = map[action]struct {
 	editCompetitions:   {allowed: members},
 	deleteCompetition:  {allowed: captains},
 	restoreCompetition: {allowed: captains},
+	editAnnouncements:  {allowed: members},
 	editChallenges:     {allowed: members, clients: writingClient},
 	finishChallenge:    {allowed: members},
 	deleteChallenge:    {allowed: captains},

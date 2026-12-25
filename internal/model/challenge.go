@@ -111,7 +111,8 @@ type Challenge struct {
 	Hints                []Hint       `json:"hints"`
 	Attachments          []Attachment `json:"attachments" doc:"The files from the organizers first"`
 	// Pictures also holds those that only an earlier version of the text has.
-	Pictures []ChallengePicture `json:"pictures" doc:"The stored pictures of the description and hints"`
+	Pictures      []ChallengePicture `json:"pictures" doc:"The stored pictures of the description and hints"`
+	Announcements []Announcement     `json:"announcements" doc:"Those about the challenge, newest first"`
 	// Writeup leaves out the text, which only a Writeup holds.
 	Writeup   *WriteupState `json:"writeup" doc:"The current version of the writeup without its text, null before the first write"`
 	Version   int64         `json:"version"`

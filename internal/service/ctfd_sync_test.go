@@ -533,6 +533,28 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	}
 }
 
+// An announcement is not work on a challenge: it must neither block the link nor be lost with the duplicate.
+func TestLinkKeepsAnnouncementsOfDuplicate(t *testing.T) {
+	s := newSyncedTeam(t, baseChallenges()...)
+	ours, spare := s.add(t, "warm-up"), s.add(t, "WARM-UP")
+	s.sync(t)
+	imported := s.challenge(t, "Warm-up")
+	all := addAnnouncement(t, s.Service, s.captain, s.competition.ID, "Restarted", ours.ID, spare.ID, imported.ID)
+	one := addAnnouncement(t, s.Service, s.captain, s.competition.ID, "New port", imported.ID)
+
+	linked, err := s.LinkChallengeToCTFd(t.Context(), s.captain, ours.ID, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var about []string
+	for _, a := range linked.Announcements {
+		about = append(about, a.ID)
+	}
+	if want := []string{one.ID, all.ID}; !slices.Equal(about, want) {
+		t.Errorf("the linked challenge has the announcements %q, want %q", about, want)
+	}
+}
+
 func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 	s := newSyncedTeam(t, baseChallenges()...)
 	ours, spare := s.add(t, "warm-up"), s.add(t, "WARM-UP")

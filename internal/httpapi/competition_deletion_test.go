@@ -23,7 +23,7 @@ func TestDeletedCompetitionIsClosed(t *testing.T) {
 	s.must(t, s.captain, remove, "", nil)
 
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1")
-	ofCompetition := regexp.MustCompile(`{(competition|challenge|claim|flag|attachment)}`)
+	ofCompetition := regexp.MustCompile(`{(competition|challenge|claim|flag|attachment|announcement)}`)
 	for _, r := range teamRoutes {
 		if !ofCompetition.MatchString(r.route) {
 			continue

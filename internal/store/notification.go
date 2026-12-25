@@ -65,7 +65,8 @@ func scanNotification(row scanner, n *model.Notification) error {
 	if competitionID != nil {
 		n.Competition = &model.CompetitionName{ID: *competitionID, Handle: *competitionHandle, Name: *competitionName}
 	}
-	if n.Event.ChallengeID != nil {
+	// An announcement can be about several challenges, and has one notification.
+	if n.Event.ChallengeID != nil && n.Event.Type != model.EventAnnouncementAdded {
 		challenge.ID = *n.Event.ChallengeID
 		n.Challenge = &challenge
 	}
