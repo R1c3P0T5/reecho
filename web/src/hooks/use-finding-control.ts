@@ -10,6 +10,7 @@ export type FindingControl = {
   /** The numbers of the findings whose comment form is open. */
   openCommentForms: readonly number[]
   toggleCommentForm: (finding: Finding) => void
+  closeCommentForm: (finding: Finding) => void
   /** The finding whose verdict the user can still take back. */
   judgedNumber?: number
   edit: (finding: Finding) => void
