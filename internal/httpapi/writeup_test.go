@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
 func TestWriteupTextConfidentiality(t *testing.T) {
@@ -108,4 +110,33 @@ func TestLongWriteupInPages(t *testing.T) {
 	if !strings.HasPrefix(answer, "version_conflict") || !strings.Contains(answer, `"version":1,`) || len(answer) > 26000 {
 		t.Errorf("a stale update_writeup answered %d bytes, %.200s", len(answer), answer)
 	}
+}
+
+func TestEditedByMemberCountsEveryVersion(t *testing.T) {
+	s := newTeamServer(t)
+	writeup := s.ids.Replace("PUT /challenges/{challenge}/writeup")
+	board := s.ids.Replace("GET /competitions/{competition}/board")
+	want := func(when string, version int64, editedByMember bool) {
+		t.Helper()
+		var shown model.Board
+		s.must(t, s.member, board, "", &shown)
+		got := shown.Challenges[0].Writeup
+		if got == nil || got.Version != version || got.EditedByMember != editedByMember {
+			t.Errorf("%s the board shows %+v, want version %d and edited_by_member %t", when, got, version, editedByMember)
+		}
+	}
+	byClient := func(body string) {
+		t.Helper()
+		if status, answer := s.callAs(t, request{authorization: s.client}, writeup, body); status != http.StatusOK {
+			t.Fatalf("the client got %d %s", status, answer)
+		}
+	}
+
+	// The other team has a writeup that a member wrote.
+	byClient(`{"version":0,"text":"Draft"}`)
+	want("after a client", 1, false)
+	s.must(t, s.member, writeup, `{"version":1,"text":"Reworked"}`, nil)
+	want("after a member", 2, true)
+	byClient(`{"version":2,"text":"Reworked again"}`)
+	want("after a client again", 3, true)
 }

@@ -16,3 +16,9 @@ type WriteupVersion struct {
 	Actor   Actor     `json:"actor"`
 	At      time.Time `json:"at"`
 }
+
+// WriteupState is the current version of a writeup without its text, and whether a member had a part in it.
+type WriteupState struct {
+	WriteupVersion
+	EditedByMember bool `json:"edited_by_member" doc:"Whether any version, not only the current one, was written without a client"`
+}

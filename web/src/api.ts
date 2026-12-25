@@ -414,6 +414,12 @@ export const maxWriteupBytes = 64 * 1024
 
 export type WriteupVersion = { version: number; actor: Actor; at: string }
 
+/** The current version without its text. */
+export type WriteupState = WriteupVersion & {
+  /** Whether any version was written without a client. */
+  edited_by_member: boolean
+}
+
 /** Newest first. */
 export type WriteupVersionPage = { versions: WriteupVersion[]; more: boolean }
 
@@ -441,7 +447,7 @@ export type FullChallenge = Challenge & {
   /** The oldest first. */
   flags: Flag[]
   /** Its version without the text, or null before the first write. */
-  writeup: WriteupVersion | null
+  writeup: WriteupState | null
   /** Changes with every field that an edit can change, except the points. */
   version: number
   /** The last version that changed the description or files, 1 when none did. */
@@ -507,6 +513,7 @@ export type BoardChallenge = Challenge & {
   findings: Record<FindingStatus, number>
   last_finding: Pick<Finding, "number" | "title"> | null
   flags: UnsubmittedFlags
+  writeup: WriteupState | null
 }
 
 export type BoardCompetition = Omit<
