@@ -22,7 +22,7 @@ type Props = {
 
 export function UnclaimedChallenge({ challenge, since, neighbor }: Props) {
   const text = useText()
-  const { openClaimDialog } = useClaimControl()
+  const { start } = useClaimControl()
   const row = useRef<HTMLLIElement>(null)
   useFocusAfterUnmount(row, () => cardOrHeading(neighbor?.id ?? ""))
   return (
@@ -46,7 +46,7 @@ export function UnclaimedChallenge({ challenge, since, neighbor }: Props) {
         className="border-input"
         aria-label={text.labelled(text.startWork) + visibleText(challenge.name)}
         onClick={() =>
-          openClaimDialog(challenge, {
+          start(challenge, {
             elementToFocus: () => cardOrHeading(challenge.id),
           })
         }

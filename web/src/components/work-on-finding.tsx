@@ -14,7 +14,7 @@ export function WorkOnFinding({ finding: { number } }: { finding: Finding }) {
   const text = useText()
   const viewer = useViewer()
   const { challenge } = useFindingControl()
-  const { openClaimDialog } = useClaimControl()
+  const { start } = useClaimControl()
   const isWorkingOnIt = activeClaims(challenge.claims, useNow()).some(
     ({ actor, finding }) => isUser(actor, viewer.id) && finding === number
   )
@@ -27,7 +27,7 @@ export function WorkOnFinding({ finding: { number } }: { finding: Finding }) {
       variant="ghost"
       size="sm"
       onClick={() =>
-        openClaimDialog(challenge, {
+        start(challenge, {
           finding: number,
           elementToFocus: () => findingOrHeading(number),
         })

@@ -1,19 +1,12 @@
 import { type ReactNode, useMemo, useState } from "react"
 
-import type {
-  Challenge,
-  Claim,
-  ClaimDetails,
-  Finding,
-  RequestError,
-} from "@/api"
-import { ClaimDialog } from "@/components/claim-dialog"
+import type { Challenge, Claim, ClaimDetails, RequestError } from "@/api"
 import { ItemNotice } from "@/components/item-notice"
 import {
   type ClaimControl,
   ClaimControlContext,
-  type ClaimOptions,
   type ElementToFocus,
+  type StartOptions,
 } from "@/hooks/use-claim-control"
 import { type FailedChange, useLateFailure } from "@/hooks/use-late-failure"
 import { useStableCallback } from "@/hooks/use-stable-callback"
@@ -22,9 +15,6 @@ import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
 type Props = {
-  challenges: Challenge[]
-  /** Those of the challenge, where the page has them. */
-  findings?: Finding[]
   onClaim: (challenge: Challenge, work: ClaimDetails) => Promise<void>
   onRenew: (challenge: Challenge, claim: Claim) => Promise<void>
   onRelease: (challenge: Challenge, claim: Claim) => Promise<void>
@@ -36,10 +26,8 @@ type Props = {
   children: ReactNode
 }
 
-/** Gives the menus below it the actions about work, with their dialog and their failures. */
+/** Gives what is below it the actions about work, with their failures. */
 export function ClaimControls({
-  challenges,
-  findings,
   onClaim,
   onRenew,
   onRelease,
@@ -47,83 +35,75 @@ export function ClaimControls({
   children,
 }: Props) {
   const text = useText()
-  const [asked, setAsked] = useState<{
-    challenge: Challenge
-    finding?: number
-    elementToFocus: ElementToFocus
-    open: boolean
-  }>()
   const [failed, setFailed] = useState<FailedChange>()
   const takeOverLate = useLateFailure()
   const [outcome, setOutcome] = useState("")
 
-  const openClaimDialog = useStableCallback(
-    (
-      challenge: Challenge,
-      { finding, elementToFocus = () => null }: ClaimOptions = {}
-    ) => {
-      setFailed(undefined)
-      setAsked({ challenge, finding, elementToFocus, open: true })
-    }
-  )
-
   async function change(
     challenge: Challenge,
     request: Promise<void>,
-    describe: (challenge: string) => string
+    describe: (challenge: string) => string,
+    elementToFocus?: ElementToFocus
   ) {
     setFailed(undefined)
     setOutcome("")
     try {
       await request
       setOutcome(describe(visibleText(challenge.name)))
+      // The change can have removed what had the focus.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body)
+          elementToFocus?.()?.focus()
+      })
     } catch (error) {
       if (takeOverLate(challenge, error)) return
       setFailed({ challenge, failure: error as RequestError })
     }
   }
+  const start = useStableCallback(
+    (challenge: Challenge, { finding, elementToFocus }: StartOptions = {}) => {
+      return change(
+        challenge,
+        onClaim(challenge, { finding }),
+        text.workStarted,
+        elementToFocus
+      )
+    }
+  )
   const renew = useStableCallback((challenge: Challenge, claim: Claim) => {
     change(challenge, onRenew(challenge, claim), text.workRenewed)
   })
-  const release = useStableCallback((challenge: Challenge, claim: Claim) => {
-    change(challenge, onRelease(challenge, claim), text.workEnded)
-  })
+  const release = useStableCallback(
+    (challenge: Challenge, claim: Claim, elementToFocus?: ElementToFocus) => {
+      return change(
+        challenge,
+        onRelease(challenge, claim),
+        text.workEnded,
+        elementToFocus
+      )
+    }
+  )
+  const writeNote = useStableCallback(
+    async (challenge: Challenge, note: string) => {
+      try {
+        await onClaim(challenge, { note })
+      } catch (error) {
+        if (!takeOverLate(challenge, error)) throw error
+      }
+    }
+  )
   const report = useStableCallback(onReport)
   const control: ClaimControl = useMemo(
-    () => ({ openClaimDialog, renew, release, report }),
-    [openClaimDialog, renew, release, report]
+    () => ({ start, renew, release, writeNote, report }),
+    [start, renew, release, writeNote, report]
   )
 
-  async function claim(challenge: Challenge, work: ClaimDetails) {
-    try {
-      await onClaim(challenge, work)
-    } catch (error) {
-      if (!takeOverLate(challenge, error)) throw error
-    }
-  }
-
-  // The dialog lists the claims of the others as they change.
-  const claimTarget =
-    asked &&
-    (challenges.find(({ id }) => id === asked.challenge.id) ?? asked.challenge)
   return (
     <ClaimControlContext value={control}>
       {children}
       <p aria-live="polite" className="sr-only">
         {outcome}
       </p>
-      {asked && claimTarget && (
-        <ClaimDialog
-          challenge={claimTarget}
-          findings={findings}
-          finding={asked.finding}
-          elementToFocus={asked.elementToFocus}
-          open={asked.open}
-          // The closing dialog still shows the challenge.
-          onClose={() => setAsked({ ...asked, open: false })}
-          onSubmit={(work) => claim(claimTarget, work)}
-        />
-      )}
       {failed && (
         <ItemNotice
           itemName={failed.challenge.name}

@@ -62,8 +62,6 @@ export function ChallengeContent({ challenge, control }: Props) {
             />
           )}
           <ClaimControls
-            challenges={[challenge]}
-            findings={challenge.findings}
             onClaim={control.claim}
             onRenew={control.renew}
             onRelease={control.release}

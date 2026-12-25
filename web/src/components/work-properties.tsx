@@ -1,7 +1,6 @@
 import { useId } from "react"
 
 import type { FullChallenge } from "@/api"
-import { acceptsWork } from "@/claims"
 import { Assignees } from "@/components/assignees"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { CurrentWork } from "@/components/current-work"
@@ -67,11 +66,9 @@ export function WorkProperties({ challenge, control }: Props) {
           <LinkedNote>{challenge.state_note}</LinkedNote>
         </p>
       )}
-      {acceptsWork(challenge) && (
-        <ChallengeFieldset>
-          <CurrentWork challenge={challenge} />
-        </ChallengeFieldset>
-      )}
+      <ChallengeFieldset>
+        <CurrentWork challenge={challenge} />
+      </ChallengeFieldset>
       {failed && <MoveFailure {...failed} onDismiss={dismissFailure} />}
     </div>
   )

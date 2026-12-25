@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import { actorName, isUser } from "@/actors"
 import type { Challenge } from "@/api"
 import { acceptsWork, activeClaims } from "@/claims"
@@ -8,10 +10,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { cardMenuButton } from "@/hooks/use-card-focus"
 import { useClaimControl } from "@/hooks/use-claim-control"
-import { useNow } from "@/hooks/use-now"
 import { useViewer } from "@/hooks/use-viewer"
 import { formatCountdown } from "@/i18n/format-duration"
 import { useLanguage, useText } from "@/i18n/language"
+import { serverNow } from "@/server-clock"
 import { visibleText } from "@/visible-text"
 
 /** The menu items about the work on a challenge. */
@@ -19,8 +21,9 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
   const text = useText()
   const { language } = useLanguage()
   const viewer = useViewer()
-  const { openClaimDialog, renew, release } = useClaimControl()
-  const claims = activeClaims(challenge.claims, useNow())
+  const { start, renew, release } = useClaimControl()
+  // The items must not shift under the pointer when a claim ends.
+  const [claims] = useState(() => activeClaims(challenge.claims, serverNow()))
   const own = claims.find(({ actor }) => isUser(actor, viewer.id))
   const releasable = claims.filter(
     (claim) =>
@@ -44,7 +47,7 @@ export function ClaimActions({ challenge }: { challenge: Challenge }) {
           <DropdownMenuItem
             // Starting the work can move the card, which gets a new button there.
             onClick={() =>
-              openClaimDialog(challenge, {
+              start(challenge, {
                 elementToFocus: () => cardMenuButton(challenge.id),
               })
             }

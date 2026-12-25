@@ -59,7 +59,6 @@ export function Board() {
       )}
       <div className="flex min-h-0 flex-1 flex-col max-md:gap-2">
         <ClaimControls
-          challenges={challenges}
           onClaim={claimAndShow}
           onRenew={board.renew}
           onRelease={board.release}

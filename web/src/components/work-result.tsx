@@ -3,10 +3,9 @@ import { useRef, useState } from "react"
 import { isUser } from "@/actors"
 import type { Challenge, Claim } from "@/api"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
-import { FormDialog } from "@/components/form-dialog"
+import { InPlaceForm } from "@/components/in-place-form"
 import { LinkedNote } from "@/components/linked-note"
 import { Button } from "@/components/ui/button"
-import { UntrustedText } from "@/components/untrusted-text"
 import { WorkResultForm } from "@/components/work-result-form"
 import { useClaimControl } from "@/hooks/use-claim-control"
 import { useViewer } from "@/hooks/use-viewer"
@@ -16,16 +15,22 @@ type Props = {
   challenge: Challenge
   /** One that has ended. */
   claim: Claim
+  onOpenChange?: (open: boolean) => void
 }
 
 /** Tells what came of some work. Where that is missing, the member who did it can add it once. */
-export function WorkResult({ challenge, claim }: Props) {
+export function WorkResult({ challenge, claim, onOpenChange }: Props) {
   const text = useText()
   const viewer = useViewer()
   const { report } = useClaimControl()
   const [open, setOpen] = useState(false)
   const result = useRef<HTMLParagraphElement>(null)
   const button = useRef<HTMLButtonElement>(null)
+
+  function changeOpen(next: boolean) {
+    setOpen(next)
+    onOpenChange?.(next)
+  }
 
   if (!claim.result && !isUser(claim.actor, viewer.id)) return null
   return (
@@ -35,36 +40,35 @@ export function WorkResult({ challenge, claim }: Props) {
           <LinkedNote>{claim.result}</LinkedNote>
         </p>
       ) : (
-        <ChallengeFieldset>
-          <Button
-            ref={button}
-            variant="ghost"
-            size="sm"
-            className="-ml-2.5 text-foreground"
-            onClick={() => setOpen(true)}
-          >
-            {text.addWorkResult}
-          </Button>
-        </ChallengeFieldset>
+        !open && (
+          <ChallengeFieldset>
+            <Button
+              ref={button}
+              variant="ghost"
+              size="sm"
+              className="-ml-2.5 text-foreground"
+              onClick={() => changeOpen(true)}
+            >
+              {text.addWorkResult}
+            </Button>
+          </ChallengeFieldset>
+        )
       )}
-      <FormDialog
-        title={text.addWorkResult}
-        open={open}
-        onOpenChange={setOpen}
-        elementToFocus={() => result.current ?? button.current}
-      >
-        {claim.note && (
-          <p className="wrap-anywhere font-medium">
-            <UntrustedText>{claim.note}</UntrustedText>
-          </p>
-        )}
-        <WorkResultForm
-          onSubmit={async (written) => {
-            await report(challenge, claim, written)
-            setOpen(false)
-          }}
-        />
-      </FormDialog>
+      {open && (
+        <InPlaceForm
+          label={text.addWorkResult}
+          onClose={() => changeOpen(false)}
+          elementToFocus={() => result.current ?? button.current}
+          className="self-stretch"
+        >
+          <WorkResultForm
+            onSubmit={async (written) => {
+              await report(challenge, claim, written)
+              changeOpen(false)
+            }}
+          />
+        </InPlaceForm>
+      )}
     </>
   )
 }
