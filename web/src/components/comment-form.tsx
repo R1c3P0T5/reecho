@@ -1,5 +1,4 @@
 import { Form } from "@base-ui/react/form"
-import { useEffect, useRef } from "react"
 
 import { type Challenge, maxCommentBytes } from "@/api"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
@@ -20,17 +19,18 @@ type Props = {
   /** The level of the heading that the comment belongs to. */
   headingsBelow: number
   onSubmit: (text: string) => Promise<void>
+  /** The draft is gone by now. */
+  onSent?: () => void
 }
 
-/** Takes the focus when it appears. */
 export function CommentForm({
   challenge,
   finding,
   headingsBelow,
   onSubmit,
+  onSent,
 }: Props) {
   const text = useText()
-  const form = useRef<HTMLFormElement>(null)
   const draft = useDraft<{ text: string }>(
     finding ? `${challenge.id} #${finding}` : challenge.id
   )
@@ -45,17 +45,13 @@ export function CommentForm({
         { label: text.yourComment, value: values.text },
       ])
       draft.forget()
+      onSent?.()
     }
   )
   const fieldErrors = useFieldErrors(failure, { invalid_comment: "text" })
 
-  useEffect(() => {
-    form.current?.querySelector("textarea")?.focus()
-  }, [])
-
   return (
     <Form<{ text: string }>
-      ref={form}
       errors={fieldErrors}
       onFormSubmit={submit}
       className="flex flex-col gap-3"

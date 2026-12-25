@@ -1,52 +1,43 @@
 import { useState } from "react"
 
-import {
-  type Flag,
-  type FlagStatus,
-  type FullChallenge,
-  RequestError,
-} from "@/api"
+import { type FullChallenge, RequestError } from "@/api"
 import { DecisionConflict } from "@/components/decision-conflict"
 import { FlagJudgmentForm } from "@/components/flag-judgment-form"
-import { FlagText } from "@/components/flag-text"
-import { FormDialog } from "@/components/form-dialog"
+import { InPlaceForm } from "@/components/in-place-form"
 import { flagElement } from "@/flags"
+import { type FlagQuestion, useFlagControl } from "@/hooks/use-flag-control"
 import { useText } from "@/i18n/language"
 
-type QuestionProps = {
-  challenge: FullChallenge
-  /** The flag as the user saw it. */
-  flag: Flag
-  flagText: string
-  to: FlagStatus
-  onSubmit: (note: string) => Promise<void>
-}
+type Props = { challenge: FullChallenge; question: FlagQuestion }
 
-type Props = QuestionProps & { open: boolean; onClose: () => void }
-
-export function JudgeFlag({ open, onClose, ...question }: Props) {
+/** Asks for a note before a flag gets another status. */
+export function JudgeFlag({ challenge, question }: Props) {
   const text = useText()
+  const { closeQuestion } = useFlagControl()
+  const { id } = question.flag
+  const { title } = text.flagJudgments[question.to]
   return (
-    <FormDialog
-      title={text.flagJudgments[question.to].title}
-      open={open}
-      onOpenChange={onClose}
-      elementToFocus={() => flagElement(question.flag.id)}
+    <InPlaceForm
+      label={title}
+      onClose={() => closeQuestion(id)}
+      elementToFocus={() => flagElement(id)}
     >
-      <Question {...question} />
-    </FormDialog>
+      <h3 className="font-medium">{title}</h3>
+      <Question challenge={challenge} question={question} />
+    </InPlaceForm>
   )
 }
 
-/** Starts anew each time the dialog opens. */
-function Question({ challenge, flag, flagText, to, onSubmit }: QuestionProps) {
+function Question({ challenge, question }: Props) {
+  const { flag, to } = question
+  const { answer } = useFlagControl()
   const text = useText()
   const [refusedNote, setRefusedNote] = useState<string>()
   const { status } = challenge.flags.find(({ id }) => id === flag.id) ?? flag
 
   async function submit(note: string) {
     try {
-      await onSubmit(note)
+      await answer(question, note)
     } catch (error) {
       const isConflict =
         error instanceof RequestError && error.code === "flag_changed"
@@ -57,7 +48,6 @@ function Question({ challenge, flag, flagText, to, onSubmit }: QuestionProps) {
 
   return (
     <>
-      <FlagText>{flagText}</FlagText>
       {refusedNote !== undefined && status !== flag.status ? (
         <DecisionConflict
           message={text.flagConflict(text.flagStatuses[status])}

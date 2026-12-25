@@ -1,21 +1,26 @@
-import type { Finding, Flag } from "@/api"
+import type { Finding, Flag, FullChallenge } from "@/api"
 import { Byline } from "@/components/byline"
 import { CopyableFlag } from "@/components/copyable-flag"
 import { FindingBases } from "@/components/finding-bases"
 import { FlagActions } from "@/components/flag-actions"
 import { FlagJudgment } from "@/components/flag-judgment"
 import { FlagStatusLabel } from "@/components/flag-status-label"
+import { JudgeFlag } from "@/components/judge-flag"
 import { flagElementId } from "@/flags"
+import { useFlagControl } from "@/hooks/use-flag-control"
 
 type Props = {
+  challenge: FullChallenge
   flag: Flag
   /** Unset until it is loaded. */
   flagText?: string
   findings: Finding[]
 }
 
-export function FlagItem({ flag, flagText, findings }: Props) {
+export function FlagItem({ challenge, flag, flagText, findings }: Props) {
   const { actor, at, based_on, status, judgment } = flag
+  const { questions } = useFlagControl()
+  const question = questions.get(flag.id)
   return (
     <li className="flex flex-col gap-1 py-3">
       {flagText === undefined ? (
@@ -36,11 +41,18 @@ export function FlagItem({ flag, flagText, findings }: Props) {
         >
           <FlagStatusLabel status={status} />
         </p>
-        {flagText !== undefined && (
+        {flagText !== undefined && !question && (
           <FlagActions flag={flag} flagText={flagText} />
         )}
       </div>
       {judgment && <FlagJudgment judgment={judgment} />}
+      {question && (
+        <JudgeFlag
+          key={question.to}
+          challenge={challenge}
+          question={question}
+        />
+      )}
     </li>
   )
 }

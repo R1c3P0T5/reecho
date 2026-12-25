@@ -4,50 +4,49 @@ import type { Finding, FindingDetails } from "@/api"
 import { ChangedText } from "@/components/changed-text"
 import { EditConflict } from "@/components/edit-conflict"
 import { FindingForm } from "@/components/finding-form"
-import { FormDialog } from "@/components/form-dialog"
+import { InPlaceForm } from "@/components/in-place-form"
 import { ValueChange } from "@/components/value-change"
 import { type Conflict, findingFields, hasChanges } from "@/edits"
-import { listed } from "@/findings"
+import { findingAction, listed } from "@/findings"
 import { useEdit } from "@/hooks/use-edit"
 import { useFindingControl } from "@/hooks/use-finding-control"
 import { enteredFields } from "@/hooks/use-late-failure"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
-type EditProps = {
+type Props = {
+  /** As it was when the edit began. */
   finding: Finding
   findings: Finding[]
-  /** Gives the finding as it is now. */
-  load: () => Promise<Finding>
-  onSave: (version: number, changes: Partial<FindingDetails>) => Promise<void>
-  onSaved: () => void
 }
 
-type Props = Omit<EditProps, "onSaved"> & {
-  open: boolean
-  onClose: () => void
-  elementToFocus: () => HTMLElement | null
-}
-
-export function EditFinding({ open, onClose, elementToFocus, ...edit }: Props) {
+export function EditFinding({ finding, findings }: Props) {
   const text = useText()
+  const { closeEdit } = useFindingControl()
+  const { number } = finding
   return (
-    <FormDialog
-      title={text.editFinding(`#${edit.finding.number}`)}
-      open={open}
-      onOpenChange={onClose}
-      elementToFocus={elementToFocus}
-      className="sm:max-w-2xl"
+    <InPlaceForm
+      label={text.editFinding(`#${number}`)}
+      onClose={() => closeEdit(number)}
+      elementToFocus={() => findingAction(number, "edit")}
     >
-      <Edit {...edit} onSaved={onClose} />
-    </FormDialog>
+      <Edit
+        finding={finding}
+        findings={findings}
+        onSaved={() => closeEdit(number)}
+      />
+    </InPlaceForm>
   )
 }
 
-/** Starts anew each time the dialog opens. */
-function Edit({ finding, findings, load, onSave, onSaved }: EditProps) {
+/** Starts anew each time the edit begins. */
+function Edit({ finding, findings, onSaved }: Props & { onSaved: () => void }) {
   const text = useText()
-  const { challenge } = useFindingControl()
+  const control = useFindingControl()
+  const { challenge } = control
+  const load = () => control.load(finding.number)
+  const onSave = (version: number, changes: Partial<FindingDetails>) =>
+    control.save(finding.number, version, changes)
   const entered = useRef<Partial<FindingDetails>>({})
   const { base, details, conflict, save } = useEdit<FindingDetails, Finding>({
     pageItem: challenge,
@@ -59,7 +58,9 @@ function Edit({ finding, findings, load, onSave, onSaved }: EditProps) {
         [text.findingBody, body],
         [text.basedOnLabel, listed(based_on, text)],
       ]),
-    item: finding,
+    item:
+      challenge.findings.find((each) => each.number === finding.number) ??
+      finding,
     fields: findingFields,
     load,
     onSave,

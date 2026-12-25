@@ -17,6 +17,13 @@ export const attachmentsZhTW: typeof attachmentsEn = {
     team: "團隊還沒有上傳檔案。",
   },
   upload: "上傳",
+  onSave: "儲存後換成新版本",
+  newVersion: "新版本",
+  chooseFile: "選擇檔案",
+  addFiles: "加入檔案",
+  remove: "移除",
+  removeNamed: (name: string) => `移除 ${name}`,
+  undoNamed: (name: string) => `復原 ${name}`,
   uploadTo: { challenge: "上傳題目檔案", team: "上傳團隊檔案" },
   dropHint: (limit) =>
     `也可以把檔案拖到這裡，每個最大 ${limit}。同名檔案會成為新版本。`,

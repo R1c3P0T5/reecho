@@ -950,6 +950,7 @@ export const en = {
     unknown: "made an unrecognized change",
     formerMember: "a former member",
   },
+  fromCtfdDetails: "Name, description and points come from CTFd.",
   editChallenge: "Edit challenge",
   discardInput: {
     title: "Discard your input?",

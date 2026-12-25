@@ -1,7 +1,12 @@
 import { Form } from "@base-ui/react/form"
 import { useRef } from "react"
 
-import { type ChallengeDetails, maxDescriptionBytes, maxPoints } from "@/api"
+import {
+  type Attachment,
+  type ChallengeDetails,
+  maxDescriptionBytes,
+  maxPoints,
+} from "@/api"
 import { knownCategory } from "@/categories"
 import { CategoryField } from "@/components/category-field"
 import { FailureMessage } from "@/components/failure-message"
@@ -10,12 +15,14 @@ import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { MarkdownField } from "@/components/markdown-field"
 import { NameField } from "@/components/name-field"
+import { OrganizerFilesField } from "@/components/organizer-files-field"
 import { Input } from "@/components/ui/input"
 import { challengeFields, hasChanges } from "@/edits"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 import { parseOrganizerText } from "@/read-organizer-text"
+import { type PickedFile, refusalBeforeSending } from "@/uploads"
 
 type Values = Omit<ChallengeDetails, "points"> & { points: string }
 
@@ -36,6 +43,11 @@ type Props = {
   categories: string[]
   submitLabel: string
   pendingLabel: string
+  /** Those of the organizers that the challenge has. */
+  attachments?: Attachment[]
+  /** The files that saving uploads, which outlast a form that starts anew. */
+  files: PickedFile[]
+  onFilesChange: (files: PickedFile[]) => void
   onSubmit: (details: ChallengeDetails) => Promise<void>
 }
 
@@ -45,6 +57,9 @@ export function ChallengeForm({
   categories,
   submitLabel,
   pendingLabel,
+  attachments = [],
+  files,
+  onFilesChange,
   onSubmit,
 }: Props) {
   const text = useText()
@@ -64,7 +79,11 @@ export function ChallengeForm({
   }
 
   const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
-    (values) => onSubmit(detailsOf(values)),
+    async (values) => {
+      // The field says why one cannot go.
+      if (files.some(refusalBeforeSending)) return
+      await onSubmit(detailsOf(values))
+    },
     {
       invalid_challenge_name: "name",
       invalid_category: "category",
@@ -74,6 +93,7 @@ export function ChallengeForm({
     }
   )
   useUnsavedInput(() => {
+    if (files.length > 0) return true
     if (!form.current) return false
     const values = Object.fromEntries(new FormData(form.current)) as Values
     return hasChanges(challengeFields, savedDetails, detailsOf(values))
@@ -136,6 +156,12 @@ export function ChallengeForm({
           maxBytes={maxDescriptionBytes}
           parse={parseOrganizerText}
           headingsBelow={2}
+        />
+        <OrganizerFilesField
+          attachments={attachments}
+          files={files}
+          onChange={onFilesChange}
+          takesVersions
         />
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}

@@ -1,49 +1,37 @@
-import type { Finding, VerdictDetails } from "@/api"
+import type { Finding } from "@/api"
 import { FindingText } from "@/components/finding-text"
-import { TitledDialog } from "@/components/titled-dialog"
-import { UntrustedText } from "@/components/untrusted-text"
+import { InPlaceForm } from "@/components/in-place-form"
 import { VerdictConflict } from "@/components/verdict-conflict"
 import { VerdictForm } from "@/components/verdict-form"
+import { findingAction, findingOrHeading } from "@/findings"
 import { useFindingControl } from "@/hooks/use-finding-control"
 import type { JudgementQuestion } from "@/hooks/use-verdicts"
 import { useText } from "@/i18n/language"
 import { judgementsOf, possibleOriginals } from "@/judgements"
 
-type Props = {
-  question: JudgementQuestion
-  findings: Finding[]
-  onClose: () => void
-  onSubmit: (verdict: VerdictDetails) => Promise<void>
-  elementToFocus: () => HTMLElement | null
-}
+type Props = { question: JudgementQuestion; findings: Finding[] }
 
 /** Asks why the status of a finding changes. */
-export function JudgeFinding({
-  question: { finding, judgement, open, hasConflict },
-  findings,
-  onClose,
-  onSubmit,
-  elementToFocus,
-}: Props) {
+export function JudgeFinding({ question, findings }: Props) {
   const text = useText()
-  const { challenge } = useFindingControl()
+  const { challenge, answer, closeQuestion } = useFindingControl()
+  const { finding, judgement, hasConflict } = question
+  const { number } = finding
   const subject = `${challenge.id} #${finding.number} ${judgement}`
   const isConflicting =
     hasConflict && !judgementsOf[finding.status].includes(judgement)
   return (
-    <TitledDialog
-      title={text.judgements[judgement].title(`#${finding.number}`)}
-      open={open}
-      onOpenChange={onClose}
-      elementToFocus={elementToFocus}
+    <InPlaceForm
+      label={text.judgements[judgement].title(`#${number}`)}
+      onClose={() => closeQuestion(number)}
+      elementToFocus={() =>
+        findingAction(number, judgement) ?? findingOrHeading(number)
+      }
     >
-      {hasConflict ? (
-        <FindingText finding={finding} />
-      ) : (
-        <p className="wrap-anywhere font-medium">
-          <UntrustedText>{finding.title}</UntrustedText>
-        </p>
-      )}
+      <h4 className="font-medium">
+        {text.judgements[judgement].title(`#${number}`)}
+      </h4>
+      {hasConflict && <FindingText finding={finding} />}
       {isConflicting ? (
         <VerdictConflict status={finding.status} subject={subject} />
       ) : (
@@ -53,11 +41,11 @@ export function JudgeFinding({
           judgement={judgement}
           originals={possibleOriginals(finding, findings)}
           onSubmit={async (verdict) => {
-            await onSubmit(verdict)
-            onClose()
+            await answer(question, verdict)
+            closeQuestion(number)
           }}
         />
       )}
-    </TitledDialog>
+    </InPlaceForm>
   )
 }

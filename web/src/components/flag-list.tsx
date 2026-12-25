@@ -17,14 +17,14 @@ export function FlagList({ challenge }: { challenge: FullChallenge }) {
   const text = useText()
   const { id, flags, findings } = challenge
   const { texts, failure, retry } = useFlagTexts(id, flags)
-  const { lastChanged } = useFlagControl()
+  const { lastChanged, questions } = useFlagControl()
   const [showsAll, setShowsAll] = useState(false)
   const sorted = flagsByRelevance(flags)
-  const hasHiddenChange = sorted
+  // Neither the last change nor an open form goes behind the button.
+  const hidesNeeded = sorted
     .slice(shownAtFirst)
-    .some((flag) => flag.id === lastChanged)
-  const shown =
-    showsAll || hasHiddenChange ? sorted : sorted.slice(0, shownAtFirst)
+    .some((flag) => flag.id === lastChanged || questions.has(flag.id))
+  const shown = showsAll || hidesNeeded ? sorted : sorted.slice(0, shownAtFirst)
   const hiddenCount = sorted.length - shown.length
 
   function showAll() {
@@ -43,6 +43,7 @@ export function FlagList({ challenge }: { challenge: FullChallenge }) {
       <ul className="divide-y">
         {shown.map((flag) => (
           <FlagItem
+            challenge={challenge}
             key={flag.id}
             flag={flag}
             flagText={texts.get(flag.id)}

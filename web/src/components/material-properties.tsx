@@ -3,6 +3,7 @@ import { AttachmentSection } from "@/components/attachment-section"
 import { Connection } from "@/components/connection"
 import { Flags } from "@/components/flags"
 import { PropertyRow } from "@/components/property-row"
+import { TeamFiles } from "@/components/team-files"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
@@ -38,11 +39,7 @@ export function MaterialProperties({ challenge, onUploaded }: Props) {
         source="challenge"
         onUploaded={onUploaded}
       />
-      <AttachmentSection
-        challenge={challenge}
-        source="team"
-        onUploaded={onUploaded}
-      />
+      <TeamFiles challenge={challenge} onUploaded={onUploaded} />
     </div>
   )
 }

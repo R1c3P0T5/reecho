@@ -11,6 +11,7 @@ import { useDraft } from "@/hooks/use-draft"
 import { useFindingControl } from "@/hooks/use-finding-control"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { enteredFields, useLateReport } from "@/hooks/use-late-failure"
+import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 import { type Judgement, statusAfter } from "@/judgements"
 
@@ -48,6 +49,8 @@ export function VerdictForm({
         )
       : undefined
   )
+  // Cancel asks first, and discarding forgets the note.
+  useUnsavedInput(() => enteredNote.current.trim() !== "", draft.forget)
   const { label, missing, action } = text.judgements[judgement]
   const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     async ({ note, reason, duplicate_of }) => {

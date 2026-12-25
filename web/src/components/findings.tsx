@@ -21,7 +21,8 @@ type Props = {
 export function Findings({ findings, viewChoice, onAdd }: Props) {
   const text = useText()
   const { status } = useFindingFilter()
-  const { openCommentForms, judgedNumber } = useFindingControl()
+  const { openCommentForms, judgedNumber, edited, questions } =
+    useFindingControl()
   const selected = useSelectedFinding(findings)
   // One that the user is busy with stays, whatever others make of it.
   const shown = useMemo(
@@ -30,9 +31,19 @@ export function Findings({ findings, viewChoice, onAdd }: Props) {
         (finding) =>
           (status ? finding.status === status : finding.status !== "closed") ||
           [selected, judgedNumber].includes(finding.number) ||
-          openCommentForms.includes(finding.number)
+          openCommentForms.includes(finding.number) ||
+          edited.has(finding.number) ||
+          questions.has(finding.number)
       ),
-    [findings, status, selected, judgedNumber, openCommentForms]
+    [
+      findings,
+      status,
+      selected,
+      judgedNumber,
+      openCommentForms,
+      edited,
+      questions,
+    ]
   )
   useFindingKeys(shown, selected)
 
@@ -53,9 +64,7 @@ export function Findings({ findings, viewChoice, onAdd }: Props) {
         </h2>
         {viewChoice}
         {findings.length > 0 && <FindingFilter findings={findings} />}
-        <div className="ml-auto">
-          <NewFinding findings={findings} onAdd={onAdd} />
-        </div>
+        <NewFinding findings={findings} onAdd={onAdd} />
       </header>
       {shown.length > 0 ? (
         <FindingList shown={shown} findings={findings} selected={selected} />

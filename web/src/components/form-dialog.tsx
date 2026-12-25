@@ -2,6 +2,7 @@ import { type ComponentProps, useRef, useState } from "react"
 
 import { DiscardQuestion } from "@/components/discard-question"
 import { TitledDialog } from "@/components/titled-dialog"
+import { useLeaveCheck } from "@/hooks/use-leave-check"
 import { nothingUnsaved, UnsavedInputContext } from "@/hooks/use-unsaved-input"
 
 /** A dialog that asks before unsaved input is lost. Its form calls useUnsavedInput(). */
@@ -13,6 +14,11 @@ export function FormDialog({
 }: ComponentProps<typeof TitledDialog>) {
   const hasUnsavedInput = useRef(nothingUnsaved)
   const [isClosing, setIsClosing] = useState(false)
+  useLeaveCheck({
+    subject: "input",
+    isHeld: () => hasUnsavedInput.current(),
+    holdsTab: true,
+  })
 
   function changeOpen(open: boolean) {
     if (!open && hasUnsavedInput.current()) setIsClosing(true)
@@ -25,9 +31,7 @@ export function FormDialog({
         {children}
       </UnsavedInputContext>
       <DiscardQuestion
-        isClosing={isClosing}
-        // The form is still there while the dialog closes.
-        hasUnsavedInput={() => open && hasUnsavedInput.current()}
+        open={isClosing}
         onKeep={() => setIsClosing(false)}
         onDiscard={() => {
           setIsClosing(false)
