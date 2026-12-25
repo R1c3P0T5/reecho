@@ -17,3 +17,8 @@ export function shortcutKey(
 export function shortcutName(key: string) {
   return isApple ? `⌘${key}` : `Ctrl+${key}`
 }
+
+/** The value of aria-keyshortcuts. */
+export function shortcutKeys(key: string) {
+  return `${isApple ? "Meta" : "Control"}+${key}`
+}

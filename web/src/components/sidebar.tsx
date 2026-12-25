@@ -25,15 +25,16 @@ export function Sidebar({ navigation, accountMenu }: Props) {
           mode === "hover" && "sidebar-open:delay-120 delay-200"
         )}
       >
-        <Brand />
-        {/* Apart from the navigation, which follows the place: notifications come from every team. */}
-        <ul className="mt-2">
-          <li>
-            <NotificationsPopover />
-          </li>
-        </ul>
-        {navigation}
-        <div className="flex flex-col gap-1">
+        {/* Collapsed, there is no room beside the mark. */}
+        <div
+          className={cn(
+            "flex",
+            mode === "collapsed" ? "flex-col items-start" : "items-center"
+          )}
+        >
+          <div className="min-w-9 flex-1">
+            <Brand />
+          </div>
           {mode !== "hover" && (
             <SidebarToggle
               isExpanded={mode === "expanded"}
@@ -42,8 +43,15 @@ export function Sidebar({ navigation, accountMenu }: Props) {
               }
             />
           )}
-          {accountMenu}
         </div>
+        {/* Apart from the navigation, which follows the place: notifications come from every team. */}
+        <ul className="mt-2">
+          <li>
+            <NotificationsPopover />
+          </li>
+        </ul>
+        {navigation}
+        {accountMenu}
       </aside>
       {/* Announces the change by its shortcut. */}
       <p role="status" className="sr-only">
