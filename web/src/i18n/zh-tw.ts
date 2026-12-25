@@ -9,6 +9,7 @@ import {
   minPasswordLength,
 } from "@/api"
 import { attachmentsZhTW } from "@/i18n/attachments.zh-tw"
+import { challengeVersionsZhTW } from "@/i18n/challenge-versions.zh-tw"
 import type { Text } from "@/i18n/en"
 import { writeupZhTW } from "@/i18n/writeup.zh-tw"
 
@@ -422,6 +423,7 @@ export const zhTW: Text = {
   },
   attachments: attachmentsZhTW,
   writeup: writeupZhTW,
+  challengeVersions: challengeVersionsZhTW,
   newCompetition: "新增比賽",
   editCompetition: "編輯比賽",
   competitionName: "比賽名稱",

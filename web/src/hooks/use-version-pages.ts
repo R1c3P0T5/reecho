@@ -9,7 +9,8 @@ export function useVersionPages<Version extends { version: number }>(
   loadNewest: (id: string) => Promise<VersionPage<Version>>,
   getOlder: (id: string, before: number) => Promise<VersionPage<Version>>,
   id: string,
-  latest: number
+  /** Null while there is nothing to list. */
+  latest: number | null
 ) {
   const [loaded, setLoaded] = useFirstAnswer(loadNewest, id)
   const [first] = useState(loaded)
@@ -23,7 +24,7 @@ export function useVersionPages<Version extends { version: number }>(
       attempt === 0 &&
       first.state === "loaded" &&
       (first.value.versions[0]?.version ?? 0) === latest
-    if (isHeld) return
+    if (isHeld || latest === null) return
     loadNewest(id).then(
       (newest) =>
         setLoaded((current) => ({

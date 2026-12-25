@@ -11,6 +11,7 @@ import {
   minPasswordLength,
 } from "@/api"
 import { attachmentsEn } from "@/i18n/attachments.en"
+import { challengeVersionsEn } from "@/i18n/challenge-versions.en"
 import { writeupEn } from "@/i18n/writeup.en"
 
 export const en = {
@@ -467,6 +468,7 @@ export const en = {
   },
   attachments: attachmentsEn,
   writeup: writeupEn,
+  challengeVersions: challengeVersionsEn,
   newCompetition: "New competition",
   editCompetition: "Edit competition",
   competitionName: "Competition name",

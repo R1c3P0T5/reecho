@@ -20,6 +20,8 @@ type Props = {
   actions: ReactNode
   /** Changes the name and the other details. */
   editButton: ReactNode
+  /** Opens the list of its updates. */
+  versionsButton: ReactNode
   onMove: (
     challenge: Challenge,
     to: ChallengeState,
@@ -33,6 +35,7 @@ export function ChallengeHeader({
   challenge,
   actions,
   editButton,
+  versionsButton,
   onMove,
   onAssign,
   onUnassign,
@@ -64,6 +67,7 @@ export function ChallengeHeader({
           onUnassign={onUnassign}
         />
         {editButton}
+        {versionsButton}
       </div>
       {state_note && (
         <p className="wrap-anywhere self-start text-pretty rounded-md bg-card px-3 py-2">
