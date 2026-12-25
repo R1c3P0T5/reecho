@@ -10,10 +10,21 @@ import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 import { type TimedClaim, timesOfClaim } from "@/timed-claim"
 
-type Props = { history: MemberHistory; now: number; isOver: boolean }
+type Props = {
+  history: MemberHistory
+  /** Those of the member that have a row. */
+  shownClients: ActorHistory[]
+  now: number
+  isOver: boolean
+}
 
 /** The claims of a member and their clients, or the time since the last activity of each. */
-export function MemberHistoryRows({ history, now, isOver }: Props) {
+export function MemberHistoryRows({
+  history,
+  shownClients,
+  now,
+  isOver,
+}: Props) {
   const text = useText()
   const viewer = useViewer()
 
@@ -56,7 +67,8 @@ export function MemberHistoryRows({ history, now, isOver }: Props) {
           />
         )
       }
-      clients={history.clients.map((client) => ({
+      clientCount={history.clients.length}
+      clients={shownClients.map((client) => ({
         id: client.id,
         name: client.name,
         claims: client.claims.map(timedClaim),
