@@ -26,6 +26,7 @@ import type { ChallengeControl } from "@/hooks/use-challenge"
 import { FindingNumbers } from "@/hooks/use-finding-numbers"
 import { useIsWide } from "@/hooks/use-is-wide"
 import { useLateReport } from "@/hooks/use-late-failure"
+import { useRefuseStrayDrops } from "@/hooks/use-refuse-stray-drops"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
@@ -55,12 +56,17 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
     control.hasSeenOnBoard
   )
   const reportLate = useLateReport(challenge)
+  useRefuseStrayDrops()
   const isWide = useIsWide()
   /** What the organizers hand out to solve the challenge. */
   const handouts = (
     <div className="flex min-w-0 flex-col gap-6">
       {challenge.connection && <Connection connection={challenge.connection} />}
-      <AttachmentSection challenge={challenge} source="challenge">
+      <AttachmentSection
+        challenge={challenge}
+        source="challenge"
+        onUploaded={control.refresh}
+      >
         {challenge.files.length > 0 && <CTFdFiles files={challenge.files} />}
       </AttachmentSection>
     </div>
@@ -162,7 +168,11 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                 challenge={challenge}
                 onComment={(text) => reportLate(control.comment(text))}
               />
-              <AttachmentSection challenge={challenge} source="team" />
+              <AttachmentSection
+                challenge={challenge}
+                source="team"
+                onUploaded={control.refresh}
+              />
               <Activity challenge={challenge} />
             </aside>
           </div>

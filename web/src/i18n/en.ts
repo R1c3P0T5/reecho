@@ -47,6 +47,7 @@ export const en = {
     `Unexpected response, HTTP ${httpStatus}. Check the Reecho or proxy log.`,
   // Keys are server error codes.
   errors: {
+    ...attachmentsEn.errors,
     wrong_credentials: "Wrong name or password.",
     wrong_password: "The current password is wrong.",
     invalid_password: `The password is too short or too long. Use at least ${minPasswordLength} characters and at most 1024 bytes.`,

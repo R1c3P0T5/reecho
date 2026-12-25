@@ -15,6 +15,10 @@ export const maxFindingBodyBytes = 64 * 1024
 export const maxCommentBytes = 16 * 1024
 export const maxSyncMinutes = 60
 export const maxAttachmentBytes = 100 * 1024 * 1024
+export const maxTeamAttachmentBytes = 10 * 1024 ** 3
+export const maxAttachmentVersions = 500
+export const maxUploadsOfUser = 8
+export const maxAttachmentNameLength = 255
 
 /** Errors that tell that the user or a role known here is out of date. */
 const sessionErrorCodes = [
