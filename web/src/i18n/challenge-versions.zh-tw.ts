@@ -15,6 +15,7 @@ export const challengeVersionsZhTW: typeof challengeVersionsEn = {
   nowStored: "已可下載",
   notStored: "尚未下載",
   hintCost: "扣分",
+  writtenBefore: (fields) => `撰寫後有變更：${fields}`,
   fields: {
     name: "名稱",
     category: "分類",

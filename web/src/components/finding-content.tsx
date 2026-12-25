@@ -6,6 +6,7 @@ import { Comments } from "@/components/comments"
 import { FindingActions } from "@/components/finding-actions"
 import { FindingRelations } from "@/components/finding-relations"
 import { Markdown } from "@/components/markdown"
+import { OutdatedFindingMark } from "@/components/outdated-finding-mark"
 import { TimeSince } from "@/components/time-since"
 import { VerdictItem } from "@/components/verdict-item"
 import { effectiveVerdict } from "@/findings"
@@ -41,11 +42,7 @@ export function FindingContent({ finding, findings }: Props) {
               }
             />
           )}
-          {finding.before_update && (
-            <strong className="font-medium text-foreground">
-              {text.beforeUpdate}
-            </strong>
-          )}
+          {finding.before_update && <OutdatedFindingMark finding={finding} />}
         </Byline>
         {verdicts.length === 0 && <FindingActions finding={finding} />}
       </div>
