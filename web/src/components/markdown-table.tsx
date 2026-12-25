@@ -1,7 +1,10 @@
 import { cn } from "cn"
 import type { Tokens } from "marked"
+import { useRef } from "react"
 
 import { MarkdownInline } from "@/components/markdown-inline"
+import { useScrollArea } from "@/hooks/use-scroll-area"
+import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
 
 function Cell({ cell }: { cell: Tokens.TableCell }) {
@@ -21,10 +24,12 @@ function Cell({ cell }: { cell: Tokens.TableCell }) {
 }
 
 export function MarkdownTable({ table }: { table: Tokens.Table }) {
+  const area = useRef<HTMLDivElement>(null)
+  const scrollArea = useScrollArea(area, useText().markdown.table)
   return (
     <div
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls it
-      tabIndex={0}
+      ref={area}
+      {...scrollArea}
       className="contain-inline-size overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <table>
