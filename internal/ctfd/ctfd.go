@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
-	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -485,15 +484,8 @@ func requestFailure(ctx context.Context, err error) error {
 
 // failedRequest never returns the text of err: net/http quotes what the server sent in it.
 func failedRequest(err error) string {
-	var unknownAuthority x509.UnknownAuthorityError
-	var wrongHost x509.HostnameError
-	var invalid x509.CertificateInvalidError
-	timeout, isNet := errors.AsType[net.Error](err)
-	switch {
-	case isNet && timeout.Timeout():
+	if timeout, isNet := errors.AsType[net.Error](err); isNet && timeout.Timeout() {
 		return "no response in time"
-	case errors.As(err, &unknownAuthority), errors.As(err, &wrongHost), errors.As(err, &invalid):
-		return "the certificate is not valid"
 	}
 	if _, isTLS := errors.AsType[*tls.CertificateVerificationError](err); isTLS {
 		return "the certificate is not valid"
