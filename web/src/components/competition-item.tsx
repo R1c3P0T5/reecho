@@ -44,7 +44,7 @@ export function CompetitionItem({ competition, team, onChanged }: Props) {
       <div className="col-start-1 flex flex-col gap-x-4 sm:flex-row lg:contents">
         <p
           className={cn(
-            "lg:col-start-2 xl:col-start-3",
+            "tabular-nums lg:col-start-2 xl:col-start-3",
             phase !== "running" && "text-muted-foreground"
           )}
         >
