@@ -787,7 +787,7 @@ export const zhTW: Text = {
   },
   mcpConfiguration: {
     title: "MCP 設定",
-    hint: "適用於 Claude Code、Cursor 與 Gemini CLI，其他用戶端的格式可能不同。其中含有 token。",
+    hint: "適用於 Claude Code、Grok Build（原 Cursor）、Antigravity 與 Gemini CLI，其他用戶端的格式可能不同。其中含有 token。",
   },
   revoke: "撤銷",
   revoking: "撤銷中",
