@@ -788,7 +788,7 @@ export const zhTW: Text = {
     linked: "將題目連結到 CTFd",
     takenOver: "接管了題目",
     replaced: "解除了題目的連結，因為它在 CTFd 上的編號現在屬於另一題",
-    hintsUnlocked: (count) => `加入了 ${count} 則已解鎖提示的內容`,
+    hintsUnlocked: (count) => `加入了 ${count} 則提示的內容`,
     noted: "修改了說明",
     assigned: (member) => `將 ${member} 設為負責人`,
     assignedSelf: "成為負責人",

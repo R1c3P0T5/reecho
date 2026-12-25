@@ -134,7 +134,7 @@ type Hint struct {
 	ID    int64
 	Title string
 	Cost  int64
-	// Content is nil until the account has unlocked the hint.
+	// Content is nil until the account unlocks the hint or the CTF ends.
 	Content *string
 }
 
