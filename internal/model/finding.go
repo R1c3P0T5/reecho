@@ -69,6 +69,8 @@ type FindingHeadline struct {
 	FindingTitle
 	// CloseReason is nil when the finding is not closed.
 	CloseReason *CloseReason
+	// VerdictNote is the note of the last verdict that holds, and nil before the first one.
+	VerdictNote *string
 }
 
 // DeadEnd is a finding that was tried and does not work.

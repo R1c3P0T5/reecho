@@ -8,7 +8,7 @@ import (
 )
 
 var eventColumns = `e.seq, e.type, e.competition_id, e.challenge_id,
-	coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("e") + `, coalesce(e.system, ''), e.data, e.at, f.number, f.title, ` + closeReason + `, m.note, m.result`
+	coalesce(u.id, ''), coalesce(u.name, ''), ` + clientOf("e") + `, coalesce(e.system, ''), e.data, e.at, f.number, f.title, ` + closeReason + `, ` + verdictNote + `, m.note, m.result`
 
 const fromEvents = `
 	FROM events e
@@ -104,19 +104,20 @@ func scanEventAnd(row scanner, e *model.Event, more ...any) error {
 	var finding *int64
 	var title *string
 	var closeReason *model.CloseReason
+	var note *string
 	err := row.Scan(append([]any{
 		&e.Seq, &e.Type, &e.CompetitionID, &e.ChallengeID,
 		&e.Actor.User.ID, &e.Actor.User.Name,
 		clientColumn{&e.Actor},
 		&e.Actor.System, &data, &at,
-		&finding, &title, &closeReason, &e.ClaimNote, &e.ClaimResult,
+		&finding, &title, &closeReason, &note, &e.ClaimNote, &e.ClaimResult,
 	}, more...)...)
 	if err != nil {
 		return err
 	}
 	e.At = time.Unix(at, 0).UTC()
 	if finding != nil {
-		e.Finding = &model.FindingHeadline{FindingTitle: model.FindingTitle{Number: *finding, Title: *title}, CloseReason: closeReason}
+		e.Finding = &model.FindingHeadline{FindingTitle: model.FindingTitle{Number: *finding, Title: *title}, CloseReason: closeReason, VerdictNote: note}
 	}
 	return json.Unmarshal(data, &e.Data)
 }

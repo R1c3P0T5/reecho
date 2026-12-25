@@ -46,6 +46,7 @@ type eventContent struct {
 	Finding     *int64             `json:"finding,omitempty"`
 	CloseReason *model.CloseReason `json:"close_reason,omitempty"`
 	Text        *untrustedText     `json:"text,omitempty"`
+	Note        *untrustedText     `json:"note,omitempty"`
 	Result      *untrustedText     `json:"result,omitempty"`
 }
 
@@ -55,7 +56,7 @@ func (t tools) addEvents(server *mcp.Server) {
 		Description: "List what others in the team and their agents did after a cursor. " +
 			"Use it during long work and before you write, to see new findings, verdicts and claims. " +
 			"The text is the name, note or title that the event is about. Titles and claim notes are as they are now, " +
-			"and close_reason tells how the finding is closed. The result of a claim says how that work went. " +
+			"close_reason tells how the finding is closed, and note why, both as of its latest verdict. The result of a claim says how that work went. " +
 			"Your own events are left out, except a claim that expired. " +
 			"Give the cursor of each result as since of the next call. When more is true, call it again at once. " +
 			"With challenge, the cursor skips the events elsewhere: use it only for the same challenge, and keep the cursor of the calls without challenge apart.",
@@ -91,6 +92,7 @@ func newEventContent(actor service.Actor, e model.Event) eventContent {
 	case e.Finding != nil:
 		content.Finding, content.CloseReason = &e.Finding.Number, e.Finding.CloseReason
 		content.Text = titleOf(e.Finding.Title, e.Finding.CloseReason)
+		content.Note = closingNote(e)
 	case e.ClaimNote != nil:
 		content.Text = optionalText(*e.ClaimNote)
 		if e.Type == model.EventClaimReleased || e.Type == model.EventClaimExpired {
@@ -98,6 +100,15 @@ func newEventContent(actor service.Actor, e model.Event) eventContent {
 		}
 	}
 	return content
+}
+
+// closingNote is the reason that a verdict gave for closing a finding. A duplicate shows none, like its finding.
+func closingNote(e model.Event) *untrustedText {
+	reason := e.Finding.CloseReason
+	if e.Data["to"] != string(model.FindingClosed) || reason == nil || *reason == model.ReasonDuplicate {
+		return nil
+	}
+	return optionalText(*e.Finding.VerdictNote)
 }
 
 // describe keeps the text that someone wrote out of the summary.
@@ -146,7 +157,7 @@ func describe(e model.Event) (summary, text string) {
 	case model.EventFlagAdded:
 		return fmt.Sprintf("saved flag %v", e.Data["flag"]), ""
 	case model.EventFlagJudged:
-		return fmt.Sprintf("moved flag %v from %v to %v", e.Data["flag"], e.Data["from"], e.Data["to"]), ""
+		return describeFlagJudgment(e), ""
 	case model.EventAttachmentAdded:
 		return fmt.Sprintf("added version %v of a file to the challenge", e.Data["version"]), name
 	case model.EventWriteupUpdated:
@@ -186,6 +197,15 @@ func describeMove(e model.Event) (summary, note string) {
 		return "changed the note on the state of the challenge", note
 	}
 	return fmt.Sprintf("moved the challenge from %v to %v", e.Data["from"], e.Data["to"]), note
+}
+
+// describeFlagJudgment leaves the note out, because a person may have written the flag into it.
+func describeFlagJudgment(e model.Event) string {
+	summary := fmt.Sprintf("moved flag %v from %v to %v", e.Data["flag"], e.Data["from"], e.Data["to"])
+	if e.Data["to"] == string(model.FlagRejected) {
+		summary += "; get_flags shows the note of the judgment"
+	}
+	return summary
 }
 
 func describeVerdict(e model.Event) string {
