@@ -5,6 +5,7 @@ import { ClaimTooltip } from "@/components/claim-tooltip"
 import { TimeAxis } from "@/components/time-axis"
 import { type TimeScale, TimeScaleContext } from "@/hooks/use-time-scale"
 import { useWidth } from "@/hooks/use-width"
+import { useText } from "@/i18n/language"
 import { timeTicks } from "@/time-ticks"
 
 const hourMs = 3_600_000
@@ -27,6 +28,7 @@ type Props = {
 
 /** Rows on one time axis. They scroll sideways where the time has no space. */
 export function TimeRows({ hours, times, present, isNow, children }: Props) {
+  const text = useText().timeRows
   const scroller = useRef<HTMLDivElement>(null)
   const [plot, width] = useWidth()
 
@@ -34,12 +36,13 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
     ? present - hours * hourMs
     : Math.min(present - hourMs, ...times)
   const latest = Math.max(present, ...times)
-  // What lies ahead takes a quarter of the rows at most.
+  // What lies ahead takes a quarter of the rows at most, and nothing after the end.
   const until = isNow
     ? Math.min(latest, present + (present - from) / 3)
-    : latest
+    : present
+  const hasLaterActivity = !isNow && latest > present
   const scale: TimeScale = useMemo(() => {
-    const endSpace = isNow || until > present ? spaceAfterNow : spaceAfterEnd
+    const endSpace = isNow || hasLaterActivity ? spaceAfterNow : spaceAfterEnd
     const perMs = Math.max(1, width - endSpace) / (until - from)
     return {
       from,
@@ -49,7 +52,7 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
       ticks: timeTicks(from, from + width / perMs, width / tickSpace),
       x: (time) => (time - from) * perMs,
     }
-  }, [from, isNow, present, until, width])
+  }, [from, hasLaterActivity, isNow, present, until, width])
 
   // Starts at the present, or at the first block once the competition is over.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only another width or range sets the position again
@@ -61,23 +64,30 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
   }, [width, hours])
 
   return (
-    <div
-      ref={scroller}
-      className="scroll-pl-44 overflow-x-auto border-input/70 border-b"
-    >
-      <TimeScaleContext value={scale}>
-        <div className="group/rows isolate grid min-w-176 [--branch-left:--spacing(7.75)] grid-cols-[8rem_minmax(0,1fr)] text-[13px] has-data-agents-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-agents-toggle:grid-cols-[11rem_minmax(0,1fr)]">
-          <span className="sticky left-0 z-10 bg-background" />
-          <div ref={plot} className="overflow-hidden">
-            {width > 0 && <TimeAxis isNow={isNow} />}
+    <div className="flex min-w-0 flex-col gap-2">
+      <div
+        ref={scroller}
+        className="scroll-pl-44 overflow-x-auto border-input/70 border-b"
+      >
+        <TimeScaleContext value={scale}>
+          <div className="group/rows isolate grid min-w-176 [--branch-left:--spacing(7.75)] grid-cols-[8rem_minmax(0,1fr)] text-[13px] has-data-agents-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-agents-toggle:grid-cols-[11rem_minmax(0,1fr)]">
+            <span className="sticky left-0 z-10 bg-background" />
+            <div ref={plot} className="overflow-hidden">
+              {width > 0 && <TimeAxis isNow={isNow} />}
+            </div>
+            <ul className="contents *:col-span-full *:grid *:grid-cols-subgrid *:border-input/70 *:border-t">
+              {width > 0 && children}
+            </ul>
           </div>
-          <ul className="contents *:col-span-full *:grid *:grid-cols-subgrid *:border-input/70 *:border-t">
-            {width > 0 && children}
-          </ul>
-        </div>
-      </TimeScaleContext>
-      <ClaimTooltip />
-      <ClaimPopover />
+        </TimeScaleContext>
+        <ClaimTooltip />
+        <ClaimPopover />
+      </div>
+      {hasLaterActivity && (
+        <p className="text-[13px] text-muted-foreground">
+          {text.laterActivity}
+        </p>
+      )}
     </div>
   )
 }

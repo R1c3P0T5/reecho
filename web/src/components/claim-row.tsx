@@ -64,7 +64,7 @@ export function ClaimRow({
 
 function arrangeClaims(claims: TimedClaim[], scale: TimeScale) {
   const blocks = claims
-    .filter(({ end }) => end > scale.from)
+    .filter(({ start, end }) => end > scale.from && start <= scale.until)
     .map((claim) => placeClaim(claim, scale))
   const { placed, lineCount } = packLines(blocks, (block) => [
     block.targetLeft,

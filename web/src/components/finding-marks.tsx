@@ -16,9 +16,11 @@ const gap = 4
 export function FindingMarks({ findings }: { findings: Finding[] }) {
   const text = useText()
   const { search, state } = useLocation()
-  const { x, from } = useTimeScale()
+  const { x, from, until } = useTimeScale()
   const left = ({ at }: Finding) => Math.max(0, x(Date.parse(at)) - size / 2)
-  const visible = findings.filter(({ at }) => Date.parse(at) >= from)
+  const visible = findings.filter(
+    ({ at }) => Date.parse(at) >= from && Date.parse(at) <= until
+  )
   const { placed, lineCount } = packLines(visible, (finding) => [
     left(finding),
     left(finding) + size + gap,
