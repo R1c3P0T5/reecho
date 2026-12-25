@@ -242,22 +242,22 @@ type downloadRun struct {
 	received, bytes int64
 	failures        int
 	firstFailure    error
-	// overloaded is set by a failure that is about CTFd and not about the file.
-	overloaded    bool
+	// ended is set by a failure that no other file can pass.
+	ended         bool
 	serverFailure error
 }
 
 func (r *downloadRun) isOver(maxBytes int64) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.overloaded || r.serverFailure != nil || r.bytes >= maxBytes
+	return r.ended || r.serverFailure != nil || r.bytes >= maxBytes
 }
 
 // leave hands files to the next scheduled sync, which would not try one that is over a limit.
 func (r *downloadRun) leave(files []wantedFile) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.downloads.unfinished = r.downloads.unfinished || !r.overloaded
+	r.downloads.unfinished = r.downloads.unfinished || !r.ended
 	for _, file := range files {
 		if file.before != nil && !file.before.CanPass() {
 			r.downloads.files[file.key] = fileDownload{reason: model.NotStoredPending}
@@ -287,7 +287,7 @@ func (r *downloadRun) add(key ctfdFileKey, file fileDownload, failure error) {
 		r.firstFailure = failure
 	}
 	if remote, ok := errors.AsType[*ctfd.Error](failure); ok && remote.IsAboutServer() {
-		r.overloaded = true
+		r.ended = true
 		r.downloads.retryAfter = max(r.downloads.retryAfter, remote.RetryAfter)
 	}
 	if errors.Is(failure, context.DeadlineExceeded) {
