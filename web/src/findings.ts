@@ -20,6 +20,19 @@ export const findingTitleId = (number: number) => `finding-title-${number}`
 
 export const findingsHeadingId = "findings"
 
+export const commentElementId = (id: string) => `comment-${id}`
+
+/** Whether the hash of an address names one of the comments. */
+export const namesComment = (hash: string, comments: Comment[]) =>
+  comments.some(({ id }) => hash === `#${commentElementId(id)}`)
+
+/** The finding that the hash names, such as #3, or holds the comment that it names. */
+export const linkedFinding = (findings: Finding[], hash: string) =>
+  findings.find(
+    ({ number, comments }) =>
+      hash === `#${number}` || namesComment(hash, comments)
+  )
+
 /** The title of a finding, or of the list where the filter hides it. */
 export const findingOrHeading = (number: number) =>
   document.getElementById(findingTitleId(number)) ??

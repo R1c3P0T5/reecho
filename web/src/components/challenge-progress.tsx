@@ -1,52 +1,36 @@
-import { useState } from "react"
+import { ChevronRightIcon } from "lucide-react"
 
 import type { BoardCompetition, FullChallenge } from "@/api"
 import { ChallengeTimeline } from "@/components/challenge-timeline"
-import { FindingMap } from "@/components/finding-map"
-import { SegmentedChoice } from "@/components/segmented-choice"
 import { useText } from "@/i18n/language"
-import { storeChoice, storedChoice } from "@/stored-choice"
-
-const views = ["timeline", "map"] as const
-type View = (typeof views)[number]
-
-const key = "challenge-progress"
 
 type Props = { competition: BoardCompetition; challenge: FullChallenge }
 
-/** How the work on a challenge went: over time, or from finding to finding. */
+/** When the work on a challenge happened, folded away once it is solved. */
 export function ChallengeProgress({ competition, challenge }: Props) {
   const text = useText()
-  const [view, setView] = useState<View>(
-    () => storedChoice(key, views) ?? "timeline"
-  )
   if (challenge.claims.length === 0 && challenge.findings.length === 0) {
     return null
   }
-
-  function show(next: View) {
-    setView(next)
-    storeChoice(key, next)
-  }
-
-  const viewChoice = (
-    <SegmentedChoice
-      label={text.findingMap.view}
-      value={view}
-      choices={views}
-      labelOf={(each) =>
-        each === "map" ? text.findingMap.name : text.timeline
-      }
-      onChange={show}
-    />
-  )
-  return view === "map" ? (
-    <FindingMap challenge={challenge} viewChoice={viewChoice} />
-  ) : (
+  const timeline = (
     <ChallengeTimeline
       competition={competition}
       challenge={challenge}
-      heading={viewChoice}
+      heading={
+        challenge.state !== "solved" && (
+          <span className="font-semibold">{text.timeline}</span>
+        )
+      }
     />
+  )
+  if (challenge.state !== "solved") return timeline
+  return (
+    <details className="group min-w-0">
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRightIcon className="size-4 group-open:rotate-90" />
+        {text.timeline}
+      </summary>
+      <div className="pt-2">{timeline}</div>
+    </details>
   )
 }

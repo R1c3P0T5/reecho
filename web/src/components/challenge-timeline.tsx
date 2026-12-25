@@ -19,11 +19,7 @@ type Props = {
 }
 
 /** When members and their agents worked on a challenge, and when its findings came. */
-export function ChallengeTimeline({
-  competition,
-  challenge,
-  heading,
-}: Props) {
+export function ChallengeTimeline({ competition, challenge, heading }: Props) {
   const text = useText()
   const headingId = useId()
   const [hours, setHours] = useState(Number.POSITIVE_INFINITY)
@@ -56,7 +52,9 @@ export function ChallengeTimeline({
           {text.timeline}
         </h2>
         {heading}
-        <TimeRange hours={hours} onChange={setHours} />
+        <div className="ml-auto">
+          <TimeRange hours={hours} onChange={setHours} />
+        </div>
       </header>
       <TimeRows
         hours={hours}

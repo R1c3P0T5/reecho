@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { type ReactNode, useMemo } from "react"
 
 import type { Finding, FindingDetails } from "@/api"
 import { FindingFilter } from "@/components/finding-filter"
@@ -13,11 +13,12 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   findings: Finding[]
+  viewChoice: ReactNode
   onAdd: (details: FindingDetails) => Promise<Finding>
 }
 
 /** What the team found out about a challenge. */
-export function Findings({ findings, onAdd }: Props) {
+export function Findings({ findings, viewChoice, onAdd }: Props) {
   const text = useText()
   const { status } = useFindingFilter()
   const { openCommentForms, judgedNumber } = useFindingControl()
@@ -46,14 +47,11 @@ export function Findings({ findings, onAdd }: Props) {
       aria-labelledby={findingsHeadingId}
       className="flex flex-col gap-4"
     >
-      <header className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1 border-b pb-1">
-        <h2
-          id={findingsHeadingId}
-          tabIndex={-1}
-          className="font-semibold outline-none"
-        >
+      <header className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 id={findingsHeadingId} tabIndex={-1} className="sr-only">
           {text.findings}
         </h2>
+        {viewChoice}
         {findings.length > 0 && <FindingFilter findings={findings} />}
         <div className="ml-auto">
           <NewFinding findings={findings} onAdd={onAdd} />
