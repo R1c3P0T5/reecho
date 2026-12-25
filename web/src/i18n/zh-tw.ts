@@ -109,6 +109,8 @@ export const zhTW: Text = {
       "CTFd 或它前面的 proxy 拒絕了這個憑證。請確認複製完整且沒有過期，或重新產生一個。",
     ctfd_forbidden:
       "CTFd 不允許這個帳號讀取題目。開賽前與結束後都會如此；如果比賽正在進行，請到 CTFd 確認帳號的狀態。",
+    ctfd_team_required:
+      "這個帳號在 CTFd 上沒有團隊，而這個 CTFd 只讓團隊讀取題目。請先在 CTFd 加入團隊，再重新連接。",
     ctfd_redirected:
       "這個網址會轉到其他頁面。請確認 CTFd 已在這裡設定完成，而且帳號已加入團隊。",
     ctfd_rate_limited: "CTFd 限制了請求次數。請等幾分鐘，或把同步間隔拉長。",

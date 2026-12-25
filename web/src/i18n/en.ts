@@ -121,6 +121,8 @@ export const en = {
       "CTFd, or a proxy in front of it, rejected the credential. Check that it is complete and has not expired, or create a new one.",
     ctfd_forbidden:
       "CTFd does not let the account read the challenges. That is normal before the start and after the end; while the competition runs, check the account on CTFd.",
+    ctfd_team_required:
+      "The account has no team on CTFd, which shows the challenges only to teams. Join a team there, then connect again.",
     ctfd_redirected:
       "The address leads to another page. Check that CTFd is set up there and that the account has joined a team.",
     ctfd_rate_limited:

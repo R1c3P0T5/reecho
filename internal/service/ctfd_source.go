@@ -54,6 +54,7 @@ var ctfdFailures = map[ctfd.Reason]string{
 	ctfd.UnexpectedResponse: "the address does not respond as CTFd does",
 	ctfd.TooLarge:           "the response of CTFd is too large",
 	ctfd.Unreachable:        "the server cannot reach the address",
+	ctfd.TeamRequired:       "the account has no team, and this CTFd shows its challenges only to teams",
 	ctfd.AddressNotAllowed:  "the address is not public, and the server reaches no other unless its administrator allows the network",
 }
 
