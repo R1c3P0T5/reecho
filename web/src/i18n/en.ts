@@ -1123,6 +1123,9 @@ export const en = {
     copyFailed: "Could not copy. The code is selected; copy it manually.",
   },
   editor: {
+    members: "Members",
+    membersFound: (count: number) =>
+      `${count} ${count === 1 ? "member" : "members"} to mention`,
     edit: "Edit",
     preview: "Preview",
     empty: "Nothing to preview.",

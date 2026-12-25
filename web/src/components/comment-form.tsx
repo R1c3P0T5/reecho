@@ -1,4 +1,5 @@
 import { Form } from "@base-ui/react/form"
+import { useMemo } from "react"
 
 import { type Challenge, maxCommentBytes } from "@/api"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
@@ -9,7 +10,10 @@ import { SubmitButton } from "@/components/submit-button"
 import { useDraft } from "@/hooks/use-draft"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useLateReport } from "@/hooks/use-late-failure"
+import { useMemberNames } from "@/hooks/use-member-names"
+import { MentionableNames } from "@/hooks/use-mention-completion"
 import { useSubmit } from "@/hooks/use-submit"
+import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -48,7 +52,17 @@ export function CommentForm({
       onSent?.()
     }
   )
-  const fieldErrors = useFieldErrors(failure, { invalid_comment: "text" })
+  const fieldErrors = useFieldErrors(failure, {
+    invalid_comment: "text",
+    too_many_mentions: "text",
+  })
+  const members = useMemberNames()
+  const { id: viewerId } = useViewer()
+  // A mention of oneself notifies nobody.
+  const others = useMemo(
+    () => [...members].flatMap(([id, name]) => (id === viewerId ? [] : name)),
+    [members, viewerId]
+  )
 
   return (
     <Form<{ text: string }>
@@ -57,15 +71,17 @@ export function CommentForm({
       className="flex flex-col gap-3"
     >
       <FormFields pending={pending}>
-        <MarkdownField
-          name="text"
-          label={text.yourComment}
-          defaultValue={draft.initial.text}
-          missing={text.commentMissing}
-          maxBytes={maxCommentBytes}
-          headingsBelow={headingsBelow}
-          onChange={(text) => draft.keep({ text })}
-        />
+        <MentionableNames value={others}>
+          <MarkdownField
+            name="text"
+            label={text.yourComment}
+            defaultValue={draft.initial.text}
+            missing={text.commentMissing}
+            maxBytes={maxCommentBytes}
+            headingsBelow={headingsBelow}
+            onChange={(text) => draft.keep({ text })}
+          />
+        </MentionableNames>
       </FormFields>
       {failure && !fieldErrors && !pending && (
         <FailureMessage failure={failure} />
