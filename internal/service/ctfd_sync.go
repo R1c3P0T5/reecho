@@ -711,20 +711,13 @@ func syncedChanges(current, edited model.Challenge) model.EventData {
 
 // remoteHints keeps the content that an earlier sync read, because another account may not have unlocked the hint.
 func remoteHints(current []model.Hint, remote []ctfd.Hint) []model.Hint {
-	known := map[int64]*string{}
-	for _, hint := range current {
-		known[hint.ID] = hint.Content
-	}
 	hints := []model.Hint{}
 	for _, hint := range remote[:min(len(remote), maxHints)] {
-		content := known[hint.ID]
-		if hint.Content != nil {
-			content = hint.Content
-		}
 		hints = append(hints, model.Hint{
-			ID: hint.ID, Title: cleanLine(hint.Title, maxHintTitleCharacters), Cost: hint.Cost, Content: content,
+			ID: hint.ID, Title: cleanLine(hint.Title, maxHintTitleCharacters), Cost: hint.Cost, Content: hint.Content,
 		})
 	}
+	hints = withStoredHintContent(hints, current)
 	slices.SortFunc(hints, func(a, b model.Hint) int { return cmp.Compare(a.ID, b.ID) })
 	return hints
 }

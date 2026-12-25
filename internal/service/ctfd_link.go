@@ -104,7 +104,7 @@ func withSyncedFields(challenge, synced model.Challenge, known []model.Hint) mod
 	return challenge
 }
 
-// withStoredHintContent fills in the content that an account with the unlock read before, as a sync does.
+// withStoredHintContent fills in the content that an account with the unlock read before.
 func withStoredHintContent(hints, known []model.Hint) []model.Hint {
 	contents := map[int64]*string{}
 	for _, hint := range known {
