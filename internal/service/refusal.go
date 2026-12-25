@@ -89,6 +89,7 @@ var refusals = []struct {
 	{ErrInvalidComment, Invalid, "invalid_comment"},
 	{ErrTooManyComments, Conflict, "too_many_comments"},
 	{ErrInvalidWriteup, Invalid, "invalid_writeup"},
+	{ErrChallengeUnsolved, Conflict, "challenge_unsolved"},
 	{ErrTooManyMentions, Invalid, "too_many_mentions"},
 	{ErrFindingNotFound, Invalid, "finding_not_found"},
 	{ErrAPITokenLimitReached, Conflict, "token_limit_reached"},

@@ -17,6 +17,12 @@ type WriteupVersion struct {
 	At      time.Time `json:"at"`
 }
 
+// WriteupAuthor is who writes the writeup of a solved challenge. It does not limit who can.
+type WriteupAuthor struct {
+	UserIdentity
+	IsNamed bool `json:"is_named" doc:"Whether a member named them, instead of the default, who solved the challenge"`
+}
+
 // WriteupState is the current version of a writeup without its text, and whether a member had a part in it.
 type WriteupState struct {
 	WriteupVersion

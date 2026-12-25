@@ -74,8 +74,10 @@ func (s *Service) Board(ctx context.Context, actor Actor, competitionID string) 
 			}
 			board.Competition.CTFdSyncFailing = slices.ContainsFunc(health, isFailingSync)
 		}
-		board.Challenges, err = tx.Challenges(competitionID)
-		return err
+		if board.Challenges, err = tx.Challenges(competitionID); err != nil {
+			return err
+		}
+		return addWriteupAuthors(tx, competition, board.Challenges)
 	})
 	return board, err
 }

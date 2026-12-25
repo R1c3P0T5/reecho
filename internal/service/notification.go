@@ -149,6 +149,11 @@ func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]str
 	case model.EventCommented:
 		mentioned, _ := event.Data["mentioned"].([]string)
 		return mentioned, nil
+	case model.EventWriteupAuthorChanged:
+		// A return to the default names nobody.
+		if named, ok := event.Data["user"].(string); ok {
+			return []string{named}, nil
+		}
 	}
 	if concernsParticipants(event) {
 		return participants[*event.ChallengeID], nil

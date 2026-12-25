@@ -113,6 +113,8 @@ var teamRoutes = []struct {
 	{route: "PATCH /challenges/{challenge}", body: `{"version":2,"name":"Baby pwn 2"}`},
 	{route: "PUT /challenges/{challenge}/state", body: `{"from":"review","to":"solved"}`, noClients: true},
 	{route: "GET /challenges/{challenge}/events"},
+	{route: "PUT /challenges/{challenge}/writeup/author", body: `{"user":"{member}"}`, noClients: true},
+	{route: "DELETE /challenges/{challenge}/writeup/author", noClients: true},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
 	{route: "GET /teams/{team}/deleted-competitions", captainOnly: true, noClients: true},
@@ -176,7 +178,8 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 
 	s.must(t, s.captain, "POST /teams", `{"handle":"team","name":"Team"}`, &team)
 	invite = s.invite(t, s.captain, team.ID, 3)
-	s.must(t, s.member, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, nil)
+	var member model.Account
+	s.must(t, s.member, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, &member)
 	var teammate model.Account
 	s.must(t, s.teammate, "POST /invites/accept", `{"token":"`+invite.Token+`"}`, &teammate)
 
@@ -208,7 +211,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/attachments", uploadForm("shot.png", testPicture(t), ""), &attachment)
 
 	s.ids = strings.NewReplacer(
-		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
+		"{team}", team.ID, "{user}", teammate.ID, "{member}", member.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
 		"{finding}", "1", "{verdict}", "3", "{token}", client.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
 		"{attachment}", attachment.ID, "{version}", "1",

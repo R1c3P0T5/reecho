@@ -143,6 +143,18 @@ func (t *Tx) ExpiredClaimsOn(challengeID string) ([]model.Claim, error) {
 		ORDER BY cl.expires_at, cl.rowid`, t.now.Unix(), challengeID)
 }
 
+// ClaimsOfSolved returns every claim of each solved challenge of the competition, oldest first.
+func (t *Tx) ClaimsOfSolved(competitionID string) (map[string][]model.Claim, error) {
+	claims, err := list(t, scanClaim,
+		selectClaims+"WHERE c.id = ?2 AND h.state = 'solved' ORDER BY cl.started_at, cl.rowid",
+		t.now.Unix(), competitionID)
+	byChallenge := map[string][]model.Claim{}
+	for _, claim := range claims {
+		byChallenge[claim.ChallengeID] = append(byChallenge[claim.ChallengeID], claim)
+	}
+	return byChallenge, err
+}
+
 func scanClaim(row scanner, c *model.Claim) error {
 	var startedAt, expiresAt int64
 	var endedAt *int64
