@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Link } from "react-router"
 
 import { CenteredPage } from "@/components/centered-page"
@@ -12,11 +13,10 @@ export function InviteProblem({ problem }: Props) {
     <CenteredPage title={problem.title} description={problem.detail}>
       <Link
         to="/"
-        className={buttonVariants({
-          variant: "outline",
-          size: "lg",
-          className: "border-input max-md:min-h-10",
-        })}
+        className={cn(
+          buttonVariants({ variant: "outline", size: "lg" }),
+          "border-input max-md:min-h-10"
+        )}
       >
         {text.toReecho}
       </Link>
