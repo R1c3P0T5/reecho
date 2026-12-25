@@ -41,7 +41,7 @@ export function Board() {
 
   return (
     <div className="flex h-[calc(100dvh-3rem)] flex-col gap-2 px-4 pt-4 md:h-dvh">
-      <div className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex min-h-8 flex-wrap items-start gap-x-4 gap-y-2">
         <PageHeading>{text.board}</PageHeading>
         {(challenges.length > 0 || isFiltering(filter)) && (
           <BoardFilters
