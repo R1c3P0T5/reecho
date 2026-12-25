@@ -189,6 +189,8 @@ export type Challenge = {
 }
 
 export type FindingStatus = "open" | "confirmed" | "closed"
+export type FlagStatus = "unsubmitted" | "accepted" | "rejected"
+
 export type CloseReason = "dead_end" | "invalid" | "duplicate"
 
 export type Finding = { number: number; title: string }
@@ -222,7 +224,7 @@ export type Board = {
 
 type Change<Value> = { from: Value; to: Value }
 
-/** An event of a type that the page can show. */
+/** The events of a challenge that the page knows. A newer server can send others. */
 export type ChallengeEvent = {
   seq: number
   actor: Actor
@@ -260,6 +262,8 @@ export type ChallengeEvent = {
       data: Change<FindingStatus> & { finding: number; reason?: CloseReason }
     }
   | { type: "commented"; data: { comment: string; finding?: number } }
+  | { type: "flag_added"; data: { flag: string } }
+  | { type: "flag_judged"; data: Change<FlagStatus> & { flag: string } }
 )
 
 /** The newest event first. */

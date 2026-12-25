@@ -355,6 +355,13 @@ export const zhTW: Text = {
     verdictUndone: (finding) => `收回了對 ${finding} 的判定`,
     commented: "留言",
     commentedOn: (finding) => `在 ${finding} 留言`,
+    flagAdded: "新增了 flag",
+    flagJudged: {
+      accepted: "將 flag 標為正確",
+      rejected: "將 flag 標為錯誤",
+      unsubmitted: "將 flag 標為未提交",
+    },
+    unknown: "進行了無法辨識的變更",
     formerMember: "前成員",
   },
   editChallenge: "編輯題目",
