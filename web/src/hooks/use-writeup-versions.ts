@@ -5,8 +5,11 @@ import {
   type RequestError,
   type WriteupVersionPage,
 } from "@/api"
-import type { Loaded } from "@/hooks/use-loaded"
+import type { Loaded } from "@/loaded"
 import { withNewestVersions } from "@/writeup-version-pages"
+
+export const loadNewestVersions = (challengeId: string) =>
+  getWriteupVersions(challengeId)
 
 /** The versions of a writeup, which grow with every new `latest` one. */
 export function useWriteupVersions(challengeId: string, latest: number) {
@@ -19,7 +22,7 @@ export function useWriteupVersions(challengeId: string, latest: number) {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: every new version and retry asks again
   useEffect(() => {
-    getWriteupVersions(challengeId).then(
+    loadNewestVersions(challengeId).then(
       (newest) =>
         setLoaded((current) => ({
           state: "loaded",

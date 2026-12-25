@@ -9,11 +9,7 @@ import { agentsHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useEventsPerTeam } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
-import { getTeamAgents, teamAgentEvents } from "@/team-agents"
-
-/** A string of the IDs stays the same while the teams do. */
-const getAgentsOfTeams = (teamIds: string) =>
-  Promise.all(teamIds.split(" ").map(getTeamAgents))
+import { getAgentsOfTeams, teamAgentEvents } from "@/team-agents"
 
 /** The user is in at least one team. */
 export function OwnAgents({ user }: { user: User }) {

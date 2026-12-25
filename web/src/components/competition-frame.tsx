@@ -8,8 +8,8 @@ import { MembersLoader } from "@/components/members-loader"
 import { PageContent } from "@/components/page-content"
 import { PageNotFound } from "@/components/page-not-found"
 import { WhenLoaded } from "@/components/when-loaded"
-import type { Loaded } from "@/hooks/use-loaded"
 import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
+import type { Loaded } from "@/loaded"
 
 type Props<Content> = {
   user: User

@@ -7,10 +7,13 @@ import {
   type RequestError,
 } from "@/api"
 import { withNewest, withOlder } from "@/challenge-events"
-import type { Loaded } from "@/hooks/use-loaded"
+import type { Loaded } from "@/loaded"
 
 const newestCount = 20
 const olderCount = 50
+
+export const loadNewestEvents = (challengeId: string) =>
+  getChallengeEvents(challengeId, newestCount)
 
 /** Asks for new events whenever the page has a new answer for the challenge. */
 export function useChallengeEvents(challenge: FullChallenge) {
@@ -22,7 +25,7 @@ export function useChallengeEvents(challenge: FullChallenge) {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: every new answer can follow a new event
   useEffect(() => {
-    getChallengeEvents(id, newestCount).then(
+    loadNewestEvents(id).then(
       (newest) =>
         setLoaded((current) => ({
           state: "loaded",

@@ -1,21 +1,10 @@
-import { getSystemLog, type SystemEvent } from "@/api"
 import { EventLog } from "@/components/event-log"
 import { PageHeading } from "@/components/page-heading"
 import { SystemEventItem } from "@/components/system-event-item"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useText } from "@/i18n/language"
-import type { LoadedEvents } from "@/loaded-events"
-
-async function loadSystemEvents(
-  before?: number
-): Promise<LoadedEvents<SystemEvent>> {
-  const { events, more } = await getSystemLog(before)
-  return {
-    events,
-    loadOlder: more ? () => loadSystemEvents(events.at(-1)?.id) : undefined,
-  }
-}
+import { loadSystemEvents } from "@/system-events"
 
 /** Shows administrators what happened to the accounts. */
 export function SystemLogPage() {

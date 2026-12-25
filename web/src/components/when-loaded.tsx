@@ -4,8 +4,8 @@ import { type ReactNode, useRef } from "react"
 import { FailureMessage } from "@/components/failure-message"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import type { Loaded } from "@/hooks/use-loaded"
 import { useText } from "@/i18n/language"
+import type { Loaded } from "@/loaded"
 
 type Props<Value> = {
   loaded: Loaded<Value>
