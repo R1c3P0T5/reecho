@@ -1,7 +1,7 @@
 import type { ChallengeState } from "@/api"
+import { FormDialog } from "@/components/form-dialog"
 import { StateLabel } from "@/components/state-label"
 import { StateNoteForm } from "@/components/state-note-form"
-import { TitledDialog } from "@/components/titled-dialog"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { NotedState } from "@/hooks/use-moves"
 import { useText } from "@/i18n/language"
@@ -29,7 +29,7 @@ export function StateNote({
   const text = useText()
   const { title, label, action, missing } = text.stateNote[state]
   return (
-    <TitledDialog
+    <FormDialog
       title={title}
       open={open}
       onOpenChange={onClose}
@@ -50,6 +50,6 @@ export function StateNote({
           onClose()
         }}
       />
-    </TitledDialog>
+    </FormDialog>
   )
 }

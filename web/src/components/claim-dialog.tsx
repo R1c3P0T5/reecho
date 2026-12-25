@@ -3,7 +3,7 @@ import { activeClaims } from "@/claims"
 import { ClaimForm } from "@/components/claim-form"
 import { DeadEnds } from "@/components/dead-ends"
 import { FailureMessage } from "@/components/failure-message"
-import { TitledDialog } from "@/components/titled-dialog"
+import { FormDialog } from "@/components/form-dialog"
 import { UntrustedText } from "@/components/untrusted-text"
 import { WorkingMembers } from "@/components/working-members"
 import type { ElementToFocus } from "@/hooks/use-claim-control"
@@ -43,7 +43,7 @@ export function ClaimDialog({
     },
   }
   return (
-    <TitledDialog
+    <FormDialog
       title={text.workTitle}
       open={open}
       onOpenChange={onClose}
@@ -57,7 +57,7 @@ export function ClaimDialog({
       ) : (
         <ClaimingWithoutFindings {...claiming} />
       )}
-    </TitledDialog>
+    </FormDialog>
   )
 }
 

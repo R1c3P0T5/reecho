@@ -1,4 +1,5 @@
 import { Form } from "@base-ui/react/form"
+import { useRef } from "react"
 
 import type { ClaimDetails, Finding } from "@/api"
 import { DialogActions } from "@/components/dialog-actions"
@@ -8,6 +9,7 @@ import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { WorkMinutesField } from "@/components/work-minutes-field"
 import { useFormSubmit } from "@/hooks/use-form-submit"
+import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
 type Values = { note: string; minutes: number; finding?: string }
@@ -21,6 +23,8 @@ type Props = {
 
 export function ClaimForm({ findings, finding, onSubmit }: Props) {
   const text = useText()
+  const entered = useRef("")
+  useUnsavedInput(() => entered.current.trim() !== "")
   const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     ({ note, minutes, finding }) =>
       onSubmit({
@@ -45,6 +49,9 @@ export function ClaimForm({ findings, finding, onSubmit }: Props) {
           label={text.workNote}
           hint={text.workNoteHint}
           missing={text.workNoteMissing}
+          onChange={(note) => {
+            entered.current = note
+          }}
         />
         {findings.length > 0 && (
           <FindingField
