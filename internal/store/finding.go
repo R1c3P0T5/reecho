@@ -121,9 +121,13 @@ func (t *Tx) Finding(challengeID string, number int64) (finding model.Finding, e
 const overturned = `f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
 	WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)`
 
+// The condition is that of the index challenge_revisions_content, which SQLite uses only when both read the same.
+// '"file' is the start of "files" and of "file:" with a name.
+const contentRevisions = `FROM challenge_revisions r WHERE r.challenge_id = h.id
+	AND (instr(r.changed, '"description"') OR instr(r.changed, '"file'))`
+
 // contentVersion is the last version of the challenge h that changed the description or the files.
-const contentVersion = `coalesce((SELECT max(r.version) FROM challenge_revisions r, json_each(r.changed) field
-	WHERE r.challenge_id = h.id AND (field.value IN ('description', 'files') OR field.value GLOB 'file:*')), 1)`
+const contentVersion = `coalesce((SELECT max(r.version) ` + contentRevisions + `), 1)`
 
 // checkedVersion is the version of the challenge that the finding f was written for, or confirmed on later.
 const checkedVersion = `max(f.challenge_version, coalesce(iif(f.status = 'confirmed', (SELECT v.challenge_version
