@@ -11,7 +11,7 @@ import { ChallengeDeleted } from "@/components/challenge-deleted"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { ChallengeHints } from "@/components/challenge-hints"
-import { ChallengeTimeline } from "@/components/challenge-timeline"
+import { ChallengeProgress } from "@/components/challenge-progress"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
 import { CTFdFiles } from "@/components/ctfd-files"
@@ -155,7 +155,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
               <div className="flex min-w-0 flex-col gap-8">
                 {!isWide && currentWork}
                 {!isWide && flags}
-                <ChallengeTimeline
+                <ChallengeProgress
                   competition={competition}
                   challenge={challenge}
                 />

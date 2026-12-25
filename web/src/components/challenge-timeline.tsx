@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { type ReactNode, useId, useState } from "react"
 
 import type { BoardCompetition, Claim, FullChallenge } from "@/api"
 import { claimsByMember } from "@/claims"
@@ -11,10 +11,19 @@ import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
 import { type TimedClaim, timesOfClaim } from "@/timed-claim"
 
-type Props = { competition: BoardCompetition; challenge: FullChallenge }
+type Props = {
+  competition: BoardCompetition
+  challenge: FullChallenge
+  /** Stands where the heading would. */
+  viewChoice: ReactNode
+}
 
 /** When members and their agents worked on a challenge, and when its findings came. */
-export function ChallengeTimeline({ competition, challenge }: Props) {
+export function ChallengeTimeline({
+  competition,
+  challenge,
+  viewChoice,
+}: Props) {
   const text = useText()
   const headingId = useId()
   const [hours, setHours] = useState(Number.POSITIVE_INFINITY)
@@ -37,16 +46,16 @@ export function ChallengeTimeline({ competition, challenge }: Props) {
   })
   const ends = claims.map((claim) => timedClaim(claim).end)
 
-  if (starts.length === 0) return null
   return (
     <section
       aria-labelledby={headingId}
       className="flex min-w-0 flex-col gap-2"
     >
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id={headingId} className="font-semibold">
+        <h2 id={headingId} className="sr-only">
           {text.timeline}
         </h2>
+        {viewChoice}
         <TimeRange hours={hours} onChange={setHours} />
       </header>
       <TimeRows

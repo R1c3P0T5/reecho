@@ -818,6 +818,20 @@ export const en = {
   activity: "Activity",
   timeline: "Timeline",
   resultWas: (result: string) => `Result: ${result}`,
+  findingMap: {
+    name: "Finding map",
+    view: "View",
+    challenge: "Challenge",
+    moreFiles: (count: number) => `${count} more`,
+    arrows: "Arrows point from a basis to what it led to.",
+    showLess: "Show less of each finding",
+    showMore: "Show more of each finding",
+    fit: "Fit",
+    premiseOverturned: "Premise overturned",
+    workedOnBy: (names: string[]) => `${names.join(", ")} working on it`,
+    flags: (count: number, status: string) =>
+      `${count} ${count === 1 ? "flag" : "flags"}: ${status.toLowerCase()}`,
+  },
   showOlder: "Show older",
   labelled: (label: string) => `${label}: `,
   /** What someone did. Their name goes before it. */
