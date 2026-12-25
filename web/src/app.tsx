@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router"
 
 import type { User } from "@/api"
 import { AccountPage } from "@/components/account-page"
+import { Announcements } from "@/components/announcements"
 import { ApiTokensPage } from "@/components/api-tokens-page"
 import { Board } from "@/components/board"
 import { BoardPages } from "@/components/board-pages"
@@ -171,6 +172,7 @@ function competitionRoutes(path: string) {
       <Route path={path} element={<BoardPages />}>
         <Route index element={<Board />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="announcements" element={<Announcements />} />
         <Route path="writeups" element={<Writeups />} />
         <Route path="ctfd" element={<CTFdConnection />} />
         <Route path="ctfd/edit" element={<EditCTFd />} />

@@ -14,6 +14,8 @@ type Props = {
   itemName: string
   children: ReactNode
   size?: "icon" | "icon-sm"
+  /** Styles the trigger. */
+  className?: string
   /** Marks the trigger for those that return the focus to it. */
   action?: string
   onOpenChange?: (open: boolean) => void
@@ -25,6 +27,7 @@ export function ActionsMenu({
   itemName,
   children,
   size = "icon",
+  className,
   action,
   onOpenChange,
   onClosed,
@@ -45,6 +48,7 @@ export function ActionsMenu({
           <Button
             variant="ghost"
             size={size}
+            className={className}
             data-action={action}
             aria-label={text.actionsFor(visibleText(itemName))}
           />

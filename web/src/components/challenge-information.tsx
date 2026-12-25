@@ -8,6 +8,7 @@ import { categoriesOf } from "@/categories"
 import { AddOrganizerFiles } from "@/components/add-organizer-files"
 import { BackLink } from "@/components/back-link"
 import { ChallengeActions } from "@/components/challenge-actions"
+import { ChallengeAnnouncements } from "@/components/challenge-announcements"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { ChallengeHints } from "@/components/challenge-hints"
@@ -78,6 +79,9 @@ export function ChallengeInformation({ challenge, control }: Props) {
             versionsButton={<ChallengeVersions challenge={challenge} />}
           />
         </ChallengeFieldset>
+      )}
+      {challenge.announcements.length > 0 && (
+        <ChallengeAnnouncements announcements={challenge.announcements} />
       )}
       <UnseenUpdate challenge={challenge} />
       {form !== "details" && challenge.description && (

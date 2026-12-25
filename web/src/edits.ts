@@ -1,4 +1,5 @@
 import type {
+  AnnouncementDetails,
   ChallengeDetails,
   CompetitionInformation,
   CompetitionLink,
@@ -38,6 +39,12 @@ export const findingFields: Fields<FindingDetails> = {
 
 export const writeupFields: Fields<WriteupDetails> = {
   text: withPlainLineEnds,
+}
+
+export const announcementFields: Fields<AnnouncementDetails> = {
+  title: trimmed,
+  text: withPlainLineEnds,
+  challenges: (ids) => ids.toSorted().join(),
 }
 
 export type CompetitionField = keyof CompetitionInformation

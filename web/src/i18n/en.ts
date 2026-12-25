@@ -10,6 +10,7 @@ import {
   maxSyncMinutes,
   minPasswordLength,
 } from "@/api"
+import { announcementsEn } from "@/i18n/announcements.en"
 import { attachmentsEn } from "@/i18n/attachments.en"
 import { challengeVersionsEn } from "@/i18n/challenge-versions.en"
 import { systemStatusEn } from "@/i18n/system-status.en"
@@ -52,6 +53,7 @@ export const en = {
     `Unexpected response, HTTP ${httpStatus}. Check the Reecho or proxy log.`,
   // Keys are server error codes.
   errors: {
+    ...announcementsEn.errors,
     ...writeupEn.errors,
     ...attachmentsEn.errors,
     wrong_credentials: "Wrong name or password.",
@@ -592,6 +594,7 @@ export const en = {
     showWhole: "Show whole hint",
   },
   attachments: attachmentsEn,
+  announcements: announcementsEn,
   writeup: writeupEn,
   challengeVersions: challengeVersionsEn,
   newCompetition: "New competition",
@@ -681,6 +684,9 @@ export const en = {
       competitionRestored: "{actor} restored the competition {competition}",
       competitionPurged:
         "{competition}, which {actor} deleted, was removed for good",
+      announcementAdded: "{actor} added an announcement to {competition}",
+      announcementEdited: "{actor} edited an announcement of {competition}",
+      announcementDeleted: "{actor} deleted an announcement of {competition}",
       ctfdConnected: "{actor} connected {competition} to CTFd",
       ctfdConnectionChanged:
         "{actor} changed the CTFd connection of {competition}",
@@ -1125,6 +1131,13 @@ export const en = {
     },
     fileAdded: "added a file",
     fileVersionAdded: (version: number) => `added version ${version} of a file`,
+    announcementAdded: "added an announcement",
+    announcementEdited: {
+      text: "changed an announcement",
+      linked: "linked an announcement",
+      unlinked: "unlinked an announcement",
+    },
+    announcementDeleted: "deleted an announcement",
     writeupAdded: "added the writeup",
     writeupUpdated: "updated the writeup",
     writeupAuthorNamed: (name: string) => `asked ${name} to write the writeup`,
@@ -1141,6 +1154,8 @@ export const en = {
     discard: "Discard",
   },
   editConflict: {
+    announcement:
+      "Someone else changed this announcement while you were editing",
     writeup: "This writeup changed while you were writing",
     competition: "Someone else changed this competition while you were editing",
     finding: "Someone else changed this finding while you were editing",
@@ -1376,6 +1391,8 @@ export const en = {
         `${count} new ${count === 1 ? "flag" : "flags"}`,
       flagJudgments: (count: number) =>
         `${count} ${count === 1 ? "flag" : "flags"} judged`,
+      announcements: (count: number) =>
+        `${count} new ${count === 1 ? "announcement" : "announcements"}`,
       comments: (count: number) =>
         `${count} ${count === 1 ? "comment" : "comments"}`,
       claims: (count: number) =>

@@ -16,6 +16,8 @@ export const maxInviteUses = 100
 export const maxPoints = 1_000_000
 export const maxDescriptionBytes = 64 * 1024
 export const maxFindingBodyBytes = 64 * 1024
+export const maxAnnouncementBytes = 16 * 1024
+export const maxAnnouncementTitleLength = 200
 export const maxCommentBytes = 16 * 1024
 export const maxSyncMinutes = 60
 export const maxAttachmentBytes = 100 * 1024 * 1024
@@ -474,6 +476,26 @@ export type ChallengePicture = {
   height: number
 }
 
+export type AnnouncementDetails = {
+  /** Can be empty. */
+  title: string
+  text: string
+  /** The IDs of the challenges that it is about. */
+  challenges: string[]
+}
+
+/** What the organizers told every team. */
+export type Announcement = AnnouncementDetails & {
+  id: string
+  /** Who passed it on. */
+  actor: EventActor
+  published_at: string
+  version: number
+}
+
+/** Newest first. */
+export type AnnouncementList = { cursor: number; announcements: Announcement[] }
+
 /** A challenge as its own page shows it. */
 export type FullChallenge = Challenge & {
   competition: string
@@ -491,6 +513,8 @@ export type FullChallenge = Challenge & {
   comments: Comment[]
   /** The oldest first. */
   flags: Flag[]
+  /** Those about the challenge, the newest first. */
+  announcements: Announcement[]
   /** Its version without the text, or null before the first write. */
   writeup: WriteupState | null
   /** Changes with every field that an edit can change, except the points. */
@@ -648,6 +672,18 @@ export type ChallengeEvent = {
   | { type: "writeup_updated"; data: { version: number } }
   /** The user is null for a return to the default. */
   | { type: "writeup_author_changed"; data: { user: string | null } }
+  | {
+      type: "announcement_added" | "announcement_deleted"
+      data: { announcement: string; headline: string }
+    }
+  | {
+      type: "announcement_edited"
+      data: {
+        announcement: string
+        headline: string
+        change: "text" | "linked" | "unlinked"
+      }
+    }
   | { type: "flag_judged"; data: Change<FlagStatus> & { flag: string } }
   | {
       type: "attachment_added"
@@ -1115,6 +1151,36 @@ export const getChanges = (competitionId: string, since: number) =>
     "GET",
     `/competitions/${competitionId}/changes?since=${since}`
   )
+
+export const getAnnouncements = (competitionId: string) =>
+  requestJson<AnnouncementList>(
+    "GET",
+    `/competitions/${competitionId}/announcements`
+  )
+
+export const addAnnouncement = (
+  competitionId: string,
+  details: AnnouncementDetails
+) =>
+  requestJson<Announcement>(
+    "POST",
+    `/competitions/${competitionId}/announcements`,
+    details
+  )
+
+/** Fails when the announcement has a newer version. */
+export const editAnnouncement = (
+  id: string,
+  version: number,
+  changes: Partial<AnnouncementDetails>
+) =>
+  requestJson<Announcement>("PATCH", `/announcements/${id}`, {
+    version,
+    ...changes,
+  })
+
+export const deleteAnnouncement = (id: string) =>
+  requestDeletion(`/announcements/${id}`)
 
 export const getCTFdOverview = (competitionId: string) =>
   requestJson<CTFdOverview>("GET", `/competitions/${competitionId}/ctfd`)

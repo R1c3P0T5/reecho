@@ -1,6 +1,7 @@
 import type { UserNotification } from "@/api"
 import { commentElementId } from "@/findings"
 import { flagElementId } from "@/flags"
+import { itemId } from "@/hooks/use-item-to-focus"
 import { writeupPath } from "@/writeup-path"
 
 /** Where the thing is that it tells about. Undefined when no page is left to open. */
@@ -9,6 +10,10 @@ export function notificationPath({
   challenge,
   competition,
 }: UserNotification) {
+  if (event.type === "announcement_added" && competition) {
+    const hash = itemId("announcement", event.data.announcement)
+    return `/competitions/${competition.id}/announcements#${hash}`
+  }
   if (!challenge) {
     return competition ? `/competitions/${competition.id}` : undefined
   }

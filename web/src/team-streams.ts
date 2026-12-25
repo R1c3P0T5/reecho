@@ -33,6 +33,9 @@ export type TeamEventType =
   | "attachment_added"
   | "writeup_updated"
   | "writeup_author_changed"
+  | "announcement_added"
+  | "announcement_edited"
+  | "announcement_deleted"
   /** Stands for events that were not sent one by one. */
   | "reset"
   /** Tells the position of a stream, which holds no earlier event. */
