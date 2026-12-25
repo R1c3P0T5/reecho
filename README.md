@@ -7,7 +7,8 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 Early development.
 The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings, comments, flags, attachments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
-Agents also reach challenges, findings, flags, the list of attachments and the event log through MCP.
+Writeups are available only through the API.
+Agents also reach challenges, findings, flags, writeups, the list of attachments and the event log through MCP.
 
 ## Installing
 
@@ -118,6 +119,20 @@ The server deletes content after its last attachment is deleted.
 At its start it deletes only the temporary files that a crash left, and logs how many files the database does not name.
 Run only one server on a data directory, because the start of a second one breaks off the uploads of the first.
 
+### Writeups
+
+Each challenge has one writeup in Markdown, of at most 64 KiB.
+`GET /api/v1/challenges/{challenge}/writeup` reads it, with version 0 before the first write.
+`PUT` on the same path writes the whole text, with the version that it is based on:
+
+```sh
+curl --cookie cookies.txt --request PUT --json '{"version": 0, "text": "How to solve it."}' \
+  http://127.0.0.1:8080/api/v1/challenges/CHALLENGE_ID/writeup
+```
+
+When there is a newer version, the answer is 409 and nothing changes.
+Earlier versions are kept, and `?version=N` reads one.
+
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
@@ -134,7 +149,7 @@ A member can have at most 20 active agents in a team.
 `read_only`, `competition` and `expires_at` limit it further.
 The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
-An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags and attachments of the team.
+An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
 It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, or manage the team, its competitions or assignees.
 `DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
 The active claims of the agent end with it.
@@ -180,7 +195,7 @@ A file that holds the token is as private as the token, so keep it out of versio
 The `claude` command also leaves the token in the shell history and, while it runs, in the process list.
 To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code reads the token from that environment variable.
 
-The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, list attachments, and move a challenge between `open`, `doing`, `stuck` and `review`.
+The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list attachments, and move a challenge between `open`, `doing`, `stuck` and `review`.
 An agent uploads and downloads files over the API, with the same token.
 A write that is based on an old version returns the current content.
 
