@@ -29,6 +29,8 @@ func TestCloseHTML(t *testing.T) {
 		"<details>\nx\n</details>":                        "<details>\nx\n</details>",
 		"<div>\n<!-- a `<!--`\n\ntext -->":                "<div>\n&lt;!-- a `<!--`\n\ntext -->",
 		"a <!-- b\nc --> d":                               "a <!-- b\nc --> d",
+		"<!--\nx\n\ny\n-->":                               "<!--\nx\n\ny\n-->",
+		"<details>\n<!--\nx\n-->\n</details>":             "<details>\n<!--\nx\n-->\n</details>",
 		"<?php\necho 1;":                                  "<?php\necho 1;\n?>",
 		"<details>\n\n```\nx":                             "<details>\n\n```\nx\n```\n\n</details>",
 		"```\n<details>\n```":                             "```\n<details>\n```",
