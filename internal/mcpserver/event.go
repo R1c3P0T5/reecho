@@ -25,7 +25,12 @@ type updates struct {
 	Cursor int64   `json:"cursor"`
 	More   bool    `json:"more"`
 	Events []event `json:"events"`
+
+	challenge string
+	since     int64
 }
+
+func (u updates) received() receivedEvents { return receivedEvents{u.challenge, u.since, u.Cursor} }
 
 type event struct {
 	At            time.Time `json:"at"`
@@ -65,7 +70,7 @@ func (t tools) getUpdates(ctx context.Context, actor service.Actor, input getUpd
 		}
 	}
 	page, err := t.service.TeamEvents(ctx, actor, actor.TeamID(), input.Challenge, input.Since, eventsPerPage)
-	shown := updates{Cursor: page.Cursor, More: page.More, Events: []event{}}
+	shown := updates{Cursor: page.Cursor, More: page.More, Events: []event{}, challenge: input.Challenge, since: input.Since}
 	for _, e := range page.Events {
 		shown.Events = append(shown.Events, event{
 			At: e.At, CompetitionID: e.CompetitionID, ChallengeID: e.ChallengeID, eventContent: newEventContent(actor, e),

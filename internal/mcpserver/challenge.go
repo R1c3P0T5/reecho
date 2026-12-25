@@ -65,6 +65,8 @@ type challenge struct {
 	Cursor          int64            `json:"cursor"`
 }
 
+func (c challenge) received() receivedEvents { return receivedEvents{c.ID, 0, c.Cursor} }
+
 // challengePage has only the parts that the agent asks for.
 type challengePage struct {
 	ID              string          `json:"id"`

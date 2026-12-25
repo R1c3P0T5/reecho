@@ -22,7 +22,7 @@ Work on a challenge in this order:
 2. Check the dead ends and the claims of others, so that nobody repeats work.
 3. Claim the work with claim_work. Claim again before the claim expires.
 4. Report each result with add_finding as soon as you have it, what does not work included.
-5. Use get_updates with the cursor of its last result to see what others did.
+5. Read news in a result: it is what others did on the challenge since you last read it, shown once. Use get_updates with the cursor of its last result to see more. challenge_state appears only when the challenge is solved or closed: stop new attempts.
 6. Save a flag with save_flag. A person judges it.
 7. Move the challenge with move_challenge: to stuck when you need help, to review when the team should check another result.
 8. End with release_claim and say how the work went.
@@ -33,7 +33,7 @@ Work on a challenge in this order:
 // New needs a request that is authenticated already. actorOf returns its agent.
 func New(s *service.Service, actorOf func(context.Context) service.Actor) http.Handler {
 	server := newServer(s, actorOf)
-	return mcp.NewStreamableHTTPHandler(
+	return trackDelivery(mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return server },
 		&mcp.StreamableHTTPOptions{
 			// With sessions, every request of a session would act as the agent of its first request.
@@ -44,7 +44,7 @@ func New(s *service.Service, actorOf func(context.Context) service.Actor) http.H
 			// It refuses a reverse proxy on this machine. The bearer token stops DNS rebinding, as no browser adds it.
 			DisableLocalhostProtection: true,
 		},
-	)
+	))
 }
 
 func newServer(s *service.Service, actorOf func(context.Context) service.Actor) *mcp.Server {
