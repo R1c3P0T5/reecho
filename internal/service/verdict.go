@@ -69,7 +69,7 @@ func judgeFinding(
 	if err := tx.UpdateFinding(challenge.ID, judged); err != nil {
 		return err
 	}
-	if err := tx.AddVerdict(challenge.ID, judged.Version, verdict); err != nil {
+	if err := tx.AddVerdict(challenge, judged.Version, verdict); err != nil {
 		return err
 	}
 	data := model.EventData{"finding": verdict.Finding, "from": current.Status, "to": verdict.Status}

@@ -340,7 +340,7 @@ export type Finding = FindingDetails & {
   comments: Comment[]
   /** The version of the challenge that it was written for. */
   challenge_version: number
-  /** The description or files of the challenge have changed since. */
+  /** The description or files of the challenge have changed since it was written or last confirmed. */
   before_update: boolean
   /** It was confirmed once and is not any more. */
   overturned: boolean

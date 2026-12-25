@@ -57,11 +57,11 @@ func (t *Tx) FindingRevisions(challengeID string, number int64) ([]model.Finding
 }
 
 // AddVerdict takes the version that the verdict gives the finding.
-func (t *Tx) AddVerdict(challengeID string, version int64, v model.Verdict) error {
+func (t *Tx) AddVerdict(challenge model.Challenge, version int64, v model.Verdict) error {
 	return t.exec(`INSERT INTO finding_verdicts
-		(challenge_id, finding, version, status, reason, duplicate_of, note, user_id, agent_id, at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		challengeID, v.Finding, version, v.Status, v.Reason, v.DuplicateOf, v.Note,
+		(challenge_id, finding, version, challenge_version, status, reason, duplicate_of, note, user_id, agent_id, at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		challenge.ID, v.Finding, version, challenge.Version, v.Status, v.Reason, v.DuplicateOf, v.Note,
 		v.Actor.User.ID, v.Actor.AgentID(), v.At.Unix())
 }
 
@@ -125,6 +125,11 @@ const overturned = `f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_ve
 const contentVersion = `coalesce((SELECT max(r.version) FROM challenge_revisions r, json_each(r.changed) field
 	WHERE r.challenge_id = h.id AND (field.value IN ('description', 'files') OR field.value GLOB 'file:*')), 1)`
 
+// checkedVersion is the version of the challenge that the finding f was written for, or confirmed on later.
+const checkedVersion = `max(f.challenge_version, coalesce(iif(f.status = 'confirmed', (SELECT v.challenge_version
+	FROM finding_verdicts v WHERE v.challenge_id = f.challenge_id AND v.finding = f.number AND v.undone_at IS NULL
+	ORDER BY v.version DESC LIMIT 1)), 0))`
+
 // In place of the number of the one finding to read the body of.
 const (
 	everyBody int64 = 0
@@ -135,7 +140,7 @@ const (
 func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, error) {
 	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on,
 			u.id, u.name, `+agentOf("f")+`, f.at, f.status, f.version,
-			f.challenge_version, f.status <> 'closed' AND f.challenge_version < `+contentVersion+`, editor.id, editor.name, `+agentOf("r")+`, r.at,
+			f.challenge_version, f.status <> 'closed' AND `+checkedVersion+` < `+contentVersion+`, editor.id, editor.name, `+agentOf("r")+`, r.at,
 			`+overturned+`
 		FROM findings f
 		JOIN users u ON u.id = f.user_id

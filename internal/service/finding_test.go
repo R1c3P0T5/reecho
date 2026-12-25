@@ -139,6 +139,40 @@ func TestFindingFromBeforeUpdate(t *testing.T) {
 	}
 }
 
+func TestConfirmationAfterUpdateClearsMark(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
+	addFinding(t, s, captain, challenge.ID, "Leaks a pointer")
+	judge := func(version int64, status model.FindingStatus) {
+		t.Helper()
+		verdict := model.Verdict{Finding: 1, Status: status, Note: "Checked"}
+		if _, err := s.JudgeFinding(t.Context(), captain, challenge.ID, version, verdict); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wantMark := func(when string, want bool) {
+		t.Helper()
+		if got := findingsOf(t, s, captain, challenge.ID)[0].BeforeUpdate; got != want {
+			t.Errorf("%s: before_update is %t, want %t", when, got, want)
+		}
+	}
+	judge(1, model.FindingConfirmed)
+	edit := model.ChallengeEdit{Version: 1, Description: new("New binary")}
+	if _, err := s.EditChallenge(t.Context(), captain, challenge.ID, edit); err != nil {
+		t.Fatal(err)
+	}
+	wantMark("confirmed before the change", true)
+	judge(2, model.FindingOpen)
+	wantMark("reopened", true)
+	judge(3, model.FindingConfirmed)
+	wantMark("confirmed again", false)
+	if _, err := s.UndoVerdict(t.Context(), captain, challenge.ID, 1, 4); err != nil {
+		t.Fatal(err)
+	}
+	wantMark("after the undo", true)
+}
+
 func TestFindingsOfChallengeAreBounded(t *testing.T) {
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")

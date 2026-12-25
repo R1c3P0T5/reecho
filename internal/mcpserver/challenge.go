@@ -99,7 +99,8 @@ func (t tools) addChallenges(server *mcp.Server) {
 		Description: "Read a challenge with its active claims, findings, comments and flags without their text. Use it before any work on the challenge: " +
 			"findings closed as dead_end are what does not work, and claims are what others do now. " +
 			"content_version is the last version that changed the description or files. " +
-			"A finding with before_update was written before it, so check that it still holds: " +
+			"A finding with before_update was written and last confirmed before it, so check that it still holds. " +
+			"Confirming it then clears the mark; reopen a confirmed one first. " +
 			"get_challenge_changes with its challenge_version as since_version shows what changed. " +
 			"One with overturned was confirmed once and is not any more, so check what is based on it. A flag based on one has premise_overturned. " +
 			"What you wrote yourself has is_own. " +
