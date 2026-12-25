@@ -2,6 +2,7 @@ import { cn } from "cn"
 import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
+import { NotificationsPopover } from "@/components/notifications-popover"
 import { SidebarToggle } from "@/components/sidebar-toggle"
 import { useSidebarMode } from "@/hooks/use-sidebar-mode"
 import { useText } from "@/i18n/language"
@@ -25,6 +26,12 @@ export function Sidebar({ navigation, accountMenu }: Props) {
         )}
       >
         <Brand />
+        {/* Apart from the navigation, which follows the place: notifications come from every team. */}
+        <ul className="mt-2">
+          <li>
+            <NotificationsPopover />
+          </li>
+        </ul>
         {navigation}
         <div className="flex flex-col gap-1">
           {mode !== "hover" && (

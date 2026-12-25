@@ -7,6 +7,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { UnreadBadge } from "@/components/unread-badge"
 import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = {
@@ -14,13 +15,22 @@ type Props = {
   /** The color of the icon, where it has one of its own. */
   iconColor?: string
   label: string
+  /** What waits behind the item. It shows in a collapsed sidebar too, and `label` or `render` must name it. */
+  unread?: number
   /** A second line. */
   detail?: string
   /** The link or button that the item is. */
   render: ComponentProps<typeof TooltipTrigger>["render"]
 }
 
-export function SidebarItem({ Icon, iconColor, label, detail, render }: Props) {
+export function SidebarItem({
+  Icon,
+  iconColor,
+  label,
+  unread = 0,
+  detail,
+  render,
+}: Props) {
   const labelElement = useRef<HTMLSpanElement>(null)
 
   function isLabelCutOff() {
@@ -37,7 +47,7 @@ export function SidebarItem({ Icon, iconColor, label, detail, render }: Props) {
       <TooltipTrigger
         render={render}
         className={cn(
-          "flex min-h-9 w-full shrink-0 items-center gap-3 overflow-hidden rounded-md px-2.5 text-left text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-expanded:bg-secondary aria-expanded:text-foreground aria-[current]:bg-secondary aria-[current]:font-medium aria-[current]:text-foreground max-md:min-h-10",
+          "relative flex min-h-9 w-full shrink-0 items-center gap-3 overflow-hidden rounded-md px-2.5 text-left text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-expanded:bg-secondary aria-expanded:text-foreground aria-[current]:bg-secondary aria-[current]:font-medium aria-[current]:text-foreground max-md:min-h-10",
           detail && "py-1"
         )}
       >
@@ -53,6 +63,12 @@ export function SidebarItem({ Icon, iconColor, label, detail, render }: Props) {
             </span>
           )}
         </span>
+        {unread > 0 && (
+          <UnreadBadge
+            count={unread}
+            className="sidebar-open:static absolute top-0 right-0 sidebar-open:ml-auto"
+          />
+        )}
       </TooltipTrigger>
       <TooltipContent side="right" className="wrap-anywhere text-sm">
         <UntrustedText>{label}</UntrustedText>

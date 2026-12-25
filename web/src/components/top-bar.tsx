@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
 import { NotificationsBell } from "@/components/notifications-bell"
+import { NotificationsSidebarLink } from "@/components/notifications-sidebar-link"
 import { productName } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
 import {
@@ -59,6 +60,11 @@ export function TopBar({
               <XIcon />
             </SheetClose>
           </div>
+          <ul className="mt-2">
+            <li>
+              <NotificationsSidebarLink />
+            </li>
+          </ul>
           {navigation}
           {accountMenu}
         </SheetContent>
