@@ -27,6 +27,7 @@ import {
   useColumnCollapse,
 } from "@/hooks/use-column-collapse"
 import { useFrozenValue } from "@/hooks/use-frozen-value"
+import { useKeptScroll } from "@/hooks/use-kept-scroll"
 import { useMoves } from "@/hooks/use-moves"
 import { useOverflow } from "@/hooks/use-overflow"
 import { useStableCallback } from "@/hooks/use-stable-callback"
@@ -64,6 +65,7 @@ export function BoardColumns({
   const [outcome, setOutcome] = useState("")
   const columns = useRef<HTMLElement>(null)
   const scrollsSideways = useOverflow(columns, "width")
+  useKeptScroll(columns, "columns")
   // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
   const { landCard } = useCardLanding()
