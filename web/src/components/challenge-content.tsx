@@ -21,7 +21,7 @@ import { FindingControls } from "@/components/finding-controls"
 import { Findings } from "@/components/findings"
 import { FlagControls } from "@/components/flag-controls"
 import { Flags } from "@/components/flags"
-import { Markdown } from "@/components/markdown"
+import { OrganizerText } from "@/components/organizer-text"
 import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { UploadLeaveQuestion } from "@/components/upload-leave-question"
@@ -133,9 +133,9 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                     {text.description}
                   </h2>
                   {challenge.description ? (
-                    <Markdown headingsBelow={2}>
+                    <OrganizerText name={text.description} headingsBelow={2}>
                       {challenge.description}
-                    </Markdown>
+                    </OrganizerText>
                   ) : (
                     <p className="text-muted-foreground">
                       {text.noDescription}

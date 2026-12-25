@@ -1,5 +1,6 @@
 import { Field } from "@base-ui/react/field"
 import { cn } from "cn"
+import type { Token } from "marked"
 import { type KeyboardEvent, useRef, useState } from "react"
 
 import { Markdown, type MarkdownVariant } from "@/components/markdown"
@@ -19,6 +20,8 @@ type Props = {
   headingsBelow: number
   /** How the preview shows the text. */
   variant?: MarkdownVariant
+  /** How the preview reads the text. */
+  parse?: (text: string) => Token[]
 }
 
 /** The control of a form field. */
@@ -28,6 +31,7 @@ export function MarkdownEditor({
   required,
   headingsBelow,
   variant,
+  parse,
 }: Props) {
   const text = useText().editor
   const textarea = useRef<HTMLTextAreaElement>(null)
@@ -106,7 +110,11 @@ export function MarkdownEditor({
         className="max-h-[50dvh] min-h-32 overflow-y-auto rounded-lg border px-2.5 py-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {value.trim() ? (
-          <Markdown variant={variant} headingsBelow={headingsBelow}>
+          <Markdown
+            variant={variant}
+            parse={parse}
+            headingsBelow={headingsBelow}
+          >
             {value}
           </Markdown>
         ) : (

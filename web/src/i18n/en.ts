@@ -1019,6 +1019,12 @@ export const en = {
   },
   toReecho: "Go to Reecho",
   markdown: {
+    details: "Details",
+    viewSource: "View source",
+    hideSource: "Hide source",
+    viewSourceOf: (name: string) => `View source: ${name}`,
+    hideSourceOf: (name: string) => `Hide source: ${name}`,
+    sourceHasMore: "The source has more than is shown here.",
     image: "Image",
     imageNamed: (name: string) => `Image: ${name}`,
     done: "Done",

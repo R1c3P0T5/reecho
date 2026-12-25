@@ -1,4 +1,4 @@
-import type { MarkedToken, Token, Tokens } from "marked"
+import type { Token, Tokens } from "marked"
 
 import { LinkedText } from "@/components/linked-text"
 import { OutsideLink } from "@/components/outside-link"
@@ -6,6 +6,7 @@ import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
 import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
+import type { TextToken } from "@/some-token"
 import { visibleLines } from "@/visible-text"
 import { webAddress } from "@/web-address"
 
@@ -79,7 +80,7 @@ type Props = {
 }
 
 export function MarkdownInline({ tokens, inLink = false }: Props) {
-  return inOrder(tokens as MarkedToken[], (token) => {
+  return inOrder(tokens as TextToken[], (token) => {
     switch (token.type) {
       case "text":
         return (
@@ -110,6 +111,16 @@ export function MarkdownInline({ tokens, inLink = false }: Props) {
             <MarkdownInline tokens={token.tokens} inLink={inLink} />
           </del>
         )
+      case "u":
+      case "sub":
+      case "sup": {
+        const Tag = token.type
+        return (
+          <Tag>
+            <MarkdownInline tokens={token.tokens} inLink={inLink} />
+          </Tag>
+        )
+      }
       case "codespan":
         return (
           <code className="rounded-sm bg-foreground/8 px-1 py-px font-mono text-[0.93em]">

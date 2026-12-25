@@ -1,3 +1,4 @@
+import type { Token } from "marked"
 import { useState } from "react"
 
 import { FormField } from "@/components/form-field"
@@ -18,6 +19,8 @@ type Props = {
   headingsBelow: number
   /** How the preview shows the text. */
   variant?: MarkdownVariant
+  /** How the preview reads the text. */
+  parse?: (text: string) => Token[]
   onChange?: (text: string) => void
 }
 
@@ -29,6 +32,7 @@ export function MarkdownField({
   maxBytes,
   headingsBelow,
   variant,
+  parse,
   onChange,
 }: Props) {
   const text = useText().editor
@@ -62,6 +66,7 @@ export function MarkdownField({
         required={missing !== undefined}
         headingsBelow={headingsBelow}
         variant={variant}
+        parse={parse}
       />
     </FormField>
   )

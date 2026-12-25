@@ -15,6 +15,7 @@ import { challengeFields, hasChanges } from "@/edits"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
+import { parseOrganizerText } from "@/read-organizer-text"
 
 type Values = Omit<ChallengeDetails, "points"> & { points: string }
 
@@ -133,6 +134,7 @@ export function ChallengeForm({
           label={text.description}
           defaultValue={details.description}
           maxBytes={maxDescriptionBytes}
+          parse={parseOrganizerText}
           headingsBelow={2}
         />
       </FormFields>

@@ -1,7 +1,7 @@
 import { useId } from "react"
 
 import type { Hint } from "@/api"
-import { Markdown } from "@/components/markdown"
+import { OrganizerText } from "@/components/organizer-text"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
@@ -31,7 +31,9 @@ export function ChallengeHints({ hints }: { hints: Hint[] }) {
             {content === null ? (
               <p className="text-muted-foreground">{text.notUnlocked}</p>
             ) : (
-              <Markdown headingsBelow={3}>{content}</Markdown>
+              <OrganizerText name={text.numbered(index + 1)} headingsBelow={3}>
+                {content}
+              </OrganizerText>
             )}
           </li>
         ))}
