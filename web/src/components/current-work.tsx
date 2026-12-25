@@ -68,7 +68,7 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
           ownActions={
             own &&
             !isNoting && (
-              <div className="flex flex-wrap gap-x-1 pt-1">
+              <div className="flex flex-wrap gap-x-1 pt-1 pl-5">
                 <PendingButton
                   variant="outline"
                   size="sm"
