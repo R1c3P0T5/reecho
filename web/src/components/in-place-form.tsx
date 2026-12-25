@@ -54,7 +54,11 @@ export function InPlaceForm({
   })
 
   useEffect(() => {
-    block.current?.querySelector<HTMLElement>(firstField)?.focus()
+    const form = block.current as HTMLDivElement
+    form.querySelector<HTMLElement>(firstField)?.focus()
+    // A taller form would push what is above it out of the window.
+    if (form.offsetHeight < window.innerHeight)
+      form.scrollIntoView({ block: "nearest" })
   }, [])
 
   const returnFocus = useStableCallback((form: HTMLElement) => {
