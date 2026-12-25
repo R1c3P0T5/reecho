@@ -783,6 +783,12 @@ export const en = {
     ago: (age: string) => `${age} ago`,
     showAll: (count: number) => `Show all ${count}`,
     showLess: "Show less",
+    noChallengesToReview: "No challenges to review.",
+    noUnsubmittedFlag: "no unsubmitted flag",
+    flagsFrom: (count: number, oldestActor: string) =>
+      count === 1
+        ? `flag from ${oldestActor}`
+        : `${count} flags, the oldest from ${oldestActor}`,
     unclaimedFor: "Unclaimed for",
     noUnclaimed: "No unclaimed challenges.",
     workingMembers: (working: number, members: number) =>

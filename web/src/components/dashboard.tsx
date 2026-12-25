@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import type { BoardCompetition } from "@/api"
 import { changesBoard } from "@/board-events"
 import { phaseOf } from "@/competition-phase"
+import { ChallengesToReview } from "@/components/challenges-to-review"
 import { ClaimControls } from "@/components/claim-controls"
 import { CompetitionSummary } from "@/components/competition-summary"
 import { PageContent } from "@/components/page-content"
@@ -33,9 +34,6 @@ export function Dashboard({ competition, board }: Props) {
     hasSeen
   )
 
-  const changes = (
-    <RecentChanges competitionId={competition.id} challenges={challenges} />
-  )
   return (
     <PageContent>
       <div className="flex flex-col gap-2">
@@ -65,19 +63,18 @@ export function Dashboard({ competition, board }: Props) {
         >
           {!isOver && (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+              <ChallengesToReview challenges={challenges} />
               <UnclaimedChallenges challenges={challenges} />
-              {changes}
             </div>
           )}
           <WorkTimeline competition={competition} challenges={challenges} />
-          {isOver ? (
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-              <PointsByCategory challenges={challenges} />
-              {changes}
-            </div>
-          ) : (
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
             <PointsByCategory challenges={challenges} />
-          )}
+            <RecentChanges
+              competitionId={competition.id}
+              challenges={challenges}
+            />
+          </div>
         </ClaimControls>
       )}
     </PageContent>

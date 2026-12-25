@@ -6,6 +6,7 @@ import type {
   FullChallenge,
   Verdict,
 } from "@/api"
+import { unsubmittedFlags } from "@/flags"
 import type { Text } from "@/i18n/en"
 
 export const findingElementId = (number: number) => `finding-${number}`
@@ -65,7 +66,7 @@ export const deadEndsOf = (findings: Finding[]) =>
       status === "closed" && effectiveVerdict(verdicts)?.reason === "dead_end"
   )
 
-/** Sums up the findings, as the board has them. */
+/** Sums up the findings and flags, as the board has them. */
 export function forBoard(challenge: FullChallenge): BoardChallenge {
   const { findings } = challenge
   const count = (status: FindingStatus) => withStatus(findings, status).length
@@ -77,6 +78,7 @@ export function forBoard(challenge: FullChallenge): BoardChallenge {
       closed: count("closed"),
     },
     last_finding: notClosed(findings).at(-1) ?? null,
+    flags: unsubmittedFlags(challenge.flags),
   }
 }
 
