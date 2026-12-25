@@ -5,7 +5,8 @@ import type { PickedFile } from "@/uploads"
 const carriesFiles = ({ dataTransfer }: DragEvent) =>
   dataTransfer.types.includes("Files")
 
-function filesOf({ items }: DataTransfer): PickedFile[] {
+/** Files that were dropped or pasted. */
+export function filesOf({ items }: DataTransfer): PickedFile[] {
   return [...items].flatMap((item) => {
     // Only the entry tells a folder from a file.
     const isFolder = item.webkitGetAsEntry()?.isDirectory
