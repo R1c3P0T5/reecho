@@ -3,7 +3,12 @@ import { useState } from "react"
 import { deleteInvite, type Invite } from "@/api"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
-import { invitesHeadingId, useItemToFocus } from "@/hooks/use-item-to-focus"
+import {
+  invitesHeadingId,
+  itemId,
+  useFocusAfterRemoval,
+  useItemToFocus,
+} from "@/hooks/use-item-to-focus"
 import { formatDateTime } from "@/i18n/format-date-time"
 import { useLanguage, useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -18,6 +23,7 @@ export function DeleteInvite({ invite, onDeleted }: Props) {
   const { language } = useLanguage()
   const [open, setOpen] = useState(false)
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
+  useFocusAfterRemoval(open, itemId("invite", invite.id), invitesHeadingId)
   const label =
     invite.name ||
     `${text.expires} ${formatDateTime(invite.expires_at, language)}`

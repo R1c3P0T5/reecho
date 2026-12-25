@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 
 type Kind = "team" | "competition" | "member" | "invite" | "event" | "agent"
 
@@ -21,4 +21,24 @@ export function useItemToFocus() {
       return taken ? document.getElementById(taken) : null
     },
   }
+}
+
+/** Focuses the heading of the list when someone else removes the item while its dialog is open. */
+export function useFocusAfterRemoval(
+  open: boolean,
+  elementId: string,
+  headingId: string
+) {
+  useEffect(() => {
+    if (!open) return
+    return () => {
+      // The removed dialog leaves the focus on the page, a moment after it is gone.
+      setTimeout(() => {
+        const isLost = document.activeElement === document.body
+        if (isLost && !document.getElementById(elementId)) {
+          document.getElementById(headingId)?.focus()
+        }
+      })
+    }
+  }, [open, elementId, headingId])
 }
