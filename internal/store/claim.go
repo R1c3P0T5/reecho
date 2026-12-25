@@ -112,6 +112,26 @@ func (t *Tx) setLastWorkers(competitionID string, challenges map[string]*model.B
 	return nil
 }
 
+func (t *Tx) setExpiredClaimants(competitionID string, challenges map[string]*model.BoardChallenge) error {
+	// A running claim ends later than any other, and the other columns come from the row that has the max().
+	_, err := list(t, func(row scanner, _ *struct{}) error {
+		var challengeID, userID string
+		if err := row.Scan(&challengeID, &userID); err != nil {
+			return err
+		}
+		challenges[challengeID].ExpiredClaimants = append(challenges[challengeID].ExpiredClaimants, userID)
+		return nil
+	}, `SELECT challenge_id, user_id FROM (
+			SELECT cl.challenge_id, cl.user_id, cl.ended_at, cl.expires_at, cl.end_reason,
+				max(coalesce(cl.ended_at, cl.expires_at))
+			FROM challenges h
+			JOIN claims cl ON cl.challenge_id = h.id
+			WHERE h.competition_id = ?2
+			GROUP BY cl.challenge_id, cl.user_id)
+		WHERE end_reason = 'expired' OR (ended_at IS NULL AND expires_at <= ?1)`, t.now.Unix(), competitionID)
+	return err
+}
+
 // ExpiredClaims returns the claims past their time that no write has ended yet, longest expired first.
 func (t *Tx) ExpiredClaims(limit int) ([]model.Claim, error) {
 	return list(t, scanClaim, selectClaims+`WHERE cl.ended_at IS NULL AND cl.expires_at <= ?1 AND c.id IN `+liveCompetitions+`

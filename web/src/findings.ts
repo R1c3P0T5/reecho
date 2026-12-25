@@ -7,7 +7,7 @@ import type {
   FullChallenge,
   Verdict,
 } from "@/api"
-import { lastWorker } from "@/claims"
+import { expiredClaimants, lastWorker } from "@/claims"
 import { unsubmittedFlags } from "@/flags"
 import type { Text } from "@/i18n/en"
 import { serverNow } from "@/server-clock"
@@ -98,6 +98,7 @@ export function forBoard(challenge: FullChallenge): BoardChallenge {
       closed: count("closed"),
     },
     last_worker: lastWorker(challenge.claims, serverNow()),
+    expired_claimants: expiredClaimants(challenge.claims, serverNow()),
     last_finding: notClosed(findings).at(-1) ?? null,
     flags: unsubmittedFlags(challenge.flags),
   }

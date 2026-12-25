@@ -40,6 +40,26 @@ export function withShownState<Kind extends Challenge>(
   }
 }
 
+const endOf = ({ ended_at, expires_at }: Claim) =>
+  Date.parse(ended_at ?? expires_at)
+
+/** A claim that runs out on the page has no end reason yet. */
+const hasExpired = ({ end_reason, ended_at, expires_at }: Claim, now: number) =>
+  end_reason === "expired" || (!ended_at && Date.parse(expires_at) <= now)
+
+/** Those whose last claim of these, own or of a client, expired. */
+export function expiredClaimants(claims: Claim[], now: number) {
+  const userIds = new Set(claims.map(({ actor }) => actor.user.id))
+  return [...userIds].filter((userId) =>
+    hasExpired(
+      claims
+        .filter(({ actor }) => actor.user.id === userId)
+        .toSorted((a, b) => endOf(b) - endOf(a))[0],
+      now
+    )
+  )
+}
+
 /** Of all claims of a challenge. Null while one of them runs. */
 export function lastWorker(claims: Claim[], now: number): LastWorker | null {
   if (activeClaims(claims, now).length > 0) return null
