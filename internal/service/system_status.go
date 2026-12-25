@@ -44,7 +44,7 @@ func (s *Service) SystemStatus(ctx context.Context, actor Actor) (model.SystemSt
 		if administrators, err = tx.CountAdministrators(); err != nil {
 			return err
 		}
-		connections, err = tx.CTFdHealth(now)
+		connections, err = tx.CTFdHealth(now, "")
 		return err
 	})
 	if err != nil {

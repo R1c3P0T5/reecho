@@ -26,7 +26,7 @@ func (t *Tx) CountAdministrators() (count int, err error) {
 	return count, err
 }
 
-// CTFdHealth is what the server status tells about one CTFd connection.
+// CTFdHealth is what tells whether the syncs of one CTFd connection fail.
 type CTFdHealth struct {
 	Source   model.CTFdSource
 	Sealed   []byte
@@ -42,7 +42,8 @@ type CTFdHealth struct {
 	NeverSynced bool
 }
 
-func (t *Tx) CTFdHealth(now time.Time) ([]CTFdHealth, error) {
+// CTFdHealth gives the connection of the competition, or all of them when competitionID is empty.
+func (t *Tx) CTFdHealth(now time.Time, competitionID string) ([]CTFdHealth, error) {
 	return list(t, func(row scanner, h *CTFdHealth) error {
 		return row.Scan(&h.Source.CompetitionID, &h.Source.URL, &h.Source.CredentialKind, &h.Sealed,
 			&h.TeamName, &h.Reason, &h.Failures, &h.Waits, &h.Ended,
@@ -53,5 +54,6 @@ func (t *Tx) CTFdHealth(now time.Time) ([]CTFdHealth, error) {
 		FROM ctfd_sources s
 		JOIN competitions c ON c.id = s.competition_id AND c.deleted_at IS NULL
 		JOIN teams t ON t.id = c.team_id AND t.deleted_at IS NULL
-		ORDER BY t.name`, now.Unix())
+		WHERE ?2 IN ('', s.competition_id)
+		ORDER BY t.name`, now.Unix(), competitionID)
 }

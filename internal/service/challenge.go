@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -64,6 +65,14 @@ func (s *Service) Board(ctx context.Context, actor Actor, competitionID string) 
 		}
 		if board.Cursor, err = tx.LastSeq(competition.TeamID); err != nil {
 			return err
+		}
+		// A client may not read the connection.
+		if actor.apiToken == nil {
+			health, err := tx.CTFdHealth(tx.Now(), competitionID)
+			if err != nil {
+				return err
+			}
+			board.Competition.CTFdSyncFailing = slices.ContainsFunc(health, isFailingSync)
 		}
 		board.Challenges, err = tx.Challenges(competitionID)
 		return err

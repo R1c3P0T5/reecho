@@ -298,3 +298,29 @@ func TestUnexpectedResponseNamesCleanedAddress(t *testing.T) {
 		t.Errorf("an address without a CTFd got %v, want %q", err, want)
 	}
 }
+
+func TestBoardTellsFailingSync(t *testing.T) {
+	team := newSyncedTeam(t)
+	client := clientOf(t, team.Service, team.captain, team.competition.TeamID, "client")
+	failing := func(actor Actor) bool {
+		t.Helper()
+		board, err := team.Board(t.Context(), actor, team.competition.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return board.Competition.CTFdSyncFailing
+	}
+	team.ctfd.Override(func(w http.ResponseWriter, _ *http.Request) bool {
+		w.WriteHeader(http.StatusUnauthorized)
+		return true
+	})
+	team.sync(t)
+	if !failing(team.captain) || failing(client) {
+		t.Errorf("after a refused credential: member %t, client %t", failing(team.captain), failing(client))
+	}
+	team.ctfd.Override(nil)
+	team.sync(t)
+	if failing(team.captain) {
+		t.Error("the warning stays after a sync that succeeded")
+	}
+}

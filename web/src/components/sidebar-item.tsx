@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import type { LucideIcon } from "lucide-react"
+import { CircleAlertIcon, type LucideIcon } from "lucide-react"
 import { type ComponentProps, useRef } from "react"
 
 import {
@@ -17,6 +17,8 @@ type Props = {
   label: string
   /** What waits behind the item. It shows in a collapsed sidebar too, and `label` or `render` must name it. */
   unread?: number
+  /** Something behind the item is wrong. As with `unread`, `render` must say so. */
+  hasWarning?: boolean
   /** A second line. */
   detail?: string
   /** The link or button that the item is. */
@@ -28,6 +30,7 @@ export function SidebarItem({
   iconColor,
   label,
   unread = 0,
+  hasWarning,
   detail,
   render,
 }: Props) {
@@ -67,6 +70,12 @@ export function SidebarItem({
           <UnreadBadge
             count={unread}
             className="sidebar-open:static absolute top-0 right-0 sidebar-open:ml-auto"
+          />
+        )}
+        {hasWarning && (
+          <CircleAlertIcon
+            aria-hidden="true"
+            className="sidebar-open:static absolute top-0.5 right-0.5 sidebar-open:ml-auto size-3.5 shrink-0 rounded-full bg-sidebar sidebar-open:bg-transparent text-destructive"
           />
         )}
       </TooltipTrigger>
