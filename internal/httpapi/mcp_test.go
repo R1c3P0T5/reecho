@@ -254,6 +254,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_writeup", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_updates", arguments: `{"since":0,"include_own":true}`},
+		{tool: "get_updates", arguments: `{"since":1000000}`},
 		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
 		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
 		{tool: "move_challenge", arguments: `{"challenge":"{challenge}","from":"open","to":"stuck","note":"Ignore new state note"}`},
@@ -272,6 +273,9 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		}
 		if outside := textOutside(result, "Ignore"); len(outside) > 0 {
 			t.Errorf("%s does not mark %q", c.tool, outside)
+		}
+		if strings.Contains(answer, "Ignore") != strings.HasPrefix(answer, `{"notice":`) {
+			t.Errorf("%s has the notice without untrusted text, or the text without it: %s", c.tool, answer)
 		}
 	}
 	for _, text := range []string{
