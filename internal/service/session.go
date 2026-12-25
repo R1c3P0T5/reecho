@@ -156,6 +156,9 @@ func (s *Service) LogOut(ctx context.Context, actor Actor) error {
 
 func (a Actor) LoggedIn() bool { return a.user.ID != "" }
 
+// UserID is the ID of the user, for a client that of its owner.
+func (a Actor) UserID() string { return a.user.ID }
+
 // TeamID is the team of the token, and empty when the user acts.
 func (a Actor) TeamID() string {
 	if a.apiToken == nil {

@@ -55,8 +55,9 @@ type challenge struct {
 	OmittedHints       *omittedEntries      `json:"omitted_hints,omitempty"`
 	Attachments        []attachmentSummary  `json:"attachments,omitempty"`
 	OmittedAttachments *omittedEntries      `json:"omitted_attachments,omitempty"`
-	Claims             []claim              `json:"claims"`
-	Findings           []finding            `json:"findings"`
+	assignment
+	Claims   []claim   `json:"claims"`
+	Findings []finding `json:"findings"`
 	// The older ones are left out of a long challenge.
 	OmittedFindings *omittedFindings `json:"omitted_findings,omitempty"`
 	Comments        []comment        `json:"comments"`
@@ -156,13 +157,17 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	if input.DescriptionFrom != nil || input.HintsFrom != nil || input.CommentsBefore != nil {
 		return pageOf(actor, c, input), nil
 	}
+	names, err := t.memberNames(ctx, actor)
+	if err != nil {
+		return nil, err
+	}
 	shown := challenge{
 		ID: c.ID, CompetitionID: c.CompetitionID, Name: untrusted(c.Name), Category: optionalText(c.Category),
 		Points: c.Points, Connection: optionalText(c.Connection),
 		Version: c.Version, UpdatedAt: c.UpdatedAt, ContentVersion: c.ContentVersion, ContentUpdatedAt: c.ContentUpdatedAt,
 		State: c.State, StateSince: c.StateSince, StateNote: optionalText(c.StateNote),
 		ManagedBy: c.ManagedBy, Locked: c.Locked,
-		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
+		assignment: assignmentOf(actor, c.Assignees, names), Claims: activeClaims(actor, c.Claims), Cursor: cursor,
 	}
 	if w := c.Writeup; w != nil {
 		shown.Writeup = &writeupVersion{Version: w.Version, authorship: authorshipOf(actor, w.Actor), At: w.At}
