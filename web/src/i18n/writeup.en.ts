@@ -17,5 +17,13 @@ export const writeupEn = {
     invalid_writeup: `The writeup needs something to read and at most ${maxWriteupBytes / 1024} KiB.`,
   },
   copy: "Copy as Markdown",
+  versions: "Versions",
+  versionOf: (version: number, latest: number) =>
+    `Version ${version} of ${latest}, not the current one`,
+  current: "Current version",
+  restore: "Restore this version",
+  restoring: "Restoring…",
+  notRestored:
+    "A newer version was saved meanwhile, so nothing was restored. Read it, then restore again.",
   notCopied: "Could not copy. The text is selected below; copy it manually.",
 }

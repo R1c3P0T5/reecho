@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
-import { useLocation, useNavigate } from "react-router"
+import { useLocation, useNavigate, useSearchParams } from "react-router"
 
 import { type BoardCompetition, type FullChallenge, isGone } from "@/api"
 import { changesChallenge } from "@/board-events"
 import { BackLink } from "@/components/back-link"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
+import { EarlierWriteup } from "@/components/earlier-writeup"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
@@ -12,6 +13,7 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
 import { WriteupEditor } from "@/components/writeup-editor"
 import { WriteupReading } from "@/components/writeup-reading"
+import { WriteupVersions } from "@/components/writeup-versions"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { useDraft } from "@/hooks/use-draft"
 import { FindingNumbers, FindingsPath } from "@/hooks/use-finding-numbers"
@@ -38,13 +40,23 @@ export function WriteupContent({ competition, challenge, control }: Props) {
     control.hasSeen
   )
   const writeup = useWriteup(challenge.id, team)
+  const latest =
+    writeup.loaded.state === "loaded" ? writeup.loaded.value.version : 0
   const { pathname, state } = useLocation()
   const navigate = useNavigate()
   const draft = useDraft<{ entered: unknown }>(writeupDraft(challenge.id))
   const [isEditing, setIsEditing] = useState(
     () => state?.isWriting === true || draft.initial.entered !== undefined
   )
-  const [hasEdited, setHasEdited] = useState(false)
+  const [hasLeftReading, setHasLeftReading] = useState(false)
+  const [search, setSearch] = useSearchParams()
+  const version = search.get("version") ?? ""
+  // Number() would also take " 2", "2e1" and "0x2".
+  const asked = /^[1-9]\d*$/.test(version) ? Number(version) : 0
+  /** Whether the URL names a version that a later one replaced. */
+  const isEarlier = (latest: number) => asked > 0 && asked < latest
+  const isAway = isEditing || isEarlier(latest)
+  if (isAway && !hasLeftReading) setHasLeftReading(true)
 
   // Also from a link on this page.
   if (state?.isWriting && !isEditing) setIsEditing(true)
@@ -88,36 +100,53 @@ export function WriteupContent({ competition, challenge, control }: Props) {
             />
           )}
           {/* The space lets the end of the page scroll above a notice. */}
-          <div className="page-main pb-16">
-            <header className="flex min-w-0 flex-col gap-2">
-              <BackLink to={challengePath}>
-                <span className="wrap-anywhere min-w-0">
-                  <UntrustedText>{challenge.name}</UntrustedText>
-                </span>
-              </BackLink>
-              <PageHeading>{text.heading(challenge.name)}</PageHeading>
-            </header>
-            <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
-              {(current) =>
-                isEditing ? (
-                  <WriteupEditor
-                    challenge={challenge}
-                    writeup={current}
-                    onSave={save}
-                    onClose={() => {
-                      setIsEditing(false)
-                      setHasEdited(true)
-                    }}
-                  />
-                ) : (
-                  <WriteupReading
-                    writeup={current}
-                    onEdit={() => setIsEditing(true)}
-                    editButton={hasEdited ? focus : undefined}
-                  />
-                )
-              }
-            </WhenLoaded>
+          <div className="page-split pb-16">
+            <div className="flex min-w-0 flex-col gap-8">
+              <header className="flex min-w-0 flex-col gap-2">
+                <BackLink to={challengePath}>
+                  <span className="wrap-anywhere min-w-0">
+                    <UntrustedText>{challenge.name}</UntrustedText>
+                  </span>
+                </BackLink>
+                <PageHeading>{text.heading(challenge.name)}</PageHeading>
+              </header>
+              <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
+                {(current) =>
+                  isEditing ? (
+                    <WriteupEditor
+                      challenge={challenge}
+                      writeup={current}
+                      onSave={save}
+                      onClose={() => setIsEditing(false)}
+                    />
+                  ) : isEarlier(current.version) ? (
+                    <EarlierWriteup
+                      challenge={challenge}
+                      version={asked}
+                      latest={current.version}
+                      onRestore={(text) => save(current.version, text)}
+                      onRestored={() => setSearch({})}
+                      onStale={writeup.refresh}
+                    />
+                  ) : (
+                    <WriteupReading
+                      writeup={current}
+                      onEdit={() => setIsEditing(true)}
+                      editButton={hasLeftReading ? focus : undefined}
+                    />
+                  )
+                }
+              </WhenLoaded>
+            </div>
+            {!isEditing && latest > 1 && (
+              <aside className="min-w-0">
+                <WriteupVersions
+                  challengeId={challenge.id}
+                  latest={latest}
+                  shownVersion={isEarlier(latest) ? asked : latest}
+                />
+              </aside>
+            )}
           </div>
         </PageContent>
       </FindingsPath>
