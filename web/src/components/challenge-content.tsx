@@ -98,6 +98,7 @@ export function ChallengeContent({ challenge, control }: Props) {
         >
           <FlagControls
             challenge={challenge}
+            flagFormat={competition.flag_format}
             onSave={control.saveFlag}
             onJudge={control.judgeFlag}
           >

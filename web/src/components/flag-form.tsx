@@ -6,6 +6,7 @@ import { BasedOnField } from "@/components/based-on-field"
 import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
 import { FlagConsequence } from "@/components/flag-consequence"
+import { FlagFormatNote } from "@/components/flag-format-note"
 import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { Input } from "@/components/ui/input"
@@ -19,11 +20,13 @@ type Values = { text: string; based_on?: string[] }
 
 type Props = {
   challenge: FullChallenge
+  /** The flag format of the competition, or empty. */
+  format: string
   onSubmit: (details: FlagDetails) => Promise<void>
 }
 
 /** Keeps no draft, because a flag must not reach the storage of the browser. */
-export function FlagForm({ challenge, onSubmit }: Props) {
+export function FlagForm({ challenge, format, onSubmit }: Props) {
   const text = useText()
   const { state, findings } = challenge
   const entered = useRef("")
@@ -63,6 +66,7 @@ export function FlagForm({ challenge, onSubmit }: Props) {
             aria-required
             className="h-9 font-mono"
           />
+          {format && <FlagFormatNote format={format} />}
         </FormField>
         {findings.length > 0 && (
           <BasedOnField findings={findings} hint={text.flagBasedOnHint} />
