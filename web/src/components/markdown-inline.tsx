@@ -1,6 +1,7 @@
 import type { Token, Tokens } from "marked"
 import type { ReactNode } from "react"
 
+import { attachmentImageAddress } from "@/api"
 import { ChallengeReference } from "@/components/challenge-reference"
 import { EnlargeableImage } from "@/components/enlargeable-image"
 import { MentionedText } from "@/components/mentioned-text"
@@ -99,7 +100,8 @@ function Picture({ image }: { image: Tokens.Image }) {
   return (
     <EnlargeableImage
       key={file.id}
-      file={{ id: file.id, name: file.name, version: current.version }}
+      src={attachmentImageAddress(file.id, current.version)}
+      name={file.name}
       size={current.image}
       alt={visibleLines(decodeCharacterReferences(image.text))}
       maxHeight="70dvh"

@@ -1,11 +1,16 @@
 import { type ReactNode, useState } from "react"
 
-import { type AttachmentVersion, attachmentImageAddress } from "@/api"
+import type { AttachmentVersion } from "@/api"
+
+export type ImageSize = Pick<
+  NonNullable<AttachmentVersion["image"]>,
+  "width" | "height"
+>
 
 type Props = {
-  attachmentId: string
-  version: number
-  size: NonNullable<AttachmentVersion["image"]>
+  /** Where this server serves the picture. */
+  src: string
+  size: ImageSize
   /** What the picture shows. */
   alt: string
   /** As in CSS. */
@@ -15,19 +20,12 @@ type Props = {
 }
 
 /** Keeps the room of the picture while it loads. */
-export function AttachmentImage({
-  attachmentId,
-  version,
-  size,
-  alt,
-  width,
-  fallback,
-}: Props) {
+export function StoredImage({ src, size, alt, width, fallback }: Props) {
   const [hasFailed, setHasFailed] = useState(false)
   if (hasFailed) return fallback
   return (
     <img
-      src={attachmentImageAddress(attachmentId, version)}
+      src={src}
       alt={alt}
       loading="lazy"
       decoding="async"
