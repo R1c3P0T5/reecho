@@ -22,7 +22,10 @@ const (
 	removedPrefix = "removed-"
 )
 
-var ErrTooLarge = errors.New("the content is larger than the limit")
+var (
+	ErrTooLarge = errors.New("the content is larger than the limit")
+	ErrDamaged  = errors.New("the content does not have its hash")
+)
 
 type Hash [sha256.Size]byte
 
@@ -99,7 +102,7 @@ func (u *Upload) Commit() error {
 	if err := u.moveIntoPlace(); err != nil {
 		return err
 	}
-	return syncDir(u.store.dir)
+	return SyncDir(u.store.dir)
 }
 
 // CommitAll commits uploads before a row names their content, and syncs the directory once.
@@ -117,7 +120,7 @@ func (s *Store) CommitAll(uploads []*Upload) error {
 			return err
 		}
 	}
-	return syncDir(s.dir)
+	return SyncDir(s.dir)
 }
 
 func (u *Upload) moveIntoPlace() error {
@@ -161,6 +164,60 @@ func (s *Store) path(hash Hash) string { return filepath.Join(s.dir, hash.String
 
 func (s *Store) Open(hash Hash) (*os.File, error) {
 	return os.Open(s.path(hash)) //nolint:gosec // the name is the hex of a hash
+}
+
+// SourceError is a failure of the content that is read, not of the place that it goes to.
+type SourceError struct{ err error }
+
+func (e *SourceError) Error() string { return e.err.Error() }
+
+func (e *SourceError) Unwrap() error { return e.err }
+
+type sourceReader struct{ io.Reader }
+
+func (r sourceReader) Read(p []byte) (int, error) {
+	n, err := r.Reader.Read(p)
+	// io.Copy compares with io.EOF itself.
+	if err != nil && err != io.EOF {
+		err = &SourceError{err}
+	}
+	return n, err
+}
+
+// Copy copies content from one directory to another, where no content of that hash may be.
+// A SourceError with fs.ErrNotExist means missing content, and one with ErrDamaged changed content.
+func Copy(from, to string, hash Hash) (size int64, err error) {
+	target, err := os.OpenFile((&Store{dir: to}).path(hash), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return 0, err
+	}
+	defer func() {
+		if err = errors.Join(err, target.Close()); err != nil {
+			_ = os.Remove(target.Name())
+		}
+	}()
+	if size, err = Check(from, hash, target); err != nil {
+		return size, err
+	}
+	return size, target.Sync()
+}
+
+// Check reads content into out and fails like Copy.
+func Check(dir string, hash Hash, out io.Writer) (size int64, err error) {
+	file, err := (&Store{dir: dir}).Open(hash)
+	if err != nil {
+		return 0, &SourceError{err}
+	}
+	defer func() { err = errors.Join(err, file.Close()) }()
+
+	sum := sha256.New()
+	if size, err = io.Copy(io.MultiWriter(out, sum), sourceReader{file}); err != nil {
+		return size, err
+	}
+	if Hash(sum.Sum(nil)) != hash {
+		return size, &SourceError{ErrDamaged}
+	}
+	return size, nil
 }
 
 // Remove takes the content away at once and deletes its file in the background.
