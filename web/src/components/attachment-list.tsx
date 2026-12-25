@@ -24,6 +24,8 @@ type Props = {
   /** Names the list where no heading does. */
   label?: string
   whenEmpty?: ReactNode
+  /** Leaves only the uploads and their announcements. */
+  hidesFiles?: boolean
   hint?: ReactNode
   /** Takes over the focus when the row of an upload goes away with it. */
   elementToFocus?: () => HTMLElement | null
@@ -38,6 +40,7 @@ export function AttachmentList({
   item: Item,
   label,
   whenEmpty,
+  hidesFiles = false,
   hint,
   elementToFocus = () => null,
   className,
@@ -91,25 +94,29 @@ export function AttachmentList({
           ))}
         </ul>
       )}
-      {attachments.length > 0 ? (
-        <ul aria-label={label} className="divide-y">
-          {shown.map((attachment) => (
-            <Item
-              key={attachment.id}
-              attachment={attachment}
-              syncReadsFiles={syncReadsFiles}
-            />
-          ))}
-        </ul>
-      ) : (
-        whenEmpty
+      {!hidesFiles && (
+        <>
+          {attachments.length > 0 ? (
+            <ul aria-label={label} className="divide-y">
+              {shown.map((attachment) => (
+                <Item
+                  key={attachment.id}
+                  attachment={attachment}
+                  syncReadsFiles={syncReadsFiles}
+                />
+              ))}
+            </ul>
+          ) : (
+            whenEmpty
+          )}
+          {toggle && <ShowAll {...toggle} />}
+          <MissingFilesAdvice
+            challenge={challenge}
+            files={shown}
+            syncReadsFiles={syncReadsFiles}
+          />
+        </>
       )}
-      {toggle && <ShowAll {...toggle} />}
-      <MissingFilesAdvice
-        challenge={challenge}
-        files={shown}
-        syncReadsFiles={syncReadsFiles}
-      />
       {hint}
       <p role="status" className="sr-only">
         {announcement}

@@ -951,7 +951,6 @@ export const en = {
     unknown: "made an unrecognized change",
     formerMember: "a former member",
   },
-  fromCtfdDetails: "Name, description and points come from CTFd.",
   editChallenge: "Edit challenge",
   discardInput: {
     title: "Discard your input?",
@@ -982,7 +981,6 @@ export const en = {
   description: "Description",
   hints: "Hints",
   files: "Files",
-  noDescription: "No description yet.",
   copyConnection: "Copy connection",
   textNotCopied: "Could not copy. The text is selected; copy it manually.",
   pointCount: (points: number) =>

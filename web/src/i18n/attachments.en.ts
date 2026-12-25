@@ -18,10 +18,7 @@ const titles: Record<AttachmentSource, string> = {
 
 export const attachmentsEn = {
   titles,
-  none: {
-    challenge: "No files from the organizers.",
-    team: "Nothing from the team yet.",
-  } satisfies Record<AttachmentSource, string>,
+  noTeamFiles: "Nothing from the team yet.",
   upload: "Upload",
   onSave: "new version on save",
   newVersion: "New version",

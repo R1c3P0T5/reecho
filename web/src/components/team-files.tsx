@@ -2,11 +2,13 @@ import { cn } from "cn"
 import { useContext, useRef } from "react"
 
 import { type FullChallenge, maxAttachmentBytes } from "@/api"
-import { AttachmentSection } from "@/components/attachment-section"
+import { AttachmentItem } from "@/components/attachment-item"
+import { AttachmentList } from "@/components/attachment-list"
 import {
   ChallengeFieldset,
   DeletedChallenge,
 } from "@/components/challenge-fieldset"
+import { TitledSection } from "@/components/titled-section"
 import { UploadButton } from "@/components/upload-button"
 import { useFileDrop } from "@/hooks/use-file-drop"
 import { useViewer } from "@/hooks/use-viewer"
@@ -44,11 +46,8 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
         isOver && "outline-2 outline-foreground outline-offset-4 outline-dashed"
       )}
     >
-      <AttachmentSection
-        challenge={challenge}
-        source="team"
-        onUploaded={onUploaded}
-        elementToFocus={() => button.current}
+      <TitledSection
+        title={text.titles.team}
         action={
           <ChallengeFieldset>
             <UploadButton
@@ -59,19 +58,31 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
             />
           </ChallengeFieldset>
         }
-        hint={
-          <p
-            className={cn(
-              "text-[13px] text-muted-foreground",
-              !isOver && "pointer-coarse:hidden"
-            )}
-          >
-            {isOver
-              ? text.dropNow.team
-              : text.dropHint(formatSize(maxAttachmentBytes, language))}
-          </p>
-        }
-      />
+      >
+        <AttachmentList
+          challenge={challenge}
+          source="team"
+          onUploaded={onUploaded}
+          item={AttachmentItem}
+          whenEmpty={
+            <p className="text-muted-foreground">{text.noTeamFiles}</p>
+          }
+          elementToFocus={() => button.current}
+          className="pt-2"
+          hint={
+            <p
+              className={cn(
+                "text-[13px] text-muted-foreground",
+                !isOver && "pointer-coarse:hidden"
+              )}
+            >
+              {isOver
+                ? text.dropNow.team
+                : text.dropHint(formatSize(maxAttachmentBytes, language))}
+            </p>
+          }
+        />
+      </TitledSection>
     </div>
   )
 }

@@ -12,10 +12,7 @@ const teamLimit = `${maxTeamAttachmentBytes / 1024 ** 3} GiB`
 
 export const attachmentsZhTW: typeof attachmentsEn = {
   titles: { challenge: "題目檔案", team: "團隊檔案" },
-  none: {
-    challenge: "沒有主辦方提供的檔案。",
-    team: "團隊還沒有上傳檔案。",
-  },
+  noTeamFiles: "團隊還沒有上傳檔案。",
   upload: "上傳",
   onSave: "儲存後換成新版本",
   newVersion: "新版本",

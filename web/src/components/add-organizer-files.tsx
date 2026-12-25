@@ -4,7 +4,6 @@ import { useState } from "react"
 import type { FullChallenge } from "@/api"
 import { FormActions } from "@/components/form-actions"
 import { OrganizerFilesField } from "@/components/organizer-files-field"
-import { UntrustedText } from "@/components/untrusted-text"
 import { useAddOrganizerFiles } from "@/hooks/use-add-organizer-files"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
@@ -27,12 +26,6 @@ export function AddOrganizerFiles({ challenge, onDone }: Props) {
       }}
       className="flex flex-col gap-4"
     >
-      <div className="flex flex-col gap-1">
-        <h1 className="wrap-anywhere font-semibold text-xl leading-7">
-          <UntrustedText>{challenge.name}</UntrustedText>
-        </h1>
-        <p className="text-muted-foreground">{text.fromCtfdDetails}</p>
-      </div>
       <OrganizerFilesField
         attachments={challenge.attachments.filter(
           ({ source }) => source === "challenge"

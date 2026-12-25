@@ -876,7 +876,6 @@ export const zhTW: Text = {
     unknown: "進行了無法辨識的變更",
     formerMember: "前成員",
   },
-  fromCtfdDetails: "名稱、敘述與分數由 CTFd 同步。",
   editChallenge: "編輯題目",
   discardInput: {
     title: "捨棄輸入的內容？",
@@ -906,7 +905,6 @@ export const zhTW: Text = {
   description: "敘述",
   hints: "提示",
   files: "檔案",
-  noDescription: "尚無敘述。",
   copyConnection: "複製連線資訊",
   textNotCopied: "無法複製。文字已選取，請手動複製。",
   pointCount: (points) => `${points} 分`,
