@@ -24,6 +24,9 @@ import (
 
 const shutdownTimeout = 10 * time.Second
 
+// Leaves time to answer a request whose body does not arrive.
+const stoppedReadTimeout = 5 * time.Second
+
 func serveCommand() *cobra.Command {
 	var address, dataDir string
 	var insecureCookie bool
@@ -96,7 +99,9 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 		}
 	}
 	defer stopSyncs()
+	var active activeConnections
 	server := &http.Server{
+		ConnState:         active.track,
 		Handler:           httpapi.New(ctx, app, insecureCookie),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
@@ -116,6 +121,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 
 	log.Info("", "stopping")
 	app.Stop()
+	active.limitReads(stoppedReadTimeout)
 	deadline, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
 	defer cancel()
 	if err := server.Shutdown(deadline); err != nil {
