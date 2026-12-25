@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"path/filepath"
 	"testing"
 )
@@ -30,5 +31,36 @@ func TestSnapshotDoesNotMigrate(t *testing.T) {
 	}
 	if _, err := Inspect(t.Context(), target); err != nil {
 		t.Error(err)
+	}
+}
+
+// A backup from before the rename is inspected as it was made, and restoring it asks for the server key.
+func TestInspectCountsCredentialsBeforeMigration(t *testing.T) {
+	dir := t.TempDir()
+	path, target := filepath.Join(dir, "reecho.db"), filepath.Join(dir, "copy.db")
+	if err := migrate(t.Context(), path, migrationsBefore(t, "_platform_names.sql")); err != nil {
+		t.Fatal(err)
+	}
+	db, err := connect(path, 1, map[string][]string{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.ExecContext(t.Context(), `
+INSERT INTO teams (id, handle, name) VALUES ('team00000000', 'team', 'Team');
+INSERT INTO competitions (id, team_id, handle, name) VALUES ('competition0', 'team00000000', 'ctf', 'CTF');
+INSERT INTO ctfd_sources (competition_id, url, credential_kind, sealed_credential, account)
+	VALUES ('competition0', 'https://ctf.example', 'token', x'00', 'reader');`)
+	if err := errors.Join(err, db.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if err := Snapshot(t.Context(), path, target); err != nil {
+		t.Fatal(err)
+	}
+	contents, err := Inspect(t.Context(), target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if contents.SealedCredentials != 1 {
+		t.Errorf("the backup has %d sealed credentials, want 1", contents.SealedCredentials)
 	}
 }

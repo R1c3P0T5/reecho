@@ -8,8 +8,8 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const selectAttachments = `SELECT a.id, a.challenge_id, a.source, a.name, a.ctfd_path, a.not_stored_reason,
-	coalesce(a.ctfd_etag, ''), a.ctfd_failures, a.ctfd_retry_at, a.removed, a.deleted_at, d.id, d.name,
+const selectAttachments = `SELECT a.id, a.challenge_id, a.source, a.name, a.external_path, a.not_stored_reason,
+	coalesce(a.external_etag, ''), a.download_failures, a.download_retry_at, a.removed, a.deleted_at, d.id, d.name,
 	(SELECT iif(count(DISTINCT user_id) = 1, max(user_id), NULL) FROM attachment_versions
 		WHERE attachment_id = a.id AND a.deleted_at IS NOT NULL)
 	FROM attachments a LEFT JOIN users d ON d.id = a.deleted_by `
@@ -54,8 +54,8 @@ func (t *Tx) CreateAttachment(a model.Attachment) (id string, err error) {
 
 // UpdateCTFdFile saves what a sync found out about the file, which is all but its versions.
 func (t *Tx) UpdateCTFdFile(a model.Attachment) error {
-	return t.exec(`UPDATE attachments SET ctfd_path = ?, ctfd_etag = ?, not_stored_reason = ?, ctfd_failures = ?,
-		ctfd_retry_at = ?, removed = ? WHERE id = ?`,
+	return t.exec(`UPDATE attachments SET external_path = ?, external_etag = ?, not_stored_reason = ?, download_failures = ?,
+		download_retry_at = ?, removed = ? WHERE id = ?`,
 		a.CTFdPath, textOrNull(a.CTFdETag), a.NotStoredReason, a.CTFdFailures, unixOrNull(a.CTFdRetryAt), a.Removed, a.ID)
 }
 
@@ -66,18 +66,18 @@ func (t *Tx) CTFdFiles(competitionID string) ([]CTFdFile, error) {
 		err := row.Scan(&f.ChallengeID, &f.PreviousURL, &f.Path, &f.ETag, &f.NotStoredReason, &retryAt)
 		f.RetryAt = timeOrNil(retryAt)
 		return err
-	}, `SELECT coalesce(h.ctfd_id, h.ctfd_previous_id), coalesce(h.ctfd_previous_url, ''), a.ctfd_path,
-			coalesce(a.ctfd_etag, ''), a.not_stored_reason, a.ctfd_retry_at
+	}, `SELECT coalesce(h.external_id, h.previous_external_id), coalesce(h.previous_platform_url, ''), a.external_path,
+			coalesce(a.external_etag, ''), a.not_stored_reason, a.download_retry_at
 		FROM attachments a JOIN challenges h ON h.id = a.challenge_id
-		WHERE h.competition_id = ? AND a.ctfd_path IS NOT NULL AND coalesce(h.ctfd_id, h.ctfd_previous_id) IS NOT NULL`,
+		WHERE h.competition_id = ? AND a.external_path IS NOT NULL AND coalesce(h.external_id, h.previous_external_id) IS NOT NULL`,
 		competitionID)
 }
 
 // MissesCTFdFiles is true while a later download can bring a file that CTFd shows.
 func (t *Tx) MissesCTFdFiles(competitionID string) (misses bool, err error) {
 	err = t.row(`SELECT EXISTS (SELECT 1 FROM attachments a JOIN challenges h ON h.id = a.challenge_id
-		WHERE h.competition_id = ? AND h.ctfd_id IS NOT NULL AND NOT h.ctfd_locked AND h.ctfd_missing_since IS NULL
-			AND a.ctfd_path IS NOT NULL AND NOT a.removed
+		WHERE h.competition_id = ? AND h.external_id IS NOT NULL AND NOT h.locked AND h.missing_on_platform_since IS NULL
+			AND a.external_path IS NOT NULL AND NOT a.removed
 			AND a.not_stored_reason IN (?, ?, ?))`, competitionID,
 		model.NotStoredPending, model.NotStoredAddressNotAllowed, model.NotStoredDownloadFailed).Scan(&misses)
 	return misses, err
@@ -94,8 +94,8 @@ func (t *Tx) AddAttachmentVersion(attachmentID string, v model.AttachmentVersion
 		return 0, err
 	}
 	// A sync would remove a file again whose path CTFd does not list.
-	return version, t.exec(`UPDATE attachments SET not_stored_reason = NULL, removed = 0, ctfd_etag = NULL,
-		ctfd_failures = 0, ctfd_retry_at = NULL, ctfd_path = iif(removed, NULL, ctfd_path) WHERE id = ?`, attachmentID)
+	return version, t.exec(`UPDATE attachments SET not_stored_reason = NULL, removed = 0, external_etag = NULL,
+		download_failures = 0, download_retry_at = NULL, external_path = iif(removed, NULL, external_path) WHERE id = ?`, attachmentID)
 }
 
 // DeleteAttachment keeps the file and its versions until PurgeAttachment.

@@ -96,11 +96,16 @@ func (t *Tx) inspect() (contents Contents, err error) {
 			return contents, err
 		}
 	}
-	if has, err := t.hasTable("ctfd_sources"); err != nil {
-		return contents, err
-	} else if has {
-		contents.SealedCredentials, err = t.CountCTFdSources()
+	// A backup is inspected before its migration, so an older one has the former name.
+	for _, table := range []string{"platform_connections", "ctfd_sources"} {
+		has, err := t.hasTable(table)
 		if err != nil {
+			return contents, err
+		}
+		if !has {
+			continue
+		}
+		if err := t.row("SELECT count(*) FROM " + table).Scan(&contents.SealedCredentials); err != nil {
 			return contents, err
 		}
 	}
