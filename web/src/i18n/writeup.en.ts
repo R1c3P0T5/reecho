@@ -7,6 +7,7 @@ export const writeupEn = {
   read: "Read",
   version: (version: number) => `Version ${version}`,
   write: "Write",
+  writeNew: "Write writeup",
   missing: "Write something first.",
   present: "Saved version",
   open: "Open the writeup",
