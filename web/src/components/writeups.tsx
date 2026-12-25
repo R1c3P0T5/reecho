@@ -1,32 +1,33 @@
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 
-import { competitionPath } from "@/competition-path"
 import { DownloadWriteups } from "@/components/download-writeups"
-import { FilterToggle } from "@/components/filter-toggle"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
-import { WriteupRow } from "@/components/writeup-row"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { WriteupList } from "@/components/writeup-list"
+import { WriteupPreview } from "@/components/writeup-preview"
 import { useCompetition } from "@/hooks/use-competition"
-import { useViewer } from "@/hooks/use-viewer"
-import { useWriteupFilter } from "@/hooks/use-writeup-filter"
 import { useText } from "@/i18n/language"
-import {
-  byRemainingWork,
-  matchesWriteupFilter,
-  writeupFilters,
-} from "@/writeup-status"
 
-/** The writeups of a competition, with what is left to do first. */
+const tabs = ["challenges", "preview"] as const
+
+/** The writeups of a competition, one by one and collected. */
 export function Writeups() {
   const text = useText()
   const { competition, board } = useCompetition()
   const { challenges, refresh, refreshFailure } = board
-  const { id: viewerId } = useViewer()
-  const [filter, changeFilter] = useWriteupFilter()
-  const matching = byRemainingWork(challenges).filter(
-    (challenge) => !filter || matchesWriteupFilter(challenge, filter, viewerId)
-  )
+  const { search, state } = useLocation()
+  const params = new URLSearchParams(search)
+  const current = params.get("tab") === "preview" ? "preview" : "challenges"
+
+  /** Keeps the filter of the list, which the preview does not have. */
+  function searchFor(tab: (typeof tabs)[number]) {
+    const next = new URLSearchParams(params)
+    if (tab === "preview") next.set("tab", tab)
+    else next.delete("tab")
+    return next.toString()
+  }
 
   return (
     <PageContent>
@@ -40,54 +41,30 @@ export function Writeups() {
         {refreshFailure && (
           <RefreshFailure failure={refreshFailure} onRetry={refresh} />
         )}
-        {challenges.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {writeupFilters.map((show) => (
-              <FilterToggle
-                key={show}
-                label={text.writeup.list.filters[show]}
-                count={
-                  challenges.filter((each) =>
-                    matchesWriteupFilter(each, show, viewerId)
-                  ).length
-                }
-                active={filter === show}
-                onChange={(active) => changeFilter(active ? show : undefined)}
-              />
-            ))}
-          </div>
-        )}
-        {matching.length > 0 ? (
-          <ul
-            aria-label={text.writeup.list.title}
-            className="@container divide-y border-y"
+        <Tabs value={current} className="min-w-0 gap-4">
+          <TabsList
+            variant="line"
+            className="w-full justify-start rounded-none border-b p-0 group-data-horizontal/tabs:h-auto"
           >
-            {matching.map((challenge) => (
-              <WriteupRow
-                key={challenge.id}
-                challenge={challenge}
-                onNameAuthor={(userId) =>
-                  board.nameWriteupAuthor(challenge.id, userId)
-                }
-                onResetAuthor={() => board.resetWriteupAuthor(challenge.id)}
-              />
+            {tabs.map((tab) => (
+              <TabsTrigger
+                key={tab}
+                value={tab}
+                nativeButton={false}
+                render={<Link to={{ search: searchFor(tab) }} state={state} />}
+                className="h-9 flex-none rounded-sm px-2 group-data-horizontal/tabs:after:bottom-0 focus-visible:ring-inset"
+              >
+                {text.writeup.list.tabs[tab]}
+              </TabsTrigger>
             ))}
-          </ul>
-        ) : challenges.length > 0 ? (
-          <p role="status" className="text-muted-foreground">
-            {text.noMatchingChallenges}
-          </p>
-        ) : (
-          <p className="text-muted-foreground">
-            {text.noChallenges}{" "}
-            <Link
-              to={competitionPath(competition)}
-              className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {text.dashboard.addOnBoard}
-            </Link>
-          </p>
-        )}
+          </TabsList>
+          <TabsContent value="challenges" className="flex flex-col gap-4">
+            <WriteupList />
+          </TabsContent>
+          <TabsContent value="preview">
+            <WriteupPreview />
+          </TabsContent>
+        </Tabs>
       </div>
     </PageContent>
   )

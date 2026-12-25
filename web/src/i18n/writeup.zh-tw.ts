@@ -9,6 +9,8 @@ export const writeupZhTW: typeof writeupEn = {
   version: (version) => `第 ${version} 版`,
   write: "撰寫",
   writeNew: "撰寫 writeup",
+  writeChallenge: (challenge) => `撰寫 ${challenge} 的 writeup`,
+  noneCollected: "已解出的題目尚無 writeup。",
   readSaved: "閱讀 writeup",
   missing: "請先寫下內容。",
   present: "已儲存的版本",
@@ -51,6 +53,7 @@ export const writeupZhTW: typeof writeupEn = {
   notCopied: "無法複製。原文已在下方選取，請手動複製。",
   list: {
     title: "Writeup",
+    tabs: { challenges: "題目", preview: "預覽" },
     download: "下載 zip",
     writer: "撰寫人",
     writerIs: (name) => `撰寫人：${name}`,
