@@ -15,6 +15,8 @@ function Heading({ heading, headingsBelow }: HeadingProps) {
   const Tag = `h${level}` as "h2" | "h3" | "h4" | "h5" | "h6"
   return (
     <Tag
+      // A variant of the view can tell the levels of the text apart.
+      data-depth={Math.min(4, heading.depth)}
       className={cn(
         "font-semibold leading-6",
         heading.depth === 1 && "text-base",

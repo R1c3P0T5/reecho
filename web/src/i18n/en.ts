@@ -11,6 +11,7 @@ import {
   minPasswordLength,
 } from "@/api"
 import { attachmentsEn } from "@/i18n/attachments.en"
+import { writeupEn } from "@/i18n/writeup.en"
 
 export const en = {
   loading: "Loading",
@@ -417,6 +418,7 @@ export const en = {
     notUnlocked: "Not unlocked on CTFd.",
   },
   attachments: attachmentsEn,
+  writeup: writeupEn,
   newCompetition: "New competition",
   editCompetition: "Edit competition",
   competitionName: "Competition name",

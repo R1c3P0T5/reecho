@@ -371,6 +371,18 @@ export type Attachment = {
 /** A file that CTFd lists. */
 export type ChallengeFile = { name: string; path: string }
 
+export const maxWriteupBytes = 64 * 1024
+
+export type WriteupVersion = { version: number; actor: Actor; at: string }
+
+/** Before the first write, the version is 0, the text is empty, and it has no actor or time. */
+export type Writeup = {
+  version: number
+  text: string
+  actor: Actor | null
+  at: string | null
+}
+
 /** A challenge as its own page shows it. */
 export type FullChallenge = Challenge & {
   competition: string
@@ -385,6 +397,8 @@ export type FullChallenge = Challenge & {
   comments: Comment[]
   /** The oldest first. */
   flags: Flag[]
+  /** Its version without the text, or null before the first write. */
+  writeup: WriteupVersion | null
   /** Changes with every field that an edit can change, except the points. */
   version: number
 }
@@ -857,6 +871,20 @@ export const moveChallenge = (
 
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`
+
+export const getWriteup = (challengeId: string) =>
+  requestJson<Writeup>("GET", `/challenges/${challengeId}/writeup`)
+
+/** Fails when the writeup has a newer version than `version`. */
+export const saveWriteup = (
+  challengeId: string,
+  version: number,
+  text: string
+) =>
+  requestJson<Writeup>("PUT", `/challenges/${challengeId}/writeup`, {
+    version,
+    text,
+  })
 
 export const addFinding = (challengeId: string, details: FindingDetails) =>
   requestJson<Finding>("POST", `/challenges/${challengeId}/findings`, details)
