@@ -19,6 +19,7 @@ import { Discussion } from "@/components/discussion"
 import { EditChallenge } from "@/components/edit-challenge"
 import { FindingControls } from "@/components/finding-controls"
 import { Findings } from "@/components/findings"
+import { Flags } from "@/components/flags"
 import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
@@ -77,6 +78,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
       <CurrentWork challenge={challenge} />
     </ChallengeFieldset>
   )
+  const flags = <Flags challenge={challenge} />
   const listed = challenge.findings.map(({ number }) => number).join()
   // Every text with a link renders again when the set changes.
   const numbers = useMemo(
@@ -141,6 +143,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
           <div className="page-split pb-16">
             <div className="flex min-w-0 flex-col gap-8">
               {!isWide && currentWork}
+              {!isWide && flags}
               <ChallengeTimeline
                 competition={competition}
                 challenge={challenge}
@@ -162,6 +165,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
             </div>
             <aside className="flex min-w-0 flex-col gap-8">
               {isWide && currentWork}
+              {isWide && flags}
               <Discussion challenge={challenge} onComment={control.comment} />
               <AttachmentSection
                 challenge={challenge}

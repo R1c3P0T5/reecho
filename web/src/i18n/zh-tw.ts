@@ -697,6 +697,17 @@ export const zhTW: Text = {
   editedBy: (member, age) => `${member} 在 ${age}前修改`,
   ago: (age) => `${age}前`,
   showOlderComments: (count) => `顯示較早的 ${count} 則`,
+  flags: "Flag",
+  noFlags: "還沒有 flag。",
+  flagStatuses: {
+    unsubmitted: "待確認",
+    accepted: "正確",
+    rejected: "錯誤",
+  },
+  flag: "Flag",
+  flagNotAscii: "含有非 ASCII 字元。",
+  copyFlag: "複製 flag",
+  showMoreFlags: (count) => `再顯示 ${count} 個`,
   discussion: "討論",
   noComments: "還沒有留言。",
   comment: "留言",
@@ -748,7 +759,7 @@ export const zhTW: Text = {
     flagJudged: {
       accepted: "將 flag 標為正確",
       rejected: "將 flag 標為錯誤",
-      unsubmitted: "將 flag 標為未提交",
+      unsubmitted: "將 flag 改回待確認",
     },
     fileAdded: "新增了檔案",
     fileVersionAdded: (version) => `新增了檔案的第 ${version} 版`,
@@ -783,7 +794,7 @@ export const zhTW: Text = {
   files: "檔案",
   noDescription: "尚無敘述。",
   copyConnection: "複製連線資訊",
-  connectionNotCopied: "無法複製。文字已選取，請手動複製。",
+  textNotCopied: "無法複製。文字已選取，請手動複製。",
   pointCount: (points) => `${points} 分`,
   forAge: (age) => `已 ${age}`,
   challengeGone: "這道題目已不存在，或你已不在團隊中。變更無法儲存。",
@@ -922,7 +933,7 @@ export const zhTW: Text = {
     showAll: (count) => `顯示全部 ${count} 項`,
     showLess: "收合",
     noChallengesToReview: "沒有待審核的題目。",
-    noUnsubmittedFlag: "沒有未提交的 flag",
+    noUnsubmittedFlag: "沒有待確認的 flag",
     flagsFrom: (count, oldestActor) =>
       count === 1
         ? `flag 來自 ${oldestActor}`

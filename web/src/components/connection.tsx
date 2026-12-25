@@ -41,7 +41,7 @@ export function Connection({ connection }: { connection: string }) {
           onCopy={copy}
         />
       </div>
-      <CopyStatus outcome={outcome} whenFailed={text.connectionNotCopied} />
+      <CopyStatus outcome={outcome} whenFailed={text.textNotCopied} />
     </TitledSection>
   )
 }

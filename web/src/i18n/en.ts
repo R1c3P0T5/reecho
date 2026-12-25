@@ -755,6 +755,17 @@ export const en = {
   editedBy: (member: string, age: string) => `Edited by ${member} ${age} ago`,
   ago: (age: string) => `${age} ago`,
   showOlderComments: (count: number) => `Show ${count} older`,
+  flags: "Flags",
+  noFlags: "No flags yet.",
+  flagStatuses: {
+    unsubmitted: "To check",
+    accepted: "Accepted",
+    rejected: "Rejected",
+  },
+  flag: "Flag",
+  flagNotAscii: "Contains characters that are not ASCII.",
+  copyFlag: "Copy flag",
+  showMoreFlags: (count: number) => `Show ${count} more`,
   discussion: "Discussion",
   noComments: "No comments yet.",
   comment: "Comment",
@@ -809,7 +820,7 @@ export const en = {
     flagJudged: {
       accepted: "marked a flag as accepted",
       rejected: "marked a flag as rejected",
-      unsubmitted: "marked a flag as unsubmitted",
+      unsubmitted: "marked a flag to check again",
     },
     fileAdded: "added a file",
     fileVersionAdded: (version: number) => `added version ${version} of a file`,
@@ -845,8 +856,7 @@ export const en = {
   files: "Files",
   noDescription: "No description yet.",
   copyConnection: "Copy connection",
-  connectionNotCopied:
-    "Could not copy. The text is selected; copy it manually.",
+  textNotCopied: "Could not copy. The text is selected; copy it manually.",
   pointCount: (points: number) =>
     `${points} ${points === 1 ? "point" : "points"}`,
   forAge: (age: string) => `for ${age}`,
@@ -994,7 +1004,7 @@ export const en = {
     showAll: (count: number) => `Show all ${count}`,
     showLess: "Show less",
     noChallengesToReview: "No challenges to review.",
-    noUnsubmittedFlag: "no unsubmitted flag",
+    noUnsubmittedFlag: "no flag to check",
     flagsFrom: (count: number, oldestActor: string) =>
       count === 1
         ? `flag from ${oldestActor}`

@@ -245,14 +245,16 @@ export type Challenge = {
 
 export type FlagStatus = "unsubmitted" | "accepted" | "rejected"
 
-/** A flag without its text. */
+/** A flag without its text, which only getFlags() tells. */
 export type Flag = {
   id: string
+  /** The numbers of the findings that it builds on. */
+  based_on: number[]
   actor: Actor
   at: string
   status: FlagStatus
-  /** The last change of the status. */
-  judgment: { at: string } | null
+  /** The last change of the status, also one back to unsubmitted. */
+  judgment: { actor: Actor; at: string; note: string } | null
 }
 
 export type UnsubmittedFlags = {
@@ -363,10 +365,10 @@ export type FullChallenge = Challenge & {
   attachments: Attachment[]
   /** By number. */
   findings: Finding[]
-  /** The oldest first. */
-  flags: Flag[]
   /** Those on the challenge itself, the oldest first. */
   comments: Comment[]
+  /** The oldest first. */
+  flags: Flag[]
   /** Changes with every field that an edit can change, except the points. */
   version: number
 }
@@ -885,6 +887,12 @@ export const addComment = (
     text,
     finding,
   })
+
+export const getFlags = (challengeId: string) =>
+  requestJson<(Flag & { text: string })[]>(
+    "GET",
+    `/challenges/${challengeId}/flags`
+  )
 
 export const claimWork = async (challengeId: string, work: ClaimDetails) => {
   const path = `/challenges/${challengeId}/claims`
