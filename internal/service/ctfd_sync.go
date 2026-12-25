@@ -598,6 +598,7 @@ func withRemote(challenge model.Challenge, remote ctfd.Challenge) model.Challeng
 	challenge.SolvedOnCTFd = remote.Solved || remote.Locked && challenge.SolvedOnCTFd
 	challenge.Locked, challenge.MissingOnCTFdSince = remote.Locked, nil
 	if detail := remote.Detail; detail != nil {
+		challenge.Author = cleanLine(detail.Author, maxAuthorCharacters)
 		challenge.Description = detail.Description
 		challenge.Connection = cleanLine(detail.Connection, maxConnectionCharacters)
 		challenge.Hints = remoteHints(challenge.Hints, detail.Hints)
@@ -731,6 +732,7 @@ func syncedChanges(current, edited model.Challenge) model.EventData {
 	changed := changedFields([]fieldChange{
 		{"name", current.Name, edited.Name},
 		{"category", current.Category, edited.Category},
+		{"author", current.Author, edited.Author},
 		{"connection", current.Connection, edited.Connection},
 		{"locked", current.Locked, edited.Locked},
 		{"missing_on_ctfd", current.MissingOnCTFdSince != nil, edited.MissingOnCTFdSince != nil},

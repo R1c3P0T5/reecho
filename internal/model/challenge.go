@@ -17,7 +17,7 @@ const (
 	StateClosed ChallengeState = "closed"
 )
 
-// Manager owns the name, category, points, description, connection, hints and files of a challenge.
+// Manager owns the name, category, author, points, description, connection, hints and files of a challenge.
 type Manager string
 
 const (
@@ -86,7 +86,7 @@ type ChallengePicture struct {
 	Height  int           `json:"height"`
 }
 
-// Challenge has a version that changes with the name, category, description, connection, hints and files,
+// Challenge has a version that changes with the name, category, author, description, connection, hints and files,
 // but not with the points.
 type Challenge struct {
 	ChallengeSummary
@@ -98,6 +98,7 @@ type Challenge struct {
 	// SolvedOnPreviousCTFd is what that CTFd last reported.
 	SolvedOnPreviousCTFd bool         `json:"-"`
 	CompetitionID        string       `json:"competition"`
+	Author               string       `json:"author" doc:"Who wrote the challenge, empty when unknown"`
 	Description          string       `json:"description"`
 	Findings             []Finding    `json:"findings"`
 	Comments             []Comment    `json:"comments" doc:"Those on the challenge itself, oldest first"`
@@ -118,7 +119,7 @@ type Challenge struct {
 // ChallengeVersion tells who changed which fields of a challenge, and when, without the content.
 type ChallengeVersion struct {
 	Version int64     `json:"version"`
-	Changed []string  `json:"changed" doc:"name, category, description, connection, hints, files, or file: with the name of one file. Empty for the first version"`
+	Changed []string  `json:"changed" doc:"name, category, author, description, connection, hints, files, or file: with the name of one file. Empty for the first version"`
 	Actor   Actor     `json:"actor"`
 	At      time.Time `json:"at"`
 }
@@ -128,6 +129,7 @@ type ChallengeRevision struct {
 	ChallengeVersion
 	Name        string         `json:"name"`
 	Category    string         `json:"category"`
+	Author      string         `json:"author"`
 	Description string         `json:"description"`
 	Connection  string         `json:"connection"`
 	Hints       []Hint         `json:"hints" doc:"A hint has content when the team had unlocked it while this was the current version"`
@@ -158,6 +160,7 @@ type ChallengeEdit struct {
 	Version     int64
 	Name        *string
 	Category    *string
+	Author      *string
 	Description *string
 	Connection  *string
 	// A pointer to nil clears the points.

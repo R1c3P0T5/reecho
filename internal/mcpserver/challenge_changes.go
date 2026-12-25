@@ -36,7 +36,7 @@ type challengeChanges struct {
 func (t tools) addChallengeChanges(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
 		Name: "get_challenge_changes",
-		Description: "See what differs between two versions of a challenge: name, category, connection, description, hints and files. " +
+		Description: "See what differs between two versions of a challenge: name, category, author, connection, description, hints and files. " +
 			"Use it when a finding has before_update, to check whether it still holds. " +
 			"diff marks a removed line with - and an added one with +, and leaves out what stayed. " +
 			"A long diff is cut: full_text_hint says how to read on.",
@@ -100,6 +100,7 @@ func compareRevisions(from, to model.ChallengeRevision) (changed []string, diff 
 	}
 	part("name", "name", from.Name, to.Name)
 	part("category", "category", from.Category, to.Category)
+	part("author", "author", from.Author, to.Author)
 	part("connection", "connection", from.Connection, to.Connection)
 	part("description", "description", from.Description, to.Description)
 	hintsBefore, hintsAfter := hintTexts(from.Hints), hintTexts(to.Hints)

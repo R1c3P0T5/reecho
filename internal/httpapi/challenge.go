@@ -18,6 +18,7 @@ type createChallengeInput struct {
 	Body          struct {
 		Name        string `json:"name"`
 		Category    string `json:"category,omitempty"`
+		Author      string `json:"author,omitempty"`
 		Points      *int64 `json:"points" required:"false"`
 		Description string `json:"description,omitempty"`
 		Connection  string `json:"connection,omitempty"`
@@ -34,6 +35,7 @@ type editChallengeInput struct {
 		Version     int64               `json:"version" doc:"The version that the edit is based on"`
 		Name        nonNullEdit[string] `json:"name,omitzero"`
 		Category    nonNullEdit[string] `json:"category,omitzero"`
+		Author      nonNullEdit[string] `json:"author,omitzero"`
 		Points      nullableEdit[int64] `json:"points,omitzero" doc:"null clears the points"`
 		Description nonNullEdit[string] `json:"description,omitzero"`
 		Connection  nonNullEdit[string] `json:"connection,omitzero"`
@@ -120,7 +122,7 @@ func (v v1) board(ctx context.Context, input *competitionInput) (*boardOutput, e
 
 func (v v1) createChallenge(ctx context.Context, input *createChallengeInput) (*challengeOutput, error) {
 	draft := model.Challenge{CompetitionID: input.CompetitionID, Description: input.Body.Description}
-	draft.Name, draft.Category = input.Body.Name, input.Body.Category
+	draft.Name, draft.Category, draft.Author = input.Body.Name, input.Body.Category, input.Body.Author
 	draft.Points, draft.Connection = input.Body.Points, input.Body.Connection
 	challenge, err := v.service.CreateChallenge(ctx, input.actor(ctx), draft)
 	if err != nil {
@@ -144,6 +146,7 @@ func (v v1) editChallenge(ctx context.Context, input *editChallengeInput) (*chal
 		Version:     input.Body.Version,
 		Name:        input.Body.Name.value,
 		Category:    input.Body.Category.value,
+		Author:      input.Body.Author.value,
 		Description: input.Body.Description.value,
 		Connection:  input.Body.Connection.value,
 		Points:      input.Body.Points.value,

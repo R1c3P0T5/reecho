@@ -103,6 +103,7 @@ func (s *Service) LinkChallengeToCTFd(
 // withSyncedFields returns the challenge with what the last sync read into the other one, apart from the files.
 func withSyncedFields(challenge, synced model.Challenge, known []model.Hint) model.Challenge {
 	challenge.Name, challenge.Category, challenge.Points = synced.Name, synced.Category, synced.Points
+	challenge.Author = synced.Author
 	challenge.Description, challenge.Connection = synced.Description, synced.Connection
 	challenge.Hints = withStoredHintContent(synced.Hints, known)
 	challenge.Locked, challenge.SolvedOnCTFd = synced.Locked, synced.SolvedOnCTFd

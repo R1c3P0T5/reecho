@@ -28,6 +28,7 @@ type Challenge struct {
 	ID          int64
 	Name        string
 	Category    string
+	Author      string
 	Value       int64
 	Description string
 	Connection  string
@@ -265,7 +266,7 @@ func (s *Server) detail(w http.ResponseWriter, id string) {
 			files = append(files, file+"?token="+FileToken+strconv.Itoa(s.opened[c.ID]))
 		}
 		succeed(w, map[string]any{
-			"id": c.ID, "name": c.Name, "value": c.Value, "description": c.Description, "attribution": nil,
+			"id": c.ID, "name": c.Name, "value": c.Value, "description": c.Description, "attribution": nullIfEmpty(c.Author),
 			"connection_info": nullIfEmpty(c.Connection), "next_id": nil, "category": c.Category, "state": "visible",
 			"max_attempts": 0, "type": "standard", "solves": 3, "solved_by_me": c.Solved, "attempts": 0,
 			"files": files, "tags": []any{}, "hints": hints, "view": "<div>" + c.Name + "</div>",

@@ -39,6 +39,7 @@ type challenge struct {
 	CompetitionID      string               `json:"competition"`
 	Name               untrustedText        `json:"name"`
 	Category           *untrustedText       `json:"category,omitempty"`
+	Author             *untrustedText       `json:"author,omitempty"`
 	Points             *int64               `json:"points,omitempty"`
 	Description        *untrustedText       `json:"description,omitempty"`
 	Connection         *untrustedText       `json:"connection,omitempty"`
@@ -106,7 +107,7 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"get_challenge_changes with its challenge_version as since_version shows what changed. " +
 			"One with overturned was confirmed once and is not any more, so check what is based on it. A flag based on one has premise_overturned. " +
 			"What you wrote yourself has is_own. " +
-			"When managed_by is ctfd, the name, category, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
+			"When managed_by is ctfd, the name, category, author, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
 			"Attachments are the files, and download_attachment gets one. " +
 			"One with not_stored_reason has other content on CTFd, which is not stored here: ask a person to download it there. " +
@@ -165,7 +166,7 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	shown := challenge{
 		HasPictures: service.ShowsPictures(c),
 		ID:          c.ID, CompetitionID: c.CompetitionID, Name: untrusted(c.Name), Category: optionalText(c.Category),
-		Points: c.Points, Connection: optionalText(c.Connection),
+		Author: optionalText(c.Author), Points: c.Points, Connection: optionalText(c.Connection),
 		Version: c.Version, UpdatedAt: c.UpdatedAt, ContentVersion: c.ContentVersion, ContentUpdatedAt: c.ContentUpdatedAt,
 		State: c.State, StateSince: c.StateSince, StateNote: optionalText(c.StateNote),
 		ManagedBy: c.ManagedBy, Locked: c.Locked,

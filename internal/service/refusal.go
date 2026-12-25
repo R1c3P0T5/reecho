@@ -58,6 +58,7 @@ var refusals = []struct {
 	{ErrInvalidTitle, Invalid, "invalid_title"},
 	{ErrInvalidChallengeName, Invalid, "invalid_challenge_name"},
 	{ErrInvalidCategory, Invalid, "invalid_category"},
+	{ErrInvalidAuthor, Invalid, "invalid_author"},
 	{ErrInvalidConnection, Invalid, "invalid_connection"},
 	{ErrInvalidDescription, Invalid, "invalid_description"},
 	{ErrInvalidPoints, Invalid, "invalid_points"},

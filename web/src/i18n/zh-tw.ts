@@ -139,6 +139,7 @@ export const zhTW: Text = {
     invalid_challenge_name:
       "請使用 1 到 100 個字元，至少一個看得見，且不能包含控制字元。",
     invalid_category: "最多 100 個字元，且不能包含控制字元。",
+    invalid_author: "最多 200 個字元，且不能包含控制字元。",
     invalid_points: `請輸入 0 到 ${maxPoints} 的整數，或留空。`,
     invalid_connection: "最多 500 個字元，且不能包含控制字元。",
     invalid_description: `敘述超過 ${maxDescriptionBytes / 1024} KiB。`,
@@ -1032,6 +1033,7 @@ export const zhTW: Text = {
   addedText: "新增",
   unchangedText: "略過未變的文字。",
   challengeName: "題目名稱",
+  author: "作者",
   challengeNameMissing: "請輸入題目名稱。",
   points: "分數",
   connection: "連線資訊",

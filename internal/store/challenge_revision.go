@@ -24,10 +24,10 @@ func (t *Tx) ChallengeVersionsBefore(challengeID string, number int64, limit int
 func (t *Tx) ChallengeRevision(challengeID string, version int64) (revision model.ChallengeRevision, err error) {
 	var hints []byte
 	err = scanChallengeVersion(t.row("SELECT "+revisionColumns+
-		", r.name, r.category, r.description, r.connection, r.hints"+revisionsWithUsers+
+		", r.name, r.category, r.author, r.description, r.connection, r.hints"+revisionsWithUsers+
 		"WHERE r.challenge_id = ?1 AND (?2 = 0 OR r.version = ?2) ORDER BY r.version DESC LIMIT 1", challengeID, version),
 		&revision.ChallengeVersion,
-		&revision.Name, &revision.Category, &revision.Description, &revision.Connection, &hints)
+		&revision.Name, &revision.Category, &revision.Author, &revision.Description, &revision.Connection, &hints)
 	if err != nil {
 		return model.ChallengeRevision{}, err
 	}

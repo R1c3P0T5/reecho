@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import type { FullChallenge } from "@/api"
+import { ChallengeAuthor } from "@/components/challenge-author"
 import { ChallengeFacts } from "@/components/challenge-facts"
 import { CTFdOrigin } from "@/components/ctfd-origin"
 import { PageHeading } from "@/components/page-heading"
@@ -33,6 +34,7 @@ export function ChallengeHeader({
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground empty:hidden">
         <ChallengeFacts challenge={challenge} />
+        {challenge.author && <ChallengeAuthor author={challenge.author} />}
         {challenge.managed_by === "ctfd" && (
           <CTFdOrigin challenge={challenge} />
         )}

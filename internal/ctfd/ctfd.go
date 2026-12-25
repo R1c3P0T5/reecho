@@ -120,6 +120,8 @@ type Challenge struct {
 
 // Detail is cut to the limits of this package, and has each hint ID once.
 type Detail struct {
+	// Author is what CTFd calls the attribution, in Markdown. Old versions of CTFd have none.
+	Author      string
 	Description string
 	Connection  string
 	Files       []File
@@ -353,6 +355,7 @@ func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
 		Type        string   `json:"type"`
 		Description *string  `json:"description"`
 		Connection  *string  `json:"connection_info"`
+		Attribution *string  `json:"attribution"`
 		Files       []string `json:"files"`
 		Hints       []struct {
 			ID      int64   `json:"id"`
@@ -368,6 +371,7 @@ func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
 		return nil, &Error{Reason: Forbidden, Status: http.StatusForbidden}
 	}
 	detail := &Detail{Files: []File{}, Hints: []Hint{}}
+	detail.Author = cut(textOrEmpty(shown.Attribution), maxLineBytes)
 	detail.Description, detail.Connection = cut(textOrEmpty(shown.Description), maxTextBytes), cut(textOrEmpty(shown.Connection), maxLineBytes)
 	for _, address := range shown.Files[:min(len(shown.Files), maxFiles)] {
 		if location, err := url.Parse(address); err == nil && location.Path != "" && len(location.Path) <= maxLineBytes {
