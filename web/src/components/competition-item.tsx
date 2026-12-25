@@ -1,9 +1,8 @@
 import { cn } from "cn"
 
-import type { Competition, Membership } from "@/api"
+import type { Competition } from "@/api"
 import { competitionPath } from "@/competition-path"
 import { phaseOf } from "@/competition-phase"
-import { CompetitionActions } from "@/components/competition-actions"
 import { CompetitionTimes } from "@/components/competition-times"
 import { NameLink } from "@/components/name-link"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -12,13 +11,7 @@ import { itemId } from "@/hooks/use-item-to-focus"
 import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
 
-type Props = {
-  competition: Competition
-  team: Membership
-  onChanged: () => Promise<void>
-}
-
-export function CompetitionItem({ competition, team, onChanged }: Props) {
+export function CompetitionItem({ competition }: { competition: Competition }) {
   const text = useText()
   const phase = phaseOf(competition, useNow())
   const clock = useCompetitionClock(competition)
@@ -28,13 +21,17 @@ export function CompetitionItem({ competition, team, onChanged }: Props) {
       tabIndex={-1}
       className={cn(
         "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-2 lg:grid-cols-[minmax(0,1fr)_10rem_19rem_auto] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_10rem_19rem_7rem_auto]",
+        // The link of the name covers the row.
+        "relative grid items-center gap-x-4 gap-y-1 py-2 hover:bg-muted lg:grid-cols-[minmax(0,1fr)_10rem_19rem] xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_10rem_19rem_7rem]",
         phase === "over" && "text-muted-foreground"
       )}
     >
       <div className="wrap-anywhere xl:contents">
         <p className="font-medium">
-          <NameLink to={competitionPath(competition)}>
+          <NameLink
+            to={competitionPath(competition)}
+            className="after:absolute after:inset-0"
+          >
             <UntrustedText>{competition.name}</UntrustedText>
           </NameLink>
         </p>
@@ -62,13 +59,6 @@ export function CompetitionItem({ competition, team, onChanged }: Props) {
             {text.solvedOf(competition.solved, competition.total)}
           </p>
         )}
-      </div>
-      <div className="col-start-2 row-span-2 row-start-1 lg:col-start-4 lg:row-span-1 xl:col-start-6">
-        <CompetitionActions
-          competition={competition}
-          team={team}
-          onChanged={onChanged}
-        />
       </div>
     </li>
   )
