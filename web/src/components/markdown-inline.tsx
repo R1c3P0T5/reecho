@@ -6,8 +6,10 @@ import { ChallengeReference } from "@/components/challenge-reference"
 import { EnlargeableImage } from "@/components/enlargeable-image"
 import { MentionedText } from "@/components/mentioned-text"
 import { StoredFileLink } from "@/components/stored-file-link"
+import { StoredImage } from "@/components/stored-image"
 import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
+import { useChallengePicture } from "@/hooks/use-challenge-picture"
 import { type LinkTarget, useLinkTarget } from "@/hooks/use-link-target"
 import { useTeamFile } from "@/hooks/use-team-files"
 import { useText } from "@/i18n/language"
@@ -82,8 +84,75 @@ function TargetLink({ target, text, children }: TargetLinkProps) {
   )
 }
 
-/** Shows only a file of the team. Loading an image from elsewhere would tell its server who reads the text. */
-function Picture({ image }: { image: Tokens.Image }) {
+type PictureProps = { image: Tokens.Image; inLink: boolean }
+
+function Picture({ image, inLink }: PictureProps) {
+  const address = decodeCharacterReferences(image.href)
+  const copy = useChallengePicture(address)
+  if (copy) {
+    return <OrganizerPicture image={image} copy={copy} inLink={inLink} />
+  }
+  return inLink ? (
+    <ImageName image={image} />
+  ) : (
+    <TeamFilePicture image={image} />
+  )
+}
+
+type OrganizerPictureProps = PictureProps & {
+  copy: NonNullable<ReturnType<typeof useChallengePicture>>
+}
+
+/** A picture of a text from the organizers, of which the server holds a copy. */
+function OrganizerPicture({ image, copy, inLink }: OrganizerPictureProps) {
+  const text = useText().markdown
+  const address = decodeCharacterReferences(image.href)
+  const outside = useLinkTarget(address)
+  const file = useTeamFile(address)
+  const target = outside ?? file
+  const alt = visibleLines(decodeCharacterReferences(image.text))
+  const fallback = <ImageName image={image} />
+  // The link around it stays the only one.
+  if (inLink) {
+    return (
+      <span
+        className="inline-block max-w-full align-top"
+        style={{ width: copy.width }}
+      >
+        <StoredImage
+          src={copy.src}
+          size={copy}
+          alt={alt}
+          width="100%"
+          fallback={fallback}
+        />
+      </span>
+    )
+  }
+  return (
+    <EnlargeableImage
+      key={copy.src}
+      src={copy.src}
+      name={alt || text.image}
+      size={copy}
+      alt={alt}
+      maxHeight="70dvh"
+      fallback={fallback}
+      action={
+        target && (
+          <span>
+            <TargetLink target={target} text="">
+              {text.originalPicture}
+            </TargetLink>
+          </span>
+        )
+      }
+    />
+  )
+}
+
+/** Shows only what this server holds. Loading an image from elsewhere would tell its server who reads the text. */
+function TeamFilePicture({ image }: { image: Tokens.Image }) {
   const address = decodeCharacterReferences(image.href)
   const outside = useLinkTarget(address)
   const file = useTeamFile(address)
@@ -179,7 +248,7 @@ export function MarkdownInline({ tokens, inLink = false }: Props) {
       case "link":
         return <Link link={token} />
       case "image":
-        return inLink ? <ImageName image={token} /> : <Picture image={token} />
+        return <Picture image={token} inLink={inLink} />
       case "checkbox":
         return <TaskState done={token.checked} />
       default:

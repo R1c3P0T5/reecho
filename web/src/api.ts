@@ -433,6 +433,14 @@ export type Writeup = {
   at: string | null
 }
 
+export type ChallengePicture = {
+  /** As the text has it. */
+  address: string
+  sha256: string
+  width: number
+  height: number
+}
+
 /** A challenge as its own page shows it. */
 export type FullChallenge = Challenge & {
   competition: string
@@ -440,6 +448,8 @@ export type FullChallenge = Challenge & {
   hints: Hint[]
   /** Those from the organizers first, each group by name. */
   attachments: Attachment[]
+  /** The stored pictures of the description and hints. */
+  pictures: ChallengePicture[]
   /** By number. */
   findings: Finding[]
   /** Those on the challenge itself, the oldest first. */
@@ -550,6 +560,7 @@ export type ChallengeEvent = {
           description?: object
           hints?: object
           files?: object
+          pictures?: object
           locked?: Change<boolean>
           missing_on_ctfd?: Change<boolean>
         }
@@ -1056,6 +1067,9 @@ export const getChallengeRevision = (id: string, version: number) =>
 
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`
+
+export const challengePictureAddress = (challengeId: string, sha256: string) =>
+  `/api/v1/challenges/${challengeId}/pictures/${sha256}/image`
 
 export const attachmentImageAddress = (id: string, version: number) =>
   `${attachmentAddress(id, version)}/image`
