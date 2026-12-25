@@ -34,7 +34,10 @@ export function FindingMarks({ findings }: { findings: Finding[] }) {
               <Link
                 to={{ search, hash: `#${item.number}` }}
                 state={state}
-                aria-label={`#${item.number} ${visibleText(item.title)}, ${text.findingStatuses[item.status]}`}
+                aria-label={[
+                  `#${item.number} ${visibleText(item.title)}`,
+                  text.findingStatuses[item.status],
+                ].join(text.listSeparator)}
                 className={cn(
                   "absolute flex size-6 items-center justify-center rounded-sm text-xs tabular-nums outline-none hover:outline-2 hover:outline-foreground focus-visible:outline-2 focus-visible:outline-ring",
                   findingBadgeColor[item.status]

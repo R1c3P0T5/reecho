@@ -44,7 +44,7 @@ export function UnclaimedChallenge({ challenge, since, neighbor }: Props) {
         id={cardHandleId(challenge.id)}
         variant="outline"
         className="border-input"
-        aria-label={`${text.startWork}: ${visibleText(challenge.name)}`}
+        aria-label={text.labelled(text.startWork) + visibleText(challenge.name)}
         onClick={() =>
           openClaimDialog(challenge, {
             elementToFocus: () => cardOrHeading(challenge.id),

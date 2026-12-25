@@ -31,7 +31,7 @@ export function RevokeAgent({ agent, onRevoked }: Props) {
     <>
       <Button
         variant="ghost"
-        aria-label={`${text.revoke}, ${visibleText(agent.name)}`}
+        aria-label={text.labelled(text.revoke) + visibleText(agent.name)}
         onClick={() => setOpen(true)}
       >
         {text.revoke}

@@ -10,6 +10,7 @@ import { TooltipTrigger } from "@/components/ui/tooltip"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useDescribeClaim } from "@/hooks/use-describe-claim"
 import { useTimeScale } from "@/hooks/use-time-scale"
+import { useText } from "@/i18n/language"
 import type { TimedClaim } from "@/timed-claim"
 
 const leastIconWidth = 26
@@ -44,6 +45,7 @@ export function ClaimBlock({
   const { x, present, until, width: rowWidth } = useTimeScale()
   const { claim, end, isRunning, state, title, agentName, elementId } = timed
   const describe = useDescribeClaim()
+  const text = useText()
   const isTitledInside = !isTitledOutside && width >= leastTitledWidth
   const elapsedWidth = Math.max(0, x(present) - left)
 
@@ -55,7 +57,9 @@ export function ClaimBlock({
         payload={timed}
         delay={100}
         tabIndex={isTabStop ? 0 : -1}
-        aria-label={`${actorName}: ${describe(timed).join(". ")}`}
+        aria-label={
+          text.labelled(actorName) + describe(timed).join(text.listSeparator)
+        }
         render={<PopoverTrigger handle={claimPopover} payload={timed} />}
         className="group/block absolute h-6 min-h-0 min-w-0 outline-none"
         style={{ left: targetLeft, width: targetWidth, top }}
