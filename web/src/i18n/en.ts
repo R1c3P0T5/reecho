@@ -526,6 +526,16 @@ export const en = {
     added: "added the challenge",
     updated: (fields: string) => `changed the ${fields.toLowerCase()}`,
     moved: (from: string, to: string) => `moved it from ${from} to ${to}`,
+    /** Stands between what one event tells. */
+    separator: " and ",
+    locked: "marked it as locked",
+    unlocked: "marked it as unlocked",
+    missing: "marked it as missing",
+    listedAgain: "marked it as listed again",
+    linked: "linked it to CTFd",
+    takenOver: "took over the challenge",
+    hintsUnlocked: (count: number) =>
+      `added the content of ${count} unlocked ${count === 1 ? "hint" : "hints"}`,
     noted: "changed the note",
     assigned: (member: string) => `assigned ${member}`,
     assignedSelf: "assigned themselves",
@@ -582,6 +592,8 @@ export const en = {
   connection: "Connection",
   connectionHint: "Such as nc example.com 1337 or an address.",
   description: "Description",
+  hints: "Hints",
+  files: "Files",
   noDescription: "No description yet.",
   copyConnection: "Copy connection",
   connectionNotCopied:

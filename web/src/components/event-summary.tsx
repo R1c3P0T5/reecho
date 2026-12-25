@@ -1,7 +1,6 @@
 import { actorName, isSameActor } from "@/actors"
 import type { ChallengeEvent, Claim, CloseReason, FindingStatus } from "@/api"
 import { LinkedText } from "@/components/linked-text"
-import type { ChallengeField } from "@/edits"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useLanguage, useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -23,11 +22,22 @@ export function EventSummary({ event, claim }: Props) {
     case "challenge_added":
       return text.events.added
     case "challenge_updated": {
-      const names = (Object.keys(data.changed) as ChallengeField[]).map(
-        (field) => text[field]
-      )
-      return text.events.updated(new Intl.ListFormat(language).format(names))
+      const { locked, missing_on_ctfd: missing, ...edited } = data.changed
+      const fields = Object.keys(edited) as (keyof typeof edited)[]
+      const names = fields.map((field) => text[field])
+      return [
+        names.length > 0 &&
+          text.events.updated(new Intl.ListFormat(language).format(names)),
+        locked && text.events[locked.to ? "locked" : "unlocked"],
+        missing && text.events[missing.to ? "missing" : "listedAgain"],
+      ]
+        .filter(Boolean)
+        .join(text.events.separator)
     }
+    case "challenge_linked":
+      return actor.system ? text.events.takenOver : text.events.linked
+    case "hints_unlocked":
+      return text.events.hintsUnlocked(data.hints.length)
     case "challenge_moved":
       return data.from === data.to
         ? text.events.noted

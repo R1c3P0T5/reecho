@@ -320,8 +320,12 @@ export type ChallengeEvent = {
           category?: Change<string>
           connection?: Change<string>
           points?: Change<number | null>
-          /** Tells only that it changed. */
+          /** Those without values tell only that they changed. */
           description?: object
+          hints?: object
+          files?: object
+          locked?: Change<boolean>
+          missing_on_ctfd?: Change<boolean>
         }
       }
     }
@@ -329,6 +333,8 @@ export type ChallengeEvent = {
       type: "challenge_moved"
       data: Change<ChallengeState> & { note: string }
     }
+  | { type: "challenge_linked"; data: { ctfd_id: number } }
+  | { type: "hints_unlocked"; data: { hints: number[] } }
   | { type: "assigned" | "unassigned"; data: { user: string } }
   | {
       type: "claimed" | "claim_renewed" | "claim_released" | "claim_expired"
