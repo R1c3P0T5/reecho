@@ -806,7 +806,9 @@ export const zhTW: Text = {
   send: "送出",
   sending: "送出中",
   activity: "動態",
-  timeline: "時間圖",
+  timeline: "時間軸",
+  findingCount: (count: number) => `${count} 則發現`,
+  showAllActors: (count: number) => `顯示全部 ${count} 位`,
   resultWas: (result) => `結果：${result}`,
   findingMap: {
     name: "發現圖",
@@ -1033,7 +1035,7 @@ export const zhTW: Text = {
   timeRows: {
     now: (clock) => `現在 ${clock}`,
     end: (clock) => `結束 ${clock}`,
-    laterActivity: "結束後仍有紀錄，時間圖不顯示。",
+    laterActivity: "結束後仍有紀錄，時間軸不顯示。",
     timeShown: "顯示的時間",
     lastHours: (hours) => `${hours} 小時`,
     wholeTime: "全部",
@@ -1062,7 +1064,7 @@ export const zhTW: Text = {
     noUnclaimed: "沒有無人處理的題目。",
     workingMembers: (working, members) => `${members} 人中 ${working} 人處理中`,
     workingAgents: (count) => `${count} 個 agent 處理中`,
-    workTimeline: "分工時間圖",
+    workTimeline: "分工時間軸",
     idle: (age) => `閒置 ${age}`,
     noActivity: "尚無動態",
     leftTeam: "已離開團隊",
