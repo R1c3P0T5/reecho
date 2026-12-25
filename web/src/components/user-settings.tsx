@@ -1,4 +1,5 @@
 import type { User } from "@/api"
+import { AppearanceSettings } from "@/components/appearance-settings"
 import { ChangePassword } from "@/components/change-password"
 import { OwnAgents } from "@/components/own-agents"
 import { OwnTeams } from "@/components/own-teams"
@@ -30,6 +31,7 @@ export function UserSettings({ user, onRenamed }: Props) {
             <dd>{user.is_admin ? text.administrator : text.user}</dd>
           </dl>
         </SettingsSection>
+        <AppearanceSettings />
         <OwnTeams teams={user.teams} />
         {user.teams.length > 0 && <OwnAgents user={user} />}
         <ChangePassword
