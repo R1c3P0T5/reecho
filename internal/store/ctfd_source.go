@@ -21,7 +21,7 @@ func (t *Tx) ReplaceCTFdSource(source model.PlatformConnection, sealedCredential
 	return t.exec(`INSERT INTO platform_connections
 		(competition_id, kind, url, credential_kind, sealed_credential, account, interval_minutes, next_sync_at,
 			unannounced_challenges)
-		VALUES (?, 'ctfd', ?, ?, ?, ?, ?, ?, ?)`, source.CompetitionID, source.URL, source.CredentialKind, sealedCredential,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, source.CompetitionID, source.Kind, source.URL, source.CredentialKind, sealedCredential,
 		source.Account, source.IntervalMinutes, unixOrNull(source.NextSyncAt), unannounced)
 }
 
@@ -32,13 +32,13 @@ func (t *Tx) DeleteCTFdSource(competitionID string) error {
 func (t *Tx) CTFdSource(competitionID string) (source model.PlatformConnection, err error) {
 	var lastSuccessAt, lastFailureAt, nextSyncAt, filesMissingSince sql.NullInt64
 	var lastFailure sql.NullString
-	err = t.row(`SELECT s.competition_id, s.url, s.credential_kind, s.account,
+	err = t.row(`SELECT s.competition_id, s.kind, s.url, s.credential_kind, s.account,
 			(SELECT count(*) FROM challenges WHERE competition_id = s.competition_id AND external_id IS NOT NULL AND NOT locked),
 			s.last_success_at, s.last_failure_at, s.last_failure, s.interval_minutes, s.next_sync_at, s.failures,
 			s.files_missing_since
 		FROM platform_connections s WHERE s.competition_id = ?
 			AND s.competition_id IN `+liveCompetitions, competitionID).
-		Scan(&source.CompetitionID, &source.URL, &source.CredentialKind, &source.Account, &source.OpenedChallenges,
+		Scan(&source.CompetitionID, &source.Kind, &source.URL, &source.CredentialKind, &source.Account, &source.OpenedChallenges,
 			&lastSuccessAt, &lastFailureAt, &lastFailure, &source.IntervalMinutes, &nextSyncAt, &source.Failures,
 			&filesMissingSince)
 	source.LastSuccessAt, source.NextSyncAt = timeOrNil(lastSuccessAt), timeOrNil(nextSyncAt)

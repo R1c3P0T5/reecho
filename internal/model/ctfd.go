@@ -2,6 +2,11 @@ package model
 
 import "time"
 
+// PlatformKind is the software of a platform.
+type PlatformKind string
+
+const PlatformCTFd PlatformKind = "ctfd"
+
 type CTFdCredentialKind string
 
 const (
@@ -12,6 +17,7 @@ const (
 // PlatformConnection is the CTFd connection of a competition, without its credential.
 type PlatformConnection struct {
 	CompetitionID  string             `json:"-"`
+	Kind           PlatformKind       `json:"kind" enum:"ctfd" doc:"The software of the platform"`
 	URL            string             `json:"url"`
 	CredentialKind CTFdCredentialKind `json:"credential_kind" enum:"token,session"`
 	Account        string             `json:"account" doc:"Name of the CTFd account that the credential belongs to. CTFd records that this account opened every challenge that Reecho reads"`

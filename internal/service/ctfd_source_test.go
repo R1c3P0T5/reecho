@@ -89,7 +89,7 @@ func TestCTFdCredentialIsSealed(t *testing.T) {
 			t.Errorf("the database or the events hold %s in the clear", secret)
 		}
 	}
-	if !bytes.Contains(events, []byte(`"change":"set"`)) || !bytes.Contains(events, []byte(`"change":"replaced"`)) {
+	if !bytes.Contains(events, []byte(`"kind":"ctfd"`)) || !bytes.Contains(events, []byte(`"change":"set"`)) || !bytes.Contains(events, []byte(`"change":"replaced"`)) {
 		t.Errorf("the events %s do not tell that the connection was set and replaced", events)
 	}
 }
