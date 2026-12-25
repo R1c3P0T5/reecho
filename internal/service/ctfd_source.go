@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -27,7 +28,7 @@ const (
 
 var (
 	ErrInvalidCTFdURL = fmt.Errorf(
-		"the CTFd address must be an http or https URL of at most %d characters, without user, query or fragment",
+		"the CTFd address must be an http or https URL of at most %d characters, without a user",
 		maxCTFdURLCharacters)
 	ErrInvalidCTFdCredential = fmt.Errorf(
 		"the credential must be an access token or the value of the session cookie: at most %d visible ASCII characters, "+
@@ -267,17 +268,28 @@ func credentialOwner(source model.CTFdSource) string {
 	return source.CompetitionID + "\n" + string(source.CredentialKind) + "\n" + source.URL
 }
 
-// normalizeCTFdURL gives one spelling to an address, and keeps a path, because CTFd can be served below one.
+var (
+	urlScheme = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9+.-]*://`)
+	// The pages of CTFd that a person can copy the address of. Its admin pages are all below /admin.
+	ctfdPage = regexp.MustCompile(`/(admin(/.*)?|challenges|scoreboard|notifications|login|register|confirm|reset_password|` +
+		`setup|settings|profile|user|team|users(/(\d+))?|teams(/(\d+|invite|join|new))?)$`)
+)
+
+// normalizeCTFdURL gives one spelling to the address of CTFd, from the address of it or of one of its pages.
+// It keeps the rest of a path, because CTFd can be served below one.
 func normalizeCTFdURL(address string) (string, error) {
 	address = strings.TrimSpace(address)
+	if !urlScheme.MatchString(address) {
+		address = "https://" + address
+	}
 	parsed, err := url.Parse(address)
-	if err != nil || utf8.RuneCountInString(address) > maxCTFdURLCharacters {
+	if err != nil {
 		return "", ErrInvalidCTFdURL
 	}
 	if parsed.Scheme != "http" && parsed.Scheme != "https" || parsed.Hostname() == "" || parsed.Opaque != "" {
 		return "", ErrInvalidCTFdURL
 	}
-	if parsed.User != nil || parsed.RawQuery != "" || parsed.ForceQuery || parsed.Fragment != "" {
+	if parsed.User != nil {
 		return "", ErrInvalidCTFdURL
 	}
 	host, port := strings.ToLower(parsed.Hostname()), parsed.Port()
@@ -291,8 +303,13 @@ func normalizeCTFdURL(address string) (string, error) {
 		host += ":" + port
 	}
 	parsed.Host = host
-	parsed.Path, parsed.RawPath = strings.TrimRight(parsed.Path, "/"), ""
-	return parsed.String(), nil
+	parsed.Path, parsed.RawPath = ctfdPage.ReplaceAllString(strings.TrimRight(parsed.Path, "/"), ""), ""
+	parsed.RawQuery, parsed.ForceQuery, parsed.Fragment, parsed.RawFragment = "", false, "", ""
+	cleaned := parsed.String()
+	if utf8.RuneCountInString(cleaned) > maxCTFdURLCharacters {
+		return "", ErrInvalidCTFdURL
+	}
+	return cleaned, nil
 }
 
 // isCTFdCredential refuses what would end a header or a cookie early.

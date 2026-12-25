@@ -101,7 +101,7 @@ export const en = {
     disk_full:
       "Not saved: the disk of the server is full. Keep a copy of your text, and ask the administrator to free disk space.",
     invalid_ctfd_url:
-      "Enter an address that starts with http:// or https://, without a user name, query or fragment.",
+      "Enter a web address, such as ctf.example.com, without a user name.",
     invalid_ctfd_credential:
       "Copy the value alone, without spaces, quotes, commas or semicolons.",
     invalid_sync_interval: `Enter a whole number from 1 to ${maxSyncMinutes}.`,
