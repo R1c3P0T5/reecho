@@ -140,3 +140,42 @@ func TestEditedByMemberCountsEveryVersion(t *testing.T) {
 	byClient(`{"version":2,"text":"Reworked again"}`)
 	want("after a client again", 3, true)
 }
+
+func TestWriteupsDueKeepToTheirUser(t *testing.T) {
+	s := newTeamServer(t)
+	solve := func(by *http.Cookie, challenge string) {
+		t.Helper()
+		s.must(t, by, "PUT /challenges/"+challenge+"/state", `{"from":"doing","to":"solved"}`, nil)
+	}
+	list := func(by *http.Cookie) string {
+		t.Helper()
+		status, answer := s.call(t, by, "GET /me/writeups-due", "")
+		if status != http.StatusOK {
+			t.Fatalf("the list answered %d %s", status, answer)
+		}
+		return answer
+	}
+	ours, theirs := s.ids.Replace("{challenge}"), s.otherIDs.Replace("{challenge}")
+	solve(s.member, ours)
+	// The administrator, who holds the only claim there, has a writeup of it already.
+	var other model.Challenge
+	s.must(t, s.admin, "POST /competitions/"+s.otherIDs.Replace("{competition}")+"/challenges", `{"name":"Others web"}`, &other)
+	s.must(t, s.admin, "POST /challenges/"+other.ID+"/claims", "", nil)
+	solve(s.admin, other.ID)
+	s.must(t, s.admin, "PUT /challenges/"+theirs+"/state", `{"from":"review","to":"solved"}`, nil)
+
+	if answer := list(s.member); !strings.Contains(answer, ours) || strings.Contains(answer, "Others") {
+		t.Errorf("the member reads %s", answer)
+	}
+	if answer := list(s.admin); !strings.Contains(answer, other.ID) || strings.Contains(answer, ours) {
+		t.Errorf("the captain of the other team reads %s", answer)
+	}
+	for name, cookie := range map[string]*http.Cookie{"teammate": s.teammate, "captain": s.captain, "outsider": s.outsider} {
+		if answer := list(cookie); strings.TrimSpace(answer) != "[]" {
+			t.Errorf("the %s reads %s", name, answer)
+		}
+	}
+	if status, _ := s.call(t, nil, "GET /me/writeups-due", ""); status != http.StatusUnauthorized {
+		t.Errorf("without a session got %d", status)
+	}
+}

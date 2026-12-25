@@ -48,6 +48,8 @@ var routesOutsideTeams = map[string]bool{
 	"GET /me/notifications":                     true,
 	"PUT /me/notifications/{notification}/read": true,
 	"PUT /me/notifications/read":                true,
+	// TestWriteupsDueKeepToTheirUser covers this.
+	"GET /me/writeups-due": true,
 	// The code names the object.
 	"GET /transfer": true,
 	"PUT /transfer": true,

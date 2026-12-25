@@ -43,6 +43,7 @@ const (
 	editAnyFinding     action = "edit any finding"
 	judgeFlag          action = "judge a flag"
 	nameWriteupAuthor  action = "name writeup author"
+	viewOwnWriteups    action = "view own writeups"
 	releaseAnyClaim    action = "release any claim"
 	viewCTFd           action = "view CTFd connection"
 	manageCTFd         action = "manage CTFd connection"
@@ -107,6 +108,7 @@ var permissions = map[action]struct {
 	editAnyFinding:     {allowed: members},
 	judgeFlag:          {allowed: members},
 	nameWriteupAuthor:  {allowed: members},
+	viewOwnWriteups:    {allowed: users},
 	releaseAnyClaim:    {allowed: captains},
 	viewCTFd:           {allowed: members},
 	manageCTFd:         {allowed: captains},

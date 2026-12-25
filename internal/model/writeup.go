@@ -28,3 +28,21 @@ type WriteupState struct {
 	WriteupVersion
 	EditedByMember bool `json:"edited_by_member" doc:"Whether any version, not only the current one, was written without a client"`
 }
+
+// WriteupDue is a solved challenge without a writeup, in the list of those that its writeup author is to write.
+type WriteupDue struct {
+	Competition CompetitionOfWriteup `json:"competition"`
+	Challenge   ChallengeOfWriteup   `json:"challenge"`
+}
+
+type CompetitionOfWriteup struct {
+	ID     string `json:"id"`
+	TeamID string `json:"team"`
+	Name   string `json:"name"`
+}
+
+type ChallengeOfWriteup struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Points *int64 `json:"points" doc:"Null while unknown"`
+}

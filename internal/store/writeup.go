@@ -87,3 +87,20 @@ func (t *Tx) CurrentWriteups(competitionID string) (map[string]model.Writeup, er
 	}
 	return writeups, err
 }
+
+// SolvedWithoutWriteup returns the solved challenges without a writeup in the teams of the user, from competitions that
+// have started and have not ended before the time: the latest competition first, then the latest solve.
+func (t *Tx) SolvedWithoutWriteup(userID string, endedSince time.Time) ([]model.WriteupDue, error) {
+	return list(t, func(row scanner, d *model.WriteupDue) error {
+		return row.Scan(&d.Competition.ID, &d.Competition.TeamID, &d.Competition.Name,
+			&d.Challenge.ID, &d.Challenge.Name, &d.Challenge.Points)
+	}, `SELECT c.id, c.team_id, c.name, h.id, h.name, h.points
+		FROM memberships m
+		JOIN competitions c ON c.team_id = m.team_id
+		JOIN challenges h ON h.competition_id = c.id
+		WHERE m.user_id = ?1 AND m.team_id IN `+liveTeams+` AND c.deleted_at IS NULL
+			AND (c.starts_at IS NULL OR c.starts_at <= ?2) AND (c.ends_at IS NULL OR c.ends_at >= ?3)
+			AND h.state = 'solved' AND NOT EXISTS (SELECT 1 FROM writeup_versions WHERE challenge_id = h.id)
+		ORDER BY c.starts_at DESC NULLS FIRST, c.name COLLATE NOCASE, c.id, h.state_since DESC, h.id`,
+		userID, t.now.Unix(), endedSince.Unix())
+}
