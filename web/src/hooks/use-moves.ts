@@ -4,7 +4,7 @@ import {
   type Challenge,
   type ChallengeState,
   isGone,
-  type RequestError,
+  RequestError,
 } from "@/api"
 import { useLateFailure } from "@/hooks/use-late-failure"
 
@@ -51,6 +51,10 @@ export function useMoves<Kind extends Challenge>(
     }
   }
 
+  /** Tells that the challenge has changed since the user saw it, and sends nothing. */
+  const refuseMove = (challenge: Kind) =>
+    setFailed({ challenge, failure: new RequestError(409, "state_changed") })
+
   /** Leaves a failure to the dialog, unless there is nothing left to move. */
   async function answer(note: string) {
     if (!question || !asked) return
@@ -69,6 +73,7 @@ export function useMoves<Kind extends Challenge>(
 
   return {
     requestMove,
+    refuseMove,
     question: question && asked && { ...question, challenge: asked },
     answer,
     // The closing dialog still shows the question.
@@ -79,4 +84,7 @@ export function useMoves<Kind extends Challenge>(
 }
 
 /** What `useMoves` has to tell and to ask. */
-export type MoveOutcome = Omit<ReturnType<typeof useMoves>, "requestMove">
+export type MoveOutcome = Omit<
+  ReturnType<typeof useMoves>,
+  "requestMove" | "refuseMove"
+>
