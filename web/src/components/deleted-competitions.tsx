@@ -1,4 +1,4 @@
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 
 import {
   type Competition,
@@ -9,6 +9,7 @@ import {
 import { DeletedItem } from "@/components/deleted-item"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useDeleted } from "@/hooks/use-deleted"
+import { itemId } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -28,11 +29,13 @@ export function DeletedCompetitions({
   const deleted = useDeleted(() => getDeletedCompetitions(teamId), competitions)
   const [renamed, setRenamed] = useState<Competition>()
   const [gone, setGone] = useState<Deleted>()
+  const focusOnceListed = useFocusOnceListed()
 
   async function showRestored(restored: Competition, former: Deleted) {
     if (restored.handle !== former.handle) setRenamed(restored)
     setGone(undefined)
     await onRestored()
+    focusOnceListed(restored.id)
   }
 
   // Reloading the competitions also asks for the deleted ones again.
@@ -78,4 +81,17 @@ export function DeletedCompetitions({
       )}
     </>
   )
+}
+
+/** Focuses a restored competition, whose button to restore it goes away. */
+function useFocusOnceListed() {
+  const [competitionId, setCompetitionId] = useState<string>()
+  useEffect(() => {
+    if (!competitionId) return
+    const row = document.getElementById(itemId("competition", competitionId))
+    if (!row) return
+    row.focus()
+    setCompetitionId(undefined)
+  })
+  return setCompetitionId
 }
