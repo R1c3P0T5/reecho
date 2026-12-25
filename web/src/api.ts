@@ -244,6 +244,7 @@ export type Claim = {
   started_at: string
   expires_at: string
   ended_at: string | null
+  end_reason: "released" | "expired" | "solved" | "closed" | "left" | null
   /** What the actor reported at the end. */
   result: string
 }
@@ -544,6 +545,8 @@ export type BoardChallenge = Challenge & {
   last_finding: Pick<Finding, "number" | "title"> | null
   flags: UnsubmittedFlags
   writeup: WriteupState | null
+  /** IDs of members whose last claim here, own or of a client, expired. */
+  expired_claimants: string[]
 }
 
 export type BoardCompetition = Omit<

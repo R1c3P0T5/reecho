@@ -60,6 +60,8 @@ type BoardChallenge struct {
 	Flags       FlagCounts    `json:"flags"`
 	Writeup     *WriteupState `json:"writeup" doc:"Null before the first write"`
 	LastWorker  *LastWorker   `json:"last_worker" doc:"Whose claim ended last, null while a claim is active or when there never was one"`
+	// ExpiredClaimants holds user IDs.
+	ExpiredClaimants []string `json:"expired_claimants" doc:"Members whose last claim here, own or of a client, expired"`
 }
 
 type LastWorker struct {

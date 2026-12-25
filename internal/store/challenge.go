@@ -233,12 +233,16 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 	byID := map[string]*model.BoardChallenge{}
 	for i := range challenges {
 		challenges[i].Claims = []model.Claim{}
+		challenges[i].ExpiredClaimants = []string{}
 		byID[challenges[i].ID] = &challenges[i]
 	}
 	for _, claim := range claims {
 		byID[claim.ChallengeID].Claims = append(byID[claim.ChallengeID].Claims, claim)
 	}
 	if err := t.setLastWorkers(competitionID, byID); err != nil {
+		return nil, err
+	}
+	if err := t.setExpiredClaimants(competitionID, byID); err != nil {
 		return nil, err
 	}
 	if err := t.countFindings(competitionID, byID); err != nil {
