@@ -1,4 +1,5 @@
 import { cn } from "cn"
+import type { Token } from "marked"
 import { memo, useMemo } from "react"
 
 import { MarkdownBlocks } from "@/components/markdown-blocks"
@@ -11,28 +12,29 @@ const documentStyles =
 
 export type MarkdownVariant = "document"
 
-type Props = {
-  children: string
+type LayoutProps = {
   /** A document is a long text with sections of its own. */
   variant?: MarkdownVariant
   /** The level of the heading that the text belongs to. */
   headingsBelow: number
 }
 
+type MarkdownTextProps = LayoutProps & { source: string; tokens: Token[] }
+
 /** Skips the live updates of a page, which seldom change the text. */
-export const Markdown = memo(function Markdown({
-  children,
+export const MarkdownText = memo(function MarkdownText({
+  source,
+  tokens,
   headingsBelow,
   variant,
-}: Props) {
-  const tokens = useMemo(() => parseMarkdown(children), [children])
+}: MarkdownTextProps) {
   return (
     <div
       // Another text starts over: none of its code has been copied.
-      key={children}
+      key={source}
       className={cn(
         "wrap-anywhere min-w-0 space-y-3 whitespace-pre-line text-pretty leading-[1.65]",
-        kerningFor(children),
+        kerningFor(source),
         variant === "document" && documentStyles
       )}
     >
@@ -40,3 +42,12 @@ export const Markdown = memo(function Markdown({
     </div>
   )
 })
+
+type Props = LayoutProps & {
+  children: string
+}
+
+export function Markdown({ children, ...layout }: Props) {
+  const tokens = useMemo(() => parseMarkdown(children), [children])
+  return <MarkdownText source={children} tokens={tokens} {...layout} />
+}
