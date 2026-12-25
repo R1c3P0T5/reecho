@@ -1,4 +1,3 @@
-import { useMemo, useState } from "react"
 import { Route, Routes } from "react-router"
 
 import type { User } from "@/api"
@@ -22,7 +21,7 @@ import {
   CompetitionsContext,
   useCompetitionsOfTeams,
 } from "@/hooks/use-competitions-of-teams"
-import { type LateChange, LateFailureContext } from "@/hooks/use-late-failure"
+import { LateFailureContext, useLateFailures } from "@/hooks/use-late-failure"
 import { type SessionControl, useSession } from "@/hooks/use-session"
 
 export function App() {
@@ -50,11 +49,10 @@ export function App() {
 function Pages({ user, control }: { user: User; control: SessionControl }) {
   const { refresh, enter, leave } = control
   const competitions = useCompetitionsOfTeams(user.teams)
-  const [failed, setFailed] = useState<LateChange>()
-  const lateFailure = useMemo(() => ({ failed, setFailed }), [failed])
+  const lateFailures = useLateFailures()
   return (
     <CompetitionsContext value={competitions}>
-      <LateFailureContext value={lateFailure}>
+      <LateFailureContext value={lateFailures}>
         <Routes>
           <Route
             path="competitions/:competition"

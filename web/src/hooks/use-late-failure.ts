@@ -3,7 +3,9 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
+  useState,
 } from "react"
 
 import type { Challenge, RequestError } from "@/api"
@@ -13,19 +15,41 @@ export type FailedChange = { challenge: Challenge; failure: RequestError }
 /** What could not be created has only a name. */
 export type LateChange = { item: { name: string }; failure: RequestError }
 
-type LateFailure = {
-  failed?: LateChange
-  setFailed: (failed?: LateChange) => void
+type LateFailures = {
+  /** The oldest first. */
+  failures: (LateChange & { id: number })[]
+  report: (failure: LateChange) => void
+  dismiss: (id: number) => void
 }
 
-/** Outlives the pages, so that the next one shows the failure. */
-export const LateFailureContext = createContext<LateFailure>({
-  setFailed: () => {},
+/** Outlives the pages, so that the next one shows the failures. */
+export const LateFailureContext = createContext<LateFailures>({
+  failures: [],
+  report: () => {},
+  dismiss: () => {},
 })
+
+/** Keeps every failure until the user dismisses it. */
+export function useLateFailures(): LateFailures {
+  const [failures, setFailures] = useState<LateFailures["failures"]>([])
+  return useMemo(
+    () => ({
+      failures,
+      report: (failure) =>
+        setFailures((current) => [
+          ...current,
+          { ...failure, id: (current.at(-1)?.id ?? 0) + 1 },
+        ]),
+      dismiss: (dismissed) =>
+        setFailures((current) => current.filter(({ id }) => id !== dismissed)),
+    }),
+    [failures]
+  )
+}
 
 /** Gives a function that takes a failure over once the user has left the page, and tells whether it did. */
 export function useLateFailure() {
-  const { setFailed } = useContext(LateFailureContext)
+  const { report } = useContext(LateFailureContext)
   const isOnPage = useRef(false)
   useEffect(() => {
     isOnPage.current = true
@@ -37,10 +61,10 @@ export function useLateFailure() {
   return useCallback(
     (item: LateChange["item"], error: unknown) => {
       if (isOnPage.current) return false
-      setFailed({ item, failure: error as RequestError })
+      report({ item, failure: error as RequestError })
       return true
     },
-    [setFailed]
+    [report]
   )
 }
 

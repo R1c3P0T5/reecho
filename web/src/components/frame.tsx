@@ -3,12 +3,11 @@ import { useLocation } from "react-router"
 
 import type { User } from "@/api"
 import { AccountMenu } from "@/components/account-menu"
-import { LateFailureNotice } from "@/components/late-failure-notice"
+import { LateFailureNotices } from "@/components/late-failure-notices"
 import { LogOutFailure } from "@/components/log-out-failure"
 import { NoticeStack } from "@/components/notice-stack"
 import { Sidebar } from "@/components/sidebar"
 import { TopBar } from "@/components/top-bar"
-import { UploadFailureNotice } from "@/components/upload-failure-notice"
 import { useLogOut } from "@/hooks/use-log-out"
 
 type Props = {
@@ -47,8 +46,7 @@ export function Frame({ user, onLeave, navigation, children }: Props) {
         <main className="min-w-0 flex-1">
           <NoticeStack>
             {children}
-            <LateFailureNotice />
-            <UploadFailureNotice />
+            <LateFailureNotices />
           </NoticeStack>
         </main>
         {failure && (
