@@ -205,6 +205,7 @@ export const en = {
   administrator: "System administrator",
   user: "User",
   userSettings: "Your settings",
+  appearance: "Appearance",
   mainNavigation: "Main",
   pageNotFound: {
     title: "Page not found",

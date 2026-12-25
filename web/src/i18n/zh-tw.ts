@@ -184,6 +184,7 @@ export const zhTW: Text = {
   administrator: "系統管理員",
   user: "使用者",
   userSettings: "個人設定",
+  appearance: "外觀",
   mainNavigation: "主要導覽",
   pageNotFound: {
     title: "找不到頁面",

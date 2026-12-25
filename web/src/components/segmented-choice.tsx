@@ -7,6 +7,8 @@ type Props<Value> = {
   value: Value
   choices: readonly Value[]
   labelOf: (choice: Value) => string
+  /** The language of a label that is not in the language of the page. */
+  langOf?: (choice: Value) => string
   onChange: (value: Value) => void
 }
 
@@ -16,6 +18,7 @@ export function SegmentedChoice<Value extends string | number>({
   value,
   choices,
   labelOf,
+  langOf,
   onChange,
 }: Props<Value>) {
   return (
@@ -29,6 +32,7 @@ export function SegmentedChoice<Value extends string | number>({
         <Radio.Root
           key={choice}
           value={choice}
+          lang={langOf?.(choice)}
           nativeButton
           render={<button type="button" />}
           className="h-7 cursor-default border-input px-2.5 font-medium text-[13px] outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] not-data-checked:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
