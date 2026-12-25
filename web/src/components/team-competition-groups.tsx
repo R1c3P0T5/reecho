@@ -1,8 +1,13 @@
 import { useState } from "react"
 
-import type { Competition, ListedCompetition, Membership } from "@/api"
+import type {
+  Competition,
+  ListedCompetition,
+  Membership,
+  TeamClaim,
+} from "@/api"
 import { orderCompetitions } from "@/competition-order"
-import { phaseOf } from "@/competition-phase"
+import { isRunning, phaseOf } from "@/competition-phase"
 import { CompetitionGroup } from "@/components/competition-group"
 import { DeletedCompetitions } from "@/components/deleted-competitions"
 import { EndedCompetitions } from "@/components/ended-competitions"
@@ -10,10 +15,13 @@ import { RunningCompetition } from "@/components/running-competition"
 import { UpcomingCompetition } from "@/components/upcoming-competition"
 import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
+import { unexpired } from "@/team-claims"
 
 type Props = {
   team: Membership
   competitions: ListedCompetition[]
+  /** Those of the team, none while unknown. */
+  claims: TeamClaim[]
   onChanged: () => Promise<void>
 }
 
@@ -21,17 +29,19 @@ type Props = {
 export function TeamCompetitionGroups({
   team,
   competitions,
+  claims,
   onChanged,
 }: Props) {
   const text = useText()
   const now = useNow()
   const [restoredId, setRestoredId] = useState<string>()
   const ordered = orderCompetitions(competitions, now)
-  const inPhase = (...phases: ReturnType<typeof phaseOf>[]) =>
-    ordered.filter((competition) => phases.includes(phaseOf(competition, now)))
-  const running = inPhase("running")
-  const upcoming = inPhase("upcoming", "unscheduled")
-  const ended = inPhase("over")
+  const active = unexpired(claims, now)
+  const running = ordered.filter((each) => isRunning(each, active, now))
+  const ended = ordered.filter((each) => phaseOf(each, now) === "over")
+  const upcoming = ordered.filter(
+    (each) => !running.includes(each) && !ended.includes(each)
+  )
 
   async function showRestored(restored?: Competition) {
     await onChanged()

@@ -13,6 +13,7 @@ import {
   getCTFdOverview,
   getInvites,
   getTeam,
+  getTeamClaims,
   RequestError,
   type User,
 } from "@/api"
@@ -65,6 +66,8 @@ const requestsByPath: Record<string, PageRequests> = {
     if (!team) return
     await Promise.all([
       page.request(getCompetitions, team.id),
+      page.request(getTeamClaims, team.id),
+      page.request(getTeam, team.id),
       // After many changes to challenges it takes several requests.
       page.requestBriefly(loadTeamActivity, team.id),
     ])
