@@ -22,7 +22,7 @@ export const systemStatusZhTW: typeof systemStatusEn = {
   restoreKey: "放回加密時使用的 server.key，再重新啟動伺服器。",
   failingSync: (team, reason) => `${team}：${reason}。`,
   askCaptain: "請該團隊的隊長檢查 CTFd 連線。",
-  readLog: "原因記在伺服器程式的 log。",
+  readLog: "原因記在伺服器程式的日誌。",
   stoppedJob: "CTFd 連線不再同步。",
   restart: "重新啟動伺服器。",
   noBackup: "沒有完整的備份。",
@@ -50,7 +50,7 @@ export const systemStatusZhTW: typeof systemStatusEn = {
   lastRun: "上次執行",
   log: "警告與錯誤",
   logDetail:
-    "啟動後最近 100 行。名稱、位址與原因不列在這裡，完整內容在伺服器程式的 log。",
+    "啟動後最近 100 行。名稱、位址與原因不列在這裡，完整內容在伺服器程式的日誌。",
   noLines: "啟動後沒有。",
   warning: "警告",
   error: "錯誤",
