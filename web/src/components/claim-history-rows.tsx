@@ -1,12 +1,17 @@
 import type { BoardCompetition, Challenge, ClaimHistory } from "@/api"
 import { changesBoard } from "@/board-events"
-import { memberHistories } from "@/claim-history"
+import { type ActorHistory, memberHistories } from "@/claim-history"
 import { nowOrEnd } from "@/competition-phase"
 import { MemberHistoryRows } from "@/components/member-history-rows"
+import { ShowAllActors } from "@/components/show-all-actors"
 import { TimeRows } from "@/components/time-rows"
 import { useNow } from "@/hooks/use-now"
+import { useShortenedMembers } from "@/hooks/use-shortened-members"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
+import { useViewer } from "@/hooks/use-viewer"
 import { timesOfClaim } from "@/timed-claim"
+
+const maxRows = 10
 
 type Props = {
   competition: BoardCompetition
@@ -34,6 +39,7 @@ export function ClaimHistoryRows({
     (seq) => history.cursor >= seq
   )
   const clock = useNow()
+  const viewer = useViewer()
   const members = memberHistories(history, challenges)
   const claims = members
     .flatMap(({ clients, ...member }) => [member, ...clients])
@@ -48,17 +54,30 @@ export function ClaimHistoryRows({
   const times = claims
     .map((claim) => timesOfClaim(claim, now))
     .flatMap(({ start, end }) => [start, end])
+  const timesOfActor = ({ claims }: ActorHistory) =>
+    claims.map(({ claim }) => timesOfClaim(claim, now))
+  const { shown, toggle } = useShortenedMembers(
+    members,
+    maxRows,
+    timesOfActor,
+    timesOfActor,
+    ({ id }) => id === viewer.id
+  )
 
   return (
-    <TimeRows hours={hours} times={times} present={present} isNow={isNow}>
-      {members.map((member) => (
-        <MemberHistoryRows
-          key={member.id}
-          history={member}
-          now={now}
-          isOver={!isNow}
-        />
-      ))}
-    </TimeRows>
+    <>
+      <TimeRows hours={hours} times={times} present={present} isNow={isNow}>
+        {shown.map(({ member, clients }) => (
+          <MemberHistoryRows
+            key={member.id}
+            history={member}
+            shownClients={clients}
+            now={now}
+            isOver={!isNow}
+          />
+        ))}
+      </TimeRows>
+      {toggle && <ShowAllActors {...toggle} />}
+    </>
   )
 }

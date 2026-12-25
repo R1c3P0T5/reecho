@@ -10,6 +10,7 @@ import { TimeRange } from "@/components/time-range"
 import { TimeRows } from "@/components/time-rows"
 import { useNow } from "@/hooks/use-now"
 import { useShortenedMembers } from "@/hooks/use-shortened-members"
+import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 import { type TimedClaim, timesOfClaim } from "@/timed-claim"
 
@@ -28,6 +29,7 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
   const headingId = useId()
   const [hours, setHours] = useState(Number.POSITIVE_INFINITY)
   const clock = useNow()
+  const viewer = useViewer()
   const { claims, findings, state } = challenge
   const starts = [
     ...claims.map(({ started_at }) => Date.parse(started_at)),
@@ -50,7 +52,8 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
     claimsByMember(claims),
     maxRows,
     ({ own }) => own.map(timedClaim),
-    (client) => client.claims.map(timedClaim)
+    (client) => client.claims.map(timedClaim),
+    ({ user }) => user.id === viewer.id
   )
 
   return (
