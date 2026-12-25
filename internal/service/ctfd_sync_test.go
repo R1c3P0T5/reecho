@@ -110,7 +110,7 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	}
 	pwn, warmUp := s.challenge(t, "Baby pwn"), s.challenge(t, "Warm-up")
 	if pwn.ManagedBy != model.ManagedByCTFd || pwn.Description != "Overflow the buffer." || pwn.Connection != "nc pwn.example 1337" ||
-		*pwn.Points != 500 || len(pwn.Files) != 1 || pwn.Files[0].Path != "/files/0a1b2c/baby-pwn.tar.gz" || pwn.Version != 1 {
+		*pwn.Points != 500 || len(pwn.Attachments) != 1 || *pwn.Attachments[0].CTFdPath != "/files/0a1b2c/baby-pwn.tar.gz" || pwn.Version != 1 {
 		t.Errorf("the imported challenge is %+v", pwn)
 	}
 	if warmUp.State != model.StateSolved || !warmUp.SolvedOnCTFd {

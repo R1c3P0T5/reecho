@@ -81,7 +81,7 @@ func (s *Service) syncDueSource(ctx context.Context, competitionID string, now t
 	}
 	defer s.syncing.Delete(competitionID)
 
-	result, err := s.syncCTFd(ctx, competitionID, now)
+	result, err := s.syncCTFd(ctx, competitionID, now, scheduledDownloads)
 	switch {
 	case ctx.Err() != nil || errors.Is(err, ErrCTFdSourceNotFound) || errors.Is(err, ErrCTFdSourceChanged):
 	case err != nil:
@@ -124,6 +124,10 @@ func retryTime(source model.CTFdSource, failure failedRead, now time.Time) *time
 		return new(now.Add(syncInterval(source)))
 	}
 	// source.Failures counts the failures before this one.
-	delay := min(syncInterval(source)<<min(source.Failures+1, 6), maxSyncDelay)
-	return new(now.Add(max(delay, min(failure.retryAfter, maxRetryAfter))))
+	return new(now.Add(max(backoff(syncInterval(source), source.Failures), min(failure.retryAfter, maxRetryAfter))))
+}
+
+// backoff is the wait after a failure that comes after others.
+func backoff(interval time.Duration, failuresBefore int) time.Duration {
+	return min(interval<<min(failuresBefore+1, 6), maxSyncDelay)
 }

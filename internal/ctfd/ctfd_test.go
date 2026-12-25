@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -349,6 +350,16 @@ func TestSnapshotIsBounded(t *testing.T) {
 	_, err = client.Snapshot(t.Context(), tokenSource(server))
 	if failure, ok := errors.AsType[*Error](err); !ok || failure.Reason != TooLarge {
 		t.Errorf("a snapshot of more than %d bytes got %v", maxSnapshotBytes, err)
+	}
+
+	many = nil
+	for id := range int64(maxSnapshotFiles/maxFiles + 1) {
+		many = append(many, ctfdtest.Challenge{ID: id + 1, Name: "Many files", Files: slices.Repeat([]string{handoutPath}, maxFiles)})
+	}
+	server.SetChallenges(many...)
+	_, err = client.Snapshot(t.Context(), tokenSource(server))
+	if failure, ok := errors.AsType[*Error](err); !ok || failure.Reason != TooLarge {
+		t.Errorf("a snapshot of more than %d files got %v", maxSnapshotFiles, err)
 	}
 }
 

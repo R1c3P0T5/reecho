@@ -46,6 +46,10 @@ func (s *Service) LinkChallengeToCTFd(
 		if changedByUser, err := tx.HasEventsOfUsers(duplicate.ID); err != nil || changedByUser {
 			return cmp.Or(err, ErrCTFdDuplicateInUse)
 		}
+		files, err := tx.FilesOfOrganizers(duplicate.ID)
+		if err != nil {
+			return err
+		}
 		if err := tx.DeleteChallenge(duplicate.ID); err != nil {
 			return err
 		}
@@ -59,10 +63,21 @@ func (s *Service) LinkChallengeToCTFd(
 		}
 		// Only the CTFd that the challenge left has the same hints under the same IDs.
 		var known []model.Hint
-		if sameCTFd(challenge.PreviousCTFdURL, source.URL) {
+		fromOtherCTFd := !sameCTFd(challenge.PreviousCTFdURL, source.URL)
+		if !fromOtherCTFd {
 			known = challenge.Hints
 		}
-		if _, err := saveManagedChallenge(tx, actor, managed, withSyncedFields(managed, duplicate, known)); err != nil {
+		// The content outlives the challenge above, because this transaction gives it to another one.
+		storage, err := s.teamStorage(tx, managed.TeamID)
+		if err != nil {
+			return err
+		}
+		writer := &syncedFileWriter{storage: storage, syncedAt: tx.Now(), interval: syncInterval(source)}
+		changes, err := writer.saveFiles(tx, managed, syncedFilesOf(files), fromOtherCTFd)
+		if err != nil {
+			return err
+		}
+		if _, err := saveManagedChallenge(tx, actor, managed, withSyncedFields(managed, duplicate, known), changes); err != nil {
 			return err
 		}
 		if err := tx.RestartClaim(challengeID, actor.author()); err != nil {
@@ -79,11 +94,11 @@ func (s *Service) LinkChallengeToCTFd(
 	return linked, err
 }
 
-// withSyncedFields returns the challenge with what the last sync read into the other one.
+// withSyncedFields returns the challenge with what the last sync read into the other one, apart from the files.
 func withSyncedFields(challenge, synced model.Challenge, known []model.Hint) model.Challenge {
 	challenge.Name, challenge.Category, challenge.Points = synced.Name, synced.Category, synced.Points
 	challenge.Description, challenge.Connection = synced.Description, synced.Connection
-	challenge.Hints, challenge.Files = withStoredHintContent(synced.Hints, known), synced.Files
+	challenge.Hints = withStoredHintContent(synced.Hints, known)
 	challenge.Locked, challenge.SolvedOnCTFd = synced.Locked, synced.SolvedOnCTFd
 	challenge.MissingOnCTFdSince = synced.MissingOnCTFdSince
 	return challenge

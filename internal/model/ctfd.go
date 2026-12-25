@@ -23,6 +23,8 @@ type CTFdSource struct {
 	NextSyncAt       *time.Time   `json:"next_sync_at" doc:"Later than the interval after failures. Null after CTFd rejected the credential: only a new credential or a requested sync helps"`
 	// Failures counts the failed syncs since the last success.
 	Failures int `json:"-"`
+	// FilesMissingSince is the first sync that left files for the next, or nil when none can bring more.
+	FilesMissingSince *time.Time `json:"-"`
 }
 
 // CTFdOverview is what a competition has of CTFd, with or without a connection.

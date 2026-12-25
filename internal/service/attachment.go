@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -22,6 +23,8 @@ const (
 	maxAttachmentVersionsOfChallenge = 500
 	// Bounds the disk space of uploads that no quota counts yet.
 	maxUploadsOfUser = 8
+	// Other writes wait while content is removed.
+	maxRemovalsPerWrite = 200
 )
 
 var (
@@ -128,11 +131,19 @@ func (u *AttachmentUpload) attach(
 	case err != nil:
 		return attachment, false, err
 	default:
-		if attachment, err = tx.Attachment(id); err != nil || attachment.Current().SHA256 == hash {
+		if attachment, err = tx.Attachment(id); err != nil {
 			return attachment, false, err
 		}
+		isCurrent := !attachment.Removed && attachment.NotStoredReason == nil
+		if isCurrent && attachment.Current().SHA256 == hash {
+			return attachment, false, nil
+		}
 	}
-	if err := u.service.checkAttachmentLimits(tx, challenge, u.content); err != nil {
+	storage, err := u.service.teamStorage(tx, challenge.TeamID)
+	if err != nil {
+		return attachment, false, err
+	}
+	if err := storage.admit(tx, challenge.ID, hash, u.content.Size); err != nil {
 		return attachment, false, err
 	}
 	if err := u.content.Commit(); err != nil {
@@ -163,26 +174,36 @@ func (u *AttachmentUpload) attach(
 	return attachment, true, err
 }
 
-// checkAttachmentLimits counts content that the team has already as no new bytes, whatever other teams have.
-func (s *Service) checkAttachmentLimits(tx *store.Tx, challenge model.Challenge, content *blob.Upload) error {
-	versions, err := tx.CountAttachmentVersions(challenge.ID)
+// teamStorage counts the bytes that one transaction adds, because the sum over the files of a team takes long.
+type teamStorage struct {
+	teamID         string
+	used, maxBytes int64
+	maxVersions    int
+}
+
+func (s *Service) teamStorage(tx *store.Tx, teamID string) (*teamStorage, error) {
+	used, err := tx.AttachmentBytes(teamID)
+	return &teamStorage{teamID: teamID, used: used, maxBytes: s.maxTeamAttachmentBytes, maxVersions: s.maxAttachmentVersions}, err
+}
+
+// admit counts content that the team has already as no new bytes, whatever other teams have.
+// The caller adds the version in the same transaction.
+func (t *teamStorage) admit(tx *store.Tx, challengeID, sha256 string, size int64) error {
+	versions, err := tx.CountAttachmentVersions(challengeID)
 	if err != nil {
 		return err
 	}
-	if versions >= s.maxAttachmentVersions {
+	if versions >= t.maxVersions {
 		return ErrTooManyAttachmentVersions
 	}
-	has, err := tx.TeamHasContent(challenge.TeamID, content.Hash.String())
+	has, err := tx.TeamHasContent(t.teamID, sha256)
 	if err != nil || has {
 		return err
 	}
-	used, err := tx.AttachmentBytes(challenge.TeamID)
-	if err != nil {
-		return err
-	}
-	if used+content.Size > s.maxTeamAttachmentBytes {
+	if t.used+size > t.maxBytes {
 		return ErrQuotaExceeded
 	}
+	t.used += size
 	return nil
 }
 
@@ -274,15 +295,17 @@ func (s *Service) removeUnusedContent(ctx context.Context, hashes []string) {
 	}
 	s.removals.Go(func() {
 		// The write lock keeps every upload from adding a row for content that is being removed.
-		err := s.store.Write(context.WithoutCancel(ctx), func(tx *store.Tx) error {
-			var failures []error
-			for _, hash := range hashes {
-				failures = append(failures, s.removeIfUnused(tx, hash))
+		for some := range slices.Chunk(hashes, maxRemovalsPerWrite) {
+			err := s.store.Write(context.WithoutCancel(ctx), func(tx *store.Tx) error {
+				var failures []error
+				for _, hash := range some {
+					failures = append(failures, s.removeIfUnused(tx, hash))
+				}
+				return errors.Join(failures...)
+			})
+			if err != nil {
+				log.Warn("attachment", "remove unused content failed, %v", err)
 			}
-			return errors.Join(failures...)
-		})
-		if err != nil {
-			log.Warn("attachment", "remove unused content failed, %v", err)
 		}
 	})
 }

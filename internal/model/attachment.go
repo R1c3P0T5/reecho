@@ -11,13 +11,47 @@ const (
 	SourceTeam AttachmentSource = "team"
 )
 
+// NotStoredReason says why the content that CTFd lists now is not stored.
+type NotStoredReason string
+
+const (
+	// NotStoredPending is a file that no sync has downloaded yet.
+	NotStoredPending NotStoredReason = "pending"
+	// NotStoredTooLarge, NotStoredQuotaExceeded and NotStoredTooManyVersions name the limit of an upload.
+	NotStoredTooLarge        NotStoredReason = "too_large"
+	NotStoredQuotaExceeded   NotStoredReason = "quota_exceeded"
+	NotStoredTooManyVersions NotStoredReason = "too_many_versions"
+	// NotStoredAddressNotAllowed is a file behind an address that is not public, such as an object storage in a LAN.
+	NotStoredAddressNotAllowed NotStoredReason = "address_not_allowed"
+	NotStoredDownloadFailed    NotStoredReason = "download_failed"
+)
+
+// CanPass is true when a later download can succeed though no limit has changed.
+func (r NotStoredReason) CanPass() bool {
+	switch r {
+	case NotStoredPending, NotStoredAddressNotAllowed, NotStoredDownloadFailed:
+		return true
+	}
+	return false
+}
+
 // Attachment is a file of a challenge with every version of its content.
 type Attachment struct {
 	ID          string              `json:"id"`
 	ChallengeID string              `json:"-"`
 	Source      AttachmentSource    `json:"source" enum:"challenge,team"`
 	Name        string              `json:"name"`
-	Versions    []AttachmentVersion `json:"versions" doc:"Oldest first. The last one is the current content"`
+	Versions    []AttachmentVersion `json:"versions" doc:"Oldest first. The last one is the current content. Empty while no content of a file on CTFd is stored"`
+	// CTFdPath is nil for a file that no sync has seen on CTFd.
+	CTFdPath        *string          `json:"ctfd_path" doc:"Path on CTFd, without the token that a download there can need. Null for a file that is not from CTFd"`
+	NotStoredReason *NotStoredReason `json:"not_stored_reason" enum:"pending,too_large,quota_exceeded,too_many_versions,address_not_allowed,download_failed" doc:"Why the content that CTFd has now is not stored, so that the versions are older content or none. Null when it is stored"`
+	// CTFdETag is the tag of the content that a sync stored last, or empty.
+	CTFdETag string `json:"-"`
+	// CTFdFailures counts the failed downloads since the path was new, and CTFdRetryAt is when a scheduled sync tries again.
+	CTFdFailures int        `json:"-"`
+	CTFdRetryAt  *time.Time `json:"-"`
+	// Removed is a file that CTFd no longer lists.
+	Removed bool `json:"-"`
 }
 
 type AttachmentVersion struct {
@@ -28,5 +62,10 @@ type AttachmentVersion struct {
 	At      time.Time `json:"at"`
 }
 
-// Current is the newest version.
-func (a Attachment) Current() AttachmentVersion { return a.Versions[len(a.Versions)-1] }
+// Current is the newest version, or an empty one without any.
+func (a Attachment) Current() AttachmentVersion {
+	if len(a.Versions) == 0 {
+		return AttachmentVersion{}
+	}
+	return a.Versions[len(a.Versions)-1]
+}

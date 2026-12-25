@@ -2,7 +2,7 @@ package service
 
 import "sync"
 
-// concurrencyLimiter counts what each user or agent has in progress.
+// concurrencyLimiter counts what each user, agent or team has in progress.
 type concurrencyLimiter struct {
 	mutex sync.Mutex
 	byID  map[string]int

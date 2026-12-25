@@ -99,8 +99,10 @@ export const en = {
     ctfd_source_not_found:
       "The connection has been removed. Reload the page to see the current state.",
     ctfd_sync_running: "A sync is already running. Try again in a moment.",
+    too_many_ctfd_syncs:
+      "The server is syncing other competitions. Try again in a minute.",
     ctfd_source_changed:
-      "The connection was changed during the sync, so its result was dropped. Sync again.",
+      "The connection to CTFd changed during the sync, which then stopped. Sync again.",
     ctfd_source_replaced:
       "Not saved: the connection changed while you were here. Read the notice above, then save again.",
     managed_by_ctfd:

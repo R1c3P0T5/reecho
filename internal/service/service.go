@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/netip"
 	"sync"
+	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/ctfd"
@@ -27,6 +28,9 @@ type Service struct {
 	ctfd *ctfd.Client
 	// syncing holds the IDs of the competitions that a sync is reading from CTFd.
 	syncing sync.Map
+	// requestedSyncs has a place for each requested sync that may run.
+	requestedSyncs chan struct{}
+	syncsOfTeams   concurrencyLimiter
 	// running ends when the server stops, and with it every sync and credential check that a request waits for.
 	running context.Context
 	stop    context.CancelFunc
@@ -35,6 +39,7 @@ type Service struct {
 	// Tests lower the limits.
 	maxAttachmentBytes, maxTeamAttachmentBytes int64
 	maxAttachmentVersions                      int
+	maxSyncWriteTime                           time.Duration
 }
 
 type Config struct {
@@ -64,13 +69,23 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 		store: db, files: files, hashSlots: make(chan struct{}, maxConcurrentHashes),
 		maxAttachmentBytes: MaxAttachmentBytes, maxTeamAttachmentBytes: maxTeamAttachmentBytes,
 		maxAttachmentVersions: maxAttachmentVersionsOfChallenge,
+		maxSyncWriteTime:      maxSyncWriteTime,
+		requestedSyncs:        make(chan struct{}, maxRequestedSyncs),
 	}
 	s.running, s.stop = context.WithCancel(context.Background())
-	s.ctfd = &ctfd.Client{HTTP: outbound.NewClient(outbound.Options{
-		AllowedNetworks:  config.CTFdNetworks,
-		Timeout:          ctfdRequestTimeout,
-		MaxResponseBytes: maxCTFdResponseBytes,
-	})}
+	s.ctfd = &ctfd.Client{
+		HTTP: outbound.NewClient(outbound.Options{
+			AllowedNetworks:  config.CTFdNetworks,
+			Timeout:          ctfdRequestTimeout,
+			MaxResponseBytes: maxCTFdResponseBytes,
+		}),
+		Files: outbound.NewClient(outbound.Options{
+			AllowedNetworks:  config.CTFdNetworks,
+			Timeout:          scheduledDownloads.total,
+			MaxResponseBytes: MaxAttachmentBytes,
+		}),
+		FileIdleTimeout: ctfdDownloadIdleTimeout,
+	}
 	if config.KeyPath == "" {
 		return s, nil
 	}

@@ -90,8 +90,8 @@ export const zhTW: Text = {
     invalid_sync_interval: `請輸入 1 到 ${maxSyncMinutes} 的整數。`,
     ctfd_source_not_found: "連線已被移除，請重新整理頁面。",
     ctfd_sync_running: "同步正在進行，請稍後再試。",
-    ctfd_source_changed:
-      "同步期間連線被更改，因此沒有採用這次的結果，請再同步一次。",
+    too_many_ctfd_syncs: "伺服器正在同步其他比賽，請過一分鐘再試。",
+    ctfd_source_changed: "同步期間 CTFd 連線有變更，同步已停止。請再同步一次。",
     ctfd_source_replaced:
       "尚未儲存：你停留在此頁時，連線被更改了。請看上方的說明後再儲存一次。",
     managed_by_ctfd:

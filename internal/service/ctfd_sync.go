@@ -22,7 +22,12 @@ import (
 )
 
 const (
-	ctfdSyncTimeout        = 2 * time.Minute
+	ctfdSyncTimeout = 2 * time.Minute
+	// Each requested sync can hold maxSyncDownloadBytes of files that no quota counts yet.
+	maxRequestedSyncs       = 4
+	maxRequestedSyncsOfTeam = 2
+	// Other writes wait for a transaction, so a sync that takes longer goes on in another one.
+	maxSyncWriteTime       = 150 * time.Millisecond
 	maxHints               = 50
 	maxHintTitleCharacters = 100
 	maxFiles               = 100
@@ -34,21 +39,34 @@ const (
 const lockedName = "???"
 
 var (
-	ErrCTFdSyncRunning   = errors.New("a sync of this competition is running")
-	ErrCTFdSourceChanged = errors.New("the CTFd connection changed during the sync, so its result was discarded: sync again")
+	ErrCTFdSyncRunning  = errors.New("a sync of this competition is running")
+	ErrTooManyCTFdSyncs = fmt.Errorf("the server runs at most %d requested syncs at a time, and %d of one team: try again later",
+		maxRequestedSyncs, maxRequestedSyncsOfTeam)
+	ErrCTFdSourceChanged = errors.New("the CTFd connection changed during the sync, which then stopped: sync again")
 )
 
 // SyncCTFd reports a failure of CTFd in the connection, not as an error.
 func (s *Service) SyncCTFd(ctx context.Context, actor Actor, competitionID string) (synced model.CTFdSync, err error) {
-	err = s.store.Read(ctx, func(tx *store.Tx) error {
-		if _, err := authorizeCompetition(tx, actor, syncCTFd, competitionID); err != nil {
+	var competition model.Competition
+	err = s.store.Read(ctx, func(tx *store.Tx) (err error) {
+		if competition, err = authorizeCompetition(tx, actor, syncCTFd, competitionID); err != nil {
 			return err
 		}
-		_, err := ctfdSource(tx, competitionID)
+		_, err = ctfdSource(tx, competitionID)
 		return err
 	})
 	if err != nil {
 		return model.CTFdSync{}, err
+	}
+	if !s.syncsOfTeams.acquire(competition.TeamID, maxRequestedSyncsOfTeam) {
+		return model.CTFdSync{}, ErrTooManyCTFdSyncs
+	}
+	defer s.syncsOfTeams.release(competition.TeamID)
+	select {
+	case s.requestedSyncs <- struct{}{}:
+		defer func() { <-s.requestedSyncs }()
+	default:
+		return model.CTFdSync{}, ErrTooManyCTFdSyncs
 	}
 	if _, running := s.syncing.LoadOrStore(competitionID, true); running {
 		return model.CTFdSync{}, ErrCTFdSyncRunning
@@ -59,7 +77,7 @@ func (s *Service) SyncCTFd(ctx context.Context, actor Actor, competitionID strin
 		if err := s.recordSyncRequest(ctx, actor, competitionID); err != nil {
 			return err
 		}
-		synced.Result, err = s.syncCTFd(ctx, competitionID, s.store.Now())
+		synced.Result, err = s.syncCTFd(ctx, competitionID, s.store.Now(), requestedDownloads)
 		return err
 	})
 	if err != nil {
@@ -83,7 +101,9 @@ func (s *Service) recordSyncRequest(ctx context.Context, actor Actor, competitio
 }
 
 // syncCTFd returns no result when CTFd fails, and stores why. The caller holds the competition in s.syncing.
-func (s *Service) syncCTFd(ctx context.Context, competitionID string, now time.Time) (*model.CTFdSyncResult, error) {
+func (s *Service) syncCTFd(
+	ctx context.Context, competitionID string, now time.Time, policy downloadPolicy,
+) (*model.CTFdSyncResult, error) {
 	var source model.CTFdSource
 	var sealed []byte
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
@@ -107,33 +127,84 @@ func (s *Service) syncCTFd(ctx context.Context, competitionID string, now time.T
 			return nil, err
 		}
 	}
-	var result *model.CTFdSyncResult
-	err = s.write(ctx, func(tx *store.Tx) error {
-		// Every save seals the credential anew, so other bytes mean that the connection changed while CTFd answered.
-		latest, err := tx.SealedCTFdCredential(competitionID)
-		if err != nil {
-			return err
-		}
-		if !bytes.Equal(latest, sealed) {
-			return ErrCTFdSourceChanged
-		}
-		if failure != nil {
-			return tx.RecordCTFdFailure(competitionID, model.CTFdFailure{At: now, Reason: failure.reason},
-				retryTime(source, *failure, now))
-		}
-		competition, err := tx.Competition(competitionID)
-		if err != nil {
-			return err
-		}
-		if result, err = applySnapshot(tx, competition, source.URL, snapshot); err != nil {
-			return err
-		}
-		return tx.RecordCTFdSuccess(competitionID, now, new(now.Add(syncInterval(source))))
-	})
+	downloads, err := s.downloadFiles(ctx, source, from, snapshot, now, policy)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		downloads.discard()
+		// Even content that got a version can have lost it since, and nobody removes it while the sync holds it.
+		s.removeUnusedContent(ctx, downloads.committed())
+	}()
+	// No writer waits while the content reaches its place.
+	if err := s.files.CommitAll(downloads.uploads()); err != nil {
+		return nil, fmt.Errorf("commit files, %w", err)
+	}
+
+	merge := &snapshotMerge{
+		address: source.URL, snapshot: snapshot, downloads: downloads, now: now, interval: syncInterval(source),
+		done: map[int64]bool{}, returned: map[int64]bool{}, result: &model.CTFdSyncResult{Skipped: snapshot.Skipped},
+	}
+	for isDone := false; !isDone && err == nil; {
+		err = s.write(ctx, func(tx *store.Tx) error {
+			// Every save seals the credential anew, so other bytes mean that the connection changed while CTFd answered.
+			latest, err := tx.SealedCTFdCredential(competitionID)
+			if err != nil {
+				return err
+			}
+			if !bytes.Equal(latest, sealed) {
+				return ErrCTFdSourceChanged
+			}
+			if failure != nil {
+				isDone = true
+				return tx.RecordCTFdFailure(competitionID, model.CTFdFailure{At: now, Reason: failure.reason},
+					retryTime(source, *failure, now))
+			}
+			competition, err := tx.Competition(competitionID)
+			if err != nil {
+				return err
+			}
+			if isDone, err = s.mergeSnapshot(tx, competition, merge); err != nil || !isDone {
+				return err
+			}
+			missingSince, err := filesMissingSince(tx, source, now, policy)
+			if err != nil {
+				return err
+			}
+			return tx.RecordCTFdSuccess(competitionID, now, new(nextSync(source, downloads, now)), missingSince)
+		})
+	}
 	if errors.Is(err, store.ErrNotFound) {
 		return nil, ErrCTFdSourceNotFound
 	}
-	return result, err
+	if err != nil || failure != nil {
+		return nil, err
+	}
+	return merge.result, nil
+}
+
+// filesMissingSince starts the time for the missing files again with each requested sync.
+func filesMissingSince(
+	tx *store.Tx, source model.CTFdSource, now time.Time, policy downloadPolicy,
+) (since *time.Time, err error) {
+	misses, err := tx.MissesCTFdFiles(source.CompetitionID)
+	switch {
+	case err != nil || !misses:
+		return nil, err
+	case source.FilesMissingSince == nil || policy.requested:
+		return &now, nil
+	}
+	return source.FilesMissingSince, nil
+}
+
+func nextSync(source model.CTFdSource, downloads fileDownloads, now time.Time) time.Time {
+	switch {
+	case downloads.retryAfter > 0:
+		return now.Add(max(syncInterval(source), min(downloads.retryAfter, maxRetryAfter)))
+	case downloads.unfinished:
+		return now
+	}
+	return now.Add(syncInterval(source))
 }
 
 type failedRead struct {
@@ -177,19 +248,39 @@ func (s *Service) readCTFd(
 	return ctfd.Snapshot{}, nil, err
 }
 
-// applySnapshot touches only challenges that CTFd manages, and only the fields that CTFd owns,
+// snapshotMerge is a snapshot on its way into the database, in one transaction or several.
+type snapshotMerge struct {
+	address   string
+	snapshot  ctfd.Snapshot
+	downloads fileDownloads
+	now       time.Time
+	interval  time.Duration
+	// done holds the IDs that a transaction has saved, and returned those of them that took their challenge back.
+	done, returned map[int64]bool
+	result         *model.CTFdSyncResult
+}
+
+// mergeSnapshot touches only challenges that CTFd manages, and only the fields that CTFd owns,
 // except that it moves a challenge to solved when CTFd first reports it solved.
-func applySnapshot(
-	tx *store.Tx, competition model.Competition, address string, snapshot ctfd.Snapshot,
-) (*model.CTFdSyncResult, error) {
-	challenges, err := tx.ChallengesWithoutFindings(competition.ID)
+// It is not done when its time is over, and the next transaction goes on with the challenges as they are then.
+func (s *Service) mergeSnapshot(
+	tx *store.Tx, competition model.Competition, merge *snapshotMerge,
+) (isDone bool, err error) {
+	address, snapshot, result := merge.address, merge.snapshot, merge.result
+	storage, err := s.teamStorage(tx, competition.TeamID)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	managed, ofTeam := map[int64]model.Challenge{}, map[string][]model.Challenge{}
+	files := &syncedFileWriter{storage: storage, syncedAt: merge.now, interval: merge.interval}
+	challenges, err := tx.ChallengeKeys(competition.ID)
+	if err != nil {
+		return false, err
+	}
+	isOver := timeLimit(s.maxSyncWriteTime)
+	managed, ofTeam := map[int64]store.ChallengeKey{}, map[string][]store.ChallengeKey{}
 	// previous holds the challenges that this CTFd managed before, by the ID that they had.
-	previous := map[int64]model.Challenge{}
-	addToTeam := func(challenge model.Challenge) {
+	previous := map[int64]store.ChallengeKey{}
+	addToTeam := func(challenge store.ChallengeKey) {
 		if key := nameKey(challenge.Name); key != lockedName {
 			ofTeam[key] = append(ofTeam[key], challenge)
 		}
@@ -205,12 +296,15 @@ func applySnapshot(
 		}
 	}
 	listed, onCTFd := map[int64]bool{}, map[string]int{}
-	returning := map[int64]model.Challenge{}
+	returning := map[int64]store.ChallengeKey{}
 	for _, remote := range snapshot.Challenges {
 		if listed[remote.ID] {
 			continue
 		}
 		listed[remote.ID] = true
+		if merge.returned[remote.ID] {
+			continue
+		}
 		_, exists := managed[remote.ID]
 		challenge, hadID := previous[remote.ID]
 		if !exists && hadID && canReturn(challenge, remote) {
@@ -225,39 +319,51 @@ func applySnapshot(
 		}
 	}
 
-	result := &model.CTFdSyncResult{Skipped: snapshot.Skipped}
-	done := map[int64]bool{}
-	changedPoints := 0
+	changedPoints, saved := 0, 0
+	isDone = true
 	for _, remote := range snapshot.Challenges {
-		if done[remote.ID] {
+		if merge.done[remote.ID] {
 			continue
 		}
-		done[remote.ID] = true
-		current, exists := managed[remote.ID]
+		if saved > 0 && isOver() {
+			isDone = false
+			break
+		}
+		saved++
+		merge.done[remote.ID] = true
+		found, exists := managed[remote.ID]
 		candidates := ofTeam[nameKey(remoteName(remote))]
 		fromOtherCTFd := false
 		challenge, returns := returning[remote.ID]
 		if returns {
-			candidates = []model.Challenge{challenge}
+			merge.returned[remote.ID] = true
+			candidates = []store.ChallengeKey{challenge}
 		}
 		switch {
 		case exists:
 		case len(candidates) == 0 || !returns && (len(candidates) > 1 || onCTFd[nameKey(remoteName(remote))] > 1):
-			if err := importChallenge(tx, competition, remote); err != nil {
-				return nil, err
+			if err := importChallenge(tx, competition, remote, files, merge.downloads); err != nil {
+				return false, err
 			}
 			result.Added++
 			continue
 		default:
-			fromOtherCTFd = !sameCTFd(candidates[0].PreviousCTFdURL, address)
-			if current, err = linkChallenge(tx, ctfdSync, candidates[0], remote.ID, address); err != nil {
-				return nil, err
+			found = candidates[0]
+			fromOtherCTFd = !sameCTFd(found.PreviousCTFdURL, address)
+		}
+		current, err := tx.ChallengeWithoutFindings(found.ID)
+		if err != nil {
+			return false, err
+		}
+		if !exists {
+			if current, err = linkChallenge(tx, ctfdSync, current, remote.ID, address); err != nil {
+				return false, err
 			}
 			result.Linked++
 		}
-		updated, err := updateChallenge(tx, current, remote, fromOtherCTFd)
+		updated, err := updateChallenge(tx, current, remote, fromOtherCTFd, files, merge.downloads)
 		if err != nil {
-			return nil, err
+			return false, err
 		}
 		if exists && updated {
 			result.Updated++
@@ -266,29 +372,47 @@ func applySnapshot(
 			changedPoints++
 		}
 	}
-	for id, challenge := range managed {
-		if listed[id] || challenge.MissingOnCTFdSince != nil {
+	for id, found := range managed {
+		if !isDone {
+			break
+		}
+		if listed[id] || found.IsMissing {
 			continue
+		}
+		if saved > 0 && isOver() {
+			isDone = false
+			break
+		}
+		saved++
+		challenge, err := tx.ChallengeWithoutFindings(found.ID)
+		if err != nil {
+			return false, err
 		}
 		missing := challenge
 		missing.MissingOnCTFdSince = new(tx.Now())
-		if _, err := saveManagedChallenge(tx, ctfdSync, challenge, missing); err != nil {
-			return nil, err
+		if _, err := saveManagedChallenge(tx, ctfdSync, challenge, missing, nil); err != nil {
+			return false, err
 		}
 		result.Missing++
 	}
 	if changedPoints == 0 {
-		return result, nil
+		return isDone, nil
 	}
 	// Dynamic scoring changes the points of many challenges with every solve.
-	return result, record(tx, ctfdSync, model.Event{
+	return isDone, record(tx, ctfdSync, model.Event{
 		TeamID: competition.TeamID, Type: model.EventPointsChanged, CompetitionID: &competition.ID,
 		Data: model.EventData{"count": changedPoints},
 	})
 }
 
+// timeLimit returns a function that reports whether the limit has passed.
+func timeLimit(limit time.Duration) (isOver func() bool) {
+	start := time.Now()
+	return func() bool { return time.Since(start) > limit }
+}
+
 // canReturn takes the names into account, because another event at the address can have another challenge under the ID.
-func canReturn(challenge model.Challenge, remote ctfd.Challenge) bool {
+func canReturn(challenge store.ChallengeKey, remote ctfd.Challenge) bool {
 	stored, listed := nameKey(challenge.Name), nameKey(remoteName(remote))
 	return stored == listed || stored == lockedName || listed == lockedName
 }
@@ -330,7 +454,7 @@ func withRemote(challenge model.Challenge, remote ctfd.Challenge) model.Challeng
 	if detail := remote.Detail; detail != nil {
 		challenge.Description = cutBytes(detail.Description, maxMarkdownBytes)
 		challenge.Connection = cleanLine(detail.Connection, maxConnectionCharacters)
-		challenge.Hints, challenge.Files = remoteHints(challenge.Hints, detail.Hints), remoteFiles(detail.Files)
+		challenge.Hints = remoteHints(challenge.Hints, detail.Hints)
 	}
 	return challenge
 }
@@ -344,7 +468,9 @@ func remoteName(remote ctfd.Challenge) string {
 	return name
 }
 
-func importChallenge(tx *store.Tx, competition model.Competition, remote ctfd.Challenge) error {
+func importChallenge(
+	tx *store.Tx, competition model.Competition, remote ctfd.Challenge, files *syncedFileWriter, downloads fileDownloads,
+) error {
 	challenge := model.Challenge{TeamID: competition.TeamID, CompetitionID: competition.ID, Version: 1}
 	challenge.CTFdID, challenge.State, challenge.StateSince = &remote.ID, model.StateOpen, tx.Now()
 	challenge = withRemote(challenge, remote)
@@ -356,6 +482,11 @@ func importChallenge(tx *store.Tx, competition model.Competition, remote ctfd.Ch
 		return err
 	}
 	challenge.ID = id
+	if remote.Detail != nil {
+		if _, err := files.saveFiles(tx, challenge, syncedFiles(tx, remote, downloads), false); err != nil {
+			return err
+		}
+	}
 	if err := tx.AddRevision(id, []string{}, ctfdSync.author(), tx.Now()); err != nil {
 		return err
 	}
@@ -372,7 +503,7 @@ func importChallenge(tx *store.Tx, competition model.Competition, remote ctfd.Ch
 // updateChallenge reports whether it wrote an event about the challenge.
 // The hints of a challenge that comes from another CTFd are not the hints of this one, whatever their IDs.
 func updateChallenge(
-	tx *store.Tx, current model.Challenge, remote ctfd.Challenge, fromOtherCTFd bool,
+	tx *store.Tx, current model.Challenge, remote ctfd.Challenge, fromOtherCTFd bool, files *syncedFileWriter, downloads fileDownloads,
 ) (bool, error) {
 	edited := withRemote(current, remote)
 	if fromOtherCTFd {
@@ -381,10 +512,18 @@ func updateChallenge(
 			edited.Hints = remoteHints(nil, remote.Detail.Hints)
 		}
 	}
-	if reflect.DeepEqual(current, edited) {
+	var fileChanges []string
+	if remote.Detail != nil {
+		var err error
+		fileChanges, err = files.saveFiles(tx, current, syncedFiles(tx, remote, downloads), fromOtherCTFd)
+		if err != nil {
+			return false, err
+		}
+	}
+	if reflect.DeepEqual(current, edited) && len(fileChanges) == 0 {
 		return false, nil
 	}
-	recorded, err := saveManagedChallenge(tx, ctfdSync, current, edited)
+	recorded, err := saveManagedChallenge(tx, ctfdSync, current, edited, fileChanges)
 	if err != nil {
 		return false, err
 	}
@@ -400,15 +539,15 @@ func moveToSolved(tx *store.Tx, challenge model.Challenge) error {
 }
 
 // saveManagedChallenge adds a revision when the organizer changed the challenge, and none for a hint that the team
-// unlocked. It reports whether it wrote an event.
+// unlocked. The files are saved already, and fileChanges names those that changed. It reports whether it wrote an event.
 func saveManagedChallenge(
-	tx *store.Tx, actor Actor, current, edited model.Challenge,
+	tx *store.Tx, actor Actor, current, edited model.Challenge, fileChanges []string,
 ) (recorded bool, err error) {
 	revised := revisedFields(current, edited)
 	if hintsRevised(current.Hints, edited.Hints) {
 		revised = append(revised, "hints")
 	}
-	revised = append(revised, fileChanges(current.Files, edited.Files)...)
+	revised = append(revised, fileChanges...)
 	if len(revised) > 0 {
 		edited.Version++
 	}
@@ -422,6 +561,9 @@ func saveManagedChallenge(
 	}
 
 	changed := syncedChanges(current, edited)
+	if len(fileChanges) > 0 {
+		changed["files"] = model.EventData{}
+	}
 	if len(changed) > 0 {
 		updated := model.EventData{"version": edited.Version, "changed": changed}
 		if err := recordChallenge(tx, actor, edited, model.EventChallengeUpdated, updated); err != nil {
@@ -438,7 +580,7 @@ func saveManagedChallenge(
 	return true, recordChallenge(tx, actor, edited, model.EventHintsUnlocked, model.EventData{"hints": unlocked})
 }
 
-// syncedChanges leaves out the points, which get one event for the whole sync.
+// syncedChanges leaves out the files, and the points, which get one event for the whole sync.
 func syncedChanges(current, edited model.Challenge) model.EventData {
 	changed := changedFields([]fieldChange{
 		{"name", current.Name, edited.Name},
@@ -453,9 +595,6 @@ func syncedChanges(current, edited model.Challenge) model.EventData {
 	}
 	if hintsRevised(current.Hints, edited.Hints) {
 		changed["hints"] = model.EventData{}
-	}
-	if len(fileChanges(current.Files, edited.Files)) > 0 {
-		changed["files"] = model.EventData{}
 	}
 	return changed
 }
@@ -478,17 +617,6 @@ func remoteHints(current []model.Hint, remote []ctfd.Hint) []model.Hint {
 	}
 	slices.SortFunc(hints, func(a, b model.Hint) int { return cmp.Compare(a.ID, b.ID) })
 	return hints
-}
-
-func remoteFiles(remote []ctfd.File) []model.File {
-	files := []model.File{}
-	for _, file := range remote[:min(len(remote), maxFiles)] {
-		files = append(files, model.File{
-			Name: cleanLine(file.Name, maxFileNameCharacters), Path: cleanLine(file.Path, maxFilePathCharacters),
-		})
-	}
-	slices.SortFunc(files, func(a, b model.File) int { return cmp.Compare(a.Path, b.Path) })
-	return files
 }
 
 // hintsRevised tells a change by the organizer from content that appears with an unlock.
@@ -518,23 +646,6 @@ func unlockedHints(before, after []model.Hint) (ids []int64) {
 		}
 	}
 	return ids
-}
-
-// fileChanges names each file that was added, removed or moved to another path.
-func fileChanges(before, after []model.File) (changes []string) {
-	paths := map[string]int{}
-	for _, file := range before {
-		paths[file.Path]--
-	}
-	for _, file := range after {
-		paths[file.Path]++
-	}
-	for _, file := range append(append([]model.File{}, before...), after...) {
-		if change := "file:" + file.Name; paths[file.Path] != 0 && !slices.Contains(changes, change) {
-			changes = append(changes, change)
-		}
-	}
-	return changes
 }
 
 func cutBytes(text string, maxBytes int) string {

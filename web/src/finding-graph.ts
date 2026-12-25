@@ -1,10 +1,4 @@
-import type {
-  Attachment,
-  ChallengeFile,
-  Finding,
-  Flag,
-  FlagStatus,
-} from "@/api"
+import type { Attachment, Finding, Flag, FlagStatus } from "@/api"
 import { effectiveVerdict } from "@/findings"
 
 export const challengeNodeId = "challenge"
@@ -20,7 +14,6 @@ export type MapNode = { id: string; premises: string[] } & (
 type Source = {
   connection: string
   attachments: Attachment[]
-  files: ChallengeFile[]
   findings: Finding[]
   flags: Flag[]
 }
@@ -135,14 +128,10 @@ function acyclicPremises(findings: Map<number, Finding>, showsClosed: boolean) {
   return premises
 }
 
-const organizerFiles = ({ attachments, files }: Source) => [
-  ...new Set([
-    ...attachments
-      .filter(({ source }) => source === "challenge")
-      .map(({ name }) => name),
-    ...files.map(({ name }) => name),
-  ]),
-]
+const organizerFiles = ({ attachments }: Source) =>
+  attachments
+    .filter(({ source }) => source === "challenge")
+    .map(({ name }) => name)
 
 /** What leads to a node and what follows from it, the node included in both. */
 export function lineOf(nodes: MapNode[], id: string) {

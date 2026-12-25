@@ -14,7 +14,6 @@ import { ChallengeHints } from "@/components/challenge-hints"
 import { ChallengeProgress } from "@/components/challenge-progress"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
-import { CTFdFiles } from "@/components/ctfd-files"
 import { CurrentWork } from "@/components/current-work"
 import { Discussion } from "@/components/discussion"
 import { EditChallenge } from "@/components/edit-challenge"
@@ -71,9 +70,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
         challenge={challenge}
         source="challenge"
         onUploaded={control.refresh}
-      >
-        {challenge.files.length > 0 && <CTFdFiles files={challenge.files} />}
-      </AttachmentSection>
+      />
     </div>
   )
   const currentWork = acceptsWork(challenge) && (

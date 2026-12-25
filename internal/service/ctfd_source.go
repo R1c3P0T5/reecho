@@ -200,8 +200,13 @@ func unlinkChallenges(tx *store.Tx, actor Actor, competition model.Competition, 
 	}
 	for _, challenge := range challenges {
 		// CTFd can lock a challenge again that a sync has read.
-		hasContent := challenge.Description != "" || challenge.Connection != "" || len(challenge.Hints)+len(challenge.Files) > 0
-		if !challenge.Locked || hasContent {
+		if !challenge.Locked || challenge.Description != "" || challenge.Connection != "" || len(challenge.Hints) > 0 {
+			continue
+		}
+		if files, err := tx.Attachments(challenge.ID); err != nil || len(files) > 0 {
+			if err != nil {
+				return err
+			}
 			continue
 		}
 		if changedByUser, err := tx.HasEventsOfUsers(challenge.ID); err != nil || changedByUser {
