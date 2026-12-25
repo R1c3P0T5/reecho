@@ -3,6 +3,7 @@ import { useLocation } from "react-router"
 
 import type { Membership } from "@/api"
 import { useCorrectAddress } from "@/hooks/use-correct-address"
+import { useStartPageWithoutTeam } from "@/hooks/use-start-page-without-team"
 import { isSameHandle } from "@/team-handle"
 
 /** Keeps a team on the page when its handle changes, and corrects the URL. */
@@ -26,6 +27,10 @@ export function useTeamByHandle(
     setShown({ handle, teamId: current.id })
   }
 
+  useStartPageWithoutTeam(
+    teams,
+    current?.id ?? (shown.handle === handle ? shown.teamId : undefined)
+  )
   useCorrectAddress(renamed ? pathOf(renamed.handle) : pathname)
 
   return current ?? renamed

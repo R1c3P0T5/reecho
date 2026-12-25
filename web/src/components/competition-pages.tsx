@@ -12,6 +12,7 @@ import { CompetitionContext } from "@/hooks/use-competition"
 import { useCompetitionAddress } from "@/hooks/use-competition-address"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { usePageAnswers, usePageReload } from "@/hooks/use-page-answers"
+import { useStartPageWithoutTeam } from "@/hooks/use-start-page-without-team"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
 
@@ -21,6 +22,10 @@ export function CompetitionPages({ user }: { user: User }) {
   const { failure } = usePageAnswers()
   // Someone who was removed can still be typing on the page.
   const shown = useLastLoaded(board.loaded)
+  useStartPageWithoutTeam(
+    user.teams,
+    shown.state === "loaded" ? shown.value.competition.team : undefined
+  )
 
   if (failure) return <UnknownCompetition failure={failure} />
   return (

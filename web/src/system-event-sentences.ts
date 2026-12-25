@@ -18,6 +18,9 @@ const meaningOfType: Record<string, Meaning> = {
   password_reset: { sentence: "passwordReset" },
   name_changed: { sentence: "renamed" },
   name_change_failed: { sentence: "renameRefused", isRefusal: true },
+  team_deleted: { sentence: "teamDeleted" },
+  team_restored: { sentence: "teamRestored" },
+  team_purged: { sentence: "teamPurged" },
 }
 
 function meaningOf({ type, subject }: SystemEvent): Meaning {
@@ -44,6 +47,9 @@ export function sentencesOf(event: SystemEvent): Sentence[] {
   if (type === "name_changed" && subject?.name !== data.to) {
     sentences.push("nowNamed")
   }
-  if (actor && actor.id !== subject?.id) sentences.push("doneBy")
+  // The sentences about a team name the actor themselves.
+  if (actor && actor.id !== subject?.id && !type.startsWith("team_")) {
+    sentences.push("doneBy")
+  }
   return sentences
 }

@@ -27,6 +27,11 @@ export function describeTeamEvent(
   }
   switch (type) {
     case "team_changed":
+      if (data.change === "deleted")
+        return { sentences: ["teamDeleted"], names }
+      if (data.change === "restored") {
+        return { sentences: ["teamRestored"], names }
+      }
       return describeTeamChange(names, data)
     case "member_changed":
       return {
