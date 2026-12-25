@@ -670,7 +670,6 @@ export const zhTW: Text = {
   searchChallenges: "搜尋題名或分類",
   category: "分類",
   stateProperty: "狀態",
-  moreProperties: "其他屬性",
   anyCategory: "所有分類",
   assignee: "負責人",
   anyAssignee: "所有人",
