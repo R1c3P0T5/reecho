@@ -87,6 +87,9 @@ type Challenge struct {
 	Writeup   *WriteupVersion `json:"writeup" doc:"The current version of the writeup without its text, null before the first write"`
 	Version   int64           `json:"version"`
 	UpdatedAt time.Time       `json:"updated_at"`
+	// ContentVersion and ContentUpdatedAt pass over a version that changed only the name or the category.
+	ContentVersion   int64      `json:"content_version" doc:"The last version that changed the description, connection, hints or files, 1 when none did"`
+	ContentUpdatedAt *time.Time `json:"content_updated_at" doc:"When that version was made, null when none did"`
 }
 
 // ChallengeVersion tells who changed which fields of a challenge, and when, without the content.

@@ -121,8 +121,16 @@ func TestFindingFromBeforeUpdate(t *testing.T) {
 	edit(model.ChallengeEdit{Version: 2, Name: new("Renamed"), Category: new("pwn")})
 	edit(model.ChallengeEdit{Version: 3, Points: new(new(int64(100)))})
 
+	current, _, err := s.Challenge(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if current.Version != 3 || current.ContentVersion != 2 || current.ContentUpdatedAt == nil {
+		t.Errorf("the challenge has version %d, content version %d from %v",
+			current.Version, current.ContentVersion, current.ContentUpdatedAt)
+	}
 	var got []bool
-	for _, finding := range findingsOf(t, s, captain, challenge.ID) {
+	for _, finding := range current.Findings {
 		got = append(got, finding.BeforeUpdate)
 	}
 	if want := []bool{true, false, false}; !slices.Equal(got, want) {

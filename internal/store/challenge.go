@@ -17,7 +17,9 @@ const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.stat
 	(SELECT at FROM events WHERE challenge_id = h.id ORDER BY seq DESC LIMIT 1),
 	h.ctfd_id, h.ctfd_locked, h.ctfd_id IS NOT NULL AND h.ctfd_solved, h.ctfd_missing_since`
 
-const selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.version, r.at,
+var selectChallenges = `SELECT ` + summaryColumns + `, c.team_id, c.id, h.description, h.hints, h.version, r.at,
+		` + contentVersion + `,
+		(SELECT at FROM challenge_revisions WHERE challenge_id = h.id AND version > 1 AND version = ` + contentVersion + `),
 		coalesce(h.ctfd_previous_url, ''), h.ctfd_previous_id, h.ctfd_id IS NULL AND h.ctfd_solved
 	FROM challenges h
 	JOIN competitions c ON c.id = h.competition_id
@@ -220,14 +222,16 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 
 func scanChallenge(row scanner, c *model.Challenge) error {
 	var updatedAt int64
+	var contentUpdatedAt sql.NullInt64
 	var hints []byte
 	err := scanSummary(row, &c.ChallengeSummary,
-		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &c.Version, &updatedAt,
+		&c.TeamID, &c.CompetitionID, &c.Description, &hints, &c.Version, &updatedAt, &c.ContentVersion, &contentUpdatedAt,
 		&c.PreviousCTFdURL, &c.PreviousCTFdID, &c.SolvedOnPreviousCTFd)
 	if err != nil {
 		return err
 	}
 	c.UpdatedAt = time.Unix(updatedAt, 0).UTC()
+	c.ContentUpdatedAt = timeOrNil(contentUpdatedAt)
 	return json.Unmarshal(hints, &c.Hints)
 }
 

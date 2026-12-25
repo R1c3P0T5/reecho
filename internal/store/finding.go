@@ -135,7 +135,7 @@ const (
 func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, error) {
 	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on,
 			u.id, u.name, `+agentOf("f")+`, f.at, f.status, f.version,
-			f.status <> 'closed' AND f.challenge_version < `+contentVersion+`, editor.id, editor.name, `+agentOf("r")+`, r.at,
+			f.challenge_version, f.status <> 'closed' AND f.challenge_version < `+contentVersion+`, editor.id, editor.name, `+agentOf("r")+`, r.at,
 			`+overturned+`
 		FROM findings f
 		JOIN users u ON u.id = f.user_id
@@ -165,7 +165,7 @@ func scanFinding(row scanner, f *model.Finding) error {
 	var editorID, editorName *string
 	var editedAt *int64
 	err := row.Scan(&f.Number, &f.Title, &f.Body, &basedOn, &f.Actor.User.ID, &f.Actor.User.Name, agentColumn{&f.Actor},
-		&at, &f.Status, &f.Version, &f.BeforeUpdate, &editorID, &editorName, agentColumn{&editor}, &editedAt, &f.Overturned)
+		&at, &f.Status, &f.Version, &f.ChallengeVersion, &f.BeforeUpdate, &editorID, &editorName, agentColumn{&editor}, &editedAt, &f.Overturned)
 	if err != nil {
 		return err
 	}
