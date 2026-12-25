@@ -89,6 +89,35 @@ type Challenge struct {
 	UpdatedAt time.Time       `json:"updated_at"`
 }
 
+// ChallengeVersion tells who changed which fields of a challenge, and when, without the content.
+type ChallengeVersion struct {
+	Version int64     `json:"version"`
+	Changed []string  `json:"changed" doc:"name, category, description, connection, hints, files, or file: with the name of one file. Empty for the first version"`
+	Actor   Actor     `json:"actor"`
+	At      time.Time `json:"at"`
+}
+
+// ChallengeRevision is a version of a challenge with its content.
+type ChallengeRevision struct {
+	ChallengeVersion
+	Name        string         `json:"name"`
+	Category    string         `json:"category"`
+	Description string         `json:"description"`
+	Connection  string         `json:"connection"`
+	Hints       []Hint         `json:"hints" doc:"A hint has content when the team had unlocked it while this was the current version"`
+	Files       []RevisionFile `json:"files" doc:"The files from the organizers at the time, by name"`
+}
+
+// RevisionFile is a file from the organizers as a version of a challenge had it.
+type RevisionFile struct {
+	AttachmentID string `json:"attachment"`
+	Name         string `json:"name"`
+	// The version, hash and size are nil for a file that was listed and not stored.
+	Version *int64  `json:"version" doc:"The version of the attachment, which can be downloaded. Null when the content was not stored at the time"`
+	SHA256  *string `json:"sha256" doc:"In hexadecimal"`
+	Size    *int64  `json:"size" doc:"In bytes"`
+}
+
 // Hint is a hint on CTFd.
 type Hint struct {
 	ID      int64   `json:"id"`
