@@ -1,0 +1,131 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react"
+
+import {
+  getNotifications,
+  isGone,
+  type RequestError,
+  readNotification,
+  readNotificationsUpTo,
+  type User,
+  type UserNotification,
+} from "@/api"
+import { useLoaded } from "@/hooks/use-loaded"
+import { useAnyMatchingTeamEvents } from "@/hooks/use-team-events"
+import type { NotificationHistory } from "@/notification-history"
+import type { TeamEvent } from "@/team-streams"
+
+/** What this tab or another one marked as read, which pages loaded before do not tell. */
+type ReadMarks = { upTo: number; numbers: ReadonlySet<number> }
+
+type Mark = { number: number } | { upTo: number }
+
+type Message = { userId: User["id"]; mark: Mark }
+
+// Reading leaves no event, so the other tabs of the browser tell each other.
+const otherTabs = new BroadcastChannel("reecho-notifications")
+
+const isNotified = ({ notification }: TeamEvent) => notification !== undefined
+
+function withMark({ upTo, numbers }: ReadMarks, mark: Mark): ReadMarks {
+  return "upTo" in mark
+    ? { upTo: Math.max(upTo, mark.upTo), numbers }
+    : { upTo, numbers: new Set(numbers).add(mark.number) }
+}
+
+/** The newest notifications of the user, kept up to date. */
+export function useNotificationFeed({ id: userId, teams }: User) {
+  const { loaded, refreshFailure, refresh, retry, change } = useLoaded(
+    getNotifications,
+    undefined
+  )
+  const [marks, setMarks] = useState<ReadMarks>({ upTo: 0, numbers: new Set() })
+
+  useAnyMatchingTeamEvents(isNotified, refresh)
+
+  // Leaving a team deletes the notifications from it.
+  const teamList = teams.map(({ id }) => id).join()
+
+  // Kept here, so that the older rows are still there after Back.
+  const owner = `${userId} ${teamList}`
+  const [kept, setKept] = useState<{
+    owner: string
+    history: NotificationHistory
+  }>()
+  const keepHistory = useCallback(
+    (change: (known?: NotificationHistory) => NotificationHistory) =>
+      setKept((current) => ({
+        owner,
+        history: change(current?.owner === owner ? current.history : undefined),
+      })),
+    [owner]
+  )
+  const [loadedTeamList, setLoadedTeamList] = useState(teamList)
+  useEffect(() => {
+    if (teamList === loadedTeamList) return
+    setLoadedTeamList(teamList)
+    refresh()
+  }, [teamList, loadedTeamList, refresh])
+
+  useEffect(() => {
+    const follow = ({ data }: MessageEvent<Message>) => {
+      if (data.userId !== userId) return
+      setMarks((known) => withMark(known, data.mark))
+      refresh()
+    }
+    otherTabs.addEventListener("message", follow)
+    addEventListener("online", refresh)
+    return () => {
+      otherTabs.removeEventListener("message", follow)
+      removeEventListener("online", refresh)
+    }
+  }, [userId, refresh])
+
+  const read = useCallback(
+    async (request: Promise<{ unread: number }>, mark: Mark) => {
+      try {
+        await change(request, (page, { unread }) => ({ ...page, unread }))
+      } catch (error) {
+        if (!isGone(error as RequestError)) throw error
+        // A newer notification has replaced it.
+        return refresh()
+      }
+      setMarks((known) => withMark(known, mark))
+      otherTabs.postMessage({ userId, mark } satisfies Message)
+    },
+    [change, refresh, userId]
+  )
+
+  return {
+    loaded,
+    refreshFailure,
+    refresh,
+    /** The IDs of the teams of the user, in one string that changes only with them. */
+    teamList,
+    /** What the lists have loaded. Undefined again once the user or the teams change. */
+    history: kept?.owner === owner ? kept.history : undefined,
+    keepHistory,
+    retry,
+    /** 0 as long as it is not known. */
+    unread: loaded.state === "loaded" ? loaded.value.unread : 0,
+    isRead: ({ number, read }: UserNotification) =>
+      read || number <= marks.upTo || marks.numbers.has(number),
+    markRead: (number: number) => read(readNotification(number), { number }),
+    markReadUpTo: (upTo: number) => read(readNotificationsUpTo(upTo), { upTo }),
+  }
+}
+
+export type NotificationFeed = ReturnType<typeof useNotificationFeed>
+
+export const NotificationsContext = createContext<NotificationFeed | null>(null)
+
+export function useNotifications() {
+  const feed = useContext(NotificationsContext)
+  if (!feed) throw new Error("No NotificationsContext around the component")
+  return feed
+}

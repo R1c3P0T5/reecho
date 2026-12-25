@@ -17,6 +17,7 @@ import { LeaveQuestion } from "@/components/leave-question"
 import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
 import { MainPages } from "@/components/main-pages"
+import { NotificationsPage } from "@/components/notifications-page"
 import { PageNotFound } from "@/components/page-not-found"
 import { PreferencesPage } from "@/components/preferences-page"
 import { SessionGate } from "@/components/session-gate"
@@ -30,6 +31,10 @@ import {
   useCompetitionsOfTeams,
 } from "@/hooks/use-competitions-of-teams"
 import { LateFailureContext, useLateFailures } from "@/hooks/use-late-failure"
+import {
+  NotificationsContext,
+  useNotificationFeed,
+} from "@/hooks/use-notifications"
 import { PageAnswersContext, useAnswersFor } from "@/hooks/use-page-answers"
 import { type SessionControl, useSession } from "@/hooks/use-session"
 
@@ -59,6 +64,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
   const { refresh, enter, leave } = control
   const competitions = useCompetitionsOfTeams(user.teams)
   const lateFailures = useLateFailures()
+  const notifications = useNotificationFeed(user)
   const answers = useAnswersFor(user.id)
   if (!answers) return <LoadingPage />
   return (
@@ -66,61 +72,69 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
       <LateFailureContext value={lateFailures}>
         <PageAnswersContext value={answers}>
           <LeaveQuestion />
-          <Routes>
-            <Route element={<WorkspaceFrame user={user} onLeave={leave} />}>
-              <Route element={<CompetitionPages user={user} />}>
-                {competitionRoutes("competitions/:competition")}
-                {competitionRoutes("teams/:handle/competitions/:competition")}
-                <Route
-                  path="challenges/:challenge"
-                  element={<ChallengePage />}
-                />
-                <Route
-                  path="challenges/:challenge/writeup"
-                  element={<WriteupPage />}
-                />
+          <NotificationsContext value={notifications}>
+            <Routes>
+              <Route element={<WorkspaceFrame user={user} onLeave={leave} />}>
+                <Route element={<CompetitionPages user={user} />}>
+                  {competitionRoutes("competitions/:competition")}
+                  {competitionRoutes("teams/:handle/competitions/:competition")}
+                  <Route
+                    path="challenges/:challenge"
+                    element={<ChallengePage />}
+                  />
+                  <Route
+                    path="challenges/:challenge/writeup"
+                    element={<WriteupPage />}
+                  />
+                </Route>
+                <Route element={<MainPages />}>
+                  <Route
+                    index
+                    element={
+                      <Competitions
+                        teams={user.teams}
+                        onTeamCreated={refresh}
+                      />
+                    }
+                  />
+                  <Route
+                    path="teams/:handle/settings"
+                    element={
+                      <TeamSettings user={user} onTeamsChanged={refresh} />
+                    }
+                  />
+                  <Route
+                    path="teams/:handle/activity"
+                    element={<TeamActivityPage teams={user.teams} />}
+                  />
+                  <Route
+                    path="settings"
+                    element={<Navigate to="/settings/account" replace />}
+                  />
+                  <Route
+                    path="settings/account"
+                    element={<AccountPage user={user} onRenamed={enter} />}
+                  />
+                  <Route
+                    path="settings/preferences"
+                    element={<PreferencesPage />}
+                  />
+                  <Route
+                    path="settings/agents"
+                    element={<AgentsPage user={user} />}
+                  />
+                  <Route
+                    path="settings/system/log"
+                    element={
+                      user.is_admin ? <SystemLogPage /> : <PageNotFound />
+                    }
+                  />
+                  <Route path="notifications" element={<NotificationsPage />} />
+                  <Route path="*" element={<PageNotFound />} />
+                </Route>
               </Route>
-              <Route element={<MainPages />}>
-                <Route
-                  index
-                  element={
-                    <Competitions teams={user.teams} onTeamCreated={refresh} />
-                  }
-                />
-                <Route
-                  path="teams/:handle/settings"
-                  element={
-                    <TeamSettings user={user} onTeamsChanged={refresh} />
-                  }
-                />
-                <Route
-                  path="teams/:handle/activity"
-                  element={<TeamActivityPage teams={user.teams} />}
-                />
-                <Route
-                  path="settings"
-                  element={<Navigate to="/settings/account" replace />}
-                />
-                <Route
-                  path="settings/account"
-                  element={<AccountPage user={user} onRenamed={enter} />}
-                />
-                <Route
-                  path="settings/preferences"
-                  element={<PreferencesPage />}
-                />
-                <Route
-                  path="settings/agents"
-                  element={<AgentsPage user={user} />}
-                />
-                <Route
-                  path="settings/system/log"
-                  element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
-                />
-                <Route path="*" element={<PageNotFound />} />
-              </Route>
-            </Route>
-          </Routes>
+            </Routes>
+          </NotificationsContext>
         </PageAnswersContext>
       </LateFailureContext>
     </CompetitionsContext>

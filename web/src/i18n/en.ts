@@ -907,6 +907,23 @@ export const en = {
   },
   showOlder: "Show older",
   labelled: (label: string) => `${label}: `,
+  notifications: {
+    title: "Notifications",
+    withUnread: (count: number) => `Notifications, ${count} unread`,
+    unread: "Unread",
+    markAllRead: "Mark all as read",
+    markingRead: "Marking as read",
+    markFailed: "Could not mark as read.",
+    empty:
+      "No notifications yet. Changes to challenges you take part in, and mentions of you, appear here.",
+    deletedChallenge: "Deleted challenge",
+    // What someone did. Their name goes before it.
+    mentionedYou: "mentioned you",
+    mentionedYouOn: (finding: string) => `mentioned you on ${finding}`,
+    assignedYou: "assigned you",
+    imported: (count: number) =>
+      count === 1 ? "added a challenge" : `added ${count} challenges`,
+  },
   /** What someone did. Their name goes before it. */
   events: {
     added: "added the challenge",

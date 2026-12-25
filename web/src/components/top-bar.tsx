@@ -2,6 +2,7 @@ import { MenuIcon, XIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
+import { NotificationsBell } from "@/components/notifications-bell"
 import { productName } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
 import {
@@ -63,6 +64,7 @@ export function TopBar({
         </SheetContent>
       </Sheet>
       <span className="font-semibold">{productName}</span>
+      <NotificationsBell />
     </header>
   )
 }
