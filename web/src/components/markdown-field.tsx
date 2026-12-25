@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import { FormField } from "@/components/form-field"
+import type { MarkdownVariant } from "@/components/markdown"
 import { MarkdownEditor } from "@/components/markdown-editor"
 import { useText } from "@/i18n/language"
 
@@ -15,6 +16,8 @@ type Props = {
   maxBytes: number
   /** The level of the heading that the text belongs to. */
   headingsBelow: number
+  /** How the preview shows the text. */
+  variant?: MarkdownVariant
   onChange?: (text: string) => void
 }
 
@@ -25,6 +28,7 @@ export function MarkdownField({
   missing,
   maxBytes,
   headingsBelow,
+  variant,
   onChange,
 }: Props) {
   const text = useText().editor
@@ -57,6 +61,7 @@ export function MarkdownField({
         }}
         required={missing !== undefined}
         headingsBelow={headingsBelow}
+        variant={variant}
       />
     </FormField>
   )

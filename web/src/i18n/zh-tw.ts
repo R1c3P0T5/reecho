@@ -45,6 +45,7 @@ export const zhTW: Text = {
   unexpectedResponse: (httpStatus) =>
     `伺服器回應異常，HTTP ${httpStatus}。請查看 Reecho 或 proxy 的日誌。`,
   errors: {
+    ...writeupZhTW.errors,
     ...attachmentsZhTW.errors,
     wrong_credentials: "名稱或密碼錯誤。",
     wrong_password: "目前的密碼錯誤。",
@@ -829,6 +830,7 @@ export const zhTW: Text = {
     discard: "捨棄",
   },
   editConflict: {
+    writeup: "你撰寫期間，這份 writeup 有了新版本",
     competition: "你編輯時，其他人修改了這場比賽",
     finding: "你編輯時，其他人修改了這項發現",
     challenge: "你編輯時，其他人修改了這道題目",

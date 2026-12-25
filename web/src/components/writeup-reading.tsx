@@ -1,23 +1,57 @@
+import { PencilIcon } from "lucide-react"
+import type { Ref } from "react"
+
 import type { Writeup } from "@/api"
 import { Byline } from "@/components/byline"
+import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { CopyMarkdown } from "@/components/copy-markdown"
 import { Markdown } from "@/components/markdown"
+import { Button } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
 
+type Props = {
+  writeup: Writeup
+  onEdit: () => void
+  /** Set when the button takes the focus back from the editor. */
+  editButton?: Ref<HTMLButtonElement>
+}
+
 /** The current text of a writeup, to read. */
-export function WriteupReading({ writeup }: { writeup: Writeup }) {
-  const text = useText().writeup
+export function WriteupReading({ writeup, onEdit, editButton }: Props) {
+  const text = useText()
   const { actor, at, version } = writeup
+  const edit = (
+    <ChallengeFieldset>
+      <Button
+        ref={editButton}
+        variant="outline"
+        size="lg"
+        className="border-input max-md:min-h-10"
+        onClick={onEdit}
+      >
+        <PencilIcon data-icon="inline-start" />
+        {actor ? text.edit : text.writeup.write}
+      </Button>
+    </ChallengeFieldset>
+  )
   if (!actor || !at) {
-    return <p className="text-muted-foreground">{text.none}</p>
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-muted-foreground">{text.writeup.none}</p>
+        {edit}
+      </div>
+    )
   }
   return (
     <article className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
         <Byline actor={actor} at={at}>
-          <span>{text.version(version)}</span>
+          <span>{text.writeup.version(version)}</span>
         </Byline>
-        <CopyMarkdown markdown={writeup.text} />
+        <div className="flex flex-wrap items-start gap-2">
+          <CopyMarkdown markdown={writeup.text} />
+          {edit}
+        </div>
       </div>
       <Markdown variant="document" headingsBelow={1}>
         {writeup.text}

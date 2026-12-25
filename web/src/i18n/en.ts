@@ -48,6 +48,7 @@ export const en = {
     `Unexpected response, HTTP ${httpStatus}. Check the Reecho or proxy log.`,
   // Keys are server error codes.
   errors: {
+    ...writeupEn.errors,
     ...attachmentsEn.errors,
     wrong_credentials: "Wrong name or password.",
     wrong_password: "The current password is wrong.",
@@ -896,6 +897,7 @@ export const en = {
     discard: "Discard",
   },
   editConflict: {
+    writeup: "This writeup changed while you were writing",
     competition: "Someone else changed this competition while you were editing",
     finding: "Someone else changed this finding while you were editing",
     challenge: "Someone else changed this challenge while you were editing",

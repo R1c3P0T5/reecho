@@ -9,6 +9,10 @@ type Props = {
   hasUnsavedInput: () => boolean
   onKeep: () => void
   onDiscard: () => void
+  /** What else happens when the input is discarded by leaving the page. */
+  onLeave?: () => void
+  /** Set for a form that is its page, which stays while only the search or state of the address changes. */
+  isPageForm?: boolean
 }
 
 /** Asks before the user closes a form with unsaved input or leaves its page. */
@@ -17,9 +21,15 @@ export function DiscardQuestion({
   hasUnsavedInput,
   onKeep,
   onDiscard,
+  onLeave,
+  isPageForm,
 }: Props) {
   const text = useText().discardInput
-  const blocker = useBlocker(hasUnsavedInput)
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => {
+    const stays =
+      isPageForm && currentLocation.pathname === nextLocation.pathname
+    return !stays && hasUnsavedInput()
+  })
   const isLeaving = blocker.state === "blocked"
 
   function keep() {
@@ -35,7 +45,14 @@ export function DiscardQuestion({
       stayLabel={text.keepEditing}
       leaveLabel={text.discard}
       onStay={keep}
-      onLeave={isLeaving ? () => blocker.proceed() : onDiscard}
+      onLeave={
+        isLeaving
+          ? () => {
+              onLeave?.()
+              blocker.proceed()
+            }
+          : onDiscard
+      }
     />
   )
 }

@@ -3,6 +3,7 @@ import type {
   CompetitionInformation,
   CompetitionLink,
   FindingDetails,
+  WriteupDetails,
 } from "@/api"
 
 /** Gives each field that a form edits as it is after the form and the server have handled it. */
@@ -32,6 +33,10 @@ export const findingFields: Fields<FindingDetails> = {
   title: trimmed,
   body: withPlainLineEnds,
   based_on: (numbers) => numbers.toSorted((a, b) => a - b).join(),
+}
+
+export const writeupFields: Fields<WriteupDetails> = {
+  text: withPlainLineEnds,
 }
 
 export type CompetitionField = keyof CompetitionInformation
