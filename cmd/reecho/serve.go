@@ -12,6 +12,7 @@ import (
 	"net/netip"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -67,15 +68,14 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 	if err != nil {
 		return err
 	}
-	defer func() { _ = app.Close() }()
 	if err := createFirstUser(ctx, app); err != nil {
-		return err
+		return errors.Join(err, app.Close())
 	}
 
 	// No sync starts in a server that cannot listen.
 	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", address)
 	if err != nil {
-		return err
+		return errors.Join(err, app.Close())
 	}
 	defer func() { _ = listener.Close() }()
 	// The listener proves that no other server runs at this address, whose uploads this would remove.
@@ -84,25 +84,13 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 	}
 
 	background, stopBackground := context.WithCancel(ctx)
-	syncsStopped := make(chan struct{})
-	go func() {
-		defer close(syncsStopped)
-		app.SyncCTFdSources(background)
-	}()
-	// The syncs must end before the database closes.
-	stopSyncs := func() {
-		stopBackground()
-		select {
-		case <-syncsStopped:
-		case <-time.After(shutdownTimeout):
-			log.Warn("serve", "CTFd syncs still run after %s", shutdownTimeout)
-		}
-	}
-	defer stopSyncs()
+	defer stopBackground()
+	var tasks sync.WaitGroup
+	tasks.Go(func() { app.SyncCTFdSources(background) })
 	var active activeConnections
 	server := &http.Server{
 		ConnState:         active.track,
-		Handler:           httpapi.New(ctx, app, insecureCookie),
+		Handler:           httpapi.New(background, app, insecureCookie),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		IdleTimeout:       2 * time.Minute,
@@ -114,20 +102,21 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 	log.OK("serve", "listening on http://%s", listener.Addr())
 
 	select {
-	case err := <-failed:
-		return err
+	case err = <-failed:
 	case <-ctx.Done():
+		log.Info("", "stopping")
 	}
-
-	log.Info("", "stopping")
+	stopBackground()
 	app.Stop()
 	active.limitReads(stoppedReadTimeout)
-	deadline, cancel := context.WithTimeout(context.WithoutCancel(ctx), shutdownTimeout)
-	defer cancel()
-	if err := server.Shutdown(deadline); err != nil {
-		return errors.Join(fmt.Errorf("stop within %s, %w", shutdownTimeout, err), server.Close())
+	// The tasks must end before the database closes.
+	finish := func() {
+		tasks.Wait()
+		_ = app.Close()
 	}
-	stopSyncs()
+	if err := errors.Join(err, stop(server, finish, shutdownTimeout)); err != nil {
+		return err
+	}
 	log.OK("", "stopped")
 	return nil
 }
