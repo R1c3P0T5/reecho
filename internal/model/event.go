@@ -38,7 +38,7 @@ const (
 	// EventHintsUnlocked is content that CTFd did not show before: a member unlocked the hints, or the CTF ended.
 	EventHintsUnlocked EventType = "hints_unlocked"
 	EventPointsChanged EventType = "points_changed"
-	// EventChallengesImported has the number of challenges that a sync added, and comes once, after the last of them.
+	// EventChallengesImported ends a sync, with the number of challenges added since the last one, also by a sync that broke off.
 	EventChallengesImported EventType = "challenges_imported"
 )
 

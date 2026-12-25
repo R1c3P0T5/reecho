@@ -1,0 +1,169 @@
+package service
+
+import (
+	"cmp"
+	"context"
+	"fmt"
+	"maps"
+	"math"
+	"slices"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
+
+// maxNotificationsInTeam is for each user. A new one replaces the oldest.
+const maxNotificationsInTeam = 500
+
+// Notifications returns those of the actor before the number, newest first, or the newest when before is 0.
+func (s *Service) Notifications(
+	ctx context.Context, actor Actor, before int64, limit int,
+) (page model.NotificationPage, err error) {
+	if err := authorize(actor, readNotifications, noRole); err != nil {
+		return page, err
+	}
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		if page.Unread, err = tx.CountUnreadNotifications(actor.user.ID); err != nil {
+			return err
+		}
+		found, err := tx.NotificationsBefore(actor.user.ID, cmp.Or(before, math.MaxInt64), limit+1)
+		page.Notifications, page.More = cutPage(found, limit)
+		return err
+	})
+	return page, err
+}
+
+func (s *Service) ReadNotification(ctx context.Context, actor Actor, number int64) (unread int, err error) {
+	return s.markRead(ctx, actor, func(tx *store.Tx) error { return tx.ReadNotification(actor.user.ID, number) })
+}
+
+// ReadNotificationsUpTo leaves those unread that came after the number.
+func (s *Service) ReadNotificationsUpTo(ctx context.Context, actor Actor, number int64) (unread int, err error) {
+	return s.markRead(ctx, actor, func(tx *store.Tx) error { return tx.ReadNotificationsUpTo(actor.user.ID, number) })
+}
+
+// markRead leaves no event, because what someone has read is not for the team.
+func (s *Service) markRead(ctx context.Context, actor Actor, mark func(*store.Tx) error) (unread int, err error) {
+	if err := authorize(actor, readNotifications, noRole); err != nil {
+		return 0, err
+	}
+	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		if err := mark(tx); err != nil {
+			return err
+		}
+		unread, err = tx.CountUnreadNotifications(actor.user.ID)
+		return err
+	})
+	return unread, err
+}
+
+// addNotifications runs after the changes of a transaction, which are one operation.
+func addNotifications(tx *store.Tx) error {
+	chosen, err := eventsToNotify(tx)
+	if err != nil {
+		return err
+	}
+	inOrder := slices.SortedFunc(maps.Keys(chosen), func(a, b topic) int { return cmp.Compare(chosen[a].Seq, chosen[b].Seq) })
+	type recipient struct{ teamID, userID string }
+	recipients := map[recipient]bool{}
+	for _, about := range inOrder {
+		event := chosen[about]
+		added := store.NewNotification{UserID: about.userID, TeamID: event.TeamID, Seq: event.Seq, ReplaceKey: replaceKey(event)}
+		if err := tx.AddNotification(added); err != nil {
+			return err
+		}
+		recipients[recipient{event.TeamID, about.userID}] = true
+	}
+	for to := range recipients {
+		if err := tx.TrimNotifications(to.teamID, to.userID, maxNotificationsInTeam); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// replaceKey lets only the latest state and the latest update of a challenge be unread, so that an agent
+// that moves a challenge back and forth does not push out what else is unread.
+func replaceKey(event model.Event) string {
+	switch event.Type {
+	case model.EventChallengeMoved, model.EventChallengeUpdated:
+		return fmt.Sprintf("%s %s", event.Type, *event.ChallengeID)
+	}
+	return ""
+}
+
+// topic is what a user gets one notification about. The challenge is empty for all those that a sync added.
+type topic struct{ userID, challengeID string }
+
+func eventsToNotify(tx *store.Tx) (map[topic]model.Event, error) {
+	participants, err := participantsToNotify(tx)
+	if err != nil {
+		return nil, err
+	}
+	chosen := map[topic]model.Event{}
+	for _, event := range tx.AddedEvents() {
+		recipients, err := recipientsOf(tx, event, participants)
+		if err != nil {
+			return nil, err
+		}
+		about := topic{}
+		if event.ChallengeID != nil {
+			about.challengeID = *event.ChallengeID
+		}
+		for _, about.userID = range recipients {
+			isOwnAct := event.Actor.User.ID == about.userID && event.Actor.Agent == nil
+			// The judgment of a flag says more to its author than the move that it causes.
+			if !isOwnAct && chosen[about].Type != model.EventFlagJudged {
+				chosen[about] = event
+			}
+		}
+	}
+	return chosen, nil
+}
+
+// participantsToNotify reads the participants of all challenges at once, because a sync can change hundreds.
+func participantsToNotify(tx *store.Tx) (map[string][]string, error) {
+	var challengeIDs []string
+	for _, event := range tx.AddedEvents() {
+		if concernsParticipants(event) {
+			challengeIDs = append(challengeIDs, *event.ChallengeID)
+		}
+	}
+	if len(challengeIDs) == 0 {
+		return nil, nil
+	}
+	return tx.Participants(challengeIDs)
+}
+
+func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]string) ([]string, error) {
+	switch event.Type {
+	case model.EventChallengesImported:
+		return tx.MemberIDs(event.TeamID)
+	case model.EventAssigned:
+		return []string{event.Data["user"].(string)}, nil
+	case model.EventFlagJudged:
+		flag, err := tx.Flag(event.Data["flag"].(string))
+		return []string{flag.Actor.User.ID}, err
+	}
+	if concernsParticipants(event) {
+		return participants[*event.ChallengeID], nil
+	}
+	return nil, nil
+}
+
+func concernsParticipants(event model.Event) bool {
+	switch event.Type {
+	case model.EventChallengeMoved:
+		from, to := event.Data["from"].(model.ChallengeState), event.Data["to"].(model.ChallengeState)
+		needsPeople := to == model.StateStuck || to == model.StateReview
+		return from != to && (needsPeople || isFinished(from) || isFinished(to))
+	case model.EventChallengeUpdated:
+		changed := event.Data["changed"].(model.EventData)
+		return slices.ContainsFunc([]string{"description", "connection", "hints", "files"}, func(field string) bool {
+			return changed[field] != nil
+		})
+	case model.EventHintsUnlocked, model.EventChallengeUnlinked:
+		return true
+	}
+	return false
+}

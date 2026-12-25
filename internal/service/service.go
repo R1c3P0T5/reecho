@@ -112,9 +112,11 @@ func (s *Service) write(ctx context.Context, fn func(*store.Tx) error) error {
 		if err := endExpiredClaims(tx); err != nil {
 			return err
 		}
-		err := fn(tx)
+		if err := fn(tx); err != nil {
+			return err
+		}
 		released, revoked = tx.ReleasedContent(), tx.RevokedAgents()
-		return err
+		return addNotifications(tx)
 	})
 	if err == nil {
 		s.seen.forget(revoked)
