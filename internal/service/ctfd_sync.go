@@ -96,7 +96,7 @@ func (s *Service) recordSyncRequest(ctx context.Context, actor Actor, competitio
 			return err
 		}
 		return record(tx, actor, model.Event{
-			TeamID: competition.TeamID, Type: model.EventCTFdSyncRequested, CompetitionID: &competitionID,
+			TeamID: competition.TeamID, Type: model.EventPlatformSyncRequested, CompetitionID: &competitionID,
 			Data: model.EventData{},
 		})
 	})
@@ -534,7 +534,7 @@ func unlinkReplaced(
 		if err := tx.DeleteCTFdSolve(key.ID); err != nil {
 			return nil, false, err
 		}
-		data := model.EventData{"ctfd_id": remote.ID}
+		data := model.EventData{"external_id": remote.ID}
 		if err := recordChallenge(tx, ctfdSync, challenge, model.EventChallengeUnlinked, data); err != nil {
 			return nil, false, err
 		}
@@ -607,7 +607,7 @@ func linkChallenge(
 	if err := tx.UpdateChallenge(challenge); err != nil {
 		return model.Challenge{}, err
 	}
-	linked := model.EventData{"ctfd_id": ctfdID}
+	linked := model.EventData{"external_id": ctfdID}
 	return challenge, recordChallenge(tx, actor, challenge, model.EventChallengeLinked, linked)
 }
 
@@ -760,7 +760,7 @@ func syncedChanges(current, edited model.Challenge) model.EventData {
 		{"author", current.Author, edited.Author},
 		{"connection", current.Connection, edited.Connection},
 		{"locked", current.Locked, edited.Locked},
-		{"missing_on_ctfd", current.MissingOnCTFdSince != nil, edited.MissingOnCTFdSince != nil},
+		{"missing_on_platform", current.MissingOnCTFdSince != nil, edited.MissingOnCTFdSince != nil},
 	})
 	// The revisions keep the text.
 	if current.Description != edited.Description {

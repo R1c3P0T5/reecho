@@ -18,7 +18,7 @@ import { useLoaded } from "@/hooks/use-loaded"
 import { useTeamEvents } from "@/hooks/use-team-events"
 import { useViewer } from "@/hooks/use-viewer"
 
-const sourceEvents = ["ctfd_source_changed"] as const
+const sourceEvents = ["platform_connection_changed"] as const
 
 /** Lets a captain connect a competition to its CTFd or replace the connection. */
 export function EditCTFd() {

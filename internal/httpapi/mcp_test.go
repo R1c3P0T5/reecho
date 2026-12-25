@@ -947,7 +947,7 @@ func TestToolsShowSyncedChallenge(t *testing.T) {
 	bySystem := 0
 	for _, item := range updates["events"].([]any) {
 		event := item.(map[string]any)
-		if event["system"] == "ctfd" && event["actor"] == nil && event["is_own"] == nil {
+		if event["system"] == "sync" && event["actor"] == nil && event["is_own"] == nil {
 			bySystem++
 		} else if event["actor"].(map[string]any)["untrusted"] == "" {
 			t.Errorf("an event has nobody as its actor: %v", event)

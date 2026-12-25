@@ -288,7 +288,7 @@ func ctfdSource(tx *store.Tx, competitionID string) (model.CTFdSource, error) {
 
 func recordCTFdSource(tx *store.Tx, actor Actor, competition model.Competition, data model.EventData) error {
 	return record(tx, actor, model.Event{
-		TeamID: competition.TeamID, Type: model.EventCTFdSourceChanged, CompetitionID: &competition.ID, Data: data,
+		TeamID: competition.TeamID, Type: model.EventPlatformConnectionChanged, CompetitionID: &competition.ID, Data: data,
 	})
 }
 

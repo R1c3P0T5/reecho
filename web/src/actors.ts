@@ -1,6 +1,6 @@
 import type { Actor, EventActor } from "@/api"
 
-export const systemNames = { ctfd: "CTFd" }
+export const systemNames = { sync: "CTFd" }
 
 export const actorName = ({ user, client, system }: EventActor) => {
   if (system) return systemNames[system]

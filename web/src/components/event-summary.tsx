@@ -22,7 +22,7 @@ export function EventSummary({ event, claim }: Props) {
     case "challenge_added":
       return text.events.added
     case "challenge_updated": {
-      const { locked, missing_on_ctfd: missing, ...edited } = data.changed
+      const { locked, missing_on_platform: missing, ...edited } = data.changed
       const fields = Object.keys(edited) as (keyof typeof edited)[]
       const names = fields.map((field) => text[field])
       return [

@@ -35,7 +35,7 @@ type Actor struct {
 	system model.System
 }
 
-var ctfdSync = Actor{system: model.SystemCTFd}
+var ctfdSync = Actor{system: model.SystemSync}
 
 type Session struct {
 	Token     string

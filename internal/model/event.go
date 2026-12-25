@@ -5,42 +5,42 @@ import "time"
 type EventType string
 
 const (
-	EventTeamChanged          EventType = "team_changed"
-	EventInviteAdded          EventType = "invite_added"
-	EventInviteDeleted        EventType = "invite_deleted"
-	EventChallengeAdded       EventType = "challenge_added"
-	EventChallengeUpdated     EventType = "challenge_updated"
-	EventChallengeMoved       EventType = "challenge_moved"
-	EventChallengeDeleted     EventType = "challenge_deleted"
-	EventClaimed              EventType = "claimed"
-	EventClaimRenewed         EventType = "claim_renewed"
-	EventClaimReleased        EventType = "claim_released"
-	EventClaimExpired         EventType = "claim_expired"
-	EventFindingAdded         EventType = "finding_added"
-	EventFindingEdited        EventType = "finding_edited"
-	EventFindingJudged        EventType = "finding_judged"
-	EventVerdictUndone        EventType = "verdict_undone"
-	EventCommented            EventType = "commented"
-	EventFlagAdded            EventType = "flag_added"
-	EventFlagJudged           EventType = "flag_judged"
-	EventAttachmentAdded      EventType = "attachment_added"
-	EventAttachmentDeleted    EventType = "attachment_deleted"
-	EventAttachmentRestored   EventType = "attachment_restored"
-	EventAttachmentPurged     EventType = "attachment_purged"
-	EventWriteupUpdated       EventType = "writeup_updated"
-	EventWriteupAuthorChanged EventType = "writeup_author_changed"
-	EventAnnouncementAdded    EventType = "announcement_added"
-	EventAnnouncementEdited   EventType = "announcement_edited"
-	EventAnnouncementDeleted  EventType = "announcement_deleted"
-	EventAPITokenAdded        EventType = "token_added"
-	EventAPITokenRevoked      EventType = "token_revoked"
-	EventMemberChanged        EventType = "member_changed"
-	EventMemberPasswordReset  EventType = "member_password_reset"
-	EventCompetitionChanged   EventType = "competition_changed"
-	EventCTFdSourceChanged    EventType = "ctfd_source_changed"
-	EventCTFdSyncRequested    EventType = "ctfd_sync_requested"
-	// EventCTFdAccountChanged is a change of the member of a CTFd account.
-	EventCTFdAccountChanged EventType = "ctfd_account_changed"
+	EventTeamChanged               EventType = "team_changed"
+	EventInviteAdded               EventType = "invite_added"
+	EventInviteDeleted             EventType = "invite_deleted"
+	EventChallengeAdded            EventType = "challenge_added"
+	EventChallengeUpdated          EventType = "challenge_updated"
+	EventChallengeMoved            EventType = "challenge_moved"
+	EventChallengeDeleted          EventType = "challenge_deleted"
+	EventClaimed                   EventType = "claimed"
+	EventClaimRenewed              EventType = "claim_renewed"
+	EventClaimReleased             EventType = "claim_released"
+	EventClaimExpired              EventType = "claim_expired"
+	EventFindingAdded              EventType = "finding_added"
+	EventFindingEdited             EventType = "finding_edited"
+	EventFindingJudged             EventType = "finding_judged"
+	EventVerdictUndone             EventType = "verdict_undone"
+	EventCommented                 EventType = "commented"
+	EventFlagAdded                 EventType = "flag_added"
+	EventFlagJudged                EventType = "flag_judged"
+	EventAttachmentAdded           EventType = "attachment_added"
+	EventAttachmentDeleted         EventType = "attachment_deleted"
+	EventAttachmentRestored        EventType = "attachment_restored"
+	EventAttachmentPurged          EventType = "attachment_purged"
+	EventWriteupUpdated            EventType = "writeup_updated"
+	EventWriteupAuthorChanged      EventType = "writeup_author_changed"
+	EventAnnouncementAdded         EventType = "announcement_added"
+	EventAnnouncementEdited        EventType = "announcement_edited"
+	EventAnnouncementDeleted       EventType = "announcement_deleted"
+	EventAPITokenAdded             EventType = "token_added"
+	EventAPITokenRevoked           EventType = "token_revoked"
+	EventMemberChanged             EventType = "member_changed"
+	EventMemberPasswordReset       EventType = "member_password_reset"
+	EventCompetitionChanged        EventType = "competition_changed"
+	EventPlatformConnectionChanged EventType = "platform_connection_changed"
+	EventPlatformSyncRequested     EventType = "platform_sync_requested"
+	// EventPlatformAccountChanged is a change of the member of a platform account.
+	EventPlatformAccountChanged EventType = "platform_account_changed"
 	// EventSolversChanged is who CTFd says solved how many challenges.
 	EventSolversChanged    EventType = "solvers_changed"
 	EventChallengeLinked   EventType = "challenge_linked"
@@ -77,7 +77,7 @@ type Event struct {
 type Actor struct {
 	User   UserIdentity `json:"user,omitzero"`
 	Client *Client      `json:"client" doc:"The client that acted for the user with an API token, null when the user or the system acted"`
-	System System       `json:"system,omitempty" enum:"ctfd"`
+	System System       `json:"system,omitempty" enum:"sync"`
 }
 
 type Client struct {
@@ -102,7 +102,7 @@ func (a Actor) ClientID() *string {
 
 type System string
 
-const SystemCTFd System = "ctfd"
+const SystemSync System = "sync"
 
 // EventPage runs from the oldest event to the newest. The next page starts after the cursor.
 type EventPage struct {

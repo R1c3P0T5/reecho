@@ -83,12 +83,12 @@ export function describeTeamEvent(
         sentences: [announcementChanges[type]],
         names: { ...names, competition: competitions.get(competition ?? "") },
       }
-    case "ctfd_source_changed":
+    case "platform_connection_changed":
       return {
         sentences: [ctfdSourceChanges[data.change ?? ""] ?? "unknown"],
         names: { ...names, competition: competitions.get(competition ?? "") },
       }
-    case "ctfd_account_changed":
+    case "platform_account_changed":
       return {
         sentences: [data.user ? "ctfdAccountMember" : "ctfdAccountNoMember"],
         names: {
@@ -98,7 +98,7 @@ export function describeTeamEvent(
           member: users.get(data.user ?? ""),
         },
       }
-    case "ctfd_sync_requested":
+    case "platform_sync_requested":
       return {
         sentences: ["ctfdSyncRequested"],
         names: { ...names, competition: competitions.get(competition ?? "") },

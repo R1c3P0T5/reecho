@@ -69,7 +69,7 @@ func TestPeriodicSyncFollowsCompetitionTimes(t *testing.T) {
 	if board, err := s.Board(t.Context(), s.captain, s.competition.ID); err != nil || len(board.Challenges) != 4 {
 		t.Errorf("the periodic sync left %d challenges, %v", len(board.Challenges), err)
 	}
-	if got := s.eventTypes(t, 0); len(got) == 0 || got[len(got)-1] == "ctfd_sync_requested by captain" {
+	if got := s.eventTypes(t, 0); len(got) == 0 || got[len(got)-1] == "platform_sync_requested by captain" {
 		t.Errorf("the periodic sync wrote %q", got)
 	}
 }
