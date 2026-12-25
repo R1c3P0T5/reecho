@@ -33,13 +33,15 @@ export function MarkdownTable({ table }: { table: Tokens.Table }) {
       className="contain-inline-size overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <table>
-        <thead>
-          <tr>
-            {inOrder(table.header, (cell) => (
-              <Cell cell={cell} />
-            ))}
-          </tr>
-        </thead>
+        {table.header.length > 0 && (
+          <thead>
+            <tr>
+              {inOrder(table.header, (cell) => (
+                <Cell cell={cell} />
+              ))}
+            </tr>
+          </thead>
+        )}
         <tbody>
           {inOrder(table.rows, (row) => (
             <tr>

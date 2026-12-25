@@ -45,9 +45,15 @@ export const MarkdownText = memo(function MarkdownText({
 
 type Props = LayoutProps & {
   children: string
+  /** Reads the text. It must be the same function on every render. */
+  parse?: (text: string) => Token[]
 }
 
-export function Markdown({ children, ...layout }: Props) {
-  const tokens = useMemo(() => parseMarkdown(children), [children])
+export function Markdown({
+  children,
+  parse = parseMarkdown,
+  ...layout
+}: Props) {
+  const tokens = useMemo(() => parse(children), [parse, children])
   return <MarkdownText source={children} tokens={tokens} {...layout} />
 }

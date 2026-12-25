@@ -1,11 +1,15 @@
 import { cn } from "cn"
-import type { MarkedToken, Token, Tokens } from "marked"
+import { ChevronRightIcon } from "lucide-react"
+import type { Token, Tokens } from "marked"
 
 import { CodeBlock } from "@/components/code-block"
 import { MarkdownInline } from "@/components/markdown-inline"
 import { MarkdownTable } from "@/components/markdown-table"
 import { TaskState } from "@/components/task-state"
+import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
+import type { Details } from "@/read-html"
+import type { TextToken } from "@/some-token"
 import { visibleLines } from "@/visible-text"
 
 type HeadingProps = { heading: Tokens.Heading; headingsBelow: number }
@@ -53,10 +57,37 @@ function List({ list, headingsBelow }: ListProps) {
   )
 }
 
+type FoldedTextProps = { details: Details; headingsBelow: number }
+
+function FoldedText({ details, headingsBelow }: FoldedTextProps) {
+  const text = useText().markdown
+  const { summary, tokens } = details
+  return (
+    <details className="group/details">
+      <summary className="flex cursor-default list-none items-start gap-1 rounded-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRightIcon
+          aria-hidden
+          className="mt-[0.325em] size-4 shrink-0 group-open/details:rotate-90"
+        />
+        <span className="min-w-0">
+          {summary.length > 0 ? (
+            <MarkdownInline tokens={summary} />
+          ) : (
+            text.details
+          )}
+        </span>
+      </summary>
+      <div className="mt-2 space-y-3 pl-5">
+        <MarkdownBlocks tokens={tokens} headingsBelow={headingsBelow} />
+      </div>
+    </details>
+  )
+}
+
 type Props = { tokens: Token[]; headingsBelow: number }
 
 export function MarkdownBlocks({ tokens, headingsBelow }: Props) {
-  return inOrder(tokens as MarkedToken[], (token) => {
+  return inOrder(tokens as TextToken[], (token) => {
     switch (token.type) {
       case "space":
       case "def":
@@ -88,6 +119,8 @@ export function MarkdownBlocks({ tokens, headingsBelow }: Props) {
         return <MarkdownTable table={token} />
       case "hr":
         return <hr />
+      case "details":
+        return <FoldedText details={token} headingsBelow={headingsBelow} />
       case "checkbox":
         return <TaskState done={token.checked} />
       default:

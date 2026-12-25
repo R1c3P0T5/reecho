@@ -946,6 +946,12 @@ export const zhTW: Text = {
   },
   toReecho: "前往 Reecho",
   markdown: {
+    details: "詳細內容",
+    viewSource: "檢視原文",
+    hideSource: "隱藏原文",
+    viewSourceOf: (name) => `檢視原文：${name}`,
+    hideSourceOf: (name) => `隱藏原文：${name}`,
+    sourceHasMore: "原文還有這裡沒有顯示的內容。",
     image: "圖片",
     imageNamed: (name) => `圖片：${name}`,
     done: "已完成",
