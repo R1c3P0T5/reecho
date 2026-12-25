@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { isGone, type RequestError } from "@/api"
 import { type Loaded, settle } from "@/loaded"
@@ -7,10 +7,16 @@ import { type Loaded, settle } from "@/loaded"
 export const covers = (loaded: Loaded<{ cursor: number }>, seq: number) =>
   loaded.state === "loaded" && loaded.value.cursor >= seq
 
+const loading = { state: "loading" } as const
+
 /** What a page has asked for one argument. Late answers for an earlier argument do not count. */
-function newSource<Value>(load: () => Promise<Value>) {
+function newSource<Argument, Value>(
+  load: (argument: Argument) => Promise<Value>,
+  argument: Argument
+) {
   return {
     load,
+    argument,
     isCurrent: false,
     requests: 0,
     changes: 0,
@@ -26,12 +32,15 @@ export function useLoaded<Argument, Value>(
   load: (argument: Argument) => Promise<Value>,
   argument: Argument
 ) {
-  const [loaded, setLoaded] = useState<Loaded<Value>>({ state: "loading" })
+  const [source, setSource] = useState(() => newSource(load, argument))
+  const [loaded, setLoaded] = useState<Loaded<Value>>(loading)
   const [refreshFailure, setRefreshFailure] = useState<RequestError>()
-  const source = useMemo(
-    () => newSource(() => load(argument)),
-    [load, argument]
-  )
+  // At once, so that the value of one argument never shows for another.
+  if (source.load !== load || source.argument !== argument) {
+    setSource(newSource(load, argument))
+    setLoaded(loading)
+    setRefreshFailure(undefined)
+  }
 
   /** Resolves once the page shows its answer or a later one, or has another argument. Asks again after a change(), which the answer can lack. */
   const request = useCallback(
@@ -44,7 +53,7 @@ export function useLoaded<Argument, Value>(
         let seenChanges: number
         do {
           seenChanges = source.changes
-          next = await settle(source.load())
+          next = await settle(source.load(source.argument))
         } while (isNewest() && seenChanges !== source.changes)
         if (!source.isCurrent) return
         if (!isNewest()) return source.newest
@@ -108,7 +117,7 @@ export function useLoaded<Argument, Value>(
   )
 
   const retry = useCallback(() => {
-    setLoaded({ state: "loading" })
+    setLoaded(loading)
     reload()
   }, [reload])
 
