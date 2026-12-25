@@ -400,6 +400,17 @@ export const en = {
     },
   },
   noLongerAvailable: (name: string) => `${name} (no longer available)`,
+  challengeHints: {
+    title: "Hints",
+    numbered: (number: number) => `Hint ${number}`,
+    cost: (points: number) =>
+      points === 1 ? "costs 1 point" : `costs ${points} points`,
+    notUnlocked: "Not unlocked on CTFd.",
+  },
+  challengeFiles: {
+    title: "Files",
+    onCTFd: "Download them on CTFd.",
+  },
   newCompetition: "New competition",
   editCompetition: "Edit competition",
   competitionName: "Competition name",

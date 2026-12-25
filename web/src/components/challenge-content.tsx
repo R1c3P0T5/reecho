@@ -7,7 +7,9 @@ import { Activity } from "@/components/activity"
 import { ChallengeActions } from "@/components/challenge-actions"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
+import { ChallengeFiles } from "@/components/challenge-files"
 import { ChallengeHeader } from "@/components/challenge-header"
+import { ChallengeHints } from "@/components/challenge-hints"
 import { ChallengeTimeline } from "@/components/challenge-timeline"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
@@ -114,6 +116,12 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                   <p className="text-muted-foreground">{text.noDescription}</p>
                 )}
               </section>
+              {challenge.files.length > 0 && (
+                <ChallengeFiles files={challenge.files} />
+              )}
+              {challenge.hints.length > 0 && (
+                <ChallengeHints hints={challenge.hints} />
+              )}
             </div>
             {isWide && connection}
           </div>
