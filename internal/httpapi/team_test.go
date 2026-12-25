@@ -241,6 +241,9 @@ func (s teamServer) must(t *testing.T, by *http.Cookie, route, body string, resu
 }
 
 // otherTeam returns everything that the captain of the other team sees.
+// The agent of the other team is in use during the test.
+var lastUse = regexp.MustCompile(`"last_used_at":("[^"]*"|null)`)
+
 func (s teamServer) otherTeam(t *testing.T) string {
 	t.Helper()
 	var seen strings.Builder
@@ -260,15 +263,11 @@ func (s teamServer) otherTeam(t *testing.T) string {
 		}
 		seen.WriteString(answer)
 	}
-	return seen.String()
+	return lastUse.ReplaceAllString(seen.String(), "")
 }
 
 func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
-	// The first use shows in the other team.
-	if status, answer := s.callAs(t, request{authorization: s.otherTeamAgent}, s.otherIDs.Replace("GET /teams/{team}"), ""); status != http.StatusOK {
-		t.Fatalf("the agent of the other team got %d %s", status, answer)
-	}
 	otherTeam := s.otherTeam(t)
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1")
 	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag)}`)
