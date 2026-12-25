@@ -9,20 +9,28 @@ import (
 	"io/fs"
 	"net/url"
 	"os"
+	"sync/atomic"
 	"time"
 
-	_ "modernc.org/sqlite"
+	"modernc.org/sqlite"
+	sqlite3 "modernc.org/sqlite/lib"
+
+	"github.com/R1c3P0T5/reecho/internal/log"
 )
 
 const maxReaders = 8
 
-var ErrNotFound = errors.New("not found")
+var (
+	ErrNotFound = errors.New("not found")
+	ErrDiskFull = errors.New("the disk of the server is full and nothing is saved: ask its administrator to free disk space")
+)
 
 // Store writes through one connection, so write transactions run one at a time.
 type Store struct {
 	read     *sql.DB
 	write    *sql.DB
 	watchers watchers
+	isFull   atomic.Bool
 	// Now is the clock, which tests replace.
 	Now func() time.Time
 }
@@ -107,6 +115,21 @@ func (s *Store) Write(ctx context.Context, fn func(*Tx) error) error {
 	})
 	if err == nil {
 		s.watchers.signal(changed)
+	}
+	return s.explainFullDisk(err)
+}
+
+// explainFullDisk logs only the first of the writes that fail, and the first that succeeds again.
+func (s *Store) explainFullDisk(err error) error {
+	failure, isSQLite := errors.AsType[*sqlite.Error](err)
+	switch {
+	case isSQLite && failure.Code() == sqlite3.SQLITE_FULL:
+		if !s.isFull.Swap(true) {
+			log.Error("store", "write database failed, %v", err)
+		}
+		return fmt.Errorf("%w, %w", ErrDiskFull, err)
+	case err == nil && s.isFull.Swap(false):
+		log.OK("store", "database written again after a full disk")
 	}
 	return err
 }

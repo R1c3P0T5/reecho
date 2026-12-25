@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/ctfd/ctfdtest"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -244,6 +245,37 @@ func TestSyncKeepsToTeamQuota(t *testing.T) {
 	s.wantFiles(t, "over the quota", "RSA", "handout.zip 1 12345678", "other.txt 0 quota_exceeded")
 	if left := storedFiles(t, s.Service, filepath.Join(dir, "attachments")); len(left) != 1 {
 		t.Errorf("the directory holds %q, want one file", left)
+	}
+}
+
+func TestFileWaitsForDiskSpace(t *testing.T) {
+	s, _ := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}})
+	var available atomic.Uint64
+	available.Store(1 << 40)
+	s.Service.files.DiskSpace = func(string) (uint64, uint64, error) { return available.Load(), 1 << 40, nil }
+	var downloads atomic.Int32
+	s.ctfd.ServeFile(handoutPath, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if downloads.Add(1) == 1 {
+			available.Store(0)
+		}
+		_, _ = io.WriteString(w, "one")
+	}))
+	s.syncOnSchedule(t)
+	s.wantFiles(t, "without space for the download", "RSA", "handout.zip 0 pending")
+	s.syncOnSchedule(t)
+	if n := downloads.Load(); n != 1 {
+		t.Errorf("a sync without space asked CTFd for %d files", n-1)
+	}
+	if _, _, err := addFile(t, s.Service, s.captain, s.challenge(t, "RSA").ID, model.SourceTeam, "a", "1"); !errors.Is(err, blob.ErrLowSpace) {
+		t.Errorf("an upload without space got %v", err)
+	}
+	// A refusal is no failed download, so the next try does not wait.
+	available.Store(1 << 40)
+	version := s.challenge(t, "RSA").Version
+	s.syncOnSchedule(t)
+	s.wantFiles(t, "with space again", "RSA", "handout.zip 1 one")
+	if after := s.challenge(t, "RSA").Version; after != version {
+		t.Errorf("the late file made version %d of the challenge, after %d", after, version)
 	}
 }
 

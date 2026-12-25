@@ -87,6 +87,32 @@ func TestWriteWaitsForOtherProcess(t *testing.T) {
 	}
 }
 
+func TestWriteReportsFullDisk(t *testing.T) {
+	s, err := Open(t.Context(), filepath.Join(t.TempDir(), "reecho.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	write := func() error {
+		return s.Write(t.Context(), func(tx *Tx) error {
+			return tx.exec("CREATE TABLE filler AS SELECT zeroblob(1000000) AS content")
+		})
+	}
+	// SQLite reports its own limit the way it reports a full disk.
+	if _, err := s.write.ExecContext(t.Context(), "PRAGMA max_page_count = 1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := write(); !errors.Is(err, ErrDiskFull) {
+		t.Errorf("a write to a full disk got %v", err)
+	}
+	if _, err := s.write.ExecContext(t.Context(), "PRAGMA max_page_count = 100000"); err != nil {
+		t.Fatal(err)
+	}
+	if err := write(); err != nil {
+		t.Errorf("a write after the disk was full got %v", err)
+	}
+}
+
 func TestWriteReportsEndedContext(t *testing.T) {
 	s, err := Open(t.Context(), filepath.Join(t.TempDir(), "reecho.db"))
 	if err != nil {

@@ -198,6 +198,11 @@ func (s *Service) downloadFiles(
 	if err != nil || len(wanted) == 0 {
 		return run.downloads, err
 	}
+	if !s.files.HasSpace() {
+		run.ended = true
+		run.leave(wanted)
+		return run.downloads, nil
+	}
 	lastStart := time.Now().Add(policy.startWithin)
 	limited, cancel := context.WithTimeout(ctx, policy.total)
 	defer cancel()
@@ -242,7 +247,7 @@ type downloadRun struct {
 	received, bytes int64
 	failures        int
 	firstFailure    error
-	// ended is set by a failure that no other file can pass.
+	// ended is set by a failure that is about CTFd or the disk and not about the file.
 	ended         bool
 	serverFailure error
 }
@@ -280,6 +285,10 @@ func (r *downloadRun) add(key ctfdFileKey, file fileDownload, failure error) {
 		r.bytes += file.content.Size
 	}
 	if failure == nil {
+		return
+	}
+	if errors.Is(failure, blob.ErrLowSpace) {
+		r.ended = true
 		return
 	}
 	r.failures++
@@ -322,6 +331,8 @@ func (s *Service) downloadFile(
 	}
 	remote, isRemote := errors.AsType[*ctfd.Error](err)
 	switch {
+	case errors.Is(err, blob.ErrLowSpace):
+		return fileDownload{reason: model.NotStoredPending}, err
 	case errors.Is(err, blob.ErrTooLarge), isRemote && remote.Reason == ctfd.TooLarge:
 		return fileDownload{reason: model.NotStoredTooLarge}, err
 	case isRemote && remote.Reason == ctfd.AddressNotAllowed:

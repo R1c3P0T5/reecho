@@ -154,6 +154,9 @@ A file can have 100 MiB, the files of a team 10 GiB together, and the files of a
 An account and its agents can have 8 uploads in progress.
 Content that a team has several times counts once.
 
+While the disk of `attachments` has less than 1 GiB free, or less than 5 % of a disk under 20 GiB, an upload is answered with 507 `disk_space_low`, a CTFd sync leaves its files `pending`, and text is still saved.
+On a full disk, a write is answered with 507 `disk_full`, a login too.
+
 The content is in `attachments` in the data directory, under its SHA-256.
 An attachment whose content is missing there cannot be downloaded.
 The server deletes content after its last attachment is deleted.

@@ -34,6 +34,9 @@ func (h Hash) String() string { return hex.EncodeToString(h[:]) }
 // Store is one directory. A file named by a hash is content, and one with a prefix is temporary.
 type Store struct {
 	dir string
+	// DiskSpace returns the bytes that can still be written to the disk of a directory, and its size. Tests replace it.
+	DiskSpace func(dir string) (available, total uint64, err error)
+	reserve   reserve
 
 	// Deleting a large file takes long, so it happens in the background, one file at a time.
 	removals sync.WaitGroup
@@ -49,7 +52,7 @@ func Open(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return &Store{dir: dir, held: map[Hash]int{}}, nil
+	return &Store{dir: dir, DiskSpace: diskSpace, held: map[Hash]int{}}, nil
 }
 
 // Close waits for the file that is being deleted. RemoveTemporary deletes the others after the next start.
@@ -68,8 +71,17 @@ type Upload struct {
 	holds     bool
 }
 
-// Receive never holds the content in memory. It returns ErrTooLarge for content of more than maxBytes.
+// Receive never holds the content in memory. It returns ErrTooLarge for content of more than maxBytes,
+// and ErrLowSpace when the disk has too little space or the space runs out meanwhile.
 func (s *Store) Receive(content io.Reader, maxBytes int64) (upload *Upload, err error) {
+	if !s.HasSpace() {
+		return nil, ErrLowSpace
+	}
+	upload, err = s.receive(content, maxBytes)
+	return upload, s.reserve.explainFullDisk(err)
+}
+
+func (s *Store) receive(content io.Reader, maxBytes int64) (upload *Upload, err error) {
 	file, err := os.CreateTemp(s.dir, uploadPrefix+"*")
 	if err != nil {
 		return nil, err
@@ -81,7 +93,7 @@ func (s *Store) Receive(content io.Reader, maxBytes int64) (upload *Upload, err 
 	}()
 
 	hash := sha256.New()
-	size, err := io.Copy(io.MultiWriter(file, hash), io.LimitReader(content, maxBytes+1))
+	size, err := io.Copy(io.MultiWriter(&reservingWriter{file, s}, hash), io.LimitReader(content, maxBytes+1))
 	if err != nil {
 		return nil, err
 	}
