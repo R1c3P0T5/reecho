@@ -68,6 +68,9 @@ func (t *Tx) SetChallengeState(challengeID string, state model.ChallengeState, s
 }
 
 func (t *Tx) DeleteChallenge(challengeID string) error {
+	if err := t.releaseContent("h.id = ?", challengeID); err != nil {
+		return err
+	}
 	return t.exec("DELETE FROM challenges WHERE id = ?", challengeID)
 }
 
@@ -84,16 +87,25 @@ func (t *Tx) ClearPreviousCTFdID(competitionID string, ctfdID int64) error {
 		competitionID, ctfdID)
 }
 
-// AddRevision copies the challenge as it is now.
+// AddRevision copies the challenge as it is now, with the current version of each stored file from the organizers.
 func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Actor, at time.Time) error {
 	encoded, err := json.Marshal(changed)
 	if err != nil {
 		return err
 	}
-	return t.exec(`INSERT INTO challenge_revisions
+	err = t.exec(`INSERT INTO challenge_revisions
 		(challenge_id, version, name, category, description, connection, hints, files, changed, user_id, agent_id, system, at)
 		SELECT id, version, name, category, description, connection, hints, files, ?, ?, ?, ?, ? FROM challenges WHERE id = ?`,
 		string(encoded), textOrNull(editor.User.ID), editor.AgentID(), textOrNull(string(editor.System)), at.Unix(), challengeID)
+	if err != nil {
+		return err
+	}
+	return t.exec(`INSERT INTO challenge_revision_files (challenge_id, version, attachment_id, attachment_version)
+		SELECT h.id, h.version, a.id, max(v.version)
+		FROM challenges h
+		JOIN attachments a ON a.challenge_id = h.id AND a.source = 'challenge'
+		JOIN attachment_versions v ON v.attachment_id = a.id
+		WHERE h.id = ? GROUP BY a.id`, challengeID)
 }
 
 // CopyHintsToRevision puts the hints of the challenge into the revision of its version.
@@ -102,12 +114,15 @@ func (t *Tx) CopyHintsToRevision(challengeID string) error {
 		WHERE h.id = ? AND challenge_id = h.id AND challenge_revisions.version = h.version`, challengeID)
 }
 
-// Challenge returns the challenge with all its findings, comments and flags, without the text of the flags.
+// Challenge returns the challenge with all its findings, comments, attachments and flags, without the text of the flags.
 func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error) {
 	if challenge, err = t.ChallengeWithoutFindings(challengeID); err != nil {
 		return challenge, err
 	}
 	if challenge.Findings, err = t.findings(challengeID, everyBody); err != nil {
+		return challenge, err
+	}
+	if challenge.Attachments, err = t.Attachments(challengeID); err != nil {
 		return challenge, err
 	}
 	if challenge.Flags, err = t.Flags(challengeID); err != nil {
