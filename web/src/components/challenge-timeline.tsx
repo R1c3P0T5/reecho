@@ -14,15 +14,15 @@ import { type TimedClaim, timesOfClaim } from "@/timed-claim"
 type Props = {
   competition: BoardCompetition
   challenge: FullChallenge
-  /** Stands where the heading would. */
-  viewChoice: ReactNode
+  /** Names the section, beside the range. */
+  heading: ReactNode
 }
 
 /** When members and their agents worked on a challenge, and when its findings came. */
 export function ChallengeTimeline({
   competition,
   challenge,
-  viewChoice,
+  heading,
 }: Props) {
   const text = useText()
   const headingId = useId()
@@ -55,7 +55,7 @@ export function ChallengeTimeline({
         <h2 id={headingId} className="sr-only">
           {text.timeline}
         </h2>
-        {viewChoice}
+        {heading}
         <TimeRange hours={hours} onChange={setHours} />
       </header>
       <TimeRows

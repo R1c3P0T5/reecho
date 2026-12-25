@@ -46,7 +46,7 @@ export function ChallengeProgress({ competition, challenge }: Props) {
     <ChallengeTimeline
       competition={competition}
       challenge={challenge}
-      viewChoice={viewChoice}
+      heading={viewChoice}
     />
   )
 }
