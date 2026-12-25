@@ -12,12 +12,12 @@ export function OutdatedFindingMark({ finding }: { finding: Finding }) {
   const versions = loaded.state === "loaded" ? loaded.value.versions : []
   const fields = changesAfterFinding(versions, finding)
   return (
-    <strong className="wrap-anywhere font-medium text-foreground">
+    <span className="wrap-anywhere text-foreground">
       <bdi>
         {fields.length > 0
           ? text.challengeVersions.writtenBefore(phrase(fields))
           : text.beforeUpdate}
       </bdi>
-    </strong>
+    </span>
   )
 }
