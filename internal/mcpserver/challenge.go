@@ -162,8 +162,8 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 	shown.Hints, shown.OmittedHints = firstEntries(hintExcerpts(c.Hints), maxHintsBytes, readHintsHint)
 	shown.Files, shown.OmittedFiles = firstEntries(fileNames(c.Files), maxFilesBytes, readFilesHint)
 	shown.Attachments, shown.OmittedAttachments = firstEntries(summarizeAttachments(c.Attachments), maxAttachmentsBytes, readAttachmentsHint)
-	shown.Description = descriptionFrom(c.Description, 0,
-		maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Files)-sizeOf(shown.Attachments))
+	shown.Description = textFrom(c.Description, 0,
+		maxDescriptionBytes-sizeOf(shown.Hints)-sizeOf(shown.Files)-sizeOf(shown.Attachments), readDescriptionHint)
 	shown.Findings, shown.OmittedFindings = latestFindings(actor, c.Findings)
 	shown.Flags, shown.OmittedFlags = latestFlags(newFlags(c.Flags))
 	comments := newComments(actor, c.Comments)
@@ -175,7 +175,7 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 func pageOf(actor service.Actor, c model.Challenge, input getChallengeInput) challengePage {
 	page := challengePage{ID: c.ID, Version: c.Version}
 	if input.DescriptionFrom != nil {
-		page.Description = descriptionFrom(c.Description, *input.DescriptionFrom, maxPageBytes)
+		page.Description = textFrom(c.Description, *input.DescriptionFrom, maxPageBytes, readDescriptionHint)
 	}
 	if input.HintsFrom != nil {
 		page.Hints, page.OmittedHints = entriesFrom(newHints(c.Hints), *input.HintsFrom, maxPageBytes, readHintsHint)
