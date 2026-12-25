@@ -1,5 +1,6 @@
-import { getCompetitions, isGone, type Membership } from "@/api"
+import { getCompetitions, isGone, type Membership, type TeamClaim } from "@/api"
 import { competitionProgressEvents } from "@/competition-events"
+import { MembersNow } from "@/components/members-now"
 import { NewCompetition } from "@/components/new-competition"
 import { PageHeading } from "@/components/page-heading"
 import { RecentActivity } from "@/components/recent-activity"
@@ -7,11 +8,17 @@ import { TeamCompetitionGroups } from "@/components/team-competition-groups"
 import { WhenLoaded } from "@/components/when-loaded"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
+import { useTeamClaims } from "@/hooks/use-team-claims"
 import { useTeamEvents } from "@/hooks/use-team-events"
+
+const noClaims: TeamClaim[] = []
 
 export function TeamOverview({ team }: { team: Membership }) {
   const { loaded, reload, refresh, retry } = useLoaded(getCompetitions, team.id)
   useTeamEvents(team.id, competitionProgressEvents, refresh)
+  const claims = useTeamClaims(team.id)
+  const active =
+    claims.loaded.state === "loaded" ? claims.loaded.value : noClaims
 
   // The user has just left the team, which the next answer about the user tells.
   if (loaded.state === "failed" && isGone(loaded.failure)) return null
@@ -32,11 +39,19 @@ export function TeamOverview({ team }: { team: Membership }) {
             <TeamCompetitionGroups
               team={team}
               competitions={competitions}
+              claims={active}
               onChanged={reload}
             />
           )}
         </WhenLoaded>
-        <RecentActivity team={team} />
+        <div className="flex min-w-0 flex-col gap-8">
+          <MembersNow
+            team={team}
+            claims={claims.loaded}
+            onRetryClaims={claims.retry}
+          />
+          <RecentActivity team={team} />
+        </div>
       </div>
     </>
   )
