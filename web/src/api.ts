@@ -1,3 +1,7 @@
+import {
+  rememberCompetition,
+  rememberCompetitionsOf,
+} from "@/known-competitions"
 import { adjustClock } from "@/server-clock"
 
 // Exceeds the server's 8-second wait before it answers busy.
@@ -773,8 +777,14 @@ export const getTeamEvents = (id: string, since: number) =>
     `/teams/${id}/events?since=${since}&limit=${teamEventsPerPage}`
   )
 
-export const getCompetitions = (teamId: string) =>
-  requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)
+export async function getCompetitions(teamId: string) {
+  const competitions = await requestJson<Competition[]>(
+    "GET",
+    `/teams/${teamId}/competitions`
+  )
+  rememberCompetitionsOf(teamId, competitions)
+  return competitions
+}
 
 export const getCompetition = (id: string) =>
   requestJson<FullCompetition>("GET", `/competitions/${id}`)
@@ -793,8 +803,14 @@ export const updateCompetition = (
 export const deleteCompetition = (id: string) =>
   requestDeletion(`/competitions/${id}`)
 
-export const getBoard = (competitionId: string) =>
-  requestJson<Board>("GET", `/competitions/${competitionId}/board`)
+export async function getBoard(competitionId: string) {
+  const board = await requestJson<Board>(
+    "GET",
+    `/competitions/${competitionId}/board`
+  )
+  rememberCompetition(board.competition)
+  return board
+}
 
 /** Gives the claims that ran after `from`. */
 export const getClaimHistory = (competitionId: string, from: Date) =>

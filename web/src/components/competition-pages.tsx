@@ -37,7 +37,7 @@ export function CompetitionPages({ user }: { user: User }) {
   )
 }
 
-/** Stands in for the page of a challenge that did not tell its competition. */
+/** Stands in for a page whose competition could not be told. */
 function UnknownCompetition({ failure }: { failure: RequestError }) {
   const { reload, isReloading } = usePageReload()
   return (
