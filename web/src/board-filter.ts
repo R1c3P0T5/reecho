@@ -1,6 +1,7 @@
 import type { BoardChallenge } from "@/api"
 import { isSameCategory } from "@/categories"
 import { isUnclaimed } from "@/claims"
+import { hasFlagToCheck } from "@/flags"
 
 export type BoardFilter = {
   text: string
@@ -8,6 +9,8 @@ export type BoardFilter = {
   assignee: string
   /** "true" for only the challenges that nobody works on. */
   unclaimed: string
+  /** "true" for only the challenges with a flag to check. */
+  unsubmitted: string
 }
 
 export const noFilter: BoardFilter = {
@@ -15,6 +18,7 @@ export const noFilter: BoardFilter = {
   category: "",
   assignee: "",
   unclaimed: "",
+  unsubmitted: "",
 }
 
 export const isFiltering = (filter: BoardFilter) =>
@@ -22,7 +26,7 @@ export const isFiltering = (filter: BoardFilter) =>
 
 export function filterChallenges(
   challenges: BoardChallenge[],
-  { text, category, assignee, unclaimed }: BoardFilter,
+  { text, category, assignee, unclaimed, unsubmitted }: BoardFilter,
   now: number
 ) {
   const wanted = text.trim().toLowerCase()
@@ -31,6 +35,7 @@ export function filterChallenges(
       (!category || isSameCategory(challenge.category, category)) &&
       (!assignee || challenge.assignees.includes(assignee)) &&
       (!unclaimed || isUnclaimed(challenge, now)) &&
+      (!unsubmitted || hasFlagToCheck(challenge)) &&
       `${challenge.name}\n${challenge.category}`.toLowerCase().includes(wanted)
   )
 }

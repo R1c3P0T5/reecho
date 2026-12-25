@@ -14,7 +14,7 @@ export function FilterToggle({ label, count, active, onChange }: Props) {
     <Button
       variant="outline"
       aria-pressed={active}
-      className="border-input font-normal aria-pressed:border-foreground aria-pressed:bg-secondary"
+      className="border-input font-normal max-md:flex-1 max-md:basis-2/5 aria-pressed:border-foreground aria-pressed:bg-secondary"
       onClick={() => onChange(!active)}
     >
       {label}

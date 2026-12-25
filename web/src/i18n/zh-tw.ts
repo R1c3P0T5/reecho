@@ -852,6 +852,8 @@ export const zhTW: Text = {
   agentsAtWork: (names) => `Agent：${names}`,
   ownChallenges: "你的題目",
   unclaimed: "無人處理",
+  flagToCheck: "有 flag 待確認",
+  flagsToCheck: (count, age) => `${count} 個 flag 待確認，已等 ${age}`,
   startWork: "開始處理",
   renewWork: (time) => `續期 ${time}`,
   endWork: "結束處理",

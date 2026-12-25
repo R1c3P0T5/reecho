@@ -46,7 +46,7 @@ export function FilterMenu({
               value ? text.labelled(label) + visibleText(chosen) : label
             }
             className={cn(
-              "min-w-0 shrink justify-between border-input font-normal max-md:flex-1",
+              "min-w-0 shrink justify-between border-input font-normal max-md:flex-1 max-md:basis-2/5",
               value && "border-foreground"
             )}
           />

@@ -1,6 +1,6 @@
 import { useRef } from "react"
 
-import type { Challenge } from "@/api"
+import type { BoardChallenge } from "@/api"
 import { type BoardFilter, isFiltering, noFilter } from "@/board-filter"
 import { categoriesOf, knownCategory } from "@/categories"
 import { isUnclaimed } from "@/claims"
@@ -8,12 +8,13 @@ import { BoardSearch } from "@/components/board-search"
 import { FilterMenu } from "@/components/filter-menu"
 import { FilterToggle } from "@/components/filter-toggle"
 import { Button } from "@/components/ui/button"
+import { hasFlagToCheck } from "@/flags"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  challenges: Challenge[]
+  challenges: BoardChallenge[]
   filter: BoardFilter
   onChange: (change: Partial<BoardFilter>) => void
 }
@@ -57,6 +58,12 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
         count={challenges.filter((each) => isUnclaimed(each, now)).length}
         active={filter.unclaimed !== ""}
         onChange={(active) => onChange({ unclaimed: active ? "true" : "" })}
+      />
+      <FilterToggle
+        label={text.flagToCheck}
+        count={challenges.filter(hasFlagToCheck).length}
+        active={filter.unsubmitted !== ""}
+        onChange={(active) => onChange({ unsubmitted: active ? "true" : "" })}
       />
       {isFiltering(filter) && (
         <Button variant="ghost" onClick={clear}>
