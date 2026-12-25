@@ -212,8 +212,11 @@ export const en = {
   role: "Role on this server",
   administrator: "System administrator",
   user: "User",
-  userSettings: "Your settings",
-  appearance: "Appearance",
+  settings: "Settings",
+  settingsGroups: { personal: "Personal", system: "System" },
+  preferences: "Preferences",
+  agentsPage: "Agents",
+  agentsNeedTeam: "Agents need a team.",
   mainNavigation: "Main",
   pageNotFound: {
     title: "Page not found",

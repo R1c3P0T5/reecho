@@ -1,9 +1,10 @@
-import { Outlet } from "react-router"
+import { Outlet, useMatch } from "react-router"
 
 import type { User } from "@/api"
 import { CompetitionNavigation } from "@/components/competition-navigation"
 import { Frame } from "@/components/frame"
 import { MainNavigation } from "@/components/main-navigation"
+import { SettingsNavigation } from "@/components/settings-navigation"
 import { useBoard } from "@/hooks/use-board"
 import { useCompetitions } from "@/hooks/use-competitions-of-teams"
 import { usePageAnswers } from "@/hooks/use-page-answers"
@@ -16,6 +17,7 @@ export function WorkspaceFrame({ user, onLeave }: Props) {
   const { competitionId = "" } = usePageAnswers()
   const board = useBoard(competitionId)
   const competitions = useCompetitions()
+  const isInSettings = useMatch("/settings/*") !== null
   usePageScroll()
   return (
     <Frame
@@ -29,12 +31,10 @@ export function WorkspaceFrame({ user, onLeave }: Props) {
             }
             userId={user.id}
           />
+        ) : isInSettings ? (
+          <SettingsNavigation isAdministrator={user.is_admin} />
         ) : (
-          <MainNavigation
-            teams={user.teams}
-            isAdministrator={user.is_admin}
-            competitions={competitions}
-          />
+          <MainNavigation teams={user.teams} competitions={competitions} />
         )
       }
     >

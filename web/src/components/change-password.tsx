@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router"
 
 import { PasswordForm } from "@/components/password-form"
 import { useText } from "@/i18n/language"
@@ -6,11 +7,11 @@ import { useText } from "@/i18n/language"
 type Props = {
   userName: string
   /** Unset for a user who can have no agent tokens. */
-  agentListId?: string
+  agentListPath?: string
   onChanged: () => void
 }
 
-export function ChangePassword({ userName, agentListId, onChanged }: Props) {
+export function ChangePassword({ userName, agentListPath, onChanged }: Props) {
   const text = useText()
   const [changed, setChanged] = useState(false)
   return (
@@ -21,15 +22,15 @@ export function ChangePassword({ userName, agentListId, onChanged }: Props) {
       <div>
         <h2 className="font-medium">{text.password}</h2>
         <p className="text-muted-foreground">{text.passwordChangeEffect}</p>
-        {agentListId && (
+        {agentListPath && (
           <p className="text-pretty text-muted-foreground">
             {text.agentTokensKept}{" "}
-            <a
-              href={`#${agentListId}`}
+            <Link
+              to={agentListPath}
               className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {text.reviewAgentTokens}
-            </a>
+            </Link>
           </p>
         )}
       </div>

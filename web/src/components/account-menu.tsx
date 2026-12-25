@@ -17,8 +17,8 @@ export function AccountMenu({ user, onLogOut }: Props) {
       label={user.name}
       aria-label={text.accountOf(visibleText(user.name))}
     >
-      <DropdownMenuItem render={<Link to="/settings" />}>
-        {text.userSettings}
+      <DropdownMenuItem render={<Link to="/settings/account" />}>
+        {text.settings}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onLogOut}>{text.logOut}</DropdownMenuItem>
     </SidebarMenu>
