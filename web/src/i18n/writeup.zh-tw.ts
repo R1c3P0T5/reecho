@@ -34,4 +34,17 @@ export const writeupZhTW: typeof writeupEn = {
   restoring: "還原中…",
   notRestored: "期間出現了新版本，因此沒有還原。看過新版本後再還原。",
   notCopied: "無法複製。原文已在下方選取，請手動複製。",
+  list: {
+    title: "Writeup",
+    download: "下載 zip",
+    filters: {
+      solved_missing: "已解出、未撰寫",
+      clients_only: "僅 client 寫過",
+    },
+    statuses: {
+      missing: "未撰寫",
+      clients_only: "僅 client 寫過",
+      edited: "隊員編輯過",
+    },
+  },
 }

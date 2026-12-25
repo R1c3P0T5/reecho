@@ -1078,6 +1078,9 @@ export async function getAttachmentText(id: string, version: number) {
   throw new RequestError(422, "not_text")
 }
 
+export const writeupArchiveAddress = (competitionId: string) =>
+  `/api/v1/competitions/${competitionId}/writeups/archive`
+
 /** Gives the current writeup, or what an earlier `version` of it was. */
 export const getWriteup = (challengeId: string, version?: number) =>
   requestJson<Writeup>(

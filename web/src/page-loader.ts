@@ -70,6 +70,7 @@ const requestsByPath: Record<string, PageRequests> = {
     if (team) await page.request(loadTeamActivity, team.id)
   },
   "/competitions/:competition": requestCompetition,
+  "/competitions/:competition/writeups": requestCompetition,
   "/competitions/:competition/dashboard": async (page, id, user) => {
     const competition = await requestCompetition(page, id)
     if (competition) await requestDashboard(page, competition, user)
