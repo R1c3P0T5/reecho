@@ -703,7 +703,6 @@ export const en = {
   links: "Links",
   website: "Website",
   competitionDescription: "Rules and notes",
-  formatAndFlags: "Format and flags",
   unspecifiedFormat: "Not specified",
   flagFormatHint: "Such as flag{...}. Do not enter a real flag.",
   moreLinks: "More links",

@@ -1,7 +1,3 @@
-import { PencilIcon } from "lucide-react"
-import { useEffect, useState } from "react"
-import { useLocation, useNavigate } from "react-router"
-
 import {
   type CompetitionInformation,
   type FullCompetition,
@@ -10,12 +6,10 @@ import {
 import { competitionLabels, competitionValue } from "@/competition-fields"
 import { CompetitionConflict } from "@/components/competition-conflict"
 import { CompetitionInformationForm } from "@/components/competition-information-form"
-import { FormDialog } from "@/components/form-dialog"
-import { Button } from "@/components/ui/button"
 import { competitionFields, namesOf } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
 import { enteredFields } from "@/hooks/use-late-failure"
-import { useLanguage, useText } from "@/i18n/language"
+import { useLanguage } from "@/i18n/language"
 
 type Props = {
   competition: FullCompetition
@@ -23,47 +17,11 @@ type Props = {
     base: FullCompetition,
     changes: Partial<CompetitionInformation>
   ) => Promise<void>
+  onDone: () => void
 }
 
-export function EditCompetition(edit: Props) {
-  const text = useText()
-  const [open, setOpen] = useOpenFromLink()
-  return (
-    <>
-      <Button
-        variant="outline"
-        className="border-input"
-        onClick={() => setOpen(true)}
-      >
-        <PencilIcon data-icon="inline-start" />
-        {text.edit}
-      </Button>
-      <FormDialog
-        title={text.editCompetition}
-        open={open}
-        onOpenChange={setOpen}
-        className="sm:max-w-2xl"
-      >
-        <Edit {...edit} onDone={() => setOpen(false)} />
-      </FormDialog>
-    </>
-  )
-}
-
-/** Opens the dialog for a link that asks for it, but not again after a reload. */
-function useOpenFromLink() {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const isAsked = location.state?.editing === true
-  const [open, setOpen] = useState(isAsked)
-  useEffect(() => {
-    if (isAsked) navigate(location, { replace: true, state: null })
-  }, [isAsked, location, navigate])
-  return [open, setOpen] as const
-}
-
-/** Starts anew each time the dialog opens. */
-function Edit({ competition, onSave, onDone }: Props & { onDone: () => void }) {
+/** Starts anew each time the edit begins. */
+export function EditCompetition({ competition, onSave, onDone }: Props) {
   const { language } = useLanguage()
   const { base, details, conflict, save } = useEdit<
     CompetitionInformation,

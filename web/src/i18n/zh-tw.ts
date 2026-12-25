@@ -638,7 +638,6 @@ export const zhTW: Text = {
   links: "連結",
   website: "官方網站",
   competitionDescription: "規則與備註",
-  formatAndFlags: "賽制與 flag",
   unspecifiedFormat: "未填寫",
   flagFormatHint: "例如 flag{...}，請不要填入真正的 flag。",
   moreLinks: "其他連結",

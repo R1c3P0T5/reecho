@@ -1,4 +1,7 @@
 import { cn } from "cn"
+import { PencilIcon } from "lucide-react"
+import { useEffect, useId, useState } from "react"
+import { useLocation, useNavigate } from "react-router"
 
 import type { FullCompetition } from "@/api"
 import { changesCompetition } from "@/board-events"
@@ -6,11 +9,13 @@ import { CompetitionFacts, hasFacts } from "@/components/competition-facts"
 import { CompetitionLinks, hasLinks } from "@/components/competition-links"
 import { EditCompetition } from "@/components/edit-competition"
 import { FlagFormat } from "@/components/flag-format"
+import { InPlaceForm } from "@/components/in-place-form"
 import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { TitledSection } from "@/components/titled-section"
+import { Button } from "@/components/ui/button"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { CompetitionInformationControl } from "@/hooks/use-competition-information"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
@@ -34,6 +39,8 @@ export function CompetitionInformationContent({ competition, control }: Props) {
   const { name, flag_format, description } = competition
   const facts = hasFacts(competition)
   const links = hasLinks(competition)
+  const [isEditing, setIsEditing] = useEditingFromLink()
+  const editId = useId()
   const isSplit = Boolean(description) && (facts || links)
   return (
     <PageContent>
@@ -48,43 +55,86 @@ export function CompetitionInformationContent({ competition, control }: Props) {
       <header className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <PageHeading>{text.competitionInformation}</PageHeading>
-          <p className="wrap-anywhere text-muted-foreground">
-            <UntrustedText>{name}</UntrustedText>
-          </p>
+          {!isEditing && (
+            <p className="wrap-anywhere text-muted-foreground">
+              <UntrustedText>{name}</UntrustedText>
+            </p>
+          )}
         </div>
-        <fieldset disabled={isDeleted}>
-          <EditCompetition competition={competition} onSave={control.edit} />
-        </fieldset>
+        {!isEditing && (
+          <fieldset disabled={isDeleted}>
+            <Button
+              id={editId}
+              variant="outline"
+              className="border-input"
+              onClick={() => setIsEditing(true)}
+            >
+              <PencilIcon data-icon="inline-start" />
+              {text.edit}
+            </Button>
+          </fieldset>
+        )}
       </header>
-      <div
-        className={isSplit ? "page-split xl:grid-rows-[auto_1fr]" : "page-main"}
-      >
-        {flag_format && <FlagFormat format={flag_format} />}
-        {(facts || links) && (
-          <div
-            className={cn(
-              "flex min-w-0 flex-col gap-8",
-              isSplit && "xl:col-start-2 xl:row-span-2 xl:row-start-1"
-            )}
-          >
-            {facts && <CompetitionFacts competition={competition} />}
-            {links && <CompetitionLinks competition={competition} />}
-          </div>
-        )}
-        {/* Last, because it can be long. */}
-        {description && (
-          <TitledSection title={text.competitionDescription}>
-            <div className="pt-3">
-              <Markdown headingsBelow={2}>{description}</Markdown>
+      {isEditing ? (
+        <InPlaceForm
+          label={text.editCompetition}
+          onClose={() => setIsEditing(false)}
+          elementToFocus={() => document.getElementById(editId)}
+          className="max-w-2xl xl:max-w-none"
+        >
+          <EditCompetition
+            competition={competition}
+            onSave={control.edit}
+            onDone={() => setIsEditing(false)}
+          />
+        </InPlaceForm>
+      ) : (
+        <div
+          className={
+            isSplit ? "page-split xl:grid-rows-[auto_1fr]" : "page-main"
+          }
+        >
+          {flag_format && <FlagFormat format={flag_format} />}
+          {(facts || links) && (
+            <div
+              className={cn(
+                "flex min-w-0 flex-col gap-8",
+                isSplit && "xl:col-start-2 xl:row-span-2 xl:row-start-1"
+              )}
+            >
+              {facts && <CompetitionFacts competition={competition} />}
+              {links && <CompetitionLinks competition={competition} />}
             </div>
-          </TitledSection>
-        )}
-        {!flag_format && !facts && !links && !description && (
-          <p className="text-muted-foreground">
-            {text.noCompetitionInformation}
-          </p>
-        )}
-      </div>
+          )}
+          {/* Last, because it can be long. */}
+          {description && (
+            <TitledSection title={text.competitionDescription}>
+              <div className="pt-3">
+                <Markdown headingsBelow={2}>{description}</Markdown>
+              </div>
+            </TitledSection>
+          )}
+          {!flag_format && !facts && !links && !description && (
+            <p className="text-muted-foreground">
+              {text.noCompetitionInformation}
+            </p>
+          )}
+        </div>
+      )}
     </PageContent>
   )
+}
+
+/** Starts the edit for a link that asks for it, but not again after a reload. */
+function useEditingFromLink() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const isAsked = location.state?.editing === true
+  const [isEditing, setIsEditing] = useState(isAsked)
+  useEffect(() => {
+    if (!isAsked) return
+    setIsEditing(true)
+    navigate(location, { replace: true, state: null })
+  }, [isAsked, location, navigate])
+  return [isEditing, setIsEditing] as const
 }
