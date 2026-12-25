@@ -205,6 +205,8 @@ export type TeamEvent = {
     from?: Role | null
     to?: Role | null
     change?: string
+    /** The name of a CTFd account. */
+    account?: string
     /** The ID of the owner of a revoked token. */
     owner?: string
     /** A file that was permanently deleted after the time to restore it. */
@@ -587,6 +589,9 @@ export type ChallengeDetails = {
 /** Whose claim ended last. */
 export type LastWorker = { actor: Actor; ended_at: string }
 
+/** Has no ID when it is not a member of the team. */
+export type Solver = { id?: string; name: string }
+
 export type BoardChallenge = Challenge & {
   /** Null while a claim is active or when there never was one. */
   last_worker: LastWorker | null
@@ -597,6 +602,10 @@ export type BoardChallenge = Challenge & {
   writeup: WriteupState | null
   /** Null for nobody, and before the challenge is solved. */
   writeup_author: WriteupAuthor | null
+  /** Null before the challenge is solved and when nobody is known. */
+  solver: Solver | null
+  /** Null also when a sync found the challenge solved and CTFd gave no time. */
+  solved_at: string | null
   /** IDs of members whose last claim here, own or of a client, expired. */
   expired_claimants: string[]
 }
@@ -811,6 +820,19 @@ export type CTFdOverview = {
   /** The server can neither store a credential nor sync. */
   server_key_missing: boolean
   name_conflicts: NameConflict[]
+  /** Those that solved something, by name. */
+  accounts: CTFdAccount[]
+}
+
+/** A user on CTFd. */
+export type CTFdAccount = {
+  id: number
+  name: string
+  solves: number
+  /** Null while the account belongs to nobody. */
+  member: { id: string; name: string } | null
+  /** A captain has chosen the member, which no match by name replaces. */
+  is_chosen: boolean
 }
 
 /** A challenge of the team that has the name of challenges from CTFd. */
@@ -1231,6 +1253,26 @@ export async function syncCTFd(competitionId: string) {
     syncTimeoutMs
   )
   return result
+}
+
+const accountMemberPath = (competitionId: string, accountId: number) =>
+  `/competitions/${competitionId}/ctfd/accounts/${accountId}/member`
+
+export const chooseCTFdAccountMember = async (
+  competitionId: string,
+  accountId: number,
+  userId: string
+) => {
+  await request("PUT", accountMemberPath(competitionId, accountId), {
+    user: userId,
+  })
+}
+
+export const resetCTFdAccountMember = async (
+  competitionId: string,
+  accountId: number
+) => {
+  await request("DELETE", accountMemberPath(competitionId, accountId))
 }
 
 /** Replaces the challenge that a sync added by one of the team. */

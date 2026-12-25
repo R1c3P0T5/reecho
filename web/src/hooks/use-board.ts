@@ -27,11 +27,11 @@ import { sessionUser } from "@/session-user"
 export const loadBoard = (competitionId: string) =>
   competitionId ? getBoard(competitionId) : new Promise<never>(() => {})
 
-/** The answer of a change does not tell the writeup author, which only a board does. */
-const keepingAuthor = (
-  shown: BoardChallenge,
+/** The answer of a change does not tell the solver or the writeup author, which only a board does. */
+const keepingBoardOnly = (
+  { writeup_author, solver, solved_at }: BoardChallenge,
   changed: BoardChallenge
-): BoardChallenge => ({ ...changed, writeup_author: shown.writeup_author })
+): BoardChallenge => ({ ...changed, writeup_author, solver, solved_at })
 
 /** An empty ID stands for no competition. */
 export function useBoard(competitionId: string) {
@@ -72,7 +72,11 @@ export function useBoard(competitionId: string) {
 
   /** Takes over the answer of a change on the page of the challenge. */
   async function replace(changed: BoardChallenge) {
-    await changeChallenge(changed.id, Promise.resolve(changed), keepingAuthor)
+    await changeChallenge(
+      changed.id,
+      Promise.resolve(changed),
+      keepingBoardOnly
+    )
   }
 
   const changeWriteupAuthor = (
@@ -111,7 +115,7 @@ export function useBoard(competitionId: string) {
         if (user) markStateSeen(user.id, moved)
         return forBoard(moved)
       })
-      await changeChallenge(id, answer, keepingAuthor)
+      await changeChallenge(id, answer, keepingBoardOnly)
     } finally {
       setMoving((all) => all.filter((each) => each !== expected))
     }

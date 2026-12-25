@@ -6,6 +6,7 @@ import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { ServerKeyMissing } from "@/components/server-key-missing"
+import { SolverAccounts } from "@/components/solver-accounts"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useCompetition } from "@/hooks/use-competition"
 import { useCTFdOverview } from "@/hooks/use-ctfd-overview"
@@ -34,7 +35,7 @@ export function CTFdConnection() {
       {failure && <RefreshFailure failure={failure} onRetry={refreshAll} />}
       <div id={ctfdStateId} tabIndex={-1} className="outline-none">
         <WhenLoaded loaded={loaded} onRetry={retry}>
-          {({ source, server_key_missing, name_conflicts }) =>
+          {({ source, server_key_missing, name_conflicts, accounts }) =>
             source ? (
               <div className="page-split">
                 <div className="flex min-w-0 flex-col gap-8">
@@ -51,6 +52,12 @@ export function CTFdConnection() {
                     conflicts={name_conflicts}
                     challenges={board.challenges}
                     onLinked={refreshAll}
+                  />
+                  <SolverAccounts
+                    competitionId={competition.id}
+                    accounts={accounts}
+                    isCaptain={isCaptain}
+                    onChanged={refreshAll}
                   />
                 </div>
                 <CTFdAccount

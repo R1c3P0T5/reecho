@@ -546,6 +546,17 @@ export const en = {
       submit: "Check and connect",
       submitting: "Checking",
     },
+    accounts: {
+      title: "CTFd accounts",
+      unassigned:
+        "Solves of an account without a member are shown with the name of the account.",
+      solves: (count: number) => (count === 1 ? "1 solve" : `${count} solves`),
+      noMember: "No member",
+      chooseMember: "Choose a member",
+      byName: "Match by name",
+      memberOf: (account: string) => `Member of ${account}`,
+      notChanged: "Member not changed.",
+    },
     nameConflicts: {
       title: "Name conflicts",
       reason:
@@ -706,6 +717,10 @@ export const en = {
         "{actor} changed the CTFd connection of {competition}",
       ctfdDisconnected: "{actor} removed the CTFd connection of {competition}",
       ctfdSyncRequested: "{actor} requested a CTFd sync of {competition}",
+      ctfdAccountMember:
+        "{actor} assigned the CTFd account {account} of {competition} to {member}",
+      ctfdAccountNoMember:
+        "{actor} removed the member of the CTFd account {account} of {competition}",
       unknown: "{actor} made an unrecognized change",
     },
     changed: (fields: string) => `. Changed: ${fields}`,

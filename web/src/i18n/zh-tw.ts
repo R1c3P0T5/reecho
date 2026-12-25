@@ -499,6 +499,16 @@ export const zhTW: Text = {
       submit: "檢查並連接",
       submitting: "檢查中",
     },
+    accounts: {
+      title: "CTFd 帳號",
+      unassigned: "未指定成員的帳號，解題人顯示為帳號名稱。",
+      solves: (count) => `解出 ${count} 題`,
+      noMember: "未指定成員",
+      chooseMember: "指定成員",
+      byName: "依帳號名稱對應",
+      memberOf: (account) => `${account} 的成員`,
+      notChanged: "成員未變更。",
+    },
     nameConflicts: {
       title: "同名題目",
       reason:
@@ -644,6 +654,10 @@ export const zhTW: Text = {
       ctfdConnectionChanged: "{actor} 變更了 {competition} 的 CTFd 連線",
       ctfdDisconnected: "{actor} 移除了 {competition} 的 CTFd 連線",
       ctfdSyncRequested: "{actor} 要求 {competition} 與 CTFd 同步",
+      ctfdAccountMember:
+        "{actor} 將 {competition} 的 CTFd 帳號 {account} 指定給 {member}",
+      ctfdAccountNoMember:
+        "{actor} 取消了 {competition} 的 CTFd 帳號 {account} 的成員",
       unknown: "{actor} 進行了無法辨識的變更",
     },
     changed: (fields) => `。變更的欄位：${fields}`,

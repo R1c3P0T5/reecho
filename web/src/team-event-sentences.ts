@@ -88,6 +88,16 @@ export function describeTeamEvent(
         sentences: [ctfdSourceChanges[data.change ?? ""] ?? "unknown"],
         names: { ...names, competition: competitions.get(competition ?? "") },
       }
+    case "ctfd_account_changed":
+      return {
+        sentences: [data.user ? "ctfdAccountMember" : "ctfdAccountNoMember"],
+        names: {
+          ...names,
+          competition: competitions.get(competition ?? ""),
+          account: data.account,
+          member: users.get(data.user ?? ""),
+        },
+      }
     case "ctfd_sync_requested":
       return {
         sentences: ["ctfdSyncRequested"],
