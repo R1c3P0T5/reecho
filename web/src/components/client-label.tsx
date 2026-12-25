@@ -1,4 +1,4 @@
-import { BotIcon } from "lucide-react"
+import { SquareTerminalIcon } from "lucide-react"
 
 import { ActorLabel } from "@/components/actor-label"
 
@@ -8,7 +8,7 @@ export function ClientLabel({ name }: { name: string }) {
     <>
       <span className="absolute inset-y-0 left-(--branch-left) border-input border-l group-last/client:hidden" />
       <span className="absolute top-0 left-(--branch-left) h-4 w-2 rounded-bl-sm border-input border-b border-l" />
-      <ActorLabel Icon={BotIcon} name={name} />
+      <ActorLabel Icon={SquareTerminalIcon} name={name} />
     </>
   )
 }

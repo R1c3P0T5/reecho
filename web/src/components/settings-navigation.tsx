@@ -1,5 +1,5 @@
 import {
-  BotIcon,
+  KeyRoundIcon,
   ScrollTextIcon,
   SlidersHorizontalIcon,
   TrophyIcon,
@@ -44,7 +44,7 @@ export function SettingsNavigation({
         </li>
         <li>
           <SidebarItem
-            Icon={BotIcon}
+            Icon={KeyRoundIcon}
             label={text.apiTokensPage}
             render={<NavLink to="/settings/tokens" />}
           />

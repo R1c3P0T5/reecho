@@ -70,7 +70,7 @@ export const attachmentsEn = {
     file_too_large: `The file is larger than ${fileLimit}.`,
     quota_exceeded: `No storage left: the files of a team can take ${teamLimit} together.`,
     too_many_attachment_versions: `This challenge holds as many file versions as it can, ${maxAttachmentVersions}.`,
-    too_many_uploads: `Your account has ${maxUploadsOfUser} uploads in progress already, in other tabs or through agents. Try again when one ends.`,
+    too_many_uploads: `Your account has ${maxUploadsOfUser} uploads in progress already, in other tabs or through clients. Try again when one ends.`,
     invalid_attachment_name: `Reecho cannot store this file name. Use 1 to ${maxAttachmentNameLength} characters, without slashes, backslashes, line breaks or control characters.`,
     request_timeout: "The upload stalled or took over an hour. Try again.",
     bad_request: "The upload arrived incomplete. Try again.",

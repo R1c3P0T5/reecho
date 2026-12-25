@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { BotIcon, UserIcon } from "lucide-react"
+import { SquareTerminalIcon, UserIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 import { Link, useLocation } from "react-router"
 
@@ -149,6 +149,6 @@ function CardContent({
 }
 
 function WorkerIcon({ claim }: { claim: Claim }) {
-  const Icon = claim.actor.client ? BotIcon : UserIcon
+  const Icon = claim.actor.client ? SquareTerminalIcon : UserIcon
   return <Icon className="size-3.5 shrink-0" aria-hidden="true" />
 }

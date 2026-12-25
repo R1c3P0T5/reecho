@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { BotIcon } from "lucide-react"
+import { SquareTerminalIcon } from "lucide-react"
 
 import { claimPopover } from "@/components/claim-popover"
 import { claimTooltip } from "@/components/claim-tooltip"
@@ -112,7 +112,7 @@ export function ClaimBlock({
           }}
         >
           {clientName && (
-            <BotIcon
+            <SquareTerminalIcon
               className="mt-1.25 size-3.5 shrink-0 text-muted-foreground"
               aria-hidden="true"
             />

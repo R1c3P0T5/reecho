@@ -63,7 +63,7 @@ export const zhTW: Text = {
     version_conflict:
       "已有其他人變更過內容。請複製要保留的文字，關閉後再重新開啟。",
     invalid_token_expiry: "Token 的到期時間必須晚於現在。",
-    token_limit_reached: `你在這個團隊中已有 ${maxApiTokensOfMember} 個有效的 agent token，請先撤銷一個。`,
+    token_limit_reached: `你在這個團隊中已有 ${maxApiTokensOfMember} 個有效的 API token，請先撤銷一個。`,
     competition_not_found: "團隊中已沒有這場比賽。",
     invalid_team_size: "請輸入 1 到 10000 的整數。",
     invalid_weight: "請輸入 0 到 100 的數字，最多兩位小數。",
@@ -184,8 +184,8 @@ export const zhTW: Text = {
     "你用這個名稱登入。變更後，你做過的事都會顯示新名稱，其他人可以使用舊名稱。",
   changePassword: "變更密碼",
   passwordChangeEffect: "變更後，其他地方的登入將會失效。",
-  apiTokensKept: "Agent token 仍然有效。",
-  reviewApiTokens: "查看 agent token",
+  apiTokensKept: "API token 仍然有效。",
+  reviewApiTokens: "查看 API token",
   passwordChanged: "密碼已變更，其他地方的登入已失效。",
   close: "關閉",
   menu: "選單",
@@ -198,8 +198,8 @@ export const zhTW: Text = {
   settings: "設定",
   settingsGroups: { personal: "個人", system: "系統" },
   preferences: "偏好設定",
-  apiTokensPage: "Agent",
-  apiTokensNeedTeam: "需要加入團隊才能使用 agent。",
+  apiTokensPage: "API token",
+  apiTokensNeedTeam: "需要加入團隊才能使用 API token。",
   mainNavigation: "主要導覽",
   pageNotFound: {
     title: "找不到頁面",
@@ -458,7 +458,7 @@ export const zhTW: Text = {
     title: "團隊動態",
     link: "動態",
     detail:
-      "團隊、成員、邀請、agent token 與比賽的變更，成員與比賽以現在的名稱顯示。不包含題目的動態。",
+      "團隊、成員、邀請、API token 與比賽的變更，成員與比賽以現在的名稱顯示。不包含題目的動態。",
     formerMember: "前成員",
     sentences: {
       teamCreated: "{actor} 建立了團隊 {to}",
@@ -478,9 +478,9 @@ export const zhTW: Text = {
       unnamedInviteAdded: "{actor} 建立了一個未命名的邀請",
       inviteDeleted: "{actor} 刪除了邀請 {invite}",
       unnamedInviteDeleted: "{actor} 刪除了一個未命名的邀請",
-      tokenAdded: "{actor} 建立了 agent token {token}",
-      tokenRevoked: "{actor} 撤銷了自己的 agent token {token}",
-      otherTokenRevoked: "{actor} 撤銷了 {member} 的 agent token {token}",
+      tokenAdded: "{actor} 建立了 API token {token}",
+      tokenRevoked: "{actor} 撤銷了自己的 API token {token}",
+      otherTokenRevoked: "{actor} 撤銷了 {member} 的 API token {token}",
       competitionAdded: "{actor} 新增了比賽 {competition}",
       competitionEdited: "{actor} 編輯了比賽 {competition}",
       competitionRenamed: "{actor} 把比賽名稱從 {from} 改為 {to}",
@@ -565,16 +565,18 @@ export const zhTW: Text = {
     title: "刪除這個邀請？",
     consequence: "連結會失效，已加入的成員不受影響。",
   },
-  apiTokens: "Agent token",
-  noOwnApiTokens:
-    "還沒有 agent token。每個 agent 用自己的 token，在一個團隊中代表你工作。",
+  apiTokens: "API token",
+  ownApiTokens: "你的 token",
+  apiTokensPurpose:
+    "腳本與 Claude Code 等 AI agent 用 API token 讀取並更新一個團隊的題目。",
+  noOwnApiTokens: "還沒有 API token。",
   teamApiTokensHint:
-    "成員的 AI agent 用這些 token 在這個團隊中工作。每個成員在自己的設定中建立。",
-  noTeamApiTokens: "還沒有成員為這個團隊建立 agent token。",
+    "腳本與 Claude Code 等 AI agent 用這些 token 讀取並更新這個團隊的題目。每個成員在自己的設定中建立。",
+  noTeamApiTokens: "還沒有成員為這個團隊建立 API token。",
   tokenOwner: (owner) => `擁有者：${owner}`,
-  newApiToken: "新增 agent token",
-  tokenName: "Agent 名稱",
-  tokenNameMissing: "請輸入 agent 名稱。",
+  newApiToken: "新增 API token",
+  tokenName: "Token 名稱",
+  tokenNameMissing: "請輸入 token 名稱。",
   team: "團隊",
   tokenCompetition: "比賽",
   loadingCompetitions: "正在載入比賽，載入前 token 適用於所有比賽。",
@@ -591,10 +593,10 @@ export const zhTW: Text = {
   neverUsed: "從未使用",
   created: "建立時間",
   tokenCreated: {
-    title: "Agent token 已建立",
+    title: "API token 已建立",
     detail:
       "請現在複製 token，之後無法再次顯示。拿到 token 的人都能在團隊中以你的名義行動。",
-    token: "Agent token",
+    token: "API token",
   },
   mcpConfiguration: {
     title: "MCP 設定",
@@ -603,9 +605,9 @@ export const zhTW: Text = {
   revoke: "撤銷",
   revoking: "撤銷中",
   revokeApiToken: {
-    title: "撤銷這個 agent token？",
+    title: "撤銷這個 API token？",
     consequence:
-      "這個 agent 會立即失去存取權，它進行中的處理也會結束。它寫過的內容會保留。",
+      "這個 client 會立即失去存取權，它進行中的處理也會結束。它寫過的內容會保留。",
   },
   accountNameHint: "1 到 32 個英文字母、數字、句點、連字號或底線。",
   invitation: {
@@ -949,7 +951,7 @@ export const zhTW: Text = {
   workingNow: "正在處理",
   moreWorking: (count) => `另有 ${count} 人正在處理`,
   stuckFor: (age) => `卡住 ${age}`,
-  clientsAtWork: (names) => `Agent：${names}`,
+  clientsAtWork: (names) => `Client：${names}`,
   ownChallenges: "你的題目",
   unclaimed: "無人處理",
   flagToCheck: "有 flag 待確認",
@@ -1064,7 +1066,7 @@ export const zhTW: Text = {
     tooLong: (bytes, maxBytes) =>
       `內容太長：${bytes.toLocaleString("zh-TW")} 位元組，上限 ${maxBytes.toLocaleString("zh-TW")}。`,
   },
-  clientOf: (client, owner) => `${owner} 的 agent ${client}`,
+  clientOf: (client, owner) => `${owner} 的 client ${client}`,
   timeRows: {
     now: (clock) => `現在 ${clock}`,
     end: (clock) => `結束 ${clock}`,
@@ -1076,8 +1078,8 @@ export const zhTW: Text = {
     endedClaim: (start, length) => `${start} 開始，共 ${length}`,
     workDetails: "處理詳情",
     openChallenge: "開啟題目",
-    client: (client) => `Agent ${client}`,
-    clientsOf: (owner, count) => `${owner} 的 ${count} 個 agent`,
+    client: (client) => `Client ${client}`,
+    clientsOf: (owner, count) => `${owner} 的 ${count} 個 client`,
   },
   dashboard: {
     title: "Dashboard",
@@ -1096,7 +1098,7 @@ export const zhTW: Text = {
     unclaimedFor: "無人處理已",
     noUnclaimed: "沒有無人處理的題目。",
     workingMembers: (working, members) => `${members} 人中 ${working} 人處理中`,
-    workingClients: (count) => `${count} 個 agent 處理中`,
+    workingClients: (count) => `${count} 個 client 處理中`,
     workTimeline: "分工時間軸",
     idle: (age) => `閒置 ${age}`,
     noActivity: "尚無動態",
