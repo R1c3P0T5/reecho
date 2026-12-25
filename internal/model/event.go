@@ -34,6 +34,7 @@ const (
 	EventCTFdSourceChanged  EventType = "ctfd_source_changed"
 	EventCTFdSyncRequested  EventType = "ctfd_sync_requested"
 	EventChallengeLinked    EventType = "challenge_linked"
+	EventChallengeUnlinked  EventType = "challenge_unlinked"
 	EventHintsUnlocked      EventType = "hints_unlocked"
 	EventPointsChanged      EventType = "points_changed"
 )

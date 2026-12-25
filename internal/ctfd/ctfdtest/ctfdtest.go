@@ -34,8 +34,10 @@ type Challenge struct {
 	Solved      bool
 	// Locked lists the challenge as CTFd does before its prerequisites are solved.
 	Locked bool
-	Files  []string
-	Hints  []Hint
+	// Previewed lists a locked challenge with its name, category and value.
+	Previewed bool
+	Files     []string
+	Hints     []Hint
 }
 
 type Hint struct {
@@ -194,6 +196,9 @@ func (s *Server) list(w http.ResponseWriter, r *http.Request) {
 			item = map[string]any{
 				"id": c.ID, "type": "hidden", "name": "???", "value": 0, "solves": nil,
 				"solved_by_me": false, "category": "???", "tags": []any{}, "template": "", "script": "",
+			}
+			if c.Previewed {
+				item["name"], item["value"], item["category"] = c.Name, c.Value, c.Category
 			}
 		}
 		listed = append(listed, item)

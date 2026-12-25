@@ -222,6 +222,133 @@ func TestRelockedChallengeKeepsItsFields(t *testing.T) {
 	}
 }
 
+// CTFd on SQLite gives the ID of the newest deleted challenge to the next one.
+func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
+	old := ctfdtest.Challenge{ID: 5, Name: "Old", Value: 100, Description: "Read the heap.", Solved: true}
+	locked := old
+	locked.Locked, locked.Solved = true, false
+	other := ctfdtest.Challenge{ID: 5, Name: "Other", Value: 100, Description: "Read the stack.", Files: []string{"/files/9f/stack"}}
+	for between, onCTFd := range map[string][]ctfdtest.Challenge{
+		"no sync": nil, "missing": {{ID: 1, Name: "First"}}, "locked": {locked},
+	} {
+		s := newSyncedTeam(t, old)
+		s.sync(t)
+		id := s.challenge(t, "Old").ID
+		if err := s.Assign(t.Context(), s.captain, id, s.captain.user.ID); err != nil {
+			t.Fatal(err)
+		}
+		if onCTFd != nil {
+			s.ctfd.SetChallenges(onCTFd...)
+			s.sync(t)
+		}
+		s.ctfd.SetChallenges(other)
+		seq := s.lastSeq(t)
+		s.sync(t)
+
+		added := s.challenge(t, "Other")
+		if added.ID == id || len(added.Assignees) != 0 || added.State != model.StateOpen || added.CTFdID == nil || *added.CTFdID != 5 {
+			t.Errorf("%s: the other challenge is %+v", between, added)
+		}
+		kept := s.challenge(t, "Old")
+		if kept.ID != id || kept.ManagedBy != model.ManagedByTeam || kept.Description != "Read the heap." || len(kept.Assignees) != 1 {
+			t.Errorf("%s: the replaced challenge is %+v", between, kept)
+		}
+		if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_unlinked by ctfd") {
+			t.Errorf("%s: the events are %q", between, types)
+		}
+
+		// Created again under the next ID, the replaced challenge is the one with its name.
+		again := old
+		again.ID, again.Solved = 6, false
+		s.ctfd.SetChallenges(other, again)
+		if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Linked: 1}) {
+			t.Errorf("%s: the sync after the replaced challenge was created again gave %+v", between, synced.Result)
+		}
+	}
+}
+
+func TestRenamedChallengeStaysOne(t *testing.T) {
+	onCTFd := []ctfdtest.Challenge{
+		{ID: 1, Name: "Heap", Description: "Read the heap."},
+		{ID: 2, Name: "Stack", Description: "Read the stack.", Files: []string{"/files/9f/stack"}},
+		{ID: 3, Name: "Pipe", Connection: "nc pipe.example 1337"},
+		{ID: 4, Name: "Sequel", Locked: true, Previewed: true},
+	}
+	s := newSyncedTeam(t, onCTFd...)
+	s.sync(t)
+	ids := map[string]string{}
+	for _, challenge := range onCTFd {
+		ids[challenge.Name] = s.challenge(t, challenge.Name).ID
+	}
+	for _, name := range []string{"Heap", "Stack", "Pipe"} {
+		if err := s.Assign(t.Context(), s.captain, ids[name], s.captain.user.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for i := range onCTFd {
+		onCTFd[i].Name += " 2"
+	}
+	onCTFd[1].Description, onCTFd[3].Locked = "Read the stack of the new binary.", false
+	s.ctfd.SetChallenges(onCTFd...)
+	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Updated: 4}) {
+		t.Errorf("the sync after the renames gave %+v", synced.Result)
+	}
+	for name, id := range ids {
+		if renamed := s.challenge(t, name+" 2"); renamed.ID != id {
+			t.Errorf("%q became another challenge under its new name", name)
+		}
+	}
+}
+
+func TestRenamedChallengeWaitsForItsDetails(t *testing.T) {
+	renamed := ctfdtest.Challenge{ID: 1, Name: "Heap 2", Description: "Read the heap."}
+	// A sync that can read no challenge fails as a whole.
+	readable := ctfdtest.Challenge{ID: 2, Name: "Stack"}
+	previewed := renamed
+	previewed.Locked, previewed.Previewed = true, true
+	for name, onCTFd := range map[string]ctfdtest.Challenge{"failed": renamed, "locked": previewed} {
+		s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "Heap", Description: "Read the heap."}, readable)
+		s.sync(t)
+		id := s.challenge(t, "Heap").ID
+		claimWork(t, s.Service, s.captain, id, "Reading the binary")
+
+		s.ctfd.SetChallenges(onCTFd, readable)
+		s.ctfd.Override(func(w http.ResponseWriter, r *http.Request) bool {
+			isDetail := strings.HasSuffix(r.URL.Path, "/challenges/1")
+			if isDetail {
+				w.WriteHeader(http.StatusInternalServerError)
+			}
+			return isDetail
+		})
+		s.syncOnSchedule(t)
+		if kept := s.challenge(t, "Heap"); kept.ManagedBy != model.ManagedByCTFd {
+			t.Errorf("%s: without its details the renamed challenge left CTFd", name)
+		}
+
+		s.ctfd.Override(nil)
+		s.ctfd.SetChallenges(renamed, readable)
+		s.syncOnSchedule(t)
+		if read := s.challenge(t, "Heap 2"); read.ID != id || len(read.Claims) != 1 {
+			t.Errorf("%s: the renamed challenge is another one with %d claims", name, len(read.Claims))
+		}
+	}
+}
+
+func TestSameTextWithOtherFilesIsAnotherChallenge(t *testing.T) {
+	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "Heap", Description: "See the attachment.", Files: []string{"/files/9f/chall.zip"}})
+	s.sync(t)
+	id := s.challenge(t, "Heap").ID
+	claimWork(t, s.Service, s.captain, id, "Reading the binary")
+	s.ctfd.SetChallenges(ctfdtest.Challenge{ID: 1, Name: "Stack", Description: "See the attachment.", Files: []string{"/files/a0/chall.zip"}})
+	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Added: 1}) {
+		t.Errorf("the sync gave %+v, want 1 added", synced.Result)
+	}
+	if s.challenge(t, "Stack").ID == id {
+		t.Error("the other challenge took over the work")
+	}
+}
+
 func TestUnlockedHintAddsNoRevision(t *testing.T) {
 	hinted := ctfdtest.Challenge{
 		ID: 1, Name: "RSA", Category: "crypto", Value: 200,

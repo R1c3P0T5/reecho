@@ -36,6 +36,8 @@ export function EventSummary({ event, claim }: Props) {
     }
     case "challenge_linked":
       return actor.system ? text.events.takenOver : text.events.linked
+    case "challenge_unlinked":
+      return text.events.replaced
     case "hints_unlocked":
       return text.events.hintsUnlocked(data.hints.length)
     case "challenge_moved":

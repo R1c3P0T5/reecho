@@ -471,7 +471,10 @@ export type ChallengeEvent = {
       type: "challenge_moved"
       data: Change<ChallengeState> & { note: string }
     }
-  | { type: "challenge_linked"; data: { ctfd_id: number } }
+  | {
+      type: "challenge_linked" | "challenge_unlinked"
+      data: { ctfd_id: number }
+    }
   | { type: "hints_unlocked"; data: { hints: number[] } }
   | { type: "assigned" | "unassigned"; data: { user: string } }
   | {
