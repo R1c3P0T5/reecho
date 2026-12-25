@@ -198,6 +198,10 @@ func describe(e model.Event) (summary, text string) {
 		return fmt.Sprintf("%v the CTFd connection of the competition", e.Data["change"]), ""
 	case model.EventCTFdSyncRequested:
 		return "requested a sync with CTFd", ""
+	case model.EventCTFdAccountChanged:
+		return "changed the member of a CTFd account", ""
+	case model.EventSolversChanged:
+		return fmt.Sprintf("changed who CTFd names as the solver of %v challenges", e.Data["count"]), ""
 	case model.EventChallengeLinked:
 		return "linked the challenge to CTFd", ""
 	case model.EventChallengeUnlinked:

@@ -90,6 +90,11 @@ func (s *Service) CTFdOverview(
 			return err
 		}
 		overview.NameConflicts = nameConflicts(challenges)
+		solves, err := tx.CTFdSolves(competitionID)
+		if err != nil {
+			return err
+		}
+		overview.Accounts = ctfdAccounts(solves)
 		source, err := ctfdSource(tx, competitionID)
 		if errors.Is(err, ErrCTFdSourceNotFound) {
 			return nil
@@ -167,6 +172,12 @@ func (s *Service) saveCTFdSource(
 				return err
 			}
 		}
+		// Another account can be of another team.
+		if change == "replaced" && current.Account != source.Account {
+			if err := tx.DeleteCTFdSolves(source.CompetitionID); err != nil {
+				return err
+			}
+		}
 		if err := tx.ReplaceCTFdSource(source, s.key.Seal(credential, credentialOwner(source))); err != nil {
 			return err
 		}
@@ -229,6 +240,13 @@ func unlinkChallenges(tx *store.Tx, actor Actor, competition model.Competition, 
 		if err := recordDeletedChallenge(tx, actor, challenge); err != nil {
 			return err
 		}
+	}
+	// Another CTFd gives its account IDs to other users.
+	if err := tx.DeleteCTFdSolves(competition.ID); err != nil {
+		return err
+	}
+	if err := tx.DeleteCTFdAccountMembers(competition.ID); err != nil {
+		return err
 	}
 	return tx.UnlinkCTFdChallenges(competition.ID, from)
 }

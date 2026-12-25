@@ -23,6 +23,28 @@ While files are missing, it goes on for that hour, and for an hour after a reque
 After a failure it waits twice as long each time, up to an hour, or as long as CTFd asks, up to a day.
 After CTFd rejects the credential, it waits for a new credential or a requested sync.
 
+## Solvers
+
+Where CTFd reports a challenge solved, a sync also reads which account of the team submitted the accepted flag, and when.
+The solver of a challenge is the first of:
+
+1. the member of that account;
+2. the member who saved the first accepted flag, a client counting for its owner;
+3. the member whose work on it ended last.
+
+An account belongs to the member with the same name, ignoring case.
+A sync keeps the member that it finds, so the two stay together when either one is renamed.
+A captain can choose another member on the page "CTFd connection", once for each competition.
+While an account belongs to nobody, the board and the downloaded writeups show its name, and the default writeup author comes from 2 and 3.
+
+A sync asks for the solves only when a solved challenge has none stored, and a requested sync asks again.
+A solve that CTFd deletes and another account makes between two scheduled syncs keeps the former solver until a requested sync.
+A freeze or a hidden scoreboard does not affect them.
+In user mode CTFd lists only the solves of the account of the connection.
+When a team shares one account, that account is the solver until it belongs to a member.
+If CTFd does not list the solves, the sync goes on without them.
+A change to another CTFd, and removing the connection, discard the stored solves and the members of the accounts.
+
 ## Files and texts
 
 A sync stores the files as attachments with the source `challenge`, under the [limits](administration.md#limits) of an upload.

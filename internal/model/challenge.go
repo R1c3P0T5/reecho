@@ -58,11 +58,19 @@ type BoardChallenge struct {
 	LastFinding *FindingTitle `json:"last_finding" doc:"The newest finding that is not closed, null when there is none"`
 	Flags       FlagCounts    `json:"flags"`
 	Writeup     *WriteupState `json:"writeup" doc:"Null before the first write"`
+	Solver      *Solver       `json:"solver" doc:"Who solved the challenge, null before it is solved and when nobody is known"`
+	SolvedAt    *time.Time    `json:"solved_at" doc:"When CTFd says it was solved, else when a member or client moved it to solved. Null before it is solved, and when a sync found it solved and CTFd gave no time"`
 	// WriteupAuthor is nil for an unsolved challenge too.
 	WriteupAuthor *WriteupAuthor `json:"writeup_author" doc:"Who writes the writeup, null for nobody and before the challenge is solved"`
 	LastWorker    *LastWorker    `json:"last_worker" doc:"Whose claim ended last, null while a claim is active or when there never was one"`
 	// ExpiredClaimants holds user IDs.
 	ExpiredClaimants []string `json:"expired_claimants" doc:"Members whose last claim here, own or of a client, expired"`
+}
+
+// Solver is a member of the team, or only the name of someone who is not one.
+type Solver struct {
+	ID   string `json:"id,omitempty" doc:"The user ID, absent for a CTFd account without a member and for a user who left the team"`
+	Name string `json:"name"`
 }
 
 type LastWorker struct {

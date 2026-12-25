@@ -410,3 +410,15 @@ func TestPanicOfOneRequestIsAnError(t *testing.T) {
 		t.Errorf("a panic while a challenge is read got %v", err)
 	}
 }
+
+// CTFd has /teams/me/solves only in team mode.
+func TestSolvesInUserMode(t *testing.T) {
+	server := ctfdtest.NewServer(fixtures()...)
+	defer server.Close()
+	server.UseUserMode()
+	server.SetSolves(ctfdtest.Solve{ChallengeID: 1, UserID: 31, User: "solo", At: time.Unix(1_800_000_000, 0)})
+	solves, err := newClient().Solves(t.Context(), tokenSource(server))
+	if err != nil || len(solves) != 1 || solves[0].Account != "solo" || solves[0].At == nil {
+		t.Errorf("the solves are %+v, %v", solves, err)
+	}
+}
