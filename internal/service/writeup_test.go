@@ -78,6 +78,19 @@ func TestEarlierWriteupVersionStaysReadable(t *testing.T) {
 	if _, err := s.Writeup(t.Context(), captain, challenge.ID, 3); !errors.Is(err, ErrNotFound) {
 		t.Errorf("a version that nobody wrote got %v", err)
 	}
+	// Pages of one version reach the oldest.
+	var listed []int64
+	for before, more := int64(0), true; more; before = listed[len(listed)-1] {
+		var page []model.WriteupVersion
+		page, more, err = s.WriteupVersions(t.Context(), captain, challenge.ID, before, 1)
+		if err != nil || len(page) != 1 {
+			t.Fatalf("the page before %d is %+v, %v", before, page, err)
+		}
+		listed = append(listed, page[0].Version)
+	}
+	if !slices.Equal(listed, []int64{2, 1}) {
+		t.Errorf("the pages have the versions %v", listed)
+	}
 	shown, _, err := s.Challenge(t.Context(), captain, challenge.ID)
 	if err != nil || shown.Writeup == nil || shown.Writeup.Version != 2 || nameOf(shown.Writeup.Actor) != "captain / laptop" {
 		t.Errorf("the challenge tells of the writeup %+v, %v", shown.Writeup, err)
