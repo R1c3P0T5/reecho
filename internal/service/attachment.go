@@ -281,20 +281,26 @@ func (s *Service) Attachments(
 	return attachments, err
 }
 
+func authorizeAttachment(tx *store.Tx, actor Actor, attachmentID string) (model.Attachment, error) {
+	attachment, err := tx.Attachment(attachmentID)
+	if errors.Is(err, store.ErrNotFound) {
+		return model.Attachment{}, authorize(actor, viewTeam, noRole)
+	}
+	if err != nil {
+		return model.Attachment{}, err
+	}
+	_, err = authorizeChallenge(tx, actor, viewTeam, attachment.ChallengeID)
+	return attachment, err
+}
+
 // OpenAttachment reaches content only through an attachment of the team of the actor.
 func (s *Service) OpenAttachment(
 	ctx context.Context, actor Actor, attachmentID string, version int64,
 ) (content AttachmentContent, err error) {
 	var hash blob.Hash
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
-		attachment, err := tx.Attachment(attachmentID)
-		if errors.Is(err, store.ErrNotFound) {
-			return authorize(actor, viewTeam, noRole)
-		}
+		attachment, err := authorizeAttachment(tx, actor, attachmentID)
 		if err != nil {
-			return err
-		}
-		if _, err := authorizeChallenge(tx, actor, viewTeam, attachment.ChallengeID); err != nil {
 			return err
 		}
 		if version < 1 || version > int64(len(attachment.Versions)) {
