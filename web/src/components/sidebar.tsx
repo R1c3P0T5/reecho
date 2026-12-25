@@ -1,11 +1,9 @@
 import { cn } from "cn"
-import { PanelLeftIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
-import { MenuChoice } from "@/components/menu-choice"
-import { SidebarMenu } from "@/components/sidebar-menu"
-import { sidebarModes, useSidebarMode } from "@/hooks/use-sidebar-mode"
+import { SidebarToggle } from "@/components/sidebar-toggle"
+import { useSidebarMode } from "@/hooks/use-sidebar-mode"
 import { useText } from "@/i18n/language"
 
 type Props = { navigation: ReactNode; accountMenu: ReactNode }
@@ -29,21 +27,18 @@ export function Sidebar({ navigation, accountMenu }: Props) {
         <Brand />
         {navigation}
         <div className="flex flex-col gap-1">
-          <SidebarMenu Icon={PanelLeftIcon} label={text.sidebar.label}>
-            <MenuChoice
-              label={text.sidebar.label}
-              options={sidebarModes.map((value) => ({
-                value,
-                label: text.sidebar[value],
-              }))}
-              value={mode}
-              onChange={changeMode}
+          {mode !== "hover" && (
+            <SidebarToggle
+              isExpanded={mode === "expanded"}
+              onToggle={() =>
+                changeMode(mode === "expanded" ? "collapsed" : "expanded")
+              }
             />
-          </SidebarMenu>
+          )}
           {accountMenu}
         </div>
       </aside>
-      {/* Announces the Ctrl+B change. */}
+      {/* Announces the change by its shortcut. */}
       <p role="status" className="sr-only">
         {text.sidebar[mode]}
       </p>
