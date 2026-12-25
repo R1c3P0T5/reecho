@@ -144,6 +144,9 @@ function describeCompetitionChange(
 ): Description {
   if (change === "added") return { sentences: ["competitionAdded"], names }
   if (change === "deleted") return { sentences: ["competitionDeleted"], names }
+  if (change === "restored")
+    return { sentences: ["competitionRestored"], names }
+  if (change === "purged") return { sentences: ["competitionPurged"], names }
   if (change !== "updated") return { sentences: ["unknown"], names }
   const { name, ...others } = changed
   const fields = Object.keys(others)

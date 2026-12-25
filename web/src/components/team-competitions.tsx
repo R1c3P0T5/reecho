@@ -1,6 +1,7 @@
 import { getCompetitions, isGone, type Membership } from "@/api"
 import { orderCompetitions } from "@/competition-order"
 import { CompetitionItem } from "@/components/competition-item"
+import { DeletedCompetitions } from "@/components/deleted-competitions"
 import { NewCompetition } from "@/components/new-competition"
 import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
@@ -38,22 +39,31 @@ export function TeamCompetitions({ team }: { team: Membership }) {
         <NewCompetition teamId={team.id} onCreated={reload} />
       </div>
       <WhenLoaded loaded={loaded} onRetry={retry}>
-        {(competitions) =>
-          competitions.length > 0 ? (
-            <ul className="divide-y border-y">
-              {orderCompetitions(competitions, now).map((competition) => (
-                <CompetitionItem
-                  key={competition.id}
-                  competition={competition}
-                  team={team}
-                  onChanged={reload}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">{text.noCompetitions}</p>
-          )
-        }
+        {(competitions) => (
+          <>
+            {competitions.length > 0 ? (
+              <ul className="divide-y border-y">
+                {orderCompetitions(competitions, now).map((competition) => (
+                  <CompetitionItem
+                    key={competition.id}
+                    competition={competition}
+                    team={team}
+                    onChanged={reload}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">{text.noCompetitions}</p>
+            )}
+            {team.role === "captain" && (
+              <DeletedCompetitions
+                teamId={team.id}
+                competitions={competitions}
+                onRestored={reload}
+              />
+            )}
+          </>
+        )}
       </WhenLoaded>
     </section>
   )
