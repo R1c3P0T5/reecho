@@ -10,7 +10,7 @@ import {
 } from "@/components/challenge-fieldset"
 import { TitledSection } from "@/components/titled-section"
 import { UploadButton } from "@/components/upload-button"
-import { useFileDrop } from "@/hooks/use-file-drop"
+import { filesOf, useFileDrop } from "@/hooks/use-file-drop"
 import { useViewer } from "@/hooks/use-viewer"
 import { formatSize } from "@/i18n/format-size"
 import { useLanguage, useText } from "@/i18n/language"
@@ -36,7 +36,10 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
       },
       files
     )
-  const { isOver, handlers } = useFileDrop(add, useContext(DeletedChallenge))
+  const { isOver, handlers } = useFileDrop(
+    (data) => add(filesOf(data)),
+    useContext(DeletedChallenge)
+  )
   return (
     // Dropping is another way to do what the button does.
     <div
