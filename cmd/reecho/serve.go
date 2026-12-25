@@ -62,7 +62,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 		return err
 	}
 	if len(networks) > 0 {
-		log.Warn("serve", "CTFd connections may also reach the networks %s", strings.Join(ctfdNetworks, ", "))
+		log.Warn("serve", "CTFd connections may also reach the networks %s", log.Public(strings.Join(ctfdNetworks, ", ")))
 	}
 	app, err := openService(ctx, dataDir, networks)
 	if err != nil {
@@ -151,6 +151,6 @@ func parseNetworks(texts []string) ([]netip.Prefix, error) {
 type serverErrorWriter struct{}
 
 func (serverErrorWriter) Write(message []byte) (int, error) {
-	log.Error("serve", "%s", bytes.TrimSpace(message))
+	log.Error("serve", "HTTP server reported: %s", bytes.TrimSpace(message))
 	return len(message), nil
 }

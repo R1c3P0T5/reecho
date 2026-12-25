@@ -22,7 +22,7 @@ func recoverPanics(next http.Handler) http.Handler {
 			if err, ok := cause.(error); ok && errors.Is(err, http.ErrAbortHandler) {
 				panic(cause)
 			}
-			log.Error("httpapi", "%s panicked, %v", endpoint(r), cause)
+			log.Error("httpapi", "%s panicked, %v", log.Public(endpoint(r)), cause)
 			debug.PrintStack()
 			if response.Status() != 0 {
 				panic(http.ErrAbortHandler)

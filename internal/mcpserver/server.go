@@ -74,7 +74,8 @@ func recoverPanics(next mcp.MethodHandler) mcp.MethodHandler {
 	return func(ctx context.Context, method string, request mcp.Request) (result mcp.Result, err error) {
 		defer func() {
 			if cause := recover(); cause != nil {
-				log.Error("mcpserver", "%s panicked, %v", method, cause)
+				// The SDK refuses a method that it does not register before any middleware.
+				log.Error("mcpserver", "MCP method %s panicked, %v", log.Public(method), cause)
 				debug.PrintStack()
 				result, err = nil, errors.New(service.InternalErrorMessage)
 			}

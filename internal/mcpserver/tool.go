@@ -155,7 +155,7 @@ func refuse(tool string, err error) *mcp.CallToolResult {
 	} else if wrong, ok := errors.AsType[invalidCall](err); ok {
 		message = wrong.Error()
 	} else if !errors.Is(err, context.Canceled) {
-		log.Error("mcpserver", "%s failed, %v", tool, err)
+		log.Error("mcpserver", "%s failed, %v", log.Public(tool), err)
 	}
 	result := &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: message}}}
 	if stale, ok := errors.AsType[conflict](err); ok {

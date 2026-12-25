@@ -2,11 +2,13 @@ package mcpserver
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
@@ -25,5 +27,10 @@ func TestPanicLimitedToToolCall(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), service.InternalErrorMessage) {
 			t.Errorf("a tool that panicked answered %v", err)
 		}
+	}
+	if !slices.ContainsFunc(log.Recent(), func(l log.Line) bool {
+		return strings.HasPrefix(l.Message, "MCP method tools/call panicked")
+	}) {
+		t.Errorf("no kept line names the method: %v", log.Recent())
 	}
 }

@@ -77,7 +77,7 @@ func errorResponse(r *http.Request, err error) *errorBody {
 		return &errorBody{http.StatusUnprocessableEntity, errorDetail{"ctfd_" + string(failure.Reason), failure.Error()}}
 	}
 	if !errors.Is(err, context.Canceled) {
-		log.Error("httpapi", "%s failed, %v", endpoint(r), err)
+		log.Error("httpapi", "%s failed, %v", log.Public(endpoint(r)), err)
 	}
 	return newError(http.StatusInternalServerError, service.InternalErrorMessage)
 }
