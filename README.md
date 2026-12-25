@@ -296,6 +296,7 @@ A connection that is removed and set again takes its challenges back by their ID
 Where a name is ambiguous, the sync adds the challenge and a member links the one of the team to CTFd in its place.
 `GET /api/v1/competitions/{competition}/ctfd` lists those challenges of the team as `name_conflicts`, with the CTFd IDs to link them to.
 A challenge that CTFd no longer lists is kept and marked.
+A challenge that CTFd locks again and lists as `???` keeps its name, category, points and solve.
 A challenge that CTFd lists but fails to show is skipped and counted, and the next sync tries it again.
 Removing the connection, or moving it to another CTFd, turns its challenges into challenges of the team and deletes the locked ones that have no content and that nobody has changed.
 Another spelling of the address, or `https` in place of `http`, is the same CTFd.
