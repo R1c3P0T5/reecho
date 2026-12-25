@@ -827,6 +827,7 @@ export const en = {
     showLess: "Show less of each finding",
     showMore: "Show more of each finding",
     fit: "Fit",
+    held: "Updates when the pointer leaves the map.",
     premiseOverturned: "Premise overturned",
     workedOnBy: (names: string[]) => `${names.join(", ")} working on it`,
     flags: (count: number, status: string) =>
