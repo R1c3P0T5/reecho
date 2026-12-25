@@ -164,6 +164,9 @@ func (b bounded) RoundTrip(request *http.Request) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
+	if response.ContentLength > b.maxBytes {
+		return nil, errors.Join(ErrTooLarge, response.Body.Close())
+	}
 	// One byte more than the limit tells a body of that size from a larger one.
 	response.Body = &boundedBody{response.Body, b.maxBytes + 1}
 	return response, nil
