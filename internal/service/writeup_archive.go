@@ -178,6 +178,11 @@ type storedPicture struct {
 	hash   string
 	format raster.Format
 	at     time.Time
+	// In pixels.
+	width, height int
+	// attachment and version are unset for a picture of the description.
+	attachment string
+	version    int64
 }
 
 // teamPictures returns, by name, the files of the team that a writeup of the challenge can show.
@@ -187,7 +192,11 @@ func teamPictures(tx *store.Tx, challengeID string) (map[string]storedPicture, e
 	for _, attachment := range attachments {
 		current := attachment.Current()
 		if attachment.Source == model.SourceTeam && current.Image != nil {
-			pictures[attachment.Name] = storedPicture{attachment.Name, current.SHA256, current.Image.Format, current.At}
+			pictures[attachment.Name] = storedPicture{
+				name: attachment.Name, hash: current.SHA256, format: current.Image.Format, at: current.At,
+				width: current.Image.Width, height: current.Image.Height,
+				attachment: attachment.ID, version: current.Version,
+			}
 		}
 	}
 	return pictures, err

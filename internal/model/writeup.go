@@ -46,3 +46,25 @@ type ChallengeOfWriteup struct {
 	Name   string `json:"name"`
 	Points *int64 `json:"points" doc:"Null while unknown"`
 }
+
+// WriteupDocument is the collected writeups of the solved challenges of a competition, in parts.
+type WriteupDocument struct {
+	Contents string           `json:"contents" doc:"Markdown: the title and the table of contents, empty without sections"`
+	Sections []WriteupSection `json:"sections"`
+}
+
+// WriteupSection is the part of a WriteupDocument with one challenge.
+type WriteupSection struct {
+	ChallengeID     string            `json:"challenge"`
+	Anchor          string            `json:"anchor" doc:"What the table of contents links to"`
+	CategoryHeading string            `json:"category_heading" doc:"Markdown, on the first challenge of a category, else empty"`
+	Text            string            `json:"text" doc:"Markdown"`
+	Pictures        []DocumentPicture `json:"pictures" doc:"The stored pictures that the text shows"`
+}
+
+// DocumentPicture is a stored picture that a Markdown text shows.
+type DocumentPicture struct {
+	Address string `json:"address" doc:"As the text has it, a path on this server"`
+	Width   int    `json:"width"`
+	Height  int    `json:"height"`
+}
