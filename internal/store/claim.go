@@ -85,6 +85,23 @@ func (t *Tx) ActiveClaims(competitionID string) ([]model.Claim, error) {
 		ORDER BY cl.started_at, cl.rowid`, t.now.Unix(), competitionID)
 }
 
+// ActiveTeamClaims returns the claims of every competition of the team, the one that expires first at the start.
+func (t *Tx) ActiveTeamClaims(teamID string) ([]model.TeamClaim, error) {
+	return list(t, func(row scanner, c *model.TeamClaim) error {
+		var expiresAt int64
+		err := row.Scan(&c.Competition, &c.Challenge.ID, &c.Challenge.Name,
+			&c.Actor.User.ID, &c.Actor.User.Name, clientColumn{&c.Actor}, &expiresAt)
+		c.ExpiresAt = time.Unix(expiresAt, 0).UTC()
+		return err
+	}, `SELECT c.id, h.id, h.name, u.id, u.name, `+clientOf("cl")+`, cl.expires_at
+		FROM claims cl
+		JOIN users u ON u.id = cl.user_id
+		JOIN challenges h ON h.id = cl.challenge_id
+		JOIN competitions c ON c.id = h.competition_id
+		WHERE c.team_id = ?2 AND c.deleted_at IS NULL AND cl.ended_at IS NULL AND cl.expires_at > ?1
+		ORDER BY cl.expires_at, cl.rowid`, t.now.Unix(), teamID)
+}
+
 // setLastWorkers leaves a challenge with an active claim without one.
 func (t *Tx) setLastWorkers(competitionID string, challenges map[string]*model.BoardChallenge) error {
 	// SQLite takes the other columns of a group from the row that has the max().

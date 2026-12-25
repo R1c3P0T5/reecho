@@ -398,8 +398,17 @@ func TestClientLimitedToCompetition(t *testing.T) {
 	inside, outside := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
 	_, token := addClient(t, s, captain, model.APIToken{TeamID: teamID, Name: "laptop", CompetitionID: &inside.CompetitionID})
 	laptop := authenticateAPIToken(t, s, token)
+	claimWork(t, s, captain, inside.ID, "")
+	claimWork(t, s, captain, outside.ID, "")
 	expect := func(when string, wantCompetitions int) {
 		t.Helper()
+		claims, err := s.TeamClaims(t.Context(), laptop, teamID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(claims) != wantCompetitions || len(claims) == 1 && claims[0].Challenge.ID != inside.ID {
+			t.Errorf("%s the client sees the claims %+v", when, claims)
+		}
 		competitions, err := s.Competitions(t.Context(), laptop, teamID)
 		if err != nil {
 			t.Fatal(err)

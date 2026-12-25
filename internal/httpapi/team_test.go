@@ -61,6 +61,7 @@ var teamRoutes = []struct {
 	noClients   bool
 }{
 	{route: "GET /teams/{team}"},
+	{route: "GET /teams/{team}/claims"},
 	{route: "PATCH /teams/{team}", body: `{"handle":"renamed","name":"Renamed","claim_minutes":90}`, captainOnly: true},
 	{route: "GET /teams/{team}/invites", captainOnly: true},
 	{route: "POST /teams/{team}/invites", body: inviteBody(1), captainOnly: true},
@@ -287,7 +288,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 	var seen strings.Builder
 	for _, path := range []string{
 		"/teams/{team}", "/teams/{team}/invites", "/teams/{team}/tokens",
-		"/teams/{team}/competitions", "/teams/{team}/events",
+		"/teams/{team}/claims", "/teams/{team}/competitions", "/teams/{team}/events",
 		"/challenges/{challenge}", "/challenges/{challenge}/findings/1/revisions",
 		"/challenges/{challenge}/flags", "/challenges/{challenge}/writeup",
 		"/challenges/{challenge}/writeup/versions",

@@ -420,3 +420,25 @@ func TestClaimOnOtherWorkClearsNote(t *testing.T) {
 		}
 	}
 }
+
+func TestTeamClaimsLeaveOutExpired(t *testing.T) {
+	s := openEmptyService(t)
+	setClock := stopClock(s)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	expired, active := createChallenge(t, s, captain, teamID), createChallenge(t, s, captain, teamID)
+	for challengeID, minutes := range map[string]int64{expired.ID: 5, active.ID: 240} {
+		if _, _, err := s.ClaimWork(t.Context(), captain, challengeID, nil, nil, &minutes); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setClock(time.Hour)
+
+	claims, err := s.TeamClaims(t.Context(), captain, teamID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(claims) != 1 || claims[0].Challenge.ID != active.ID || claims[0].Competition != active.CompetitionID {
+		t.Errorf("got %+v, want the claim on %s only", claims, active.ID)
+	}
+}
