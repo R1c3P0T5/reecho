@@ -2,8 +2,10 @@ import type { Challenge, ChallengeEvent, Claim, Finding } from "@/api"
 import { LinkedNote } from "@/components/linked-note"
 import { ValueChange } from "@/components/value-change"
 import { WorkResult } from "@/components/work-result"
-import type { ChallengeField } from "@/edits"
 import { useText } from "@/i18n/language"
+
+/** The event leaves out the values of the others, or its summary tells them. */
+const shownFields = ["name", "category", "points", "connection"] as const
 
 type Props = {
   event: ChallengeEvent
@@ -29,21 +31,18 @@ export function EventDetails({ event, challenge, claim, finding }: Props) {
     return claim && <WorkResult challenge={challenge} claim={claim} />
   }
   if (event.type !== "challenge_updated") return null
-  const changed = Object.entries(event.data.changed) as [
-    ChallengeField,
-    { from: string | number | null; to: string | number | null },
-  ][]
-  return (
-    changed
-      // The event of a description leaves its text out.
-      .filter(([field]) => field !== "description")
-      .map(([field, { from, to }]) => (
+  const { changed } = event.data
+  return shownFields.map((field) => {
+    const change = changed[field]
+    return (
+      change && (
         <p key={field}>
           {text.labelled(text[field])}
-          <ValueChange from={from} to={to} />
+          <ValueChange from={change.from} to={change.to} />
         </p>
-      ))
-  )
+      )
+    )
+  })
 }
 
 function lineOf({ type, data }: ChallengeEvent, claim?: Claim) {
