@@ -25,14 +25,14 @@ export function OwnApiTokens({ user }: { user: User }) {
     .map((team) => ({
       ...team,
       name: user.teams.find(({ id }) => id === team.teamId)?.name ?? "",
-      // A captain gets the apiTokens of every member.
+      // A captain gets the tokens of every member.
       apiTokens: team.apiTokens.filter((token) => token.owner.id === user.id),
     }))
     .filter(({ apiTokens }) => apiTokens.length > 0)
 
   return (
     <SettingsSection
-      title={text.apiTokens}
+      title={text.ownApiTokens}
       headingId={apiTokensHeadingId}
       // Stays whatever the list does: its dialog holds input, then the only copy of a token.
       action={<NewApiToken teams={user.teams} onCreated={refresh} />}

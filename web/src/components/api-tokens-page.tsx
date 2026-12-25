@@ -22,6 +22,9 @@ export function ApiTokensPage({ user }: { user: User }) {
     <>
       <PageHeading>{text.apiTokensPage}</PageHeading>
       <div className="page-main">
+        <p className="max-w-list text-pretty text-muted-foreground">
+          {text.apiTokensPurpose}
+        </p>
         {user.teams.length > 0 ? (
           <OwnApiTokens user={user} />
         ) : (

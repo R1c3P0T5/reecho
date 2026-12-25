@@ -67,7 +67,7 @@ export const en = {
     version_conflict:
       "Someone else has changed this. Copy what you want to keep, then close this and open it again.",
     invalid_token_expiry: "The token must expire in the future.",
-    token_limit_reached: `You already have ${maxApiTokensOfMember} active agent tokens in this team. Revoke one first.`,
+    token_limit_reached: `You already have ${maxApiTokensOfMember} active API tokens in this team. Revoke one first.`,
     competition_not_found: "The team no longer has this competition.",
     invalid_team_size: "Enter a whole number from 1 to 10000.",
     invalid_weight: "Enter a number from 0 to 100 with at most two decimals.",
@@ -206,8 +206,8 @@ export const en = {
     "You log in with this name. Everything you did will show the new one, and others can take the old one.",
   changePassword: "Change password",
   passwordChangeEffect: "Changing it logs you out everywhere else.",
-  apiTokensKept: "Agent tokens keep working.",
-  reviewApiTokens: "Review agent tokens",
+  apiTokensKept: "API tokens keep working.",
+  reviewApiTokens: "Review API tokens",
   passwordChanged: "Password changed. You are logged out everywhere else.",
   close: "Close",
   menu: "Menu",
@@ -220,8 +220,8 @@ export const en = {
   settings: "Settings",
   settingsGroups: { personal: "Personal", system: "System" },
   preferences: "Preferences",
-  apiTokensPage: "Agents",
-  apiTokensNeedTeam: "Agents need a team.",
+  apiTokensPage: "API tokens",
+  apiTokensNeedTeam: "API tokens need a team.",
   mainNavigation: "Main",
   pageNotFound: {
     title: "Page not found",
@@ -506,7 +506,7 @@ export const en = {
     title: "Team activity",
     link: "Activity",
     detail:
-      "Changes to the team, its members, invites, agent tokens and competitions. People and competitions appear under their current names. Challenge activity is not listed.",
+      "Changes to the team, its members, invites, API tokens and competitions. People and competitions appear under their current names. Challenge activity is not listed.",
     formerMember: "a former member",
     // {actor}, {member}, {inviter}, {invite}, {token}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
     sentences: {
@@ -529,9 +529,9 @@ export const en = {
       unnamedInviteAdded: "{actor} created an invite without a name",
       inviteDeleted: "{actor} deleted the invite {invite}",
       unnamedInviteDeleted: "{actor} deleted an invite without a name",
-      tokenAdded: "{actor} created the agent token {token}",
-      tokenRevoked: "{actor} revoked their agent token {token}",
-      otherTokenRevoked: "{actor} revoked the agent token {token} of {member}",
+      tokenAdded: "{actor} created the API token {token}",
+      tokenRevoked: "{actor} revoked their API token {token}",
+      otherTokenRevoked: "{actor} revoked the API token {token} of {member}",
       competitionAdded: "{actor} added the competition {competition}",
       competitionEdited: "{actor} edited the competition {competition}",
       competitionRenamed: "{actor} renamed the competition from {from} to {to}",
@@ -623,16 +623,18 @@ export const en = {
     title: "Delete this invite?",
     consequence: "Its link stops working. Members who already joined stay.",
   },
-  apiTokens: "Agent tokens",
-  noOwnApiTokens:
-    "No agent tokens. An agent works in one team for you, with a token of its own.",
+  apiTokens: "API tokens",
+  ownApiTokens: "Your tokens",
+  apiTokensPurpose:
+    "Scripts and AI agents such as Claude Code read and update the challenges of one team with an API token.",
+  noOwnApiTokens: "No API tokens.",
   teamApiTokensHint:
-    "AI agents of members work in this team with these tokens. Members create their own in their settings.",
-  noTeamApiTokens: "No member has an agent token for this team.",
+    "Scripts and AI agents such as Claude Code read and update the challenges of this team with these tokens. Members create their own in their settings.",
+  noTeamApiTokens: "No member has an API token for this team.",
   tokenOwner: (owner: string) => `Owner: ${owner}`,
-  newApiToken: "New agent token",
-  tokenName: "Agent name",
-  tokenNameMissing: "Enter an agent name.",
+  newApiToken: "New API token",
+  tokenName: "Token name",
+  tokenNameMissing: "Enter a token name.",
   team: "Team",
   tokenCompetition: "Competition",
   loadingCompetitions:
@@ -651,10 +653,10 @@ export const en = {
   neverUsed: "Never used",
   created: "Created",
   tokenCreated: {
-    title: "Agent token created",
+    title: "API token created",
     detail:
       "Copy the token now: it cannot be shown again. Anyone who has it can act for you in the team.",
-    token: "Agent token",
+    token: "API token",
   },
   mcpConfiguration: {
     title: "MCP configuration",
@@ -663,9 +665,9 @@ export const en = {
   revoke: "Revoke",
   revoking: "Revoking",
   revokeApiToken: {
-    title: "Revoke this agent token?",
+    title: "Revoke this API token?",
     consequence:
-      "The agent loses access at once, and its active claims end. What it wrote stays.",
+      "The client loses access at once, and its active claims end. What it wrote stays.",
   },
   accountNameHint: "1 to 32 letters, digits, dots, dashes or underscores.",
   invitation: {
@@ -1035,7 +1037,7 @@ export const en = {
   workingNow: "Working now",
   moreWorking: (count: number) => `+${count} more working`,
   stuckFor: (age: string) => `Stuck for ${age}`,
-  clientsAtWork: (names: string) => `Agent: ${names}`,
+  clientsAtWork: (names: string) => `Client: ${names}`,
   ownChallenges: "Your challenges",
   unclaimed: "Unclaimed",
   flagToCheck: "Flag to check",
@@ -1156,7 +1158,7 @@ export const en = {
     tooLong: (bytes: number, maxBytes: number) =>
       `Too long: ${bytes.toLocaleString("en")} bytes. Use at most ${maxBytes.toLocaleString("en")}.`,
   },
-  clientOf: (client: string, owner: string) => `${client}, agent of ${owner}`,
+  clientOf: (client: string, owner: string) => `${client}, client of ${owner}`,
   timeRows: {
     now: (clock: string) => `Now ${clock}`,
     end: (clock: string) => `End ${clock}`,
@@ -1171,9 +1173,9 @@ export const en = {
       `From ${start} for ${length}`,
     workDetails: "Work details",
     openChallenge: "Open challenge",
-    client: (client: string) => `Agent ${client}`,
+    client: (client: string) => `Client ${client}`,
     clientsOf: (owner: string, count: number) =>
-      count === 1 ? `1 agent of ${owner}` : `${count} agents of ${owner}`,
+      count === 1 ? `1 client of ${owner}` : `${count} clients of ${owner}`,
   },
   dashboard: {
     title: "Dashboard",
@@ -1194,7 +1196,7 @@ export const en = {
     workingMembers: (working: number, members: number) =>
       `${working} of ${members} working`,
     workingClients: (count: number) =>
-      `${count} ${count === 1 ? "agent" : "agents"} working`,
+      `${count} ${count === 1 ? "client" : "clients"} working`,
     workTimeline: "Work timeline",
     idle: (age: string) => `idle for ${age}`,
     noActivity: "no activity",

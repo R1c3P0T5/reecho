@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { BotIcon, CableIcon, UserIcon } from "lucide-react"
+import { CableIcon, SquareTerminalIcon, UserIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { actorName } from "@/actors"
@@ -18,7 +18,7 @@ type Props = {
 
 const iconOf = ({ client, system }: EventActor) => {
   if (system) return CableIcon
-  return client ? BotIcon : UserIcon
+  return client ? SquareTerminalIcon : UserIcon
 }
 
 /** Who wrote something, and when. */

@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { BotIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon, SquareTerminalIcon } from "lucide-react"
 
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -26,7 +26,7 @@ export function ClientsToggle({
           aria-hidden="true"
           className="flex shrink-0 items-center gap-1 self-start text-muted-foreground text-xs tabular-nums leading-6"
         >
-          <BotIcon className="size-3.5" />
+          <SquareTerminalIcon className="size-3.5" />
           {count}
         </span>
       )}
