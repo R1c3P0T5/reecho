@@ -1,0 +1,91 @@
+# Using Reecho
+
+The curl commands here use the session of [Logging in](administration.md#logging-in).
+
+## Claims
+
+A challenge is `doing` while it is `open` and someone's claim on it is active.
+Starting work, a move to `doing` and a new finding start a claim, and each write of its owner on the challenge renews it.
+A move to `open` releases your claims, or all claims for a captain.
+It is refused when a member or client would end the claims of others.
+A claim ends by itself after one hour without a write, a time that a captain can change from 15 minutes to 24 hours.
+
+## Files
+
+A file belongs to a challenge, and comes from the organizers (`challenge`) or from the team (`team`, the default):
+
+```sh
+curl --cookie cookies.txt --form file=@libc.so.6 --form source=challenge \
+  http://127.0.0.1:8080/api/v1/challenges/CHALLENGE_ID/attachments
+curl --cookie cookies.txt --remote-name --remote-header-name \
+  http://127.0.0.1:8080/api/v1/attachments/ATTACHMENT_ID/versions/1
+```
+
+Another upload with the same source and name adds a version, unless the content is that of the current version.
+Every version stays available.
+A new version of a file from the organizers is also a new version of the challenge.
+[Limits](administration.md#limits) apply.
+
+The web app shows a PNG, JPEG or GIF of at most 10 MiB, 40 megapixels and 16384 pixels on a side that is not animated.
+Any other file is only downloaded.
+
+## Writeups
+
+Each challenge has one writeup in Markdown, of at most 64 KiB.
+`![Heap after the overflow](heap.png)` shows the current version of the team file `heap.png`, and `[Exploit](solve.py)` downloads a file.
+A picture from another server is a link.
+
+The Writeups page of a competition downloads the writeups as a zip, one at a time for each account.
+`category/challenge/README.md` in it holds each writeup, beside the pictures that it shows.
+`writeups.md` joins the writeups of the solved challenges into one document, by category, after a table of contents.
+In both, `#` is the competition, `##` the category and `###` the challenge, and the headings of the writeup come below.
+A solved challenge names who saved the first accepted flag, or else who worked on it last.
+Above the writeup stand the solver, the author and points, and a quote with the description and connection.
+HTML in the description becomes Markdown where it has such a form, else only its text stays.
+A picture of the description that the server has not stored is a link.
+
+`PUT` writes the whole text, with the version that it is based on, 0 for the first:
+
+```sh
+curl --cookie cookies.txt --request PUT --json '{"version": 0, "text": "How to solve it."}' \
+  http://127.0.0.1:8080/api/v1/challenges/CHALLENGE_ID/writeup
+```
+
+When there is a newer version, the answer is 409 and nothing changes.
+Earlier versions are kept, and `?version=N` reads one.
+
+## Challenge versions
+
+A change of the name, category, author, description, connection, hints or files of a challenge makes a new version of it.
+A change of the points does not.
+A finding that is not closed is marked when the description or files changed after it was added.
+A confirmation after the change clears the mark, so a confirmed finding is reopened and confirmed again.
+
+## Notifications
+
+A user gets a notification in the web app when
+
+- someone judges a flag of the user,
+- a comment has `@name` with the login name of the user outside code,
+- a challenge that the user takes part in becomes `stuck`, `review`, `solved` or `closed`, or is opened again from the last two,
+- its description, connection, hints or files from the organizers change, or the team unlocks a hint of it,
+- CTFd uses its ID for another challenge, so it stays on the board as a challenge of the team, or
+- a sync with CTFd adds challenges to a competition of the team.
+
+Those who have a claim, finding, comment or flag on a challenge take part in it, also through their clients.
+Nobody is notified of what they did, but of what their clients did.
+A comment can mention at most 10 members.
+A newer notification can replace an unread one about the same challenge.
+Reecho keeps the newest 500 of a user in a team, and leaving a team deletes them.
+
+## Deleting a team or a competition
+
+A captain can delete a team in its settings, which ends all access to it at once.
+For 30 days, those who were its captains can restore it on the start page.
+
+A captain can delete a competition, which ends all access to it at once, also for API tokens and CTFd syncs.
+For 30 days, any captain of the team can restore it on the start page.
+It gets another URL name when a new competition has taken its own.
+Until the removal, its files count toward the storage limit of the team.
+
+After 30 days the server removes a deleted team or competition with everything in it, files included.

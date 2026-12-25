@@ -16,6 +16,8 @@ archives:
     files:
       - LICENSE
       - README.md
+      - docs/*.md
+      - docs/screenshots/*.webp
       - src: dist/licenses/{{ .Os }}_{{ .Arch }}.txt
         dst: THIRD_PARTY_LICENSES.txt
 checksum:
