@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { BotIcon, CircleDashedIcon, UserPenIcon } from "lucide-react"
+import { CircleDashedIcon, SquareTerminalIcon, UserPenIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import type { BoardChallenge } from "@/api"
@@ -15,9 +15,9 @@ import {
   writeupStatusOf,
 } from "@/writeup-status"
 
-const statusIcons: Record<WriteupStatus, typeof BotIcon> = {
+const statusIcons: Record<WriteupStatus, typeof SquareTerminalIcon> = {
   missing: CircleDashedIcon,
-  clients_only: BotIcon,
+  clients_only: SquareTerminalIcon,
   edited: UserPenIcon,
 }
 
