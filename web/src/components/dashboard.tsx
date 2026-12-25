@@ -43,7 +43,6 @@ export function Dashboard() {
         </p>
       ) : (
         <ClaimControls
-          challenges={challenges}
           onClaim={board.claim}
           onRenew={board.renew}
           onRelease={board.release}

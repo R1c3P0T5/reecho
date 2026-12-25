@@ -228,8 +228,8 @@ export type Claim = {
 }
 
 export type ClaimDetails = {
-  note: string
-  minutes: number
+  /** Absent keeps the one of the running claim. */
+  note?: string
   /** The number of the finding that it is about. */
   finding?: number
 }

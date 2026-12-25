@@ -1,4 +1,4 @@
-import type { Ref } from "react"
+import type { ReactNode, Ref } from "react"
 
 import type { Claim } from "@/api"
 import { claimsByMember } from "@/claims"
@@ -13,10 +13,12 @@ type Props = {
   claims: Claim[]
   /** The work of the viewer. */
   ownItem?: Ref<HTMLDivElement>
+  /** Stands below the work of the viewer. */
+  ownActions?: ReactNode
 }
 
 /** Who works on a challenge now, with the agents below their owners. */
-export function WorkingMembers({ claims, ownItem }: Props) {
+export function WorkingMembers({ claims, ownItem, ownActions }: Props) {
   const viewer = useViewer()
   return (
     <ul className="flex flex-col gap-1 text-muted-foreground leading-6 [--branch-left:--spacing(1.75)]">
@@ -32,6 +34,7 @@ export function WorkingMembers({ claims, ownItem }: Props) {
             ) : (
               <MemberLabel name={user.name} />
             )}
+            {ownClaim && user.id === viewer.id && ownActions}
             {agents.length > 0 && <BranchStart />}
           </div>
           {agents.length > 0 && (

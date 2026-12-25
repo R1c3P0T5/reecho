@@ -11,7 +11,8 @@ export const cardMenuButton = (challengeId: string) =>
   document
     .getElementById(cardHandleId(challengeId))
     ?.closest("li")
-    ?.querySelector("button") ?? collapsedColumnWith(challengeId)
+    ?.querySelector<HTMLElement>("[aria-haspopup]") ??
+  collapsedColumnWith(challengeId)
 
 /** The card, the collapsed column that holds it, or the page heading once the card is gone. */
 export const cardOrHeading = (challengeId: string) =>
