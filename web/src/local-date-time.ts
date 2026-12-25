@@ -31,6 +31,12 @@ export function readDateTime(text: string) {
   return exists && date.getUTCFullYear() <= 9999 ? date : undefined
 }
 
+/** Gives the time for the server. An unchanged one stays exact: its text lacks the seconds and the UTC offset. */
+export function toServerTime(entered = "", original: string | null = null) {
+  if (original && entered === writeDateTime(new Date(original))) return original
+  return readDateTime(entered)?.toISOString() ?? null
+}
+
 /** Puts a date in front of the time that the text ends with. */
 export function replaceDate(text: string, date: Date) {
   const time = /\d{1,2}:\d{2}$/.exec(normalize(text))?.[0] ?? "00:00"
