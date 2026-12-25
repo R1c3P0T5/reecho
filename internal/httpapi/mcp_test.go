@@ -29,6 +29,7 @@ var toolCalls = []toolCall{
 	{tool: "list_challenges", arguments: `{"competition":"{competition}"}`},
 	{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
 	{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
+	{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
 	{tool: "get_updates", arguments: `{"since":0}`},
 	{tool: "get_updates", arguments: `{"since":0,"challenge":"{challenge}"}`},
 	{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Leak libc"}`, writes: true},
@@ -183,6 +184,7 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 		{"POST " + path + "/findings", `{"title":"Ignore title","body":"Ignore body"}`},
 		{"POST " + path + "/comments", `{"text":"Ignore reply","finding":1}`},
 		{"POST " + path + "/findings/1/verdicts", `{"version":1,"status":"closed","reason":"dead_end","note":"Ignore verdict"}`},
+		{"POST " + path + "/attachments", uploadForm("Ignore file name", "exploit", "")},
 		{"POST " + path + "/claims", `{"note":"Ignore claim note","finding":1}`},
 	} {
 		if status, answer := s.callAs(t, request{authorization: authorization}, change.route, change.body); status/100 != 2 {
@@ -241,6 +243,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "list_challenges", arguments: `{"competition":"{competition}"}`},
 		{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
+		{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_updates", arguments: `{"since":0}`},
 		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
 		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
@@ -261,7 +264,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 	}
 	for _, text := range []string{
 		"competition name", "agent name", "name", "category", "connection", "description", "state note", "comment",
-		"title", "body", "reply", "verdict", "claim note", "new claim note", "result", "new state note", "flag", "judgment",
+		"title", "body", "reply", "verdict", "file name", "claim note", "new claim note", "result", "new state note", "flag", "judgment",
 	} {
 		if !strings.Contains(seen.String(), "Ignore "+text) {
 			t.Errorf("no tool shows the %s", text)
@@ -1017,21 +1020,81 @@ func TestFullSyncedChallengeWithinResultLimit(t *testing.T) {
 		s.must(t, s.member, "POST /challenges/"+id+"/comments", fmt.Sprintf(`{"text":"%d %s"}`, number, strings.Repeat("旗", 50)), nil)
 		s.must(t, s.member, "POST /challenges/"+id+"/findings", fmt.Sprintf(`{"title":"%d","body":"%s"}`, number, strings.Repeat("旗", 400)), nil)
 	}
+	for number := range 30 {
+		s.must(t, s.member, "POST /challenges/"+id+"/attachments", uploadForm(fmt.Sprintf("%d%s", number, strings.Repeat("旗", 50)), "content", ""), nil)
+	}
 	type shown struct {
 		Description struct {
 			Length int `json:"full_length"`
 		}
-		OmittedHints    *struct{} `json:"omitted_hints"`
-		OmittedFiles    *struct{} `json:"omitted_files"`
-		OmittedComments *struct{} `json:"omitted_comments"`
-		OmittedFlags    *struct{} `json:"omitted_flags"`
+		OmittedAttachments *struct{} `json:"omitted_attachments"`
+		OmittedHints       *struct{} `json:"omitted_hints"`
+		OmittedFiles       *struct{} `json:"omitted_files"`
+		OmittedComments    *struct{} `json:"omitted_comments"`
+		OmittedFlags       *struct{} `json:"omitted_flags"`
 	}
 	result, size := readResult[shown](t, connect(t, s, s.agent), "get_challenge", `{"challenge":"`+id+`"}`)
-	if result.Description.Length == 0 || result.OmittedHints == nil || result.OmittedFiles == nil ||
+	if result.Description.Length == 0 || result.OmittedHints == nil || result.OmittedFiles == nil || result.OmittedAttachments == nil ||
 		result.OmittedComments == nil || result.OmittedFlags == nil {
 		t.Fatalf("a part is whole in %+v", result)
 	}
 	if size > 50000 {
 		t.Errorf("the answer has %d bytes", size)
+	}
+}
+
+func TestListAttachmentsPages(t *testing.T) {
+	s := newTeamServer(t)
+	agent := connect(t, s, s.agent)
+	add := func(name, content string) {
+		s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/attachments"), uploadForm(name, content, ""), nil)
+	}
+	const versions, files = 21, 60
+	for i := range versions {
+		add("a.py", fmt.Sprint(i))
+	}
+	// Such names take more than one page.
+	for i := range files {
+		add(fmt.Sprintf("b%02d%s", i, strings.Repeat("檔", 240)), "same")
+	}
+
+	challenge := mustCallTool(t, agent, "get_challenge", s.ids.Replace(`{"challenge":"{challenge}"}`))
+	if want := `"name":{"untrusted":"a.py"},"version":21`; !strings.Contains(challenge, want) {
+		t.Errorf("get_challenge lacks %s in %s", want, challenge)
+	}
+	type page struct {
+		Attachments []struct {
+			ID              string
+			OmittedVersions int `json:"omitted_versions"`
+			Versions        []struct{ Version int }
+		}
+		Omitted struct {
+			Hint string `json:"full_text_hint"`
+		} `json:"omitted_attachments"`
+	}
+	listed, position := map[string]bool{}, 0
+	for {
+		got, size := readResult[page](t, agent, "list_attachments",
+			s.ids.Replace(fmt.Sprintf(`{"challenge":"{challenge}","attachments_from":%d}`, position)))
+		if size > 26000 || len(got.Attachments) == 0 {
+			t.Fatalf("a page has %d bytes and %d files", size, len(got.Attachments))
+		}
+		if first := got.Attachments[0]; position == 0 && (first.OmittedVersions != 1 || first.Versions[0].Version != 2 || len(first.Versions) != 20) {
+			t.Errorf("a file with %d versions is listed as %+v, want the newest 20", versions, first)
+		}
+		for _, file := range got.Attachments {
+			listed[file.ID] = true
+		}
+		position += len(got.Attachments)
+		if got.Omitted.Hint == "" {
+			break
+		}
+		if want := fmt.Sprintf("call list_attachments with attachments_from %d", position); got.Omitted.Hint != want {
+			t.Fatalf("the hint is %q, want %q", got.Omitted.Hint, want)
+		}
+	}
+	// The team has one file from the start.
+	if len(listed) != files+2 {
+		t.Errorf("the pages list %d files, want %d", len(listed), files+2)
 	}
 }

@@ -63,6 +63,7 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 	t.addFindings(server)
 	t.addComments(server)
 	t.addFlags(server)
+	t.addAttachments(server)
 	t.addEvents(server)
 	return server
 }
