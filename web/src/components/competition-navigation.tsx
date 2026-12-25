@@ -76,7 +76,17 @@ export function CompetitionNavigation({ board, userId }: Props) {
               <SidebarItem
                 Icon={CableIcon}
                 label={text.ctfd.title}
-                render={<NavLink to={competitionPath(competition, "ctfd")} />}
+                hasWarning={competition.ctfd_sync_failing}
+                render={
+                  <NavLink
+                    to={competitionPath(competition, "ctfd")}
+                    aria-label={
+                      competition.ctfd_sync_failing
+                        ? text.ctfd.failingLink
+                        : undefined
+                    }
+                  />
+                }
               />
             </li>
           </ul>

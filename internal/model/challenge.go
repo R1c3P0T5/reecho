@@ -75,6 +75,8 @@ type BoardCompetition struct {
 	StartsAt   *time.Time `json:"starts_at"`
 	EndsAt     *time.Time `json:"ends_at"`
 	FlagFormat string     `json:"flag_format" doc:"Text for people, not a pattern"`
+	// CTFdSyncFailing is never true for an API token, which may not read the connection.
+	CTFdSyncFailing bool `json:"ctfd_sync_failing,omitempty" doc:"The syncs with CTFd fail"`
 }
 
 // ChallengePicture is a picture of the description or a hint that the server holds a copy of.

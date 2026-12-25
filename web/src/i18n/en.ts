@@ -464,6 +464,7 @@ export const en = {
     syncing: "Syncing",
     healthy: "The last sync succeeded.",
     failing: "The last sync failed.",
+    failingLink: "CTFd connection, sync is failing",
     untried: "No sync yet.",
     lastSuccess: "Last success",
     lastFailure: "Last failure",

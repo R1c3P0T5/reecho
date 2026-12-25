@@ -550,7 +550,9 @@ export type BoardCompetition = Omit<
   Competition,
   "solved" | "total" | "version"
 > &
-  Pick<CompetitionInformation, "flag_format">
+  Pick<CompetitionInformation, "flag_format"> & {
+    ctfd_sync_failing?: boolean
+  }
 
 export type Board = {
   /** The last event that the answer covers. */

@@ -425,6 +425,7 @@ export const zhTW: Text = {
     syncing: "同步中",
     healthy: "上次同步成功。",
     failing: "上次同步失敗。",
+    failingLink: "CTFd 連線，同步失敗中",
     untried: "還沒有同步過。",
     lastSuccess: "上次成功",
     lastFailure: "上次失敗",
