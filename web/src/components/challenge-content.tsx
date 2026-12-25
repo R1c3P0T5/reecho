@@ -148,7 +148,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
               <FindingControls
                 challenge={challenge}
                 onComment={control.comment}
-                onEdit={(...edit) => reportLate(control.editFinding(...edit))}
+                onEdit={control.editFinding}
                 onJudge={control.judgeFinding}
                 onUndo={(...verdict) =>
                   reportLate(control.undoVerdict(...verdict))

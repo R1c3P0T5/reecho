@@ -9,6 +9,8 @@ import { ValueChange } from "@/components/value-change"
 import { type Conflict, findingFields, hasChanges } from "@/edits"
 import { listed } from "@/findings"
 import { useEdit } from "@/hooks/use-edit"
+import { useFindingControl } from "@/hooks/use-finding-control"
+import { enteredFields } from "@/hooks/use-late-failure"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
@@ -45,8 +47,18 @@ export function EditFinding({ open, onClose, elementToFocus, ...edit }: Props) {
 /** Starts anew each time the dialog opens. */
 function Edit({ finding, findings, load, onSave, onSaved }: EditProps) {
   const text = useText()
+  const { challenge } = useFindingControl()
   const entered = useRef<Partial<FindingDetails>>({})
   const { base, details, conflict, save } = useEdit<FindingDetails, Finding>({
+    pageItem: challenge,
+    subject: `${challenge.id} #${finding.number} edit`,
+    title: (text) => text.editFinding(`#${finding.number}`),
+    describe: ({ title, body, based_on = [] }, text) =>
+      enteredFields([
+        [text.findingTitle, title],
+        [text.findingBody, body],
+        [text.basedOnLabel, listed(based_on, text)],
+      ]),
     item: finding,
     fields: findingFields,
     load,

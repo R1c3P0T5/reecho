@@ -7,14 +7,15 @@ import {
   type FullCompetition,
   getCompetition,
 } from "@/api"
+import { competitionLabels, competitionValue } from "@/competition-fields"
 import { CompetitionConflict } from "@/components/competition-conflict"
 import { CompetitionInformationForm } from "@/components/competition-information-form"
 import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
-import { competitionFields } from "@/edits"
+import { competitionFields, namesOf } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
-import { useLateFailure } from "@/hooks/use-late-failure"
-import { useText } from "@/i18n/language"
+import { enteredFields } from "@/hooks/use-late-failure"
+import { useLanguage, useText } from "@/i18n/language"
 
 type Props = {
   competition: FullCompetition
@@ -63,21 +64,29 @@ function useOpenFromLink() {
 
 /** Starts anew each time the dialog opens. */
 function Edit({ competition, onSave, onDone }: Props & { onDone: () => void }) {
-  const takeOverLate = useLateFailure()
+  const { language } = useLanguage()
   const { base, details, conflict, save } = useEdit<
     CompetitionInformation,
     FullCompetition
   >({
+    pageItem: competition,
+    subject: `${competition.id} edit`,
+    title: (text) => text.editCompetition,
+    describe: (changes, text) => {
+      const information = { ...competition, ...changes }
+      return enteredFields(
+        namesOf(competitionFields).map((name) => [
+          competitionLabels(text)[name],
+          name in changes
+            ? String(competitionValue(information, name, text, language) ?? "")
+            : undefined,
+        ])
+      )
+    },
     item: competition,
     fields: competitionFields,
     load: () => getCompetition(competition.id),
-    onSave: async (_, changes, base) => {
-      try {
-        await onSave(base, changes)
-      } catch (error) {
-        if (!takeOverLate(base, error)) throw error
-      }
-    },
+    onSave: (_, changes, base) => onSave(base, changes),
   })
   return (
     <>
