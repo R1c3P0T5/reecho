@@ -22,7 +22,7 @@ export function SettingsSection({ title, headingId, action, children }: Props) {
         <h2
           id={id}
           tabIndex={headingId ? -1 : undefined}
-          className="font-medium outline-none"
+          className="font-semibold outline-none"
         >
           {title}
         </h2>
