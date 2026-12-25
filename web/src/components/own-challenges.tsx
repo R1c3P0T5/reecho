@@ -39,12 +39,12 @@ export function OwnChallenges({ challenges, userId }: Props) {
   return (
     <SidebarSection title={text.ownChallenges}>
       {own.map(({ challenge: { id, name, state }, claims }) => {
+        const StateIcon = stateIcons[state]
         const work = describeClientWork(claims, text)
         return (
           <li key={id}>
             <SidebarItem
-              Icon={stateIcons[state]}
-              iconColor={stateColor[state]}
+              icon={<StateIcon className={stateColor[state]} />}
               label={name}
               detail={work}
               render={

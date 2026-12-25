@@ -1,6 +1,6 @@
 import { cn } from "cn"
-import { CircleAlertIcon, type LucideIcon } from "lucide-react"
-import { type ComponentProps, useRef } from "react"
+import { CircleAlertIcon } from "lucide-react"
+import { type ComponentProps, type ReactNode, useRef } from "react"
 
 import {
   Tooltip,
@@ -11,9 +11,8 @@ import { UnreadBadge } from "@/components/unread-badge"
 import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = {
-  Icon: LucideIcon
-  /** The color of the icon, where it has one of its own. */
-  iconColor?: string
+  /** An icon or a picture of 1rem. */
+  icon: ReactNode
   label: string
   /** What waits behind the item. It shows in a collapsed sidebar too, and `label` or `render` must name it. */
   unread?: number
@@ -26,8 +25,7 @@ type Props = {
 }
 
 export function SidebarItem({
-  Icon,
-  iconColor,
+  icon,
   label,
   unread = 0,
   hasWarning,
@@ -54,7 +52,7 @@ export function SidebarItem({
           detail && "py-1"
         )}
       >
-        <Icon className={cn("size-4 shrink-0", iconColor)} />
+        <span className="flex shrink-0 *:size-4">{icon}</span>
         {/* Transparent, not hidden: screen readers still read it. */}
         <span className="sidebar-open:opacity-100 flex min-w-0 flex-col opacity-0 transition-opacity motion-reduce:transition-none">
           <span ref={labelElement} className="truncate">

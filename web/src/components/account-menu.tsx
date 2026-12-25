@@ -13,7 +13,7 @@ export function AccountMenu({ user, onLogOut }: Props) {
   const text = useText()
   return (
     <SidebarMenu
-      Icon={UserIcon}
+      icon={<UserIcon />}
       label={user.name}
       aria-label={text.accountOf(visibleText(user.name))}
     >

@@ -11,7 +11,7 @@ export function NotificationsSidebarLink() {
   const { unread } = useNotifications()
   return (
     <SidebarItem
-      Icon={BellIcon}
+      icon={<BellIcon />}
       label={text.title}
       unread={unread}
       render={
