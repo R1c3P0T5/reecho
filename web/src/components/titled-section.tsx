@@ -2,6 +2,8 @@ import { type ReactNode, useId } from "react"
 
 type Props = {
   title: string
+  /** Of the items of the section. */
+  count?: number
   /** For a heading that takes the focus. */
   headingId?: string
   /** The button beside the title. */
@@ -10,7 +12,13 @@ type Props = {
 }
 
 /** A section beside the main content. */
-export function TitledSection({ title, headingId, action, children }: Props) {
+export function TitledSection({
+  title,
+  count,
+  headingId,
+  action,
+  children,
+}: Props) {
   const ownId = useId()
   const id = headingId ?? ownId
   return (
@@ -22,6 +30,14 @@ export function TitledSection({ title, headingId, action, children }: Props) {
           className="scroll-mt-4 rounded-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:scroll-mt-16"
         >
           {title}
+          {count !== undefined && (
+            <>
+              {" "}
+              <span className="pl-1 font-normal text-muted-foreground tabular-nums">
+                {count}
+              </span>
+            </>
+          )}
         </h2>
         {action}
       </header>
