@@ -15,9 +15,12 @@ const (
 	EventPasswordReset        SystemEventType = "password_reset"
 	EventNameChanged          SystemEventType = "name_changed"
 	EventNameChangeFailed     SystemEventType = "name_change_failed"
+	EventTeamDeleted          SystemEventType = "team_deleted"
+	EventTeamRestored         SystemEventType = "team_restored"
+	EventTeamPurged           SystemEventType = "team_purged"
 )
 
-// SystemEvent belongs to no team.
+// SystemEvent is kept apart from the events of teams.
 type SystemEvent struct {
 	ID        int64           `json:"id"`
 	Type      SystemEventType `json:"type"`

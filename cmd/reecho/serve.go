@@ -89,6 +89,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 	defer stopBackground()
 	var tasks sync.WaitGroup
 	tasks.Go(func() { app.SyncCTFdSources(background) })
+	tasks.Go(func() { app.PurgeDeleted(background) })
 	var active activeConnections
 	server := &http.Server{
 		ConnState:         active.track,

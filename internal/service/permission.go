@@ -28,6 +28,9 @@ const (
 	viewTeam           action = "view team"
 	leaveTeam          action = "leave team"
 	editTeam           action = "edit team"
+	deleteTeam         action = "delete team"
+	restoreTeam        action = "restore team"
+	viewDeletedTeams   action = "view deleted teams"
 	manageMembers      action = "manage members"
 	manageInvites      action = "manage invites"
 	editCompetitions   action = "edit competitions"
@@ -83,6 +86,9 @@ var permissions = map[action]struct {
 	viewTeam:           {allowed: members, clients: anyClient},
 	leaveTeam:          {allowed: members},
 	editTeam:           {allowed: captains},
+	deleteTeam:         {allowed: captains},
+	restoreTeam:        {allowed: captains},
+	viewDeletedTeams:   {allowed: users},
 	manageMembers:      {allowed: captains},
 	manageInvites:      {allowed: captains},
 	editCompetitions:   {allowed: members},
