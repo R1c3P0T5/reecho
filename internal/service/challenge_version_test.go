@@ -60,7 +60,7 @@ func TestEarlierVersionKeepsItsContent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !more || len(versions) != 1 || versions[0].Version != 2 || versions[0].Actor.System != model.SystemCTFd ||
+	if !more || len(versions) != 1 || versions[0].Version != 2 || versions[0].Actor.System != model.SystemSync ||
 		!slices.Equal(versions[0].Changed, []string{"description"}) {
 		t.Errorf("the page before version 3 is %+v, more: %t", versions, more)
 	}

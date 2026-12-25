@@ -88,6 +88,6 @@ func recordCTFdAccount(tx *store.Tx, actor Actor, competition model.Competition,
 		data["user"] = account.Member.ID
 	}
 	return record(tx, actor, model.Event{
-		TeamID: competition.TeamID, Type: model.EventCTFdAccountChanged, CompetitionID: &competition.ID, Data: data,
+		TeamID: competition.TeamID, Type: model.EventPlatformAccountChanged, CompetitionID: &competition.ID, Data: data,
 	})
 }

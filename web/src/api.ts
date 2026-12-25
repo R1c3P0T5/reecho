@@ -185,7 +185,7 @@ export type SystemEvent = {
 }
 
 /** Changes something without a user. */
-type SystemActor = { user?: undefined; client?: null; system: "ctfd" }
+type SystemActor = { user?: undefined; client?: null; system: "sync" }
 
 /** Something that happened in a team. */
 export type TeamEvent = {
@@ -657,7 +657,7 @@ export type ChallengeEvent = {
           files?: object
           pictures?: object
           locked?: Change<boolean>
-          missing_on_ctfd?: Change<boolean>
+          missing_on_platform?: Change<boolean>
         }
       }
     }
@@ -667,7 +667,7 @@ export type ChallengeEvent = {
     }
   | {
       type: "challenge_linked" | "challenge_unlinked"
-      data: { ctfd_id: string }
+      data: { external_id: string }
     }
   | { type: "hints_unlocked"; data: { hints: string[] } }
   | { type: "assigned" | "unassigned"; data: { user: string } }

@@ -97,7 +97,7 @@ func TestSyncStoresFilesWithText(t *testing.T) {
 	s.sync(t)
 	s.wantFiles(t, "after the first sync", "RSA", "handout.zip 1 one")
 	first := s.challenge(t, "RSA").Attachments[0]
-	if author := first.Current().Actor; first.Source != model.SourceChallenge || author.System != model.SystemCTFd || author.User.ID != "" {
+	if author := first.Current().Actor; first.Source != model.SourceChallenge || author.System != model.SystemSync || author.User.ID != "" {
 		t.Errorf("a file from CTFd has the source %s and the author %+v", first.Source, author)
 	}
 
@@ -108,7 +108,7 @@ func TestSyncStoresFilesWithText(t *testing.T) {
 	s.ctfd.SetChallenges(remote)
 	s.syncOnSchedule(t)
 	s.wantFiles(t, "after a change", "RSA", "handout.zip 2 two", "note.txt 1 note")
-	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"challenge_updated by ctfd"}) {
+	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"challenge_updated by sync"}) {
 		t.Errorf("a change of the text and the files wrote %q", got)
 	}
 
@@ -119,7 +119,7 @@ func TestSyncStoresFilesWithText(t *testing.T) {
 	s.ctfd.SetChallenges(remote)
 	s.syncOnSchedule(t)
 	s.sync(t)
-	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"ctfd_sync_requested by captain"}) {
+	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"platform_sync_requested by captain"}) {
 		t.Errorf("syncs without other content wrote %q", got)
 	}
 
@@ -131,8 +131,8 @@ func TestSyncStoresFilesWithText(t *testing.T) {
 		t.Errorf("the removed file has %q, %v as its first version", got, err)
 	}
 	want := []string{
-		`1|[]|ctfd|handout.zip 1`, `2|["description","file:handout.zip","file:note.txt"]|ctfd|handout.zip 2, note.txt 1`,
-		`3|["file:handout.zip"]|ctfd|note.txt 1`,
+		`1|[]|sync|handout.zip 1`, `2|["description","file:handout.zip","file:note.txt"]|sync|handout.zip 2, note.txt 1`,
+		`3|["file:handout.zip"]|sync|note.txt 1`,
 	}
 	if got := revisions(t, dir); !slices.Equal(got, want) {
 		t.Errorf("the revisions are %q, want %q", got, want)
@@ -167,9 +167,9 @@ func TestFailedDownloadKeepsText(t *testing.T) {
 	s.wantFiles(t, "after the download", "RSA", "handout.zip 2 two", "other.txt 1 other")
 	// CTFd listed the file already, so its content completes the version.
 	want := []string{
-		`1|[]|ctfd|handout.zip 1, other.txt 1`, `2|["description","file:handout.zip"]|ctfd|handout.zip 2, other.txt 1`,
+		`1|[]|sync|handout.zip 1, other.txt 1`, `2|["description","file:handout.zip"]|sync|handout.zip 2, other.txt 1`,
 	}
-	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"attachment_added by ctfd"}) {
+	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"attachment_added by sync"}) {
 		t.Errorf("the late file wrote %q", got)
 	}
 	if got := revisions(t, dir); !slices.Equal(got, want) {
@@ -192,7 +192,7 @@ func TestLateFileBesideOtherChange(t *testing.T) {
 	remote.Description = "Factor it."
 	s.ctfd.SetChallenges(remote)
 	s.sync(t)
-	want := []string{`1|[]|ctfd|handout.zip 1`, `2|["description"]|ctfd|handout.zip 1`}
+	want := []string{`1|[]|sync|handout.zip 1`, `2|["description"]|sync|handout.zip 1`}
 	if got := revisions(t, dir); !slices.Equal(got, want) {
 		t.Errorf("the revisions are %q, want %q", got, want)
 	}
@@ -315,8 +315,8 @@ func TestUploadStandsInForFileOnCTFd(t *testing.T) {
 	s.syncOnSchedule(t)
 	s.wantFiles(t, "after an upload of the removed file", "RSA", "handout.zip 2 from a browser", "ours.txt 1 ours")
 	want := []string{
-		`1|[]|ctfd|handout.zip not stored`, `2|["files"]|user|handout.zip 1`, `3|["files"]|user|handout.zip 1, ours.txt 1`,
-		`4|["file:handout.zip"]|ctfd|ours.txt 1`, `5|["files"]|user|handout.zip 2, ours.txt 1`,
+		`1|[]|sync|handout.zip not stored`, `2|["files"]|user|handout.zip 1`, `3|["files"]|user|handout.zip 1, ours.txt 1`,
+		`4|["file:handout.zip"]|sync|ours.txt 1`, `5|["files"]|user|handout.zip 2, ours.txt 1`,
 	}
 	if got := revisions(t, dir); !slices.Equal(got, want) {
 		t.Errorf("the revisions are %q, want %q", got, want)

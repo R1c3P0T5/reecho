@@ -88,7 +88,7 @@ func TestChosenMemberOfCTFdAccount(t *testing.T) {
 	if theirs, mine := dueNames(t, s.Service, member), dueNames(t, s.Service, s.captain); !slices.Equal(theirs, []string{"Warm-up"}) || len(mine) != 0 {
 		t.Errorf("the member is to write %v and the captain %v", theirs, mine)
 	}
-	if types := s.eventTypes(t, since); len(types) != 1 || types[0] != "ctfd_account_changed by captain" {
+	if types := s.eventTypes(t, since); len(types) != 1 || types[0] != "platform_account_changed by captain" {
 		t.Errorf("the choice added the events %v", types)
 	}
 

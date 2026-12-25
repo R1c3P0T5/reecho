@@ -164,8 +164,8 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	}
 	got := s.eventTypes(t, before)
 	want := []string{
-		"ctfd_sync_requested by captain", "challenge_updated by ctfd", "challenge_updated by ctfd",
-		"challenge_updated by ctfd", "points_changed by ctfd",
+		"platform_sync_requested by captain", "challenge_updated by sync", "challenge_updated by sync",
+		"challenge_updated by sync", "points_changed by sync",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("the second sync wrote %q, want %q", got, want)
@@ -175,7 +175,7 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	if third := s.sync(t); !resultIs(third, model.CTFdSyncResult{}) {
 		t.Errorf("a sync without changes on CTFd gave %+v", third.Result)
 	}
-	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"ctfd_sync_requested by captain"}) {
+	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"platform_sync_requested by captain"}) {
 		t.Errorf("a sync without changes on CTFd wrote %q", got)
 	}
 	s.ctfd.SetChallenges(changed...)
@@ -258,7 +258,7 @@ func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
 		if kept.ID != id || kept.ManagedBy != model.ManagedByTeam || kept.Description != "Read the heap." {
 			t.Errorf("%s: the replaced challenge is %+v", between, kept)
 		}
-		if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_unlinked by ctfd") {
+		if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_unlinked by sync") {
 			t.Errorf("%s: the events are %q", between, types)
 		}
 		// Those who worked there have to learn that the work is no longer on the challenge of CTFd.
@@ -375,7 +375,7 @@ func TestUnlockedHintAddsNoRevision(t *testing.T) {
 	if rsa.Version != 1 || rsa.Hints[0].Content == nil || *rsa.Hints[0].Content != "The primes are close." {
 		t.Errorf("after the unlock the challenge has version %d and hints %+v", rsa.Version, rsa.Hints)
 	}
-	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"ctfd_sync_requested by captain", "hints_unlocked by ctfd"}) {
+	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"platform_sync_requested by captain", "hints_unlocked by sync"}) {
 		t.Errorf("the unlock wrote %q", got)
 	}
 
@@ -525,7 +525,7 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 	if got, _, err := s.Challenge(t.Context(), s.captain, rsa.ID); err != nil || got.ManagedBy != model.ManagedByCTFd {
 		t.Errorf("the challenge with a name in another Unicode form is %+v, %v", got, err)
 	}
-	if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_linked by ctfd") {
+	if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_linked by sync") {
 		t.Errorf("the events of the sync are %v", types)
 	}
 	if again := s.sync(t); !resultIs(again, model.CTFdSyncResult{}) {

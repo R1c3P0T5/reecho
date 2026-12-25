@@ -18,15 +18,6 @@ CREATE UNIQUE INDEX challenges_previous_external_id ON challenges (competition_i
 UPDATE challenges SET hints = (
     SELECT json_group_array(json_set(value, '$.id', CAST(value ->> 'id' AS TEXT))) FROM json_each(challenges.hints))
 WHERE hints <> '[]';
-UPDATE challenge_revisions SET hints = (
-    SELECT json_group_array(json_set(value, '$.id', CAST(value ->> 'id' AS TEXT))) FROM json_each(challenge_revisions.hints))
-WHERE hints <> '[]';
-UPDATE events SET data = json_set(data, '$.hints', json((
-    SELECT json_group_array(CAST(value AS TEXT)) FROM json_each(events.data, '$.hints'))))
-WHERE type = 'hints_unlocked';
-UPDATE events SET data = json_set(data, '$.ctfd_id', CAST(data ->> 'ctfd_id' AS TEXT))
-WHERE type IN ('challenge_linked', 'challenge_unlinked');
-
 ALTER TABLE attachments RENAME COLUMN ctfd_path TO external_path;
 ALTER TABLE attachments RENAME COLUMN ctfd_etag TO external_etag;
 ALTER TABLE attachments RENAME COLUMN ctfd_failures TO download_failures;
@@ -87,3 +78,96 @@ INSERT INTO platform_account_members (competition_id, account_id, account, team_
 SELECT competition_id, CAST(account_id AS TEXT), account, team_id, user_id, is_chosen FROM ctfd_account_members;
 DROP TABLE ctfd_account_members;
 CREATE INDEX platform_account_members_member ON platform_account_members (team_id, user_id);
+
+-- A sync writes as "sync", whatever the platform. SQLite changes a CHECK only with its table.
+CREATE TABLE new_events (
+    team_id        TEXT    NOT NULL REFERENCES teams (id) ON DELETE CASCADE,
+    seq            INTEGER NOT NULL,
+    type           TEXT    NOT NULL,
+    user_id        TEXT    REFERENCES users (id),
+    agent_id       TEXT    REFERENCES agents (id),
+    system         TEXT    CHECK (system = 'sync'),
+    competition_id TEXT,
+    challenge_id   TEXT,
+    data           TEXT    NOT NULL CHECK (json_type(data) = 'object'),
+    at             INTEGER NOT NULL,
+    PRIMARY KEY (team_id, seq),
+    CHECK ((user_id IS NULL) <> (system IS NULL)),
+    CHECK (agent_id IS NULL OR user_id IS NOT NULL)
+) STRICT, WITHOUT ROWID;
+INSERT INTO new_events (team_id, seq, type, user_id, agent_id, system, competition_id, challenge_id, data, at)
+SELECT team_id, seq,
+    CASE type
+        WHEN 'ctfd_source_changed' THEN 'platform_connection_changed'
+        WHEN 'ctfd_sync_requested' THEN 'platform_sync_requested'
+        WHEN 'ctfd_account_changed' THEN 'platform_account_changed'
+        ELSE type
+    END,
+    user_id, agent_id, iif(system = 'ctfd', 'sync', system), competition_id, challenge_id,
+    CASE
+        WHEN type = 'hints_unlocked' THEN json_set(data, '$.hints', json((
+            SELECT json_group_array(CAST(value AS TEXT)) FROM json_each(events.data, '$.hints'))))
+        WHEN type IN ('challenge_linked', 'challenge_unlinked') THEN
+            json_remove(json_set(data, '$.external_id', CAST(data ->> 'ctfd_id' AS TEXT)), '$.ctfd_id')
+        WHEN type = 'challenge_updated' AND data -> '$.changed.missing_on_ctfd' IS NOT NULL THEN
+            json_remove(json_set(data, '$.changed.missing_on_platform', data -> '$.changed.missing_on_ctfd'),
+                '$.changed.missing_on_ctfd')
+        ELSE data
+    END,
+    at
+FROM events;
+DROP TABLE events;
+ALTER TABLE new_events RENAME TO events;
+CREATE INDEX events_challenge ON events (challenge_id, seq);
+CREATE INDEX events_actor ON events (competition_id, user_id, agent_id, seq) WHERE type <> 'claim_expired';
+
+CREATE TABLE new_challenge_revisions (
+    challenge_id TEXT    NOT NULL REFERENCES challenges (id) ON DELETE CASCADE,
+    version      INTEGER NOT NULL,
+    name         TEXT    NOT NULL,
+    category     TEXT    NOT NULL,
+    description  TEXT    NOT NULL,
+    connection   TEXT    NOT NULL,
+    hints        TEXT    NOT NULL DEFAULT '[]' CHECK (json_type(hints) = 'array'),
+    changed      TEXT    NOT NULL CHECK (json_type(changed) = 'array'),
+    user_id      TEXT    REFERENCES users (id),
+    agent_id     TEXT    REFERENCES agents (id),
+    system       TEXT    CHECK (system = 'sync'),
+    at           INTEGER NOT NULL,
+    author       TEXT    NOT NULL DEFAULT '',
+    PRIMARY KEY (challenge_id, version),
+    CHECK ((user_id IS NULL) <> (system IS NULL)),
+    CHECK (agent_id IS NULL OR user_id IS NOT NULL)
+) STRICT;
+INSERT INTO new_challenge_revisions (challenge_id, version, name, category, description, connection, hints, changed,
+    user_id, agent_id, system, at, author)
+SELECT challenge_id, version, name, category, description, connection,
+    iif(hints = '[]', hints, (
+        SELECT json_group_array(json_set(value, '$.id', CAST(value ->> 'id' AS TEXT)))
+        FROM json_each(challenge_revisions.hints))),
+    changed, user_id, agent_id, iif(system = 'ctfd', 'sync', system), at, author
+FROM challenge_revisions;
+DROP TABLE challenge_revisions;
+ALTER TABLE new_challenge_revisions RENAME TO challenge_revisions;
+CREATE INDEX challenge_revisions_content ON challenge_revisions (challenge_id, version)
+    WHERE instr(changed, '"description"') OR instr(changed, '"file');
+
+CREATE TABLE new_attachment_versions (
+    attachment_id TEXT    NOT NULL REFERENCES attachments (id) ON DELETE CASCADE,
+    version       INTEGER NOT NULL CHECK (version > 0),
+    sha256        TEXT    NOT NULL CHECK (length(sha256) = 64), -- in hexadecimal
+    size          INTEGER NOT NULL CHECK (size >= 0),
+    user_id       TEXT    REFERENCES users (id),
+    agent_id      TEXT    REFERENCES agents (id),
+    system        TEXT    CHECK (system = 'sync'),
+    at            INTEGER NOT NULL,
+    PRIMARY KEY (attachment_id, version),
+    CHECK ((user_id IS NULL) <> (system IS NULL)),
+    CHECK (agent_id IS NULL OR user_id IS NOT NULL)
+) STRICT;
+INSERT INTO new_attachment_versions (attachment_id, version, sha256, size, user_id, agent_id, system, at)
+SELECT attachment_id, version, sha256, size, user_id, agent_id, iif(system = 'ctfd', 'sync', system), at
+FROM attachment_versions;
+DROP TABLE attachment_versions;
+ALTER TABLE new_attachment_versions RENAME TO attachment_versions;
+CREATE INDEX attachment_versions_content ON attachment_versions (sha256);

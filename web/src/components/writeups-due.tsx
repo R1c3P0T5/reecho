@@ -16,7 +16,7 @@ const writeupEvents = [
   "flag_added",
   "flag_judged",
   "solvers_changed",
-  "ctfd_account_changed",
+  "platform_account_changed",
   "competition_changed",
 ] as const
 
