@@ -21,11 +21,7 @@ export function Competitions({ teams, onTeamCreated }: Props) {
       <div className="flex max-w-table items-start justify-between gap-4 xl:max-w-none">
         <PageHeading>{text.competitions}</PageHeading>
         {teams.length > 0 && (
-          <Button
-            variant="outline"
-            className="border-input"
-            onClick={createTeam}
-          >
+          <Button variant="ghost" onClick={createTeam}>
             <PlusIcon data-icon="inline-start" />
             {text.newTeam}
           </Button>
