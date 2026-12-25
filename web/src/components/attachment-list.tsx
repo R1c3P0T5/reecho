@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { type ComponentType, type ReactNode, useEffect, useState } from "react"
+import { Fragment, type ReactNode, useEffect, useState } from "react"
 
 import type { Attachment, AttachmentSource, FullChallenge } from "@/api"
 import { MissingFilesAdvice } from "@/components/missing-files-advice"
@@ -20,7 +20,7 @@ type Props = {
   /** Asks for the challenge again, which has a new file. */
   onUploaded: () => Promise<void>
   /** The row of one file. */
-  item: ComponentType<{ attachment: Attachment; syncReadsFiles: boolean }>
+  renderItem: (attachment: Attachment, syncReadsFiles: boolean) => ReactNode
   /** Names the list where no heading does. */
   label?: string
   /** Leaves only the uploads and their announcements. */
@@ -36,7 +36,7 @@ export function AttachmentList({
   challenge,
   source,
   onUploaded,
-  item: Item,
+  renderItem,
   label,
   hidesFiles = false,
   hint,
@@ -97,11 +97,9 @@ export function AttachmentList({
           {attachments.length > 0 && (
             <ul aria-label={label} className="divide-y">
               {shown.map((attachment) => (
-                <Item
-                  key={attachment.id}
-                  attachment={attachment}
-                  syncReadsFiles={syncReadsFiles}
-                />
+                <Fragment key={attachment.id}>
+                  {renderItem(attachment, syncReadsFiles)}
+                </Fragment>
               ))}
             </ul>
           )}

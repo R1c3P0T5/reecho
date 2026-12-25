@@ -69,7 +69,12 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
           challenge={challenge}
           source="team"
           onUploaded={onUploaded}
-          item={AttachmentItem}
+          renderItem={(attachment, syncReadsFiles) => (
+            <AttachmentItem
+              attachment={attachment}
+              syncReadsFiles={syncReadsFiles}
+            />
+          )}
           elementToFocus={() => button.current}
           className="pt-2"
           hint={
