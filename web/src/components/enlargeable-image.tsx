@@ -1,8 +1,7 @@
 import type { ReactNode } from "react"
 
-import type { AttachmentVersion } from "@/api"
-import { AttachmentImage } from "@/components/attachment-image"
 import { FileName } from "@/components/file-name"
+import { type ImageSize, StoredImage } from "@/components/stored-image"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -15,8 +14,10 @@ import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
 type Props = {
-  file: { id: string; name: string; version: number }
-  size: NonNullable<AttachmentVersion["image"]>
+  src: string
+  /** Heads the dialog. */
+  name: string
+  size: ImageSize
   alt: string
   maxHeight: string
   fallback?: ReactNode
@@ -24,14 +25,15 @@ type Props = {
 
 /** Shows its own size on request, because a screenshot is often wider than the text. */
 export function EnlargeableImage({
-  file: { id, name, version },
+  src,
+  name,
   size,
   alt,
   maxHeight,
   fallback,
 }: Props) {
   const text = useText()
-  const image = { attachmentId: id, version, size, alt, fallback }
+  const image = { src, size, alt, fallback }
   return (
     <Dialog>
       <DialogTrigger
@@ -41,7 +43,7 @@ export function EnlargeableImage({
           width: `min(100%, ${size.width}px, ${maxHeight} * ${size.width / size.height})`,
         }}
       >
-        <AttachmentImage key={version} {...image} width="100%" />
+        <StoredImage key={src} {...image} width="100%" />
       </DialogTrigger>
       <DialogContent
         showCloseButton={false}
@@ -62,7 +64,7 @@ export function EnlargeableImage({
           tabIndex={0}
           className="min-w-0 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <AttachmentImage {...image} width="auto" />
+          <StoredImage {...image} width="auto" />
         </div>
       </DialogContent>
     </Dialog>
