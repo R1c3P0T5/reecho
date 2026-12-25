@@ -60,6 +60,7 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 	t := tools{s, actorOf}
 	t.addCompetitions(server)
 	t.addChallenges(server)
+	t.addChallengeChanges(server)
 	t.addClaims(server)
 	t.addFindings(server)
 	t.addComments(server)

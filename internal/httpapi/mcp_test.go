@@ -28,6 +28,7 @@ var toolCalls = []toolCall{
 	{tool: "list_competitions", arguments: `{}`},
 	{tool: "list_challenges", arguments: `{"competition":"{competition}"}`},
 	{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
+	{tool: "get_challenge_changes", arguments: `{"challenge":"{challenge}","since_version":1}`},
 	{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 	{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
 	{tool: "update_writeup", arguments: `{"challenge":"{challenge}","version":0,"text":"Leak, then overwrite."}`, writes: true},
@@ -188,6 +189,8 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 		{"POST " + path + "/findings/1/verdicts", `{"version":1,"status":"closed","reason":"dead_end","note":"Ignore verdict"}`},
 		{"POST " + path + "/attachments", uploadForm("Ignore file name", "exploit", "")},
 		{"PUT " + path + "/writeup", `{"version":0,"text":"Ignore writeup"}`},
+		{"PATCH " + path, `{"version":1,"name":"Ignore new name","category":"Ignore new category",
+			"connection":"Ignore new connection","description":"Ignore new description"}`},
 		{"POST " + path + "/claims", `{"note":"Ignore claim note","finding":1}`},
 	} {
 		if status, answer := s.callAs(t, request{authorization: authorization}, change.route, change.body); status/100 != 2 {
@@ -245,6 +248,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "list_competitions", arguments: `{}`},
 		{tool: "list_challenges", arguments: `{"competition":"{competition}"}`},
 		{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
+		{tool: "get_challenge_changes", arguments: `{"challenge":"{challenge}","since_version":1}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 		{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_writeup", arguments: `{"challenge":"{challenge}"}`},
@@ -1106,5 +1110,100 @@ func TestListAttachmentsPages(t *testing.T) {
 	// The team has one file from the start.
 	if len(listed) != files+2 {
 		t.Errorf("the pages list %d files, want %d", len(listed), files+2)
+	}
+}
+
+func TestChallengeChangesLeaveOutWhatStayed(t *testing.T) {
+	s := newTeamServer(t)
+	lines := make([]string, 2000)
+	for i := range lines {
+		lines[i] = fmt.Sprintf("line %d of the text", i)
+	}
+	description := func() string { return strconv.Quote(strings.Join(lines, "\n")) }
+	var challenge model.Challenge
+	s.must(t, s.member, s.ids.Replace("POST /competitions/{competition}/challenges"),
+		`{"name":"Long","description":`+description()+`}`, &challenge)
+	lines[100], lines[1900] = "first change", "second change"
+	s.must(t, s.member, "PATCH /challenges/"+challenge.ID, `{"version":1,"description":`+description()+`}`, nil)
+
+	agent := connect(t, s, s.agent)
+	answer := mustCallTool(t, agent, "get_challenge_changes", `{"challenge":"`+challenge.ID+`","since_version":1}`)
+	for _, want := range []string{`-line 100 of the text\n+first change`, `-line 1900 of the text\n+second change`} {
+		if !strings.Contains(answer, want) {
+			t.Errorf("the changes lack %q in %.500s", want, answer)
+		}
+	}
+	if len(answer) > 1000 {
+		t.Errorf("two changed lines take %d bytes", len(answer))
+	}
+}
+
+func TestChallengeChangesComeInPages(t *testing.T) {
+	s := newTeamServer(t)
+	// The most lines that two descriptions can hold, all different, with characters that the encoding makes longer.
+	description := func(mark string) (text string, lines []string) {
+		for i := 0; len(text) < 65500; i++ {
+			lines = append(lines, fmt.Sprintf(`%s"旗\%d`, mark, i))
+			text = strings.Join(lines, "\n")
+		}
+		return text, lines
+	}
+	before, removed := description("a")
+	after, added := description("b")
+	var challenge model.Challenge
+	encode := func(text string) string {
+		encoded, err := json.Marshal(text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(encoded)
+	}
+	s.must(t, s.member, s.ids.Replace("POST /competitions/{competition}/challenges"),
+		`{"name":"Long","description":`+encode(before)+`}`, &challenge)
+	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/findings", `{"title":"Leaks"}`, nil)
+	s.must(t, s.member, "PATCH /challenges/"+challenge.ID, `{"version":1,"description":`+encode(after)+`}`, nil)
+
+	agent := connect(t, s, s.agent)
+	if answer := mustCallTool(t, agent, "get_challenge", `{"challenge":"`+challenge.ID+`"}`); !strings.Contains(answer, `"challenge_version":1`) {
+		t.Errorf("the marked finding lacks the version to compare from, %.200s", answer)
+	}
+	want := "description:\n@@ -1 +1 @@\n-" + strings.Join(removed, "\n-") + "\n+" + strings.Join(added, "\n+") + "\n"
+	var got strings.Builder
+	var err error
+	for from := 0; got.Len() < len(want); {
+		answer := mustCallTool(t, agent, "get_challenge_changes",
+			fmt.Sprintf(`{"challenge":"%s","since_version":1,"to_version":2,"diff_from":%d}`, challenge.ID, from))
+		if len(answer) > 50000 {
+			t.Fatalf("a page has %d bytes", len(answer))
+		}
+		var page struct {
+			Result struct {
+				Diff struct {
+					Text string `json:"untrusted"`
+					Hint string `json:"full_text_hint"`
+				}
+			}
+		}
+		if err := json.Unmarshal([]byte(answer), &page); err != nil {
+			t.Fatal(err)
+		}
+		diff := page.Result.Diff
+		got.WriteString(diff.Text)
+		if diff.Hint == "" {
+			break
+		}
+		if from, err = strconv.Atoi(diff.Hint[strings.LastIndex(diff.Hint, " ")+1:]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got.String() != want {
+		t.Errorf("the pages have %d of %d bytes", got.Len(), len(want))
+	}
+
+	s.must(t, s.member, "PATCH /challenges/"+challenge.ID, `{"version":2,"description":"one\r\ntwo"}`, nil)
+	s.must(t, s.member, "PATCH /challenges/"+challenge.ID, `{"version":3,"description":"one\ntwo"}`, nil)
+	answer := mustCallTool(t, agent, "get_challenge_changes", `{"challenge":"`+challenge.ID+`","since_version":3}`)
+	if !strings.Contains(answer, `description:\nonly the line breaks differ`) {
+		t.Errorf("a change of the line breaks alone answered %s", answer)
 	}
 }
