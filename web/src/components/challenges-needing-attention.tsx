@@ -1,30 +1,30 @@
 import type { Challenge } from "@/api"
+import { challengesNeedingAttention } from "@/attention"
+import { ChallengeNeedingAttention } from "@/components/challenge-needing-attention"
 import { DashboardSection } from "@/components/dashboard-section"
 import { ShowAll } from "@/components/show-all"
-import { UnclaimedChallenge } from "@/components/unclaimed-challenge"
 import { useNow } from "@/hooks/use-now"
 import { useShortened } from "@/hooks/use-shortened"
 import { useText } from "@/i18n/language"
-import { unclaimedChallenges } from "@/unclaimed"
 
-export function UnclaimedChallenges({
+export function ChallengesNeedingAttention({
   challenges,
 }: {
   challenges: Challenge[]
 }) {
   const text = useText()
-  const unclaimed = unclaimedChallenges(challenges, useNow())
-  const { shown, toggle } = useShortened(unclaimed, 4)
+  const waiting = challengesNeedingAttention(challenges, useNow())
+  const { shown, toggle } = useShortened(waiting, 4)
 
   return (
     <DashboardSection
       title={text.unclaimed}
-      detail={unclaimed.length > 0 && unclaimed.length}
+      detail={waiting.length > 0 && waiting.length}
     >
-      {unclaimed.length > 0 ? (
+      {waiting.length > 0 ? (
         <ul className="divide-y border-y">
           {shown.map(({ challenge, since }, at) => (
-            <UnclaimedChallenge
+            <ChallengeNeedingAttention
               key={challenge.id}
               challenge={challenge}
               since={since}

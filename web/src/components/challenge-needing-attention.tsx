@@ -20,7 +20,11 @@ type Props = {
   neighbor?: Challenge
 }
 
-export function UnclaimedChallenge({ challenge, since, neighbor }: Props) {
+export function ChallengeNeedingAttention({
+  challenge,
+  since,
+  neighbor,
+}: Props) {
   const text = useText()
   const { start } = useClaimControl()
   const row = useRef<HTMLLIElement>(null)

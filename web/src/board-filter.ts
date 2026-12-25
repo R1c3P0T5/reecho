@@ -1,6 +1,6 @@
 import type { BoardChallenge } from "@/api"
 import { isSameCategory } from "@/categories"
-import { isUnclaimed } from "@/claims"
+import { needsAttention } from "@/claims"
 import { hasFlagToCheck } from "@/flags"
 
 export type BoardFilter = {
@@ -34,7 +34,7 @@ export function filterChallenges(
     (challenge) =>
       (!category || isSameCategory(challenge.category, category)) &&
       (!assignee || challenge.assignees.includes(assignee)) &&
-      (!unclaimed || isUnclaimed(challenge, now)) &&
+      (!unclaimed || needsAttention(challenge, now)) &&
       (!unsubmitted || hasFlagToCheck(challenge)) &&
       `${challenge.name}\n${challenge.category}`.toLowerCase().includes(wanted)
   )

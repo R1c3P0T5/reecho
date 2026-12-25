@@ -2,6 +2,7 @@ import { Link } from "react-router"
 
 import { competitionPath } from "@/competition-path"
 import { phaseOf } from "@/competition-phase"
+import { ChallengesNeedingAttention } from "@/components/challenges-needing-attention"
 import { ChallengesToReview } from "@/components/challenges-to-review"
 import { ClaimControls } from "@/components/claim-controls"
 import { CompetitionSummary } from "@/components/competition-summary"
@@ -10,7 +11,6 @@ import { PageHeading } from "@/components/page-heading"
 import { PointsByCategory } from "@/components/points-by-category"
 import { RecentChanges } from "@/components/recent-changes"
 import { RefreshFailure } from "@/components/refresh-failure"
-import { UnclaimedChallenges } from "@/components/unclaimed-challenges"
 import { WorkTimeline } from "@/components/work-timeline"
 import { useCompetition } from "@/hooks/use-competition"
 import { useNow } from "@/hooks/use-now"
@@ -51,7 +51,7 @@ export function Dashboard() {
           {!isOver && (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
               <ChallengesToReview challenges={challenges} />
-              <UnclaimedChallenges challenges={challenges} />
+              <ChallengesNeedingAttention challenges={challenges} />
             </div>
           )}
           <WorkTimeline competition={competition} challenges={challenges} />
