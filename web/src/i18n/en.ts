@@ -1133,6 +1133,12 @@ export const en = {
     copyFailed: "Could not copy. The code is selected; copy it manually.",
   },
   editor: {
+    references: "Findings and challenges",
+    challenges: "Challenges",
+    referencesFound: (count: number) =>
+      `${count} ${count === 1 ? "entry" : "entries"} to link.`,
+    moreMatches: (count: number) =>
+      `${count} more ${count === 1 ? "matches" : "match"}. Type to narrow.`,
     members: "Members",
     membersFound: (count: number) =>
       `${count} ${count === 1 ? "member" : "members"} to mention`,

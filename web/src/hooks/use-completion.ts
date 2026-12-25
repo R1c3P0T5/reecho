@@ -102,6 +102,7 @@ export function useCompletion<Entry>(
   return {
     listId,
     anchor,
+    typed: sign?.typed ?? "",
     found,
     activeIndex,
     setActive: (index: number) => setActive(write(found[index])),
@@ -126,3 +127,34 @@ export function useCompletion<Entry>(
 }
 
 export type Completion<Entry> = ReturnType<typeof useCompletion<Entry>>
+
+type OfField = Pick<
+  Completion<unknown>,
+  "listId" | "activeIndex" | "pressKey" | "type" | "track" | "leave" | "scroll"
+> & { found: readonly unknown[] }
+
+/** Gives a field the lists of several signs, of which one at most is open. */
+export function fieldCompletion(completions: OfField[]) {
+  const open = completions.find(({ found }) => found.length > 0)
+  return {
+    pressKey: (event: KeyboardEvent) =>
+      completions.some((each) => each.pressKey(event)),
+    props: {
+      onInput: () => {
+        for (const each of completions) each.type()
+      },
+      onSelect: () => {
+        for (const each of completions) each.track()
+      },
+      onBlur: () => {
+        for (const each of completions) each.leave()
+      },
+      onScroll: () => {
+        for (const each of completions) each.scroll()
+      },
+      "aria-autocomplete": open && ("list" as const),
+      "aria-controls": open?.listId,
+      "aria-activedescendant": open && `${open.listId}-${open.activeIndex}`,
+    },
+  }
+}

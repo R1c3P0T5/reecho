@@ -55,11 +55,16 @@ export function CompletionPopup({
               // A press on the list or its scrollbar leaves the focus in the field.
               onMouseDown={(event) => event.preventDefault()}
               className={cn(
-                "overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md outline-hidden ring-1 ring-foreground/10",
+                "flex flex-col rounded-lg bg-popover p-1 text-popover-foreground shadow-md outline-hidden ring-1 ring-foreground/10",
                 className
               )}
             >
-              <div id={listId} role="listbox" aria-label={label}>
+              <div
+                id={listId}
+                role="listbox"
+                aria-label={label}
+                className="min-h-0 overflow-y-auto"
+              >
                 {children}
               </div>
               {footer}

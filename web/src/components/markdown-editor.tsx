@@ -5,9 +5,13 @@ import { type KeyboardEvent, useRef, useState } from "react"
 import { Markdown, type MarkdownVariant } from "@/components/markdown"
 import { MarkdownToolbar } from "@/components/markdown-toolbar"
 import { MemberCompletionList } from "@/components/member-completion-list"
+import { ReferenceCompletionList } from "@/components/reference-completion-list"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { useBoardChallenges } from "@/hooks/use-board-challenges"
+import { fieldCompletion } from "@/hooks/use-completion"
 import { useMentionCompletion } from "@/hooks/use-mention-completion"
+import { useReferenceCompletion } from "@/hooks/use-reference-completion"
 import { useText } from "@/i18n/language"
 import { kerningFor } from "@/kerning"
 import { insertLink, type MakeEdit, toggleBold } from "@/markdown-edits"
@@ -39,7 +43,12 @@ export function MarkdownEditor({
   const [tab, setTab] = useState<"edit" | "preview">("edit")
   const isEditing = tab === "edit"
   const mentions = useMentionCompletion(textarea, value)
-  const isOffering = mentions.found.length > 0
+  const references = useReferenceCompletion(
+    textarea,
+    value,
+    useBoardChallenges()
+  )
+  const completion = fieldCompletion([mentions, references])
 
   function applyEdit(makeEdit: MakeEdit) {
     const element = textarea.current
@@ -61,7 +70,7 @@ export function MarkdownEditor({
   }
 
   function pressShortcut(event: KeyboardEvent) {
-    if (mentions.pressKey(event)) return
+    if (completion.pressKey(event)) return
     const key = shortcutKey(event)
     if (key !== "B" && key !== "K") return
     event.preventDefault()
@@ -96,18 +105,8 @@ export function MarkdownEditor({
           value={value}
           onValueChange={onChange}
           onKeyDown={pressShortcut}
-          onInput={mentions.type}
-          onSelect={mentions.track}
-          onBlur={mentions.leave}
-          onScroll={mentions.scroll}
+          {...completion.props}
           onFocus={() => setTab("edit")}
-          aria-autocomplete={isOffering ? "list" : undefined}
-          aria-controls={isOffering ? mentions.listId : undefined}
-          aria-activedescendant={
-            isOffering
-              ? `${mentions.listId}-${mentions.activeIndex}`
-              : undefined
-          }
           tabIndex={isEditing ? 0 : -1}
           aria-required={required}
           render={
@@ -120,6 +119,7 @@ export function MarkdownEditor({
           }
         />
         <MemberCompletionList completion={mentions} />
+        <ReferenceCompletionList completion={references} />
       </TabsContent>
       <TabsContent
         value="preview"

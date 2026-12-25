@@ -1044,6 +1044,10 @@ export const zhTW: Text = {
     copyFailed: "無法複製。程式碼已選取，請手動複製。",
   },
   editor: {
+    references: "發現與題目",
+    challenges: "題目",
+    referencesFound: (count) => `可連結 ${count} 筆。`,
+    moreMatches: (count) => `另有 ${count} 筆符合，繼續輸入可縮小範圍。`,
     members: "成員",
     membersFound: (count) => `可提及 ${count} 位成員`,
     edit: "編輯",

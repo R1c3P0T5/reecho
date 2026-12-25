@@ -1,7 +1,11 @@
 import { Field } from "@base-ui/react/field"
+import { useRef, useState } from "react"
 
 import { FormField } from "@/components/form-field"
+import { ReferenceCompletionList } from "@/components/reference-completion-list"
 import { Textarea } from "@/components/ui/textarea"
+import { fieldCompletion } from "@/hooks/use-completion"
+import { useReferenceCompletion } from "@/hooks/use-reference-completion"
 
 type Props = {
   label: string
@@ -20,6 +24,11 @@ export function NoteField({
   defaultValue = "",
   onChange,
 }: Props) {
+  const textarea = useRef<HTMLTextAreaElement>(null)
+  const [value, setValue] = useState(defaultValue)
+  // A note can link findings only.
+  const references = useReferenceCompletion(textarea, value, [])
+  const completion = fieldCompletion([references])
   return (
     <FormField
       name="note"
@@ -29,10 +38,17 @@ export function NoteField({
     >
       <Field.Control
         defaultValue={defaultValue}
-        onValueChange={onChange}
+        ref={textarea}
+        onValueChange={(note) => {
+          setValue(note)
+          onChange?.(note)
+        }}
+        onKeyDown={completion.pressKey}
+        {...completion.props}
         aria-required={missing !== undefined}
         render={<Textarea />}
       />
+      <ReferenceCompletionList completion={references} />
     </FormField>
   )
 }

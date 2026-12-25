@@ -1,6 +1,7 @@
 import type { Token, Tokens } from "marked"
 import type { ReactNode } from "react"
 
+import { ChallengeReference } from "@/components/challenge-reference"
 import { MentionedText } from "@/components/mentioned-text"
 import { StoredFileLink } from "@/components/stored-file-link"
 import { TaskState } from "@/components/task-state"
@@ -8,6 +9,7 @@ import { WebLink } from "@/components/web-link"
 import { type LinkTarget, useLinkTarget } from "@/hooks/use-link-target"
 import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
+import { referencedChallenge } from "@/references"
 import type { TextToken } from "@/some-token"
 import { visibleLines } from "@/visible-text"
 
@@ -34,6 +36,16 @@ function decodeCharacterReferences(text: string) {
 }
 
 function Link({ link }: { link: Tokens.Link }) {
+  const challenge = referencedChallenge(link.href)
+  if (!challenge) return <AddressLink link={link} />
+  return (
+    <ChallengeReference id={challenge}>
+      <MarkdownInline tokens={link.tokens} inLink />
+    </ChallengeReference>
+  )
+}
+
+function AddressLink({ link }: { link: Tokens.Link }) {
   const target = useLinkTarget(
     link.autolink ? link.href : decodeCharacterReferences(link.href)
   )

@@ -218,6 +218,9 @@ An agent cannot read notifications.
 The web app shows the unread number in the sidebar and lists the notifications, each leading to the challenge, comment or flag that it is about.
 In a comment form, `@` offers the members of the team.
 
+In a text, `#` offers the findings of the challenge and the other challenges of the competition, and in a note the findings only.
+A link to a challenge shows its present name and state, or only the typed text to someone who cannot open it, and notifies nobody.
+
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
