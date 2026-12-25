@@ -218,9 +218,14 @@ export const zhTW: Text = {
     administrator: "系統管理員",
     disabled: "已停用",
     noTeam: "未加入團隊",
-    invitedBy: (name: string) => `邀請者：${name}`,
-    created: "建立",
-    lastLogin: "上次登入",
+    columns: {
+      name: "名稱",
+      teams: "團隊",
+      invitedBy: "邀請者",
+      created: "建立",
+      lastLogin: "上次登入",
+      actions: "動作",
+    },
     neverLoggedIn: "從未登入",
     yourPassword: "你的密碼",
     resetLink: {

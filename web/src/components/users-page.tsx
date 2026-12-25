@@ -1,6 +1,6 @@
 import { getUsers } from "@/api"
 import { PageHeading } from "@/components/page-heading"
-import { UserItem } from "@/components/user-item"
+import { UsersTable } from "@/components/users-table"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useText } from "@/i18n/language"
@@ -18,20 +18,15 @@ export function UsersPage({ userId, onOwnAccountChanged }: Props) {
   }
 
   return (
-    <div className="page-main">
+    <div className="flex max-w-table flex-col gap-8">
       <PageHeading>{text.title}</PageHeading>
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {(users) => (
-          <ul className="max-w-list divide-y border-y">
-            {users.map((user) => (
-              <UserItem
-                key={user.id}
-                user={user}
-                isYou={user.id === userId}
-                onChanged={() => reloadAfterChange(user.id)}
-              />
-            ))}
-          </ul>
+          <UsersTable
+            users={users}
+            userId={userId}
+            onChanged={reloadAfterChange}
+          />
         )}
       </WhenLoaded>
     </div>
