@@ -9,8 +9,7 @@ import {
 } from "@/components/competition-basic-fields"
 import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -20,10 +19,11 @@ type Props = {
 /** Asks a new competition for what every one has. */
 export function NewCompetitionForm({ onSubmit }: Props) {
   const text = useText()
-  const { submit, failure, pending } = useSubmit<BasicValues>((values) =>
-    onSubmit(readBasics(values))
-  )
-  const fieldErrors = useFieldErrors(failure, basicFieldOfCode)
+  const { submit, pending, fieldErrors, formFailure } =
+    useFormSubmit<BasicValues>(
+      (values) => onSubmit(readBasics(values)),
+      basicFieldOfCode
+    )
 
   return (
     <Form<BasicValues>
@@ -32,9 +32,7 @@ export function NewCompetitionForm({ onSubmit }: Props) {
       className="flex flex-col gap-4"
     >
       <CompetitionBasicFields />
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.create}
         pendingLabel={text.creating}

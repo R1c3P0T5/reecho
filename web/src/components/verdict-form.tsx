@@ -8,10 +8,9 @@ import { FailureMessage } from "@/components/failure-message"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { useDraft } from "@/hooks/use-draft"
-import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useFindingControl } from "@/hooks/use-finding-control"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { enteredFields, useLateReport } from "@/hooks/use-late-failure"
-import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
 import { type Judgement, statusAfter } from "@/judgements"
 
@@ -50,7 +49,7 @@ export function VerdictForm({
       : undefined
   )
   const { label, missing, action } = text.judgements[judgement]
-  const { submit, failure, pending } = useSubmit<Values>(
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     async ({ note, reason, duplicate_of }) => {
       await reportLate(
         onSubmit({
@@ -67,13 +66,13 @@ export function VerdictForm({
           ])
       )
       draft.forget()
+    },
+    {
+      invalid_verdict_note: "note",
+      verdict_note_required: "note",
+      invalid_duplicate: "duplicate_of",
     }
   )
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_verdict_note: "note",
-    verdict_note_required: "note",
-    invalid_duplicate: "duplicate_of",
-  })
   return (
     <Form<Values>
       errors={fieldErrors}
@@ -93,15 +92,13 @@ export function VerdictForm({
           }}
         />
       </FormFields>
-      {failure &&
-        !fieldErrors &&
-        !pending &&
-        (failure.code === "version_conflict" ? (
+      {formFailure &&
+        (formFailure.code === "version_conflict" ? (
           <p role="alert" className="text-destructive">
             {text.findingChanged}
           </p>
         ) : (
-          <FailureMessage failure={failure} />
+          <FailureMessage failure={formFailure} />
         ))}
       <DialogActions
         submitLabel={action}

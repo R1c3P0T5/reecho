@@ -12,8 +12,7 @@ import { FormFields } from "@/components/form-fields"
 import { NameField } from "@/components/name-field"
 import { RadioField } from "@/components/radio-field"
 import { SelectField } from "@/components/select-field"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 import { serverNow } from "@/server-clock"
@@ -48,7 +47,7 @@ export function AgentForm({ teams, onSubmit }: Props) {
       label: text.noLongerAvailable(team.name),
     })
   }
-  const { submit, failure, pending } = useSubmit<Values>(
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     ({ name, access, days }) =>
       onSubmit(team.id, {
         name,
@@ -58,7 +57,12 @@ export function AgentForm({ teams, onSubmit }: Props) {
           days === "never"
             ? undefined
             : new Date(serverNow() + days * dayMs).toISOString(),
-      })
+      }),
+    {
+      invalid_title: "name",
+      invalid_agent_expiry: "days",
+      competition_not_found: "competition",
+    }
   )
   useUnsavedInput(() => {
     if (!form.current) return false
@@ -70,11 +74,6 @@ export function AgentForm({ teams, onSubmit }: Props) {
       competition !== null ||
       team.id !== firstTeamId
     )
-  })
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_title: "name",
-    invalid_agent_expiry: "days",
-    competition_not_found: "competition",
   })
 
   return (
@@ -128,9 +127,7 @@ export function AgentForm({ teams, onSubmit }: Props) {
           defaultValue={defaultDays}
         />
       </FormFields>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.create}
         pendingLabel={text.creating}

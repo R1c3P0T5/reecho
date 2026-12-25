@@ -7,8 +7,7 @@ import { FailureMessage } from "@/components/failure-message"
 import { HandleField } from "@/components/handle-field"
 import { NameField } from "@/components/name-field"
 import { isHandle } from "@/handle"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -26,12 +25,14 @@ export function TeamForm({ team, submitLabel, pendingLabel, onSubmit }: Props) {
   const suggestedHandle = isHandle(name.trim()) ? name.trim() : ""
   const handle = enteredHandle ?? suggestedHandle
   const describeUrl = team ? text.changedTeamUrl : text.teamUrl
-  const { submit, failure, pending } = useSubmit(onSubmit)
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_title: "name",
-    invalid_handle: "handle",
-    handle_taken: "handle",
-  })
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit(
+    onSubmit,
+    {
+      invalid_title: "name",
+      invalid_handle: "handle",
+      handle_taken: "handle",
+    }
+  )
   return (
     <Form<TeamDetails>
       errors={fieldErrors}
@@ -49,9 +50,7 @@ export function TeamForm({ team, submitLabel, pendingLabel, onSubmit }: Props) {
         hint={isHandle(handle) ? describeUrl(handle) : text.handleRule}
         onChange={setEnteredHandle}
       />
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={submitLabel}
         pendingLabel={pendingLabel}

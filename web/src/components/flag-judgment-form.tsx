@@ -8,9 +8,8 @@ import { FlagConsequence } from "@/components/flag-consequence"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { stateAfterJudgment } from "@/flags"
-import { useFieldErrors } from "@/hooks/use-field-errors"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useLateReport } from "@/hooks/use-late-failure"
-import { useSubmit } from "@/hooks/use-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
@@ -31,10 +30,11 @@ export function FlagJudgmentForm({ challenge, flag, to, onSubmit }: Props) {
       ? text.sentences(text.flagNotJudged, text.flagNoteLost)
       : text.flagNotJudged
   )
-  const { submit, failure, pending } = useSubmit<{ note: string }>(({ note }) =>
-    reportLate(onSubmit(oneLine(note)))
-  )
-  const fieldErrors = useFieldErrors(failure, { invalid_flag_note: "note" })
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<{
+    note: string
+  }>(({ note }) => reportLate(onSubmit(oneLine(note))), {
+    invalid_flag_note: "note",
+  })
   return (
     <Form<{ note: string }>
       errors={fieldErrors}
@@ -54,9 +54,7 @@ export function FlagJudgmentForm({ challenge, flag, to, onSubmit }: Props) {
         current={challenge.state}
         next={stateAfterJudgment(challenge, flag, to)}
       />
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.flagJudgments[to].action}
         pendingLabel={text.saving}

@@ -8,8 +8,7 @@ import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { MarkdownField } from "@/components/markdown-field"
 import { Input } from "@/components/ui/input"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 
 type Values = { title?: string; body?: string; based_on?: string[] }
@@ -34,15 +33,15 @@ export function FindingForm({
   onSubmit,
 }: Props) {
   const text = useText()
-  const { submit, failure, pending } = useSubmit<Values>(
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     ({ title = "", body = "", based_on = [] }) =>
-      onSubmit({ title: title.trim(), body, based_on: based_on.map(Number) })
+      onSubmit({ title: title.trim(), body, based_on: based_on.map(Number) }),
+    {
+      invalid_finding_title: "title",
+      invalid_finding_body: "body",
+      invalid_based_on: "based_on",
+    }
   )
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_finding_title: "title",
-    invalid_finding_body: "body",
-    invalid_based_on: "based_on",
-  })
   return (
     <Form<Values>
       errors={fieldErrors}
@@ -83,9 +82,7 @@ export function FindingForm({
           />
         )}
       </FormFields>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={submitLabel}
         pendingLabel={pendingLabel}

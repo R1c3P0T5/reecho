@@ -6,8 +6,7 @@ import { FailureMessage } from "@/components/failure-message"
 import { FormField } from "@/components/form-field"
 import { RadioField } from "@/components/radio-field"
 import { Input } from "@/components/ui/input"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 import { serverNow } from "@/server-clock"
 
@@ -19,15 +18,15 @@ type Props = { onSubmit: (details: InviteDetails) => Promise<void> }
 
 export function InviteForm({ onSubmit }: Props) {
   const text = useText()
-  const { submit, failure, pending } = useSubmit<Values>(
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     ({ name, days, uses }) =>
       onSubmit({
         name,
         expires_at: new Date(serverNow() + days * dayMs).toISOString(),
         uses: Number(uses),
-      })
+      }),
+    { invalid_title: "name" }
   )
-  const fieldErrors = useFieldErrors(failure, { invalid_title: "name" })
 
   function validateUses(entered: unknown) {
     const uses = Number(entered)
@@ -62,9 +61,7 @@ export function InviteForm({ onSubmit }: Props) {
           className="h-9 tabular-nums"
         />
       </FormField>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.create}
         pendingLabel={text.creating}

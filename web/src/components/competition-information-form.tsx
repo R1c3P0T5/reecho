@@ -28,8 +28,7 @@ import { RadioField } from "@/components/radio-field"
 import { Input } from "@/components/ui/input"
 import { competitionFields, hasChanges } from "@/edits"
 import { type EnteredLink, enterLink, readLinks } from "@/entered-links"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 import { normalizeEntered } from "@/local-date-time"
@@ -85,23 +84,23 @@ export function CompetitionInformationForm({
   const text = useText()
   const form = useRef<HTMLFormElement>(null)
   const [links, setLinks] = useState(() => details.links.map(enterLink))
-  const { submit, failure, pending } = useSubmit<Values>((values) =>
-    onSubmit(readInformation(values, links, details))
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
+    (values) => onSubmit(readInformation(values, links, details)),
+    {
+      ...basicFieldOfCode,
+      invalid_team_size: "size",
+      invalid_weight: "weight",
+      invalid_flag_format: "flags",
+      invalid_website: "website",
+      invalid_ctftime_url: "ctftime",
+      invalid_description: "description",
+    }
   )
   useUnsavedInput(() => {
     if (!form.current) return false
     const data = Object.fromEntries(new FormData(form.current))
     const entered = readInformation(data as Values, links, savedDetails)
     return hasChanges(competitionFields, savedDetails, entered)
-  })
-  const fieldErrors = useFieldErrors(failure, {
-    ...basicFieldOfCode,
-    invalid_team_size: "size",
-    invalid_weight: "weight",
-    invalid_flag_format: "flags",
-    invalid_website: "website",
-    invalid_ctftime_url: "ctftime",
-    invalid_description: "description",
   })
 
   function validateSize(entered: unknown) {
@@ -200,9 +199,7 @@ export function CompetitionInformationForm({
           </p>
         </div>
       </FormFields>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.save}
         pendingLabel={text.saving}

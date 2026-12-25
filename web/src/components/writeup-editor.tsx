@@ -19,9 +19,8 @@ import { Button } from "@/components/ui/button"
 import { WriteupConflict } from "@/components/writeup-conflict"
 import { hasChanges, writeupFields } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
-import { useFieldErrors } from "@/hooks/use-field-errors"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useHoldTab } from "@/hooks/use-hold-tab"
-import { useSubmit } from "@/hooks/use-submit"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 import { writeupDraft } from "@/writeup-draft"
@@ -66,12 +65,14 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
     onClose()
   }
 
-  const { submit, failure, pending } = useSubmit<Partial<WriteupDetails>>(
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<
+    Partial<WriteupDetails>
+  >(
     async (entered) => {
       if (await save({ text: entered.text ?? "" })) close()
-    }
+    },
+    { invalid_writeup: "text" }
   )
-  const fieldErrors = useFieldErrors(failure, { invalid_writeup: "text" })
   const hasConflict = conflict !== undefined
 
   // A conflict takes the focus itself.
@@ -120,9 +121,7 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
             />
           </div>
         </FormFields>
-        {failure && !fieldErrors && !pending && (
-          <FailureMessage failure={failure} />
-        )}
+        {formFailure && <FailureMessage failure={formFailure} />}
         <div className="flex justify-end gap-2">
           <Button
             variant="outline"

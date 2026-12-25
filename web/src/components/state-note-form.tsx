@@ -4,8 +4,7 @@ import { DialogActions } from "@/components/dialog-actions"
 import { FailureMessage } from "@/components/failure-message"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -23,10 +22,9 @@ export function StateNoteForm({
   onSubmit,
 }: Props) {
   const text = useText()
-  const { submit, failure, pending } = useSubmit<{ note: string }>(({ note }) =>
-    onSubmit(oneLine(note))
-  )
-  const fieldErrors = useFieldErrors(failure, {
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<{
+    note: string
+  }>(({ note }) => onSubmit(oneLine(note)), {
     invalid_state_note: "note",
     state_note_required: "note",
   })
@@ -39,9 +37,7 @@ export function StateNoteForm({
       <FormFields pending={pending}>
         <NoteField label={label} hint={text.stateNote.hint} missing={missing} />
       </FormFields>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={submitLabel}
         pendingLabel={text.moving}

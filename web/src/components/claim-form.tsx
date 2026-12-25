@@ -7,8 +7,7 @@ import { FindingField } from "@/components/finding-field"
 import { FormFields } from "@/components/form-fields"
 import { NoteField, oneLine } from "@/components/note-field"
 import { WorkMinutesField } from "@/components/work-minutes-field"
-import { useFieldErrors } from "@/hooks/use-field-errors"
-import { useSubmit } from "@/hooks/use-submit"
+import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useText } from "@/i18n/language"
 
 type Values = { note: string; minutes: number; finding?: string }
@@ -22,19 +21,19 @@ type Props = {
 
 export function ClaimForm({ findings, finding, onSubmit }: Props) {
   const text = useText()
-  const { submit, failure, pending } = useSubmit<Values>(
+  const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     ({ note, minutes, finding }) =>
       onSubmit({
         note: oneLine(note),
         minutes,
         finding: finding ? Number(finding) : undefined,
-      })
+      }),
+    {
+      invalid_claim_note: "note",
+      invalid_claim_minutes: "minutes",
+      finding_not_found: "finding",
+    }
   )
-  const fieldErrors = useFieldErrors(failure, {
-    invalid_claim_note: "note",
-    invalid_claim_minutes: "minutes",
-    finding_not_found: "finding",
-  })
   return (
     <Form<Values>
       errors={fieldErrors}
@@ -60,9 +59,7 @@ export function ClaimForm({ findings, finding, onSubmit }: Props) {
         )}
         <WorkMinutesField name="minutes" />
       </FormFields>
-      {failure && !fieldErrors && !pending && (
-        <FailureMessage failure={failure} />
-      )}
+      {formFailure && <FailureMessage failure={formFailure} />}
       <DialogActions
         submitLabel={text.start}
         pendingLabel={text.starting}
