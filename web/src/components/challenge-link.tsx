@@ -7,12 +7,19 @@ import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = Omit<ComponentProps<typeof Link>, "to" | "children"> & {
   challenge: Challenge
+  /** The ID of the heading that it leads to. */
+  section?: string
 }
 
-export function ChallengeLink({ challenge, className, ...props }: Props) {
+export function ChallengeLink({
+  challenge,
+  section,
+  className,
+  ...props
+}: Props) {
   return (
     <Link
-      to={`/challenges/${challenge.id}`}
+      to={{ pathname: `/challenges/${challenge.id}`, hash: section }}
       className={cn(
         "wrap-anywhere min-w-0 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
         className

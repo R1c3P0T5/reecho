@@ -5,7 +5,7 @@ import { DashboardSection } from "@/components/dashboard-section"
 import { ShowAll } from "@/components/show-all"
 import { StateLabel } from "@/components/state-label"
 import { TimeSince } from "@/components/time-since"
-import { challengesToReview } from "@/flags"
+import { challengesToReview, flagsHeadingId, hasFlagToCheck } from "@/flags"
 import { useShortened } from "@/hooks/use-shortened"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
@@ -30,7 +30,13 @@ export function ChallengesToReview({
           {shown.map(({ challenge, since }) => (
             <li key={challenge.id} className="flex items-center gap-4 py-2">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <ChallengeLink challenge={challenge} className="self-start" />
+                <ChallengeLink
+                  challenge={challenge}
+                  section={
+                    hasFlagToCheck(challenge) ? flagsHeadingId : undefined
+                  }
+                  className="self-start"
+                />
                 <p className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground">
                   {challenge.state !== "review" && (
                     <StateLabel state={challenge.state} />

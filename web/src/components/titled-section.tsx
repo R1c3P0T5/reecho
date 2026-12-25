@@ -19,7 +19,7 @@ export function TitledSection({ title, headingId, action, children }: Props) {
         <h2
           id={id}
           tabIndex={headingId ? -1 : undefined}
-          className="font-semibold outline-none"
+          className="scroll-mt-4 rounded-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:scroll-mt-16"
         >
           {title}
         </h2>

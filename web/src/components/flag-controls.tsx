@@ -14,6 +14,7 @@ import { FormDialog } from "@/components/form-dialog"
 import { JudgeFlag } from "@/components/judge-flag"
 import { flagElement, stateAfterJudgment, stateAfterSaving } from "@/flags"
 import { FlagControlContext } from "@/hooks/use-flag-control"
+import { useFlagsLink } from "@/hooks/use-flags-link"
 import { useText } from "@/i18n/language"
 
 type Question = { flag: Flag; flagText: string; to: FlagStatus }
@@ -28,6 +29,7 @@ type Props = {
 /** Gives the flags below it their actions, with the dialogs. They outlast a change of the layout. */
 export function FlagControls({ challenge, onSave, onJudge, children }: Props) {
   const text = useText()
+  useFlagsLink()
   const [isAdding, setIsAdding] = useState(false)
   // The question stays while its dialog fades out.
   const [question, setQuestion] = useState<Question>()
