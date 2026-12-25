@@ -25,6 +25,7 @@ import { Flags } from "@/components/flags"
 import { OrganizerText } from "@/components/organizer-text"
 import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
+import { UnseenUpdate } from "@/components/unseen-update"
 import { UploadLeaveQuestion } from "@/components/upload-leave-question"
 import { WriteupSection } from "@/components/writeup-section"
 import type { ChallengeControl } from "@/hooks/use-challenge"
@@ -130,6 +131,7 @@ export function ChallengeContent({ challenge, control }: Props) {
                       onUnassign={control.unassign}
                     />
                   </ChallengeFieldset>
+                  <UnseenUpdate challenge={challenge} />
                   {!isWide && handouts}
                   <section aria-labelledby={descriptionId}>
                     <h2 id={descriptionId} className="sr-only">

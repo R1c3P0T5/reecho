@@ -6,6 +6,7 @@ import {
 
 import {
   type BoardCompetition,
+  type FullChallenge,
   getCompetition,
   getCompetitions,
   getCTFdOverview,
@@ -14,18 +15,22 @@ import {
   RequestError,
   type User,
 } from "@/api"
+import { unseenRange } from "@/challenge-versions"
 import { hoursShownAtFirst, loadClaimHistory } from "@/claim-history"
 import { heldCompetition } from "@/held-competition"
 import { loadBoard } from "@/hooks/use-board"
 import { loadChallenge } from "@/hooks/use-challenge"
 import { loadNewestEvents } from "@/hooks/use-challenge-events"
+import { loadNewestChallengeVersions } from "@/hooks/use-challenge-versions"
 import { loadFlagTexts } from "@/hooks/use-flag-texts"
+import { loadRevisions, revisionRange } from "@/hooks/use-revisions"
 import { loadCurrentWriteup } from "@/hooks/use-writeup"
 import { loadNewestVersions } from "@/hooks/use-writeup-versions"
 import { knownCompetition, visitedCompetition } from "@/known-competitions"
 import { lastEventBefore, loadChangesSince } from "@/last-visit"
 import { PageAnswers } from "@/page-answers"
 import { endPageReload, isPageReloadRequested } from "@/page-reload"
+import { seenVersion, seenVersionKey } from "@/seen-version"
 import { sessionUser } from "@/session-user"
 import { loadSystemEvents } from "@/system-events"
 import { loadTeamActivity } from "@/team-activity"
@@ -76,9 +81,9 @@ const requestsByPath: Record<string, PageRequests> = {
     ]),
   "/competitions/:competition/ctfd": requestCTFd,
   "/competitions/:competition/ctfd/edit": requestCTFd,
-  "/challenges/:challenge": (page, id) =>
+  "/challenges/:challenge": (page, id, user) =>
     Promise.all([
-      requestChallengeWithFlags(page, id),
+      requestChallengePage(page, id, user),
       page.requestBriefly(loadNewestEvents, id),
     ]),
   "/challenges/:challenge/writeup": (page, id) =>
@@ -136,9 +141,28 @@ async function requestChallenge(page: PageAnswers, id: string) {
   return challenge
 }
 
-async function requestChallengeWithFlags(page: PageAnswers, id: string) {
+async function requestChallengePage(page: PageAnswers, id: string, user: User) {
   const challenge = await requestChallenge(page, id)
-  if (challenge?.flags.length) await page.requestBriefly(loadFlagTexts, id)
+  if (!challenge) return
+  await Promise.all([
+    challenge.flags.length > 0 && page.requestBriefly(loadFlagTexts, id),
+    challenge.version > 1 && page.briefly(requestUpdate(page, challenge, user)),
+  ])
+}
+
+/** Requests the versions, and the content of those that the user has not seen. */
+async function requestUpdate(
+  page: PageAnswers,
+  { id, version }: FullChallenge,
+  user: User
+) {
+  const list = await page.request(loadNewestChallengeVersions, id)
+  if (list.state !== "loaded") return
+  const seen = seenVersion(seenVersionKey(user.id, id), version)
+  const range = unseenRange(list.value.versions, seen, user.id, version)
+  if (range) {
+    await page.request(loadRevisions, revisionRange(id, range.from, range.to))
+  }
 }
 
 /**
