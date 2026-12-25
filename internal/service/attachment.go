@@ -1,0 +1,324 @@
+package service
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/R1c3P0T5/reecho/internal/blob"
+	"github.com/R1c3P0T5/reecho/internal/log"
+	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
+
+const (
+	MaxAttachmentBytes               = 100 << 20
+	maxTeamAttachmentBytes           = 10 << 30
+	maxAttachmentVersionsOfChallenge = 500
+	// Bounds the disk space of uploads that no quota counts yet.
+	maxUploadsOfUser = 8
+)
+
+var (
+	ErrFileTooLarge          = fmt.Errorf("a file can have at most %d MiB", MaxAttachmentBytes>>20)
+	ErrQuotaExceeded         = fmt.Errorf("the files of a team can take at most %d GiB together", maxTeamAttachmentBytes>>30)
+	ErrInvalidAttachmentName = fmt.Errorf(
+		"the file name must have 1 to %d characters, a visible one among them, and no slashes, line breaks or control characters",
+		maxFileNameCharacters)
+	ErrTooManyUploads            = fmt.Errorf("an account can have at most %d uploads in progress", maxUploadsOfUser)
+	ErrInvalidAttachmentSource   = errors.New("the source must be challenge or team")
+	ErrTooManyAttachmentVersions = fmt.Errorf(
+		"the files of a challenge can have at most %d versions together", maxAttachmentVersionsOfChallenge)
+)
+
+// AttachmentUpload is one upload to a challenge, from the first permission check to the attachment. Close ends it.
+type AttachmentUpload struct {
+	service     *Service
+	actor       Actor
+	challengeID string
+	name        string
+	content     *blob.Upload
+}
+
+// AttachmentContent is one version of an attachment. The reader closes the content.
+type AttachmentContent struct {
+	Name    string
+	At      time.Time
+	Content io.ReadSeekCloser
+}
+
+// StartUpload checks the actor before the caller reads anything of the upload.
+func (s *Service) StartUpload(ctx context.Context, actor Actor, challengeID string) (*AttachmentUpload, error) {
+	err := s.store.Read(ctx, func(tx *store.Tx) error {
+		_, err := authorizeChallenge(tx, actor, editChallenges, challengeID)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if !s.uploads.acquire(actor.user.ID, maxUploadsOfUser) {
+		return nil, ErrTooManyUploads
+	}
+	return &AttachmentUpload{service: s, actor: actor, challengeID: challengeID}, nil
+}
+
+// Close removes the content unless an attachment took it.
+func (u *AttachmentUpload) Close() {
+	if u.content != nil {
+		u.content.Discard()
+	}
+	u.service.uploads.release(u.actor.user.ID)
+}
+
+// Receive reads the content of one file outside every transaction.
+func (u *AttachmentUpload) Receive(name string, content io.Reader) (err error) {
+	if u.name, err = trimAttachmentName(name); err != nil {
+		return err
+	}
+	u.content, err = u.service.files.Receive(content, u.service.maxAttachmentBytes)
+	if errors.Is(err, blob.ErrTooLarge) {
+		return ErrFileTooLarge
+	}
+	if err != nil {
+		return fmt.Errorf("receive file, %w", err)
+	}
+	return nil
+}
+
+// Add makes the received file the next version of the attachment with the same source and name.
+// It adds nothing when the current version has the same content. An agent always adds to the files of the team.
+func (u *AttachmentUpload) Add(
+	ctx context.Context, source model.AttachmentSource,
+) (attachment model.Attachment, added bool, err error) {
+	if u.actor.agent != nil {
+		source = model.SourceTeam
+	}
+	// Access can end while the upload runs.
+	err = u.service.writeAs(ctx, u.actor, func(tx *store.Tx) error {
+		challenge, err := authorizeChallenge(tx, u.actor, editChallenges, u.challengeID)
+		if err != nil {
+			return err
+		}
+		attachment, added, err = u.attach(tx, challenge, source)
+		return err
+	})
+	if err != nil && u.content.Committed() {
+		u.service.removeUnusedContent(ctx, []string{u.content.Hash.String()})
+	}
+	return attachment, added, err
+}
+
+// attach moves the content in place before its row exists, so that no crash leaves an attachment without content.
+// The transaction keeps removeUnusedContent away until the row is committed.
+func (u *AttachmentUpload) attach(
+	tx *store.Tx, challenge model.Challenge, source model.AttachmentSource,
+) (attachment model.Attachment, added bool, err error) {
+	if source != model.SourceChallenge && source != model.SourceTeam {
+		return attachment, false, ErrInvalidAttachmentSource
+	}
+	hash := u.content.Hash.String()
+	id, err := tx.AttachmentID(challenge.ID, source, u.name)
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+	case err != nil:
+		return attachment, false, err
+	default:
+		if attachment, err = tx.Attachment(id); err != nil || attachment.Current().SHA256 == hash {
+			return attachment, false, err
+		}
+	}
+	if err := u.service.checkAttachmentLimits(tx, challenge, u.content); err != nil {
+		return attachment, false, err
+	}
+	if err := u.content.Commit(); err != nil {
+		return attachment, false, fmt.Errorf("commit file, %w", err)
+	}
+
+	if id == "" {
+		id, err = tx.CreateAttachment(model.Attachment{ChallengeID: challenge.ID, Source: source, Name: u.name})
+		if err != nil {
+			return attachment, false, err
+		}
+	}
+	version, err := tx.AddAttachmentVersion(id, model.AttachmentVersion{
+		SHA256: hash, Size: u.content.Size, Actor: u.actor.author(), At: tx.Now(),
+	})
+	if err != nil {
+		return attachment, false, err
+	}
+	if err := recordAttachment(tx, u.actor, challenge, source, model.EventData{
+		"attachment": id, "version": version, "name": u.name,
+	}); err != nil {
+		return attachment, false, err
+	}
+	if err := tx.RestartClaim(challenge.ID, u.actor.author()); err != nil {
+		return attachment, false, err
+	}
+	attachment, err = tx.Attachment(id)
+	return attachment, true, err
+}
+
+// checkAttachmentLimits counts content that the team has already as no new bytes, whatever other teams have.
+func (s *Service) checkAttachmentLimits(tx *store.Tx, challenge model.Challenge, content *blob.Upload) error {
+	versions, err := tx.CountAttachmentVersions(challenge.ID)
+	if err != nil {
+		return err
+	}
+	if versions >= s.maxAttachmentVersions {
+		return ErrTooManyAttachmentVersions
+	}
+	has, err := tx.TeamHasContent(challenge.TeamID, content.Hash.String())
+	if err != nil || has {
+		return err
+	}
+	used, err := tx.AttachmentBytes(challenge.TeamID)
+	if err != nil {
+		return err
+	}
+	if used+content.Size > s.maxTeamAttachmentBytes {
+		return ErrQuotaExceeded
+	}
+	return nil
+}
+
+// recordAttachment gives a file from the organizers a revision of the challenge, because it is part of the challenge.
+func recordAttachment(
+	tx *store.Tx, actor Actor, challenge model.Challenge, source model.AttachmentSource, added model.EventData,
+) error {
+	if err := recordChallenge(tx, actor, challenge, model.EventAttachmentAdded, added); err != nil || source == model.SourceTeam {
+		return err
+	}
+	challenge.Version++
+	if err := tx.UpdateChallenge(challenge); err != nil {
+		return err
+	}
+	if err := tx.AddRevision(challenge.ID, []string{"files"}, actor.author(), tx.Now()); err != nil {
+		return err
+	}
+	return recordChallenge(tx, actor, challenge, model.EventChallengeUpdated, model.EventData{
+		"version": challenge.Version, "changed": model.EventData{"files": model.EventData{}},
+	})
+}
+
+func trimAttachmentName(name string) (string, error) {
+	name, err := trimName(name, maxFileNameCharacters, ErrInvalidAttachmentName)
+	if err != nil || !utf8.ValidString(name) || strings.ContainsAny(name, `/\`) || name == "." || name == ".." {
+		return "", ErrInvalidAttachmentName
+	}
+	return name, nil
+}
+
+func (s *Service) Attachments(
+	ctx context.Context, actor Actor, challengeID string,
+) (attachments []model.Attachment, err error) {
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		if _, err := authorizeChallenge(tx, actor, viewTeam, challengeID); err != nil {
+			return err
+		}
+		attachments, err = tx.Attachments(challengeID)
+		return err
+	})
+	return attachments, err
+}
+
+// OpenAttachment reaches content only through an attachment of the team of the actor.
+func (s *Service) OpenAttachment(
+	ctx context.Context, actor Actor, attachmentID string, version int64,
+) (content AttachmentContent, err error) {
+	var hash blob.Hash
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		attachment, err := tx.Attachment(attachmentID)
+		if errors.Is(err, store.ErrNotFound) {
+			return authorize(actor, viewTeam, noRole)
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := authorizeChallenge(tx, actor, viewTeam, attachment.ChallengeID); err != nil {
+			return err
+		}
+		if version < 1 || version > int64(len(attachment.Versions)) {
+			return ErrNotFound
+		}
+		stored := attachment.Versions[version-1]
+		content = AttachmentContent{Name: attachment.Name, At: stored.At}
+		hash, _ = blob.ParseHash(stored.SHA256)
+		return nil
+	})
+	if err != nil {
+		return content, err
+	}
+	file, err := s.files.Open(hash)
+	if errors.Is(err, fs.ErrNotExist) {
+		// Its challenge was deleted after the read above, unless the directory lost a file.
+		log.Warn("attachment", "attachment %s version %d has no content", attachmentID, version)
+		return content, ErrNotFound
+	}
+	if err != nil {
+		return content, fmt.Errorf("open content of attachment %s, %w", attachmentID, err)
+	}
+	content.Content = file
+	return content, nil
+}
+
+// removeUnusedContent runs after the write that deleted the attachments, and nobody waits for it:
+// the time would tell whether another team has the content.
+func (s *Service) removeUnusedContent(ctx context.Context, hashes []string) {
+	if len(hashes) == 0 {
+		return
+	}
+	s.removals.Go(func() {
+		// The write lock keeps every upload from adding a row for content that is being removed.
+		err := s.store.Write(context.WithoutCancel(ctx), func(tx *store.Tx) error {
+			var failures []error
+			for _, hash := range hashes {
+				failures = append(failures, s.removeIfUnused(tx, hash))
+			}
+			return errors.Join(failures...)
+		})
+		if err != nil {
+			log.Warn("attachment", "remove unused content failed, %v", err)
+		}
+	})
+}
+
+func (s *Service) removeIfUnused(tx *store.Tx, sha256 string) error {
+	used, err := tx.HasContent(sha256)
+	if err != nil || used {
+		return err
+	}
+	hash, _ := blob.ParseHash(sha256)
+	return s.files.Remove(hash)
+}
+
+// CleanAttachmentDir removes the temporary files that a crash left.
+// Only the server may call it, at its start, because it takes a running upload for one that did not end.
+// Content that the database does not name stays, because the database can be the wrong one.
+func (s *Service) CleanAttachmentDir(ctx context.Context) error {
+	return errors.Join(s.files.RemoveTemporary(), s.reportUnusedContent(ctx))
+}
+
+func (s *Service) reportUnusedContent(ctx context.Context) error {
+	var hashes []string
+	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
+		hashes, err = tx.Content()
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	used := map[string]bool{}
+	for _, hash := range hashes {
+		used[hash] = true
+	}
+	files, bytes, err := s.files.Unused(func(hash blob.Hash) bool { return used[hash.String()] })
+	if files > 0 {
+		log.Warn("attachment", "unreferenced files stay: %d, %.1f MiB", files, float64(bytes)/(1<<20))
+	}
+	return err
+}

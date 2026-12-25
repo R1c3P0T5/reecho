@@ -156,6 +156,10 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	must(err)
 	comment, err := s.AddComment(t.Context(), captain, challenge.ID, new(int64(1)), "Not here")
 	must(err)
+	script := mustAddFile(t, s, captain, challenge.ID, model.SourceTeam, "solve.py", "one")
+	_, _, err = addFile(t, s, captain, challenge.ID, model.SourceTeam, "solve.py", "one")
+	must(err)
+	handout := mustAddFile(t, s, captain, challenge.ID, model.SourceChallenge, "libc.so", "libc")
 	for range 2 {
 		must(s.Unassign(t.Context(), captain, challenge.ID, member.user.ID))
 		must(s.RevokeAgent(t.Context(), captain, revoked.ID))
@@ -192,6 +196,9 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`agent_added {"agent":"REVOKED","expires_at":null,"name":"Revoked","read_only":true}`,
 		`agent_added {"agent":"KEPT","expires_at":"` + expiry + `","name":"Kept","read_only":false}`,
 		`commented {"comment":"COMMENT","finding":1}`,
+		`attachment_added {"attachment":"SCRIPT","name":"solve.py","version":1}`,
+		`attachment_added {"attachment":"HANDOUT","name":"libc.so","version":1}`,
+		`challenge_updated {"changed":{"files":{}},"version":3}`,
 		`unassigned {"user":"MEMBER"}`,
 		`agent_revoked {"agent":"REVOKED","name":"Revoked","owner":"CAPTAIN"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
@@ -200,7 +207,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`agent_revoked {"agent":"KEPT","name":"Kept","owner":"MEMBER"}`,
 	}
 	ids := strings.NewReplacer(captain.user.ID, "CAPTAIN", member.user.ID, "MEMBER", club.ID, "CLUB", unused.ID, "UNUSED",
-		comment.ID, "COMMENT", revoked.ID, "REVOKED", kept.ID, "KEPT")
+		comment.ID, "COMMENT", script.ID, "SCRIPT", handout.ID, "HANDOUT", revoked.ID, "REVOKED", kept.ID, "KEPT")
 	var got []string
 	for _, event := range eventsAfter(t, s, captain, teamID, 0) {
 		for id, column := range map[string]*string{competition.ID: event.CompetitionID, challenge.ID: event.ChallengeID} {

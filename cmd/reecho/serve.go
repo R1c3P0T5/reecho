@@ -75,6 +75,10 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 		return err
 	}
 	defer func() { _ = listener.Close() }()
+	// The listener proves that no other server runs at this address, whose uploads this would remove.
+	if err := app.CleanAttachmentDir(ctx); err != nil {
+		log.Warn("serve", "clean attachment directory failed, %v", err)
+	}
 
 	background, stopBackground := context.WithCancel(ctx)
 	syncsStopped := make(chan struct{})
@@ -127,9 +131,10 @@ func openService(ctx context.Context, dir string, ctfdNetworks []netip.Prefix) (
 		return nil, err
 	}
 	return service.Open(ctx, service.Config{
-		DatabasePath: databasePath(dir),
-		KeyPath:      filepath.Join(dir, "server.key"),
-		CTFdNetworks: ctfdNetworks,
+		DatabasePath:  databasePath(dir),
+		AttachmentDir: attachmentDir(dir),
+		KeyPath:       filepath.Join(dir, "server.key"),
+		CTFdNetworks:  ctfdNetworks,
 	})
 }
 

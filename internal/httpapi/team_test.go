@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -58,6 +59,8 @@ var teamRoutes = []struct {
 	{route: "PUT /flags/{flag}/status", body: `{"from":"unsubmitted","to":"rejected","note":"Wrong"}`, noAgents: true},
 	{route: "POST /challenges/{challenge}/flags", body: `{"text":"EOF{second}"}`},
 	{route: "GET /challenges/{challenge}/flags"},
+	{route: "POST /challenges/{challenge}/attachments", body: uploadForm("solve.py", "print(1)", "")},
+	{route: "GET /attachments/{attachment}/versions/{version}"},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},
@@ -96,7 +99,12 @@ type teamServer struct {
 
 func newTeamServer(t *testing.T) teamServer {
 	t.Helper()
-	s := teamServer{Handler: newServer(t)}
+	return newStoppableTeamServer(t, t.Context())
+}
+
+func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
+	t.Helper()
+	s := teamServer{Handler: New(stopping, newService(t), false)}
 	s.admin = logIn(t, s, adminLogin)
 	s.must(t, s.admin, "PUT /me/password", `{"current_password":"`+adminPassword+`","new_password":"second horse"}`, nil)
 
@@ -118,6 +126,7 @@ func newTeamServer(t *testing.T) teamServer {
 		`{"version":2,"status":"confirmed","note":"Others saw it"}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/comments", `{"text":"Others agree","finding":1}`, nil)
 	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/flags", `{"text":"Others flag"}`, nil)
+	s.must(t, s.admin, "POST /challenges/"+otherChallenge.ID+"/attachments", uploadForm("Others notes", "Others content", ""), nil)
 	s.must(t, s.admin, "POST /teams/"+other.ID+"/agents", `{"name":"Others laptop"}`, nil)
 	s.otherTeamAgent = s.addAgent(t, s.captain, other.ID, `{"name":"Others tablet"}`)
 	ctfd := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Synced web", Category: "web", Value: 100, Description: "Log in."})
@@ -156,11 +165,14 @@ func newTeamServer(t *testing.T) teamServer {
 	s.must(t, s.member, "PUT /challenges/"+challenge.ID+"/state", `{"from":"review","to":"doing"}`, nil)
 	var agent model.Agent
 	s.must(t, s.member, "POST /teams/"+team.ID+"/agents", `{"name":"laptop"}`, &agent)
+	var attachment model.Attachment
+	s.must(t, s.member, "POST /challenges/"+challenge.ID+"/attachments", uploadForm("notes.txt", "Leak first", ""), &attachment)
 
 	s.ids = strings.NewReplacer(
 		"{team}", team.ID, "{user}", teammate.ID, "{invite}", invite.ID, "{competition}", competition.ID,
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
 		"{finding}", "1", "{verdict}", "3", "{agent}", agent.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
+		"{attachment}", attachment.ID, "{version}", "1",
 	)
 	return s
 }
@@ -253,7 +265,7 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 		t.Fatalf("the agent of the other team got %d %s", status, answer)
 	}
 	otherTeam := s.otherTeam(t)
-	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3")
+	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1")
 	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
