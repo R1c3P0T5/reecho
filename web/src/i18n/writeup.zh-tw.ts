@@ -64,11 +64,11 @@ export const writeupZhTW: typeof writeupEn = {
     filters: {
       left_to_me: "待我完成",
       solved_missing: "已解出、未撰寫",
-      clients_only: "僅 client 寫過",
+      clients_only: "僅用戶端寫過",
     },
     statuses: {
       missing: "未撰寫",
-      clients_only: "僅 client 寫過",
+      clients_only: "僅用戶端寫過",
       edited: "成員編輯過",
     },
   },
