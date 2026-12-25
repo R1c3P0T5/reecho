@@ -8,9 +8,14 @@ import { EditConflict } from "@/components/edit-conflict"
 import { FormDialog } from "@/components/form-dialog"
 import { Button } from "@/components/ui/button"
 import { ValueChange } from "@/components/value-change"
-import { type ChallengeField, type Conflict, challengeFields } from "@/edits"
+import {
+  type ChallengeField,
+  type Conflict,
+  challengeFields,
+  namesOf,
+} from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
-import { useLateReport } from "@/hooks/use-late-failure"
+import { enteredFields } from "@/hooks/use-late-failure"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -56,15 +61,21 @@ function Edit({
   onDone,
 }: Props & { onDone: () => void }) {
   const text = useText()
-  const reportLate = useLateReport(challenge)
   const { base, details, conflict, save } = useEdit<
     ChallengeDetails,
     FullChallenge
   >({
+    pageItem: challenge,
+    subject: `${challenge.id} edit`,
+    title: (text) => text.editChallenge,
+    describe: (changes, text) =>
+      enteredFields(
+        namesOf(challengeFields).map((name) => [text[name], changes[name]])
+      ),
     item: challenge,
     fields: challengeFields,
     load: () => getChallenge(challenge.id),
-    onSave: (version, changes) => reportLate(onSave(version, changes)),
+    onSave,
   })
   return (
     <>

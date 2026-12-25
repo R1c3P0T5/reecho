@@ -51,7 +51,7 @@ export const competitionFields: Fields<CompetitionInformation> = {
   description: withPlainLineEnds,
 }
 
-const namesOf = <Details>(fields: Fields<Details>) =>
+export const namesOf = <Details>(fields: Fields<Details>) =>
   Object.keys(fields) as (keyof Details)[]
 
 /** The fields of `after` that differ from `before`. */

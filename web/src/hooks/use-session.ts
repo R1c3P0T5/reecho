@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { getMe, onSessionError, type RequestError, type User } from "@/api"
-import { removeDrafts } from "@/drafts"
+import { endDraftSession, removeDrafts } from "@/drafts"
 import { useAnyTeamEvents } from "@/hooks/use-team-events"
 import { holdUploads, keepUploadsOf, removeUploads } from "@/uploads"
 
@@ -24,27 +24,40 @@ function endSession(session: Session): Session {
 export function useSession() {
   const [session, setSession] = useState<Session>({ state: "checking" })
   const latestCheck = useRef(0)
+  const userId = useRef<User["id"]>(undefined)
 
-  const check = useCallback(async (whenUnknown: "keep page" | "fail") => {
-    const started = ++latestCheck.current
-    const settle = (next: (current: Session) => Session) => {
-      if (started === latestCheck.current) setSession(next)
-    }
-    try {
-      const user = await getMe()
-      // An answer that a newer check has overtaken tells nothing about the session.
-      if (started === latestCheck.current) keepUploadsOf(user.id)
-      settle(() => ({ state: "logged-in", user }))
-    } catch (error) {
-      const failure = error as RequestError
-      if (failure.status === 401) return settle(endSession)
-      settle((current) =>
-        whenUnknown === "fail" || current.state === "checking"
-          ? { state: "failed", failure }
-          : current
-      )
-    }
+  const changeUser = useCallback((id?: User["id"]) => {
+    if (id !== userId.current) endDraftSession()
+    userId.current = id
+    if (id) keepUploadsOf(id)
   }, [])
+
+  const check = useCallback(
+    async (whenUnknown: "keep page" | "fail") => {
+      const started = ++latestCheck.current
+      const settle = (next: (current: Session) => Session) => {
+        if (started === latestCheck.current) setSession(next)
+      }
+      try {
+        const user = await getMe()
+        // An answer that a newer check has overtaken tells nothing about the session.
+        if (started === latestCheck.current) changeUser(user.id)
+        settle(() => ({ state: "logged-in", user }))
+      } catch (error) {
+        const failure = error as RequestError
+        if (failure.status === 401) {
+          if (started === latestCheck.current) changeUser()
+          return settle(endSession)
+        }
+        settle((current) =>
+          whenUnknown === "fail" || current.state === "checking"
+            ? { state: "failed", failure }
+            : current
+        )
+      }
+    },
+    [changeUser]
+  )
 
   /** Asks for the user and their teams after a change by someone else. */
   const recheck = useCallback(() => check("keep page"), [check])
@@ -91,10 +104,11 @@ export function useSession() {
       refresh()
     },
     enter: (user: User) => {
-      keepUploadsOf(user.id)
+      changeUser(user.id)
       replace({ state: "logged-in", user })
     },
     leave: () => {
+      changeUser()
       removeDrafts()
       removeUploads()
       replace({ state: "logged-out", expired: false })
