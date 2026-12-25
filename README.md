@@ -423,6 +423,7 @@ It works while the server runs, while it is stopped and after a crash, and the s
 It makes the directory `reecho-backup` with the database as of one moment and the content of every attachment that this database names.
 The directory must not exist yet, its parent must, and it cannot be inside the data directory.
 Each backup is complete, so it needs the space of all of them.
+A complete backup adds an event to the system log of the server.
 A backup that fails or is stopped with Ctrl+C leaves nothing; after a kill or a power cut, delete the directory `.reecho-backup.partial-*`.
 An attachment file that is lost, damaged or unreadable does not stop the backup: the command names it, leaves it out and exits with an error.
 `restore` refuses such a backup unless `--allow-missing` is given.

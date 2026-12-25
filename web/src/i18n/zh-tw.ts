@@ -292,6 +292,7 @@ export const zhTW: Text = {
     },
     address: "來源位址",
     sentences: {
+      backedUp: "伺服器完成了一次備份",
       accountCreated: "在伺服器上建立了帳號 {subject}",
       signedUp: "{subject} 註冊了帳號，由 {inviter} 邀請",
       loggedIn: "{subject} 登入",

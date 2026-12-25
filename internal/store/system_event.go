@@ -1,7 +1,12 @@
 package store
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"net/url"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -73,4 +78,28 @@ func identity(id, name *string) *model.UserIdentity {
 		return nil
 	}
 	return &model.UserIdentity{ID: *id, Name: *name}
+}
+
+// RecordBackup adds the event of a backup to the database at path, which a server may be using.
+// It neither creates nor migrates the database, so another binary's schema is left alone.
+func RecordBackup(ctx context.Context, path string) (err error) {
+	db, err := connect(path, 1, url.Values{"_txlock": {"immediate"}, "_foreign_keys": {"on"}, "mode": {"rw"}})
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, db.Close()) }()
+	return transact(ctx, db, time.Now, func(tx *Tx) error {
+		names, err := fs.Glob(migrations, "migrations/*.sql")
+		if err != nil {
+			return err
+		}
+		var version int
+		if err := tx.row("PRAGMA user_version").Scan(&version); err != nil {
+			return err
+		}
+		if version != len(names) {
+			return fmt.Errorf("the database has schema version %d and this binary %d", version, len(names))
+		}
+		return tx.AddSystemEvent(model.SystemEvent{Type: model.EventBackedUp, At: tx.Now()})
+	})
 }

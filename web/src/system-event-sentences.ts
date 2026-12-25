@@ -6,6 +6,7 @@ type Meaning = { sentence: Sentence; isRefusal?: true }
 
 const meaningOfType: Record<string, Meaning> = {
   account_created: { sentence: "accountCreated" },
+  backed_up: { sentence: "backedUp" },
   logged_in: { sentence: "loggedIn" },
   login_failed: { sentence: "loginRefused", isRefusal: true },
   login_refused_disabled: {
