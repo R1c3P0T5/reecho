@@ -57,7 +57,7 @@ export const attachmentsZhTW: typeof attachmentsEn = {
       "這道題目目前的 writeup 引用了這個檔案，請先從 writeup 移除。",
     organizer_file_not_deletable: "主辦方的檔案無法刪除。",
     too_many_attachment_versions: `這道題目的檔案版本已達上限 ${maxAttachmentVersions} 個。`,
-    too_many_uploads: `你的帳號已有 ${maxUploadsOfUser} 個上傳正在進行（其他分頁或 client）。請等其中一個完成再重試。`,
+    too_many_uploads: `你的帳號已有 ${maxUploadsOfUser} 個上傳正在進行（其他分頁或用戶端）。請等其中一個完成再重試。`,
     invalid_attachment_name: `無法儲存這個檔名。請使用 1 到 ${maxAttachmentNameLength} 個字元，不含斜線、反斜線、換行或控制字元。`,
     request_timeout: "上傳停滯或超過一小時，請重試。",
     bad_request: "上傳的內容不完整，請重試。",
