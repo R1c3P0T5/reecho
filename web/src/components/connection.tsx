@@ -1,21 +1,15 @@
-import { useRef } from "react"
 import { CopyButton } from "@/components/copy-button"
 import { CopyStatus } from "@/components/copy-status"
 import { TitledSection } from "@/components/titled-section"
 import { WebLink } from "@/components/web-link"
-import { useCopy } from "@/hooks/use-copy"
+import { useCopyableCode } from "@/hooks/use-copyable-code"
 import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 import { webAddress } from "@/web-address"
 
 export function Connection({ connection }: { connection: string }) {
   const text = useText()
-  const codeElement = useRef<HTMLElement>(null)
-  const { copy, outcome } = useCopy(connection, () => {
-    if (codeElement.current) {
-      getSelection()?.selectAllChildren(codeElement.current)
-    }
-  })
+  const { codeElement, copy, outcome } = useCopyableCode(connection)
   // The URL parser would take a note behind the address for a part of it.
   const url = /\s/.test(connection) ? null : webAddress(connection)
   const shown = visibleText(connection)
