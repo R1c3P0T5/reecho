@@ -2,13 +2,12 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react"
 
 import type { Challenge, RequestError } from "@/api"
+import { useIsMounted } from "@/hooks/use-is-mounted"
 import type { Text } from "@/i18n/en"
 
 export type FailedChange = { challenge: Challenge; failure: RequestError }
@@ -72,13 +71,7 @@ export function useLateFailures(): LateFailures {
 /** Gives a function that takes a failure over once the component is gone, and tells whether it did. */
 export function useLateFailure() {
   const { report } = useContext(LateFailureContext)
-  const isMounted = useRef(false)
-  useEffect(() => {
-    isMounted.current = true
-    return () => {
-      isMounted.current = false
-    }
-  }, [])
+  const isMounted = useIsMounted()
 
   return useCallback(
     (
@@ -91,7 +84,7 @@ export function useLateFailure() {
       report({ item, failure: error as RequestError, aboutInput, input })
       return true
     },
-    [report]
+    [report, isMounted]
   )
 }
 
