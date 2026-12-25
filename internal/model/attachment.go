@@ -25,7 +25,7 @@ const (
 	NotStoredTooLarge        NotStoredReason = "too_large"
 	NotStoredQuotaExceeded   NotStoredReason = "quota_exceeded"
 	NotStoredTooManyVersions NotStoredReason = "too_many_versions"
-	// NotStoredAddressNotAllowed is a file behind an address that is not public, such as an object storage in a LAN.
+	// NotStoredAddressNotAllowed is a file behind a refused address, such as an object storage at another private address than CTFd.
 	NotStoredAddressNotAllowed NotStoredReason = "address_not_allowed"
 	NotStoredDownloadFailed    NotStoredReason = "download_failed"
 )

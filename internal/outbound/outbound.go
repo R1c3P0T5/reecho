@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -21,28 +22,44 @@ const (
 )
 
 var (
-	ErrAddressNotAllowed = errors.New("the address is not a public one")
+	ErrAddressNotAllowed = errors.New("the address is not allowed")
 	ErrTooLarge          = errors.New("the response is too large")
 )
 
-// Not public, and without a method in netip. The IPv6 ranges carry an IPv4 address to a translator.
-var nonPublicNetworks = []netip.Prefix{
+// IsPrivate of netip does not count the shared address space of RFC 6598.
+var sharedNetwork = netip.MustParsePrefix("100.64.0.0/10")
+
+// Refused, and without a method in netip.
+var refusedNetworks = []netip.Prefix{
 	netip.MustParsePrefix("0.0.0.0/8"),
-	netip.MustParsePrefix("100.64.0.0/10"),
 	netip.MustParsePrefix("192.0.0.0/24"),
 	netip.MustParsePrefix("198.18.0.0/15"),
 	netip.MustParsePrefix("240.0.0.0/4"),
+	// These carry an IPv4 address to a translator.
 	netip.MustParsePrefix("::/96"),
 	netip.MustParsePrefix("64:ff9b::/96"),
 	netip.MustParsePrefix("64:ff9b:1::/48"),
 	netip.MustParsePrefix("2001::/32"),
 	netip.MustParsePrefix("2002::/16"),
 	netip.MustParsePrefix("fec0::/10"),
+	// Cloud credential and metadata services that are not link-local.
+	netip.MustParsePrefix("100.96.0.96/32"),         // Volcengine
+	netip.MustParsePrefix("100.100.100.200/32"),     // Alibaba Cloud
+	netip.MustParsePrefix("168.63.129.16/32"),       // Azure
+	netip.MustParsePrefix("fd00:ec2::254/128"),      // AWS instance metadata
+	netip.MustParsePrefix("fd00:ec2::23/128"),       // AWS EKS Pod Identity
+	netip.MustParsePrefix("fd20:ce::254/128"),       // Google Cloud
+	netip.MustParsePrefix("fd00:c1::a9fe:a9fe/128"), // Oracle Cloud
+	netip.MustParsePrefix("fd00:a9fe:a9fe::1/128"),  // Akamai Cloud (Linode)
+	netip.MustParsePrefix("fd00:42::42/128"),        // Scaleway
 }
 
 type Options struct {
-	// AllowedNetworks are reachable although they are not public.
+	// AllowedNetworks are reachable although their addresses would be refused.
 	AllowedNetworks []netip.Prefix
+	// PermitPrivate reaches every private address. Without it, a client reaches those in AllowedNetworks
+	// and those that WithPrivateAddresses names.
+	PermitPrivate bool
 	// Timeout covers one request with its redirects and the reading of the response.
 	Timeout          time.Duration
 	MaxResponseBytes int64
@@ -51,7 +68,8 @@ type Options struct {
 // NewClient returns a client that takes no proxy from the environment and follows redirects only to permitted addresses.
 func NewClient(options Options) *http.Client {
 	d := &dialer{
-		allowed: options.AllowedNetworks,
+		allowed:       options.AllowedNetworks,
+		permitPrivate: options.PermitPrivate,
 		lookup: func(ctx context.Context, host string) ([]netip.Addr, error) {
 			return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
 		},
@@ -61,9 +79,10 @@ func NewClient(options Options) *http.Client {
 }
 
 type dialer struct {
-	allowed []netip.Prefix
-	lookup  func(ctx context.Context, host string) ([]netip.Addr, error)
-	connect func(ctx context.Context, network, address string) (net.Conn, error)
+	allowed       []netip.Prefix
+	permitPrivate bool
+	lookup        func(ctx context.Context, host string) ([]netip.Addr, error)
+	connect       func(ctx context.Context, network, address string) (net.Conn, error)
 }
 
 func (d *dialer) client(options Options) *http.Client {
@@ -73,6 +92,8 @@ func (d *dialer) client(options Options) *http.Client {
 		ResponseHeaderTimeout:  options.Timeout,
 		MaxResponseHeaderBytes: maxResponseHeaderBytes,
 		IdleConnTimeout:        time.Minute,
+		// A connection that another request dialed would skip the check of its private address.
+		DisableKeepAlives: !options.PermitPrivate,
 	}
 	return &http.Client{
 		Transport: bounded{transport, options.MaxResponseBytes},
@@ -97,10 +118,11 @@ func (d *dialer) dial(ctx context.Context, _, address string) (net.Conn, error) 
 
 	failures := []error{}
 	for _, ip := range addresses {
-		if !d.permits(ip) {
+		target := netip.AddrPortFrom(ip, uint16(port))
+		if !d.permits(ip) || !d.permitPrivate && !d.mayReachPrivate(ctx, target) {
 			continue
 		}
-		connection, err := d.connect(ctx, "tcp", netip.AddrPortFrom(ip, uint16(port)).String())
+		connection, err := d.connect(ctx, "tcp", target.String())
 		if err == nil {
 			return connection, nil
 		}
@@ -136,20 +158,26 @@ func endsInNumber(host string) bool {
 func (d *dialer) permits(ip netip.Addr) bool {
 	// A prefix contains no address with a zone.
 	ip = ip.Unmap().WithZone("")
-	for _, network := range d.allowed {
-		if network.Contains(ip) {
-			return true
-		}
+	if contains(d.allowed, ip) {
+		return true
 	}
-	if !ip.IsValid() || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsMulticast() || ip.IsUnspecified() {
+	if !ip.IsValid() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsMulticast() || ip.IsUnspecified() {
 		return false
 	}
-	for _, network := range nonPublicNetworks {
-		if network.Contains(ip) {
-			return false
-		}
+	return !contains(refusedNetworks, ip)
+}
+
+// mayReachPrivate is true for every address that is not private.
+func (d *dialer) mayReachPrivate(ctx context.Context, target netip.AddrPort) bool {
+	ip := target.Addr().Unmap().WithZone("")
+	if !ip.IsPrivate() && !sharedNetwork.Contains(ip) {
+		return true
 	}
-	return true
+	return contains(d.allowed, ip) || PrivateAddresses(ctx).Contains(target)
+}
+
+func contains(networks []netip.Prefix, ip netip.Addr) bool {
+	return slices.ContainsFunc(networks, func(network netip.Prefix) bool { return network.Contains(ip) })
 }
 
 type bounded struct {

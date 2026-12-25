@@ -10,6 +10,8 @@ import (
 	"path"
 	"strings"
 	"time"
+
+	"github.com/R1c3P0T5/reecho/internal/outbound"
 )
 
 const (
@@ -41,7 +43,7 @@ func (c *Client) Download(ctx context.Context, source Source, file File, etag st
 	if err != nil || file.address == nil {
 		return nil, &Error{Reason: Unreachable, detail: "the address is not a URL"}
 	}
-	ctx, cancel := context.WithCancelCause(ctx)
+	ctx, cancel := context.WithCancelCause(outbound.WithPrivateAddresses(ctx, source.Answered))
 	idle := time.AfterFunc(c.FileIdleTimeout, func() {
 		cancel(&Error{Reason: Unreachable, detail: "no response in time"})
 	})

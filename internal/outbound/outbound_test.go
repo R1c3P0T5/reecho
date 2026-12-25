@@ -33,9 +33,68 @@ func get(t *testing.T, client *http.Client, url string) (body string, err error)
 	return string(content), err
 }
 
-func TestNonPublicAddressesAreRefused(t *testing.T) {
+func TestPermittedAddresses(t *testing.T) {
+	for _, row := range []struct {
+		bug       string
+		permitted bool
+		addresses string
+	}{
+		{"10/8 is refused or cut short", true, "10.0.0.0 10.255.255.255 ::ffff:10.0.0.1"},
+		{"172.16/12 is refused or cut short", true, "172.16.0.0 172.31.255.255"},
+		{"192.168/16 is refused or cut short", true, "192.168.0.0 192.168.255.255 ::ffff:192.168.1.1"},
+		{"100.64/10 is refused or cut short", true, "100.64.0.0 100.127.255.255"},
+		{"fc00::/7 is refused or cut short", true, "fc00:: fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"},
+		{"the server reaches itself", false, "127.0.0.0 127.255.255.255 ::1 ::ffff:127.0.0.1 0.0.0.0 0.255.255.255 ::"},
+		{"link-local is reachable", false, "169.254.0.0 169.254.169.254 169.254.255.255 ::ffff:169.254.169.254 fe80:: febf::1 fe80::1%eth0"},
+		{"multicast is reachable", false, "224.0.0.0 239.255.255.255 ff00:: ff02::1"},
+		{"a reserved range is lost", false, "192.0.0.0 192.0.0.255 198.18.0.0 198.19.255.255 240.0.0.0 255.255.255.255 fec0:: feff::1"},
+		{"a translator is reachable", false, "::7f00:1 64:ff9b::a00:1 64:ff9b:1::1 2001::1 2002:7f00:1::"},
+		{"a cloud hands out credentials", false, "100.96.0.96 100.100.100.200 ::ffff:100.100.100.200 168.63.129.16 ::ffff:168.63.129.16 " +
+			"fd00:ec2::254 fd00:ec2::254%eth0 fd00:ec2::23 fd20:ce::254 fd00:c1::a9fe:a9fe fd00:a9fe:a9fe::1 fd00:42::42"},
+		{"the refusal of a credential address is too wide", true, "100.100.100.199 100.100.100.201 168.63.129.15 168.63.129.17 fd00:ec2::253 fd00:ec2::255"},
+	} {
+		for _, address := range strings.Fields(row.addresses) {
+			if (&dialer{}).permits(netip.MustParseAddr(address)) != row.permitted {
+				t.Errorf("%s: %s permitted is %v", row.bug, address, !row.permitted)
+			}
+		}
+	}
+}
+
+func TestAllowedNetworkWinsOverRefusal(t *testing.T) {
+	d := &dialer{allowed: []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32"), netip.MustParsePrefix("fd00:ec2::254/128")}}
+	for _, address := range []string{"127.0.0.1", "::ffff:127.0.0.1", "fd00:ec2::254"} {
+		if !d.permits(netip.MustParseAddr(address)) {
+			t.Errorf("%s is refused although its network is allowed", address)
+		}
+	}
+	if d.permits(netip.MustParseAddr("127.0.0.2")) {
+		t.Error("127.0.0.2 is permitted outside the allowed networks")
+	}
+}
+
+// A check of only the first address of a name would connect to the refused one or give up.
+func TestConnectsOnlyToPermittedAddressesOfName(t *testing.T) {
+	var connected []string
+	d := &dialer{
+		permitPrivate: true,
+		lookup: func(context.Context, string) ([]netip.Addr, error) {
+			return []netip.Addr{netip.MustParseAddr("100.100.100.200"), netip.MustParseAddr("192.168.0.10")}, nil
+		},
+		connect: func(_ context.Context, _, address string) (net.Conn, error) {
+			connected = append(connected, address)
+			return nil, errors.New("no network in this test")
+		},
+	}
+	_, _ = get(t, d.client(Options{Timeout: time.Second, MaxResponseBytes: 1}), "http://several.example/")
+	if len(connected) != 1 || connected[0] != "192.168.0.10:80" {
+		t.Errorf("connected to %v, want only the private address", connected)
+	}
+}
+
+func TestRefusedAddressesAreNotDialed(t *testing.T) {
 	names := map[string]string{
-		"localhost": "::1", "rebound.example": "10.0.0.5", "metadata.example": "169.254.169.254",
+		"localhost": "::1", "rebound.example": "127.0.0.5", "metadata.example": "169.254.169.254",
 	}
 	d := &dialer{
 		lookup: func(_ context.Context, host string) ([]netip.Addr, error) {
@@ -55,9 +114,8 @@ func TestNonPublicAddressesAreRefused(t *testing.T) {
 	hosts := []string{
 		"127.0.0.1", "127.8.9.1", "[::1]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]", "[::127.0.0.1]",
 		"0.0.0.0", "0.1.2.3", "[::]", "[::ffff:0.0.0.0]",
-		"10.0.0.1", "172.16.0.1", "192.168.1.1", "[::ffff:10.0.0.1]", "[fc00::1]", "[fd12:3456::1]",
 		"169.254.169.254", "[fe80::1]", "[fe80::1%25eth0]", "[::ffff:169.254.169.254]",
-		"100.64.0.1", "100.127.255.254", "[::ffff:100.64.0.1]",
+		"100.100.100.200", "[fd00:ec2::254]", "168.63.129.16",
 		"224.0.0.1", "239.255.255.250", "[ff02::1]", "255.255.255.255",
 		"[64:ff9b::7f00:1]", "[2002:7f00:1::]", "[fec0::1]",
 		// getaddrinfo reads these as 127.0.0.1.
@@ -97,7 +155,7 @@ func TestConnectsToTheCheckedAddress(t *testing.T) {
 	}
 }
 
-func TestRedirectToNonPublicAddressIsRefused(t *testing.T) {
+func TestRedirectToRefusedAddressIsRefused(t *testing.T) {
 	var paths []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		paths = append(paths, r.URL.Path)

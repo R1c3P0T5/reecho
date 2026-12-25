@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/url"
 	"path"
 	"strconv"
@@ -93,6 +94,8 @@ type Source struct {
 	URL    string
 	Kind   CredentialKind
 	Secret string
+	// Answered collects where CTFd answered with the account. A download reaches no other private address.
+	Answered *outbound.Addresses
 }
 
 type Snapshot struct {
@@ -194,13 +197,22 @@ func (r *reading) checkTeam(ctx context.Context) error {
 }
 
 type account struct {
+	ID     int64  `json:"id"`
 	Name   string `json:"name"`
 	TeamID *int64 `json:"team_id"`
 }
 
 func (r *reading) account(ctx context.Context) (account, error) {
 	var found account
-	_, err := r.get(ctx, "/users/me", &found)
+	var remote net.Addr
+	traced := httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
+		GotConn: func(connection httptrace.GotConnInfo) { remote = connection.Conn.RemoteAddr() },
+	})
+	_, err := r.get(traced, "/users/me", &found)
+	// Files can follow to this address, so an envelope that names no account does not count.
+	if err == nil && found.ID > 0 && found.Name != "" {
+		r.source.Answered.Add(remote)
+	}
 	// CTFd answers 403 to a session that is not logged in. It rejects a token with 401,
 	// and its 403 for one is a ban or an import that runs, which can pass.
 	if failure, ok := errors.AsType[*Error](err); ok && failure.Reason == Forbidden && r.source.Kind == Session {

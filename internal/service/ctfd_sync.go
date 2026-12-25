@@ -17,6 +17,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/ctfd"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/outbound"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
@@ -228,7 +229,9 @@ func (s *Service) openCTFd(source model.CTFdSource, sealed []byte) (ctfd.Source,
 		log.Error("ctfd", "open credential of competition %s failed, %v", source.CompetitionID, err)
 		return ctfd.Source{}, &failedRead{reason: model.CTFdKeyUnavailable}
 	}
-	return ctfd.Source{URL: source.URL, Kind: ctfd.CredentialKind(source.CredentialKind), Secret: secret}, nil
+	return ctfd.Source{
+		URL: source.URL, Kind: ctfd.CredentialKind(source.CredentialKind), Secret: secret, Answered: &outbound.Addresses{},
+	}, nil
 }
 
 // readCTFd returns a failedRead when CTFd fails, and an error only when the server does.

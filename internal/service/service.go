@@ -56,7 +56,7 @@ type Config struct {
 	AttachmentDir string
 	// KeyPath is the file of the key that seals stored credentials. Without it, the service stores none.
 	KeyPath string
-	// CTFdNetworks hold CTFd instances at addresses that are not public.
+	// CTFdNetworks hold CTFd instances at addresses that would be refused.
 	CTFdNetworks []netip.Prefix
 	// PasswordHash is the cost of new password hashes, by default the one of RFC 9106.
 	PasswordHash *argon2id.Params
@@ -87,6 +87,7 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 	s.ctfd = &ctfd.Client{
 		HTTP: outbound.NewClient(outbound.Options{
 			AllowedNetworks:  config.CTFdNetworks,
+			PermitPrivate:    true,
 			Timeout:          ctfdRequestTimeout,
 			MaxResponseBytes: maxCTFdResponseBytes,
 		}),

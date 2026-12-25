@@ -46,7 +46,7 @@ func serveCommand() *cobra.Command {
 	command.Flags().BoolVar(&insecureCookie, "insecure-cookie", false,
 		"let browsers send the session cookie over plain HTTP, for development only")
 	command.Flags().StringSliceVar(&ctfdNetworks, "ctfd-network", strings.Fields(os.Getenv("REECHO_CTFD_NETWORKS")),
-		"network such as 10.0.0.0/8 that holds a CTFd at addresses that are not public, repeatable, "+
+		"network such as 127.0.0.1/32 that CTFd connections reach although it is refused by default, repeatable, "+
 			"or set REECHO_CTFD_NETWORKS to a list separated by spaces")
 	return command
 }
@@ -62,7 +62,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 		return err
 	}
 	if len(networks) > 0 {
-		log.Warn("serve", "CTFd connections may reach the non-public networks %s", strings.Join(ctfdNetworks, ", "))
+		log.Warn("serve", "CTFd connections may also reach the networks %s", strings.Join(ctfdNetworks, ", "))
 	}
 	app, err := openService(ctx, dataDir, networks)
 	if err != nil {
