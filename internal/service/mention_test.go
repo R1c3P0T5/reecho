@@ -47,13 +47,17 @@ func TestMentions(t *testing.T) {
 		"<div>@bob</div>":                   {"bob"},
 	} {
 		since := lastSeq(t, s, captain, teamID)
-		if _, err := s.AddComment(t.Context(), captain, challenge.ID, nil, text); err != nil {
+		comment, err := s.AddComment(t.Context(), captain, challenge.ID, nil, text)
+		if err != nil {
 			t.Fatal(err)
 		}
 		mentioned, _ := eventsAfter(t, s, captain, teamID, since)[0].Data["mentioned"].([]any)
 		var got []string
 		for _, id := range mentioned {
 			got = append(got, names[id.(string)])
+		}
+		if comment.Mentioned == nil || len(comment.Mentioned) != len(mentioned) {
+			t.Errorf("the comment %q has the mentions %q, and its event %q", text, comment.Mentioned, mentioned)
 		}
 		if !slices.Equal(got, want) {
 			t.Errorf("%q mentions %q, want %q", text, got, want)

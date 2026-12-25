@@ -82,8 +82,9 @@ func isLetterOrDigit(c byte) bool {
 
 // mentionedMembers returns the IDs of the members of the team that the words name.
 func mentionedMembers(tx *store.Tx, teamID string, words []string) ([]string, error) {
+	mentioned := []string{}
 	if len(words) == 0 {
-		return nil, nil
+		return mentioned, nil
 	}
 	team, err := tx.Team(teamID)
 	if err != nil {
@@ -93,7 +94,6 @@ func mentionedMembers(tx *store.Tx, teamID string, words []string) ([]string, er
 	for _, member := range team.Members {
 		memberIDs[strings.ToLower(member.Name)] = member.ID
 	}
-	var mentioned []string
 	for _, word := range words {
 		id := memberNamed(memberIDs, word)
 		if id != "" && !slices.Contains(mentioned, id) {

@@ -68,7 +68,7 @@ func insertComment(
 		return "", err
 	}
 
-	comment := model.Comment{Finding: finding, Text: text, Actor: actor.author(), At: tx.Now()}
+	comment := model.Comment{Finding: finding, Text: text, Mentioned: mentioned, Actor: actor.author(), At: tx.Now()}
 	if id, err = tx.CreateComment(challenge.ID, comment); err != nil {
 		return "", err
 	}

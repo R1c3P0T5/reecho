@@ -330,6 +330,8 @@ export type Verdict = {
 export type Comment = {
   id: string
   text: string
+  /** User IDs. Some may have left the team. */
+  mentioned: string[]
   actor: Actor
   at: string
 }

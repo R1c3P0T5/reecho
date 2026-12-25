@@ -65,7 +65,7 @@ func TestCommentsOfChallengeAreBounded(t *testing.T) {
 	addFinding(t, s, captain, challenge.ID, "Leaks a pointer")
 	err := s.store.Write(t.Context(), func(tx *store.Tx) error {
 		for number := range maxCommentsOfChallenge - 1 {
-			comment := model.Comment{Text: "Works here", At: tx.Now()}
+			comment := model.Comment{Text: "Works here", Mentioned: []string{}, At: tx.Now()}
 			if number%2 == 0 {
 				comment.Finding = new(int64(1))
 			}
