@@ -18,6 +18,7 @@ const activityEvents = [
   "announcement_added",
   "announcement_edited",
   "announcement_deleted",
+  "ctfd_account_changed",
 ] as const
 
 /** Gives the events of the team since the activity was loaded, newest first. */

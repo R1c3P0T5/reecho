@@ -94,6 +94,8 @@ export function forBoard(challenge: FullChallenge): BoardChallenge {
     ...challenge,
     // Only the board knows it, so what it has stays.
     writeup_author: null,
+    solver: null,
+    solved_at: null,
     findings: {
       open: count("open"),
       confirmed: count("confirmed"),

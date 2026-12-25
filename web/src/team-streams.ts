@@ -10,6 +10,8 @@ export type TeamEventType =
   | "token_added"
   | "ctfd_source_changed"
   | "ctfd_sync_requested"
+  | "ctfd_account_changed"
+  | "solvers_changed"
   | "points_changed"
   | "challenges_imported"
   | "challenge_added"

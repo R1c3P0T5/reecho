@@ -82,6 +82,7 @@ const isChallengeEvent = ({ type, challenge }: TeamEvent) =>
   !fileDeletionEvents.has(type) &&
   (challenge !== null ||
     type === "points_changed" ||
+    type === "solvers_changed" ||
     type === "challenges_imported")
 
 /** Leaves out what happened to challenges, which can be hundreds of events in a row. */
