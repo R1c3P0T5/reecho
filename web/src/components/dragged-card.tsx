@@ -17,6 +17,7 @@ export function DraggedCard({ ref, challenge, from }: Props) {
     <div
       ref={ref}
       aria-hidden="true"
+      data-dragged-card
       style={{ left: from.left, top: from.top, width: from.width }}
       className="pointer-events-none fixed z-40 rounded-md shadow-xl *:border-foreground *:bg-popover"
     >

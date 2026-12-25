@@ -1,4 +1,4 @@
-import type { Actor } from "@/api"
+import type { EventActor } from "@/api"
 
 export type TeamEventType =
   | "team_changed"
@@ -45,7 +45,7 @@ export type TeamEvent = {
   competition?: string | null
   /** The ID of the challenge that the event is about. */
   challenge?: string | null
-  actor?: Actor
+  actor?: EventActor
   /** The number of the notification that the user got for the event. */
   notification?: number
 }
