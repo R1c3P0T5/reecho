@@ -100,7 +100,7 @@ export const zhTW: Text = {
     too_many_ctfd_syncs: "伺服器正在同步其他比賽，請過一分鐘再試。",
     ctfd_source_changed: "同步期間 CTFd 連線有變更，同步已停止。請再同步一次。",
     ctfd_source_replaced:
-      "尚未儲存：你停留在此頁時，連線被更改了。請看上方的說明後再儲存一次。",
+      "尚未儲存：你停留在此頁時，連線有變更。請看上方的說明後再儲存一次。",
     managed_by_ctfd:
       "這道題目現在由 CTFd 管理，內容以 CTFd 為準，無法在這裡編輯。",
     managed_challenge_not_deletable:
@@ -150,9 +150,9 @@ export const zhTW: Text = {
     flag_limit_reached:
       "這道題目的 flag 已達上限：100 個待確認，或總共 1,000 個。",
     invalid_flag_note: "備註最多 500 個字元。",
-    flag_changed: "其他人已改變這個 flag 的狀態，請再看一次。",
+    flag_changed: "其他人已變更這個 flag 的狀態，請再看一次。",
     invalid_based_on: "請選擇這道題目較早的發現。",
-    too_many_findings: "這道題目的發現已達上限 500 則。",
+    too_many_findings: "這道題目的發現已達上限 500 項。",
     finding_not_open:
       "你編輯時，其他人已判定這項發現。只有待驗證的發現可以編輯，請先重新打開。",
     verdict_note_required: "請輸入原因。",
@@ -304,13 +304,13 @@ export const zhTW: Text = {
       from: "來自 CTFd",
       open: "在 CTFd 開啟",
       locked: "CTFd 上尚未解鎖",
-      missing: "CTFd 上已看不到",
+      missing: "CTFd 已不再列出",
     },
     title: "CTFd 連線",
     none: {
       title: "這場比賽還沒有連接 CTFd。",
       benefit:
-        "連接後，題目會自動更新，包括名稱、分類、分數、敘述、hint，以及是否已解出。",
+        "連接後，題目會自動更新，包括名稱、分類、分數、敘述、提示，以及是否已解出。",
       askCaptain: "團隊的隊長可以設定。",
       connect: "連接 CTFd",
     },
@@ -320,7 +320,7 @@ export const zhTW: Text = {
         "保護憑證的金鑰遺失了。請系統管理員還原資料目錄中的 server.key，再重新啟動 Reecho。如果檔案無法找回，必須先移除伺服器上所有的 CTFd 連線，才會產生新的金鑰。",
     },
     changedElsewhere: (url) =>
-      `其他人更改了連線，目前的網址是 ${url}。儲存後會以這張表單的內容取代它。`,
+      `其他人變更了連線，目前的網址是 ${url}。儲存後會以這張表單的內容取代它。`,
     removedElsewhere: "其他人移除了連線。儲存後會以這張表單的內容重新連接。",
     sync: "同步",
     syncNow: "立即同步",
@@ -343,7 +343,7 @@ export const zhTW: Text = {
         added && `新增 ${added} 題`,
         linked && `連結到既有的 ${linked} 題`,
         updated && `更新 ${updated} 題`,
-        missing && `${missing} 題在 CTFd 上已看不到`,
+        missing && `CTFd 不再列出 ${missing} 題`,
         skipped && `${skipped} 題無法讀取，下次會再試`,
       ].filter(Boolean)
       return parts.length > 0
@@ -385,8 +385,7 @@ export const zhTW: Text = {
       minutesHint: `1 到 ${maxSyncMinutes}。Reecho 只在比賽期間同步，結束後再同步一次。`,
       effects: {
         title: "連接前注意事項",
-        reads:
-          "Reecho 會開啟每一題來讀取內容，不會提交 flag，也不會解鎖 hint。",
+        reads: "Reecho 會開啟每一題來讀取內容，不會提交 flag，也不會解鎖提示。",
         account:
           "使用哪個帳號由憑證決定。平台允許時，請在團隊中另開一個帳號，不要用自己的。",
         secret: "憑證儲存後不會再顯示，每次變更連線都要重新輸入。",
@@ -502,7 +501,7 @@ export const zhTW: Text = {
       team_size: "人數上限",
       flag_format: "flag 格式",
       links: "連結",
-      description: "說明",
+      description: "規則與備註",
     },
   },
   members: "成員",
@@ -739,7 +738,7 @@ export const zhTW: Text = {
   verdictConflict: (status) =>
     `尚未送出：其他人已先判定，這項發現目前是「${status}」。`,
   findingChanged: "其他人已先修改這項發現。請重新查看，再做決定。",
-  unsentNote: "你的說明",
+  unsentNote: "你輸入的內容",
   duplicateOf: (original) => `與 ${original} 重複`,
   overturned: "已推翻",
   reopened: "重新打開",
@@ -809,7 +808,7 @@ export const zhTW: Text = {
   showMoreFlags: (count) => `再顯示 ${count} 個`,
   discussion: "討論",
   newComments: (count: number) => `${count} 則新留言`,
-  toReview: (count: number) => `${count} 則待驗證`,
+  toReview: (count: number) => `${count} 項待驗證`,
   findingList: "清單",
   noComments: "還沒有留言。",
   comment: "留言",
@@ -819,7 +818,7 @@ export const zhTW: Text = {
   sending: "送出中",
   activity: "動態",
   timeline: "時間軸",
-  findingCount: (count: number) => `${count} 則發現`,
+  findingCount: (count: number) => `${count} 項發現`,
   showAllActors: (count: number) => `顯示全部 ${count} 位`,
   resultWas: (result) => `結果：${result}`,
   findingMap: {
@@ -859,8 +858,8 @@ export const zhTW: Text = {
     separator: "，",
     locked: "標記為鎖定",
     unlocked: "標記為未鎖定",
-    missing: "標記為已看不到",
-    listedAgain: "標記為重新看得到",
+    missing: "不再列出這道題目",
+    listedAgain: "重新列出這道題目",
     linked: "將題目連結到 CTFd",
     takenOver: "接管了題目",
     replaced: "解除了題目的連結，因為它在 CTFd 上的編號現在屬於另一題",
@@ -1001,7 +1000,7 @@ export const zhTW: Text = {
   notSavedAfterChange: "你的修改沒有儲存：內容已先被更動。",
   moreFailures: (count) => `另有 ${count} 項失敗`,
   inputKept: (place) => `下次開啟${place}時，會帶入你輸入的內容。`,
-  noteKept: (place) => `下次開啟${place}時，會帶入你的備註。`,
+  noteKept: (place) => `下次開啟${place}時，會帶入你的說明。`,
   showInput: "顯示你輸入的內容",
   enteredInput: "你輸入的內容",
   quoted: (title) => `「${title}」`,
@@ -1009,7 +1008,7 @@ export const zhTW: Text = {
   discussionForm: "討論的留言表單",
   challengeDeleted: "沒有移動：其他人已刪除這道題目。",
   stateNote: {
-    hint: "全隊之後都看得到這段說明，請不要填入 flag。",
+    hint: "全隊之後都看得到，請不要填入 flag。",
     stuck: {
       title: "標記為卡住",
       label: "卡住的原因與需要的協助（選填）",
@@ -1123,7 +1122,7 @@ export const zhTW: Text = {
     isNew: "新題目",
     movedTo: "→",
     changeCounts: {
-      findings: (count) => `${count} 個新發現`,
+      findings: (count) => `${count} 項新發現`,
       verdicts: (count) => `${count} 次判定`,
       flags: (count) => `${count} 個新 flag`,
       flagJudgments: (count) => `判定 flag ${count} 次`,
