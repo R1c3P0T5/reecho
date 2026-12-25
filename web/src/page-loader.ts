@@ -53,7 +53,7 @@ const requestsByPath: Record<string, PageRequests> = {
     await page.request(getApiTokensOfTeams, teams.map(({ id }) => id).join(" "))
   },
   "/settings/system/log": async (page, _, { is_admin }) => {
-    if (is_admin) await page.request(loadSystemEvents, undefined)
+    if (is_admin) await page.request(loadSystemEvents, "all")
   },
   "/teams/:handle/settings": async (page, handle, { teams }) => {
     const team = teams.find((team) => isSameHandle(team.handle, handle))

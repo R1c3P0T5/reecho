@@ -29,6 +29,15 @@ const (
 	EventPasswordResetByLink  SystemEventType = "password_reset_by_link"
 )
 
+// SystemLogFilter names a group of system events.
+type SystemLogFilter string
+
+const (
+	FilterFailedLogins   SystemLogFilter = "failed_logins"
+	FilterAccountChanges SystemLogFilter = "account_changes"
+	FilterTeamChanges    SystemLogFilter = "team_changes"
+)
+
 // SystemEvent is kept apart from the events of teams.
 type SystemEvent struct {
 	ID        int64           `json:"id"`

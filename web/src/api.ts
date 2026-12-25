@@ -895,12 +895,24 @@ export const readNotificationsUpTo = (number: number) =>
     up_to: number,
   })
 
+export const systemLogFilters = [
+  "all",
+  "failed_logins",
+  "account_changes",
+  "team_changes",
+] as const
+export type SystemLogFilter = (typeof systemLogFilters)[number]
+
 /** Gives the newest events, or those before the event with the ID `before`. */
-export const getSystemLog = (before?: number) =>
-  requestJson<SystemLog>(
+export function getSystemLog(filter: SystemLogFilter, before?: number) {
+  const query = new URLSearchParams()
+  if (filter !== "all") query.set("filter", filter)
+  if (before) query.set("before", String(before))
+  return requestJson<SystemLog>(
     "GET",
-    before ? `/system/log?before=${before}` : "/system/log"
+    query.size > 0 ? `/system/log?${query}` : "/system/log"
   )
+}
 
 export const getMe = () => requestJson<User>("GET", "/me")
 

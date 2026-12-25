@@ -13,15 +13,27 @@ import (
 
 const addressLifetime = 180 * 24 * time.Hour
 
+var typesOfFilter = map[model.SystemLogFilter][]model.SystemEventType{
+	model.FilterFailedLogins: {model.EventLoginFailed, model.EventLoginRefusedDisabled},
+	model.FilterAccountChanges: {
+		model.EventAccountCreated, model.EventPasswordChanged, model.EventPasswordReset, model.EventNameChanged,
+		model.EventAccountDisabled, model.EventAccountEnabled, model.EventAdministratorAdded,
+		model.EventAdministratorRemoved, model.EventAPITokensRevoked, model.EventResetLinkCreated,
+		model.EventPasswordResetByLink,
+	},
+	model.FilterTeamChanges: {model.EventTeamDeleted, model.EventTeamRestored, model.EventTeamPurged},
+}
+
 // SystemLog returns the events before the ID, newest first, or the newest when before is 0.
+// An empty filter gives every event.
 func (s *Service) SystemLog(
-	ctx context.Context, actor Actor, before int64, limit int,
+	ctx context.Context, actor Actor, filter model.SystemLogFilter, before int64, limit int,
 ) (events []model.SystemEvent, more bool, err error) {
 	if err := authorize(actor, viewSystemLog, noRole); err != nil {
 		return nil, false, err
 	}
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
-		found, err := tx.SystemEventsBefore(cmp.Or(before, math.MaxInt64), limit+1)
+		found, err := tx.SystemEventsBefore(cmp.Or(before, math.MaxInt64), typesOfFilter[filter], limit+1)
 		events, more = cutPage(found, limit)
 		return err
 	})

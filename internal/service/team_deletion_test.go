@@ -83,7 +83,7 @@ func TestDeletedTeamIsRestoredOrPurged(t *testing.T) {
 		t.Errorf("the attachment of the other team holds %q, %v", got, err)
 	}
 	err = s.store.Read(t.Context(), func(tx *store.Tx) error {
-		events, err := tx.SystemEventsBefore(math.MaxInt64, 1)
+		events, err := tx.SystemEventsBefore(math.MaxInt64, nil, 1)
 		if err != nil {
 			return err
 		}
