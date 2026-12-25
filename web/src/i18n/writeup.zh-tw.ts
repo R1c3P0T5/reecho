@@ -24,7 +24,7 @@ export const writeupZhTW: typeof writeupEn = {
   },
   pasteHint: (keys) =>
     `按 ${keys} 貼上截圖，或拖入檔案。.md 連同圖片資料夾拖入可匯入。`,
-  dropNow: "放開以上傳或匯入。",
+  dropNow: "放開即可上傳或匯入。",
   import: {
     hasText: "內文已有內容",
     replace: "取代內文",

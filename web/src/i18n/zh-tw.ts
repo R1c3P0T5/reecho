@@ -57,7 +57,7 @@ export const zhTW: Text = {
     invalid_password: `密碼太短或太長，請使用至少 ${minPasswordLength} 個字元、最多 1024 位元組。`,
     password_reused: "新密碼不能與目前的密碼相同。",
     invalid_title:
-      "請使用 1 到 64 個字元，至少一個看得見，且不能包含控制字元。",
+      "請使用 1 到 64 個字元，至少要有一個可見字元，且不能包含控制字元。",
     invalid_handle:
       "請使用 1 到 32 個英文字母、數字、句點、連字號或底線，且不能只有一或兩個句點。",
     handle_taken: "這個網址名稱已被使用，請換一個。",
@@ -145,7 +145,7 @@ export const zhTW: Text = {
     platform_internal_error:
       "Reecho 本身發生錯誤，沒有完成同步。請系統管理員查看伺服器的日誌。",
     invalid_challenge_name:
-      "請使用 1 到 100 個字元，至少一個看得見，且不能包含控制字元。",
+      "請使用 1 到 100 個字元，至少要有一個可見字元，且不能包含控制字元。",
     invalid_category: "最多 100 個字元，且不能包含控制字元。",
     invalid_author: "最多 200 個字元，且不能包含控制字元。",
     invalid_points: `請輸入 0 到 ${maxPoints} 的整數，或留空。`,
@@ -155,9 +155,10 @@ export const zhTW: Text = {
       "還有其他人在解這道題目。請結束自己的解題，或請對方或隊長移動。",
     state_changed: "其他人先移動了這道題目。請確認它目前的狀態後再試。",
     invalid_finding_title:
-      "請使用 1 到 200 個字元，至少一個看得見，且不能包含控制字元。",
+      "請使用 1 到 200 個字元，至少要有一個可見字元，且不能包含控制字元。",
     invalid_finding_body: `內容超過 ${maxFindingBodyBytes / 1024} KiB。`,
-    invalid_flag: "請輸入 1 到 1,000 個字元，至少一個可見，且不能有控制字元。",
+    invalid_flag:
+      "請輸入 1 到 1,000 個字元，至少要有一個可見字元，且不能包含控制字元。",
     flag_limit_reached:
       "這道題目的 flag 已達上限：100 個待確認，或總共 1,000 個。",
     invalid_flag_note: "備註最多 500 個字元。",
@@ -165,7 +166,7 @@ export const zhTW: Text = {
     invalid_based_on: "請選擇這道題目較早的發現。",
     too_many_findings: "這道題目的發現已達上限 500 項。",
     finding_not_open:
-      "你編輯時，其他人已判定這項發現。只有待驗證的發現可以編輯，請先重新打開。",
+      "你編輯時，其他人已判定這項發現。只有待驗證的發現可以編輯，請先重新開啟。",
     verdict_note_required: "請輸入原因。",
     invalid_verdict_note: "最多 500 個字元，且不能包含控制字元。",
     invalid_verdict: "這項發現已經是這個狀態。",
@@ -174,7 +175,7 @@ export const zhTW: Text = {
     invalid_duplicate: "請選擇另一項本身不是重複的發現。",
     too_many_comments: "這道題目的留言已達上限 2,000 則。",
     too_many_mentions: "一則留言最多提及 10 位成員。",
-    invalid_comment: `請輸入看得見的文字，最多 ${maxCommentBytes / 1024} KiB。`,
+    invalid_comment: `請輸入可見的文字，最多 ${maxCommentBytes / 1024} KiB。`,
     finding_not_found: "這道題目沒有這項發現。",
     invalid_claim_note: "最多 200 個字元，且不能包含控制字元。",
     invalid_claim_result: "最多 200 個字元，且不能包含控制字元。",
@@ -275,7 +276,7 @@ export const zhTW: Text = {
       action: "撤銷 API token",
       title: "要撤銷這個帳號的所有 API token 嗎？",
       consequence:
-        "它在各團隊的用戶端會立即失去存取權，進行中的認領也會結束。已寫入的內容保留。",
+        "它在各團隊的用戶端會立即失去存取權，正在進行的解題也會結束。已寫入的內容保留。",
       pending: "撤銷中",
     },
   },
@@ -366,11 +367,11 @@ export const zhTW: Text = {
   sidebar: {
     label: "側邊欄",
     expanded: "固定展開",
-    hover: "游標移入時展開",
+    hover: "滑鼠移到上方時展開",
     collapsed: "固定收合",
     expand: "展開側邊欄",
     collapse: "收合側邊欄",
-    triggers: { button: "使用按鈕", hover: "滑過時展開" },
+    triggers: { button: "使用按鈕", hover: "滑鼠移到上方時" },
   },
   recentCompetitions: "最近的比賽",
   toHome: "回首頁",
@@ -660,7 +661,7 @@ export const zhTW: Text = {
       competitionRenamed: "{actor} 把比賽名稱從 {from} 改為 {to}",
       competitionDeleted: "{actor} 刪除了比賽 {competition}",
       competitionRestored: "{actor} 還原了比賽 {competition}",
-      competitionPurged: "{actor} 先前刪除的比賽 {competition} 已永久清除",
+      competitionPurged: "{actor} 先前刪除的比賽 {competition} 已永久移除",
       announcementAdded: "{actor} 在 {competition} 新增了公告",
       announcementEdited: "{actor} 修改了 {competition} 的公告",
       announcementDeleted: "{actor} 刪除了 {competition} 的公告",
@@ -908,11 +909,11 @@ export const zhTW: Text = {
       done: (finding) => `已推翻 ${finding}，回到待驗證。`,
     },
     reopen: {
-      title: (finding) => `重新打開 ${finding}`,
-      label: "重新打開的原因",
-      missing: "請輸入重新打開的原因。",
-      action: "重新打開",
-      done: (finding) => `已重新打開 ${finding}。`,
+      title: (finding) => `重新開啟 ${finding}`,
+      label: "重新開啟的原因",
+      missing: "請輸入重新開啟的原因。",
+      action: "重新開啟",
+      done: (finding) => `已重新開啟 ${finding}。`,
     },
     close: {
       title: (finding) => `關閉 ${finding}`,
@@ -933,7 +934,7 @@ export const zhTW: Text = {
   unsentNote: "你的備註",
   duplicateOf: (original) => `與 ${original} 重複`,
   overturned: "已推翻",
-  reopened: "重新打開",
+  reopened: "已重新開啟",
   undoneAgo: (age) => `${age}前收回`,
   newFinding: "新增發現",
   editFinding: (finding) => `編輯 ${finding}`,
@@ -1021,7 +1022,7 @@ export const zhTW: Text = {
     showLess: "每項發現顯示較少內容",
     showMore: "每項發現顯示較多內容",
     fit: "符合大小",
-    held: "指標移出發現圖後更新。",
+    held: "滑鼠移出發現圖後更新。",
     premiseOverturned: "前提已被推翻",
     workedOnBy: (names) => `${names.join("、")} 解題中`,
     flags: (count, status) => `${count} 個 flag：${status}`,
@@ -1071,7 +1072,7 @@ export const zhTW: Text = {
     findingJudged: {
       confirmed: (finding) => `證實了 ${finding}`,
       overturned: (finding) => `推翻了 ${finding}`,
-      reopened: (finding) => `重新打開了 ${finding}`,
+      reopened: (finding) => `重新開啟了 ${finding}`,
       dead_end: (finding) => `關閉了 ${finding}：行不通`,
       invalid: (finding) => `關閉了 ${finding}：內容錯誤`,
       duplicate: (finding) => `關閉了 ${finding}：重複`,
@@ -1202,7 +1203,7 @@ export const zhTW: Text = {
   notMoved: "無法移動。",
   movedByOthers: (state) =>
     `沒有移動：其他人已先移動這道題目，目前在「${state}」。`,
-  notSavedAfterChange: "你的修改沒有儲存：內容已先被更動。",
+  notSavedAfterChange: "你的修改沒有儲存：內容在儲存前已變更。",
   moreFailures: (count) => `另有 ${count} 項失敗`,
   inputKept: (place) => `下次開啟${place}時，會帶入你輸入的內容。`,
   noteKept: (place) => `下次開啟${place}時，會帶入你的備註。`,
