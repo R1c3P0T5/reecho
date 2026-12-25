@@ -322,55 +322,76 @@ Name only a network whose HTTP services every captain may read, best the address
 
 ### Backing up
 
-The data directory, which is `data` in the commands below, holds everything in `reecho.db` except the content of the attachments, which is in `attachments`.
-While the server runs, and after a crash, the latest changes are in `reecho.db-wal` beside it.
-A clean stop moves them into `reecho.db`.
-The credentials of CTFd connections in it are encrypted with `server.key` in the same directory, so keep a copy of that file too, but not with the backups.
-
-Copy the database with the [SQLite command-line tool](https://sqlite.org/cli.html), as the user that runs the server.
-This works while the server runs, while it is stopped and after a crash:
+Run this on the server, as the user that runs `reecho serve` and with the same data directory:
 
 ```sh
-(umask 077 && sqlite3 'file:data/reecho.db?mode=rw' ".backup 'reecho-backup.db'")
+./reecho backup reecho-backup
 ```
 
-After a clean stop, `cp data/reecho.db reecho-backup.db` is enough.
-While the server runs, such a copy lacks the latest changes and can be corrupt.
-Copy the attachments after the database, so that the copy has the content of every attachment that the database names, except of those deleted in between:
+It works while the server runs, while it is stopped and after a crash, and the server keeps taking writes.
+It makes the directory `reecho-backup` with the database as of one moment and the content of every attachment that this database names.
+The directory must not exist yet, its parent must, and it cannot be inside the data directory.
+Each backup is complete, so it needs the space of all of them.
+A backup that fails or is stopped with Ctrl+C leaves nothing; after a kill or a power cut, delete the directory `.reecho-backup.partial-*`.
+An attachment file that is lost, damaged or unreadable does not stop the backup: the command names it, leaves it out and exits with an error.
+`restore` refuses such a backup unless `--allow-missing` is given.
+When the disk of the data directory is full and the server is stopped, SQLite cannot create its shared memory file and `backup` fails: free some space, or back up while the server runs.
+
+A backup holds flags and password hashes in plain text, so keep it as private as the data directory.
+On Linux and macOS only its owner can read it; on Windows it has the permissions of the folder that it is in.
+
+The credentials of CTFd connections are encrypted with `server.key` in the data directory, which a backup leaves out.
+Keep a copy of that file too, but not with the backups.
+
+Check a backup, for example after copying it to another machine:
 
 ```sh
-(umask 077 && cp -r data/attachments reecho-backup-attachments)
+./reecho verify-backup reecho-backup
 ```
 
-A backup holds password hashes and everything the teams wrote, so keep it as private as the data directory.
+It checks the integrity of the database and the SHA-256 of every attachment.
 
 ### Restoring
 
-Stop the server and start again from an empty data directory, because a `reecho.db-wal` of another database can corrupt the restored one.
-`data-replaced` must not exist yet:
+Stop the server and move the data directory away, because `reecho restore` creates it and it must not exist.
+Run this as the user that runs `reecho serve`:
 
 ```sh
 mv data data-replaced
-mkdir -m 700 data
-cp reecho-backup.db data/reecho.db
-cp -r reecho-backup-attachments data/attachments
+./reecho restore reecho-backup
 ```
 
-If the backup holds CTFd connections, copy their `server.key` into `data` too, with mode 600.
-Then start the server.
+`restore` takes `--data-dir` and `REECHO_DATA_DIR` like `serve`, makes the same checks as `verify-backup` and creates nothing when one fails.
+Use it instead of starting the server on the backup itself, which changes the backup.
+
+If the backup holds CTFd connections, copy the `server.key` that you kept into the data directory before you start the server:
+
+```sh
+cp server.key.copy data/server.key
+```
+
+Without the key, everything works except CTFd sync, and the server logs that the key is missing.
+Copy the key and restart, or remove those connections and restart.
 
 Passwords, sessions and agent tokens return to their state at the backup: a session ended or a token revoked since then works again.
 
 ### Upgrading
 
 1. Stop the server.
-2. Back up the database and the attachments.
-3. Replace the program with the one from the new archive.
+2. Back up with the program from the new archive, which leaves the database as it is.
+3. Replace the program.
 4. Start the server.
 
 `reecho serve` and `reecho passwd` upgrade the database schema when they open it, so do not run a newer `reecho passwd` while an older server runs.
 There is no downgrade: an older program refuses a database with a newer schema and leaves it unchanged.
 To go back, restore the backup from before the upgrade with the older program, which loses every later change.
+A program without `reecho restore` takes a copy of the backup, which has the layout of a data directory:
+
+```sh
+mv data data-replaced
+mkdir -m 700 data
+cp -r reecho-backup/. data/
+```
 
 ### Behind a reverse proxy
 
