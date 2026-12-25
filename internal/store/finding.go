@@ -121,6 +121,10 @@ func (t *Tx) Finding(challengeID string, number int64) (finding model.Finding, e
 const overturned = `f.status <> 'confirmed' AND EXISTS (SELECT 1 FROM finding_verdicts
 	WHERE challenge_id = f.challenge_id AND finding = f.number AND status = 'confirmed' AND undone_at IS NULL)`
 
+// contentVersion is the last version of the challenge h that changed more than the name and category.
+const contentVersion = `coalesce((SELECT max(r.version) FROM challenge_revisions r, json_each(r.changed) field
+	WHERE r.challenge_id = h.id AND field.value NOT IN ('name', 'category')), 1)`
+
 // In place of the number of the one finding to read the body of.
 const (
 	everyBody int64 = 0
@@ -131,7 +135,7 @@ const (
 func (t *Tx) findings(challengeID string, withBody int64) ([]model.Finding, error) {
 	findings, err := list(t, scanFinding, `SELECT f.number, f.title, iif(?2 IN (0, f.number), f.body, ''), f.based_on,
 			u.id, u.name, `+agentOf("f")+`, f.at, f.status, f.version,
-			f.status <> 'closed' AND f.challenge_version < h.version, editor.id, editor.name, `+agentOf("r")+`, r.at,
+			f.status <> 'closed' AND f.challenge_version < `+contentVersion+`, editor.id, editor.name, `+agentOf("r")+`, r.at,
 			`+overturned+`
 		FROM findings f
 		JOIN users u ON u.id = f.user_id
