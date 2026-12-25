@@ -7,6 +7,7 @@ import {
   challengeStates,
 } from "@/api"
 import { challengesIn } from "@/board-order"
+import { withShownState } from "@/claims"
 import { BoardCard } from "@/components/board-card"
 import { BoardColumn } from "@/components/board-column"
 import { CollapsedColumn } from "@/components/collapsed-column"
@@ -68,7 +69,7 @@ export function BoardColumns({
   // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
   const { landCard } = useCardLanding()
-  const { requestMove, ...moves } = useMoves(all, move)
+  const { requestMove, refuseMove, ...moves } = useMoves(all, move)
 
   const find = (id?: string) => challenges.find((each) => each.id === id)
   const dragged = find(drag?.challengeId)
@@ -98,11 +99,16 @@ export function BoardColumns({
     }
   }
 
-  function startMove(challenge: BoardChallenge, to: ChallengeState) {
+  /** `held` is the card as it was picked up, which the board has shown since. */
+  function startMove(held: BoardChallenge, to: ChallengeState) {
     setOutcome("")
-    // A claim can have run out since the card was drawn.
-    const latest = all.find(({ id }) => id === challenge.id) ?? challenge
-    if (latest.state !== to) return requestMove(latest, to)
+    const latest = all.find(({ id }) => id === held.id) ?? held
+    if (latest.state === to) return
+    // A claim that ran out meanwhile is no change by somebody else.
+    if (latest.state !== withShownState(held, serverNow()).state) {
+      return refuseMove(held)
+    }
+    return requestMove(latest, to)
   }
 
   function drop(id: string, to?: ChallengeState) {
