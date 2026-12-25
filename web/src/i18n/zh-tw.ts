@@ -910,7 +910,7 @@ export const zhTW: Text = {
   notMoved: "無法移動。",
   movedByOthers: (state) =>
     `沒有移動：其他人已先移動這道題目，目前在「${state}」。`,
-  notSavedAfterChange: "你的修改沒有儲存：其他人先修改了。",
+  notSavedAfterChange: "你的修改沒有儲存：內容已先被更動。",
   moreFailures: (count) => `另有 ${count} 項失敗`,
   inputKept: (place) => `下次開啟${place}時，會帶入你輸入的內容。`,
   noteKept: (place) => `下次開啟${place}時，會帶入你的備註。`,

@@ -980,8 +980,7 @@ export const en = {
   notMoved: "Could not move it.",
   movedByOthers: (state: string) =>
     `Not moved: someone else moved it first. It is now in ${state}.`,
-  notSavedAfterChange:
-    "Your changes were not saved: someone else changed it first.",
+  notSavedAfterChange: "Your changes were not saved: it changed first.",
   moreFailures: (count: number) =>
     count === 1 ? "1 more failure" : `${count} more failures`,
   inputKept: (place: string) =>
