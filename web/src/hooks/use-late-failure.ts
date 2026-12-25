@@ -10,8 +10,8 @@ import type { Challenge, RequestError } from "@/api"
 
 export type FailedChange = { challenge: Challenge; failure: RequestError }
 
-/** A challenge that could not be created has only a name. */
-export type LateChange = { challenge: { name: string }; failure: RequestError }
+/** What could not be created has only a name. */
+export type LateChange = { item: { name: string }; failure: RequestError }
 
 type LateFailure = {
   failed?: LateChange
@@ -35,9 +35,9 @@ export function useLateFailure() {
   }, [])
 
   return useCallback(
-    (challenge: LateChange["challenge"], error: unknown) => {
+    (item: LateChange["item"], error: unknown) => {
       if (isOnPage.current) return false
-      setFailed({ challenge, failure: error as RequestError })
+      setFailed({ item, failure: error as RequestError })
       return true
     },
     [setFailed]

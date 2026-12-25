@@ -2,17 +2,17 @@ import { Notice } from "@/components/notice"
 import { UntrustedText } from "@/components/untrusted-text"
 
 type Props = {
-  challengeName: string
+  itemName: string
   message: string
   onDismiss: () => void
 }
 
-/** Tells what went wrong with a challenge. */
-export function ChallengeNotice({ challengeName, message, onDismiss }: Props) {
+/** Tells what went wrong with an item of the team. */
+export function ItemNotice({ itemName, message, onDismiss }: Props) {
   return (
     <Notice role="alert" onDismiss={onDismiss}>
       <p className="font-medium">
-        <UntrustedText>{challengeName}</UntrustedText>
+        <UntrustedText>{itemName}</UntrustedText>
       </p>
       <p>{message}</p>
     </Notice>
