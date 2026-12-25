@@ -102,7 +102,8 @@ func descriptionMarkdown(challenge model.Challenge) func(addressOf func(storedPi
 	stored := map[string]storedPicture{}
 	for _, picture := range challenge.Pictures {
 		stored[strings.TrimPrefix(picture.Address, "./")] = storedPicture{
-			path.Base(picture.Address), picture.SHA256, picture.Format, challenge.UpdatedAt,
+			name: path.Base(picture.Address), hash: picture.SHA256, format: picture.Format, at: challenge.UpdatedAt,
+			width: picture.Width, height: picture.Height,
 		}
 	}
 	return func(addressOf func(storedPicture) string) string {
