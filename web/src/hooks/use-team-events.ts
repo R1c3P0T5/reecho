@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
 
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { lastSeqOf, onAnyTeamEvent, onTeamEvent } from "@/team-events"
@@ -153,13 +153,25 @@ export function useEventsPerTeam(
   )
 }
 
-/** Covers the teams that a component on the page follows with `useTeamEvents`. */
+/**
+ * Covers the teams that a component on the page follows with `useTeamEvents`.
+ * `matches` and `refetch` must be the same on every render.
+ */
+export function useAnyMatchingTeamEvents(
+  matches: Matches,
+  refetch: () => Promise<void>
+) {
+  useEffect(
+    () => refetchOn(matches, refetch, seenNothing, onAnyTeamEvent),
+    [matches, refetch]
+  )
+}
+
+/** `types` and `refetch` must be the same on every render. */
 export function useAnyTeamEvents(
   types: readonly TeamEventType[],
   refetch: () => Promise<void>
 ) {
-  useEffect(
-    () => refetchOn(isOneOf(types), refetch, seenNothing, onAnyTeamEvent),
-    [types, refetch]
-  )
+  const matches = useMemo(() => isOneOf(types), [types])
+  useAnyMatchingTeamEvents(matches, refetch)
 }
