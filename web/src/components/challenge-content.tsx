@@ -15,6 +15,7 @@ import { RefreshFailure } from "@/components/refresh-failure"
 import { TeamFiles } from "@/components/team-files"
 import { WorkProperties } from "@/components/work-properties"
 import type { ChallengeControl } from "@/hooks/use-challenge"
+import { ChallengeInView } from "@/hooks/use-challenge-in-view"
 import {
   useVersionList,
   VersionListContext,
@@ -51,60 +52,62 @@ export function ChallengeContent({ challenge, control }: Props) {
     [listed]
   )
   return (
-    <FindingNumbers value={numbers}>
-      <VersionListContext value={versions}>
-        <PageContent>
-          {isDeleted && <ChallengeDeleted />}
-          {refreshFailure && (
-            <RefreshFailure
-              failure={refreshFailure}
-              onRetry={control.refreshAll}
-            />
-          )}
-          <ClaimControls
-            onClaim={control.claim}
-            onRenew={control.renew}
-            onRelease={control.release}
-            onReport={(...work) => reportLate(control.report(...work))}
-          >
-            <FlagControls
-              challenge={challenge}
-              onSave={control.saveFlag}
-              onJudge={control.judgeFlag}
+    <ChallengeInView value={challenge}>
+      <FindingNumbers value={numbers}>
+        <VersionListContext value={versions}>
+          <PageContent>
+            {isDeleted && <ChallengeDeleted />}
+            {refreshFailure && (
+              <RefreshFailure
+                failure={refreshFailure}
+                onRetry={control.refreshAll}
+              />
+            )}
+            <ClaimControls
+              onClaim={control.claim}
+              onRenew={control.renew}
+              onRelease={control.release}
+              onReport={(...work) => reportLate(control.report(...work))}
             >
-              {/* The space lets the end of the page scroll above a notice. */}
-              <div className="page-split pb-16 xl:grid-rows-[auto_1fr]">
-                <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-                  <ChallengeInformation
-                    challenge={challenge}
-                    control={control}
-                  />
+              <FlagControls
+                challenge={challenge}
+                onSave={control.saveFlag}
+                onJudge={control.judgeFlag}
+              >
+                {/* The space lets the end of the page scroll above a notice. */}
+                <div className="page-split pb-16 xl:grid-rows-[auto_1fr]">
+                  <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+                    <ChallengeInformation
+                      challenge={challenge}
+                      control={control}
+                    />
+                  </div>
+                  {/* One place in the tree at every width, so that a resize keeps what is typed. */}
+                  <aside className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+                    <WorkProperties challenge={challenge} control={control} />
+                    <PropertyFold>
+                      <div className="flex min-w-0 flex-col gap-8">
+                        <Flags challenge={challenge} />
+                        <TeamFiles
+                          challenge={challenge}
+                          onUploaded={control.refresh}
+                        />
+                      </div>
+                    </PropertyFold>
+                  </aside>
+                  <div className="flex min-w-0 flex-col gap-8 xl:col-start-1 xl:row-start-2">
+                    <ChallengeProgress
+                      competition={competition}
+                      challenge={challenge}
+                    />
+                    <ChallengeTabs challenge={challenge} control={control} />
+                  </div>
                 </div>
-                {/* One place in the tree at every width, so that a resize keeps what is typed. */}
-                <aside className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-                  <WorkProperties challenge={challenge} control={control} />
-                  <PropertyFold>
-                    <div className="flex min-w-0 flex-col gap-8">
-                      <Flags challenge={challenge} />
-                      <TeamFiles
-                        challenge={challenge}
-                        onUploaded={control.refresh}
-                      />
-                    </div>
-                  </PropertyFold>
-                </aside>
-                <div className="flex min-w-0 flex-col gap-8 xl:col-start-1 xl:row-start-2">
-                  <ChallengeProgress
-                    competition={competition}
-                    challenge={challenge}
-                  />
-                  <ChallengeTabs challenge={challenge} control={control} />
-                </div>
-              </div>
-            </FlagControls>
-          </ClaimControls>
-        </PageContent>
-      </VersionListContext>
-    </FindingNumbers>
+              </FlagControls>
+            </ClaimControls>
+          </PageContent>
+        </VersionListContext>
+      </FindingNumbers>
+    </ChallengeInView>
   )
 }

@@ -15,6 +15,7 @@ import { WriteupEditor } from "@/components/writeup-editor"
 import { WriteupReading } from "@/components/writeup-reading"
 import { WriteupVersions } from "@/components/writeup-versions"
 import type { ChallengeControl } from "@/hooks/use-challenge"
+import { ChallengeInView } from "@/hooks/use-challenge-in-view"
 import { useCompetition } from "@/hooks/use-competition"
 import { useDraft } from "@/hooks/use-draft"
 import { FindingNumbers, FindingsPath } from "@/hooks/use-finding-numbers"
@@ -86,70 +87,72 @@ export function WriteupContent({ challenge, control }: Props) {
     ? undefined
     : (control.refreshFailure ?? writeup.refreshFailure)
   return (
-    <FindingNumbers value={numbers}>
-      <FindingsPath value={challengePath}>
-        <PageContent>
-          {control.isDeleted && <ChallengeDeleted />}
-          {refreshFailure && (
-            <RefreshFailure
-              failure={refreshFailure}
-              onRetry={() => {
-                control.refreshAll()
-                writeup.refresh()
-              }}
-            />
-          )}
-          {/* The space lets the end of the page scroll above a notice. */}
-          <div className="page-split pb-16">
-            <div className="flex min-w-0 flex-col gap-8">
-              <header className="flex min-w-0 flex-col gap-2">
-                <BackLink to={challengePath}>
-                  <span className="wrap-anywhere min-w-0">
-                    <UntrustedText>{challenge.name}</UntrustedText>
-                  </span>
-                </BackLink>
-                <PageHeading>{text.heading(challenge.name)}</PageHeading>
-              </header>
-              <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
-                {(current) =>
-                  isEditing ? (
-                    <WriteupEditor
-                      challenge={challenge}
-                      writeup={current}
-                      onSave={save}
-                      onClose={() => setIsEditing(false)}
-                    />
-                  ) : isEarlier(current.version) ? (
-                    <EarlierWriteup
-                      challenge={challenge}
-                      version={asked}
-                      latest={current.version}
-                      onRestore={(text) => save(current.version, text)}
-                      onRestored={() => setSearch({})}
-                      onStale={writeup.refresh}
-                    />
-                  ) : (
-                    <WriteupReading
-                      writeup={current}
-                      onEdit={() => setIsEditing(true)}
-                      editButton={hasLeftReading ? focus : undefined}
-                    />
-                  )
-                }
-              </WhenLoaded>
-            </div>
-            {!isEditing && latest > 1 && (
-              <aside className="min-w-0">
-                <WriteupVersions
-                  challengeId={challenge.id}
-                  latest={latest}
-                  shownVersion={isEarlier(latest) ? asked : latest}
-                />
-              </aside>
+    <ChallengeInView value={challenge}>
+      <FindingNumbers value={numbers}>
+        <FindingsPath value={challengePath}>
+          <PageContent>
+            {control.isDeleted && <ChallengeDeleted />}
+            {refreshFailure && (
+              <RefreshFailure
+                failure={refreshFailure}
+                onRetry={() => {
+                  control.refreshAll()
+                  writeup.refresh()
+                }}
+              />
             )}
-          </div>
-        </PageContent>
-      </FindingsPath>
-    </FindingNumbers>
+            {/* The space lets the end of the page scroll above a notice. */}
+            <div className="page-split pb-16">
+              <div className="flex min-w-0 flex-col gap-8">
+                <header className="flex min-w-0 flex-col gap-2">
+                  <BackLink to={challengePath}>
+                    <span className="wrap-anywhere min-w-0">
+                      <UntrustedText>{challenge.name}</UntrustedText>
+                    </span>
+                  </BackLink>
+                  <PageHeading>{text.heading(challenge.name)}</PageHeading>
+                </header>
+                <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
+                  {(current) =>
+                    isEditing ? (
+                      <WriteupEditor
+                        challenge={challenge}
+                        writeup={current}
+                        onSave={save}
+                        onClose={() => setIsEditing(false)}
+                      />
+                    ) : isEarlier(current.version) ? (
+                      <EarlierWriteup
+                        challenge={challenge}
+                        version={asked}
+                        latest={current.version}
+                        onRestore={(text) => save(current.version, text)}
+                        onRestored={() => setSearch({})}
+                        onStale={writeup.refresh}
+                      />
+                    ) : (
+                      <WriteupReading
+                        writeup={current}
+                        onEdit={() => setIsEditing(true)}
+                        editButton={hasLeftReading ? focus : undefined}
+                      />
+                    )
+                  }
+                </WhenLoaded>
+              </div>
+              {!isEditing && latest > 1 && (
+                <aside className="min-w-0">
+                  <WriteupVersions
+                    challengeId={challenge.id}
+                    latest={latest}
+                    shownVersion={isEarlier(latest) ? asked : latest}
+                  />
+                </aside>
+              )}
+            </div>
+          </PageContent>
+        </FindingsPath>
+      </FindingNumbers>
+    </ChallengeInView>
   )
 }
