@@ -2,18 +2,23 @@
 package ctfdtest
 
 import (
+	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 const (
 	Token       = "ctfd_made_up_token" //nolint:gosec // made up
 	Session     = "made-up-session.made-up-signature"
 	AccountName = "reecho-reader"
+	FileToken   = "made-up-file-token-" //nolint:gosec // made up
 )
 
 // Refusal is the page that CTFd and proxies in front of it answer errors with.
@@ -48,13 +53,14 @@ type Server struct {
 	challenges []Challenge
 	pageSize   int
 	override   func(http.ResponseWriter, *http.Request) bool
+	files      map[string]http.Handler
 	opened     map[int64]int
 	requests   int
 	writes     []string
 }
 
 func NewServer(challenges ...Challenge) *Server {
-	s := &Server{challenges: challenges, opened: map[int64]int{}}
+	s := &Server{challenges: challenges, files: map[string]http.Handler{}, opened: map[int64]int{}}
 	s.Server = httptest.NewServer(http.HandlerFunc(s.serve))
 	return s
 }
@@ -63,6 +69,18 @@ func (s *Server) SetChallenges(challenges ...Challenge) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.challenges = challenges
+}
+
+// SetFile makes the content of a file differ from its path.
+func (s *Server) SetFile(path, content string) {
+	s.ServeFile(path, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { serveFile(w, r, content) }))
+}
+
+// ServeFile lets the handler answer the downloads of a file that CTFd would hand out.
+func (s *Server) ServeFile(path string, handler http.Handler) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.files[path] = handler
 }
 
 // Paginate makes the list answer in pages of the given size.
@@ -100,6 +118,13 @@ func (s *Server) Writes() []string {
 }
 
 func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
+	if file := s.answer(w, r); file != nil {
+		file.ServeHTTP(w, r)
+	}
+}
+
+// answer returns the handler of a file, which must not hold the lock while it sends.
+func (s *Server) answer(w http.ResponseWriter, r *http.Request) (file http.Handler) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.requests++
@@ -107,23 +132,29 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		s.writes = append(s.writes, r.Method+" "+r.URL.Path)
 	}
 	if s.override != nil && s.override(w, r) {
-		return
+		return nil
 	}
 
 	isJSON := r.Header.Get("Content-Type") == "application/json"
 	authorization := r.Header.Get("Authorization")
 	if authorization != "" && isJSON && authorization != "Token "+Token {
 		refuse(w, http.StatusUnauthorized)
-		return
+		return nil
 	}
 	cookie, _ := r.Cookie("session")
 	loggedIn := authorization != "" && isJSON || cookie != nil && cookie.Value == Session
+	// CTFd can be served below a path.
+	if s.lists(r.URL.Path) && (loggedIn || strings.HasPrefix(r.URL.Query().Get("token"), FileToken)) {
+		if file = s.files[r.URL.Path]; file == nil {
+			file = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { serveFile(w, r, r.URL.Path) })
+		}
+		return file
+	}
 	if !loggedIn {
 		refuse(w, http.StatusForbidden)
-		return
+		return nil
 	}
 
-	// CTFd can be served below a path.
 	_, path, _ := strings.Cut(r.URL.Path, "/api/v1")
 	switch {
 	case r.Method != http.MethodGet:
@@ -137,6 +168,18 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	default:
 		refuse(w, http.StatusNotFound)
 	}
+	return nil
+}
+
+func (s *Server) lists(path string) bool {
+	return slices.ContainsFunc(s.challenges, func(c Challenge) bool { return slices.Contains(c.Files, path) })
+}
+
+// serveFile answers the way Flask does, also to a conditional request.
+func serveFile(w http.ResponseWriter, r *http.Request, content string) {
+	w.Header().Set("Content-Disposition", "attachment")
+	w.Header().Set("ETag", fmt.Sprintf(`"%x"`, sha256.Sum256([]byte(content))))
+	http.ServeContent(w, r, "", time.Time{}, strings.NewReader(content))
 }
 
 func (s *Server) list(w http.ResponseWriter, r *http.Request) {
@@ -192,7 +235,7 @@ func (s *Server) detail(w http.ResponseWriter, id string) {
 		files := []string{}
 		for _, file := range c.Files {
 			// The token differs on every read.
-			files = append(files, file+"?token=made-up-"+strconv.Itoa(s.opened[c.ID]))
+			files = append(files, file+"?token="+FileToken+strconv.Itoa(s.opened[c.ID]))
 		}
 		succeed(w, map[string]any{
 			"id": c.ID, "name": c.Name, "value": c.Value, "description": c.Description, "attribution": nil,

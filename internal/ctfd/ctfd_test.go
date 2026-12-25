@@ -69,7 +69,7 @@ func TestSnapshotReadsEveryPage(t *testing.T) {
 		}
 		detail := first.Detail
 		if detail.Description != "Overflow the buffer." || detail.Connection != "nc pwn.example 1337" ||
-			len(detail.Files) != 1 || detail.Files[0] != (File{Name: "baby-pwn.tar.gz", Path: "/files/0a1b2c/baby-pwn.tar.gz"}) {
+			len(detail.Files) != 1 || detail.Files[0].Name != "baby-pwn.tar.gz" || detail.Files[0].Path != "/files/0a1b2c/baby-pwn.tar.gz" {
 			t.Errorf("%s: the first detail is %+v", source.Kind, detail)
 		}
 		if len(detail.Hints) != 2 || detail.Hints[0].Content == nil || *detail.Hints[0].Content != "Read main()." ||
