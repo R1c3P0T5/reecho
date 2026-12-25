@@ -138,13 +138,21 @@ func (s *Service) syncCTFd(
 		// Even content that got a version can have lost it since, and nobody removes it while the sync holds it.
 		s.removeUnusedContent(ctx, downloads.committed())
 	}()
+	pictures, err := s.downloadPictures(ctx, source, from, snapshot, now, policy, downloads.rateLimited)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		pictures.discard()
+		s.removeUnusedContent(ctx, pictures.committed())
+	}()
 	// No writer waits while the content reaches its place.
-	if err := s.files.CommitAll(downloads.uploads()); err != nil {
+	if err := s.files.CommitAll(append(downloads.uploads(), pictures.uploads()...)); err != nil {
 		return nil, fmt.Errorf("commit files, %w", err)
 	}
 
 	merge := &snapshotMerge{
-		address: source.URL, snapshot: snapshot, downloads: downloads, now: now, interval: syncInterval(source),
+		address: source.URL, snapshot: snapshot, downloads: downloads, pictures: pictures, now: now, interval: syncInterval(source),
 		done: map[int64]bool{}, returned: map[int64]bool{}, keepsID: map[string]bool{},
 		result: &model.CTFdSyncResult{Skipped: snapshot.Skipped},
 	}
@@ -261,6 +269,7 @@ type snapshotMerge struct {
 	address   string
 	snapshot  ctfd.Snapshot
 	downloads fileDownloads
+	pictures  pictureDownloads
 	now       time.Time
 	interval  time.Duration
 	// done holds the IDs that a transaction has saved, and returned those of them that took their challenge back.
@@ -356,7 +365,11 @@ func (s *Service) mergeSnapshot(
 		switch {
 		case exists:
 		case len(candidates) == 0 || !returns && (len(candidates) > 1 || onCTFd[nameKey(remoteName(remote))] > 1):
-			if err := importChallenge(tx, competition, remote, files, merge.downloads); err != nil {
+			id, err := importChallenge(tx, competition, remote, files, merge.downloads)
+			if err != nil {
+				return false, err
+			}
+			if _, err := savePictures(tx, storage, id, remote.ID, merge.pictures, merge.now, merge.interval); err != nil {
 				return false, err
 			}
 			result.Added++
@@ -378,6 +391,23 @@ func (s *Service) mergeSnapshot(
 		updated, err := updateChallenge(tx, current, remote, fromOtherCTFd, files, merge.downloads)
 		if err != nil {
 			return false, err
+		}
+		// The same relative address leads to other pictures on another CTFd.
+		if fromOtherCTFd {
+			if err := tx.DeletePictures(current.ID); err != nil {
+				return false, err
+			}
+		}
+		pictured, err := savePictures(tx, storage, current.ID, remote.ID, merge.pictures, merge.now, merge.interval)
+		if err != nil {
+			return false, err
+		}
+		if pictured > 0 && !updated {
+			if err := recordChallenge(tx, ctfdSync, current, model.EventChallengeUpdated, model.EventData{
+				"changed": model.EventData{"pictures": model.EventData{}},
+			}); err != nil {
+				return false, err
+			}
 		}
 		if exists && updated {
 			result.Updated++
@@ -586,34 +616,34 @@ func remoteName(remote ctfd.Challenge) string {
 
 func importChallenge(
 	tx *store.Tx, competition model.Competition, remote ctfd.Challenge, files *syncedFileWriter, downloads fileDownloads,
-) error {
+) (id string, err error) {
 	challenge := model.Challenge{TeamID: competition.TeamID, CompetitionID: competition.ID, Version: 1}
 	challenge.CTFdID, challenge.State, challenge.StateSince = &remote.ID, model.StateOpen, tx.Now()
 	challenge = withRemote(challenge, remote)
 	if err := tx.ClearPreviousCTFdID(competition.ID, remote.ID); err != nil {
-		return err
+		return "", err
 	}
-	id, err := tx.CreateChallenge(challenge)
+	id, err = tx.CreateChallenge(challenge)
 	if err != nil {
-		return err
+		return "", err
 	}
 	challenge.ID = id
 	if remote.Detail != nil {
 		if _, err := files.saveFiles(tx, challenge, syncedFiles(tx, remote, downloads), false); err != nil {
-			return err
+			return "", err
 		}
 	}
 	if err := tx.AddRevision(id, []string{}, ctfdSync.author(), tx.Now()); err != nil {
-		return err
+		return "", err
 	}
 	added := model.EventData{"name": challenge.Name}
 	if err := recordChallenge(tx, ctfdSync, challenge, model.EventChallengeAdded, added); err != nil {
-		return err
+		return "", err
 	}
 	if !remote.Solved {
-		return nil
+		return id, nil
 	}
-	return moveToSolved(tx, challenge)
+	return id, moveToSolved(tx, challenge)
 }
 
 // updateChallenge reports whether it wrote an event about the challenge.

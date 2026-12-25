@@ -37,12 +37,56 @@ type Download struct {
 }
 
 // Download reads a file of a snapshot, from CTFd or from the object storage that CTFd redirects to.
-// Only CTFd gets the credential. With the ETag of an earlier download, it returns ErrNotModified for the same content.
-func (c *Client) Download(ctx context.Context, source Source, file File, etag string) (download *Download, err error) {
+// Only the files of CTFd get the credential. With the ETag of an earlier download, it returns ErrNotModified for the same content.
+func (c *Client) Download(ctx context.Context, source Source, file File, etag string) (*Download, error) {
 	origin, err := url.Parse(source.URL)
 	if err != nil || file.address == nil {
 		return nil, &Error{Reason: Unreachable, detail: "the address is not a URL"}
 	}
+	return c.download(ctx, source, origin, origin.ResolveReference(file.address), file.Name, etag)
+}
+
+// Picture reads what the text of a challenge names as a picture, which can be on any site.
+// The address is as the text has it. Only the files of CTFd get the credential.
+func (c *Client) Picture(ctx context.Context, source Source, address string) (*Download, error) {
+	origin, err := url.Parse(source.URL)
+	if err != nil {
+		return nil, &Error{Reason: Unreachable, detail: "the address is not a URL"}
+	}
+	target, err := pictureTarget(origin, address)
+	if err != nil {
+		return nil, &Error{Reason: Unreachable, detail: "the address is not a URL"}
+	}
+	if target.Scheme != "http" && target.Scheme != "https" || target.User != nil {
+		return nil, &Error{Reason: AddressNotAllowed, detail: "not a web address"}
+	}
+	return c.download(ctx, source, origin, target, "", "")
+}
+
+// Serves tells whether a picture address leads to the CTFd itself.
+func (s Source) Serves(address string) bool {
+	origin, err := url.Parse(s.URL)
+	if err != nil {
+		return false
+	}
+	target, err := pictureTarget(origin, address)
+	return err == nil && sameOrigin(target, origin)
+}
+
+// pictureTarget resolves a relative address as the web app does, from the challenge page of CTFd.
+func pictureTarget(origin *url.URL, address string) (*url.URL, error) {
+	written, err := url.Parse(address)
+	if err != nil {
+		return nil, err
+	}
+	page := *origin
+	page.Path, page.RawPath = strings.TrimSuffix(origin.Path, "/")+"/challenges", ""
+	return page.ResolveReference(written), nil
+}
+
+func (c *Client) download(
+	ctx context.Context, source Source, origin, target *url.URL, name, etag string,
+) (download *Download, err error) {
 	ctx, cancel := context.WithCancelCause(outbound.WithPrivateAddresses(ctx, source.Answered))
 	idle := time.AfterFunc(c.FileIdleTimeout, func() {
 		cancel(&Error{Reason: Unreachable, detail: "no response in time"})
@@ -54,7 +98,7 @@ func (c *Client) Download(ctx context.Context, source Source, file File, etag st
 		}
 	}()
 
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, origin.ResolveReference(file.address).String(), nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, target.String(), nil)
 	if err != nil {
 		return nil, &Error{Reason: Unreachable, detail: "the address is not a URL"}
 	}
@@ -63,7 +107,7 @@ func (c *Client) Download(ctx context.Context, source Source, file File, etag st
 	if etag != "" {
 		request.Header.Set("If-None-Match", etag)
 	}
-	if sameOrigin(request.URL, origin) {
+	if takesCredential(request.URL, origin) {
 		// CTFd reads the token only from a request that says it is JSON.
 		request.Header.Set("Content-Type", "application/json")
 		source.setCredential(request)
@@ -93,11 +137,11 @@ func (c *Client) Download(ctx context.Context, source Source, file File, etag st
 		_ = response.Body.Close()
 		if !sameOrigin(response.Request.URL, origin) {
 			// The wait that an object storage asks for is not one for CTFd.
-			failure.RetryAfter = 0
+			failure.RetryAfter, failure.Elsewhere = 0, true
 		}
 		return nil, failure
 	}
-	if isPageInPlaceOf(file.Name, response.Header) {
+	if isPageInPlaceOf(name, response.Header) {
 		_ = response.Body.Close()
 		return nil, &Error{Reason: UnexpectedResponse, Status: response.StatusCode, detail: "a page in place of a file"}
 	}
@@ -120,6 +164,14 @@ func (d *Download) Close() error {
 	d.idle.Stop()
 	d.cancel(nil)
 	return d.body.Close()
+}
+
+// A text or a listing can name any path, and CTFd acts on a GET of some, such as /logout.
+// The path must be below /files/ both as sent and with its dot segments removed, because servers differ in that.
+func takesCredential(target, origin *url.URL) bool {
+	files := strings.TrimSuffix(origin.Path, "/") + "/files/"
+	return sameOrigin(target, origin) &&
+		strings.HasPrefix(target.Path, files) && strings.HasPrefix(path.Clean(target.Path), files)
 }
 
 func sameOrigin(a, b *url.URL) bool {

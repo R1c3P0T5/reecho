@@ -20,14 +20,15 @@ func (t *Tx) ContentWithoutImage() ([]StoredContent, error) {
 		WHERE NOT EXISTS (SELECT 1 FROM content_images i WHERE i.sha256 = v.sha256)`)
 }
 
-// SaveContentImage takes nil for content that is no picture to show. It ignores content that no attachment has.
+// SaveContentImage takes nil for content that is no picture to show. It ignores content that no challenge has.
 func (t *Tx) SaveContentImage(sha256 string, image *raster.Image) error {
 	var format, width, height any
 	if image != nil {
 		format, width, height = string(image.Format), image.Width, image.Height
 	}
 	return t.exec(`INSERT OR IGNORE INTO content_images (sha256, format, width, height)
-		SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM attachment_versions WHERE sha256 = ?1)`,
+		SELECT ?1, ?2, ?3, ?4 WHERE EXISTS (SELECT 1 FROM attachment_versions WHERE sha256 = ?1)
+			OR EXISTS (SELECT 1 FROM challenge_pictures WHERE sha256 = ?1)`,
 		sha256, format, width, height)
 }
 

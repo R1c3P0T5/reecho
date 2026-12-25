@@ -346,6 +346,7 @@ func TestTeamRoutesAreComplete(t *testing.T) {
 		known[r.route] = true
 	}
 	known[teamStreamRoute] = true
+	known[challengePictureRoute] = true
 	var document struct {
 		Paths map[string]map[string]any `json:"paths"`
 	}

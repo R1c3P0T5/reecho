@@ -51,6 +51,7 @@ type challenge struct {
 	StateNote          *untrustedText       `json:"state_note,omitempty"`
 	ManagedBy          model.Manager        `json:"managed_by"`
 	Locked             bool                 `json:"locked,omitempty"`
+	HasPictures        bool                 `json:"has_pictures,omitempty" jsonschema:"The description or a hint has pictures, which can be part of the challenge. This tool does not show them: ask a person"`
 	Hints              []hint               `json:"hints,omitempty"`
 	OmittedHints       *omittedEntries      `json:"omitted_hints,omitempty"`
 	Attachments        []attachmentSummary  `json:"attachments,omitempty"`
@@ -162,7 +163,8 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 		return nil, err
 	}
 	shown := challenge{
-		ID: c.ID, CompetitionID: c.CompetitionID, Name: untrusted(c.Name), Category: optionalText(c.Category),
+		HasPictures: service.ShowsPictures(c),
+		ID:          c.ID, CompetitionID: c.CompetitionID, Name: untrusted(c.Name), Category: optionalText(c.Category),
 		Points: c.Points, Connection: optionalText(c.Connection),
 		Version: c.Version, UpdatedAt: c.UpdatedAt, ContentVersion: c.ContentVersion, ContentUpdatedAt: c.ContentUpdatedAt,
 		State: c.State, StateSince: c.StateSince, StateNote: optionalText(c.StateNote),

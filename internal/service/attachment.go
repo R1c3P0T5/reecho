@@ -225,6 +225,11 @@ func (t *teamStorage) admit(tx *store.Tx, challengeID, sha256 string, size int64
 	if versions >= t.maxVersions {
 		return ErrTooManyAttachmentVersions
 	}
+	return t.admitContent(tx, sha256, size)
+}
+
+// admitContent is admit without the limit of versions.
+func (t *teamStorage) admitContent(tx *store.Tx, sha256 string, size int64) error {
 	has, err := tx.TeamHasContent(t.teamID, sha256)
 	if err != nil || has {
 		return err

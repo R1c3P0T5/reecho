@@ -29,6 +29,8 @@ type downloadPolicy struct {
 	startWithin, total time.Duration
 	// The downloads that run when a sync reaches maxBytes still end, so it can store concurrentDownloads files more.
 	maxBytes int64
+	// pictureTime is for all the pictures of the text, after the files.
+	pictureTime time.Duration
 	// cutOff is the reason for a file that takes longer.
 	cutOff model.NotStoredReason
 }
@@ -37,11 +39,12 @@ var (
 	// At 100 MiB in 3 minutes, a file needs about 600 KiB/s.
 	scheduledDownloads = downloadPolicy{
 		startWithin: time.Minute, total: 3 * time.Minute, maxBytes: maxSyncDownloadBytes, cutOff: model.NotStoredDownloadFailed,
+		pictureTime: time.Minute,
 	}
 	// The scheduled sync that follows a requested one downloads the rest.
 	requestedDownloads = downloadPolicy{
 		requested: true, startWithin: 20 * time.Second, total: 20 * time.Second, maxBytes: maxSyncDownloadBytes,
-		cutOff: model.NotStoredPending,
+		cutOff: model.NotStoredPending, pictureTime: 10 * time.Second,
 	}
 )
 
@@ -64,6 +67,8 @@ type fileDownloads struct {
 	unfinished bool
 	// retryAfter is the wait that CTFd asked for, or 0.
 	retryAfter time.Duration
+	// rateLimited is true when CTFd itself answered that there were too many requests.
+	rateLimited bool
 }
 
 func (d fileDownloads) uploads() (uploads []*blob.Upload) {
@@ -298,6 +303,7 @@ func (r *downloadRun) add(key ctfdFileKey, file fileDownload, failure error) {
 	if remote, ok := errors.AsType[*ctfd.Error](failure); ok && remote.IsAboutServer() {
 		r.ended = true
 		r.downloads.retryAfter = max(r.downloads.retryAfter, remote.RetryAfter)
+		r.downloads.rateLimited = r.downloads.rateLimited || remote.Reason == ctfd.RateLimited && !remote.Elsewhere
 	}
 	if errors.Is(failure, context.DeadlineExceeded) {
 		r.downloads.unfinished = true
