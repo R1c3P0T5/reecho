@@ -264,12 +264,21 @@ The credential is encrypted with `server.key` in the data directory and never re
 Keep that file apart from backups of the database.
 If it is lost while credentials are stored, Reecho logs that, uses none of them, and creates no new key until those connections are removed.
 
-`POST /api/v1/competitions/{competition}/ctfd/sync` reads the challenges: name, category, points, description, connection, hints with the content of those already unlocked, names of the files, and whether the account has solved them.
+`POST /api/v1/competitions/{competition}/ctfd/sync` reads the challenges: name, category, points, description, connection, hints with the content of those already unlocked, files, and whether the account has solved them.
 Reecho only reads: it submits no flag and unlocks no hint.
-It does not download the files: a member can upload them as attachments, which a sync keeps.
 CTFd records that the account opened every challenge that a sync reads.
 
+A sync stores the files as attachments with the source `challenge`, under the limits of an upload.
+It downloads a file once and takes one at another path for a new one, as CTFd gives every upload its own path.
+A requested sync also asks CTFd whether a stored file has changed under its path.
+A file that is not stored stays in the list, and its `not_stored_reason` says why.
+After a failed download the syncs wait longer each time before they try the file again, up to an hour.
+After `too_large`, `quota_exceeded` and `too_many_versions`, only a requested sync tries again, and an upload meets the same limits.
+While a file is `pending`, `download_failed` or `address_not_allowed`, a member can also download it on CTFd and upload it as a challenge file with the same name.
+A web page that arrives in place of a file, such as a login page, counts as a failed download.
+
 While the competition runs, Reecho also syncs every `interval_minutes` of the connection, 5 unless set from 1 to 60, and once more within the hour after the end.
+While files are missing, it goes on for that hour, and for an hour after a requested sync at any time.
 After a failure it waits twice as long each time, up to an hour, or as long as CTFd asks, up to a day.
 After CTFd rejects the credential, it waits for a new credential or a requested sync.
 The `source` shows the last success, the reason of the last failure and the time of the next sync.
@@ -292,6 +301,11 @@ For a CTFd on a private network, name the network:
 ```sh
 ./reecho serve --ctfd-network 10.13.0.0/16
 ```
+
+An object storage that CTFd redirects its downloads to needs the same where its address is not public.
+
+Every captain can then reach that network through Reecho: a captain who runs a server of their own in place of a CTFd can list any HTTP address there as a file, and read what it answers as an attachment.
+Name only a network whose HTTP services every captain may read, best the address of the CTFd alone, such as `10.13.0.5/32`.
 
 ### Backing up
 
