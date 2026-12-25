@@ -27,6 +27,8 @@ type Props = {
   top: number
   /** Puts the title of a short block behind it. */
   isTitledOutside: boolean
+  /** Ends before its claim did, to leave the line to the next block. */
+  isCut: boolean
   isTabStop: boolean
 }
 
@@ -40,6 +42,7 @@ export function ClaimBlock({
   targetWidth,
   top,
   isTitledOutside,
+  isCut,
   isTabStop,
 }: Props) {
   const { x, present, until, width: rowWidth } = useTimeScale()
@@ -69,8 +72,8 @@ export function ClaimBlock({
             "absolute inset-y-0 flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-sm outline-foreground group-hover/block:outline-2 group-focus-visible/block:outline-2 group-focus-visible/block:outline-ring",
             width >= leastIconWidth && "px-1.5",
             isRunning ? "bg-background font-medium" : "bg-secondary",
-            // It goes on longer than the rows show.
-            end > until && "rounded-r-none"
+            // It goes on longer than the block shows.
+            (end > until || isCut) && "rounded-r-none"
           )}
           style={{ left: left - targetLeft, width }}
         >
