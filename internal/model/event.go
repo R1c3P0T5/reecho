@@ -26,6 +26,7 @@ const (
 	EventFlagAdded          EventType = "flag_added"
 	EventFlagJudged         EventType = "flag_judged"
 	EventAttachmentAdded    EventType = "attachment_added"
+	EventWriteupUpdated     EventType = "writeup_updated"
 	EventAgentAdded         EventType = "agent_added"
 	EventAgentRevoked       EventType = "agent_revoked"
 	EventMemberChanged      EventType = "member_changed"
