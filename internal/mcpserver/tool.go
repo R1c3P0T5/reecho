@@ -7,6 +7,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strings"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -71,7 +72,7 @@ func (c conflict) Unwrap() error { return c.error }
 
 // toolResult is what every tool returns. A model must read the notice first.
 type toolResult struct {
-	Notice string `json:"notice"`
+	Notice string `json:"notice,omitempty"`
 	challengeNews
 	Result any `json:"result"`
 }
@@ -96,7 +97,7 @@ func addTool[In, Out any](
 			return refuse(tool.Name, explain(err, actor, kind)), nil, nil
 		}
 		news, received := t.newsFor(ctx, actor, input, result)
-		text, err := encode(toolResult{notice, news, result})
+		text, err := encodeResult(toolResult{challengeNews: news, Result: result})
 		if err != nil {
 			return nil, nil, err
 		}
@@ -157,7 +158,7 @@ func refuse(tool string, err error) *mcp.CallToolResult {
 	}
 	result := &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: message}}}
 	if stale, ok := errors.AsType[conflict](err); ok {
-		if text, err := encode(toolResult{Notice: notice, Result: stale.current}); err == nil {
+		if text, err := encodeResult(toolResult{Result: stale.current}); err == nil {
 			result.Content = append(result.Content, text)
 		}
 	}
@@ -174,6 +175,17 @@ func messageForClient(err error, refusal service.Refusal) string {
 		}
 	}
 	return refusal.Message
+}
+
+// encodeResult adds the notice to a result that holds untrusted text.
+func encodeResult(result toolResult) (*mcp.TextContent, error) {
+	text, err := encode(result)
+	// Only the key of untrustedText reads so: quotes inside a string are escaped.
+	if err != nil || !strings.Contains(text.Text, `"untrusted":`) {
+		return text, err
+	}
+	result.Notice = notice
+	return encode(result)
 }
 
 // encode keeps <, > and &, which the SDK would escape and exploit code is full of.
