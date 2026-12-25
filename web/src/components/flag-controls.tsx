@@ -1,30 +1,49 @@
 import { type ReactNode, useMemo, useState } from "react"
 
-import type { FlagDetails, FullChallenge, SavedFlag } from "@/api"
+import type {
+  Flag,
+  FlagDetails,
+  FlagJudgmentDetails,
+  FlagStatus,
+  FullChallenge,
+  SavedFlag,
+} from "@/api"
 import { FlagForm } from "@/components/flag-form"
-import { FlagOutcome, type SavingOutcome } from "@/components/flag-outcome"
+import { type FlagChange, FlagOutcome } from "@/components/flag-outcome"
 import { FormDialog } from "@/components/form-dialog"
-import { flagElement, stateAfterSaving } from "@/flags"
+import { JudgeFlag } from "@/components/judge-flag"
+import { flagElement, stateAfterJudgment, stateAfterSaving } from "@/flags"
 import { FlagControlContext } from "@/hooks/use-flag-control"
 import { useText } from "@/i18n/language"
+
+type Question = { flag: Flag; flagText: string; to: FlagStatus }
 
 type Props = {
   challenge: FullChallenge
   onSave: (details: FlagDetails) => Promise<SavedFlag>
+  onJudge: (flagId: string, judgment: FlagJudgmentDetails) => Promise<void>
   children: ReactNode
 }
 
 /** Gives the flags below it their actions, with the dialogs. They outlast a change of the layout. */
-export function FlagControls({ challenge, onSave, children }: Props) {
+export function FlagControls({ challenge, onSave, onJudge, children }: Props) {
   const text = useText()
   const [isAdding, setIsAdding] = useState(false)
-  const [outcome, setOutcome] = useState<SavingOutcome>()
+  // The question stays while its dialog fades out.
+  const [question, setQuestion] = useState<Question>()
+  const [isJudging, setIsJudging] = useState(false)
+  const [change, setChange] = useState<FlagChange>()
   const [lastChanged, setLastChanged] = useState<string>()
   const control = useMemo(
     () => ({
       openFlagForm: () => {
-        setOutcome(undefined)
+        setChange(undefined)
         setIsAdding(true)
+      },
+      judge: (flag: Flag, flagText: string, to: FlagStatus) => {
+        setChange(undefined)
+        setQuestion({ flag, flagText, to })
+        setIsJudging(true)
       },
       lastChanged,
     }),
@@ -33,7 +52,8 @@ export function FlagControls({ challenge, onSave, children }: Props) {
 
   async function save(details: FlagDetails) {
     const { id, status, warning, isNew } = await onSave(details)
-    setOutcome({
+    setChange({
+      kind: "saved",
       id,
       earlierStatus: isNew ? undefined : status,
       hasOtherFormat: warning === "flag_format_mismatch",
@@ -43,6 +63,18 @@ export function FlagControls({ challenge, onSave, children }: Props) {
     setIsAdding(false)
   }
 
+  async function judge({ flag, to }: Question, note: string) {
+    await onJudge(flag.id, { from: flag.status, to, note })
+    setChange({
+      kind: "judged",
+      id: flag.id,
+      status: to,
+      state: stateAfterJudgment(challenge, flag, to),
+    })
+    setLastChanged(flag.id)
+    setIsJudging(false)
+  }
+
   return (
     <FlagControlContext value={control}>
       {children}
@@ -50,11 +82,20 @@ export function FlagControls({ challenge, onSave, children }: Props) {
         title={text.newFlag}
         open={isAdding}
         onOpenChange={setIsAdding}
-        elementToFocus={() => (outcome ? flagElement(outcome.id) : null)}
+        elementToFocus={() => (change ? flagElement(change.id) : null)}
       >
         <FlagForm challenge={challenge} onSubmit={save} />
       </FormDialog>
-      <FlagOutcome outcome={outcome} onDismiss={() => setOutcome(undefined)} />
+      {question && (
+        <JudgeFlag
+          {...question}
+          challenge={challenge}
+          open={isJudging}
+          onClose={() => setIsJudging(false)}
+          onSubmit={(note) => judge(question, note)}
+        />
+      )}
+      <FlagOutcome change={change} onDismiss={() => setChange(undefined)} />
     </FlagControlContext>
   )
 }

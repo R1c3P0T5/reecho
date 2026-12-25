@@ -2,6 +2,7 @@ import type { Finding, Flag } from "@/api"
 import { Byline } from "@/components/byline"
 import { CopyableFlag } from "@/components/copyable-flag"
 import { FindingBases } from "@/components/finding-bases"
+import { FlagActions } from "@/components/flag-actions"
 import { FlagJudgment } from "@/components/flag-judgment"
 import { FlagStatusLabel } from "@/components/flag-status-label"
 import { flagElementId } from "@/flags"
@@ -27,13 +28,18 @@ export function FlagItem({ flag, flagText, findings }: Props) {
       <Byline actor={actor} at={at}>
         <FindingBases numbers={based_on} findings={findings} />
       </Byline>
-      <p
-        id={flagElementId(flag.id)}
-        tabIndex={-1}
-        className="self-start rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <FlagStatusLabel status={status} />
-      </p>
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3">
+        <p
+          id={flagElementId(flag.id)}
+          tabIndex={-1}
+          className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <FlagStatusLabel status={status} />
+        </p>
+        {flagText !== undefined && (
+          <FlagActions flag={flag} flagText={flagText} />
+        )}
+      </div>
       {judgment && <FlagJudgment judgment={judgment} />}
     </li>
   )

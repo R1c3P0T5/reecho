@@ -266,6 +266,13 @@ export type SavedFlag = Flag & {
   isNew: boolean
 }
 
+export type FlagJudgmentDetails = {
+  /** The status that the user saw, so that the server refuses a judgment after another one. */
+  from: FlagStatus
+  to: FlagStatus
+  note: string
+}
+
 export type UnsubmittedFlags = {
   unsubmitted: number
   /** The one that has waited longest, with the time since when it does. */
@@ -621,6 +628,7 @@ export const isOutdated = (error: unknown) =>
     "challenge_finished",
     "claim_ended",
     "finding_not_open",
+    "flag_changed",
     "undo_not_allowed",
   ].includes(error.code ?? "")
 
@@ -913,6 +921,9 @@ export async function saveFlag(challengeId: string, details: FlagDetails) {
   const flag = await readJson<Omit<SavedFlag, "isNew">>(response)
   return { ...flag, isNew: response.status === 201 }
 }
+
+export const judgeFlag = (id: string, judgment: FlagJudgmentDetails) =>
+  requestJson<Flag>("PUT", `/flags/${id}/status`, judgment)
 
 export const claimWork = async (challengeId: string, work: ClaimDetails) => {
   const path = `/challenges/${challengeId}/claims`

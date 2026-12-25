@@ -150,6 +150,9 @@ export const en = {
       "Use 1 to 1,000 characters. At least one must be visible, and none may be a control character.",
     flag_limit_reached:
       "This challenge has as many flags as it can hold: 100 to check, or 1,000 in all.",
+    invalid_flag_note: "Use up to 500 characters for the note.",
+    flag_changed:
+      "Someone else has changed the status of this flag. Look at it again.",
     invalid_based_on: "Choose earlier findings of this challenge.",
     too_many_findings:
       "This challenge has as many findings as it can hold, 500.",
@@ -780,6 +783,29 @@ export const en = {
   flagNotKept: "The flag may not be saved. Add it again.",
   challengeMovesTo: (state: string) => `The challenge moves to ${state}.`,
   challengeStaysIn: (state: string) => `The challenge stays in ${state}.`,
+  flagJudgments: {
+    accepted: {
+      action: "Mark accepted",
+      title: "Mark flag as accepted",
+      done: "Flag marked as accepted.",
+    },
+    rejected: {
+      action: "Mark rejected",
+      title: "Mark flag as rejected",
+      done: "Flag marked as rejected.",
+    },
+    unsubmitted: {
+      action: "Check again",
+      title: "Check flag again",
+      done: "Flag marked to check again.",
+    },
+  },
+  flagNote: "Note (optional)",
+  flagConflict: (status: string) =>
+    `Not saved. Someone else has changed the status of this flag to ${status}.`,
+  flagNotJudged:
+    "The status of a flag may not be saved. Look at the flag again.",
+  flagNoteLost: "Your note was not kept.",
   copyFlag: "Copy flag",
   showMoreFlags: (count: number) => `Show ${count} more`,
   discussion: "Discussion",

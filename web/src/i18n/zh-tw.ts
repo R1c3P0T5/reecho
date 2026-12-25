@@ -136,6 +136,8 @@ export const zhTW: Text = {
     invalid_flag: "請輸入 1 到 1,000 個字元，至少一個可見，且不能有控制字元。",
     flag_limit_reached:
       "這道題目的 flag 已達上限：100 個待確認，或總共 1,000 個。",
+    invalid_flag_note: "備註最多 500 個字元。",
+    flag_changed: "其他人已改變這個 flag 的狀態，請再看一次。",
     invalid_based_on: "請選擇這道題目較早的發現。",
     too_many_findings: "這道題目的發現已達上限 500 則。",
     finding_not_open:
@@ -719,6 +721,28 @@ export const zhTW: Text = {
   flagNotKept: "Flag 可能沒有儲存，請重新新增。",
   challengeMovesTo: (state) => `題目會移到「${state}」。`,
   challengeStaysIn: (state) => `題目會留在「${state}」。`,
+  flagJudgments: {
+    accepted: {
+      action: "標為正確",
+      title: "將 flag 標為正確",
+      done: "已將 flag 標為正確。",
+    },
+    rejected: {
+      action: "標為錯誤",
+      title: "將 flag 標為錯誤",
+      done: "已將 flag 標為錯誤。",
+    },
+    unsubmitted: {
+      action: "重新確認",
+      title: "重新確認 flag",
+      done: "已將 flag 改回待確認。",
+    },
+  },
+  flagNote: "備註（選填）",
+  flagConflict: (status) =>
+    `沒有儲存。其他人已將這個 flag 的狀態改為「${status}」。`,
+  flagNotJudged: "Flag 的狀態可能沒有儲存，請再看一次。",
+  flagNoteLost: "你的備註沒有保留。",
   copyFlag: "複製 flag",
   showMoreFlags: (count) => `再顯示 ${count} 個`,
   discussion: "討論",

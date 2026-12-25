@@ -72,3 +72,36 @@ export const withFlag = (
 
 export const stateAfterSaving = (state: ChallengeState): ChallengeState =>
   ["open", "doing", "stuck"].includes(state) ? "review" : state
+
+export function stateAfterJudgment(
+  {
+    state,
+    flags,
+    solved_on_ctfd,
+  }: Pick<FullChallenge, "state" | "flags" | "solved_on_ctfd">,
+  { id, status: from }: Flag,
+  to: FlagStatus
+): ChallengeState {
+  const others = flags.filter((flag) => flag.id !== id)
+  const hasOther = (status: FlagStatus) => withStatus(others, status).length > 0
+  switch (to) {
+    case "accepted":
+      return "solved"
+    case "rejected":
+      return state === "review" && !hasOther("unsubmitted") ? "doing" : state
+    case "unsubmitted": {
+      const isSettled = state === "closed" || hasOther("accepted")
+      // Something other than this flag solved the challenge.
+      const wasSolvedOtherwise =
+        state === "solved" && (from === "rejected" || solved_on_ctfd)
+      return isSettled || wasSolvedOtherwise ? state : "review"
+    }
+  }
+}
+
+/** The statuses that the server lets a member give a flag next. */
+export const nextStatuses: Record<FlagStatus, FlagStatus[]> = {
+  unsubmitted: ["accepted", "rejected"],
+  accepted: ["unsubmitted"],
+  rejected: ["unsubmitted"],
+}

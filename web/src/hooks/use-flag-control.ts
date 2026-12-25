@@ -1,9 +1,13 @@
 import { createContext, useContext } from "react"
 
+import type { Flag, FlagStatus } from "@/api"
+
 /** What the list of flags can ask for. */
 export type FlagControl = {
   openFlagForm: () => void
-  /** The ID of the flag that the user saved last. */
+  /** Asks for a note before the flag gets another status. */
+  judge: (flag: Flag, flagText: string, to: FlagStatus) => void
+  /** The ID of the flag that the user saved or judged last. */
   lastChanged?: string
 }
 
