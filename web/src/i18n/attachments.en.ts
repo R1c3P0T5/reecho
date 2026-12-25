@@ -81,8 +81,7 @@ export const attachmentsEn = {
   download: "Download",
   downloadNamed: (name: string, version: number) =>
     `Download ${name}, version ${version}`,
-  versions: (count: number) =>
-    count === 1 ? "1 version" : `${count} versions`,
+  versions: (count: number) => `${count} versions`,
   versionNumber: (version: number) => `Version ${version}`,
   copyHash: (name: string, version: number) =>
     `Copy SHA-256 of ${name}, version ${version}`,

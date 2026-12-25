@@ -37,9 +37,7 @@ export function AttachmentItem({ attachment, syncReadsFiles }: Props) {
       </div>
       {current && (
         <VersionByline name={name} version={current}>
-          {versions.length === 1 ? (
-            <span>{text.versions(1)}</span>
-          ) : (
+          {versions.length > 1 && (
             <Button
               variant="ghost"
               size="sm"
