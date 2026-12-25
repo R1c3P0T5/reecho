@@ -58,7 +58,9 @@ type BoardChallenge struct {
 	LastFinding *FindingTitle `json:"last_finding" doc:"The newest finding that is not closed, null when there is none"`
 	Flags       FlagCounts    `json:"flags"`
 	Writeup     *WriteupState `json:"writeup" doc:"Null before the first write"`
-	LastWorker  *LastWorker   `json:"last_worker" doc:"Whose claim ended last, null while a claim is active or when there never was one"`
+	// WriteupAuthor is nil for an unsolved challenge too.
+	WriteupAuthor *WriteupAuthor `json:"writeup_author" doc:"Who writes the writeup, null for nobody and before the challenge is solved"`
+	LastWorker    *LastWorker    `json:"last_worker" doc:"Whose claim ended last, null while a claim is active or when there never was one"`
 	// ExpiredClaimants holds user IDs.
 	ExpiredClaimants []string `json:"expired_claimants" doc:"Members whose last claim here, own or of a client, expired"`
 }

@@ -162,6 +162,11 @@ func describe(e model.Event) (summary, text string) {
 		return fmt.Sprintf("added version %v of a file to the challenge", e.Data["version"]), name
 	case model.EventWriteupUpdated:
 		return fmt.Sprintf("wrote version %v of the writeup", e.Data["version"]), ""
+	case model.EventWriteupAuthorChanged:
+		if e.Data["user"] == nil {
+			return "returned the writeup of the challenge to its default author", ""
+		}
+		return "named a member as the author of the writeup", ""
 	case model.EventAPITokenAdded:
 		return "added an API token", name
 	case model.EventAPITokenRevoked:
