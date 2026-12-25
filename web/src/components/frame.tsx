@@ -4,6 +4,7 @@ import { useLocation, useNavigation } from "react-router"
 import type { User } from "@/api"
 import { AccountMenu } from "@/components/account-menu"
 import { CurrentPage } from "@/components/current-page"
+import { FrontendUpdateNotice } from "@/components/frontend-update-notice"
 import { LateFailureNotices } from "@/components/late-failure-notices"
 import { LogOutFailure } from "@/components/log-out-failure"
 import { NoticePortal, NoticeStack } from "@/components/notice-stack"
@@ -53,6 +54,7 @@ export function Frame({ user, onLeave, navigation, children }: Props) {
             <NoticePortal>
               <SlowNavigation />
             </NoticePortal>
+            <FrontendUpdateNotice />
           </NoticeStack>
         </main>
         {failure && (

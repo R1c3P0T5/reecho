@@ -21,6 +21,10 @@ export const en = {
   logInTo: (host: string) => `Log in to ${host}`,
   logOut: "Log out",
   logOutFailed: "Could not log out.",
+  frontendUpdated: "Reecho has been updated.",
+  reload: "Reload",
+  reloadRefused:
+    "Not reloaded, because unsent input or an upload would be lost.",
   sessionEnded: "Your session has ended. Log in again.",
   sessionFailed: "Could not open Reecho",
   name: "Name",
