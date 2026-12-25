@@ -94,7 +94,7 @@ type Hint struct {
 	ID      int64   `json:"id"`
 	Title   string  `json:"title"`
 	Cost    int64   `json:"cost"`
-	Content *string `json:"content" doc:"Null until the account of the connection has unlocked the hint on CTFd"`
+	Content *string `json:"content" doc:"Null until the account of the connection unlocks the hint on CTFd or the CTF ends"`
 }
 
 // ChallengeEdit changes only the fields that are not nil.

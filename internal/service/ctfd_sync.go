@@ -631,8 +631,8 @@ func moveToSolved(tx *store.Tx, challenge model.Challenge) error {
 	return changeState(tx, ctfdSync, challenge, model.StateSolved, "")
 }
 
-// saveManagedChallenge adds a revision when the organizer changed the challenge, and none for a hint that the team
-// unlocked. The files are saved already, and fileChanges names those that changed. It reports whether it wrote an event.
+// saveManagedChallenge adds a revision when the organizer changed the challenge, and none for the content of a hint
+// that CTFd did not show before. The files are saved already, and fileChanges names those that changed. It reports whether it wrote an event.
 func saveManagedChallenge(
 	tx *store.Tx, actor Actor, current, edited model.Challenge, fileChanges []string,
 ) (recorded bool, err error) {
@@ -712,7 +712,7 @@ func remoteHints(current []model.Hint, remote []ctfd.Hint) []model.Hint {
 	return hints
 }
 
-// hintsRevised tells a change by the organizer from content that appears with an unlock.
+// hintsRevised tells a change by the organizer from content that appears with an unlock or the end of the CTF.
 func hintsRevised(before, after []model.Hint) bool {
 	if len(before) != len(after) {
 		return true

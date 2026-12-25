@@ -344,7 +344,7 @@ export type Hint = {
   id: number
   title: string
   cost: number
-  /** Null until the account of the connection has unlocked it on CTFd. */
+  /** Null until the account of the connection unlocks it on CTFd or the CTF ends. */
   content: string | null
 }
 

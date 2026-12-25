@@ -35,8 +35,9 @@ const (
 	EventCTFdSyncRequested  EventType = "ctfd_sync_requested"
 	EventChallengeLinked    EventType = "challenge_linked"
 	EventChallengeUnlinked  EventType = "challenge_unlinked"
-	EventHintsUnlocked      EventType = "hints_unlocked"
-	EventPointsChanged      EventType = "points_changed"
+	// EventHintsUnlocked is content that CTFd did not show before: a member unlocked the hints, or the CTF ended.
+	EventHintsUnlocked EventType = "hints_unlocked"
+	EventPointsChanged EventType = "points_changed"
 )
 
 // EventData holds IDs and short values, never full text.

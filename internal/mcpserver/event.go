@@ -154,7 +154,7 @@ func describe(e model.Event) (summary, text string) {
 	case model.EventChallengeUnlinked:
 		return "unlinked the challenge from CTFd, which has another one under its ID", ""
 	case model.EventHintsUnlocked:
-		return "added the content of unlocked hints to the challenge", ""
+		return "added the content of hints to the challenge", ""
 	case model.EventPointsChanged:
 		return fmt.Sprintf("changed the points of %v challenges", e.Data["count"]), ""
 	}

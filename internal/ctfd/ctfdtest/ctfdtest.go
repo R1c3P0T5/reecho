@@ -54,6 +54,7 @@ type Server struct {
 	mu         sync.Mutex
 	challenges []Challenge
 	teamless   bool
+	hasEnded   bool
 	pageSize   int
 	override   func(http.ResponseWriter, *http.Request) bool
 	files      map[string]http.Handler
@@ -79,6 +80,13 @@ func (s *Server) LeaveTeam() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.teamless = true
+}
+
+// End makes the details hold the content of every hint, unlocked or not.
+func (s *Server) End() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.hasEnded = true
 }
 
 // SetFile makes the content of a file differ from its path.
@@ -246,7 +254,7 @@ func (s *Server) detail(w http.ResponseWriter, id string) {
 		hints := []map[string]any{}
 		for _, h := range c.Hints {
 			hint := map[string]any{"id": h.ID, "cost": h.Cost, "title": h.Title}
-			if h.Unlocked {
+			if h.Unlocked || s.hasEnded {
 				hint["content"] = h.Content
 			}
 			hints = append(hints, hint)

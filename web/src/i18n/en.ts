@@ -856,7 +856,7 @@ export const en = {
     takenOver: "took over the challenge",
     replaced: "unlinked it: its CTFd ID now belongs to another challenge",
     hintsUnlocked: (count: number) =>
-      `added the content of ${count} unlocked ${count === 1 ? "hint" : "hints"}`,
+      `added the content of ${count} ${count === 1 ? "hint" : "hints"}`,
     noted: "changed the note",
     assigned: (member: string) => `assigned ${member}`,
     assignedSelf: "assigned themselves",

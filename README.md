@@ -264,8 +264,9 @@ The credential is encrypted with `server.key` in the data directory and never re
 Keep that file apart from backups of the database.
 If it is lost while credentials are stored, Reecho logs that, uses none of them, and creates no new key until those connections are removed.
 
-`POST /api/v1/competitions/{competition}/ctfd/sync` reads the challenges: name, category, points, description, connection, hints with the content of those already unlocked, files, and whether the account has solved them.
+`POST /api/v1/competitions/{competition}/ctfd/sync` reads the challenges: name, category, points, description, connection, hints with the content that CTFd shows, files, and whether the account has solved them.
 Reecho only reads: it submits no flag and unlocks no hint.
+CTFd shows the content of a hint after a member unlocks it, and of all hints after the end.
 CTFd records that the account opened every challenge that a sync reads.
 
 Descriptions and hints can have HTML in them, as on CTFd.

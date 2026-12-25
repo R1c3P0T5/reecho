@@ -935,6 +935,24 @@ func TestToolsShowSyncedChallenge(t *testing.T) {
 	}
 }
 
+func TestUpdatesClaimNoUnlockAfterEnd(t *testing.T) {
+	s := newTeamServer(t)
+	server := ctfdtest.NewServer(ctfdtest.Challenge{
+		ID: 1, Name: "RSA", Hints: []ctfdtest.Hint{{ID: 7, Title: "Size", Cost: 50, Content: "The primes are close."}},
+	})
+	defer server.Close()
+	path := s.ids.Replace("/competitions/{competition}/ctfd")
+	s.must(t, s.captain, "PUT "+path, ctfdBody(server.URL), nil)
+	s.must(t, s.member, "POST "+path+"/sync", "", nil)
+	server.End()
+	s.must(t, s.member, "POST "+path+"/sync", "", nil)
+
+	updates := mustCallTool(t, connect(t, s, s.agent), "get_updates", `{"since":0}`)
+	if !strings.Contains(updates, "content of hints") || strings.Contains(updates, "unlocked") {
+		t.Errorf("after the CTF ended, get_updates tells of an unlock or no content in %s", updates)
+	}
+}
+
 func TestReadingOnReachesEveryHint(t *testing.T) {
 	s := newTeamServer(t)
 	long := ctfdtest.Challenge{ID: 1, Name: "Long", Description: strings.Repeat("a", 60000)}
