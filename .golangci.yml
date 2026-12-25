@@ -1,4 +1,7 @@
 version: "2"
+run:
+  # Hooks of two worktrees can run at the same time.
+  allow-serial-runners: true
 linters:
   enable:
     - depguard
