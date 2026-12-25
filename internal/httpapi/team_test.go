@@ -103,6 +103,9 @@ var teamRoutes = []struct {
 	{route: "GET /attachments/{attachment}/versions/{version}/image"},
 	{route: "DELETE /attachments/{attachment}", noClients: true},
 	{route: "POST /attachments/{attachment}/restore", noClients: true},
+	// Purge takes a deleted file.
+	{route: "DELETE /attachments/{attachment}", noClients: true},
+	{route: "POST /attachments/{attachment}/purge", noClients: true},
 	{route: "PATCH /teams/{team}/members/{user}", body: `{"role":"captain"}`, captainOnly: true},
 	{route: "DELETE /teams/{team}/members/{user}", captainOnly: true},
 	{route: "GET /teams/{team}/events"},

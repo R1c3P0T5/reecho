@@ -10,6 +10,7 @@ func TestDeletedFileIsClosed(t *testing.T) {
 	s := newTeamServer(t)
 	remove := s.ids.Replace("DELETE /attachments/{attachment}")
 	restore := s.ids.Replace("POST /attachments/{attachment}/restore")
+	purge := s.ids.Replace("POST /attachments/{attachment}/purge")
 	s.must(t, s.member, remove, "", nil)
 
 	for _, route := range []string{"/attachments/{attachment}/versions/1", "/attachments/{attachment}/versions/1/image"} {
@@ -29,17 +30,24 @@ func TestDeletedFileIsClosed(t *testing.T) {
 		}
 	}
 
-	for name, want := range map[*http.Cookie]int{
-		s.teammate: http.StatusForbidden, s.outsider: http.StatusNotFound, s.admin: http.StatusNotFound,
-	} {
-		if status, _ := s.call(t, name, restore, ""); status != want {
-			t.Errorf("restore got %d, want %d", status, want)
+	for _, route := range []string{restore, purge} {
+		for name, want := range map[*http.Cookie]int{
+			s.teammate: http.StatusForbidden, s.outsider: http.StatusNotFound, s.admin: http.StatusNotFound,
+		} {
+			if status, _ := s.call(t, name, route, ""); status != want {
+				t.Errorf("%s got %d, want %d", route, status, want)
+			}
 		}
-	}
-	for _, token := range []string{s.client, s.otherTeamClient} {
-		if status, _ := s.callAs(t, request{authorization: token}, restore, ""); status/100 != 4 {
-			t.Errorf("restore by a token got %d", status)
+		for _, token := range []string{s.client, s.otherTeamClient} {
+			if status, _ := s.callAs(t, request{authorization: token}, route, ""); status/100 != 4 {
+				t.Errorf("%s by a token got %d", route, status)
+			}
 		}
 	}
 	s.must(t, s.member, restore, "", nil)
+	s.must(t, s.member, remove, "", nil)
+	s.must(t, s.member, purge, "", nil)
+	if status, _ := s.call(t, s.member, restore, ""); status != http.StatusNotFound {
+		t.Errorf("restore after the purge got %d", status)
+	}
 }

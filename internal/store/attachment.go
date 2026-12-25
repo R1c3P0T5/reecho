@@ -109,6 +109,22 @@ func (t *Tx) RestoreAttachment(attachmentID string) error {
 		attachmentID)
 }
 
+// PurgeAttachment removes a deleted file and releases its content.
+func (t *Tx) PurgeAttachment(attachmentID string) error {
+	hashes, err := list(t, scanString, "SELECT DISTINCT sha256 FROM attachment_versions WHERE attachment_id = ?", attachmentID)
+	if err != nil {
+		return err
+	}
+	if err := t.release(hashes); err != nil {
+		return err
+	}
+	return t.execOne("DELETE FROM attachments WHERE id = ? AND deleted_at IS NOT NULL", attachmentID)
+}
+
+func (t *Tx) AttachmentsDeletedBy(at time.Time) ([]string, error) {
+	return list(t, scanString, "SELECT id FROM attachments WHERE deleted_at <= ?", at.Unix())
+}
+
 func (t *Tx) Attachment(attachmentID string) (attachment model.Attachment, err error) {
 	if err = scanAttachment(t.row(selectAttachments+"WHERE a.id = ?", attachmentID), &attachment); err != nil {
 		return attachment, err

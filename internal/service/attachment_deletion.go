@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
@@ -71,6 +72,71 @@ func (s *Service) RestoreAttachment(
 		return err
 	})
 	return restored, err
+}
+
+// PurgeAttachment permanently deletes a deleted file at once. Those who can delete it can purge it.
+func (s *Service) PurgeAttachment(ctx context.Context, actor Actor, attachmentID string) error {
+	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
+		attachment, challenge, err := authorizeDeletedFile(tx, actor, attachmentID)
+		if err != nil {
+			return err
+		}
+		if err := purgeFile(tx, actor, challenge, attachment, false); err != nil {
+			return err
+		}
+		return tx.RestartClaim(challenge.ID, actor.author())
+	})
+}
+
+func purgeFile(
+	tx *store.Tx, actor Actor, challenge model.Challenge, attachment model.Attachment, expired bool,
+) error {
+	if err := tx.PurgeAttachment(attachment.ID); err != nil {
+		return err
+	}
+	return recordChallenge(tx, actor, challenge, model.EventAttachmentPurged, model.EventData{
+		"attachment": attachment.ID, "name": attachment.Name, "expired": expired,
+	})
+}
+
+// purgeDeletedFiles removes each one in a transaction of its own, so that a failure does not keep the others.
+func (s *Service) purgeDeletedFiles(ctx context.Context) {
+	var ids []string
+	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
+		ids, err = tx.AttachmentsDeletedBy(tx.Now().Add(-deletionRetention))
+		return err
+	})
+	if err != nil && ctx.Err() == nil {
+		log.Error("attachment_deletion", "list files due for purge failed, %v", err)
+	}
+	for _, id := range ids {
+		err := s.write(ctx, func(tx *store.Tx) error { return purgeExpiredFile(tx, id) })
+		if err != nil && ctx.Err() == nil {
+			log.Error("attachment_deletion", "purge file %s failed, %v", id, err)
+		}
+	}
+}
+
+func purgeExpiredFile(tx *store.Tx, attachmentID string) error {
+	attachment, err := tx.Attachment(attachmentID)
+	// Its challenge can have been removed since it was found due.
+	if errors.Is(err, store.ErrNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	// And it can have been restored.
+	if !attachment.IsExpired(tx.Now()) {
+		return nil
+	}
+	challenge, err := tx.ChallengeWithoutFindings(attachment.ChallengeID)
+	if err != nil {
+		return err
+	}
+	// The event of a team names a user or CTFd, so the removal is that of the one who deleted.
+	deleter := Actor{user: model.User{ID: attachment.Deletion.By.ID}}
+	return purgeFile(tx, deleter, challenge, attachment, true)
 }
 
 // authorizeFileDeletion is for a file that is deleted or not.

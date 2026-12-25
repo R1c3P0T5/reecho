@@ -121,6 +121,7 @@ func (s *Service) PurgeDeleted(ctx context.Context) {
 // purgeDeleted removes each one in a transaction of its own, so that a failure does not keep the others.
 func (s *Service) purgeDeleted(ctx context.Context) error {
 	var teams []model.DeletedTeam
+	s.purgeDeletedFiles(ctx)
 	s.purgeDeletedCompetitions(ctx)
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
 		teams, err = tx.TeamsDeletedBy(tx.Now().Add(-deletionRetention))

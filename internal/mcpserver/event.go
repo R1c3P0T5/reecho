@@ -166,6 +166,8 @@ func describe(e model.Event) (summary, text string) {
 			e.Data["versions"], e.Data["size"]), name
 	case model.EventAttachmentRestored:
 		return "restored a deleted file of the team", name
+	case model.EventAttachmentPurged:
+		return "permanently deleted a file of the team", name
 	case model.EventWriteupUpdated:
 		return fmt.Sprintf("wrote version %v of the writeup", e.Data["version"]), ""
 	case model.EventWriteupAuthorChanged:
