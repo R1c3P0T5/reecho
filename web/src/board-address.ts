@@ -8,7 +8,7 @@ export const fromBoard = ({ search }: Location) => ({ boardSearch: search })
 
 /** The board as the link to this page left it. */
 export function boardAddress(
-  competition: Pick<Competition, "id">,
+  competition: Pick<Competition, "id" | "team" | "handle">,
   { state }: Location
 ) {
   return `${competitionPath(competition)}${state?.boardSearch ?? ""}`

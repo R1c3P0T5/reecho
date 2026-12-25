@@ -1,13 +1,16 @@
 import type { Competition } from "@/api"
+import { sessionUser } from "@/session-user"
 
-/** The board is the page without a name. */
-export type CompetitionPage =
-  "" | "dashboard" | "information" | "ctfd" | "ctfd/edit"
-
+/** By ID for a team that the user is not known to be in. */
 export function competitionPath(
-  { id }: Pick<Competition, "id">,
-  page: CompetitionPage = ""
+  { id, team, handle }: Pick<Competition, "id" | "team" | "handle">,
+  page = ""
 ) {
-  const board = `/competitions/${id}`
+  const teamHandle = sessionUser()?.teams.find(
+    (each) => each.id === team
+  )?.handle
+  const board = teamHandle
+    ? `/teams/${teamHandle}/competitions/${handle}`
+    : `/competitions/${id}`
   return page ? `${board}/${page}` : board
 }
