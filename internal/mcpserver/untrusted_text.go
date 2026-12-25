@@ -39,20 +39,20 @@ func excerpt(text, fullTextHint string) *untrustedText {
 	return &untrustedText{Text: text[:characterStart(text, maxExcerptBytes)], FullLength: len(text), FullTextHint: fullTextHint}
 }
 
-// descriptionFrom returns at most maxBytes, encoded, from the position, and names the position of the rest.
-func descriptionFrom(description string, position, maxBytes int) *untrustedText {
-	start := characterStart(description, position)
+// textFrom returns at most maxBytes, encoded, from the position, and names the position of the rest in the hint.
+func textFrom(text string, position, maxBytes int, hint string) *untrustedText {
+	start := characterStart(text, position)
 	// The first length whose next byte is too much.
-	length := sort.Search(min(maxBytes, len(description)-start), func(length int) bool {
-		return sizeOf(description[start:characterStart(description, start+length+1)]) > maxBytes
+	length := sort.Search(min(maxBytes, len(text)-start), func(length int) bool {
+		return sizeOf(text[start:characterStart(text, start+length+1)]) > maxBytes
 	})
-	end := characterStart(description, start+length)
-	if start == 0 && end == len(description) {
-		return optionalText(description)
+	end := characterStart(text, start+length)
+	if start == 0 && end == len(text) {
+		return optionalText(text)
 	}
-	shown := &untrustedText{Text: description[start:end], FullLength: len(description)}
-	if end < len(description) {
-		shown.FullTextHint = fmt.Sprintf(readDescriptionHint, end)
+	shown := &untrustedText{Text: text[start:end], FullLength: len(text)}
+	if end < len(text) {
+		shown.FullTextHint = fmt.Sprintf(hint, end)
 	}
 	return shown
 }
