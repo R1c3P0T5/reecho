@@ -1362,7 +1362,6 @@ export const en = {
       `${working} of ${members} working`,
     workingClients: (count: number) =>
       `${count} ${count === 1 ? "client" : "clients"} working`,
-    workTimeline: "Work timeline",
     idle: (age: string) => `idle for ${age}`,
     noActivity: "no activity",
     leftTeam: "left the team",

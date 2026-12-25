@@ -30,7 +30,7 @@ What to check, what nobody works on, and a timeline of members and their clients
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
-  <img alt="Dashboard with a work timeline" src="docs/screenshots/dashboard-light.webp">
+  <img alt="Dashboard with a timeline" src="docs/screenshots/dashboard-light.webp">
 </picture>
 
 ### Challenge

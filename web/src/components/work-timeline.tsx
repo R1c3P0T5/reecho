@@ -57,7 +57,7 @@ export function WorkTimeline({ competition, challenges }: Props) {
 
   return (
     <DashboardSection
-      title={text.dashboard.workTimeline}
+      title={text.timeline}
       detail={!isOver && summary}
       controls={<TimeRange hours={hours} onChange={setHours} />}
     >
