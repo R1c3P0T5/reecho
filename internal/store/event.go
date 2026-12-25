@@ -38,6 +38,9 @@ func (t *Tx) AddEvent(e model.Event) error {
 	return nil
 }
 
+// AddedEvents returns those that this transaction has added so far, oldest first.
+func (t *Tx) AddedEvents() []model.Event { return t.addedEvents }
+
 // LastSeq is 0 for a team without events.
 func (t *Tx) LastSeq(teamID string) (seq int64, err error) {
 	err = t.row("SELECT coalesce(max(seq), 0) FROM events WHERE team_id = ?", teamID).Scan(&seq)

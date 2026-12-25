@@ -258,6 +258,10 @@ func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
 		if types := s.eventTypes(t, seq); !slices.Contains(types, "challenge_unlinked by ctfd") {
 			t.Errorf("%s: the events are %q", between, types)
 		}
+		// The assignee has to learn that the work is no longer on the challenge of CTFd.
+		if got := unreadTypes(t, s.Service, s.captain); !slices.Contains(got, model.EventChallengeUnlinked) {
+			t.Errorf("%s: the assignee is told of %q", between, got)
+		}
 
 		// Created again under the next ID, the replaced challenge is the one with its name.
 		again := old

@@ -27,7 +27,9 @@ const (
 	maxRequestedSyncs       = 4
 	maxRequestedSyncsOfTeam = 2
 	// Other writes wait for a transaction, so a sync that takes longer goes on in another one.
-	maxSyncWriteTime       = 150 * time.Millisecond
+	maxSyncWriteTime = 150 * time.Millisecond
+	// The notifications of a transaction are added after its time is checked.
+	maxSyncWriteChallenges = 10
 	maxHints               = 50
 	maxHintTitleCharacters = 100
 	maxFiles               = 100
@@ -270,6 +272,7 @@ func (s *Service) mergeSnapshot(
 	tx *store.Tx, competition model.Competition, merge *snapshotMerge,
 ) (isDone bool, err error) {
 	address, snapshot, result := merge.address, merge.snapshot, merge.result
+	addedBefore := result.Added
 	storage, err := s.teamStorage(tx, competition.TeamID)
 	if err != nil {
 		return false, err
@@ -331,7 +334,7 @@ func (s *Service) mergeSnapshot(
 		if merge.done[remote.ID] {
 			continue
 		}
-		if saved > 0 && isOver() {
+		if saved > 0 && (saved == maxSyncWriteChallenges || isOver()) {
 			isDone = false
 			break
 		}
@@ -401,8 +404,15 @@ func (s *Service) mergeSnapshot(
 		}
 		result.Missing++
 	}
-	if isDone && result.Added > 0 {
-		if err := recordSyncedCount(tx, competition, model.EventChallengesImported, result.Added); err != nil {
+	unannounced, err := tx.AddUnannouncedChallenges(competition.ID, result.Added-addedBefore)
+	if err != nil {
+		return false, err
+	}
+	if isDone && unannounced > 0 {
+		if err := recordSyncedCount(tx, competition, model.EventChallengesImported, unannounced); err != nil {
+			return false, err
+		}
+		if err := tx.ClearUnannouncedChallenges(competition.ID); err != nil {
 			return false, err
 		}
 	}

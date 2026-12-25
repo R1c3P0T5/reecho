@@ -71,6 +71,11 @@ func (t *Tx) Member(teamID, userID string) (member model.Member, err error) {
 	return member, err
 }
 
+func (t *Tx) MemberIDs(teamID string) ([]string, error) {
+	return list(t, func(row scanner, userID *string) error { return row.Scan(userID) },
+		"SELECT user_id FROM memberships WHERE team_id = ?", teamID)
+}
+
 func (t *Tx) SetMemberRole(teamID, userID string, role model.Role) error {
 	return t.execOne("UPDATE memberships SET role = ? WHERE team_id = ? AND user_id = ?", role, teamID, userID)
 }

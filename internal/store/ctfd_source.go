@@ -7,15 +7,22 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-// ReplaceCTFdSource forgets the state of the connection that the competition had.
+// ReplaceCTFdSource forgets the state of the connection that the competition had, except the unannounced challenges.
 func (t *Tx) ReplaceCTFdSource(source model.CTFdSource, sealedCredential []byte) error {
+	var unannounced int
+	err := t.row("SELECT coalesce(max(unannounced_challenges), 0) FROM ctfd_sources WHERE competition_id = ?", source.CompetitionID).
+		Scan(&unannounced)
+	if err != nil {
+		return err
+	}
 	if err := t.DeleteCTFdSource(source.CompetitionID); err != nil {
 		return err
 	}
 	return t.exec(`INSERT INTO ctfd_sources
-		(competition_id, url, credential_kind, sealed_credential, account, interval_minutes, next_sync_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?)`, source.CompetitionID, source.URL, source.CredentialKind, sealedCredential,
-		source.Account, source.IntervalMinutes, unixOrNull(source.NextSyncAt))
+		(competition_id, url, credential_kind, sealed_credential, account, interval_minutes, next_sync_at,
+			unannounced_challenges)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, source.CompetitionID, source.URL, source.CredentialKind, sealedCredential,
+		source.Account, source.IntervalMinutes, unixOrNull(source.NextSyncAt), unannounced)
 }
 
 func (t *Tx) DeleteCTFdSource(competitionID string) error {
@@ -46,6 +53,17 @@ func (t *Tx) CTFdSource(competitionID string) (source model.CTFdSource, err erro
 func (t *Tx) SealedCTFdCredential(competitionID string) (sealed []byte, err error) {
 	err = t.row("SELECT sealed_credential FROM ctfd_sources WHERE competition_id = ?", competitionID).Scan(&sealed)
 	return sealed, err
+}
+
+// AddUnannouncedChallenges returns how many the competition has with these.
+func (t *Tx) AddUnannouncedChallenges(competitionID string, count int) (total int, err error) {
+	err = t.row(`UPDATE ctfd_sources SET unannounced_challenges = unannounced_challenges + ?
+		WHERE competition_id = ? RETURNING unannounced_challenges`, count, competitionID).Scan(&total)
+	return total, err
+}
+
+func (t *Tx) ClearUnannouncedChallenges(competitionID string) error {
+	return t.exec("UPDATE ctfd_sources SET unannounced_challenges = 0 WHERE competition_id = ?", competitionID)
 }
 
 func (t *Tx) RecordCTFdSuccess(competitionID string, at time.Time, next, filesMissingSince *time.Time) error {
