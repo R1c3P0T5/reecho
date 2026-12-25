@@ -191,8 +191,11 @@ export const zhTW: Text = {
   role: "伺服器身分",
   administrator: "系統管理員",
   user: "使用者",
-  userSettings: "個人設定",
-  appearance: "外觀",
+  settings: "設定",
+  settingsGroups: { personal: "個人", system: "系統" },
+  preferences: "偏好設定",
+  agentsPage: "Agent",
+  agentsNeedTeam: "需要加入團隊才能使用 agent。",
   mainNavigation: "主要導覽",
   pageNotFound: {
     title: "找不到頁面",

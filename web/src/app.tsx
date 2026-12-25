@@ -1,6 +1,8 @@
-import { Route, Routes } from "react-router"
+import { Navigate, Route, Routes } from "react-router"
 
 import type { User } from "@/api"
+import { AccountPage } from "@/components/account-page"
+import { AgentsPage } from "@/components/agents-page"
 import { Board } from "@/components/board"
 import { BoardPages } from "@/components/board-pages"
 import { ChallengePage } from "@/components/challenge-page"
@@ -15,11 +17,11 @@ import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
 import { MainPages } from "@/components/main-pages"
 import { PageNotFound } from "@/components/page-not-found"
+import { PreferencesPage } from "@/components/preferences-page"
 import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
-import { UserSettings } from "@/components/user-settings"
 import { WorkspaceFrame } from "@/components/workspace-frame"
 import { WriteupPage } from "@/components/writeup-page"
 import {
@@ -95,10 +97,22 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                 />
                 <Route
                   path="settings"
-                  element={<UserSettings user={user} onRenamed={enter} />}
+                  element={<Navigate to="/settings/account" replace />}
                 />
                 <Route
-                  path="system/log"
+                  path="settings/account"
+                  element={<AccountPage user={user} onRenamed={enter} />}
+                />
+                <Route
+                  path="settings/preferences"
+                  element={<PreferencesPage />}
+                />
+                <Route
+                  path="settings/agents"
+                  element={<AgentsPage user={user} />}
+                />
+                <Route
+                  path="settings/system/log"
                   element={user.is_admin ? <SystemLogPage /> : <PageNotFound />}
                 />
                 <Route path="*" element={<PageNotFound />} />

@@ -48,11 +48,11 @@ type PageRequests = (
 const requestsByPath: Record<string, PageRequests> = {
   "/": (page, _, { teams }) =>
     Promise.all(teams.map(({ id }) => page.request(getCompetitions, id))),
-  "/settings": async (page, _, { teams }) => {
+  "/settings/agents": async (page, _, { teams }) => {
     if (teams.length === 0) return
     await page.request(getAgentsOfTeams, teams.map(({ id }) => id).join(" "))
   },
-  "/system/log": async (page, _, { is_admin }) => {
+  "/settings/system/log": async (page, _, { is_admin }) => {
     if (is_admin) await page.request(loadSystemEvents, undefined)
   },
   "/teams/:handle/settings": async (page, handle, { teams }) => {

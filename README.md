@@ -125,7 +125,7 @@ EOF
 ```
 
 A session lasts 30 days.
-Your settings lists the logged-in devices and ends one or all others.
+Settings, under Account, lists the logged-in devices and ends one or all others.
 `GET /api/v1/me/sessions` lists those of the account with their browser, system, client address at login and last use.
 `DELETE /api/v1/me/sessions/SESSION_ID` ends one, and `DELETE /api/v1/me/sessions` all others.
 An upload that such a session has started adds no file, and its event stream sends no further event.
@@ -194,7 +194,7 @@ A confirmation after the change clears the mark, so a confirmed finding is reope
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
-A member creates its token under Your settings, which then shows the MCP configuration once.
+A member creates its token under Settings, Agents, which then shows the MCP configuration once.
 Captains see and revoke the tokens of the team in the team settings.
 Through the API, create a token with the session of the member:
 
