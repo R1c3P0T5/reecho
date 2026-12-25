@@ -2,7 +2,7 @@ import { useRef } from "react"
 
 import { isUser } from "@/actors"
 import type { Challenge } from "@/api"
-import { acceptsWork, activeClaims } from "@/claims"
+import { activeClaims } from "@/claims"
 import { TitledSection } from "@/components/titled-section"
 import { Button } from "@/components/ui/button"
 import { WorkingMembers } from "@/components/working-members"
@@ -20,7 +20,6 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
   const claims = activeClaims(challenge.claims, useNow())
   const isWorking = claims.some(({ actor }) => isUser(actor, viewer.id))
 
-  if (!acceptsWork(challenge)) return null
   return (
     <TitledSection
       title={text.workingNow}

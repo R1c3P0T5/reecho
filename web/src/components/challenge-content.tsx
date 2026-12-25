@@ -3,6 +3,7 @@ import { useId, useMemo } from "react"
 import type { BoardCompetition, FullChallenge } from "@/api"
 import { changesChallenge, changesOwnWork } from "@/board-events"
 import { categoriesOf } from "@/categories"
+import { acceptsWork } from "@/claims"
 import { Activity } from "@/components/activity"
 import { AttachmentSection } from "@/components/attachment-section"
 import { ChallengeActions } from "@/components/challenge-actions"
@@ -74,7 +75,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
       </AttachmentSection>
     </div>
   )
-  const currentWork = (
+  const currentWork = acceptsWork(challenge) && (
     <ChallengeFieldset>
       <CurrentWork challenge={challenge} />
     </ChallengeFieldset>
