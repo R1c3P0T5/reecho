@@ -70,6 +70,18 @@ func scanNotification(row scanner, n *model.Notification) error {
 	return err
 }
 
+// NotificationNumbers returns the notifications of the user for events of the team after the seq, by the seq of the event.
+func (t *Tx) NotificationNumbers(userID, teamID string, seq int64) (map[int64]int64, error) {
+	numbers := map[int64]int64{}
+	_, err := list(t, func(row scanner, _ *struct{}) error {
+		var eventSeq, number int64
+		err := row.Scan(&eventSeq, &number)
+		numbers[eventSeq] = number
+		return err
+	}, "SELECT seq, number FROM notifications WHERE team_id = ? AND user_id = ? AND seq > ?", teamID, userID, seq)
+	return numbers, err
+}
+
 func (t *Tx) CountUnreadNotifications(userID string) (count int, err error) {
 	err = t.row("SELECT count(*) FROM notifications WHERE user_id = ? AND read_at IS NULL", userID).Scan(&count)
 	return count, err

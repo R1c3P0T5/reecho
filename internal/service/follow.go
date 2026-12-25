@@ -71,6 +71,11 @@ func (s *Service) eventsSince(
 			return nil
 		}
 		batch.Events, err = tx.EventsAfter(teamID, actor.competitionScope(), *since, maxEventsBehind)
+		// The notifications of the owner are not for the agent.
+		if err != nil || len(batch.Events) == 0 || actor.agent != nil {
+			return err
+		}
+		batch.Notifications, err = tx.NotificationNumbers(actor.user.ID, teamID, *since)
 		return err
 	})
 	return batch, err

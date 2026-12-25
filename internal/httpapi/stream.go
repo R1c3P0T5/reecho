@@ -31,7 +31,9 @@ func (v v1) registerStream(api huma.API) {
 		Method:      http.MethodGet,
 		Path:        "/teams/{team}/stream",
 		Summary:     "Follow the events of a team as server-sent events",
-		Description: "Each message holds one event. A message of type reset replaces the events when " +
+		Description: "Each message holds one event. " +
+			"Its field notification is the number of the notification that the reader got for it, and absent without one. " +
+			"A message of type reset replaces the events when " +
 			"the reader is too far behind, and asks it to load its data again. " +
 			"Without since, the stream starts after the last event and sends nothing until the next one. " +
 			"With a since past the last event, it starts with a reset that carries the seq of the last event. " +
@@ -127,6 +129,11 @@ func (s *eventStream) send(batch model.EventBatch) error {
 	return controller.SetWriteDeadline(time.Time{})
 }
 
+type streamedEvent struct {
+	model.Event
+	Notification int64 `json:"notification,omitempty"`
+}
+
 func encodeBatch(batch model.EventBatch) ([]byte, error) {
 	if batch.Reset {
 		// Browsers drop a message without data.
@@ -137,7 +144,7 @@ func encodeBatch(batch model.EventBatch) ([]byte, error) {
 	}
 	var messages bytes.Buffer
 	for _, event := range batch.Events {
-		data, err := json.Marshal(event)
+		data, err := json.Marshal(streamedEvent{event, batch.Notifications[event.Seq]})
 		if err != nil {
 			return nil, err
 		}

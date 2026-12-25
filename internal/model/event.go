@@ -102,7 +102,9 @@ type EventPage struct {
 type EventBatch struct {
 	Cursor int64
 	Events []Event
-	Reset  bool
+	// Notifications holds, by the seq of the event, the numbers of those that the reader got.
+	Notifications map[int64]int64
+	Reset         bool
 }
 
 // ChallengeNews is what a reader has not received of the events of a challenge after Since, oldest first.
