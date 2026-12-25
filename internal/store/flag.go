@@ -22,8 +22,8 @@ func (t *Tx) CreateFlag(f model.FlagWithText) (id string, err error) {
 		return "", err
 	}
 	id = newID()
-	return id, t.exec(`INSERT INTO flags (id, challenge_id, text, based_on, user_id, agent_id, at, status)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+	return id, t.exec(`INSERT INTO flags (id, challenge_id, number, text, based_on, user_id, agent_id, at, status)
+		VALUES (?1, ?2, (SELECT coalesce(max(number), 0) + 1 FROM flags WHERE challenge_id = ?2), ?3, ?4, ?5, ?6, ?7, ?8)`,
 		id, f.ChallengeID, f.Text, string(basedOn), f.Actor.User.ID, f.Actor.AgentID(), f.At.Unix(), f.Status)
 }
 
@@ -58,13 +58,13 @@ func (t *Tx) CountFlags(challengeID string) (unsubmitted, total int, err error) 
 // Flags returns the flags of the challenge, oldest first.
 func (t *Tx) Flags(challengeID string) ([]model.Flag, error) {
 	return list(t, func(row scanner, f *model.Flag) error { return scanFlag(row, f) },
-		"SELECT "+flagColumns+fromFlags+"WHERE fl.challenge_id = ? ORDER BY fl.at, fl.rowid", challengeID)
+		"SELECT "+flagColumns+fromFlags+"WHERE fl.challenge_id = ? ORDER BY fl.number", challengeID)
 }
 
 // FlagsWithText returns the flags of the challenge, oldest first.
 func (t *Tx) FlagsWithText(challengeID string) ([]model.FlagWithText, error) {
 	return list(t, func(row scanner, f *model.FlagWithText) error { return scanFlag(row, &f.Flag, &f.Text) },
-		"SELECT "+flagColumns+", fl.text"+fromFlags+"WHERE fl.challenge_id = ? ORDER BY fl.at, fl.rowid", challengeID)
+		"SELECT "+flagColumns+", fl.text"+fromFlags+"WHERE fl.challenge_id = ? ORDER BY fl.number", challengeID)
 }
 
 func scanFlag(row scanner, f *model.Flag, more ...any) error {
@@ -113,7 +113,7 @@ func (t *Tx) countFlags(competitionID string, challenges map[string]*model.Board
 			WHERE h.competition_id = ? GROUP BY fl.challenge_id) counts
 		LEFT JOIN flags oldest ON oldest.id =
 			(SELECT fl.id FROM flags fl WHERE fl.challenge_id = counts.challenge_id AND fl.status = 'unsubmitted'
-				ORDER BY `+unsubmittedSince("fl")+`, fl.rowid LIMIT 1)
+				ORDER BY `+unsubmittedSince("fl")+`, fl.number LIMIT 1)
 		LEFT JOIN users u ON u.id = oldest.user_id`, competitionID)
 	for _, c := range counted {
 		challenges[c.ID].Flags = c.Flags
