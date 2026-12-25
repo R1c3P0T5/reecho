@@ -1,4 +1,4 @@
 package blob
 
-// Windows cannot flush a directory.
-func syncDir(string) error { return nil }
+// SyncDir does nothing, because Windows cannot flush a directory.
+func SyncDir(string) error { return nil }
