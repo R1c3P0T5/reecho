@@ -32,6 +32,8 @@ export function useSidebarMode() {
     if (mode !== "expanded") lastNarrow.current = mode
 
     function toggle(event: KeyboardEvent) {
+      // The Markdown editor makes text bold with the same keys.
+      if (event.defaultPrevented) return
       const modifier = event.ctrlKey || event.metaKey
       if (!modifier || event.shiftKey || event.key.toLowerCase() !== "b") return
       event.preventDefault()
