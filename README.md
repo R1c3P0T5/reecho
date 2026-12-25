@@ -72,7 +72,7 @@ cd reecho
 ```
 
 On macOS, use `shasum -a 256 --check --ignore-missing checksums.txt`.
-On Windows, compare the output of `Get-FileHash` with the line in `checksums.txt`.
+On Windows, compare the output of `Get-FileHash` with the line in `checksums.txt`, then extract the archive and run `.\reecho.exe serve` in the extracted directory.
 The programs are not signed with a developer certificate, so macOS and Windows may block the first start.
 
 The archive holds the program with its frontend, and `THIRD_PARTY_LICENSES.txt` with the licenses of the software in it.
