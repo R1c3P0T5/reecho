@@ -1,13 +1,16 @@
 import { useLayoutEffect, useState } from "react"
 import { NavigationType, useLocation, useNavigationType } from "react-router"
 
+import { pageKeyOf } from "@/page-key"
 import { saveScrollPosition, scrollPosition } from "@/scroll-positions"
 
 const pageArea = "page"
 
 /** Opens a page at its top, and on Back and Forward where the user left it. */
 export function usePageScroll() {
-  const { key, pathname } = useLocation()
+  const location = useLocation()
+  const { key } = location
+  const pageKey = pageKeyOf(location)
   const isPop = useNavigationType() === NavigationType.Pop
   const [restored, setRestored] = useState<ScrollToOptions>()
 
@@ -17,7 +20,7 @@ export function usePageScroll() {
     const position = isPop ? scrollPosition(key, pageArea) : undefined
     if (!position) scrollTo(0, 0)
     setRestored(position && { ...position })
-  }, [pathname])
+  }, [pageKey])
 
   useLayoutEffect(
     () => saveScrollPosition(key, pageArea, document.documentElement),

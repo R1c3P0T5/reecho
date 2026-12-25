@@ -9,6 +9,7 @@ import { WhenPageLoaded } from "@/components/when-page-loaded"
 import { holdCompetition } from "@/held-competition"
 import { type BoardControl, loadBoard } from "@/hooks/use-board"
 import { CompetitionContext } from "@/hooks/use-competition"
+import { useCompetitionAddress } from "@/hooks/use-competition-address"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { usePageAnswers, usePageReload } from "@/hooks/use-page-answers"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
@@ -68,6 +69,8 @@ function CompetitionPage({ competition, board }: CompetitionPageProps) {
     if (!page.find(loadBoard, competition.id)) refresh()
   }, [pathname, refresh])
   useEffect(() => holdCompetition(competition), [competition])
+  // After the hold, so that the page under the new address does not request the board.
+  useCompetitionAddress(competition)
   return (
     <CompetitionContext value={{ competition, board }}>
       <Outlet />

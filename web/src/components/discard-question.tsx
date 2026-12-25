@@ -2,6 +2,7 @@ import { useBlocker } from "react-router"
 
 import { LeaveConfirmation } from "@/components/leave-confirmation"
 import { useText } from "@/i18n/language"
+import { pageKeyOf } from "@/page-key"
 
 type Props = {
   /** Whether the user is closing the form. */
@@ -26,8 +27,11 @@ export function DiscardQuestion({
 }: Props) {
   const text = useText().discardInput
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
-    const stays =
-      isPageForm && currentLocation.pathname === nextLocation.pathname
+    const isSamePath = currentLocation.pathname === nextLocation.pathname
+    // A corrected address leaves the form where it is.
+    const isCorrection =
+      !isSamePath && pageKeyOf(currentLocation) === pageKeyOf(nextLocation)
+    const stays = isCorrection || (isPageForm && isSamePath)
     return !stays && hasUnsavedInput()
   })
   const isLeaving = blocker.state === "blocked"

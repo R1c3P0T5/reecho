@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { getMe, onSessionError, type RequestError, type User } from "@/api"
 import { endDraftSession, removeDrafts } from "@/drafts"
 import { useAnyTeamEvents } from "@/hooks/use-team-events"
+import { forgetVisits } from "@/known-competitions"
 import { sessionUser, setSessionUser } from "@/session-user"
 import { holdUploads, keepUploadsOf, removeUploads } from "@/uploads"
 
@@ -27,7 +28,10 @@ export function useSession() {
   const latestCheck = useRef(0)
 
   const changeUser = useCallback((user?: User) => {
-    if (user?.id !== sessionUser()?.id) endDraftSession()
+    if (user?.id !== sessionUser()?.id) {
+      endDraftSession()
+      forgetVisits()
+    }
     setSessionUser(user)
     if (user) keepUploadsOf(user.id)
   }, [])
