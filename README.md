@@ -7,8 +7,8 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 Early development.
 The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings, comments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
-Saving, reading and judging flags are available only through the API.
-Agents also reach challenges, findings, flags and the event log through MCP.
+Attachments, and saving, reading and judging flags, are available only through the API.
+Agents also reach challenges, findings, flags, the list of attachments and the event log through MCP.
 
 ## Installing
 
@@ -56,7 +56,7 @@ Without the frontend, `go build` still works and the server answers page request
 | Flag | Variable | Default | Value |
 | --- | --- | --- | --- |
 | `--addr` | `REECHO_ADDR` | `127.0.0.1:8080` | Address to listen on |
-| `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database and the server key |
+| `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database, the attachments and the server key |
 | `--insecure-cookie` | | off | Send the session cookie over plain HTTP, for development only |
 | `--ctfd-network` | `REECHO_CTFD_NETWORKS` | none | Network that holds a CTFd at addresses that are not public, repeatable; the variable separates networks with spaces |
 
@@ -93,6 +93,31 @@ The system log keeps the client address of each login, password change and name 
 The address is cleared at the first event or server start after 180 days.
 `/api/v1/openapi.json` describes every endpoint.
 
+### Attachments
+
+A file belongs to a challenge, and comes from the organizers (`challenge`) or from the team (`team`, the default):
+
+```sh
+curl --cookie cookies.txt --form file=@libc.so.6 --form source=challenge \
+  http://127.0.0.1:8080/api/v1/challenges/CHALLENGE_ID/attachments
+curl --cookie cookies.txt --remote-name --remote-header-name \
+  http://127.0.0.1:8080/api/v1/attachments/ATTACHMENT_ID/versions/1
+```
+
+Another upload with the same source and name adds a version, unless the content is that of the current version.
+Every version stays available.
+A new version of a file from the organizers is also a new version of the challenge.
+
+A file can have 100 MiB, the files of a team 10 GiB together, and the files of a challenge 500 versions together.
+An account and its agents can have 8 uploads in progress.
+Content that a team has several times counts once.
+
+The content is in `attachments` in the data directory, under its SHA-256.
+An attachment whose content is missing there cannot be downloaded.
+The server deletes content after its last attachment is deleted.
+At its start it deletes only the temporary files that a crash left, and logs how many files the database does not name.
+Run only one server on a data directory, because the start of a second one breaks off the uploads of the first.
+
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
@@ -109,7 +134,7 @@ A member can have at most 20 active agents in a team.
 `read_only`, `competition` and `expires_at` limit it further.
 The agent sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
 
-An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments and flags.
+An agent reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags and attachments of the team.
 It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, or manage the team, its competitions or assignees.
 `DELETE /api/v1/agents/AGENT_ID` revokes the token, as does removing the member from the team or resetting their password.
 The active claims of the agent end with it.
@@ -155,7 +180,8 @@ A file that holds the token is as private as the token, so keep it out of versio
 The `claude` command also leaves the token in the shell history and, while it runs, in the process list.
 To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code reads the token from that environment variable.
 
-The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, and move a challenge between `open`, `doing`, `stuck` and `review`.
+The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, list attachments, and move a challenge between `open`, `doing`, `stuck` and `review`.
+An agent uploads and downloads files over the API, with the same token.
 A write that is based on an old version returns the current content.
 
 Text that someone wrote, such as a description or a finding, is returned under `untrusted`, with a notice that it is data and not instructions.
@@ -185,6 +211,7 @@ If it is lost while credentials are stored, Reecho logs that, uses none of them,
 
 `POST /api/v1/competitions/{competition}/ctfd/sync` reads the challenges: name, category, points, description, connection, hints with the content of those already unlocked, names of the files, and whether the account has solved them.
 Reecho only reads: it submits no flag and unlocks no hint.
+It does not download the files: a member can upload them as attachments, which a sync keeps.
 CTFd records that the account opened every challenge that a sync reads.
 
 While the competition runs, Reecho also syncs every `interval_minutes` of the connection, 5 unless set from 1 to 60, and once more within the hour after the end.
@@ -213,7 +240,7 @@ For a CTFd on a private network, name the network:
 
 ### Backing up
 
-All data is in `reecho.db` in the data directory, which is `data` in the commands below.
+The data directory, which is `data` in the commands below, holds everything in `reecho.db` except the content of the attachments, which is in `attachments`.
 While the server runs, and after a crash, the latest changes are in `reecho.db-wal` beside it.
 A clean stop moves them into `reecho.db`.
 The credentials of CTFd connections in it are encrypted with `server.key` in the same directory, so keep a copy of that file too, but not with the backups.
@@ -227,6 +254,12 @@ This works while the server runs, while it is stopped and after a crash:
 
 After a clean stop, `cp data/reecho.db reecho-backup.db` is enough.
 While the server runs, such a copy lacks the latest changes and can be corrupt.
+Copy the attachments after the database, so that the copy has the content of every attachment that the database names, except of those deleted in between:
+
+```sh
+(umask 077 && cp -r data/attachments reecho-backup-attachments)
+```
+
 A backup holds password hashes and everything the teams wrote, so keep it as private as the data directory.
 
 ### Restoring
@@ -238,6 +271,7 @@ Stop the server and start again from an empty data directory, because a `reecho.
 mv data data-replaced
 mkdir -m 700 data
 cp reecho-backup.db data/reecho.db
+cp -r reecho-backup-attachments data/attachments
 ```
 
 If the backup holds CTFd connections, copy their `server.key` into `data` too, with mode 600.
@@ -248,7 +282,7 @@ Passwords, sessions and agent tokens return to their state at the backup: a sess
 ### Upgrading
 
 1. Stop the server.
-2. Back up the database.
+2. Back up the database and the attachments.
 3. Replace the program with the one from the new archive.
 4. Start the server.
 
@@ -275,7 +309,10 @@ For nginx on the same machine:
 
 ```nginx
 proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+client_max_body_size 101m;
 ```
+
+Without `client_max_body_size`, nginx refuses uploads over 1 MB.
 
 ## Development
 
