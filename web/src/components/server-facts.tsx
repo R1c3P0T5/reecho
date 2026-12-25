@@ -10,7 +10,7 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3">
       <dt className="text-muted-foreground">{name}</dt>
-      <dd className="wrap-anywhere min-w-0">{children}</dd>
+      <dd className="wrap-anywhere min-w-0 tabular-nums">{children}</dd>
     </div>
   )
 }

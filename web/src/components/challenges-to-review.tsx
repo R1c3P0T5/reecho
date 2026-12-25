@@ -37,7 +37,7 @@ export function ChallengesToReview({
                   }
                   className="self-start"
                 />
-                <p className="flex flex-wrap gap-x-3 supporting-text text-muted-foreground">
+                <p className="flex flex-wrap gap-x-3 supporting-text text-muted-foreground tabular-nums">
                   {challenge.state !== "review" && (
                     <StateLabel state={challenge.state} />
                   )}
