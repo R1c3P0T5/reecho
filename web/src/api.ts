@@ -1339,6 +1339,26 @@ export function textOf(content: ArrayBuffer) {
 export const writeupArchiveAddress = (competitionId: string) =>
   `/api/v1/competitions/${competitionId}/writeups/archive`
 
+export type WriteupDocumentSection = {
+  challenge: string
+  anchor: string
+  category_heading: string
+  text: string
+  pictures: { address: string; width: number; height: number }[]
+}
+
+export type WriteupDocument = {
+  contents: string
+  sections: WriteupDocumentSection[]
+}
+
+/** The writeups of the solved challenges, as the archive collects them. */
+export const getWriteupDocument = (competitionId: string) =>
+  requestJson<WriteupDocument>(
+    "GET",
+    `/competitions/${competitionId}/writeups/document`
+  )
+
 /** Gives the current writeup, or what an earlier `version` of it was. */
 export const getWriteup = (challengeId: string, version?: number) =>
   requestJson<Writeup>(

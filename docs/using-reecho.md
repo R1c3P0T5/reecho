@@ -60,6 +60,7 @@ Each challenge has one writeup in Markdown, of at most 64 KiB.
 A picture from another server is a link.
 
 The Writeups page of a competition downloads the writeups as a zip, one at a time for each account.
+Its preview shows the writeups of the solved challenges as the one document that the zip holds.
 `category/challenge/README.md` in it holds each writeup, beside the pictures that it shows.
 `writeups.md` joins the writeups of the solved challenges into one document, by category, after a table of contents.
 In both, `#` is the competition, `##` the category and `###` the challenge, and the headings of the writeup come below.

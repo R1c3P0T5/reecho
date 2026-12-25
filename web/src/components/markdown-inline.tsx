@@ -1,15 +1,17 @@
 import type { Token, Tokens } from "marked"
-import type { ReactNode } from "react"
+import { type ReactNode, useContext } from "react"
 
 import { attachmentImageAddress } from "@/api"
 import { ChallengeReference } from "@/components/challenge-reference"
 import { EnlargeableImage } from "@/components/enlargeable-image"
 import { MentionedText } from "@/components/mentioned-text"
+import { SectionLink } from "@/components/section-link"
 import { StoredFileLink } from "@/components/stored-file-link"
 import { StoredImage } from "@/components/stored-image"
 import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
 import { type LinkTarget, useLinkTarget } from "@/hooks/use-link-target"
+import { SectionAnchors } from "@/hooks/use-section-anchors"
 import { useTeamFile } from "@/hooks/use-team-files"
 import { useTextPicture } from "@/hooks/use-text-picture"
 import { useText } from "@/i18n/language"
@@ -41,6 +43,15 @@ function decodeCharacterReferences(text: string) {
 }
 
 function Link({ link }: { link: Tokens.Link }) {
+  const anchors = useContext(SectionAnchors)
+  const anchor = link.href.startsWith("#") ? link.href.slice(1) : ""
+  if (anchors.has(anchor)) {
+    return (
+      <SectionLink anchor={anchor}>
+        <MarkdownInline tokens={link.tokens} inLink />
+      </SectionLink>
+    )
+  }
   const challenge = referencedChallenge(link.href)
   if (!challenge) return <AddressLink link={link} />
   return (

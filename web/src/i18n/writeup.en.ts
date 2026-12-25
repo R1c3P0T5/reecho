@@ -8,6 +8,8 @@ export const writeupEn = {
   version: (version: number) => `Version ${version}`,
   write: "Write",
   writeNew: "Write writeup",
+  writeChallenge: (challenge: string) => `Write the writeup of ${challenge}`,
+  noneCollected: "No writeups for solved challenges yet.",
   readSaved: "Read writeup",
   missing: "Write something first.",
   present: "Saved version",
@@ -58,6 +60,7 @@ export const writeupEn = {
   notCopied: "Could not copy. The text is selected below; copy it manually.",
   list: {
     title: "Writeups",
+    tabs: { challenges: "Challenges", preview: "Preview" },
     download: "Download zip",
     writer: "Writer",
     writerIs: (name: string) => `Writer: ${name}`,
