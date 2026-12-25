@@ -9,6 +9,22 @@ export const knownCategory = (category: string, categories: string[]) =>
 
 const commonCategories = ["web", "pwn", "rev", "crypto", "forensics", "misc"]
 
+const spellings = {
+  web: ["web", "web exploitation"],
+  pwn: ["pwn", "pwnable", "binary", "binary exploitation"],
+  rev: ["rev", "reverse", "reversing", "reverse engineering"],
+  crypto: ["crypto", "cryptography"],
+  forensics: ["forensics", "forensic"],
+  osint: ["osint"],
+}
+
+export type ColoredCategory = keyof typeof spellings
+
+export const coloredCategory = (category: string) =>
+  (Object.keys(spellings) as ColoredCategory[]).find((name) =>
+    spellings[name].some((spelling) => isSameCategory(spelling, category))
+  )
+
 /** The categories to offer: those of the competition, then the common ones. */
 export const suggestedCategories = (categories: string[]) => [
   ...categories,
