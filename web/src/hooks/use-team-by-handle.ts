@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react"
-import { useLocation, useNavigate } from "react-router"
+import { useState } from "react"
+import { useLocation } from "react-router"
 
 import type { Membership } from "@/api"
+import { useCorrectAddress } from "@/hooks/use-correct-address"
 import { isSameHandle } from "@/team-handle"
 
 /** Keeps a team on the page when its handle changes, and corrects the URL. */
@@ -10,9 +11,7 @@ export function useTeamByHandle(
   handle: string,
   pathOf: (handle: string) => string
 ) {
-  const navigate = useNavigate()
   const { pathname, state } = useLocation()
-  const pageKey = state?.pageKey ?? pathname
   const [shown, setShown] = useState({ handle: "", teamId: "" })
 
   const withId = (id?: string) => teams.find((team) => team.id === id)
@@ -27,11 +26,7 @@ export function useTeamByHandle(
     setShown({ handle, teamId: current.id })
   }
 
-  const newHandle = renamed?.handle
-  useEffect(() => {
-    if (!newHandle) return
-    navigate(pathOf(newHandle), { replace: true, state: { pageKey } })
-  }, [newHandle, navigate, pathOf, pageKey])
+  useCorrectAddress(renamed ? pathOf(renamed.handle) : pathname)
 
   return current ?? renamed
 }
