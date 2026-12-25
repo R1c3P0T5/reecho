@@ -15,6 +15,7 @@ const (
 	Conflict
 	RateLimited
 	Unavailable
+	TooLarge
 )
 
 // Refusal tells a client why the service did not do what it asked.
@@ -95,6 +96,12 @@ var refusals = []struct {
 	{ErrWrongPassword, Forbidden, "wrong_password"},
 	{ErrInvalidPassword, Invalid, "invalid_password"},
 	{ErrPasswordReused, Invalid, "password_reused"},
+	{ErrTooManyUploads, RateLimited, "too_many_uploads"},
+	{ErrFileTooLarge, TooLarge, "file_too_large"},
+	{ErrQuotaExceeded, Conflict, "quota_exceeded"},
+	{ErrInvalidAttachmentName, Invalid, "invalid_attachment_name"},
+	{ErrInvalidAttachmentSource, Invalid, "invalid_attachment_source"},
+	{ErrTooManyAttachmentVersions, Conflict, "too_many_attachment_versions"},
 	{ErrBusy, Unavailable, "busy"},
 	{ErrInvalidCTFdURL, Invalid, "invalid_ctfd_url"},
 	{ErrInvalidCTFdCredential, Invalid, "invalid_ctfd_credential"},

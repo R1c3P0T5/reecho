@@ -27,9 +27,10 @@ func newService(t *testing.T) *service.Service {
 	t.Helper()
 	directory := t.TempDir()
 	s, err := service.Open(t.Context(), service.Config{
-		DatabasePath: filepath.Join(directory, "reecho.db"),
-		KeyPath:      filepath.Join(directory, "server.key"),
-		CTFdNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
+		DatabasePath:  filepath.Join(directory, "reecho.db"),
+		KeyPath:       filepath.Join(directory, "server.key"),
+		CTFdNetworks:  []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
+		AttachmentDir: filepath.Join(directory, "attachments"),
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -63,6 +64,9 @@ func send(t *testing.T, server http.Handler, r request) *httptest.ResponseRecord
 	}
 	if r.authorization != "" {
 		httpRequest.Header.Set("Authorization", r.authorization)
+	}
+	if strings.HasPrefix(r.body, "--"+formBoundary) {
+		httpRequest.Header.Set("Content-Type", "multipart/form-data; boundary="+formBoundary)
 	}
 	if r.idempotencyKey != "" {
 		httpRequest.Header.Set("Idempotency-Key", r.idempotencyKey)

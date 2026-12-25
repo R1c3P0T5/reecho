@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"sync"
 
+	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/ctfd"
 	"github.com/R1c3P0T5/reecho/internal/outbound"
 	"github.com/R1c3P0T5/reecho/internal/serverkey"
@@ -17,8 +18,10 @@ var ErrStopping = errors.New("the server is stopping")
 
 type Service struct {
 	store     *store.Store
+	files     *blob.Store
 	hashSlots chan struct{}
 	streams   concurrencyLimiter
+	uploads   concurrencyLimiter
 	// key is nil without a key path, and when the key is lost.
 	key  *serverkey.Key
 	ctfd *ctfd.Client
@@ -27,10 +30,17 @@ type Service struct {
 	// running ends when the server stops, and with it every sync and credential check that a request waits for.
 	running context.Context
 	stop    context.CancelFunc
+	// Close waits for the removals, because no later start repeats them.
+	removals sync.WaitGroup
+	// Tests lower the limits.
+	maxAttachmentBytes, maxTeamAttachmentBytes int64
+	maxAttachmentVersions                      int
 }
 
 type Config struct {
 	DatabasePath string
+	// AttachmentDir holds the content of the attachments.
+	AttachmentDir string
 	// KeyPath is the file of the key that seals stored credentials. Without it, the service stores none.
 	KeyPath string
 	// CTFdNetworks hold CTFd instances at addresses that are not public.
@@ -38,6 +48,10 @@ type Config struct {
 }
 
 func Open(ctx context.Context, config Config) (*Service, error) {
+	files, err := blob.Open(config.AttachmentDir)
+	if err != nil {
+		return nil, fmt.Errorf("open attachment directory %s, %w", config.AttachmentDir, err)
+	}
 	db, err := store.Open(ctx, config.DatabasePath)
 	if err != nil {
 		return nil, err
@@ -46,7 +60,11 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 	if err := db.Write(ctx, clearOldAddresses); err != nil {
 		return nil, errors.Join(fmt.Errorf("clear old client addresses, %w", err), db.Close())
 	}
-	s := &Service{store: db, hashSlots: make(chan struct{}, maxConcurrentHashes)}
+	s := &Service{
+		store: db, files: files, hashSlots: make(chan struct{}, maxConcurrentHashes),
+		maxAttachmentBytes: MaxAttachmentBytes, maxTeamAttachmentBytes: maxTeamAttachmentBytes,
+		maxAttachmentVersions: maxAttachmentVersionsOfChallenge,
+	}
 	s.running, s.stop = context.WithCancel(context.Background())
 	s.ctfd = &ctfd.Client{HTTP: outbound.NewClient(outbound.Options{
 		AllowedNetworks:  config.CTFdNetworks,
@@ -63,13 +81,21 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 }
 
 // write ends expired claims first, so that their events come before those of fn.
+// After the commit it removes the content that only deleted attachments had.
 func (s *Service) write(ctx context.Context, fn func(*store.Tx) error) error {
-	return s.store.Write(ctx, func(tx *store.Tx) error {
+	var released []string
+	err := s.store.Write(ctx, func(tx *store.Tx) error {
 		if err := endExpiredClaims(tx); err != nil {
 			return err
 		}
-		return fn(tx)
+		err := fn(tx)
+		released = tx.ReleasedContent()
+		return err
 	})
+	if err == nil {
+		s.removeUnusedContent(ctx, released)
+	}
+	return err
 }
 
 // whileRunning calls fn with a context that also ends when the server stops, and reports that end as ErrStopping.
@@ -94,6 +120,8 @@ func (s *Service) Stop() {
 
 func (s *Service) Close() error {
 	s.stop()
+	s.removals.Wait()
+	s.files.Close()
 	return s.store.Close()
 }
 

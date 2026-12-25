@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/netip"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -18,9 +19,10 @@ const firstPassword = "first correct horse"
 func openService(t *testing.T, path string) *Service {
 	t.Helper()
 	s, err := Open(t.Context(), Config{
-		DatabasePath: path,
-		KeyPath:      filepath.Join(filepath.Dir(path), "server.key"),
-		CTFdNetworks: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
+		DatabasePath:  path,
+		AttachmentDir: filepath.Join(filepath.Dir(path), "attachments"),
+		KeyPath:       filepath.Join(filepath.Dir(path), "server.key"),
+		CTFdNetworks:  []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -103,12 +105,21 @@ func TestWriteAfterSessionEndRefused(t *testing.T) {
 	captain, guest := addUser(t, s, "captain"), addUser(t, s, "guest")
 	teamID := addTeam(t, s, captain)
 	invite := addInvite(t, s, captain, teamID)
+	challenge := createChallenge(t, s, captain, teamID)
+	upload, err := s.StartUpload(t.Context(), captain, challenge.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer upload.Close()
+	if err := upload.Receive("file", strings.NewReader("content")); err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range []string{"captain", "guest"} {
 		if err := s.ResetPassword(t.Context(), name, firstPassword); err != nil {
 			t.Fatal(err)
 		}
 	}
-	// Both requests authenticated before the reset.
+	// Every request authenticated before the reset.
 	for operation, write := range map[string]func() error{
 		"create invite": func() error {
 			_, _, err := s.CreateInvite(t.Context(), captain,
@@ -121,6 +132,10 @@ func TestWriteAfterSessionEndRefused(t *testing.T) {
 		},
 		"join team": func() error {
 			_, err := s.JoinTeam(t.Context(), guest, invite)
+			return err
+		},
+		"add attachment": func() error {
+			_, _, err := upload.Add(t.Context(), model.SourceTeam)
 			return err
 		},
 	} {
