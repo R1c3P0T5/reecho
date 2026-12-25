@@ -1,10 +1,10 @@
-import { ArrowLeftIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { Link, useLocation } from "react-router"
+import { useLocation } from "react-router"
 
 import type { Challenge, ChallengeState, FullChallenge } from "@/api"
 import { boardAddress } from "@/board-address"
 import { Assignees } from "@/components/assignees"
+import { BackLink } from "@/components/back-link"
 import { CTFdOrigin } from "@/components/ctfd-origin"
 import { LinkedNote } from "@/components/linked-note"
 import { PageHeading } from "@/components/page-heading"
@@ -41,13 +41,9 @@ export function ChallengeHeader({
   const { name, category, points, state_since, state_note } = challenge
   return (
     <header className="flex min-w-0 flex-col gap-2">
-      <Link
-        to={boardAddress(challenge.competition, location)}
-        className="-my-1 flex items-center gap-1.5 self-start rounded-sm py-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-10"
-      >
-        <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
+      <BackLink to={boardAddress(challenge.competition, location)}>
         {text.board}
-      </Link>
+      </BackLink>
       <div className="flex items-start justify-between gap-4">
         <PageHeading>{name}</PageHeading>
         {actions}
