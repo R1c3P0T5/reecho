@@ -66,7 +66,7 @@ var ctfdFailures = map[ctfd.Reason]string{
 
 func (s *Service) CTFdSource(
 	ctx context.Context, actor Actor, competitionID string,
-) (source model.CTFdSource, err error) {
+) (source model.PlatformConnection, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		if _, err := authorizeCompetition(tx, actor, viewCTFd, competitionID); err != nil {
 			return err
@@ -79,7 +79,7 @@ func (s *Service) CTFdSource(
 
 func (s *Service) CTFdOverview(
 	ctx context.Context, actor Actor, competitionID string,
-) (overview model.CTFdOverview, err error) {
+) (overview model.PlatformOverview, err error) {
 	overview.ServerKeyMissing = s.key == nil
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		if _, err := authorizeCompetition(tx, actor, viewCTFd, competitionID); err != nil {
@@ -99,7 +99,7 @@ func (s *Service) CTFdOverview(
 		if errors.Is(err, ErrCTFdSourceNotFound) {
 			return nil
 		}
-		overview.Source = &source
+		overview.Connection = &source
 		return err
 	})
 	return overview, err
@@ -109,26 +109,26 @@ func (s *Service) CTFdOverview(
 // The challenges that came from another address become challenges of the team.
 func (s *Service) SetCTFdSource(
 	ctx context.Context, actor Actor, competitionID string, input model.CTFdSourceInput,
-) (source model.CTFdSource, err error) {
+) (source model.PlatformConnection, err error) {
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
 		_, err := authorizeCompetition(tx, actor, manageCTFd, competitionID)
 		return err
 	})
 	if err != nil {
-		return model.CTFdSource{}, err
+		return model.PlatformConnection{}, err
 	}
 	if input.URL, err = normalizeCTFdURL(input.URL); err != nil {
-		return model.CTFdSource{}, err
+		return model.PlatformConnection{}, err
 	}
 	if !isCTFdCredential(input) {
-		return model.CTFdSource{}, ErrInvalidCTFdCredential
+		return model.PlatformConnection{}, ErrInvalidCTFdCredential
 	}
 	input.IntervalMinutes = cmp.Or(input.IntervalMinutes, defaultSyncMinutes)
 	if input.IntervalMinutes < 1 || input.IntervalMinutes > maxSyncMinutes {
-		return model.CTFdSource{}, ErrInvalidSyncInterval
+		return model.PlatformConnection{}, ErrInvalidSyncInterval
 	}
 	if s.key == nil {
-		return model.CTFdSource{}, ErrServerKeyMissing
+		return model.PlatformConnection{}, ErrServerKeyMissing
 	}
 	var account string
 	err = s.whileRunning(ctx, func(ctx context.Context) error {
@@ -138,13 +138,13 @@ func (s *Service) SetCTFdSource(
 		return err
 	})
 	if failure, ok := errors.AsType[*ctfd.Error](err); ok {
-		return model.CTFdSource{}, &CTFdError{failure.Reason, input.URL}
+		return model.PlatformConnection{}, &CTFdError{failure.Reason, input.URL}
 	}
 	if err != nil {
-		return model.CTFdSource{}, err
+		return model.PlatformConnection{}, err
 	}
 
-	source = model.CTFdSource{
+	source = model.PlatformConnection{
 		CompetitionID: competitionID, URL: input.URL, CredentialKind: input.CredentialKind,
 		Account: cleanLine(account, maxCTFdAccountCharacters), IntervalMinutes: input.IntervalMinutes,
 		NextSyncAt: new(s.store.Now()),
@@ -153,8 +153,8 @@ func (s *Service) SetCTFdSource(
 }
 
 func (s *Service) saveCTFdSource(
-	ctx context.Context, actor Actor, source model.CTFdSource, credential string,
-) (saved model.CTFdSource, err error) {
+	ctx context.Context, actor Actor, source model.PlatformConnection, credential string,
+) (saved model.PlatformConnection, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		competition, err := authorizeCompetition(tx, actor, manageCTFd, source.CompetitionID)
 		if err != nil {
@@ -278,10 +278,10 @@ func isFailingSync(c store.CTFdHealth) bool {
 	return c.Reason != "" && !c.Ended && !notOpen && (c.Failures >= failuresOfFailingSync || c.Waits)
 }
 
-func ctfdSource(tx *store.Tx, competitionID string) (model.CTFdSource, error) {
+func ctfdSource(tx *store.Tx, competitionID string) (model.PlatformConnection, error) {
 	source, err := tx.CTFdSource(competitionID)
 	if errors.Is(err, store.ErrNotFound) {
-		return model.CTFdSource{}, ErrCTFdSourceNotFound
+		return model.PlatformConnection{}, ErrCTFdSourceNotFound
 	}
 	return source, err
 }
@@ -294,7 +294,7 @@ func recordCTFdSource(tx *store.Tx, actor Actor, competition model.Competition, 
 
 // credentialOwner binds a sealed credential to its competition, address and kind,
 // so that a change of the row alone cannot send it elsewhere.
-func credentialOwner(source model.CTFdSource) string {
+func credentialOwner(source model.PlatformConnection) string {
 	return source.CompetitionID + "\n" + string(source.CredentialKind) + "\n" + source.URL
 }
 

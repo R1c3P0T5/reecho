@@ -8,7 +8,7 @@ import (
 )
 
 // ReplaceCTFdSource forgets the state of the connection that the competition had, except the unannounced challenges.
-func (t *Tx) ReplaceCTFdSource(source model.CTFdSource, sealedCredential []byte) error {
+func (t *Tx) ReplaceCTFdSource(source model.PlatformConnection, sealedCredential []byte) error {
 	var unannounced int
 	err := t.row("SELECT coalesce(max(unannounced_challenges), 0) FROM platform_connections WHERE competition_id = ?", source.CompetitionID).
 		Scan(&unannounced)
@@ -29,7 +29,7 @@ func (t *Tx) DeleteCTFdSource(competitionID string) error {
 	return t.exec("DELETE FROM platform_connections WHERE competition_id = ?", competitionID)
 }
 
-func (t *Tx) CTFdSource(competitionID string) (source model.CTFdSource, err error) {
+func (t *Tx) CTFdSource(competitionID string) (source model.PlatformConnection, err error) {
 	var lastSuccessAt, lastFailureAt, nextSyncAt, filesMissingSince sql.NullInt64
 	var lastFailure sql.NullString
 	err = t.row(`SELECT s.competition_id, s.url, s.credential_kind, s.account,
@@ -44,7 +44,7 @@ func (t *Tx) CTFdSource(competitionID string) (source model.CTFdSource, err erro
 	source.LastSuccessAt, source.NextSyncAt = timeOrNil(lastSuccessAt), timeOrNil(nextSyncAt)
 	source.FilesMissingSince = timeOrNil(filesMissingSince)
 	if lastFailure.Valid {
-		source.LastFailure = &model.CTFdFailure{
+		source.LastFailure = &model.PlatformFailure{
 			At: time.Unix(lastFailureAt.Int64, 0).UTC(), Reason: model.CTFdFailureReason(lastFailure.String),
 		}
 	}
@@ -75,7 +75,7 @@ func (t *Tx) RecordCTFdSuccess(competitionID string, at time.Time, next, filesMi
 		WHERE competition_id = ?`, at.Unix(), unixOrNull(next), unixOrNull(filesMissingSince), competitionID)
 }
 
-func (t *Tx) RecordCTFdFailure(competitionID string, failure model.CTFdFailure, next *time.Time) error {
+func (t *Tx) RecordCTFdFailure(competitionID string, failure model.PlatformFailure, next *time.Time) error {
 	return t.exec(`UPDATE platform_connections
 		SET last_failure_at = ?, last_failure = ?, failures = failures + 1, next_sync_at = ?
 		WHERE competition_id = ?`, failure.At.Unix(), failure.Reason, unixOrNull(next), competitionID)

@@ -7,7 +7,7 @@ import { webAddress } from "@/web-address"
 /** Where the CTFd that is connected to the competition lists its challenges, or null. */
 export function useCTFdChallengesAddress(competitionId: string) {
   const { loaded } = useLoaded(getCTFdOverview, competitionId)
-  const source = loaded.state === "loaded" ? loaded.value.source : null
+  const source = loaded.state === "loaded" ? loaded.value.connection : null
   return useMemo(() => {
     const address = source && webAddress(source.url)
     // A CTFd can live below a path, which a relative address keeps only after a slash.

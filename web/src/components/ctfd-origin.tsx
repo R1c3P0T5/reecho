@@ -8,16 +8,16 @@ export function CTFdOrigin({ challenge }: { challenge: FullChallenge }) {
   const text = useText().ctfd.origin
   const list = useCTFdChallengesAddress(challenge.competition)
   let link: URL | undefined
-  if (list && challenge.ctfd_id !== null) {
+  if (list && challenge.external_id !== null) {
     link = new URL(list)
     // The themes of CTFd open the challenge whose ID follows the last "-".
-    link.hash = `${encodeURIComponent(challenge.name)}-${challenge.ctfd_id}`
+    link.hash = `${encodeURIComponent(challenge.name)}-${challenge.external_id}`
   }
   return (
     <span>
       {link ? <OutsideLink url={link}>{text.open}</OutsideLink> : text.from}
       {challenge.locked && ` · ${text.locked}`}
-      {challenge.missing_on_ctfd_since && ` · ${text.missing}`}
+      {challenge.missing_on_platform_since && ` · ${text.missing}`}
     </span>
   )
 }

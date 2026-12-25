@@ -42,12 +42,12 @@ func TestChallengeEditRefusesNull(t *testing.T) {
 // syncedChallenge connects the competition of the team to CTFd and returns the challenge that the sync imports.
 func (s teamServer) syncedChallenge(t *testing.T) string {
 	t.Helper()
-	s.must(t, s.captain, s.ids.Replace("PUT /competitions/{competition}/ctfd"), s.ids.Replace(ctfdBody("{ctfd}")), nil)
-	s.must(t, s.member, s.ids.Replace("POST /competitions/{competition}/ctfd/sync"), "", nil)
+	s.must(t, s.captain, s.ids.Replace("PUT /competitions/{competition}/platform"), s.ids.Replace(ctfdBody("{ctfd}")), nil)
+	s.must(t, s.member, s.ids.Replace("POST /competitions/{competition}/platform/sync"), "", nil)
 	var board model.Board
 	s.must(t, s.member, s.ids.Replace("GET /competitions/{competition}/board"), "", &board)
 	for _, challenge := range board.Challenges {
-		if challenge.ManagedBy == model.ManagedByCTFd {
+		if challenge.ManagedBy == model.ManagedByPlatform {
 			return challenge.ID
 		}
 	}
@@ -73,6 +73,6 @@ func TestManagedChallengeIsNotDeleted(t *testing.T) {
 			t.Errorf("%s got %d %s, want %d %s", refused.name, status, answer, refused.status, refused.code)
 		}
 	}
-	s.must(t, s.captain, s.ids.Replace("DELETE /competitions/{competition}/ctfd"), "", nil)
+	s.must(t, s.captain, s.ids.Replace("DELETE /competitions/{competition}/platform"), "", nil)
 	s.must(t, s.captain, route, "", nil)
 }

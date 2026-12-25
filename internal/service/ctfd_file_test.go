@@ -40,12 +40,12 @@ func newFileTeam(t *testing.T, challenges ...ctfdtest.Challenge) (team syncedTea
 	return team, dir
 }
 
-func (s syncedTeam) syncOnSchedule(t *testing.T) model.CTFdSyncResult {
+func (s syncedTeam) syncOnSchedule(t *testing.T) model.PlatformSyncResult {
 	t.Helper()
 	return s.syncWith(t, s.store.Now(), scheduledDownloads)
 }
 
-func (s syncedTeam) syncWith(t *testing.T, now time.Time, policy downloadPolicy) model.CTFdSyncResult {
+func (s syncedTeam) syncWith(t *testing.T, now time.Time, policy downloadPolicy) model.PlatformSyncResult {
 	t.Helper()
 	result, err := s.syncCTFd(t.Context(), s.competition.ID, now, policy)
 	if err != nil || result == nil {
@@ -338,7 +338,7 @@ func TestLinkedChallengeGetsFiles(t *testing.T) {
 	want := []string{"handout (2).zip 1 second", "handout.zip 1 ours too", "other.txt 0 download_failed"}
 	stored()
 	linked, _, err := s.Challenge(t.Context(), s.captain, ours.ID)
-	if err != nil || linked.ManagedBy != model.ManagedByCTFd {
+	if err != nil || linked.ManagedBy != model.ManagedByPlatform {
 		t.Fatalf("the linked challenge is %+v, %v", linked, err)
 	}
 	if err := s.DeleteChallenge(t.Context(), s.captain, s.challenge(t, "warm-up").ID); err != nil {

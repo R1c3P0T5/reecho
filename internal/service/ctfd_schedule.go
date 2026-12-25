@@ -103,7 +103,7 @@ func (s *Service) postponeSync(ctx context.Context, competitionID string, now ti
 			return err
 		}
 		failure := failedRead{reason: model.CTFdInternalError}
-		return tx.RecordCTFdFailure(competitionID, model.CTFdFailure{At: now, Reason: failure.reason},
+		return tx.RecordCTFdFailure(competitionID, model.PlatformFailure{At: now, Reason: failure.reason},
 			retryTime(source, failure, now))
 	})
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
@@ -111,12 +111,12 @@ func (s *Service) postponeSync(ctx context.Context, competitionID string, now ti
 	}
 }
 
-func syncInterval(source model.CTFdSource) time.Duration {
+func syncInterval(source model.PlatformConnection) time.Duration {
 	return time.Duration(source.IntervalMinutes) * time.Minute
 }
 
 // retryTime is nil when no later sync can succeed without a change by the team.
-func retryTime(source model.CTFdSource, failure failedRead, now time.Time) *time.Time {
+func retryTime(source model.PlatformConnection, failure failedRead, now time.Time) *time.Time {
 	switch failure.reason {
 	case model.CTFdFailureReason(ctfd.CredentialRejected):
 		return nil

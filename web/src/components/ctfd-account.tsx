@@ -63,7 +63,7 @@ export function CTFdAccount({
           <div className="flex flex-wrap gap-2">
             {canChange && (
               <ButtonLink
-                to={competitionPath(competition, "ctfd/edit")}
+                to={competitionPath(competition, "connection/edit")}
                 size="default"
               >
                 <PencilIcon data-icon="inline-start" />

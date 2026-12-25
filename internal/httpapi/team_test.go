@@ -114,13 +114,13 @@ var teamRoutes = []struct {
 	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`, noClients: true},
 	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`, noClients: true},
 	{route: "GET /competitions/{competition}"},
-	{route: "PUT /competitions/{competition}/ctfd", body: ctfdBody("{ctfd}"), captainOnly: true},
-	{route: "GET /competitions/{competition}/ctfd", noClients: true},
-	{route: "POST /competitions/{competition}/ctfd/sync", noClients: true},
-	{route: "PUT /competitions/{competition}/ctfd/accounts/{account}/member", body: `{"user":"{member}"}`, captainOnly: true},
-	{route: "DELETE /competitions/{competition}/ctfd/accounts/{account}/member", captainOnly: true},
-	{route: "PUT /challenges/{challenge}/ctfd-link", body: `{"ctfd_id":"1"}`, noClients: true},
-	{route: "DELETE /competitions/{competition}/ctfd", captainOnly: true},
+	{route: "PUT /competitions/{competition}/platform", body: ctfdBody("{ctfd}"), captainOnly: true},
+	{route: "GET /competitions/{competition}/platform", noClients: true},
+	{route: "POST /competitions/{competition}/platform/sync", noClients: true},
+	{route: "PUT /competitions/{competition}/platform/accounts/{account}/member", body: `{"user":"{member}"}`, captainOnly: true},
+	{route: "DELETE /competitions/{competition}/platform/accounts/{account}/member", captainOnly: true},
+	{route: "PUT /challenges/{challenge}/platform-link", body: `{"external_id":"1"}`, noClients: true},
+	{route: "DELETE /competitions/{competition}/platform", captainOnly: true},
 	{route: "GET /competitions/{competition}/board"},
 	{route: "GET /competitions/{competition}/writeups/archive"},
 	{route: "GET /competitions/{competition}/writeups/document"},
@@ -191,8 +191,8 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 	ctfd := ctfdtest.NewServer(ctfdtest.Challenge{ID: 1, Name: "Synced web", Category: "web", Value: 100, Description: "Log in.", Solved: true})
 	t.Cleanup(ctfd.Close)
 	ctfd.SetSolves(ctfdtest.Solve{ChallengeID: 1, UserID: 31, User: "Night Owl", At: time.Unix(1_800_000_000, 0)})
-	s.must(t, s.admin, "PUT /competitions/"+otherCompetition.ID+"/ctfd", ctfdBody(ctfd.URL+"/Others"), nil)
-	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/ctfd/sync", "", nil)
+	s.must(t, s.admin, "PUT /competitions/"+otherCompetition.ID+"/platform", ctfdBody(ctfd.URL+"/Others"), nil)
+	s.must(t, s.admin, "POST /competitions/"+otherCompetition.ID+"/platform/sync", "", nil)
 	s.otherIDs = strings.NewReplacer(
 		"{team}", other.ID, "{competition}", otherCompetition.ID, "{challenge}", otherChallenge.ID,
 	)
@@ -317,7 +317,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 		"/challenges/{challenge}/writeup/versions",
 		"/competitions/{competition}", "/competitions/{competition}/board",
 		"/competitions/{competition}/claims", "/competitions/{competition}/changes",
-		"/competitions/{competition}/ctfd", "/competitions/{competition}/announcements",
+		"/competitions/{competition}/platform", "/competitions/{competition}/announcements",
 	} {
 		status, answer := s.call(t, s.admin, "GET "+s.otherIDs.Replace(path), "")
 		if status != http.StatusOK {

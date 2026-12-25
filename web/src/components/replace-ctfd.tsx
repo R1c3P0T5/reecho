@@ -43,10 +43,10 @@ export function ReplaceCTFd({
 
   async function saveUnlessChanged(input: CTFdSourceInput) {
     // The event of a change can still be on its way.
-    const latest = (await getCTFdOverview(competitionId)).source
+    const latest = (await getCTFdOverview(competitionId)).connection
     if (settingsOf(latest) !== settingsOf(current)) {
       await onChangedElsewhere()
-      throw new RequestError(409, "ctfd_source_replaced")
+      throw new RequestError(409, "platform_connection_replaced")
     }
     await onSubmit(input)
   }

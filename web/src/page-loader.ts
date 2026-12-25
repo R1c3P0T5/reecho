@@ -117,8 +117,8 @@ const requestsByPath: Record<string, PageRequests> = {
       requestCompetition(page, id),
       page.request(getCompetition, id),
     ]),
-  "/competitions/:competition/ctfd": requestCTFd,
-  "/competitions/:competition/ctfd/edit": requestCTFd,
+  "/competitions/:competition/connection": requestCTFd,
+  "/competitions/:competition/connection/edit": requestCTFd,
   "/challenges/:challenge": (page, id, user) =>
     Promise.all([
       requestChallengePage(page, id, user),

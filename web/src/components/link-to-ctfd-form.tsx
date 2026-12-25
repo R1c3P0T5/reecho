@@ -26,7 +26,7 @@ type Props = {
 export function LinkToCTFdForm({ conflict, challenges, onLinked }: Props) {
   const { ctfd: ctfdText, noLongerAvailable } = useText()
   const text = ctfdText.nameConflicts
-  const ids = [...conflict.ctfd_ids].sort((a, b) =>
+  const ids = [...conflict.external_ids].sort((a, b) =>
     a.localeCompare(b, undefined, { numeric: true })
   )
   const [first] = useState(ids[0])
@@ -35,20 +35,20 @@ export function LinkToCTFdForm({ conflict, challenges, onLinked }: Props) {
   // A choice stays when it is no longer offered, so that it does not change by itself.
   const offered = ids.includes(chosen) ? ids : [...ids, chosen]
   const findSynced = (ctfdId: string) =>
-    challenges.find(({ ctfd_id }) => ctfd_id === ctfdId)
+    challenges.find(({ external_id }) => external_id === ctfdId)
   const challenge = challenges.find(({ id }) => id === conflict.challenge)
   const synced = findSynced(chosen)
   /** Unset when the board has not brought both challenges. */
   const becomesSolved =
     challenge &&
-    synced?.solved_on_ctfd &&
-    !challenge.solved_on_ctfd &&
+    synced?.solved_on_platform &&
+    !challenge.solved_on_platform &&
     challenge.state !== "solved"
   const { submit, failure, pending } = useSubmit<{ ctfdId: string }>(
     async ({ ctfdId }) => {
       // The server could still accept one that the list no longer offers.
       if (!ids.includes(ctfdId)) {
-        throw new RequestError(404, "ctfd_challenge_not_found")
+        throw new RequestError(404, "platform_challenge_not_found")
       }
       await linkToCTFd(conflict.challenge, ctfdId)
       await onLinked()

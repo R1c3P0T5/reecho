@@ -136,7 +136,7 @@ func (s *Service) wantedPictures(
 // An address that it does not reach is left for the next sync. The caller discards the downloads.
 // isCTFdBusy starts with whether CTFd refused the files for their number.
 func (s *Service) downloadPictures(
-	ctx context.Context, source model.CTFdSource, from ctfd.Source, snapshot ctfd.Snapshot, now time.Time, policy downloadPolicy,
+	ctx context.Context, source model.PlatformConnection, from ctfd.Source, snapshot ctfd.Snapshot, now time.Time, policy downloadPolicy,
 	isCTFdBusy bool,
 ) (pictureDownloads, error) {
 	downloads, order, err := s.wantedPictures(ctx, source.CompetitionID, snapshot, now)

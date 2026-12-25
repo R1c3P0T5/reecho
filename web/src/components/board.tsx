@@ -65,7 +65,7 @@ export function Board() {
                   : text.noChallenges}
               </p>
               {challenges.length === 0 && isCaptain && (
-                <ButtonLink to={competitionPath(competition, "ctfd")}>
+                <ButtonLink to={competitionPath(competition, "connection")}>
                   {text.ctfd.title}
                 </ButtonLink>
               )}

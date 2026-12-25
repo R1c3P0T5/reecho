@@ -35,7 +35,7 @@ export function ChallengeHeader({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground empty:hidden">
         <ChallengeFacts challenge={challenge} />
         {challenge.author && <ChallengeAuthor author={challenge.author} />}
-        {challenge.managed_by === "ctfd" && (
+        {challenge.managed_by === "platform" && (
           <CTFdOrigin challenge={challenge} />
         )}
         {versionsButton}

@@ -36,7 +36,7 @@ export function WriteupRow({ challenge, onNameAuthor, onResetAuthor }: Props) {
   const isLeft = isWriteupLeft(challenge)
   const notes = [
     challenge.locked && text.ctfd.origin.locked,
-    challenge.missing_on_ctfd_since && text.ctfd.origin.missing,
+    challenge.missing_on_platform_since && text.ctfd.origin.missing,
   ].filter((note) => typeof note === "string")
 
   return (

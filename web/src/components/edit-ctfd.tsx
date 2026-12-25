@@ -27,7 +27,7 @@ export function EditCTFd() {
   const { isCaptain } = useViewer()
   const { loaded, refresh, retry } = useLoaded(getCTFdOverview, competition.id)
   useTeamEvents(competition.team, sourceEvents, refresh)
-  const pagePath = competitionPath(competition, "ctfd")
+  const pagePath = competitionPath(competition, "connection")
 
   const isOpen = useRef(false)
   useEffect(() => {
@@ -59,7 +59,7 @@ export function EditCTFd() {
   return (
     <PageContent>
       <WhenLoaded loaded={loaded} onRetry={retry}>
-        {({ source, server_key_missing }) =>
+        {({ connection: source, server_key_missing }) =>
           server_key_missing ? (
             <Navigate to={pagePath} replace />
           ) : (

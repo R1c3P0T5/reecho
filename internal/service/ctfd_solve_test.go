@@ -110,7 +110,7 @@ func TestSyncWithoutSolves(t *testing.T) {
 		w.WriteHeader(http.StatusForbidden)
 		return true
 	})
-	if synced := s.sync(t); !resultIs(synced, model.CTFdSyncResult{Added: 4}) || synced.LastFailure != nil {
+	if synced := s.sync(t); !resultIs(synced, model.PlatformSyncResult{Added: 4}) || synced.LastFailure != nil {
 		t.Fatalf("the sync gave %+v and %+v", synced.Result, synced.LastFailure)
 	}
 	s.accept(t, s.captain, s.challenge(t, "Warm-up").ID, "EOF{rules}")

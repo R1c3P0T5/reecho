@@ -97,47 +97,52 @@ export const zhTW: Text = {
       "伺服器的磁碟空間不足，暫時不接收檔案。請通知系統管理員清出空間。文字內容仍可儲存。",
     disk_full:
       "尚未儲存：伺服器的磁碟已滿。請先自行保留內容，並通知系統管理員清出空間。",
-    invalid_ctfd_url: "請輸入網址，例如 ctf.example.com，不能包含使用者名稱。",
-    invalid_ctfd_credential: "請只複製內容本身，不含空格、引號、逗號或分號。",
+    invalid_platform_url:
+      "請輸入網址，例如 ctf.example.com，不能包含使用者名稱。",
+    invalid_platform_credential:
+      "請只複製內容本身，不含空格、引號、逗號或分號。",
     invalid_sync_interval: `請輸入 1 到 ${maxSyncMinutes} 的整數。`,
-    ctfd_source_not_found: "連線已被移除，請重新整理頁面。",
-    ctfd_sync_running: "同步正在進行，請稍後再試。",
-    too_many_ctfd_syncs: "伺服器正在同步其他比賽，請過一分鐘再試。",
-    ctfd_source_changed: "同步期間 CTFd 連線有變更，同步已停止。請再同步一次。",
-    ctfd_source_replaced:
+    platform_connection_not_found: "連線已被移除，請重新整理頁面。",
+    platform_sync_running: "同步正在進行，請稍後再試。",
+    too_many_platform_syncs: "伺服器正在同步其他比賽，請過一分鐘再試。",
+    platform_connection_changed:
+      "同步期間 CTFd 連線有變更，同步已停止。請再同步一次。",
+    platform_connection_replaced:
       "尚未儲存：你停留在此頁時，連線被更改了。請看上方的說明後再儲存一次。",
-    managed_by_ctfd:
+    managed_by_platform:
       "這道題目現在由 CTFd 管理，內容以 CTFd 為準，無法在這裡編輯。",
     managed_challenge_not_deletable:
       "這道題目現在由 CTFd 管理，無法刪除。請改為關閉。",
     server_key_missing:
       "伺服器缺少保護憑證的金鑰。請系統管理員還原資料目錄中的 server.key。",
-    already_managed_by_ctfd: "這一題已由 CTFd 管理，請重新整理頁面。",
-    ctfd_challenge_not_found:
+    already_managed_by_platform: "這一題已由 CTFd 管理，請重新整理頁面。",
+    platform_challenge_not_found:
       "從 CTFd 同步來的那一題已經不在，請再同步一次後確認。",
-    ctfd_duplicate_in_use:
+    platform_duplicate_in_use:
       "已經有人處理過從 CTFd 同步來的那一題，Reecho 不會合併兩題。請保留那一題，並關閉或刪除這一題。",
-    ctfd_credential_rejected:
+    platform_credential_rejected:
       "CTFd 或它前面的 proxy 拒絕了這個憑證。請確認複製完整且沒有過期，或重新產生一個。",
-    ctfd_forbidden:
+    platform_forbidden:
       "CTFd 不允許這個帳號讀取題目。開賽前與結束後都會如此；如果比賽正在進行，請到 CTFd 確認帳號的狀態。",
-    ctfd_team_required:
+    platform_team_required:
       "這個帳號在 CTFd 上沒有團隊，而這個 CTFd 只讓團隊讀取題目。請先在 CTFd 加入團隊，再重新連接。",
-    ctfd_redirected:
+    platform_redirected:
       "這個網址會轉到其他頁面。請確認 CTFd 已在這裡設定完成，而且帳號已加入團隊。",
-    ctfd_rate_limited: "CTFd 限制了請求次數。請等幾分鐘，或把同步間隔拉長。",
-    ctfd_server_error:
+    platform_rate_limited:
+      "CTFd 限制了請求次數。請等幾分鐘，或把同步間隔拉長。",
+    platform_server_error:
       "CTFd 回報伺服器錯誤。請稍後再試，如果一直沒有恢復，請告知主辦方。",
-    ctfd_unexpected_response:
+    platform_unexpected_response:
       "這個網址的回應不像 CTFd。請確認填的是 CTFd 首頁的網址。",
-    ctfd_too_large: "CTFd 的回應超過 Reecho 能讀取的大小，請告知系統管理員。",
-    ctfd_unreachable:
+    platform_too_large:
+      "CTFd 的回應超過 Reecho 能讀取的大小，請告知系統管理員。",
+    platform_unreachable:
       "Reecho 連不上這個網址。請確認網址正確，且 CTFd 正在運作。",
-    ctfd_address_not_allowed:
+    platform_address_not_allowed:
       "伺服器不連線到這個位址。請系統管理員以 --ctfd-network 允許它所在的網段。",
-    ctfd_key_unavailable:
+    platform_key_unavailable:
       "伺服器無法讀取已儲存的憑證。隊長可以重新輸入；如果仍然失敗，請系統管理員還原 server.key。",
-    ctfd_internal_error:
+    platform_internal_error:
       "Reecho 本身發生錯誤，沒有完成同步。請系統管理員查看伺服器的日誌。",
     invalid_challenge_name:
       "請使用 1 到 100 個字元，至少一個看得見，且不能包含控制字元。",

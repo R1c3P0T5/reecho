@@ -96,12 +96,12 @@ export function CompetitionNavigation({ board, userId }: Props) {
               <SidebarItem
                 icon={<CableIcon />}
                 label={text.ctfd.title}
-                hasWarning={competition.ctfd_sync_failing}
+                hasWarning={competition.platform_sync_failing}
                 render={
                   <NavLink
-                    to={competitionPath(competition, "ctfd")}
+                    to={competitionPath(competition, "connection")}
                     aria-label={
-                      competition.ctfd_sync_failing
+                      competition.platform_sync_failing
                         ? text.ctfd.failingLink
                         : undefined
                     }

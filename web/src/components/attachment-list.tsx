@@ -55,9 +55,9 @@ export function AttachmentList({
     .sort((a, b) => byName.compare(a.name, b.name))
   // A sync reads no files of a challenge that is locked or no longer listed.
   const syncReadsFiles =
-    challenge.managed_by === "ctfd" &&
+    challenge.managed_by === "platform" &&
     !challenge.locked &&
-    !challenge.missing_on_ctfd_since
+    !challenge.missing_on_platform_since
   const { shown, toggle } = useShortened(attachments, mostShown)
   const [announcement, setAnnouncement] = useState("")
   useEffect(() => showUploadsOf(challenge.id), [challenge.id])

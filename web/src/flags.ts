@@ -97,7 +97,7 @@ export const stateAfterJudgment = (
   ).state
 
 function storedStateAfterJudgment(
-  { state, flags, solved_on_ctfd }: FullChallenge,
+  { state, flags, solved_on_platform }: FullChallenge,
   { id, status: from }: Flag,
   to: FlagStatus
 ): ChallengeState {
@@ -112,7 +112,7 @@ function storedStateAfterJudgment(
       const isSettled = state === "closed" || hasOther("accepted")
       // Something other than this flag solved the challenge.
       const wasSolvedOtherwise =
-        state === "solved" && (from === "rejected" || solved_on_ctfd)
+        state === "solved" && (from === "rejected" || solved_on_platform)
       return isSettled || wasSolvedOtherwise ? state : "review"
     }
   }

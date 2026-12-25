@@ -26,7 +26,7 @@ func (s *Service) LinkChallengeToCTFd(
 		if err != nil {
 			return err
 		}
-		if challenge.ManagedBy == model.ManagedByCTFd {
+		if challenge.ManagedBy == model.ManagedByPlatform {
 			return ErrAlreadyManagedByCTFd
 		}
 		source, err := ctfdSource(tx, challenge.CompetitionID)
@@ -135,20 +135,20 @@ func withStoredHintContent(hints, known []model.Hint) []model.Hint {
 }
 
 // nameConflicts returns the challenges of the team that share their name with challenges from CTFd.
-func nameConflicts(challenges []model.BoardChallenge) []model.CTFdNameConflict {
+func nameConflicts(challenges []model.BoardChallenge) []model.PlatformNameConflict {
 	ctfdIDs := map[string][]string{}
 	for _, challenge := range challenges {
 		if key := nameKey(challenge.Name); challenge.CTFdID != nil && key != lockedName {
 			ctfdIDs[key] = append(ctfdIDs[key], *challenge.CTFdID)
 		}
 	}
-	conflicts := []model.CTFdNameConflict{}
+	conflicts := []model.PlatformNameConflict{}
 	for _, challenge := range challenges {
 		sameName := ctfdIDs[nameKey(challenge.Name)]
 		if challenge.CTFdID != nil || challenge.State == model.StateClosed || len(sameName) == 0 {
 			continue
 		}
-		conflicts = append(conflicts, model.CTFdNameConflict{ChallengeID: challenge.ID, Name: challenge.Name, CTFdIDs: sameName})
+		conflicts = append(conflicts, model.PlatformNameConflict{ChallengeID: challenge.ID, Name: challenge.Name, CTFdIDs: sameName})
 	}
 	return conflicts
 }

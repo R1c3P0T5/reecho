@@ -60,7 +60,7 @@ export function ChallengeHints({ challenge }: { challenge: FullChallenge }) {
         })}
       </ul>
       {toggle && <ShowAll {...toggle} />}
-      {challenge.managed_by === "ctfd" && unlocked < hints.length && (
+      {challenge.managed_by === "platform" && unlocked < hints.length && (
         <p className="text-pretty supporting-text text-muted-foreground">
           {text.howToUnlock}
         </p>

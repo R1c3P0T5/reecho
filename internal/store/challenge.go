@@ -293,7 +293,7 @@ func scanSummary(row scanner, c *model.ChallengeSummary, more ...any) error {
 	c.MissingOnCTFdSince = timeOrNil(missingSince)
 	c.ManagedBy = model.ManagedByTeam
 	if c.CTFdID != nil {
-		c.ManagedBy = model.ManagedByCTFd
+		c.ManagedBy = model.ManagedByPlatform
 	}
 	return nil
 }
