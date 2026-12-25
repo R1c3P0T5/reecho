@@ -215,6 +215,9 @@ The server keeps the newest 500 of a user in a team.
 Leaving a team deletes the notifications from it.
 An agent cannot read notifications.
 
+The web app shows the unread number in the sidebar and lists the notifications, each leading to the challenge, comment or flag that it is about.
+In a comment form, `@` offers the members of the team.
+
 ### Agents
 
 An agent acts for one member in one team, and its changes show both names.
