@@ -21,13 +21,15 @@ import (
 var ErrStopping = errors.New("the server is stopping")
 
 type Service struct {
-	store      *store.Store
-	files      *blob.Store
-	hashSlots  chan struct{}
-	hashParams *argon2id.Params
-	streams    concurrencyLimiter
-	uploads    concurrencyLimiter
-	archives   concurrencyLimiter
+	store         *store.Store
+	files         *blob.Store
+	hashSlots     chan struct{}
+	hashParams    *argon2id.Params
+	streams       concurrencyLimiter
+	uploads       concurrencyLimiter
+	archives      concurrencyLimiter
+	downloadCodes transferCodes[downloadTarget]
+	uploadCodes   transferCodes[uploadTarget]
 	// key is nil without a key path, and when the key is lost.
 	key  *serverkey.Key
 	ctfd *ctfd.Client

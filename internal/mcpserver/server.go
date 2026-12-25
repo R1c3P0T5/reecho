@@ -28,9 +28,9 @@ Work on a challenge in this order:
 
 ` + notice
 
-// New needs a request that is authenticated already. actorOf returns its agent.
-func New(s *service.Service, actorOf func(context.Context) service.Actor) http.Handler {
-	server := newServer(s, actorOf)
+// New needs a request that is authenticated already. actorOf returns its client, and originOf the scheme and host that it was sent to.
+func New(s *service.Service, actorOf func(context.Context) service.Actor, originOf func(context.Context) string) http.Handler {
+	server := newServer(tools{s, actorOf, originOf})
 	return trackDelivery(mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return server },
 		&mcp.StreamableHTTPOptions{
@@ -45,7 +45,7 @@ func New(s *service.Service, actorOf func(context.Context) service.Actor) http.H
 	))
 }
 
-func newServer(s *service.Service, actorOf func(context.Context) service.Actor) *mcp.Server {
+func newServer(t tools) *mcp.Server {
 	server := mcp.NewServer(
 		&mcp.Implementation{Name: "reecho", Title: "Reecho", Version: "1"},
 		&mcp.ServerOptions{
@@ -55,7 +55,6 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 		},
 	)
 	server.AddReceivingMiddleware(recoverPanics, redactArgumentErrors)
-	t := tools{s, actorOf}
 	t.addCompetitions(server)
 	t.addChallenges(server)
 	t.addChallengeChanges(server)
@@ -64,6 +63,7 @@ func newServer(s *service.Service, actorOf func(context.Context) service.Actor) 
 	t.addComments(server)
 	t.addFlags(server)
 	t.addAttachments(server)
+	t.addTransfers(server)
 	t.addWriteups(server)
 	t.addEvents(server)
 	return server

@@ -147,11 +147,15 @@ func revokeAPIToken(tx *store.Tx, actor Actor, apiToken model.APIToken) error {
 
 // AuthenticateAPIToken takes the address that the request comes from, or none.
 func (s *Service) AuthenticateAPIToken(ctx context.Context, token, address string) (Actor, error) {
-	actor := Actor{address: address}
+	return s.authenticateAPIToken(ctx, hashToken(token), address)
+}
+
+func (s *Service) authenticateAPIToken(ctx context.Context, tokenHash []byte, address string) (Actor, error) {
+	actor := Actor{tokenHash: tokenHash, address: address}
 	var now time.Time
 	err := s.store.Read(ctx, func(tx *store.Tx) error {
 		now = tx.Now()
-		apiToken, err := tx.APITokenByHash(hashToken(token))
+		apiToken, err := tx.APITokenByHash(tokenHash)
 		if err != nil {
 			return err
 		}

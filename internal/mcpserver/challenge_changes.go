@@ -131,13 +131,13 @@ func hintTexts(hints []model.Hint) map[int64]string {
 	return texts
 }
 
-// fileTexts name the download path, because list_attachments leaves out a file that the challenge no longer has.
+// fileTexts name the attachment, because list_attachments leaves out a file that the challenge no longer has.
 func fileTexts(files []model.RevisionFile) map[string]string {
 	texts := map[string]string{}
 	for _, f := range files {
 		content := "not stored"
 		if f.Version != nil {
-			content = fmt.Sprintf("%d bytes, sha256 %s, %s", *f.Size, *f.SHA256, downloadPath(f.AttachmentID, *f.Version))
+			content = fmt.Sprintf("%d bytes, sha256 %s, attachment %s version %d", *f.Size, *f.SHA256, f.AttachmentID, *f.Version)
 		}
 		texts[f.AttachmentID] = fmt.Sprintf("%s (%s)", f.Name, content)
 	}

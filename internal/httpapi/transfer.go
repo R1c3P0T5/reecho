@@ -64,9 +64,12 @@ func (d *transferDeadline) limitOnStop(stopping context.Context) (release func()
 type pacedResponse struct {
 	http.ResponseWriter
 	deadline *transferDeadline
+	broken   bool
 }
 
-func (p pacedResponse) Write(content []byte) (int, error) {
+func (p *pacedResponse) Write(content []byte) (int, error) {
 	p.deadline.extend()
-	return p.ResponseWriter.Write(content)
+	n, err := p.ResponseWriter.Write(content)
+	p.broken = p.broken || err != nil
+	return n, err
 }

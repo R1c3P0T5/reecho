@@ -25,7 +25,7 @@ func New(stopping context.Context, s *service.Service, insecureCookie bool) http
 	)
 	mountWeb(router, web.Files())
 	router.Get("/healthz", health(s))
-	router.With(identifyClient, authenticateAPIToken(s)).Handle("/mcp", mcpserver.New(s, actorFrom))
+	router.With(identifyClient, identifyOrigin, authenticateAPIToken(s)).Handle("/mcp", mcpserver.New(s, actorFrom, originFrom))
 	// A client looks for the login of an MCP server here, and the web page would mislead it.
 	router.HandleFunc("/mcp/*", notFound)
 	router.HandleFunc("/.well-known/*", notFound)

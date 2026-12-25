@@ -33,6 +33,9 @@ var routesOutsideTeams = map[string]bool{
 	"GET /me/notifications":                     true,
 	"PUT /me/notifications/{notification}/read": true,
 	"PUT /me/notifications/read":                true,
+	// The code names the object.
+	"GET /transfer": true,
+	"PUT /transfer": true,
 }
 
 // The order matters, because the requests of the team succeed.

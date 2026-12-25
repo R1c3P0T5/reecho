@@ -108,7 +108,7 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"What you wrote yourself has is_own. " +
 			"When managed_by is ctfd, the name, category, points, description, connection, hints and files come from the CTFd platform and only a sync changes them. " +
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
-			"Attachments are the files, and list_attachments tells how to download one. " +
+			"Attachments are the files, and download_attachment gets one. " +
 			"One with not_stored_reason has other content on CTFd, which is not stored here: ask a person to download it there. " +
 			"writeup tells that someone wrote how to solve the challenge: get_writeup reads it. " +
 			"Long text is cut, with its full_length in bytes. Later hints and attachments and old findings, comments and flags of a long challenge are left out. " +

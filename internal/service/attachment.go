@@ -50,7 +50,12 @@ type AttachmentUpload struct {
 	image       *raster.Image
 	// isImageUnread keeps a failed read from being stored as content that is no picture.
 	isImageUnread bool
+	// spendCode is nil for an upload without a transfer code.
+	spendCode func() bool
 }
+
+// Name is empty before the content is received, unless a transfer code has set it.
+func (u *AttachmentUpload) Name() string { return u.name }
 
 // AttachmentContent is one version of an attachment. The reader closes the content.
 type AttachmentContent struct {
@@ -122,6 +127,9 @@ func readUploadedImage(content *blob.Upload) (*raster.Image, error) {
 func (u *AttachmentUpload) Add(
 	ctx context.Context, source model.AttachmentSource,
 ) (attachment model.Attachment, added bool, err error) {
+	if u.spendCode != nil && !u.spendCode() {
+		return attachment, false, ErrUnusableTransferCode
+	}
 	if u.actor.apiToken != nil {
 		source = model.SourceTeam
 	}
