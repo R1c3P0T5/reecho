@@ -54,7 +54,7 @@ export type Member = UserIdentity & {
 
 export type TeamDetails = { handle: string; name: string }
 
-export type DeletedTeam = {
+export type DeletedItem = {
   id: string
   handle: string
   name: string
@@ -1005,7 +1005,7 @@ export const updateTeam = (
 export const deleteTeam = (id: string) => requestDeletion(`/teams/${id}`)
 
 export const getDeletedTeams = async () =>
-  (await requestJson<{ teams: DeletedTeam[] }>("GET", "/teams/deleted"))
+  (await requestJson<{ teams: DeletedItem[] }>("GET", "/teams/deleted"))
     .teams ?? []
 
 export const restoreTeam = (id: string) =>

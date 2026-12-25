@@ -1,10 +1,16 @@
 import { useId, useState } from "react"
 import { useLocation } from "react-router"
 
-import type { DeletedTeam, Membership, Team } from "@/api"
-import { DeletedTeamItem } from "@/components/deleted-team-item"
+import {
+  type DeletedItem as Deleted,
+  getDeletedTeams,
+  type Membership,
+  restoreTeam,
+  type Team,
+} from "@/api"
+import { DeletedItem } from "@/components/deleted-item"
 import { UntrustedText } from "@/components/untrusted-text"
-import { useDeletedTeams } from "@/hooks/use-deleted-teams"
+import { useDeleted } from "@/hooks/use-deleted"
 import { useText } from "@/i18n/language"
 
 type Props = { teams: Membership[]; onRestored: () => Promise<void> }
@@ -13,19 +19,19 @@ type Props = { teams: Membership[]; onRestored: () => Promise<void> }
 export function DeletedTeams({ teams, onRestored }: Props) {
   const text = useText().deletedTeams
   const headingId = useId()
-  const deleted = useDeletedTeams(teams)
+  const deleted = useDeleted(getDeletedTeams, teams)
   const justDeleted: string | undefined = useLocation().state?.deletedTeam
   const [renamed, setRenamed] = useState<Team>()
-  const [gone, setGone] = useState<DeletedTeam>()
+  const [gone, setGone] = useState<Deleted>()
 
-  async function showRestored(team: Team, former: DeletedTeam) {
+  async function showRestored(team: Team, former: Deleted) {
     if (team.handle !== former.handle) setRenamed(team)
     setGone(undefined)
     await onRestored()
   }
 
   // Reloading the teams also asks for the deleted ones again.
-  async function showGone(team: DeletedTeam) {
+  async function showGone(team: Deleted) {
     setGone(team)
     await onRestored()
   }
@@ -59,9 +65,10 @@ export function DeletedTeams({ teams, onRestored }: Props) {
           )}
           <ul className="divide-y border-y">
             {deleted.map((team) => (
-              <DeletedTeamItem
+              <DeletedItem
                 key={team.id}
-                team={team}
+                item={team}
+                restore={restoreTeam}
                 onRestored={showRestored}
                 onGone={showGone}
               />
