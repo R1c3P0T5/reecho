@@ -18,7 +18,7 @@ var ErrStopping = errors.New("the server is stopping")
 type Service struct {
 	store     *store.Store
 	hashSlots chan struct{}
-	streams   streamLimiter
+	streams   concurrencyLimiter
 	// key is nil without a key path, and when the key is lost.
 	key  *serverkey.Key
 	ctfd *ctfd.Client

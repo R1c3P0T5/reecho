@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"iter"
-	"sync"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -20,32 +19,6 @@ const (
 
 var ErrTooManyStreams = fmt.Errorf("an account or an agent can follow at most %d event streams at once", maxStreamsOfActor)
 
-type streamLimiter struct {
-	mutex   sync.Mutex
-	byActor map[string]int
-}
-
-func (l *streamLimiter) acquire(actorID string) error {
-	l.mutex.Lock()
-	defer l.mutex.Unlock()
-	if l.byActor[actorID] == maxStreamsOfActor {
-		return ErrTooManyStreams
-	}
-	if l.byActor == nil {
-		l.byActor = map[string]int{}
-	}
-	l.byActor[actorID]++
-	return nil
-}
-
-func (l *streamLimiter) release(actorID string) {
-	l.mutex.Lock()
-	defer l.mutex.Unlock()
-	if l.byActor[actorID]--; l.byActor[actorID] == 0 {
-		delete(l.byActor, actorID)
-	}
-}
-
 // FollowTeam yields the events after since or, for nil, after the last one, and an empty batch every heartbeatInterval.
 func (s *Service) FollowTeam(
 	ctx context.Context, actor Actor, teamID string, since *int64,
@@ -55,8 +28,8 @@ func (s *Service) FollowTeam(
 		if actor.agent != nil {
 			actorID = actor.agent.ID
 		}
-		if err := s.streams.acquire(actorID); err != nil {
-			yield(model.EventBatch{}, err)
+		if !s.streams.acquire(actorID, maxStreamsOfActor) {
+			yield(model.EventBatch{}, ErrTooManyStreams)
 			return
 		}
 		defer s.streams.release(actorID)
