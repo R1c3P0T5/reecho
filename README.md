@@ -177,6 +177,7 @@ The editor has the flags, connection, findings and files of the challenge beside
 A picture from another server is a link.
 A picture or file that is pasted or dropped on the editor becomes a team file and is named in the text.
 It restores an earlier version by saving its text as a new one.
+The Writeups page of a competition lists its challenges, those with writing left to do first, and downloads the writeups as a zip.
 `GET /api/v1/challenges/{challenge}/writeup` reads it, with version 0 before the first write.
 `PUT` on the same path writes the whole text, with the version that it is based on:
 
@@ -188,6 +189,10 @@ curl --cookie cookies.txt --request PUT --json '{"version": 0, "text": "How to s
 When there is a newer version, the answer is 409 and nothing changes.
 Earlier versions are kept, and `?version=N` reads one.
 `GET /api/v1/challenges/{challenge}/writeup/versions` lists who wrote each version and when, newest first, in pages with `before` and `limit`.
+
+`GET /api/v1/competitions/{competition}/writeups/archive` returns the zip, one at a time for each account.
+`category/challenge/README.md` in it holds each writeup, beside the team pictures that it shows.
+`writeups.md` joins the writeups of the solved challenges into one document, with their `#` headings below the names of the challenges.
 
 ### Challenge versions
 

@@ -26,6 +26,7 @@ import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
 import { WorkspaceFrame } from "@/components/workspace-frame"
 import { WriteupPage } from "@/components/writeup-page"
+import { Writeups } from "@/components/writeups"
 import {
   CompetitionsContext,
   useCompetitionsOfTeams,
@@ -147,6 +148,7 @@ function competitionRoutes(path: string) {
       <Route path={path} element={<BoardPages />}>
         <Route index element={<Board />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="writeups" element={<Writeups />} />
         <Route path="ctfd" element={<CTFdConnection />} />
         <Route path="ctfd/edit" element={<EditCTFd />} />
       </Route>

@@ -35,4 +35,17 @@ export const writeupEn = {
   notRestored:
     "A newer version was saved meanwhile, so nothing was restored. Read it, then restore again.",
   notCopied: "Could not copy. The text is selected below; copy it manually.",
+  list: {
+    title: "Writeups",
+    download: "Download zip",
+    filters: {
+      solved_missing: "Solved, not written",
+      clients_only: "By clients only",
+    },
+    statuses: {
+      missing: "Not written",
+      clients_only: "By clients only",
+      edited: "Edited by a member",
+    },
+  },
 }

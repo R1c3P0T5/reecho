@@ -1,6 +1,7 @@
 import {
   CableIcon,
   Columns3Icon,
+  FileTextIcon,
   InfoIcon,
   LayoutDashboardIcon,
   TrophyIcon,
@@ -50,6 +51,15 @@ export function CompetitionNavigation({ board, userId }: Props) {
                 label={text.dashboard.title}
                 render={
                   <NavLink to={competitionPath(competition, "dashboard")} />
+                }
+              />
+            </li>
+            <li>
+              <SidebarItem
+                Icon={FileTextIcon}
+                label={text.writeup.list.title}
+                render={
+                  <NavLink to={competitionPath(competition, "writeups")} />
                 }
               />
             </li>
