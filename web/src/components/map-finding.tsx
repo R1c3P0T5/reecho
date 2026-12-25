@@ -25,7 +25,7 @@ type Props = MapFindingDetails & { level: MapLevel }
 /** A finding on the map, which leads to its text in the list. */
 export function MapFinding({ level, ...details }: Props) {
   const text = useText()
-  const { search, hash, state } = useLocation()
+  const { search, state } = useLocation()
   const { finding, claims } = details
   const { number, title, status } = finding
   const isClosed = status === "closed"
@@ -48,7 +48,6 @@ export function MapFinding({ level, ...details }: Props) {
     className: cn(
       "flex size-full overflow-hidden rounded-md border border-input outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
       isClosed && "border-dashed text-muted-foreground",
-      hash === `#${number}` && "border-foreground ring-1 ring-foreground",
       level === "card" && "flex-col px-2 py-1.5",
       level === "line" && "items-center gap-1 px-1.5",
       level !== "number" && "bg-background",

@@ -4,7 +4,6 @@ import type { FullChallenge } from "@/api"
 import { changesChallenge } from "@/board-events"
 import { categoriesOf } from "@/categories"
 import { acceptsWork } from "@/claims"
-import { Activity } from "@/components/activity"
 import { AttachmentSection } from "@/components/attachment-section"
 import { ChallengeActions } from "@/components/challenge-actions"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
@@ -12,14 +11,12 @@ import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { ChallengeHints } from "@/components/challenge-hints"
 import { ChallengeProgress } from "@/components/challenge-progress"
+import { ChallengeTabs } from "@/components/challenge-tabs"
 import { ChallengeVersions } from "@/components/challenge-versions"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
 import { CurrentWork } from "@/components/current-work"
-import { Discussion } from "@/components/discussion"
 import { EditChallenge } from "@/components/edit-challenge"
-import { FindingControls } from "@/components/finding-controls"
-import { Findings } from "@/components/findings"
 import { FlagControls } from "@/components/flag-controls"
 import { Flags } from "@/components/flags"
 import { OrganizerText } from "@/components/organizer-text"
@@ -27,7 +24,6 @@ import { PageContent } from "@/components/page-content"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { UnseenUpdate } from "@/components/unseen-update"
 import { UploadLeaveQuestion } from "@/components/upload-leave-question"
-import { WriteupSection } from "@/components/writeup-section"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import {
   useVersionList,
@@ -166,35 +162,16 @@ export function ChallengeContent({ challenge, control }: Props) {
                     competition={competition}
                     challenge={challenge}
                   />
-                  <FindingControls
-                    challenge={challenge}
-                    onComment={control.comment}
-                    onEdit={control.editFinding}
-                    onJudge={control.judgeFinding}
-                    onUndo={(...verdict) =>
-                      reportLate(control.undoVerdict(...verdict))
-                    }
-                  >
-                    <Findings
-                      findings={challenge.findings}
-                      onAdd={control.addFinding}
-                    />
-                  </FindingControls>
+                  <ChallengeTabs challenge={challenge} control={control} />
                 </div>
                 <aside className="flex min-w-0 flex-col gap-8">
                   {isWide && currentWork}
                   {isWide && flags}
-                  <Discussion
-                    challenge={challenge}
-                    onComment={control.comment}
-                  />
                   <AttachmentSection
                     challenge={challenge}
                     source="team"
                     onUploaded={control.refresh}
                   />
-                  <WriteupSection challenge={challenge} />
-                  <Activity challenge={challenge} />
                 </aside>
               </div>
             </FlagControls>

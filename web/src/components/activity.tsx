@@ -1,9 +1,8 @@
-import { useState } from "react"
+import { useId, useState } from "react"
 
 import type { FullChallenge } from "@/api"
 import { ChallengeEventItem } from "@/components/challenge-event-item"
 import { FailureMessage } from "@/components/failure-message"
-import { TitledSection } from "@/components/titled-section"
 import { Button } from "@/components/ui/button"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useChallengeEvents } from "@/hooks/use-challenge-events"
@@ -18,16 +17,20 @@ export function Activity({ challenge }: { challenge: FullChallenge }) {
   const text = useText()
   const { loaded, retry, loadOlder, pending, failure } =
     useChallengeEvents(challenge)
+  const headingId = useId()
   const [showsAll, setShowsAll] = useState(false)
   /** The event to go on reading from, because the button moves away. */
   const [firstOlder, setFirstOlder] = useState<number>()
 
   return (
-    <TitledSection title={text.activity}>
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="sr-only">
+        {text.activity}
+      </h2>
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {({ events, more }) => (
           <>
-            <ol className="pt-1">
+            <ol>
               {(showsAll ? events : events.slice(0, shownAtFirst)).map(
                 (event) => (
                   <ChallengeEventItem
@@ -57,6 +60,6 @@ export function Activity({ challenge }: { challenge: FullChallenge }) {
           </>
         )}
       </WhenLoaded>
-    </TitledSection>
+    </section>
   )
 }

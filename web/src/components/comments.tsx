@@ -4,6 +4,8 @@ import type { Comment } from "@/api"
 import { Byline } from "@/components/byline"
 import { Markdown } from "@/components/markdown"
 import { Button } from "@/components/ui/button"
+import { commentElementId } from "@/findings"
+import { useLinkedComment } from "@/hooks/use-linked-comment"
 import { useText } from "@/i18n/language"
 
 const shownAtFirst = 3
@@ -28,6 +30,9 @@ export function Comments({ comments, headingsBelow, commentToFocus }: Props) {
   )
   /** The first comment, once someone asked for the earlier ones. */
   const [revealed, setRevealed] = useState<string>()
+  // A link can name one of the earlier ones.
+  const isLinked = useLinkedComment(comments)
+  if (isLinked && hidden > 0) setHidden(0)
   return (
     <>
       {hidden > 0 && (
@@ -46,6 +51,7 @@ export function Comments({ comments, headingsBelow, commentToFocus }: Props) {
         {comments.slice(hidden).map(({ id, text, actor, at }) => (
           <li
             key={id}
+            id={commentElementId(id)}
             ref={id === commentToFocus || id === revealed ? focus : undefined}
             tabIndex={-1}
             className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
