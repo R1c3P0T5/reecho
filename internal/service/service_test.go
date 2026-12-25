@@ -12,6 +12,7 @@ import (
 
 	"github.com/alexedwards/argon2id"
 
+	"github.com/R1c3P0T5/reecho/internal/databasetest"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
@@ -23,6 +24,7 @@ var cheapPasswordHash = &argon2id.Params{Memory: 8, Iterations: 1, Parallelism: 
 
 func openService(t *testing.T, path string) *Service {
 	t.Helper()
+	databasetest.Create(t, path)
 	s, err := Open(t.Context(), Config{
 		DatabasePath:  path,
 		AttachmentDir: filepath.Join(filepath.Dir(path), "attachments"),

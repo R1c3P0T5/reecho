@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/R1c3P0T5/reecho/internal/databasetest"
 	"github.com/R1c3P0T5/reecho/internal/datadir"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/service"
@@ -29,6 +30,7 @@ func startServer(t *testing.T) *server {
 	if err := os.Mkdir(dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
+	databasetest.Create(t, datadir.Database(dir))
 	s, err := service.Open(t.Context(), service.Config{
 		DatabasePath: datadir.Database(dir), AttachmentDir: datadir.Attachments(dir),
 	})

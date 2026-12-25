@@ -12,6 +12,7 @@ import (
 
 	"github.com/alexedwards/argon2id"
 
+	"github.com/R1c3P0T5/reecho/internal/databasetest"
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
@@ -35,6 +36,7 @@ func newService(t *testing.T) *service.Service {
 
 func newServiceIn(t *testing.T, directory string) *service.Service {
 	t.Helper()
+	databasetest.Create(t, filepath.Join(directory, "reecho.db"))
 	s, err := service.Open(t.Context(), service.Config{
 		DatabasePath:  filepath.Join(directory, "reecho.db"),
 		KeyPath:       filepath.Join(directory, "server.key"),
