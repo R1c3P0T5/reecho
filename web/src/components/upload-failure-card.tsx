@@ -1,33 +1,32 @@
 import { Link } from "react-router"
 
 import { FileName } from "@/components/file-name"
-import { Notice } from "@/components/notice"
+import { NoticeCard, type NoticeProps } from "@/components/notice-card"
 import { UntrustedText } from "@/components/untrusted-text"
-import { useUploads } from "@/hooks/use-uploads"
 import { describeUploadFailure } from "@/i18n/describe-upload-failure"
 import { useText } from "@/i18n/language"
-import { noticeUploads } from "@/uploads"
+import { noticeUploads, type Upload } from "@/uploads"
+
+type Props = Pick<NoticeProps, "role" | "elementToFocus"> & {
+  uploads: Upload[]
+}
 
 /** Tells of the uploads that failed where the user could not see it. */
-export function UploadFailureNotice() {
+export function UploadFailureCard({ uploads, ...notice }: Props) {
   const text = useText()
-  const failed = useUploads().filter((upload) => upload.unnoticed)
-  if (failed.length === 0) return null
   return (
-    <Notice
-      role="alert"
-      // Without it the focus would be lost with the notice.
-      elementToFocus={() => document.querySelector<HTMLElement>("main h1")}
+    <NoticeCard
+      {...notice}
       onDismiss={() => {
-        const told = new Set(failed.map(({ id }) => id))
+        const told = new Set(uploads.map(({ id }) => id))
         noticeUploads((upload) => told.has(upload.id))
       }}
     >
       <p className="font-medium">
-        {text.attachments.notUploaded(failed.length)}
+        {text.attachments.notUploaded(uploads.length)}
       </p>
       <ul className="mt-1 flex max-h-48 flex-col gap-2 overflow-y-auto">
-        {failed.map(({ id, file, challenge, failure }) => (
+        {uploads.map(({ id, file, challenge, failure }) => (
           <li key={id}>
             <p>
               <FileName>{file.name}</FileName>
@@ -44,6 +43,6 @@ export function UploadFailureNotice() {
           </li>
         ))}
       </ul>
-    </Notice>
+    </NoticeCard>
   )
 }
