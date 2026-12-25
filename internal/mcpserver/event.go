@@ -17,7 +17,7 @@ import (
 const eventsPerPage = 100
 
 type getUpdatesInput struct {
-	Since     int64  `json:"since" jsonschema:"The cursor of the last result with the same challenge, or without one"`
+	Since     int64  `json:"since" jsonschema:"The cursor of the last result with the same challenge, or without one. At first that of list_challenges, or of get_challenge for one challenge"`
 	Challenge string `json:"challenge,omitempty" jsonschema:"Return only the events of the challenge with this ID"`
 }
 

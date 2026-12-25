@@ -64,6 +64,7 @@ func (t tools) addCompetitions(server *mcp.Server) {
 		Name: "list_challenges",
 		Description: "List the challenges of a competition with their state, active claims, findings count and last finding that is not closed. " +
 			"Use it to choose what to work on: prefer a challenge that nobody has claimed. " +
+			"A long list has solved and closed challenges too: give state or category to shorten it. " +
 			"Give the cursor to get_updates as since.",
 		Annotations: reads,
 	}, t.listChallenges)
