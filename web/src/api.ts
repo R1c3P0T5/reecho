@@ -205,6 +205,8 @@ export type TeamEvent = {
     from?: Role | null
     to?: Role | null
     change?: string
+    /** The software of a connected platform. */
+    kind?: "ctfd"
     /** The name of a CTFd account. */
     account?: string
     /** The ID of the owner of a revoked token. */
@@ -803,6 +805,8 @@ export type CTFdSourceInput = {
 
 /** The connection as the server shows it, without the credential. */
 export type CTFdSource = Omit<CTFdSourceInput, "credential"> & {
+  /** The software of the platform. */
+  kind: "ctfd"
   /** The name of the account on CTFd. */
   account: string
   /** Counts the challenges that CTFd shows as opened by the account. */

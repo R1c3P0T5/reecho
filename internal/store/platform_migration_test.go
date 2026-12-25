@@ -124,7 +124,7 @@ INSERT INTO notifications (user_id, number, team_id, seq, replace_key, read_at)
 			{"competition0", "31", "Night Owl", "team00000000", "user00000001", int64(1)},
 		},
 		`SELECT seq, type, user_id, system, challenge_id, data, at FROM events ORDER BY seq`: {
-			{int64(1), "platform_connection_changed", "user00000000", nil, nil, `{"change":"set"}`, int64(1)},
+			{int64(1), "platform_connection_changed", "user00000000", nil, nil, `{"change":"set","kind":"ctfd"}`, int64(1)},
 			{int64(2), "platform_sync_requested", "user00000000", nil, nil, `{}`, int64(2)},
 			{int64(3), "platform_account_changed", "user00000000", nil, nil, `{"account":"Night Owl"}`, int64(3)},
 			{int64(4), "challenge_linked", nil, "sync", "challenge000", `{"external_id":"10"}`, int64(4)},

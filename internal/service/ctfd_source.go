@@ -145,7 +145,7 @@ func (s *Service) SetCTFdSource(
 	}
 
 	source = model.PlatformConnection{
-		CompetitionID: competitionID, URL: input.URL, CredentialKind: input.CredentialKind,
+		CompetitionID: competitionID, Kind: model.PlatformCTFd, URL: input.URL, CredentialKind: input.CredentialKind,
 		Account: cleanLine(account, maxCTFdAccountCharacters), IntervalMinutes: input.IntervalMinutes,
 		NextSyncAt: new(s.store.Now()),
 	}
@@ -182,7 +182,7 @@ func (s *Service) saveCTFdSource(
 			return err
 		}
 		err = recordCTFdSource(tx, actor, competition, model.EventData{
-			"change": change, "url": source.URL, "credential_kind": source.CredentialKind, "account": source.Account,
+			"change": change, "kind": source.Kind, "url": source.URL, "credential_kind": source.CredentialKind, "account": source.Account,
 			"interval_minutes": source.IntervalMinutes,
 		})
 		if err != nil {
@@ -211,7 +211,7 @@ func (s *Service) DeleteCTFdSource(ctx context.Context, actor Actor, competition
 		if err := tx.DeleteCTFdSource(competitionID); err != nil {
 			return err
 		}
-		return recordCTFdSource(tx, actor, competition, model.EventData{"change": "removed", "url": source.URL})
+		return recordCTFdSource(tx, actor, competition, model.EventData{"change": "removed", "kind": source.Kind, "url": source.URL})
 	})
 }
 

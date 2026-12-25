@@ -112,6 +112,7 @@ SELECT team_id, seq,
         WHEN type = 'challenge_updated' AND data -> '$.changed.missing_on_ctfd' IS NOT NULL THEN
             json_remove(json_set(data, '$.changed.missing_on_platform', data -> '$.changed.missing_on_ctfd'),
                 '$.changed.missing_on_ctfd')
+        WHEN type = 'ctfd_source_changed' THEN json_set(data, '$.kind', 'ctfd')
         ELSE data
     END,
     at
