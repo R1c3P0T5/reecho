@@ -15,6 +15,8 @@ export const challengeVersionsEn = {
   nowStored: "Now available",
   notStored: "Not downloaded yet",
   hintCost: "Cost",
+  /** On a finding that is older than the changes. */
+  writtenBefore: (fields: string) => `Changed since written: ${fields}`,
   /** The fields as parts of a sentence. */
   fields: {
     name: "the name",
