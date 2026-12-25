@@ -46,9 +46,7 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
         canStart && (
           <PendingButton
             ref={startButton}
-            variant="outline"
             size="sm"
-            className="border-input"
             icon={PlayIcon}
             label={text.startWork}
             pendingLabel={text.startingWork}
