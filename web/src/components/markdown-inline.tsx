@@ -9,11 +9,25 @@ import { inOrder } from "@/in-order"
 import { visibleLines } from "@/visible-text"
 import { webAddress } from "@/web-address"
 
+const characterReference = /&(?:#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]*);/gi
+
+function parseReferences(references: string[]) {
+  const page = new DOMParser().parseFromString(
+    references.map((reference) => `<b>${reference}</b>`).join(""),
+    "text/html"
+  )
+  return [...page.body.children].map((element) => element.textContent)
+}
+
+/** Parses all references at once, because a page for each takes seconds in a long address. */
 function decodeCharacterReferences(text: string) {
-  return text.replace(
-    /&(?:#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]*);/gi,
-    (reference) =>
-      new DOMParser().parseFromString(reference, "text/html").body.textContent
+  const references = (text.match(characterReference) ?? []).filter(
+    (reference) => reference !== "&amp;"
+  )
+  const decoded = references.length > 0 ? parseReferences(references) : []
+  let next = 0
+  return text.replace(characterReference, (reference) =>
+    reference === "&amp;" ? "&" : decoded[next++]
   )
 }
 
