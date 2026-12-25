@@ -1,11 +1,11 @@
 import { useId } from "react"
 
-import type { Hint } from "@/api"
+import type { FullChallenge } from "@/api"
 import { OrganizerText } from "@/components/organizer-text"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
-export function ChallengeHints({ hints }: { hints: Hint[] }) {
+export function ChallengeHints({ challenge }: { challenge: FullChallenge }) {
   const text = useText().challengeHints
   const headingId = useId()
   return (
@@ -14,7 +14,7 @@ export function ChallengeHints({ hints }: { hints: Hint[] }) {
         {text.title}
       </h2>
       <ul className="divide-y border-y">
-        {hints.map(({ id, title, cost, content }, index) => (
+        {challenge.hints.map(({ id, title, cost, content }, index) => (
           <li key={id} className="flex flex-col gap-1 py-2">
             <div className="wrap-anywhere flex flex-wrap items-baseline gap-x-4">
               <h3 className="font-medium">
@@ -31,7 +31,11 @@ export function ChallengeHints({ hints }: { hints: Hint[] }) {
             {content === null ? (
               <p className="text-muted-foreground">{text.notUnlocked}</p>
             ) : (
-              <OrganizerText name={text.numbered(index + 1)} headingsBelow={3}>
+              <OrganizerText
+                challenge={challenge}
+                name={text.numbered(index + 1)}
+                headingsBelow={3}
+              >
                 {content}
               </OrganizerText>
             )}

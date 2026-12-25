@@ -1,14 +1,15 @@
 import type { Token, Tokens } from "marked"
+import type { ReactNode } from "react"
 
 import { LinkedText } from "@/components/linked-text"
-import { OutsideLink } from "@/components/outside-link"
+import { StoredFileLink } from "@/components/stored-file-link"
 import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
+import { type LinkTarget, useLinkTarget } from "@/hooks/use-link-target"
 import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
 import type { TextToken } from "@/some-token"
 import { visibleLines } from "@/visible-text"
-import { webAddress } from "@/web-address"
 
 const characterReference = /&(?:#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]*);/gi
 
@@ -33,33 +34,44 @@ function decodeCharacterReferences(text: string) {
 }
 
 function Link({ link }: { link: Tokens.Link }) {
-  const url = webAddress(
+  const target = useLinkTarget(
     link.autolink ? link.href : decodeCharacterReferences(link.href)
   )
   const content = link.autolink ? (
     visibleLines(link.text)
   ) : (
-    <MarkdownInline tokens={link.tokens} inLink={url !== null} />
+    <MarkdownInline tokens={link.tokens} inLink={target !== null} />
   )
-  if (!url) return content
+  if (!target) return content
   return (
-    <WebLink url={url} text={link.text}>
+    <TargetLink target={target} text={link.text}>
       {content}
+    </TargetLink>
+  )
+}
+
+type TargetLinkProps = { target: LinkTarget; text: string; children: ReactNode }
+
+function TargetLink({ target, text, children }: TargetLinkProps) {
+  return target instanceof URL ? (
+    <WebLink url={target} text={text}>
+      {children}
     </WebLink>
+  ) : (
+    <StoredFileLink file={target} text={text}>
+      {children}
+    </StoredFileLink>
   )
 }
 
 /** Loading the image would tell its server who reads the text. */
 function ImageLink({ image }: { image: Tokens.Image }) {
-  const url = webAddress(decodeCharacterReferences(image.href))
-  if (!url) return <ImageName image={image} />
+  const target = useLinkTarget(decodeCharacterReferences(image.href))
+  if (!target) return <ImageName image={image} />
   return (
-    <>
-      <OutsideLink url={url}>
-        <ImageName image={image} />
-      </OutsideLink>
-      <span className="text-muted-foreground"> ({url.host})</span>
-    </>
+    <TargetLink target={target} text="">
+      <ImageName image={image} />
+    </TargetLink>
   )
 }
 
