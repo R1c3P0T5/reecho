@@ -1,10 +1,7 @@
-import { cn } from "cn"
-import { Link } from "react-router"
-
 import type { FullChallenge } from "@/api"
+import { ButtonLink } from "@/components/button-link"
 import { Byline } from "@/components/byline"
 import { TitledSection } from "@/components/titled-section"
-import { buttonVariants } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
 import { writeupPath } from "@/writeup-path"
 
@@ -16,16 +13,13 @@ export function WriteupSection({ challenge }: { challenge: FullChallenge }) {
     <TitledSection
       title={text.title}
       action={
-        <Link
+        <ButtonLink
           to={writeupPath(challenge.id)}
           state={writeup ? undefined : { isWriting: true }}
-          className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "border-input max-md:min-h-10"
-          )}
+          size="sm"
         >
           {writeup ? text.read : text.write}
-        </Link>
+        </ButtonLink>
       }
     >
       {writeup ? (
