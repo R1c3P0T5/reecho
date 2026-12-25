@@ -17,7 +17,7 @@ const updateWriteupDescription = `Write the writeup of a challenge, so that some
 Use the language of the findings and these level 2 headings, without those that have nothing to say:
 - Summary: the weakness and how it gives the flag, in two or three sentences.
 - Analysis: what in the challenge shows the weakness, with the code, bytes or request that matter, and why each step follows.
-- Solution: the steps in order, with the commands or the whole script as you ran them and the versions they need. Upload a script of more than 150 lines as list_attachments tells, name the file and show the parts that matter.
+- Solution: the steps in order, with the commands or the whole script as you ran them and the versions they need. Upload a script of more than 150 lines as list_attachments tells, name the file and show the parts that matter. Upload a picture that shows what text cannot, and put it in with ![What it shows](heap.png), the name of the file.
 - Result: how to run it, its real output, how often it works if not always, and the flag.
 Tell the solution, not the history. Name a dead end only when a reader would try it too. Write only what you ran or read. Where you did not check a step, or someone else did it, say so and never fill the gap with a guess. Leave out finding numbers and paths of your machine: a reader has neither.
 text replaces the whole writeup, so read every page with get_writeup first and keep what others wrote. Give the version that you read. When there is a newer one, nothing changes and the result shows its first page.`
