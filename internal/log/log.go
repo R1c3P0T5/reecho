@@ -45,10 +45,16 @@ func OK(tag, format string, args ...any) { write(ok, tag, format, args...) }
 func Info(tag, format string, args ...any) { write(info, tag, format, args...) }
 
 // Warn reports a degraded run that still works.
-func Warn(tag, format string, args ...any) { write(warning, tag, format, args...) }
+func Warn(tag, format string, args ...any) {
+	keep(warning, tag, format, args)
+	write(warning, tag, format, args...)
+}
 
 // Error reports a failure.
-func Error(tag, format string, args ...any) { write(failure, tag, format, args...) }
+func Error(tag, format string, args ...any) {
+	keep(failure, tag, format, args)
+	write(failure, tag, format, args...)
+}
 
 func write(m mark, tag, format string, args ...any) {
 	timestamp, symbol := time.Now().Format("2006-01-02T15:04:05.000-07:00"), m.symbol

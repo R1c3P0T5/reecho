@@ -255,7 +255,8 @@ func (s *Service) readCTFd(
 	case ctx.Err() != nil:
 		return ctfd.Snapshot{}, nil, ctx.Err()
 	case isFailure:
-		log.Warn("ctfd", "sync of competition %s failed, %v", source.CompetitionID, failure)
+		log.Warn("ctfd", "sync of competition %s failed with %s, %v",
+			source.CompetitionID, log.Public(failure.Reason), failure)
 		return ctfd.Snapshot{}, &failedRead{model.CTFdFailureReason(failure.Reason), failure.RetryAfter}, nil
 	case errors.Is(err, context.DeadlineExceeded):
 		log.Warn("ctfd", "sync of competition %s took longer than %s", source.CompetitionID, ctfdSyncTimeout)
