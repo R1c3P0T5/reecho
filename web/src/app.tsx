@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router"
 import type { User } from "@/api"
 import { BoardPage } from "@/components/board-page"
 import { ChallengePage } from "@/components/challenge-page"
+import { CompetitionInformationPage } from "@/components/competition-information-page"
 import { Competitions } from "@/components/competitions"
 import { InvitePage } from "@/components/invite-page"
 import { Login } from "@/components/login"
@@ -55,6 +56,10 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           <Route
             path="competitions/:competition"
             element={<BoardPage user={user} onLeave={leave} />}
+          />
+          <Route
+            path="competitions/:competition/information"
+            element={<CompetitionInformationPage user={user} onLeave={leave} />}
           />
           <Route
             path="challenges/:challenge"

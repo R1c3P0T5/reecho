@@ -79,6 +79,21 @@ export type CompetitionDetails = {
   ends_at: string | null
 }
 
+export type CompetitionFormat = "" | "jeopardy" | "attack_defense" | "other"
+export type CompetitionLink = { label: string; url: string }
+
+/** Everything about a competition that members can edit. Empty text and null stand for unknown. */
+export type CompetitionInformation = CompetitionDetails & {
+  format: CompetitionFormat
+  website: string
+  ctftime_url: string
+  weight: number | null
+  flag_format: string
+  team_size: number | null
+  links: CompetitionLink[]
+  description: string
+}
+
 /** Solved and total count challenges. */
 export type Competition = CompetitionDetails & {
   id: string
@@ -87,6 +102,9 @@ export type Competition = CompetitionDetails & {
   total: number
   version: number
 }
+
+/** The lists leave out what only the page of the competition shows. */
+export type FullCompetition = Competition & CompetitionInformation
 
 /** Something that happened to an account. */
 export type SystemEvent = {
@@ -503,6 +521,9 @@ export const getTeamEvents = (id: string, since: number) =>
 
 export const getCompetitions = (teamId: string) =>
   requestJson<Competition[]>("GET", `/teams/${teamId}/competitions`)
+
+export const getCompetition = (id: string) =>
+  requestJson<FullCompetition>("GET", `/competitions/${id}`)
 
 export const createCompetition = (
   teamId: string,
