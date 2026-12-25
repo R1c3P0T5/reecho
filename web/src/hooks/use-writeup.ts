@@ -5,9 +5,11 @@ import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 
+const getCurrent = (challengeId: string) => getWriteup(challengeId)
+
 /** The writeup of a challenge, which follows the saves of others. */
 export function useWriteup(challengeId: string, teamId: string) {
-  const control = useLoaded(getWriteup, challengeId)
+  const control = useLoaded(getCurrent, challengeId)
   const { refresh, change } = control
   useMatchingTeamEvents(
     teamId,

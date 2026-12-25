@@ -17,5 +17,12 @@ export const writeupZhTW: typeof writeupEn = {
     invalid_writeup: `Writeup 需要有可閱讀的內容，且最多 ${maxWriteupBytes / 1024} KiB。`,
   },
   copy: "複製 Markdown",
+  versions: "版本紀錄",
+  versionOf: (version, latest) =>
+    `第 ${version} 版，共 ${latest} 版。這不是目前的版本`,
+  current: "目前版本",
+  restore: "還原此版本",
+  restoring: "還原中…",
+  notRestored: "期間出現了新版本，因此沒有還原。看過新版本後再還原。",
   notCopied: "無法複製。原文已在下方選取，請手動複製。",
 }

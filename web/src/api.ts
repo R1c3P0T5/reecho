@@ -375,6 +375,9 @@ export const maxWriteupBytes = 64 * 1024
 
 export type WriteupVersion = { version: number; actor: Actor; at: string }
 
+/** Newest first. */
+export type WriteupVersionPage = { versions: WriteupVersion[]; more: boolean }
+
 export type WriteupDetails = Pick<Writeup, "text">
 
 /** Before the first write, the version is 0, the text is empty, and it has no actor or time. */
@@ -874,8 +877,19 @@ export const moveChallenge = (
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`
 
-export const getWriteup = (challengeId: string) =>
-  requestJson<Writeup>("GET", `/challenges/${challengeId}/writeup`)
+/** Gives the current writeup, or what an earlier `version` of it was. */
+export const getWriteup = (challengeId: string, version?: number) =>
+  requestJson<Writeup>(
+    "GET",
+    `/challenges/${challengeId}/writeup${version ? `?version=${version}` : ""}`
+  )
+
+/** Gives the newest versions, or those before the version `before`. */
+export const getWriteupVersions = (challengeId: string, before?: number) =>
+  requestJson<WriteupVersionPage>(
+    "GET",
+    `/challenges/${challengeId}/writeup/versions${before ? `?before=${before}` : ""}`
+  )
 
 /** Fails when the writeup has a newer version than `version`. */
 export const saveWriteup = (
