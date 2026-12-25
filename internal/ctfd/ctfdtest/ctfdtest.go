@@ -41,6 +41,14 @@ type Challenge struct {
 	Hints     []Hint
 }
 
+// Solve is who CTFd says submitted the accepted flag of a challenge.
+type Solve struct {
+	ChallengeID int64
+	UserID      int64
+	User        string
+	At          time.Time
+}
+
 type Hint struct {
 	ID       int64
 	Title    string
@@ -55,6 +63,8 @@ type Server struct {
 	mu         sync.Mutex
 	challenges []Challenge
 	teamless   bool
+	userMode   bool
+	solves     []Solve
 	hasEnded   bool
 	pageSize   int
 	override   func(http.ResponseWriter, *http.Request) bool
@@ -88,6 +98,20 @@ func (s *Server) End() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.hasEnded = true
+}
+
+// SetSolves sets what CTFd lists as the solves of the own team, or of the account in user mode.
+func (s *Server) SetSolves(solves ...Solve) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.solves = solves
+}
+
+// UseUserMode makes CTFd count solves for each account, and have no teams.
+func (s *Server) UseUserMode() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.userMode = true
 }
 
 // SetFile makes the content of a file differ from its path.
@@ -180,11 +204,15 @@ func (s *Server) answer(w http.ResponseWriter, r *http.Request) (file http.Handl
 		refuse(w, http.StatusForbidden)
 	case path == "/users/me":
 		account := map[string]any{"id": 7, "name": AccountName, "team_id": 3, "score": 0}
-		if s.teamless {
+		if s.teamless || s.userMode {
 			account["team_id"] = nil
 		}
 		succeed(w, account, nil)
-	case s.teamless && (path == "/teams/me" || strings.HasPrefix(path, "/challenges")):
+	case path == "/teams/me/solves" && s.userMode:
+		refuse(w, http.StatusNotFound)
+	case path == "/teams/me/solves" && !s.teamless, path == "/users/me/solves":
+		s.listSolves(w)
+	case s.teamless && (strings.HasPrefix(path, "/teams/me") || strings.HasPrefix(path, "/challenges")):
 		refuse(w, http.StatusForbidden)
 	case path == "/challenges":
 		s.list(w, r)
@@ -194,6 +222,18 @@ func (s *Server) answer(w http.ResponseWriter, r *http.Request) (file http.Handl
 		refuse(w, http.StatusNotFound)
 	}
 	return nil
+}
+
+func (s *Server) listSolves(w http.ResponseWriter) {
+	listed := []map[string]any{}
+	for _, solve := range s.solves {
+		listed = append(listed, map[string]any{
+			"challenge_id": solve.ChallengeID, "type": "correct",
+			"user": map[string]any{"id": solve.UserID, "name": solve.User}, "team": nil,
+			"date": solve.At.UTC().Format(time.RFC3339),
+		})
+	}
+	succeed(w, listed, map[string]any{"count": len(listed)})
 }
 
 func (s *Server) lists(path string) bool {
