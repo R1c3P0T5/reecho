@@ -55,7 +55,7 @@ type lastFinding struct {
 
 func (t tools) addCompetitions(server *mcp.Server) {
 	addTool(t, server, mcp.Tool{
-		Name:        "list_competitions",
+		Name: "list_competitions",
 		Description: "List the competitions of the team. Use it first, to get the ID that list_challenges needs. " +
 			"flag_format tells what a flag of the competition looks like.",
 		Annotations: reads,
