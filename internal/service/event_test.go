@@ -168,6 +168,8 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 	}
 	must(s.DeleteChallenge(t.Context(), captain, challenge.ID))
 	must(s.DeleteCompetition(t.Context(), captain, competition.ID))
+	_, err = s.RestoreCompetition(t.Context(), captain, competition.ID)
+	must(err)
 	must(s.RemoveMember(t.Context(), captain, teamID, member.user.ID))
 
 	expiry := expiresAt.Format(time.RFC3339)
@@ -206,6 +208,7 @@ func TestEachChangeAddsItsEvent(t *testing.T) {
 		`token_revoked {"name":"Revoked","owner":"CAPTAIN","token":"REVOKED"}`,
 		`challenge_deleted {"name":"Papa pwn"}`,
 		`competition_changed {"change":"deleted","handle":"quals","name":"CTF"}`,
+		`competition_changed {"change":"restored","handle":"quals","name":"CTF"}`,
 		`member_changed {"from":"captain","name":"member","to":null,"user":"MEMBER"}`,
 		`token_revoked {"name":"Kept","owner":"MEMBER","token":"KEPT"}`,
 	}

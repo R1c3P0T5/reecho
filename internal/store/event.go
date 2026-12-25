@@ -47,11 +47,17 @@ func (t *Tx) LastSeq(teamID string) (seq int64, err error) {
 	return seq, err
 }
 
+// The events of a competition that is deleted or gone are not read, except the record of what happened to it
+// and to the API tokens of the team, which a revocation can add while the competition is deleted.
+const ofLiveCompetition = "AND (e.competition_id IS NULL " +
+	"OR e.type IN ('competition_changed', 'token_added', 'token_revoked') " +
+	"OR e.competition_id IN (SELECT id FROM competitions WHERE deleted_at IS NULL)) "
+
 // inScope takes the competition that limits the reader twice, or nil twice.
 const inScope = "AND (? IS NULL OR e.competition_id IS NULL OR e.competition_id = ?) "
 
 func (t *Tx) EventsAfter(teamID string, scope *string, seq int64, limit int) ([]model.Event, error) {
-	return list(t, scanEvent, selectEvents+"WHERE e.team_id = ? AND e.seq > ? "+inScope+"ORDER BY e.seq LIMIT ?",
+	return list(t, scanEvent, selectEvents+"WHERE e.team_id = ? AND e.seq > ? "+inScope+ofLiveCompetition+"ORDER BY e.seq LIMIT ?",
 		teamID, seq, scope, scope, limit)
 }
 
@@ -60,7 +66,7 @@ func (t *Tx) ChallengeEventsAfter(
 	teamID, challengeID string, scope *string, seq int64, limit int,
 ) ([]model.Event, error) {
 	return list(t, scanEvent, selectEvents+"WHERE +e.team_id = ? AND e.challenge_id = ? AND e.seq > ? "+inScope+
-		"ORDER BY e.seq LIMIT ?", teamID, challengeID, seq, scope, scope, limit)
+		ofLiveCompetition+"ORDER BY e.seq LIMIT ?", teamID, challengeID, seq, scope, scope, limit)
 }
 
 // isUnseen takes the challenge, the last seq that the client received, the client and the types as a JSON array.

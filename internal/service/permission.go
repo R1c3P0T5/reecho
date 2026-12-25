@@ -35,6 +35,7 @@ const (
 	manageInvites      action = "manage invites"
 	editCompetitions   action = "edit competitions"
 	deleteCompetition  action = "delete competition"
+	restoreCompetition action = "restore competition"
 	editChallenges     action = "edit challenges"
 	finishChallenge    action = "move a challenge into or out of solved and closed"
 	manageAssignees    action = "manage assignees"
@@ -97,6 +98,7 @@ var permissions = map[action]struct {
 	manageInvites:      {allowed: captains},
 	editCompetitions:   {allowed: members},
 	deleteCompetition:  {allowed: captains},
+	restoreCompetition: {allowed: captains},
 	editChallenges:     {allowed: members, clients: writingClient},
 	finishChallenge:    {allowed: members},
 	manageAssignees:    {allowed: members},
@@ -181,7 +183,11 @@ func roleInTeam(tx *store.Tx, actor Actor, teamID string) (model.Role, error) {
 
 // authorizeInCompetition is for an object of the competition, which an API token can leave out.
 func authorizeInCompetition(tx *store.Tx, actor Actor, act action, teamID, competitionID string) error {
-	if !actor.reaches(competitionID) {
+	live, err := tx.HasCompetition(competitionID)
+	if err != nil {
+		return err
+	}
+	if !live || !actor.reaches(competitionID) {
 		return authorize(actor, act, noRole)
 	}
 	return authorizeInTeam(tx, actor, act, teamID)

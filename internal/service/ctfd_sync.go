@@ -108,8 +108,12 @@ func (s *Service) syncCTFd(
 ) (*model.CTFdSyncResult, error) {
 	var source model.CTFdSource
 	var sealed []byte
+	var competition model.Competition
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
 		if source, err = tx.CTFdSource(competitionID); err != nil {
+			return err
+		}
+		if competition, err = tx.Competition(competitionID); err != nil {
 			return err
 		}
 		sealed, err = tx.SealedCTFdCredential(competitionID)
@@ -122,25 +126,28 @@ func (s *Service) syncCTFd(
 		return nil, err
 	}
 
+	// Reading CTFd stops with the competition. What follows checks the connection in its transaction.
+	lasting, stop := s.whileCompetitionLasts(ctx, competition.TeamID, competitionID)
+	defer stop()
 	from, failure := s.openCTFd(source, sealed)
 	var snapshot ctfd.Snapshot
 	if failure == nil {
-		if snapshot, failure, err = s.readCTFd(ctx, source, from); err != nil {
-			return nil, err
+		if snapshot, failure, err = s.readCTFd(lasting, source, from); err != nil {
+			return nil, goneAsNoSource(lasting, err)
 		}
 	}
-	downloads, err := s.downloadFiles(ctx, source, from, snapshot, now, policy)
+	downloads, err := s.downloadFiles(lasting, source, from, snapshot, now, policy)
 	if err != nil {
-		return nil, err
+		return nil, goneAsNoSource(lasting, err)
 	}
 	defer func() {
 		downloads.discard()
 		// Even content that got a version can have lost it since, and nobody removes it while the sync holds it.
 		s.removeUnusedContent(ctx, downloads.committed())
 	}()
-	pictures, err := s.downloadPictures(ctx, source, from, snapshot, now, policy, downloads.rateLimited)
+	pictures, err := s.downloadPictures(lasting, source, from, snapshot, now, policy, downloads.rateLimited)
 	if err != nil {
-		return nil, err
+		return nil, goneAsNoSource(lasting, err)
 	}
 	defer func() {
 		pictures.discard()
@@ -788,4 +795,11 @@ func unlockedHints(before, after []model.Hint) (ids []int64) {
 		}
 	}
 	return ids
+}
+
+func goneAsNoSource(lasting context.Context, err error) error {
+	if errors.Is(context.Cause(lasting), errCompetitionDeleted) {
+		return ErrCTFdSourceNotFound
+	}
+	return err
 }

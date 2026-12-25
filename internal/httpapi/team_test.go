@@ -24,8 +24,10 @@ var routesOutsideTeams = map[string]bool{
 	"PUT /me/name":     true,
 	"POST /teams":      true,
 	// TestDeletedTeamIsClosed covers these.
-	"GET /teams/deleted":                             true,
-	"POST /teams/{team}/restore":                     true,
+	"GET /teams/deleted":         true,
+	"POST /teams/{team}/restore": true,
+	// TestDeletedCompetitionIsClosed covers this one.
+	"POST /competitions/{competition}/restore":       true,
 	"POST /invites/lookup":                           true,
 	"POST /invites/accept":                           true,
 	"GET /system/log":                                true,
@@ -115,6 +117,7 @@ var teamRoutes = []struct {
 	{route: "GET /challenges/{challenge}/events"},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
+	{route: "GET /teams/{team}/deleted-competitions", captainOnly: true, noClients: true},
 	// Deletes what the routes above use.
 	{route: "DELETE /teams/{team}", captainOnly: true},
 }

@@ -105,7 +105,7 @@ func (v v1) writeupArchive(ctx context.Context, input *competitionInput) (*huma.
 		connection := http.NewResponseController(w)
 		deadline := &transferDeadline{set: connection.SetWriteDeadline, idle: downloadIdleTimeout}
 		defer deadline.limitOnStop(v.stopping)()
-		if err := archive.WriteZip(&pacedResponse{ResponseWriter: w, deadline: deadline}); err != nil {
+		if err := archive.WriteZip(r.Context(), &pacedResponse{ResponseWriter: w, deadline: deadline}); err != nil {
 			if r.Context().Err() == nil {
 				log.Error("httpapi", "write writeup archive of competition %s failed, %v", input.CompetitionID, err)
 			}

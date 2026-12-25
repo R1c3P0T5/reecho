@@ -119,18 +119,19 @@ func (s *Service) PurgeDeleted(ctx context.Context) {
 	}
 }
 
-// purgeDeleted removes each team in a transaction of its own, so that a failure does not keep the others.
+// purgeDeleted removes each one in a transaction of its own, so that a failure does not keep the others.
 func (s *Service) purgeDeleted(ctx context.Context) error {
-	var due []model.DeletedTeam
+	var teams []model.DeletedTeam
+	s.purgeDeletedCompetitions(ctx)
 	err := s.store.Read(ctx, func(tx *store.Tx) (err error) {
-		due, err = tx.TeamsDeletedBy(tx.Now().Add(-deletionRetention))
+		teams, err = tx.TeamsDeletedBy(tx.Now().Add(-deletionRetention))
 		return err
 	})
 	if err != nil {
 		return err
 	}
 	var failures []error
-	for _, deleted := range due {
+	for _, deleted := range teams {
 		if err := s.write(ctx, func(tx *store.Tx) error { return purgeTeam(tx, deleted.ID) }); err != nil {
 			failures = append(failures, fmt.Errorf("team %s, %w", deleted.ID, err))
 		}

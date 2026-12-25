@@ -141,6 +141,14 @@ A captain can delete a team in its settings, which ends all access to it at once
 For 30 days, those who were its captains can restore it on the start page.
 After that the server removes it with everything in it, files included.
 
+### Deleting a competition
+
+A captain can delete a competition, which ends all access to it at once, also for API tokens and CTFd syncs.
+For 30 days, any captain of the team can restore it on the competitions page.
+It gets another URL name when a new competition has taken its own.
+After that the server removes it with everything in it, files included.
+Until then its files count toward the storage limit of the team.
+
 ### Attachments
 
 A file belongs to a challenge, and comes from the organizers (`challenge`) or from the team (`team`, the default):

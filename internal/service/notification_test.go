@@ -277,7 +277,9 @@ func TestNotificationOfDeletedObjectSaysSo(t *testing.T) {
 	if err := s.DeleteCompetition(t.Context(), captain, competition.ID); err != nil {
 		t.Fatal(err)
 	}
-	expect("without the competition", nil, true)
+	if page := notificationsOf(t, s, member); len(page.Notifications) != 0 || page.Unread != 0 {
+		t.Errorf("the deleted competition still notifies %+v", page)
+	}
 }
 
 func TestReadingLeavesOtherNotificationsUnread(t *testing.T) {
