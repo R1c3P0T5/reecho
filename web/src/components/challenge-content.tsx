@@ -91,7 +91,7 @@ export function ChallengeContent({ challenge, control }: Props) {
                     <TeamFilesFold challenge={challenge}>
                       <TeamFiles
                         challenge={challenge}
-                        onUploaded={control.refresh}
+                        onChanged={control.refresh}
                       />
                     </TeamFilesFold>
                   </aside>

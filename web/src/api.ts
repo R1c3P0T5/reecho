@@ -443,6 +443,14 @@ export type Attachment = {
   ctfd_path: string | null
   /** Why the content that CTFd has now is not among the versions, or null. */
   not_stored_reason: NotStoredReason | null
+  /** Set while the file is deleted and can be restored. It then has no versions. */
+  deletion: {
+    by: { id: string; name: string }
+    at: string
+    purged_at: string
+    /** The user who uploaded every version, or null. */
+    uploader_id: string | null
+  } | null
 }
 
 export const maxWriteupBytes = 64 * 1024
@@ -688,6 +696,16 @@ export type ChallengeEvent = {
   | {
       type: "attachment_added"
       data: { attachment: string; name: string; version: number }
+    }
+  | { type: "attachment_restored"; data: { attachment: string; name: string } }
+  | {
+      type: "attachment_deleted"
+      data: {
+        attachment: string
+        name: string
+        size: number
+        versions: number
+      }
     }
 )
 
@@ -1263,6 +1281,13 @@ export const getChallengeVersions = (id: string, before?: number) =>
 
 export const getChallengeRevision = (id: string, version: number) =>
   requestJson<ChallengeRevision>("GET", `/challenges/${id}/versions/${version}`)
+
+/** Deletes a file of the team with all its versions, which can be restored. */
+export const deleteAttachment = (id: string) =>
+  requestDeletion(`/attachments/${id}`)
+
+export const restoreAttachment = (id: string) =>
+  requestJson<Attachment>("POST", `/attachments/${id}/restore`)
 
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`

@@ -52,6 +52,10 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   errors: {
     file_too_large: `檔案超過 ${fileLimit}。`,
     quota_exceeded: `儲存空間已滿：一個團隊的檔案合計最多 ${teamLimit}。`,
+    file_name_taken: "已有同名檔案。請先刪除該檔案，再還原。",
+    file_named_by_writeup:
+      "這道題目目前的 writeup 引用了這個檔案，請先從 writeup 移除。",
+    organizer_file_not_deletable: "主辦方的檔案無法刪除。",
     too_many_attachment_versions: `這道題目的檔案版本已達上限 ${maxAttachmentVersions} 個。`,
     too_many_uploads: `你的帳號已有 ${maxUploadsOfUser} 個上傳正在進行（其他分頁或 client）。請等其中一個完成再重試。`,
     invalid_attachment_name: `無法儲存這個檔名。請使用 1 到 ${maxAttachmentNameLength} 個字元，不含斜線、反斜線、換行或控制字元。`,
@@ -61,6 +65,15 @@ export const attachmentsZhTW: typeof attachmentsEn = {
     internal_server_error: "伺服器無法儲存檔案。請重試，或請管理員查看日誌。",
   },
   download: "下載",
+  deleteNamed: (name) => `刪除 ${name}`,
+  deletedFiles: {
+    title: "已刪除的檔案",
+    summary: (days) => `{actor} 刪除，${days} 天後永久刪除`,
+    deletedAt: "刪除時間",
+    purgedAt: "永久刪除時間",
+    restored: (name) => `「${name}」已經還原。`,
+    gone: (name) => `「${name}」已無法還原。`,
+  },
   downloadNamed: (name, version) => `下載 ${name} 第 ${version} 版`,
   versions: (count) => `${count} 個版本`,
   versionNumber: (version) => `第 ${version} 版`,

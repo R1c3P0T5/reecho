@@ -1,5 +1,5 @@
 import { ChevronDownIcon } from "lucide-react"
-import { useId, useState } from "react"
+import { type ReactNode, type Ref, useId, useState } from "react"
 
 import type { Attachment } from "@/api"
 import { DownloadLink } from "@/components/download-link"
@@ -13,10 +13,23 @@ import { useText } from "@/i18n/language"
 type Props = {
   attachment: Attachment
   syncReadsFiles: boolean
+  /** What else can be done with the file, before its download. */
+  action?: ReactNode
+  /** Why the action failed. */
+  notice?: ReactNode
+  id?: string
+  ref?: Ref<HTMLLIElement>
 }
 
 /** A file with its newest content here, and the earlier content on request. */
-export function AttachmentItem({ attachment, syncReadsFiles }: Props) {
+export function AttachmentItem({
+  attachment,
+  syncReadsFiles,
+  action,
+  notice,
+  id: rowId,
+  ref,
+}: Props) {
   const text = useText().attachments
   const earlierId = useId()
   const [showsEarlier, setShowsEarlier] = useState(false)
@@ -24,15 +37,24 @@ export function AttachmentItem({ attachment, syncReadsFiles }: Props) {
   const current = versions.at(-1)
 
   return (
-    <li className="flex flex-col gap-1 py-2">
+    <li
+      ref={ref}
+      id={rowId}
+      // Focused when the file is restored.
+      tabIndex={rowId ? -1 : undefined}
+      className="flex flex-col gap-1 rounded-sm py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <div className="flex items-start justify-between gap-2">
         <FileName>{name}</FileName>
         {current && (
-          <DownloadLink
-            attachmentId={id}
-            name={name}
-            version={current.version}
-          />
+          <div className="flex shrink-0 gap-1">
+            {action}
+            <DownloadLink
+              attachmentId={id}
+              name={name}
+              version={current.version}
+            />
+          </div>
         )}
       </div>
       {current && (
@@ -62,6 +84,7 @@ export function AttachmentItem({ attachment, syncReadsFiles }: Props) {
           syncReadsFiles={syncReadsFiles}
         />
       )}
+      {notice}
       {showsEarlier && (
         <EarlierVersions id={earlierId} attachment={attachment} />
       )}

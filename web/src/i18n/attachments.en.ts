@@ -69,6 +69,12 @@ export const attachmentsEn = {
   errors: {
     file_too_large: `The file is larger than ${fileLimit}.`,
     quota_exceeded: `No storage left: the files of a team can take ${teamLimit} together.`,
+    file_name_taken:
+      "A file with this name already exists. Delete that file first, then restore this one.",
+    file_named_by_writeup:
+      "The current writeup of this challenge refers to the file. Remove the reference first.",
+    organizer_file_not_deletable:
+      "A file from the organizers cannot be deleted.",
     too_many_attachment_versions: `This challenge holds as many file versions as it can, ${maxAttachmentVersions}.`,
     too_many_uploads: `Your account has ${maxUploadsOfUser} uploads in progress already, in other tabs or through clients. Try again when one ends.`,
     invalid_attachment_name: `Reecho cannot store this file name. Use 1 to ${maxAttachmentNameLength} characters, without slashes, backslashes, line breaks or control characters.`,
@@ -79,6 +85,16 @@ export const attachmentsEn = {
       "The server could not store the file. Try again, or ask its administrator to look at the log.",
   },
   download: "Download",
+  deleteNamed: (name: string) => `Delete ${name}`,
+  deletedFiles: {
+    title: "Deleted files",
+    summary: (days: number) =>
+      `Deleted by {actor}, permanently deleted in ${days === 1 ? "1 day" : `${days} days`}`,
+    deletedAt: "Deleted",
+    purgedAt: "Permanently deleted",
+    restored: (name: string) => `${name} has been restored.`,
+    gone: (name: string) => `${name} can no longer be restored.`,
+  },
   downloadNamed: (name: string, version: number) =>
     `Download ${name}, version ${version}`,
   versions: (count: number) => `${count} versions`,

@@ -93,6 +93,14 @@ export function describeTeamEvent(
         sentences: ["ctfdSyncRequested"],
         names: { ...names, competition: competitions.get(competition ?? "") },
       }
+    case "attachment_deleted":
+    case "attachment_restored":
+      return {
+        sentences: [
+          type === "attachment_deleted" ? "fileDeleted" : "fileRestored",
+        ],
+        names: { ...names, file: data.name },
+      }
     default:
       return { sentences: ["unknown"], names }
   }

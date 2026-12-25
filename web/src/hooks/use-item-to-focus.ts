@@ -10,9 +10,11 @@ type Kind =
   | "conflict"
   | "session"
   | "announcement"
+  | "file"
 
 export const itemId = (kind: Kind, id: string) => `${kind}-${id}`
 export const membersHeadingId = "members"
+export const teamFilesHeadingId = "team-files"
 export const invitesHeadingId = "invites"
 export const apiTokensHeadingId = "tokens"
 export const sessionsHeadingId = "sessions"
