@@ -120,7 +120,7 @@ A retried claim renews the first one.
 ### Connecting an MCP client
 
 `/mcp` serves the [Model Context Protocol](https://modelcontextprotocol.io/) over Streamable HTTP and accepts only the token of an agent.
-Most clients take this configuration:
+Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`) and Gemini CLI (`settings.json`) take this configuration:
 
 ```json
 {
@@ -133,6 +133,25 @@ Most clients take this configuration:
   }
 }
 ```
+
+`.vscode/mcp.json` of VS Code takes the same entry under `servers` instead of `mcpServers`.
+Claude Code can also add the server with one command:
+
+```sh
+claude mcp add --transport http reecho https://reecho.example.com/mcp --header "Authorization: Bearer TOKEN"
+```
+
+Codex takes it in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.reecho]
+url = "https://reecho.example.com/mcp"
+http_headers = { Authorization = "Bearer TOKEN" }
+```
+
+A file that holds the token is as private as the token, so keep it out of version control.
+The `claude` command also leaves the token in the shell history and, while it runs, in the process list.
+To avoid that, write `"Bearer ${REECHO_TOKEN}"` in `.mcp.json`, and Claude Code reads the token from that environment variable.
 
 The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, and move a challenge between `open`, `doing`, `stuck` and `review`.
 A write that is based on an old version returns the current content.
