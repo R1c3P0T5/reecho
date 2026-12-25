@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"fmt"
 	"io/fs"
 	"path/filepath"
 	"reflect"
@@ -168,6 +169,19 @@ INSERT INTO challenge_revision_files VALUES ('challenge000', 2, 'attachment00', 
 	}
 	if !reflect.DeepEqual(revisions, want) {
 		t.Errorf("the revisions have the files %v, want %v", revisions, want)
+	}
+}
+
+// The schema version counts the applied files, so a later file for a gap or a taken number can be skipped for ever.
+func TestMigrationNumbersHaveNoGap(t *testing.T) {
+	names, err := fs.Glob(migrations, "migrations/*.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, name := range names {
+		if want := fmt.Sprintf("migrations/%04d_", i+1); !strings.HasPrefix(name, want) {
+			t.Fatalf("%s is in the place of %s*.sql", name, want)
+		}
 	}
 }
 
