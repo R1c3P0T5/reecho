@@ -42,6 +42,7 @@ func nameOf(author model.Actor) string {
 }
 
 func TestInactiveTokenRefused(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -83,6 +84,7 @@ func TestInactiveTokenRefused(t *testing.T) {
 }
 
 func TestMemberManagesOnlyOwnClients(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -116,6 +118,7 @@ func TestMemberManagesOnlyOwnClients(t *testing.T) {
 }
 
 func TestClientLimitCountsActiveClientsOfMember(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
@@ -137,6 +140,7 @@ func TestClientLimitCountsActiveClientsOfMember(t *testing.T) {
 }
 
 func TestRemovalKeepsClientsOfOtherTeams(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
@@ -154,6 +158,7 @@ func TestRemovalKeepsClientsOfOtherTeams(t *testing.T) {
 }
 
 func TestClientCompetitionOfOtherTeamRefused(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
@@ -166,6 +171,7 @@ func TestClientCompetitionOfOtherTeamRefused(t *testing.T) {
 }
 
 func TestPasswordResetRevokesClients(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, captain, "others")
@@ -193,6 +199,7 @@ func TestPasswordResetRevokesClients(t *testing.T) {
 }
 
 func TestClientRefusedDuringRequiredPasswordChange(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
@@ -206,6 +213,7 @@ func TestClientRefusedDuringRequiredPasswordChange(t *testing.T) {
 }
 
 func TestRevocationEndsClaims(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
@@ -239,6 +247,7 @@ func TestRevocationEndsClaims(t *testing.T) {
 }
 
 func TestClientAndOwnerPermissionsOnObjects(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -325,6 +334,7 @@ func TestClientAndOwnerPermissionsOnObjects(t *testing.T) {
 }
 
 func TestChangesRecordClient(t *testing.T) {
+	t.Parallel()
 	const want = "owner / laptop"
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
@@ -392,6 +402,7 @@ func TestChangesRecordClient(t *testing.T) {
 }
 
 func TestClientLimitedToCompetition(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -444,6 +455,7 @@ func TestClientLimitedToCompetition(t *testing.T) {
 }
 
 func TestClientCannotFinishOrReopenChallenge(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)

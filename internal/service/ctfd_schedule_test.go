@@ -38,6 +38,7 @@ func (s syncedTeam) syncsAt(t *testing.T, at time.Time) bool {
 }
 
 func TestPeriodicSyncFollowsCompetitionTimes(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	now := time.Now()
 	at := func(minutes int) time.Time { return now.Add(time.Duration(minutes) * time.Minute) }
@@ -75,6 +76,7 @@ func TestPeriodicSyncFollowsCompetitionTimes(t *testing.T) {
 }
 
 func TestRepeatedFailuresBackOff(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	now := time.Now().Add(time.Minute)
 	at := func(minutes int) time.Time { return now.Add(time.Duration(minutes) * time.Minute) }
@@ -152,6 +154,7 @@ func TestPeriodicSyncStopsWithContext(t *testing.T) {
 }
 
 func TestRetryAfterIsBounded(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t)
 	wait := "7200"
 	s.ctfd.Override(func(w http.ResponseWriter, _ *http.Request) bool {
@@ -186,6 +189,7 @@ func (p panickingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 func TestInternalErrorPostponesSync(t *testing.T) {
+	t.Parallel()
 	// A panic while a challenge is read reaches the sync as an error, any other as a panic.
 	for _, path := range []string{"/api/v1/challenges/", "/api/v1/"} {
 		s := newSyncedTeam(t, baseChallenges()...)

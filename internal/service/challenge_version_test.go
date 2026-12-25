@@ -10,6 +10,7 @@ import (
 )
 
 func TestEarlierVersionKeepsItsContent(t *testing.T) {
+	t.Parallel()
 	const refusedPath = "/files/9f/other.txt"
 	remote := ctfdtest.Challenge{
 		ID: 1, Name: "RSA", Description: "Factor it.", Files: []string{handoutPath, refusedPath},

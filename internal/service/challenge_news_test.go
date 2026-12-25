@@ -7,6 +7,7 @@ import (
 )
 
 func TestChallengeNewsOfOtherTeamNotFound(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain, outsider := addUser(t, s, "captain"), addUser(t, s, "outsider")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -19,6 +20,7 @@ func TestChallengeNewsOfOtherTeamNotFound(t *testing.T) {
 }
 
 func TestPositionsForgottenOnRevocation(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -40,6 +42,7 @@ func TestPositionsForgottenOnRevocation(t *testing.T) {
 }
 
 func TestPositionsBounded(t *testing.T) {
+	t.Parallel()
 	var positions eventPositions
 	for i := range int64(maxPositionedChallenges + 5) {
 		positions.advance("busy", fmt.Sprint(i), 0, i+1)

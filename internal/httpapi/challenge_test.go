@@ -9,6 +9,7 @@ import (
 )
 
 func TestEditKeepsOrClearsPoints(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("PATCH /challenges/{challenge}")
 	for _, step := range []struct {
@@ -29,6 +30,7 @@ func TestEditKeepsOrClearsPoints(t *testing.T) {
 }
 
 func TestChallengeEditRefusesNull(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("PATCH /challenges/{challenge}")
 	for _, field := range []string{"name", "category", "description", "connection"} {
@@ -56,6 +58,7 @@ func (s teamServer) syncedChallenge(t *testing.T) string {
 }
 
 func TestManagedChallengeIsNotDeleted(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := "DELETE /challenges/" + s.syncedChallenge(t)
 	for _, refused := range []struct {

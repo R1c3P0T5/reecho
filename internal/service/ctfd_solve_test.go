@@ -39,6 +39,7 @@ func (s syncedTeam) accept(t *testing.T, actor Actor, challengeID, text string) 
 }
 
 func TestSolverIsAccountOfCTFd(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	at := time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC)
 	s.ctfd.SetSolves(ctfdtest.Solve{ChallengeID: 2, UserID: 31, User: "Second", At: at})
@@ -56,6 +57,7 @@ func TestSolverIsAccountOfCTFd(t *testing.T) {
 }
 
 func TestChosenMemberOfCTFdAccount(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	solve := ctfdtest.Solve{ChallengeID: 2, UserID: 31, User: "Night Owl", At: time.Unix(1_800_000_000, 0)}
 	s.ctfd.SetSolves(solve)
@@ -102,6 +104,7 @@ func TestChosenMemberOfCTFdAccount(t *testing.T) {
 }
 
 func TestSyncWithoutSolves(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	s.ctfd.Override(func(w http.ResponseWriter, r *http.Request) bool {
 		if r.URL.Path != "/api/v1/teams/me/solves" {
@@ -121,6 +124,7 @@ func TestSyncWithoutSolves(t *testing.T) {
 }
 
 func TestNoSolveOfAnotherCTFdStays(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	s.ctfd.SetSolves(ctfdtest.Solve{ChallengeID: 2, UserID: 31, User: "Night Owl", At: time.Unix(1_800_000_000, 0)})
 	s.sync(t)
@@ -144,6 +148,7 @@ func TestNoSolveOfAnotherCTFdStays(t *testing.T) {
 }
 
 func TestRenamesKeepMemberOfCTFdAccount(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	solve := ctfdtest.Solve{ChallengeID: 2, UserID: 31, User: "Night", At: time.Unix(1_800_000_000, 0)}
 	s.ctfd.SetSolves(solve)
@@ -172,6 +177,7 @@ func TestRenamesKeepMemberOfCTFdAccount(t *testing.T) {
 
 // CTFd leaves out some solves, which would keep the earlier name of an account for ever.
 func TestRenamedCTFdAccountIsOne(t *testing.T) {
+	t.Parallel()
 	challenges := baseChallenges()
 	challenges[2].Solved = true
 	s := newSyncedTeam(t, challenges...)
@@ -189,6 +195,7 @@ func TestRenamedCTFdAccountIsOne(t *testing.T) {
 }
 
 func TestLinkKeepsSolveOfCTFd(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	s.ctfd.SetSolves(ctfdtest.Solve{ChallengeID: 2, UserID: 31, User: "Night", At: time.Unix(1_800_000_000, 0)})
 	ours, _ := s.add(t, "warm-up"), s.add(t, "WARM-UP")

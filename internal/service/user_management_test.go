@@ -23,6 +23,7 @@ func newAdministrator(t *testing.T, s *Service) Actor {
 }
 
 func TestResetLinkExpiresAndIsReplaced(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	start := time.Now()
 	now := start
@@ -67,6 +68,7 @@ func TestResetLinkExpiresAndIsReplaced(t *testing.T) {
 }
 
 func TestAdministratorRemains(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	admin := newAdministrator(t, s)
 	if err := s.RemoveAdministrator(t.Context(), admin, admin.user.ID, ownPassword); !errors.Is(err, ErrLastAdministrator) {
@@ -92,6 +94,7 @@ func TestAdministratorRemains(t *testing.T) {
 }
 
 func TestDisabledAccountStopsActing(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	admin := newAdministrator(t, s)
 	leader := addUser(t, s, "leader")
@@ -126,6 +129,7 @@ func TestDisabledAccountStopsActing(t *testing.T) {
 }
 
 func TestTeamKeepsEnabledCaptain(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	admin := newAdministrator(t, s)
 	leader, deputy, member := addUser(t, s, "leader"), addUser(t, s, "deputy"), addUser(t, s, "member")
@@ -160,6 +164,7 @@ func TestTeamKeepsEnabledCaptain(t *testing.T) {
 }
 
 func TestNewAdministratorHasNoResetLink(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	admin := newAdministrator(t, s)
 	other := addUser(t, s, "other")

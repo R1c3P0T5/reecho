@@ -38,6 +38,7 @@ func (h *pictureHost) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // A sync dropped the picture of a challenge and the server ended before it removed the file.
 func TestStartRemovesDroppedPicture(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "Old", Description: "![](/files/picture.png)"})
 	host := &pictureHost{requests: map[string]int{}, credentials: map[string]string{}}
 	s.ctfd.Override(func(w http.ResponseWriter, r *http.Request) bool {
@@ -66,6 +67,7 @@ func TestStartRemovesDroppedPicture(t *testing.T) {
 }
 
 func TestSyncFetchesPictures(t *testing.T) {
+	t.Parallel()
 	host := &pictureHost{requests: map[string]int{}, credentials: map[string]string{}}
 	elsewhere := httptest.NewServer(host)
 	t.Cleanup(elsewhere.Close)
@@ -132,6 +134,7 @@ func TestSyncFetchesPictures(t *testing.T) {
 
 // A description can name any path, and CTFd acts on a GET of some with the credential of the sync.
 func TestPictureCredentialStaysWithFiles(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, ctfdtest.Challenge{
 		ID: 1, Name: "Paths",
 		Description: "![](/logout) ![](/files/../out) ![](/files/%2e%2e/logout) ![](/files/..%2flogout) ![](files/own.png)",
@@ -163,6 +166,7 @@ func TestPictureCredentialStaysWithFiles(t *testing.T) {
 
 // The quota is only known at the store for a picture of unknown length, which must not reset the count.
 func TestPictureOverQuotaStopsBeingFetched(t *testing.T) {
+	t.Parallel()
 	var requests atomic.Int32
 	host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		requests.Add(1)
@@ -188,6 +192,7 @@ func TestPictureOverQuotaStopsBeingFetched(t *testing.T) {
 
 // The picture of the CTFd that a challenge left would show as that of the new one.
 func TestLinkToOtherCTFdDropsPictures(t *testing.T) {
+	t.Parallel()
 	serve := func(w http.ResponseWriter, r *http.Request) bool {
 		if r.URL.Path != "/files/map.png" {
 			return false
@@ -256,6 +261,7 @@ func TestBrokenSiteStopsNoOtherPictures(t *testing.T) {
 
 // A CTFd that asks for a pause after the files gets no requests for pictures.
 func TestRateLimitedCTFdIsAskedForNoPictures(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t)
 	var asked atomic.Bool
 	s.ctfd.Override(func(w http.ResponseWriter, r *http.Request) bool {

@@ -39,6 +39,7 @@ func (s userManagement) change(t *testing.T, action string) {
 }
 
 func TestUserManagementIsForAdministrators(t *testing.T) {
+	t.Parallel()
 	s := newUserManagement(t)
 	var team model.Team
 	s.must(t, s.admin, "POST /teams", `{"handle":"own","name":"Own"}`, &team)
@@ -78,6 +79,7 @@ func TestUserManagementIsForAdministrators(t *testing.T) {
 }
 
 func TestDisabledAccountLosesAccess(t *testing.T) {
+	t.Parallel()
 	s := newUserManagement(t)
 	logIn := func(password string) int {
 		t.Helper()
@@ -115,6 +117,7 @@ func TestDisabledAccountLosesAccess(t *testing.T) {
 }
 
 func TestResetLinkWorksOnce(t *testing.T) {
+	t.Parallel()
 	s := newUserManagement(t)
 	var link struct{ Token string }
 	s.must(t, s.admin, "POST /system/users/"+s.userID+"/reset-link", `{"password":"`+newAdminPassword+`"}`, &link)
@@ -137,6 +140,7 @@ func TestResetLinkWorksOnce(t *testing.T) {
 }
 
 func TestRevokedAPITokenStopsWorking(t *testing.T) {
+	t.Parallel()
 	s := newUserManagement(t)
 	s.change(t, "revoke-api-tokens")
 	if status, answer := s.callAs(t, request{authorization: s.apiToken}, "GET /teams/"+s.teamID+"/competitions", ""); status != http.StatusUnauthorized {

@@ -10,6 +10,7 @@ import (
 )
 
 func TestTeamKeepsCaptain(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	first, second := addUser(t, s, "first"), addUser(t, s, "second")
 	teamID := addTeam(t, s, first)
@@ -43,6 +44,7 @@ func TestTeamKeepsCaptain(t *testing.T) {
 }
 
 func TestMemberCanLeave(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain, member := addUser(t, s, "captain"), addUser(t, s, "member")
 	teamID := addTeam(t, s, captain)
@@ -59,6 +61,7 @@ func TestMemberCanLeave(t *testing.T) {
 }
 
 func TestInviterStaysOnMembership(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	inviter, member := addUser(t, s, "inviter"), addUser(t, s, "member")
 	teamID := addTeam(t, s, inviter)

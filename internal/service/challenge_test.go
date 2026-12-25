@@ -55,6 +55,7 @@ func queryStrings(t *testing.T, path, query string) (values []string) {
 }
 
 func TestRevisionsKeepEachVersion(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	captain := addUser(t, s, "captain")
@@ -107,6 +108,7 @@ func TestRevisionsKeepEachVersion(t *testing.T) {
 }
 
 func TestEditOfOldVersionIsRefused(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -122,6 +124,7 @@ func TestEditOfOldVersionIsRefused(t *testing.T) {
 }
 
 func TestChallengeEventPagesJoin(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)

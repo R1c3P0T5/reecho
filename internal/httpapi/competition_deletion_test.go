@@ -8,6 +8,7 @@ import (
 )
 
 func TestDeletedCompetitionIsClosed(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	bound := s.addClient(t, s.captain, s.ids.Replace("{team}"),
 		s.ids.Replace(`{"name":"bound","competition":"{competition}"}`))

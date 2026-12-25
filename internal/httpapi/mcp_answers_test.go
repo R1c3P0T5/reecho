@@ -6,6 +6,7 @@ import (
 )
 
 func TestNewsGivesReasons(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	const challenge, updates = `{"challenge":"{challenge}"}`, `{"since":0,"challenge":"{challenge}"}`

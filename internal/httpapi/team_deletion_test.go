@@ -8,6 +8,7 @@ import (
 )
 
 func TestDeletedTeamIsClosed(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	invite := s.invite(t, s.captain, s.ids.Replace("{team}"), 1)
 	restore := s.ids.Replace("POST /teams/{team}/restore")

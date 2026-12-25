@@ -9,6 +9,7 @@ import (
 )
 
 func TestRetryIsIdempotent(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)

@@ -44,6 +44,7 @@ func (s teamServer) newsOf(t *testing.T, client *mcp.ClientSession, tool, argume
 }
 
 func TestNewsShownOnce(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client, sibling := connect(t, s, s.client), connect(t, s, s.readOnlyClient)
 	path := s.ids.Replace("/challenges/{challenge}")
@@ -76,6 +77,7 @@ func TestNewsShownOnce(t *testing.T) {
 }
 
 func TestNewsLeftOutStaysUnseen(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	const challenge = `{"challenge":"{challenge}"}`
@@ -111,6 +113,7 @@ func TestNewsLeftOutStaysUnseen(t *testing.T) {
 
 // An agent at work must learn that the challenge is broken without asking.
 func TestNewsHasAnnouncement(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	const challenge = `{"challenge":"{challenge}"}`
@@ -124,6 +127,7 @@ func TestNewsHasAnnouncement(t *testing.T) {
 }
 
 func TestRefusedCallKeepsNews(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	const challenge = `{"challenge":"{challenge}"}`

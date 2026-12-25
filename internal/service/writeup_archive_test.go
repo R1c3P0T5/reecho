@@ -12,6 +12,7 @@ import (
 )
 
 func TestUnreadablePictureLeavesNoArchive(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	archive := &WriteupArchive{service: s, competitionID: emptyCompetition(t, s), files: []archivedFile{
 		{path: "ctf/pwn/README.md", text: "![heap](heap.png)"},
@@ -27,6 +28,7 @@ func TestUnreadablePictureLeavesNoArchive(t *testing.T) {
 }
 
 func TestMissingPictureIsLeftOut(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	archive := &WriteupArchive{service: s, competitionID: emptyCompetition(t, s), files: []archivedFile{
 		{path: "ctf/pwn/heap.png", picture: strings.Repeat("0", 64)},
@@ -65,6 +67,7 @@ func collected(t *testing.T, challenges ...writtenChallenge) string {
 }
 
 func TestCollectedLabelsStayApart(t *testing.T) {
+	t.Parallel()
 	text := "![a][shot] [Shot] [shot][] see[^1] [out]\n\n[shot]: heap.png\n[^1]: note\n\n1. > [out]: /x"
 	document := collected(t, solved("a", text), solved("b", text))
 	for _, n := range []string{"1", "2"} {
@@ -77,6 +80,7 @@ func TestCollectedLabelsStayApart(t *testing.T) {
 }
 
 func TestCollectedDocumentLayout(t *testing.T) {
+	t.Parallel()
 	loose, crypto := solved("a|b", "# Steps"), solved("RSA", "Factor it.")
 	crypto.Category, crypto.Author, crypto.Connection = "crypto", "kumo", "nc rsa.example 1337"
 	crypto.Points = new(int64(200))
@@ -121,6 +125,7 @@ Factor it.
 }
 
 func TestTwoPicturesWithOneName(t *testing.T) {
+	t.Parallel()
 	challenge := solved("a", "![ours](heap.png)")
 	challenge.Description = "![theirs](/files/1/heap.png)"
 	challenge.Pictures = []model.ChallengePicture{{Address: "/files/1/heap.png", SHA256: "aa", Format: "png"}}
@@ -148,6 +153,7 @@ func TestTwoPicturesWithOneName(t *testing.T) {
 }
 
 func TestSolverOfChallenge(t *testing.T) {
+	t.Parallel()
 	by := func(name string) model.Actor { return model.Actor{User: model.UserIdentity{Name: name}} }
 	ended := time.Now()
 	challenge := model.Challenge{
@@ -175,6 +181,7 @@ func TestSolverOfChallenge(t *testing.T) {
 }
 
 func TestOneWriteupArchiveForEachAccount(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -195,6 +202,7 @@ func TestOneWriteupArchiveForEachAccount(t *testing.T) {
 }
 
 func TestPictureAddresses(t *testing.T) {
+	t.Parallel()
 	replace := func(address string) (string, bool) {
 		_, named := namedPicture(map[string]bool{"a b.png": true}, address)
 		return "new", named

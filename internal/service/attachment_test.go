@@ -96,6 +96,7 @@ func hashOf(content string) string {
 }
 
 func TestUploadWithSameNameAddsVersion(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	captain := addUser(t, s, "captain")
@@ -142,6 +143,7 @@ func TestUploadWithSameNameAddsVersion(t *testing.T) {
 }
 
 func TestAttachmentLimits(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	captain, other := addUser(t, s, "captain"), addUser(t, s, "other")
 	teamID, otherTeamID := addTeam(t, s, captain), addTeamWithHandle(t, s, other, "others")
@@ -171,6 +173,7 @@ func TestAttachmentLimits(t *testing.T) {
 }
 
 func TestConcurrentUploadsKeepToQuota(t *testing.T) {
+	t.Parallel()
 	const quotaFiles, uploads = 3, maxUploadsOfUser
 	s, dir := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
@@ -198,6 +201,7 @@ func TestConcurrentUploadsKeepToQuota(t *testing.T) {
 }
 
 func TestInterruptedUploadLeavesNothing(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -217,6 +221,7 @@ func TestInterruptedUploadLeavesNothing(t *testing.T) {
 }
 
 func TestDeletionKeepsContentOfOtherAttachments(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	setClock := stopClock(s)
 	captain, other := addUser(t, s, "captain"), addUser(t, s, "other")
@@ -280,6 +285,7 @@ func TestDeletionDuringUploadKeepsContent(t *testing.T) {
 }
 
 func TestAttachmentNeverLacksContent(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -297,6 +303,7 @@ func TestAttachmentNeverLacksContent(t *testing.T) {
 }
 
 func TestFailedAddRemovesContent(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "reecho.db")
 	s := openService(t, path)
@@ -315,6 +322,7 @@ func TestFailedAddRemovesContent(t *testing.T) {
 
 // The rows are gone and the server ended before it removed their files.
 func TestStartRemovesReleasedContent(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "reecho.db")
 	s := openService(t, path)
@@ -357,6 +365,7 @@ func TestStartRemovesReleasedContent(t *testing.T) {
 }
 
 func TestAccessEndsDuringUpload(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -379,6 +388,7 @@ func TestAccessEndsDuringUpload(t *testing.T) {
 }
 
 func TestUploadsInProgressAreLimited(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -408,6 +418,7 @@ func TestUploadsInProgressAreLimited(t *testing.T) {
 }
 
 func TestAttachmentNameIsNoPath(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -433,6 +444,7 @@ func TestAttachmentNameIsNoPath(t *testing.T) {
 }
 
 func TestAttachmentKeepsToItsTeam(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	captain, outsider := addUser(t, s, "captain"), addUser(t, s, "outsider")
 	teamID := addTeam(t, s, captain)
@@ -468,6 +480,7 @@ func TestAttachmentKeepsToItsTeam(t *testing.T) {
 }
 
 func TestPictureStoredBeforeItsSizeIsFound(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -498,6 +511,7 @@ func TestPictureStoredBeforeItsSizeIsFound(t *testing.T) {
 }
 
 func TestPictureThatCannotBeReadIsReadAgain(t *testing.T) {
+	t.Parallel()
 	s, attachmentDir := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))

@@ -41,6 +41,7 @@ func unzipped(t *testing.T, content string) map[string]string {
 }
 
 func TestWriteupArchive(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	s.must(t, s.member, s.ids.Replace("PUT /challenges/{challenge}/writeup"), `{"version":0,"text":"# Baby\n\n`+"```"+`\nunclosed"}`, nil)
 	s.must(t, s.member, s.ids.Replace("PUT /challenges/{challenge}/state"), `{"from":"doing","to":"solved"}`, nil)
@@ -101,6 +102,7 @@ func TestWriteupArchive(t *testing.T) {
 }
 
 func TestWriteupArchiveHoldsShownPictures(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	var picture strings.Builder
 	if err := png.Encode(&picture, image.NewGray(image.Rect(0, 0, 30, 20))); err != nil {

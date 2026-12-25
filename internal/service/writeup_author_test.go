@@ -40,6 +40,7 @@ func acceptFlag(t *testing.T, s *Service, actor Actor, flag model.Flag) {
 }
 
 func TestDefaultWriteupAuthorSavedFirstAcceptedFlag(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -60,6 +61,7 @@ func TestDefaultWriteupAuthorSavedFirstAcceptedFlag(t *testing.T) {
 }
 
 func TestDefaultWriteupAuthorWithoutFlagLastWorker(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -82,6 +84,7 @@ func TestDefaultWriteupAuthorWithoutFlagLastWorker(t *testing.T) {
 }
 
 func TestNamedWriteupAuthorOutlastsLaterFlag(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -146,6 +149,7 @@ func countType(types []model.EventType, wanted model.EventType) (count int) {
 }
 
 func TestWriteupAuthorWhoLeftIsNobody(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -174,6 +178,7 @@ func TestWriteupAuthorWhoLeftIsNobody(t *testing.T) {
 }
 
 func TestWriteupAuthorStaysInTeam(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)

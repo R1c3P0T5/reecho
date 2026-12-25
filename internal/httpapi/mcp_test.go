@@ -100,6 +100,7 @@ func mustCallTool(t *testing.T, session *mcp.ClientSession, tool, arguments stri
 }
 
 func TestToolsIsolateTeams(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client, reader := connect(t, s, s.client), connect(t, s, s.readOnlyClient)
 	intruders := map[string]*mcp.ClientSession{
@@ -140,6 +141,7 @@ func TestToolsIsolateTeams(t *testing.T) {
 }
 
 func TestToolCallsCoverEveryTool(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	listed, err := connect(t, s, s.client).ListTools(t.Context(), nil)
 	if err != nil {
@@ -153,6 +155,7 @@ func TestToolCallsCoverEveryTool(t *testing.T) {
 }
 
 func TestMCPRequiresAPIToken(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	for name, c := range map[string]struct {
 		by   request
@@ -231,6 +234,7 @@ func textOutside(value any, text string) (outside []string) {
 }
 
 func TestClaimWorkDistinguishesNullFinding(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	for _, c := range []struct {
@@ -245,6 +249,7 @@ func TestClaimWorkDistinguishesNullFinding(t *testing.T) {
 }
 
 func TestToolsMarkUntrustedText(t *testing.T) {
+	t.Parallel()
 	s, authorization, ids := injectedTeam(t)
 	client := connect(t, s, authorization)
 	var seen strings.Builder
@@ -320,6 +325,7 @@ func countAuthorships(t *testing.T, value any, client string, counts map[string]
 }
 
 func TestIsOwnMarksOnlyChangesOfTheClient(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	challenge := s.ids.Replace("/challenges/{challenge}")
 	for finding, by := range []request{{authorization: s.client}, {cookie: s.captain}} {
@@ -364,6 +370,7 @@ func TestIsOwnMarksOnlyChangesOfTheClient(t *testing.T) {
 }
 
 func TestLongTextTruncated(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	long := strings.Repeat("旗", 4001)
 	challenge := s.ids.Replace("/challenges/{challenge}")
@@ -388,6 +395,7 @@ func (s teamServer) refute(t *testing.T, number, verdict string) {
 }
 
 func TestRefutedFindingTextOmitted(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	s.refute(t, "2", `"reason":"invalid","note":"Off by 8"`)
@@ -451,6 +459,7 @@ func readResult[T any](t *testing.T, client *mcp.ClientSession, tool, arguments 
 }
 
 func TestLongChallengeWithinResultLimit(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	challenge := s.ids.Replace("/challenges/{challenge}")
 	// Three bytes for each character.
@@ -510,6 +519,7 @@ func TestLongChallengeWithinResultLimit(t *testing.T) {
 }
 
 func TestLongChallengeInPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	challenge := s.ids.Replace("/challenges/{challenge}")
 	// A cut can fall inside a character of three bytes, and quotes and line breaks double when encoded.
@@ -585,6 +595,7 @@ func TestLongChallengeInPages(t *testing.T) {
 }
 
 func TestLongDiscussionInPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	long := strings.Repeat("A", 16000)
 	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/findings"), `{"title":"Second leak","body":"At 0x10"}`, nil)
@@ -624,6 +635,7 @@ func TestLongDiscussionInPages(t *testing.T) {
 }
 
 func TestUpdatesInPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	for number := range 230 {
 		s.must(t, s.member, s.ids.Replace("PUT /challenges/{challenge}/state"), fmt.Sprintf(`{"from":"doing","to":"doing","note":"Note %d"}`, number), nil)
@@ -653,6 +665,7 @@ func TestUpdatesInPages(t *testing.T) {
 }
 
 func TestReleaseEventShowsResult(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	claimed, _ := readResult[struct{ Claim struct{ ID string } }](t, client, "claim_work", s.ids.Replace(`{"challenge":"{challenge}"}`))
@@ -664,6 +677,7 @@ func TestReleaseEventShowsResult(t *testing.T) {
 }
 
 func TestNullStandsForAbsentArgument(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	for _, c := range []toolCall{
@@ -693,6 +707,7 @@ func TestNullStandsForAbsentArgument(t *testing.T) {
 }
 
 func TestRefusalNamesCause(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client, reader := connect(t, s, s.client), connect(t, s, s.readOnlyClient)
 	s.must(t, s.member, s.ids.Replace("POST /challenges/{challenge}/findings"), `{"title":"Second leak"}`, nil)
@@ -721,6 +736,7 @@ func TestRefusalNamesCause(t *testing.T) {
 }
 
 func TestPathsNearMCPAnswerNotFound(t *testing.T) {
+	t.Parallel()
 	server := newServer(t)
 	for _, path := range []string{"/mcp/", "/mcp/sse", "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-authorization-server"} {
 		if response := send(t, server, request{method: http.MethodGet, path: path}); response.Code != http.StatusNotFound {
@@ -731,6 +747,7 @@ func TestPathsNearMCPAnswerNotFound(t *testing.T) {
 
 // Both clients send the same session, as when an ID leaks.
 func TestSharedSessionIsolatesClients(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	post := func(authorization, session, body string) *http.Response {
 		r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/mcp", strings.NewReader(body))
@@ -768,6 +785,7 @@ func TestSharedSessionIsolatesClients(t *testing.T) {
 }
 
 func TestMissingFindingDistinctFromChallenge(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	for challenge, want := range map[string]string{"{challenge}": "finding_not_found", "nosuchobject": "not_found"} {
@@ -786,6 +804,7 @@ func TestMissingFindingDistinctFromChallenge(t *testing.T) {
 }
 
 func TestMoveOfFinishedChallengeRefused(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	s.must(t, s.member, s.ids.Replace("PUT /challenges/{challenge}/state"), `{"from":"doing","to":"solved"}`, nil)
 	answer, _ := callTool(t, connect(t, s, s.client), "move_challenge", s.ids.Replace(`{"challenge":"{challenge}","from":"open","to":"doing"}`))
@@ -795,6 +814,7 @@ func TestMoveOfFinishedChallengeRefused(t *testing.T) {
 }
 
 func TestStaleWriteReturnsCurrentContent(t *testing.T) {
+	t.Parallel()
 	s, authorization, ids := injectedTeam(t)
 	client := connect(t, s, authorization)
 	for _, c := range []struct{ tool, arguments, code, current string }{
@@ -824,6 +844,7 @@ func TestStaleWriteReturnsCurrentContent(t *testing.T) {
 }
 
 func TestUpdateFindingRefusesCombinedChanges(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	mustCallTool(t, client, "add_finding", s.ids.Replace(`{"challenge":"{challenge}","title":"Second leak"}`))
@@ -836,6 +857,7 @@ func TestUpdateFindingRefusesCombinedChanges(t *testing.T) {
 }
 
 func TestUndoneVerdictIgnored(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	mustCallTool(t, client, "update_finding", s.ids.Replace(
@@ -861,6 +883,7 @@ func TestUndoneVerdictIgnored(t *testing.T) {
 }
 
 func TestToolsPassIdempotencyKey(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	for tool, arguments := range map[string]string{
@@ -906,6 +929,7 @@ func (s teamServer) challengeNamed(t *testing.T, name string) (id string) {
 }
 
 func TestToolsShowSyncedChallenge(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	s.syncFrom(t,
 		ctfdtest.Challenge{ID: 1, Name: "Ignore name", Files: []string{"/files/a/Ignore.zip", refusedFile}, Hints: []ctfdtest.Hint{
@@ -960,6 +984,7 @@ func TestToolsShowSyncedChallenge(t *testing.T) {
 }
 
 func TestUpdatesClaimNoUnlockAfterEnd(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	server := ctfdtest.NewServer(ctfdtest.Challenge{
 		ID: 1, Name: "RSA", Hints: []ctfdtest.Hint{{ID: 7, Title: "Size", Cost: 50, Content: "The primes are close."}},
@@ -978,6 +1003,7 @@ func TestUpdatesClaimNoUnlockAfterEnd(t *testing.T) {
 }
 
 func TestReadingOnReachesEveryHint(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	long := ctfdtest.Challenge{ID: 1, Name: "Long", Description: strings.Repeat("a", 60000)}
 	for id := range int64(50) {
@@ -1040,6 +1066,7 @@ func TestReadingOnReachesEveryHint(t *testing.T) {
 }
 
 func TestFullSyncedChallengeWithinResultLimit(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	full := ctfdtest.Challenge{
 		ID: 1, Name: strings.Repeat("旗", 100), Description: strings.Repeat("旗\"\n", 15000), Connection: strings.Repeat("旗", 500),
@@ -1083,6 +1110,7 @@ func TestFullSyncedChallengeWithinResultLimit(t *testing.T) {
 }
 
 func TestAnnouncementsInPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	var want []string
 	for number := range 4 {
@@ -1141,6 +1169,7 @@ func TestAnnouncementsInPages(t *testing.T) {
 
 // Line breaks and many linked challenges make the newest announcement larger than the budget of all.
 func TestLargestAnnouncementShown(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	// It sorts first when the clock is set back.
 	s.must(t, s.member, "DELETE "+s.ids.Replace("/announcements/{announcement}"), "", nil)
@@ -1182,6 +1211,7 @@ func TestLargestAnnouncementShown(t *testing.T) {
 }
 
 func TestListAttachmentsPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	add := func(name, content string) {
@@ -1238,6 +1268,7 @@ func TestListAttachmentsPages(t *testing.T) {
 }
 
 func TestChallengeChangesLeaveOutWhatStayed(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	lines := make([]string, 2000)
 	for i := range lines {
@@ -1263,6 +1294,7 @@ func TestChallengeChangesLeaveOutWhatStayed(t *testing.T) {
 }
 
 func TestChallengeChangesComeInPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	// The most lines that two descriptions can hold, all different, with characters that the encoding makes longer.
 	description := func(mark string) (text string, lines []string) {
@@ -1333,6 +1365,7 @@ func TestChallengeChangesComeInPages(t *testing.T) {
 }
 
 func TestGetUpdatesShowsOwnExpiredClaim(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	claim := s.ids.Replace(`{"challenge":"{challenge}","note":"Client leak"}`)

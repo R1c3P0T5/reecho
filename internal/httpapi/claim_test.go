@@ -7,6 +7,7 @@ import (
 )
 
 func TestClaimKeepsOrClearsFinding(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("POST /challenges/{challenge}/claims")
 	for _, step := range []struct {

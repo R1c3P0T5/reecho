@@ -7,6 +7,7 @@ import (
 )
 
 func TestDeletedFileIsClosed(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	remove := s.ids.Replace("DELETE /attachments/{attachment}")
 	restore := s.ids.Replace("POST /attachments/{attachment}/restore")

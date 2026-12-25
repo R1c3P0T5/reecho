@@ -10,6 +10,7 @@ import (
 )
 
 func TestTransferCodesAreLimited(t *testing.T) {
+	t.Parallel()
 	var codes transferCodes[string]
 	first, second := Actor{apiToken: &model.APIToken{ID: "first"}}, Actor{apiToken: &model.APIToken{ID: "second"}}
 	now := time.Now()
@@ -48,6 +49,7 @@ func TestTransferCodesAreLimited(t *testing.T) {
 }
 
 func TestTransferOutlastsItsCode(t *testing.T) {
+	t.Parallel()
 	var codes transferCodes[string]
 	client, now := Actor{apiToken: &model.APIToken{ID: "client"}}, time.Now()
 	code, err := codes.issue(client, "", now)

@@ -12,6 +12,7 @@ import (
 )
 
 func TestMentions(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -66,6 +67,7 @@ func TestMentions(t *testing.T) {
 }
 
 func TestMentionNotifiesMember(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -88,6 +90,7 @@ func TestMentionNotifiesMember(t *testing.T) {
 }
 
 func TestMentionsOfCommentAreBounded(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -107,6 +110,7 @@ func TestMentionsOfCommentAreBounded(t *testing.T) {
 }
 
 func TestFailedNotificationKeepsNothing(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	captain := addUser(t, s, "captain")

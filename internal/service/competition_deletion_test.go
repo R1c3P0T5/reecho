@@ -10,6 +10,7 @@ import (
 )
 
 func TestDeletedCompetitionIsRestoredOrPurged(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")

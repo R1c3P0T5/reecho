@@ -11,6 +11,7 @@ import (
 )
 
 func TestSystemLogIsForAdministrators(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	for _, reader := range []struct {
 		name   string
@@ -28,6 +29,7 @@ func TestSystemLogIsForAdministrators(t *testing.T) {
 }
 
 func TestAccountOperationsLeaveEvents(t *testing.T) {
+	t.Parallel()
 	const newPassword = "second horse"
 	service := newService(t)
 	s := teamServer{Handler: New(t.Context(), service, false)}
@@ -103,6 +105,7 @@ func nameOf(user *model.UserIdentity) string {
 }
 
 func TestSystemLogFilterKeepsOtherEvents(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	s.call(t, nil, "POST /session", `{"name":"nobody-here","password":"wrong password"}`)
 	status, answer := s.call(t, s.admin, "GET /system/log?filter=failed_logins", "")

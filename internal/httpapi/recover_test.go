@@ -10,6 +10,7 @@ import (
 )
 
 func TestRecoverPanics(t *testing.T) {
+	t.Parallel()
 	router := chi.NewRouter()
 	router.Use(recoverPanics)
 	router.Get("/early", func(http.ResponseWriter, *http.Request) { panic("early") })

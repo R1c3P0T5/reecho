@@ -11,6 +11,7 @@ import (
 )
 
 func TestWriteupTextConfidentiality(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	writeup := s.ids.Replace("/challenges/{challenge}/writeup")
 	text := `"The flag is ` + secretFlag + `."`
@@ -69,6 +70,7 @@ func TestWriteupTextConfidentiality(t *testing.T) {
 }
 
 func TestLongWriteupInPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	writeup := s.ids.Replace("/challenges/{challenge}/writeup")
 	// The most bytes of a writeup: a cut can fall inside a character of three, and quotes and line breaks double.
@@ -113,6 +115,7 @@ func TestLongWriteupInPages(t *testing.T) {
 }
 
 func TestEditedByMemberCountsEveryVersion(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	writeup := s.ids.Replace("PUT /challenges/{challenge}/writeup")
 	board := s.ids.Replace("GET /competitions/{competition}/board")
@@ -142,6 +145,7 @@ func TestEditedByMemberCountsEveryVersion(t *testing.T) {
 }
 
 func TestWriteupsDueKeepToTheirUser(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	solve := func(by *http.Cookie, challenge string) {
 		t.Helper()

@@ -8,6 +8,7 @@ import (
 )
 
 func TestClientRefusedOnAccountRoutes(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	var other struct{ Teams []struct{ ID string } }
 	s.must(t, s.admin, "GET /me", "", &other)
@@ -32,6 +33,7 @@ func TestClientRefusedOnAccountRoutes(t *testing.T) {
 }
 
 func TestBearerTokenOverridesCookie(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	team := s.ids.Replace("/teams/{team}")
 	for name, r := range map[string]struct {
@@ -62,6 +64,7 @@ func TestBearerTokenOverridesCookie(t *testing.T) {
 }
 
 func TestRoutesReadIdempotencyKey(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	for route, body := range map[string]string{
 		"POST /competitions/{competition}/challenges":              `{"name":"%s"}`,

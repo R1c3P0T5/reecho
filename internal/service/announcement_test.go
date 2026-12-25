@@ -35,6 +35,7 @@ func changesOf(events []model.Event) (changes []string) {
 
 // A reader that follows one challenge must learn of every change that concerns it.
 func TestAnnouncementChangesReachTheirChallenges(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -90,6 +91,7 @@ func TestAnnouncementChangesReachTheirChallenges(t *testing.T) {
 }
 
 func TestInvalidAnnouncementsRefused(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -130,6 +132,7 @@ func TestInvalidAnnouncementsRefused(t *testing.T) {
 }
 
 func TestAnnouncementTitle(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -151,6 +154,7 @@ func TestAnnouncementTitle(t *testing.T) {
 
 // Each member learns once of what the organizers said, however many challenges it names, and of no later edit.
 func TestAnnouncementNotifiesTeamOnce(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)

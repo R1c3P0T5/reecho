@@ -113,6 +113,7 @@ func baseChallenges() []ctfdtest.Challenge {
 }
 
 func TestSyncKeepsTeamFields(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	first := s.sync(t)
 	if first.Result == nil || !resultIs(first, model.PlatformSyncResult{Added: 4}) || first.OpenedChallenges != 3 {
@@ -198,6 +199,7 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 
 // CTFd names a challenge ??? and lists it as unsolved while a prerequisite is unsolved, even one that the team solved.
 func TestRelockedChallengeKeepsItsFields(t *testing.T) {
+	t.Parallel()
 	onCTFd := baseChallenges()
 	s := newSyncedTeam(t, onCTFd...)
 	s.sync(t)
@@ -231,6 +233,7 @@ func TestRelockedChallengeKeepsItsFields(t *testing.T) {
 
 // CTFd on SQLite gives the ID of the newest deleted challenge to the next one.
 func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
+	t.Parallel()
 	old := ctfdtest.Challenge{ID: 5, Name: "Old", Value: 100, Description: "Read the heap.", Solved: true}
 	locked := old
 	locked.Locked, locked.Solved = true, false
@@ -277,6 +280,7 @@ func TestReusedCTFdIDIsAnotherChallenge(t *testing.T) {
 }
 
 func TestRenamedChallengeStaysOne(t *testing.T) {
+	t.Parallel()
 	onCTFd := []ctfdtest.Challenge{
 		{ID: 1, Name: "Heap", Description: "Read the heap."},
 		{ID: 2, Name: "Stack", Description: "Read the stack.", Files: []string{"/files/9f/stack"}},
@@ -309,6 +313,7 @@ func TestRenamedChallengeStaysOne(t *testing.T) {
 }
 
 func TestRenamedChallengeWaitsForItsDetails(t *testing.T) {
+	t.Parallel()
 	renamed := ctfdtest.Challenge{ID: 1, Name: "Heap 2", Description: "Read the heap."}
 	// A sync that can read no challenge fails as a whole.
 	readable := ctfdtest.Challenge{ID: 2, Name: "Stack"}
@@ -343,6 +348,7 @@ func TestRenamedChallengeWaitsForItsDetails(t *testing.T) {
 }
 
 func TestSameTextWithOtherFilesIsAnotherChallenge(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "Heap", Description: "See the attachment.", Files: []string{"/files/9f/chall.zip"}})
 	s.sync(t)
 	id := s.challenge(t, "Heap").ID
@@ -357,6 +363,7 @@ func TestSameTextWithOtherFilesIsAnotherChallenge(t *testing.T) {
 }
 
 func TestUnlockedHintAddsNoRevision(t *testing.T) {
+	t.Parallel()
 	hinted := ctfdtest.Challenge{
 		ID: 1, Name: "RSA", Category: "crypto", Value: 200,
 		Hints: []ctfdtest.Hint{{ID: 7, Title: "Size", Cost: 50, Content: "The primes are close."}},
@@ -390,6 +397,7 @@ func TestUnlockedHintAddsNoRevision(t *testing.T) {
 }
 
 func TestOnlySyncEditsManagedChallenge(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	s.sync(t)
 	pwn := s.challenge(t, "Baby pwn")
@@ -414,6 +422,7 @@ func TestOnlySyncEditsManagedChallenge(t *testing.T) {
 }
 
 func TestReconnectKeepsSolvedStateAndHints(t *testing.T) {
+	t.Parallel()
 	hinted := func(unlocked bool) []ctfdtest.Challenge {
 		return []ctfdtest.Challenge{
 			{ID: 1, Name: "RSA", Hints: []ctfdtest.Hint{{ID: 7, Title: "Offset", Content: "It is 72.", Unlocked: unlocked}}},
@@ -490,6 +499,7 @@ func (s syncedTeam) add(t *testing.T, name string) model.Challenge {
 }
 
 func TestSyncLinksChallengeByName(t *testing.T) {
+	t.Parallel()
 	onCTFd := append(baseChallenges(),
 		ctfdtest.Challenge{ID: 5, Name: "Twin", Category: "web", Value: 100},
 		ctfdtest.Challenge{ID: 6, Name: "twin", Category: "web", Value: 100})
@@ -535,6 +545,7 @@ func TestSyncLinksChallengeByName(t *testing.T) {
 
 // An announcement is not work on a challenge: it must neither block the link nor be lost with the duplicate.
 func TestLinkKeepsAnnouncementsOfDuplicate(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	ours, spare := s.add(t, "warm-up"), s.add(t, "WARM-UP")
 	s.sync(t)
@@ -556,6 +567,7 @@ func TestLinkKeepsAnnouncementsOfDuplicate(t *testing.T) {
 }
 
 func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	ours, spare := s.add(t, "warm-up"), s.add(t, "WARM-UP")
 	if _, err := s.MoveChallenge(t.Context(), s.captain, ours.ID, model.StateOpen, model.StateClosed, "later"); err != nil {
@@ -609,6 +621,7 @@ func TestLinkReplacesUnchangedDuplicate(t *testing.T) {
 }
 
 func TestNameConflicts(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, append(baseChallenges(),
 		ctfdtest.Challenge{ID: 5, Name: "Straße"}, ctfdtest.Challenge{ID: 6, Name: "STRASSE"})...)
 	conflicts := func() []model.PlatformNameConflict {
@@ -651,6 +664,7 @@ func TestNameConflicts(t *testing.T) {
 }
 
 func TestLinkKeepsToItsCompetition(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	s.sync(t)
 	other, err := s.CreateCompetition(t.Context(), s.captain, model.Competition{TeamID: s.teamID, Handle: "next", Name: "Next"})
@@ -669,6 +683,7 @@ func TestLinkKeepsToItsCompetition(t *testing.T) {
 }
 
 func TestFailedSyncKeepsChallenges(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	s.sync(t)
 	respond := func(status int, paths ...string) func(http.ResponseWriter, *http.Request) bool {
@@ -728,6 +743,7 @@ func TestFailedSyncKeepsChallenges(t *testing.T) {
 }
 
 func TestSyncDiscardsReplacedSource(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	other := newCTFd(t, ctfdtest.Challenge{ID: 1, Name: "Elsewhere"})
 	started, release := block(t, s.ctfd)
@@ -755,6 +771,7 @@ func TestSyncDiscardsReplacedSource(t *testing.T) {
 }
 
 func TestUnlinkDeletesUnchangedLockedChallenge(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t,
 		ctfdtest.Challenge{ID: 1, Name: "First", Locked: true}, ctfdtest.Challenge{ID: 2, Name: "Second", Locked: true},
 		ctfdtest.Challenge{ID: 3, Name: "Open"}, ctfdtest.Challenge{ID: 4, Name: "Locked again", Description: "Read before."})
@@ -811,6 +828,7 @@ func TestUnlinkDeletesUnchangedLockedChallenge(t *testing.T) {
 }
 
 func TestUnlinkKeepsLockedChallengeWithTeamWork(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t,
 		ctfdtest.Challenge{ID: 1, Locked: true}, ctfdtest.Challenge{ID: 2, Locked: true},
 		ctfdtest.Challenge{ID: 3, Locked: true}, ctfdtest.Challenge{ID: 4, Locked: true},
@@ -856,6 +874,7 @@ func (overPlainHTTP) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 func TestExpiredSessionFailsSync(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	session := tokenInput(s.ctfd)
 	session.CredentialKind, session.Credential = model.CTFdSession, ctfdtest.Session
@@ -879,6 +898,7 @@ func TestExpiredSessionFailsSync(t *testing.T) {
 }
 
 func TestCredentialIsBoundToURL(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	captain := addUser(t, s, "captain")
@@ -927,6 +947,7 @@ func TestStopCancelsRequestedSync(t *testing.T) {
 }
 
 func TestSolveOnCTFdEndsClaims(t *testing.T) {
+	t.Parallel()
 	onCTFd := baseChallenges()
 	s := newSyncedTeam(t, onCTFd...)
 	s.sync(t)
@@ -946,6 +967,7 @@ func TestSolveOnCTFdEndsClaims(t *testing.T) {
 }
 
 func TestFlagsAndSyncKeepTheirChanges(t *testing.T) {
+	t.Parallel()
 	onCTFd := baseChallenges()
 	s := newSyncedTeam(t, onCTFd...)
 	s.sync(t)
@@ -994,6 +1016,7 @@ func TestFlagsAndSyncKeepTheirChanges(t *testing.T) {
 }
 
 func TestLostHintContentIsRevision(t *testing.T) {
+	t.Parallel()
 	stored := []model.Hint{{ID: "7", Title: "Offset", Content: new("It is 72.")}}
 	if !hintsRevised(stored, []model.Hint{{ID: "7", Title: "Offset"}}) {
 		t.Error("a hint that lost its content counts as unchanged")
@@ -1001,6 +1024,7 @@ func TestLostHintContentIsRevision(t *testing.T) {
 }
 
 func TestSyncWithoutServerKeyFails(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	server := newCTFd(t, baseChallenges()...)
 	s := openService(t, path)
@@ -1035,6 +1059,7 @@ func TestSyncWithoutServerKeyFails(t *testing.T) {
 }
 
 func TestSyncTruncatesText(t *testing.T) {
+	t.Parallel()
 	long := strings.Repeat("長", maxMarkdownBytes)
 	s := newSyncedTeam(t,
 		ctfdtest.Challenge{
@@ -1064,6 +1089,7 @@ func TestSyncTruncatesText(t *testing.T) {
 }
 
 func TestConcurrentSyncIsRefused(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	started, release := block(t, s.ctfd)
 	done := make(chan error, 1)
@@ -1085,6 +1111,7 @@ func TestConcurrentSyncIsRefused(t *testing.T) {
 }
 
 func TestRepeatedUnlinkKeepsCTFdIDUnique(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA"})
 	for range 2 {
 		s.sync(t)
@@ -1103,6 +1130,7 @@ func TestRepeatedUnlinkKeepsCTFdIDUnique(t *testing.T) {
 }
 
 func TestManagedChallengeIsNotDeletable(t *testing.T) {
+	t.Parallel()
 	solved := baseChallenges()
 	s := newSyncedTeam(t, solved...)
 	s.sync(t)
@@ -1153,6 +1181,7 @@ func (s syncedTeam) reconnect(t *testing.T, to *ctfdtest.Server) model.PlatformS
 }
 
 func TestReconnectMatchesPreviousCTFdID(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t,
 		ctfdtest.Challenge{ID: 1, Name: "RSA"}, ctfdtest.Challenge{ID: 2, Name: "Login"}, ctfdtest.Challenge{ID: 3, Name: "Renamed"})
 	s.add(t, "rsa")
@@ -1190,6 +1219,7 @@ func TestReconnectMatchesPreviousCTFdID(t *testing.T) {
 }
 
 func TestRelockedChallengeReturnsOnlyByID(t *testing.T) {
+	t.Parallel()
 	heap := ctfdtest.Challenge{ID: 4, Name: "Heap", Description: "Read before."}
 	relocked := heap
 	relocked.Locked = true
@@ -1212,6 +1242,7 @@ func TestRelockedChallengeReturnsOnlyByID(t *testing.T) {
 }
 
 func TestRelockedChallengeReturnsUnderItsName(t *testing.T) {
+	t.Parallel()
 	heap := ctfdtest.Challenge{ID: 4, Name: "Heap", Description: "Read before."}
 	relocked := heap
 	relocked.Locked = true
@@ -1240,6 +1271,7 @@ func TestRelockedChallengeReturnsUnderItsName(t *testing.T) {
 }
 
 func TestChallengeUnlockedWhileDisconnectedReturns(t *testing.T) {
+	t.Parallel()
 	hidden := ctfdtest.Challenge{ID: 1, Name: "Sequel", Locked: true}
 	s := newSyncedTeam(t, hidden)
 	s.sync(t)
@@ -1256,6 +1288,7 @@ func TestChallengeUnlockedWhileDisconnectedReturns(t *testing.T) {
 }
 
 func TestLinkKeepsHintContent(t *testing.T) {
+	t.Parallel()
 	hinted := func(unlocked bool) ctfdtest.Challenge {
 		hint := ctfdtest.Hint{ID: 7, Title: "Offset", Content: "It is 72.", Unlocked: unlocked}
 		return ctfdtest.Challenge{ID: 1, Name: "RSA", Solved: true, Hints: []ctfdtest.Hint{hint}}
@@ -1295,6 +1328,7 @@ func TestLinkKeepsHintContent(t *testing.T) {
 }
 
 func TestLinkLeavesHintContentOfOtherCTFd(t *testing.T) {
+	t.Parallel()
 	hinted := func(content string, unlocked bool) ctfdtest.Challenge {
 		hint := ctfdtest.Hint{ID: 7, Title: "Offset", Content: content, Unlocked: unlocked}
 		return ctfdtest.Challenge{ID: 1, Name: "RSA", Hints: []ctfdtest.Hint{hint}}
@@ -1318,6 +1352,7 @@ func TestLinkLeavesHintContentOfOtherCTFd(t *testing.T) {
 }
 
 func TestLinkRestartsClaim(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA"})
 	s.sync(t)
 	ours := s.add(t, "RSA of last year")

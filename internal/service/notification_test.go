@@ -44,6 +44,7 @@ func unreadTypes(t *testing.T, s *Service, actor Actor) (types []model.EventType
 }
 
 func TestNotificationRecipients(t *testing.T) {
+	t.Parallel()
 	const moved, updated, judged = model.EventChallengeMoved, model.EventChallengeUpdated, model.EventFlagJudged
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
@@ -132,6 +133,7 @@ func TestNotificationRecipients(t *testing.T) {
 }
 
 func TestSyncNotifiesOnceOfAddedChallenges(t *testing.T) {
+	t.Parallel()
 	t.Run("in one transaction", func(t *testing.T) { testSyncNotifications(t, maxSyncWriteTime) })
 	t.Run("in many transactions", func(t *testing.T) { testSyncNotifications(t, 0) })
 }
@@ -168,6 +170,7 @@ func testSyncNotifications(t *testing.T, writeTime time.Duration) {
 }
 
 func TestSyncThatBrokeOffIsAnnouncedByTheNext(t *testing.T) {
+	t.Parallel()
 	s, _ := newFileTeam(t)
 	source := s.source(t)
 	err := s.writeDuringSync(t, func(tx *store.Tx, _ string) error {
@@ -208,6 +211,7 @@ func mentionIn(t *testing.T, s *Service, captain, member Actor, competitionID st
 }
 
 func TestLeavingTeamDeletesItsNotifications(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain, member := addUser(t, s, "captain"), addUser(t, s, "member")
 	var teams, competitions []string
@@ -251,6 +255,7 @@ func TestLeavingTeamDeletesItsNotifications(t *testing.T) {
 }
 
 func TestNotificationOfDeletedObjectSaysSo(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -280,6 +285,7 @@ func TestNotificationOfDeletedObjectSaysSo(t *testing.T) {
 }
 
 func TestReadingLeavesOtherNotificationsUnread(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -315,6 +321,7 @@ func TestReadingLeavesOtherNotificationsUnread(t *testing.T) {
 }
 
 func TestFloodKeepsOtherNotifications(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -341,6 +348,7 @@ func TestFloodKeepsOtherNotifications(t *testing.T) {
 }
 
 func TestMentionsOfClientKeepOtherNotifications(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -359,6 +367,7 @@ func TestMentionsOfClientKeepOtherNotifications(t *testing.T) {
 }
 
 func TestNotificationsInTeamAreBounded(t *testing.T) {
+	t.Parallel()
 	const more = 3
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")

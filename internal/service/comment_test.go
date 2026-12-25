@@ -11,6 +11,7 @@ import (
 )
 
 func TestCommentsStayInTheirDiscussion(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -59,6 +60,7 @@ func TestCommentsStayInTheirDiscussion(t *testing.T) {
 }
 
 func TestCommentsOfChallengeAreBounded(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))

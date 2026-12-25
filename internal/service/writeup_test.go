@@ -20,6 +20,7 @@ func saveWriteup(t *testing.T, s *Service, actor Actor, challengeID string, vers
 }
 
 func TestWriteupWriteKeepsNewerText(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -47,6 +48,7 @@ func TestWriteupWriteKeepsNewerText(t *testing.T) {
 }
 
 func TestRepeatedWriteupChangesNothing(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -63,6 +65,7 @@ func TestRepeatedWriteupChangesNothing(t *testing.T) {
 }
 
 func TestEarlierWriteupVersionStaysReadable(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -98,6 +101,7 @@ func TestEarlierWriteupVersionStaysReadable(t *testing.T) {
 }
 
 func TestWriteupClaimRestart(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -115,6 +119,7 @@ func TestWriteupClaimRestart(t *testing.T) {
 }
 
 func TestFinishedChallengeTakesWriteup(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)

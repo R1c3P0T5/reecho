@@ -36,6 +36,7 @@ func systemStatus(t *testing.T, s *Service, actor Actor) model.SystemStatus {
 }
 
 func TestSystemStatusRefusesAPITokenOfAdministrator(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	client := clientOf(t, s, captain, addTeam(t, s, captain), "client")
@@ -46,6 +47,7 @@ func TestSystemStatusRefusesAPITokenOfAdministrator(t *testing.T) {
 }
 
 func TestFailingSyncNamesOnlyTeam(t *testing.T) {
+	t.Parallel()
 	team := newSyncedTeam(t)
 	// Fixed texts of the status contain the name that the competition has at first.
 	team.competition.Name = "Harbor Finals"
@@ -81,6 +83,7 @@ func TestFailingSyncNamesOnlyTeam(t *testing.T) {
 }
 
 func TestSystemStatusReportsOldBackup(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	admin := addUser(t, s, "admin")
@@ -102,6 +105,7 @@ func TestSystemStatusReportsOldBackup(t *testing.T) {
 }
 
 func TestSystemStatusLeavesOutSizeThatCannotBeRead(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	s := openService(t, filepath.Join(dir, "reecho.db"))
 	admin := addUser(t, s, "admin")
@@ -122,6 +126,7 @@ func TestSystemStatusLeavesOutSizeThatCannotBeRead(t *testing.T) {
 }
 
 func TestSystemStatusReportsFullDisk(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	admin := addUser(t, s, "admin")
 	admin.user.IsAdmin = true
@@ -135,6 +140,7 @@ func TestSystemStatusReportsFullDisk(t *testing.T) {
 }
 
 func TestSystemStatusLeavesOutCTFdThatHasNotOpened(t *testing.T) {
+	t.Parallel()
 	team := newSyncedTeam(t)
 	admin := team.captain
 	admin.user.IsAdmin = true

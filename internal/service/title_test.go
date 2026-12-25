@@ -6,6 +6,7 @@ import (
 )
 
 func TestTrimTitle(t *testing.T) {
+	t.Parallel()
 	for title, valid := range map[string]bool{
 		" 資安 Team ":             true,
 		"👩\u200d💻":              true, // one emoji of two joined by U+200D
