@@ -8,6 +8,7 @@ import {
   maxSyncMinutes,
   minPasswordLength,
 } from "@/api"
+import { attachmentsZhTW } from "@/i18n/attachments.zh-tw"
 import type { Text } from "@/i18n/en"
 
 export const zhTW: Text = {
@@ -372,10 +373,7 @@ export const zhTW: Text = {
     cost: (points) => `扣 ${points} 分`,
     notUnlocked: "尚未在 CTFd 上解鎖。",
   },
-  challengeFiles: {
-    title: "檔案",
-    onCTFd: "請到 CTFd 下載。",
-  },
+  attachments: attachmentsZhTW,
   newCompetition: "新增比賽",
   editCompetition: "編輯比賽",
   competitionName: "比賽名稱",

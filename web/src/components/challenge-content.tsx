@@ -4,15 +4,16 @@ import type { BoardCompetition, FullChallenge } from "@/api"
 import { changesChallenge, changesOwnWork } from "@/board-events"
 import { categoriesOf } from "@/categories"
 import { Activity } from "@/components/activity"
+import { AttachmentSection } from "@/components/attachment-section"
 import { ChallengeActions } from "@/components/challenge-actions"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
-import { ChallengeFiles } from "@/components/challenge-files"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { ChallengeHints } from "@/components/challenge-hints"
 import { ChallengeTimeline } from "@/components/challenge-timeline"
 import { ClaimControls } from "@/components/claim-controls"
 import { Connection } from "@/components/connection"
+import { CTFdFiles } from "@/components/ctfd-files"
 import { CurrentWork } from "@/components/current-work"
 import { Discussion } from "@/components/discussion"
 import { EditChallenge } from "@/components/edit-challenge"
@@ -55,8 +56,14 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
   )
   const reportLate = useLateReport(challenge)
   const isWide = useIsWide()
-  const connection = challenge.connection && (
-    <Connection connection={challenge.connection} />
+  /** What the organizers hand out to solve the challenge. */
+  const handouts = (
+    <div className="flex min-w-0 flex-col gap-6">
+      {challenge.connection && <Connection connection={challenge.connection} />}
+      <AttachmentSection challenge={challenge} source="challenge">
+        {challenge.files.length > 0 && <CTFdFiles files={challenge.files} />}
+      </AttachmentSection>
+    </div>
   )
   const currentWork = (
     <ChallengeFieldset>
@@ -105,7 +112,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                   onUnassign={control.unassign}
                 />
               </ChallengeFieldset>
-              {!isWide && connection}
+              {!isWide && handouts}
               <section aria-labelledby={descriptionId}>
                 <h2 id={descriptionId} className="sr-only">
                   {text.description}
@@ -116,14 +123,11 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                   <p className="text-muted-foreground">{text.noDescription}</p>
                 )}
               </section>
-              {challenge.files.length > 0 && (
-                <ChallengeFiles files={challenge.files} />
-              )}
               {challenge.hints.length > 0 && (
                 <ChallengeHints hints={challenge.hints} />
               )}
             </div>
-            {isWide && connection}
+            {isWide && handouts}
           </div>
           {/* The space lets the end of the page scroll above a notice. */}
           <div className="page-split pb-16">
@@ -158,6 +162,7 @@ export function ChallengeContent({ competition, challenge, control }: Props) {
                 challenge={challenge}
                 onComment={(text) => reportLate(control.comment(text))}
               />
+              <AttachmentSection challenge={challenge} source="team" />
               <Activity challenge={challenge} />
             </aside>
           </div>

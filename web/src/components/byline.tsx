@@ -1,24 +1,31 @@
+import { cn } from "cn"
 import { BotIcon, UserIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { actorName } from "@/actors"
-import type { Actor } from "@/api"
+import type { EventActor } from "@/api"
 import { ActorLabel } from "@/components/actor-label"
 import { TimeSince } from "@/components/time-since"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  actor: Actor
+  actor: EventActor
   at: string
-  /** What else there is to know, in spans. */
+  /** What else there is to know, in spans and buttons. */
   children?: ReactNode
+  className?: string
 }
 
 /** Who wrote something, and when. */
-export function Byline({ actor, at, children }: Props) {
+export function Byline({ actor, at, children, className }: Props) {
   const text = useText()
   return (
-    <p className="wrap-anywhere flex flex-wrap gap-x-3 text-[13px] text-muted-foreground leading-5">
+    <p
+      className={cn(
+        "wrap-anywhere flex flex-wrap gap-x-3 text-[13px] text-muted-foreground leading-5",
+        className
+      )}
+    >
       <ActorLabel
         Icon={actor.agent ? BotIcon : UserIcon}
         name={actorName(actor)}
