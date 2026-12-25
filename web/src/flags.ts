@@ -43,6 +43,10 @@ export const flagsByRelevance = (flags: Flag[]) => [
   ...withStatus(flags, "rejected").reverse(),
 ]
 
+/** Guesses that are left after the end need no check. */
+export const hasFlagToCheck = (challenge: BoardChallenge) =>
+  acceptsWork(challenge) && challenge.flags.unsubmitted > 0
+
 /** The challenges in review, and others that someone moved with an unsubmitted flag. The one that has waited longest goes first. */
 export const challengesToReview = (challenges: BoardChallenge[]) =>
   challenges

@@ -1,13 +1,15 @@
 import type { ReactNode } from "react"
 
-import type { Challenge } from "@/api"
+import type { BoardChallenge } from "@/api"
 import { CardPeople } from "@/components/card-people"
 import { TimeSince } from "@/components/time-since"
+import { UnsubmittedFlags } from "@/components/unsubmitted-flags"
 import { UntrustedText } from "@/components/untrusted-text"
+import { hasFlagToCheck } from "@/flags"
 import { useText } from "@/i18n/language"
 
 type Props = {
-  challenge: Challenge
+  challenge: BoardChallenge
   /** Shows the name of the challenge. */
   heading: ReactNode
 }
@@ -42,6 +44,9 @@ export function ChallengeCard({ challenge, heading }: Props) {
         <p className="line-clamp-3 text-pretty text-foreground">
           <UntrustedText>{state_note}</UntrustedText>
         </p>
+      )}
+      {hasFlagToCheck(challenge) && (
+        <UnsubmittedFlags flags={challenge.flags} />
       )}
       <CardPeople challenge={challenge} />
     </article>

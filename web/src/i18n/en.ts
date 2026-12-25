@@ -921,6 +921,9 @@ export const en = {
   agentsAtWork: (names: string) => `Agent: ${names}`,
   ownChallenges: "Your challenges",
   unclaimed: "Unclaimed",
+  flagToCheck: "Flag to check",
+  flagsToCheck: (count: number, age: string) =>
+    `${count} ${count === 1 ? "flag" : "flags"} to check for ${age}`,
   startWork: "Start work",
   renewWork: (time: string) => `Renew for ${time}`,
   endWork: "End work",
