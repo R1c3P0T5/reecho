@@ -18,7 +18,7 @@ export function ChallengesNeedingAttention({
 
   return (
     <DashboardSection
-      title={text.unclaimed}
+      title={text.needsAttention}
       detail={waiting.length > 0 && waiting.length}
     >
       {waiting.length > 0 ? (
@@ -34,7 +34,7 @@ export function ChallengesNeedingAttention({
         </ul>
       ) : (
         <p className="border-y py-2 text-muted-foreground">
-          {text.dashboard.noUnclaimed}
+          {text.dashboard.noneNeedingAttention}
         </p>
       )}
       {toggle && <ShowAll {...toggle} />}

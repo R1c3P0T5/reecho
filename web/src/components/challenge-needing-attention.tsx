@@ -62,7 +62,7 @@ export function ChallengeNeedingAttention({
         )}
       </div>
       <span className="shrink-0 text-[13px]">
-        <span className="sr-only">{text.dashboard.unclaimedFor} </span>
+        <span className="sr-only">{text.dashboard.needingAttentionFor} </span>
         <TimeSince time={new Date(since).toISOString()} phrase={(age) => age} />
       </span>
       {!isOwnWork && (

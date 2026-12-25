@@ -54,10 +54,10 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
         onChange={(assignee) => onChange({ assignee })}
       />
       <FilterToggle
-        label={text.unclaimed}
+        label={text.needsAttention}
         count={challenges.filter((each) => needsAttention(each, now)).length}
-        active={filter.unclaimed !== ""}
-        onChange={(active) => onChange({ unclaimed: active ? "true" : "" })}
+        active={filter.attention !== ""}
+        onChange={(active) => onChange({ attention: active ? "true" : "" })}
       />
       <FilterToggle
         label={text.flagToCheck}
