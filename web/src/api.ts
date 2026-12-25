@@ -441,6 +441,44 @@ export type FullChallenge = Challenge & {
   content_updated_at: string | null
 }
 
+/** Who changed which fields of a challenge. */
+export type ChallengeVersion = {
+  version: number
+  /** Names of fields, and `file:` with the name of a file. Empty for the first version. */
+  changed: string[]
+  actor: EventActor
+  at: string
+}
+
+/** The newest first. */
+export type ChallengeVersionPage = {
+  versions: ChallengeVersion[]
+  /** Whether there are older ones. */
+  more: boolean
+}
+
+/** A file from the organizers as a version of a challenge had it. */
+export type RevisionFile = {
+  attachment: string
+  name: string
+  /** The version of the attachment. Null when its content was not stored. */
+  version: number | null
+  sha256: string | null
+  /** In bytes. */
+  size: number | null
+}
+
+/** A version of a challenge with its content. */
+export type ChallengeRevision = ChallengeVersion & {
+  name: string
+  category: string
+  description: string
+  connection: string
+  hints: Hint[]
+  /** By name. */
+  files: RevisionFile[]
+}
+
 export type ChallengeDetails = {
   name: string
   category: string
@@ -933,6 +971,16 @@ export const moveChallenge = (
   id: string,
   move: { from: ChallengeState; to: ChallengeState; note: string }
 ) => requestJson<FullChallenge>("PUT", `/challenges/${id}/state`, move)
+
+/** Gives the newest versions, or those before the version `before`. */
+export const getChallengeVersions = (id: string, before?: number) =>
+  requestJson<ChallengeVersionPage>(
+    "GET",
+    `/challenges/${id}/versions${before ? `?before=${before}` : ""}`
+  )
+
+export const getChallengeRevision = (id: string, version: number) =>
+  requestJson<ChallengeRevision>("GET", `/challenges/${id}/versions/${version}`)
 
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`
