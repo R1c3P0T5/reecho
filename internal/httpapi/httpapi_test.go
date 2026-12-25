@@ -101,6 +101,7 @@ func logIn(t *testing.T, server http.Handler, body string) *http.Cookie {
 }
 
 func TestInvalidLoginBodyIsNotEchoed(t *testing.T) {
+	t.Parallel()
 	server := newServer(t)
 	for _, body := range []string{
 		`{"name":"admin","password":"hunter2"`,
@@ -117,6 +118,7 @@ func TestInvalidLoginBodyIsNotEchoed(t *testing.T) {
 }
 
 func TestBrokenBodyIsClientError(t *testing.T) {
+	t.Parallel()
 	body := io.MultiReader(strings.NewReader("{"), iotest.ErrReader(io.ErrUnexpectedEOF))
 	response := httptest.NewRecorder()
 	newServer(t).ServeHTTP(response, httptest.NewRequest(http.MethodPost, "/api/v1/session", body))
@@ -126,6 +128,7 @@ func TestBrokenBodyIsClientError(t *testing.T) {
 }
 
 func TestLoginHidesUnknownNames(t *testing.T) {
+	t.Parallel()
 	server := newServer(t)
 	answer := func(name string) string {
 		body := `{"name":"` + name + `","password":"not the password"}`
@@ -138,6 +141,7 @@ func TestLoginHidesUnknownNames(t *testing.T) {
 }
 
 func TestLogOutEndsSession(t *testing.T) {
+	t.Parallel()
 	server := newServer(t)
 	me := request{method: http.MethodGet, path: "/api/v1/me", cookie: logIn(t, server, adminLogin)}
 	if response := send(t, server, me); response.Code != http.StatusOK {
@@ -150,6 +154,7 @@ func TestLogOutEndsSession(t *testing.T) {
 }
 
 func TestLoginLimitCountsClients(t *testing.T) {
+	t.Parallel()
 	const proxy, remote = "127.0.0.1:40000", "203.0.113.7:40000"
 	server := newServer(t)
 	attempt := func(peer, forwardedFor string) int {

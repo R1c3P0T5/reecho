@@ -54,6 +54,7 @@ func openServiceWithAdmin(t *testing.T) *Service {
 }
 
 func TestCreateFirstUserOnlyOnce(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	var created atomic.Int32
 	var servers sync.WaitGroup
@@ -76,6 +77,7 @@ func TestCreateFirstUserOnlyOnce(t *testing.T) {
 }
 
 func TestExpiredSessionIsRefused(t *testing.T) {
+	t.Parallel()
 	const token = "expired"
 	s := openServiceWithAdmin(t)
 	err := s.store.Write(t.Context(), func(tx *store.Tx) error {
@@ -99,6 +101,7 @@ func TestExpiredSessionIsRefused(t *testing.T) {
 }
 
 func TestPasswordChangeRequiredBlocksActions(t *testing.T) {
+	t.Parallel()
 	actor := Actor{user: model.User{ID: "user", PasswordChangeRequired: true}}
 	if err := authorize(actor, createTeam, noRole); !errors.Is(err, ErrPasswordChangeRequired) {
 		t.Errorf("an action before the password change got %v", err)
@@ -109,6 +112,7 @@ func TestPasswordChangeRequiredBlocksActions(t *testing.T) {
 }
 
 func TestWriteAfterSessionEndRefused(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain, guest := addUser(t, s, "captain"), addUser(t, s, "guest")
 	teamID := addTeam(t, s, captain)
@@ -154,6 +158,7 @@ func TestWriteAfterSessionEndRefused(t *testing.T) {
 }
 
 func TestNewPasswordEndsSessions(t *testing.T) {
+	t.Parallel()
 	const changedPassword, resetPassword = "second correct horse", "third correct horse"
 	s := openServiceWithAdmin(t)
 	logIn := func(password string) string {

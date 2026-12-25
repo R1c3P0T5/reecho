@@ -22,6 +22,7 @@ func eventsAfter(t *testing.T, s *Service, actor Actor, teamID string, since int
 }
 
 func TestReaderSeesEveryEventOnce(t *testing.T) {
+	t.Parallel()
 	const writers, writes = 4, 25
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
@@ -81,6 +82,7 @@ func TestReaderSeesEveryEventOnce(t *testing.T) {
 }
 
 func TestEachChangeAddsItsEvent(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain, member := addUser(t, s, "captain"), addUser(t, s, "member")
 	othersID := addTeamWithHandle(t, s, member, "others")

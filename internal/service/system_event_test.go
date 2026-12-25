@@ -50,6 +50,7 @@ func authenticate(t *testing.T, s *Service, token string) Actor {
 }
 
 func TestOldAddressesAreCleared(t *testing.T) {
+	t.Parallel()
 	for name, act := range map[string]func(t *testing.T, s *Service, path string){
 		"by an event": func(t *testing.T, s *Service, _ string) { logInAs(t, s, "admin", firstPassword) },
 		"at start":    func(t *testing.T, _ *Service, path string) { openService(t, path) },
@@ -89,6 +90,7 @@ func TestOldAddressesAreCleared(t *testing.T) {
 }
 
 func TestNothingHappensWithoutEvent(t *testing.T) {
+	t.Parallel()
 	const newPassword = "third correct horse"
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s, actor, token := openServiceWithReadyAdmin(t, path)
@@ -140,6 +142,7 @@ func TestNothingHappensWithoutEvent(t *testing.T) {
 }
 
 func TestSessionEndsOnce(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	actor, _ := logInAs(t, s, "admin", firstPassword)
 	for range 2 {
@@ -172,6 +175,7 @@ func TestDisconnectLeavesFailedLogin(t *testing.T) {
 }
 
 func TestInvalidNewPasswordHidesCurrentOne(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	actor, _ := logInAs(t, s, "admin", firstPassword)
 	for _, current := range []string{firstPassword, "wrong"} {

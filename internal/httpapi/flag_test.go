@@ -14,6 +14,7 @@ import (
 const secretFlag = "EOF{s3cret}"
 
 func TestFlagTextConfidentiality(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	flags := s.ids.Replace("/challenges/{challenge}/flags")
 	save := `{"text":"` + secretFlag + `"}`
@@ -61,6 +62,7 @@ func TestFlagTextConfidentiality(t *testing.T) {
 }
 
 func TestToolFlagTextConfidentiality(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	for _, arguments := range []string{
@@ -89,6 +91,7 @@ func TestToolFlagTextConfidentiality(t *testing.T) {
 }
 
 func TestFlagsInPages(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	save := func(number int) {
 		t.Helper()
@@ -142,6 +145,7 @@ func TestFlagsInPages(t *testing.T) {
 }
 
 func TestToolFlagPremiseOverturned(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	findings := s.ids.Replace("/challenges/{challenge}/findings/1/verdicts")
 	s.must(t, s.member, "POST "+s.ids.Replace("/challenges/{challenge}/flags"), `{"text":"EOF{leak}","based_on":[1]}`, nil)
@@ -157,6 +161,7 @@ func TestToolFlagPremiseOverturned(t *testing.T) {
 }
 
 func TestSaveFlagToolIdempotency(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	arguments := s.ids.Replace(`{"challenge":"{challenge}","idempotency_key":"key","text":"%s"}`)

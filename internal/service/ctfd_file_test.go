@@ -91,6 +91,7 @@ func revisions(t *testing.T, dir string) []string {
 func refuseFile(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusForbidden) }
 
 func TestSyncStoresFilesWithText(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}}
 	s, dir := newFileTeam(t, remote)
 	s.ctfd.SetFile(handoutPath, "one")
@@ -140,6 +141,7 @@ func TestSyncStoresFilesWithText(t *testing.T) {
 }
 
 func TestFailedDownloadKeepsText(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath, "/files/9f/other.txt"}}
 	s, dir := newFileTeam(t, remote)
 	s.ctfd.SetFile(handoutPath, "one")
@@ -184,6 +186,7 @@ func TestFailedDownloadKeepsText(t *testing.T) {
 }
 
 func TestLateFileBesideOtherChange(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}}
 	s, dir := newFileTeam(t, remote)
 	s.ctfd.ServeFile(handoutPath, http.HandlerFunc(refuseFile))
@@ -199,6 +202,7 @@ func TestLateFileBesideOtherChange(t *testing.T) {
 }
 
 func TestScheduledSyncDownloadsOnce(t *testing.T) {
+	t.Parallel()
 	const largePath = "/files/1a/large.bin"
 	s, _ := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath, largePath}})
 	s.maxAttachmentBytes = 8
@@ -230,6 +234,7 @@ func TestScheduledSyncDownloadsOnce(t *testing.T) {
 }
 
 func TestSyncKeepsToTeamQuota(t *testing.T) {
+	t.Parallel()
 	s, dir := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath, "/files/9f/other.txt"}})
 	s.maxTeamAttachmentBytes = 12
 	// Without a length, nothing is known before the download.
@@ -249,6 +254,7 @@ func TestSyncKeepsToTeamQuota(t *testing.T) {
 }
 
 func TestFileWaitsForDiskSpace(t *testing.T) {
+	t.Parallel()
 	s, _ := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}})
 	var available atomic.Uint64
 	available.Store(1 << 40)
@@ -280,6 +286,7 @@ func TestFileWaitsForDiskSpace(t *testing.T) {
 }
 
 func TestSyncKeepsFilesWithOneNameApart(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath, newHandoutPath, handoutPath}}
 	s, _ := newFileTeam(t, remote)
 	s.ctfd.SetFile(handoutPath, "one")
@@ -295,6 +302,7 @@ func TestSyncKeepsFilesWithOneNameApart(t *testing.T) {
 }
 
 func TestUploadStandsInForFileOnCTFd(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}}
 	s, dir := newFileTeam(t, remote)
 	s.ctfd.ServeFile(handoutPath, http.HandlerFunc(refuseFile))
@@ -324,6 +332,7 @@ func TestUploadStandsInForFileOnCTFd(t *testing.T) {
 }
 
 func TestLinkedChallengeGetsFiles(t *testing.T) {
+	t.Parallel()
 	s, dir := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "Warm-up", Files: []string{handoutPath, newHandoutPath, "/files/9f/other.txt"}})
 	s.ctfd.SetFile(handoutPath, "ours too")
 	s.ctfd.SetFile(newHandoutPath, "second")
@@ -357,6 +366,7 @@ func TestLinkedChallengeGetsFiles(t *testing.T) {
 }
 
 func TestOtherCTFdHasOtherFiles(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath, "/files/8c/note.txt", "/files/9f/other.txt"}}
 	s, _ := newFileTeam(t, remote)
 	s.ctfd.SetFile(handoutPath, "one")
@@ -383,6 +393,7 @@ func hang(started chan<- struct{}) http.HandlerFunc {
 }
 
 func TestSlowDownloadIsCutOff(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Description: "Factor it.", Files: []string{handoutPath}}
 	s, dir := newFileTeam(t, remote)
 	started := make(chan struct{}, 1)
@@ -438,6 +449,7 @@ func TestDownloadHoldsNoTransaction(t *testing.T) {
 }
 
 func TestDiscardedSyncLeavesNoFile(t *testing.T) {
+	t.Parallel()
 	s, dir := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}})
 	s.ctfd.ServeFile(handoutPath, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		if err := s.DeleteCTFdSource(context.Background(), s.captain, s.competition.ID); err != nil {
@@ -463,6 +475,7 @@ func TestDiscardedSyncLeavesNoFile(t *testing.T) {
 }
 
 func TestFileTokenIsNotStored(t *testing.T) {
+	t.Parallel()
 	s, dir := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath, newHandoutPath}})
 	s.ctfd.ServeFile(newHandoutPath, http.HandlerFunc(refuseFile))
 	s.sync(t)
@@ -478,6 +491,7 @@ func TestFileTokenIsNotStored(t *testing.T) {
 }
 
 func TestRemoteFileNameIsAllowed(t *testing.T) {
+	t.Parallel()
 	for name, want := range map[string]string{
 		"handout.zip": "handout.zip", `a\b.zip`: "a_b.zip", "..": "file", "": "file", "/": "_", "evil\u202egpj.exe": "evil gpj.exe",
 		"\u3164": "file",
@@ -493,6 +507,7 @@ func TestRemoteFileNameIsAllowed(t *testing.T) {
 }
 
 func TestMissingFilesKeepSyncGoingAfterEnd(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}}
 	s, _ := newFileTeam(t, remote)
 	end := s.store.Now().Add(time.Hour).Truncate(time.Second)
@@ -530,6 +545,7 @@ func TestMissingFilesKeepSyncGoingAfterEnd(t *testing.T) {
 }
 
 func TestSyncStopsAtByteLimit(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA"}
 	for i := range concurrentDownloads + 2 {
 		remote.Files = append(remote.Files, fmt.Sprintf("/files/%d/%d.txt", i, i))
@@ -551,6 +567,7 @@ func TestSyncStopsAtByteLimit(t *testing.T) {
 }
 
 func TestRequestedSyncLeavesFileToNextOne(t *testing.T) {
+	t.Parallel()
 	s, _ := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}})
 	s.maxTeamAttachmentBytes = 4
 	// A download that waited for the content would take until its end.
@@ -574,6 +591,7 @@ func TestRequestedSyncLeavesFileToNextOne(t *testing.T) {
 }
 
 func TestFileRateLimitHoldsNextSync(t *testing.T) {
+	t.Parallel()
 	s, _ := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}})
 	s.ctfd.ServeFile(handoutPath, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Retry-After", "1500")
@@ -587,6 +605,7 @@ func TestFileRateLimitHoldsNextSync(t *testing.T) {
 }
 
 func TestFilesComeOnlyFromAllowedAddresses(t *testing.T) {
+	t.Parallel()
 	s, _ := newFileTeam(t, ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}})
 	strict, err := Open(t.Context(), Config{DatabasePath: filepath.Join(t.TempDir(), "reecho.db"), AttachmentDir: t.TempDir()})
 	if err != nil {
@@ -599,6 +618,7 @@ func TestFilesComeOnlyFromAllowedAddresses(t *testing.T) {
 }
 
 func TestLockedChallengeWithFilesStays(t *testing.T) {
+	t.Parallel()
 	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}}
 	s, _ := newFileTeam(t, remote)
 	s.sync(t)
@@ -613,6 +633,7 @@ func TestLockedChallengeWithFilesStays(t *testing.T) {
 
 // The first transaction takes the challenge back whose name the other two have.
 func TestSyncInManyTransactions(t *testing.T) {
+	t.Parallel()
 	first, second := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}}, ctfdtest.Challenge{ID: 2, Name: "RSA"}
 	s, _ := newFileTeam(t, first)
 	s.maxSyncWriteTime = 0
@@ -669,6 +690,7 @@ func (s syncedTeam) writeDuringSync(t *testing.T, fn func(tx *store.Tx, first st
 }
 
 func TestReplacedSourceStopsSyncBetweenTransactions(t *testing.T) {
+	t.Parallel()
 	s, _ := newFileTeam(t)
 	source := s.source(t)
 	before := 0
@@ -687,6 +709,7 @@ func TestReplacedSourceStopsSyncBetweenTransactions(t *testing.T) {
 }
 
 func TestContentReleasedDuringSyncIsRemoved(t *testing.T) {
+	t.Parallel()
 	s, dir := newFileTeam(t)
 	if err := s.writeDuringSync(t, func(tx *store.Tx, first string) error { return tx.DeleteChallenge(first) }); err != nil {
 		t.Fatal(err)
@@ -697,6 +720,7 @@ func TestContentReleasedDuringSyncIsRemoved(t *testing.T) {
 }
 
 func TestRequestedSyncsOfTeamAreLimited(t *testing.T) {
+	t.Parallel()
 	s, _ := newFileTeam(t)
 	for range maxRequestedSyncsOfTeam {
 		s.syncsOfTeams.acquire(s.teamID, maxRequestedSyncsOfTeam)

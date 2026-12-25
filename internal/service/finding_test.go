@@ -28,6 +28,7 @@ func findingsOf(t *testing.T, s *Service, actor Actor, challengeID string) []mod
 }
 
 func TestFindingBuildsOnEarlierOnes(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -46,6 +47,7 @@ func TestFindingBuildsOnEarlierOnes(t *testing.T) {
 }
 
 func TestFindingEditKeepsReplacedContent(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -101,6 +103,7 @@ func TestFindingEditKeepsReplacedContent(t *testing.T) {
 }
 
 func TestFindingFromBeforeUpdate(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -140,6 +143,7 @@ func TestFindingFromBeforeUpdate(t *testing.T) {
 }
 
 func TestConfirmationAfterUpdateClearsMark(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -174,6 +178,7 @@ func TestConfirmationAfterUpdateClearsMark(t *testing.T) {
 }
 
 func TestFindingsOfChallengeAreBounded(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))

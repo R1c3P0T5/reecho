@@ -28,6 +28,7 @@ func description(text string) string {
 }
 
 func TestDescriptionMarkdown(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ text, want string }{
 		{"![x](/files/1/heap.png) ![y][h]\n\n[h]: </files/1/heap.png>", "![x](dir/heap.png) ![y](dir/heap.png)"},
 		{`<img src="/files/1/heap.png" srcset="../up.png" alt="a]">`, `![a\]](dir/heap.png)`},
@@ -55,6 +56,7 @@ func TestDescriptionMarkdown(t *testing.T) {
 
 // The organizers write the description, so it must not reach beyond its quote or make the document load anything.
 func TestDescriptionStaysInItsQuote(t *testing.T) {
+	t.Parallel()
 	const remote = "https://remote.example/a.png"
 	fragments := []string{
 		"<pre>", "</pre>", "\n", "\n\n", "</blockquote><h3>x</h3>", "<table><tr><td>", "<select><option>", "<textarea>", "<title>",

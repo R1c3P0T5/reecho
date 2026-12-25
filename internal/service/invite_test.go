@@ -54,6 +54,7 @@ func addInvite(t *testing.T, s *Service, captain Actor, teamID string) (token st
 }
 
 func TestLastInviteUseJoinsOne(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	token := addInvite(t, s, captain, addTeam(t, s, captain))
@@ -85,6 +86,7 @@ func TestLastInviteUseJoinsOne(t *testing.T) {
 }
 
 func TestRefusedInviteKeepsItsUse(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	token := addInvite(t, s, captain, addTeam(t, s, captain))
@@ -101,6 +103,7 @@ func TestRefusedInviteKeepsItsUse(t *testing.T) {
 }
 
 func TestExpiredInviteIsRefused(t *testing.T) {
+	t.Parallel()
 	const token = "expired"
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
@@ -129,6 +132,7 @@ func TestExpiredInviteIsRefused(t *testing.T) {
 }
 
 func TestDotsAreNoName(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	for _, name := range []string{".", ".."} {
 		if _, err := s.CreateFirstUser(t.Context(), name, firstPassword); !errors.Is(err, ErrInvalidName) {

@@ -10,6 +10,7 @@ import (
 )
 
 func TestEditKeepsAbsentFieldsAndClearsEmptyOnes(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("PATCH /competitions/{competition}")
 	edit := func(version int, details string) (competition model.Competition) {
@@ -40,6 +41,7 @@ func TestEditKeepsAbsentFieldsAndClearsEmptyOnes(t *testing.T) {
 }
 
 func TestEditRefusesNullInsteadOfIgnoringIt(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("PATCH /competitions/{competition}")
 	for _, field := range []string{"links", "description"} {

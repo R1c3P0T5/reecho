@@ -53,6 +53,7 @@ func addCompetition(t *testing.T, s *Service, actor Actor, teamID string) model.
 }
 
 func TestCTFdCredentialIsSealed(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	captain := addUser(t, s, "captain")
@@ -95,6 +96,7 @@ func TestCTFdCredentialIsSealed(t *testing.T) {
 }
 
 func TestInvalidSourceIsNotStored(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -161,6 +163,7 @@ func TestStopCancelsCredentialCheck(t *testing.T) {
 }
 
 func TestOnlyCaptainSendsRequestToCTFd(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain, member, outsider := addUser(t, s, "captain"), addUser(t, s, "member"), addUser(t, s, "outsider")
 	teamID := addTeam(t, s, captain)
@@ -185,6 +188,7 @@ func TestOnlyCaptainSendsRequestToCTFd(t *testing.T) {
 }
 
 func TestDemotedCaptainStoresNoSource(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain, demoted := addUser(t, s, "captain"), addUser(t, s, "demoted")
 	teamID := addTeam(t, s, captain)
@@ -216,6 +220,7 @@ func TestDemotedCaptainStoresNoSource(t *testing.T) {
 }
 
 func TestLostServerKeyIsNotReplaced(t *testing.T) {
+	t.Parallel()
 	directory := t.TempDir()
 	path, keyPath := filepath.Join(directory, "reecho.db"), filepath.Join(directory, "server.key")
 	server := newCTFd(t)
@@ -257,6 +262,7 @@ func TestLostServerKeyIsNotReplaced(t *testing.T) {
 }
 
 func TestNormalizeCTFdURL(t *testing.T) {
+	t.Parallel()
 	for address, want := range map[string]string{
 		" HTTPS://CTF.Example:443/ ":                      "https://ctf.example",
 		"http://ctf.example:80/play/":                     "http://ctf.example/play",
@@ -285,6 +291,7 @@ func TestNormalizeCTFdURL(t *testing.T) {
 }
 
 func TestUnexpectedResponseNamesCleanedAddress(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	competition := addCompetition(t, s, captain, addTeam(t, s, captain))
@@ -300,6 +307,7 @@ func TestUnexpectedResponseNamesCleanedAddress(t *testing.T) {
 }
 
 func TestBoardTellsFailingSync(t *testing.T) {
+	t.Parallel()
 	team := newSyncedTeam(t)
 	client := clientOf(t, team.Service, team.captain, team.competition.TeamID, "client")
 	failing := func(actor Actor) bool {

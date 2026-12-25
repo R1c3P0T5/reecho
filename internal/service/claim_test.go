@@ -53,6 +53,7 @@ func eventTypes(events []model.Event) (types []model.EventType) {
 }
 
 func TestExpiredClaimEndsOnce(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -103,6 +104,7 @@ func TestExpiredClaimEndsOnce(t *testing.T) {
 }
 
 func TestWriteReadsClockOnce(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -145,6 +147,7 @@ func addShortClaims(t *testing.T, s *Service, challengeID string, count int) {
 }
 
 func TestClaimAfterMoreExpiredThanOneWriteEnds(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -169,6 +172,7 @@ func TestClaimAfterMoreExpiredThanOneWriteEnds(t *testing.T) {
 }
 
 func TestReleaseClaim(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -225,6 +229,7 @@ func TestReleaseClaim(t *testing.T) {
 }
 
 func TestFinishedChallengeEndsClaims(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -248,6 +253,7 @@ func TestFinishedChallengeEndsClaims(t *testing.T) {
 }
 
 func TestWorkOnChallengeRestartsOwnClaim(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -277,6 +283,7 @@ func TestWorkOnChallengeRestartsOwnClaim(t *testing.T) {
 }
 
 func TestWorkLeavesExpiredClaimToExpire(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -310,6 +317,7 @@ func TestWorkLeavesExpiredClaimToExpire(t *testing.T) {
 }
 
 func TestRemovedMemberClaimsEndInThatTeam(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -343,6 +351,7 @@ func TestRemovedMemberClaimsEndInThatTeam(t *testing.T) {
 }
 
 func TestClaimOnFinding(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -389,6 +398,7 @@ func TestClaimOnFinding(t *testing.T) {
 }
 
 func TestClaimOnOtherWorkClearsNote(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -422,6 +432,7 @@ func TestClaimOnOtherWorkClearsNote(t *testing.T) {
 }
 
 func TestTeamClaimsLeaveOutExpired(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")

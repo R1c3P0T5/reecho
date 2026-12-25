@@ -26,6 +26,7 @@ func moveChallenge(t *testing.T, s *Service, actor Actor, challengeID string, fr
 }
 
 func TestHistoryKeepsToChallengesOfCompetition(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -62,6 +63,7 @@ func TestHistoryKeepsToChallengesOfCompetition(t *testing.T) {
 }
 
 func TestChangesLeaveOutUndoneVerdict(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -92,6 +94,7 @@ func TestChangesLeaveOutUndoneVerdict(t *testing.T) {
 }
 
 func TestChangesTellTimeOfOwnTeam(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain, other := addUser(t, s, "captain"), addUser(t, s, "other")

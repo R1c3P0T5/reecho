@@ -11,6 +11,7 @@ import (
 )
 
 func TestDeletedTeamIsRestoredOrPurged(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	setClock := stopClock(s)
 	captain, other := addUser(t, s, "captain"), addUser(t, s, "other")
@@ -98,6 +99,7 @@ func TestDeletedTeamIsRestoredOrPurged(t *testing.T) {
 }
 
 func TestPasswordResetRevokesTokensOfDeletedTeam(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -133,6 +135,7 @@ func TestPasswordResetRevokesTokensOfDeletedTeam(t *testing.T) {
 }
 
 func TestSyncWritesNothingIntoDeletedTeam(t *testing.T) {
+	t.Parallel()
 	s := newSyncedTeam(t, baseChallenges()...)
 	reached, release := block(t, s.ctfd)
 	ended := make(chan error, 1)

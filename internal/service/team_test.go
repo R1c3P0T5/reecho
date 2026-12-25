@@ -8,6 +8,7 @@ import (
 )
 
 func TestHandleBelongsToOneTeam(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)

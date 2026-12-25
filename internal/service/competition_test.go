@@ -9,6 +9,7 @@ import (
 )
 
 func TestCompetitionTimes(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -28,6 +29,7 @@ func TestCompetitionTimes(t *testing.T) {
 }
 
 func TestCompetitionHandleIsUniqueWithinTeam(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -50,6 +52,7 @@ func TestCompetitionHandleIsUniqueWithinTeam(t *testing.T) {
 }
 
 func TestEditOfOldCompetitionIsRefused(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	created, err := s.CreateCompetition(t.Context(), captain, model.Competition{CompetitionSummary: model.CompetitionSummary{
@@ -72,6 +75,7 @@ func TestEditOfOldCompetitionIsRefused(t *testing.T) {
 }
 
 func TestWebAddressesOfCompetition(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	draft := model.Competition{CompetitionSummary: model.CompetitionSummary{
@@ -94,6 +98,7 @@ func TestWebAddressesOfCompetition(t *testing.T) {
 }
 
 func TestCTFtimeURLIsEventAddress(t *testing.T) {
+	t.Parallel()
 	const event = "https://ctftime.org/event/1234/"
 	for address, want := range map[string]string{
 		"":                               "",
@@ -117,6 +122,7 @@ func TestCTFtimeURLIsEventAddress(t *testing.T) {
 }
 
 func TestBoardCountsFindingsOfEachChallenge(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)

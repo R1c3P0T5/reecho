@@ -9,6 +9,7 @@ import (
 )
 
 func TestSystemStatusIsForAdministrators(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	for _, reader := range []struct {
 		name   string

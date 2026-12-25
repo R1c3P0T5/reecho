@@ -11,6 +11,7 @@ import (
 )
 
 func TestWeb(t *testing.T) {
+	t.Parallel()
 	router := chi.NewRouter()
 	mountWeb(router, fstest.MapFS{
 		"index.html":       {Data: []byte("page")},
@@ -43,6 +44,7 @@ func TestWeb(t *testing.T) {
 }
 
 func TestUnknownAPIPathsAnswerJSON(t *testing.T) {
+	t.Parallel()
 	server := newServer(t)
 	for _, path := range []string{"/api", "/api/unknown", "/api/v1", "/api/v1/unknown"} {
 		response := send(t, server, request{method: http.MethodGet, path: path})
@@ -53,6 +55,7 @@ func TestUnknownAPIPathsAnswerJSON(t *testing.T) {
 }
 
 func TestSecurityHeaders(t *testing.T) {
+	t.Parallel()
 	server := newServer(t)
 	for _, path := range []string{"/", "/api/v1/unknown"} {
 		header := send(t, server, request{method: http.MethodGet, path: path}).Header()

@@ -14,6 +14,7 @@ import (
 const challengePictureRoute = "GET /challenges/{challenge}/pictures/{sha256}/image"
 
 func TestChallengePictureKeepsToItsTeam(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	host := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(testPicture(t)))

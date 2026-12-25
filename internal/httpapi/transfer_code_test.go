@@ -50,6 +50,7 @@ func (s teamServer) transfer(t *testing.T, method, code, body string) (status in
 }
 
 func TestTransferCodeWorksOnce(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	upload := s.ids.Replace(`{"challenge":"{challenge}","name":"$(touch x); \"solve.py"}`)
@@ -93,6 +94,7 @@ var errBroken = errors.New("broken")
 func (brokenConnection) Write([]byte) (int, error) { return 0, errBroken }
 
 func TestBrokenTransferCanBeRepeated(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	code, _ := codeFrom(t, mustCallTool(t, client, "download_attachment", s.ids.Replace(`{"attachment":"{attachment}"}`)))
@@ -124,6 +126,7 @@ func TestBrokenTransferCanBeRepeated(t *testing.T) {
 }
 
 func TestTransferCodeEndsWithToken(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	var created createdAPIToken
 	s.must(t, s.member, s.ids.Replace("POST /teams/{team}/tokens"), `{"name":"short"}`, &created)
@@ -139,6 +142,7 @@ func TestTransferCodeEndsWithToken(t *testing.T) {
 }
 
 func TestTransferLeavesEventOfClient(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	code, _ := codeFrom(t, mustCallTool(t, connect(t, s, s.client), "upload_attachment", s.ids.Replace(`{"challenge":"{challenge}","name":"solve.py"}`)))
 	if status, answer := s.transfer(t, http.MethodPut, code, "print(1)"); status != http.StatusCreated {
@@ -157,6 +161,7 @@ func TestTransferLeavesEventOfClient(t *testing.T) {
 }
 
 func TestTransferCommandNamesServer(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	call := s.ids.Replace(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"download_attachment","arguments":{"attachment":"{attachment}"}}}`)
 	for name, c := range map[string]struct {
@@ -212,6 +217,7 @@ func (d *duringRead) Read(content []byte) (int, error) {
 }
 
 func TestConcurrentUploadsWithOneCodeAddOne(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	code, _ := codeFrom(t, mustCallTool(t, connect(t, s, s.client), "upload_attachment", s.ids.Replace(`{"challenge":"{challenge}","name":"solve.py"}`)))
 	response := httptest.NewRecorder()
@@ -226,6 +232,7 @@ func TestConcurrentUploadsWithOneCodeAddOne(t *testing.T) {
 }
 
 func TestDownloadCodeGivesRequestedVersion(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)
 	var stored storedUpload

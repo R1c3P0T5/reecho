@@ -26,6 +26,7 @@ func deletedFile(t *testing.T, s *Service, captain Actor, challengeID string) mo
 
 // The hourly job has not run yet, so the row is still there.
 func TestExpiredFileIsNotListed(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	set := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -45,6 +46,7 @@ func TestExpiredFileIsNotListed(t *testing.T) {
 }
 
 func TestOnlyUploaderOrCaptainDeletesAndRestoresTeamFile(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -112,6 +114,7 @@ func TestOnlyUploaderOrCaptainDeletesAndRestoresTeamFile(t *testing.T) {
 }
 
 func TestDeletedFileIsClosedUntilRestored(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -181,6 +184,7 @@ func TestDeletedFileIsClosedUntilRestored(t *testing.T) {
 }
 
 func TestRestoreWaitsForTakenName(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -203,6 +207,7 @@ func TestRestoreWaitsForTakenName(t *testing.T) {
 }
 
 func TestPurgeReleasesOnlyUnusedContent(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -259,6 +264,7 @@ func TestPurgeReleasesOnlyUnusedContent(t *testing.T) {
 }
 
 func TestExpiredFileIsPurged(t *testing.T) {
+	t.Parallel()
 	s, dir := openServiceWithFiles(t)
 	// The session of the captain ends before a deletion expires, so the deletions lie in the past.
 	setClock := stopClock(s)
@@ -294,6 +300,7 @@ func TestExpiredFileIsPurged(t *testing.T) {
 
 // The upload has received its content before the purge releases the same content.
 func TestUploadOfContentUnderPurgeKeepsIt(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -324,6 +331,7 @@ func TestUploadOfContentUnderPurgeKeepsIt(t *testing.T) {
 }
 
 func TestCurrentWriteupKeepsNamedFile(t *testing.T) {
+	t.Parallel()
 	s, _ := openServiceWithFiles(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)

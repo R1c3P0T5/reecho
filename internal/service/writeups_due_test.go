@@ -23,6 +23,7 @@ func dueNames(t *testing.T, s *Service, actor Actor) []string {
 }
 
 func TestWriteupsDueFollowTheBoardAuthor(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -62,6 +63,7 @@ func TestWriteupsDueFollowTheBoardAuthor(t *testing.T) {
 }
 
 func TestWriteupsDueLeaveOutClosedScopes(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	stopClock(s)
 	captain := addUser(t, s, "captain")

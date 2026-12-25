@@ -10,6 +10,7 @@ import (
 )
 
 func TestVerdicts(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -69,6 +70,7 @@ func TestVerdicts(t *testing.T) {
 }
 
 func TestUndoneVerdictCountsForNothing(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -157,6 +159,7 @@ func TestUndoneVerdictCountsForNothing(t *testing.T) {
 }
 
 func TestEditAndVerdictKeepBody(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))

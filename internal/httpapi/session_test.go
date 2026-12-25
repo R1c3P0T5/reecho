@@ -20,6 +20,7 @@ func (s teamServer) sessionsOf(t *testing.T, by *http.Cookie) []string {
 }
 
 func TestSessionsAreOfTheirUserOnly(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	const memberLogin = `{"name":"member","password":"correct horse"}`
 	second, third := logIn(t, s, memberLogin), logIn(t, s, memberLogin)

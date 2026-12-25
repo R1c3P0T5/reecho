@@ -3,6 +3,7 @@ package service
 import "testing"
 
 func TestNestMarkdown(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ name, text, want string }{
 		{"headings", "# Idea\n\n## Leak ##\n###### deep\n#hashtag", "### Idea\n\n#### Leak ##\n###### deep\n#hashtag\n"},
 		{"headings that fit", "#### Idea\r\ntext\r\n", "#### Idea\r\ntext\n"},
@@ -24,6 +25,7 @@ func TestNestMarkdown(t *testing.T) {
 
 // What a writeup leaves open must not hide the next challenge.
 func TestCloseHTML(t *testing.T) {
+	t.Parallel()
 	for text, want := range map[string]string{
 		"<details>\n<summary>x</summary>\n\n`</details>`": "<details>\n<summary>x</summary>\n\n`</details>`\n\n</details>",
 		"<details>\nx\n</details>":                        "<details>\nx\n</details>",

@@ -15,6 +15,7 @@ import (
 var pictureDestination = regexp.MustCompile(`(!\[[^\]]*\])\([^)]*\)`)
 
 func TestWriteupDocumentHoldsArchiveText(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	picture := testPicture(t)
 	post := httptest.NewRequestWithContext(t.Context(), http.MethodPost,

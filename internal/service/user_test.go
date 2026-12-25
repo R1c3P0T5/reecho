@@ -25,6 +25,7 @@ func openServiceWithReadyAdmin(t *testing.T, path string) (s *Service, admin Act
 }
 
 func TestLoginFollowsNewName(t *testing.T) {
+	t.Parallel()
 	s, admin, token := openServiceWithReadyAdmin(t, filepath.Join(t.TempDir(), "reecho.db"))
 	for _, name := range []string{"ADMIN", "renamed"} {
 		account, err := s.ChangeName(t.Context(), admin, name, secondPassword)
@@ -47,6 +48,7 @@ func TestLoginFollowsNewName(t *testing.T) {
 }
 
 func TestRefusedNameHidesPassword(t *testing.T) {
+	t.Parallel()
 	s, admin, _ := openServiceWithReadyAdmin(t, filepath.Join(t.TempDir(), "reecho.db"))
 	addUser(t, s, "other")
 	for name, want := range map[string]error{"OTHER": ErrNameTaken, "two words": ErrInvalidName, "..": ErrInvalidName, "admin": nil} {
@@ -59,6 +61,7 @@ func TestRefusedNameHidesPassword(t *testing.T) {
 }
 
 func TestRenameDuringLogin(t *testing.T) {
+	t.Parallel()
 	s, admin, _ := openServiceWithReadyAdmin(t, filepath.Join(t.TempDir(), "reecho.db"))
 	_, checkedHash, err := s.checkCredentials(t.Context(), "admin", secondPassword)
 	if err != nil {
@@ -73,6 +76,7 @@ func TestRenameDuringLogin(t *testing.T) {
 }
 
 func TestRepeatedRenameLeavesOneEvent(t *testing.T) {
+	t.Parallel()
 	s, admin, _ := openServiceWithReadyAdmin(t, filepath.Join(t.TempDir(), "reecho.db"))
 	// Both requests were authenticated before the first change.
 	for range 2 {

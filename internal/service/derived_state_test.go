@@ -9,6 +9,7 @@ import (
 )
 
 func TestEveryReadAgreesOnDoing(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -52,6 +53,7 @@ func TestEveryReadAgreesOnDoing(t *testing.T) {
 }
 
 func TestMoveToOpenKeepsClaimsOfOthers(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -83,6 +85,7 @@ func TestMoveToOpenKeepsClaimsOfOthers(t *testing.T) {
 }
 
 func TestMoveFromOpenOrDoing(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")

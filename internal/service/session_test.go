@@ -10,6 +10,7 @@ import (
 )
 
 func TestUserAgentNamesBrowserAndSystem(t *testing.T) {
+	t.Parallel()
 	const webKit = " AppleWebKit/537.36 (KHTML, like Gecko) "
 	for userAgent, want := range map[string][2]string{
 		"Mozilla/5.0 (Windows NT 10.0; Win64; x64)" + webKit + "Chrome/141.0 Safari/537.36 Edg/141.0": {"Edge", "Windows"},
@@ -28,6 +29,7 @@ func TestUserAgentNamesBrowserAndSystem(t *testing.T) {
 }
 
 func TestSessionUseRecordedOncePerInterval(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	start := time.Now().Truncate(time.Second)
 	now := start
@@ -62,6 +64,7 @@ func TestSessionUseRecordedOncePerInterval(t *testing.T) {
 
 // An ended session that could still write could end the one that ended it.
 func TestEndedSessionEndsNoOthers(t *testing.T) {
+	t.Parallel()
 	s := openServiceWithAdmin(t)
 	logIn := func() Actor {
 		session, _, err := s.LogIn(t.Context(), Actor{}, "admin", firstPassword)

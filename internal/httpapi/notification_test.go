@@ -10,6 +10,7 @@ import (
 )
 
 func TestNotificationsKeepToTheirUser(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	list := func(by *http.Cookie) (answer string) {
 		t.Helper()

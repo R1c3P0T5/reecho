@@ -329,6 +329,7 @@ func (s teamServer) otherTeam(t *testing.T) string {
 }
 
 func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1", "{account}", "999")
@@ -389,6 +390,7 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 }
 
 func TestTeamRoutesAreComplete(t *testing.T) {
+	t.Parallel()
 	known := map[string]bool{}
 	for _, r := range teamRoutes {
 		known[r.route] = true
@@ -413,6 +415,7 @@ func TestTeamRoutesAreComplete(t *testing.T) {
 }
 
 func TestAcceptAfterLogout(t *testing.T) {
+	t.Parallel()
 	response := send(t, newServer(t), request{method: http.MethodPost, path: "/api/v1/invites/accept", body: `{"token":"any"}`})
 	if response.Code != http.StatusUnauthorized {
 		t.Errorf("accept without a session or a new account got %d %s", response.Code, response.Body)
@@ -420,6 +423,7 @@ func TestAcceptAfterLogout(t *testing.T) {
 }
 
 func TestNewAccountNeedsLogout(t *testing.T) {
+	t.Parallel()
 	server := newServer(t)
 	response := send(t, server, request{
 		method: http.MethodPost, path: "/api/v1/invites/accept",

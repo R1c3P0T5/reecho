@@ -45,6 +45,7 @@ func stateOf(t *testing.T, s *Service, actor Actor, challengeID string) model.Ch
 }
 
 func TestSaveFlagStateChange(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	owner := addUser(t, s, "owner")
 	teamID := addTeam(t, s, owner)
@@ -83,6 +84,7 @@ func TestSaveFlagStateChange(t *testing.T) {
 }
 
 func TestFlagBasedOn(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -101,6 +103,7 @@ func TestFlagBasedOn(t *testing.T) {
 }
 
 func TestFlagFormatMatch(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		format, text string
 		want         bool
@@ -125,6 +128,7 @@ func TestFlagFormatMatch(t *testing.T) {
 }
 
 func TestFlagOrderAfterClockSetBack(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -152,6 +156,7 @@ func TestFlagOrderAfterClockSetBack(t *testing.T) {
 }
 
 func TestFlagLimit(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -192,6 +197,7 @@ func TestFlagLimit(t *testing.T) {
 }
 
 func TestFlagPremiseOverturned(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -224,6 +230,7 @@ func TestFlagPremiseOverturned(t *testing.T) {
 }
 
 func TestSaveFlagIdempotency(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -242,6 +249,7 @@ func TestSaveFlagIdempotency(t *testing.T) {
 }
 
 func TestSaveFlagClaimRestart(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -260,6 +268,7 @@ func TestSaveFlagClaimRestart(t *testing.T) {
 
 // The entry points log the error of a failed write.
 func TestFailedFlagSaveError(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	captain := addUser(t, s, "captain")
@@ -279,6 +288,7 @@ func TestFailedFlagSaveError(t *testing.T) {
 }
 
 func TestJudgeFlagStateChange(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -341,6 +351,7 @@ func TestJudgeFlagStateChange(t *testing.T) {
 }
 
 func TestJudgeFlagClaimRestart(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")
@@ -362,6 +373,7 @@ func TestJudgeFlagClaimRestart(t *testing.T) {
 
 // A note can hold a flag.
 func TestFlagJudgedEventData(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -378,6 +390,7 @@ func TestFlagJudgedEventData(t *testing.T) {
 }
 
 func TestAcceptedFlagEndsClaims(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	challenge := createChallenge(t, s, captain, addTeam(t, s, captain))
@@ -396,6 +409,7 @@ func TestAcceptedFlagEndsClaims(t *testing.T) {
 }
 
 func TestInvalidFlagJudgment(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -419,6 +433,7 @@ func TestInvalidFlagJudgment(t *testing.T) {
 }
 
 func TestConcurrentFlagJudgments(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
 	teamID := addTeam(t, s, captain)
@@ -441,6 +456,7 @@ func TestConcurrentFlagJudgments(t *testing.T) {
 }
 
 func TestFlagJudgmentHistory(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "reecho.db")
 	s := openService(t, path)
 	captain := addUser(t, s, "captain")
@@ -462,6 +478,7 @@ func TestFlagJudgmentHistory(t *testing.T) {
 }
 
 func TestBoardFlagCounts(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	start := s.store.Now()

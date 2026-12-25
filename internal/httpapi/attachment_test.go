@@ -44,6 +44,7 @@ func (s teamServer) download(t *testing.T, by request, attachment model.Attachme
 }
 
 func TestUploadForm(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("POST /challenges/{challenge}/attachments")
 	upload := func(by request, body string) (int, model.Attachment) {
@@ -100,6 +101,7 @@ func TestUploadForm(t *testing.T) {
 }
 
 func TestUploadIsRefusedBeforeItsForm(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	noFile := strings.Replace(uploadForm("a", "1", ""), `name="file"`, `name="other"`, 1)
 	for name, c := range map[string]struct {
@@ -115,6 +117,7 @@ func TestUploadIsRefusedBeforeItsForm(t *testing.T) {
 }
 
 func TestUploadFormHasLimit(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	// Everything before the first boundary is ignored, so only the limit of the body stops it.
 	mebibyte := strings.Repeat(strings.Repeat("x", 1022)+"\r\n", 1024)
@@ -175,6 +178,7 @@ func TestIncompleteUploadIsRefused(t *testing.T) {
 }
 
 func TestDownloadIsNeverShownByBrowser(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("POST /challenges/{challenge}/attachments")
 	for _, name := range []string{"page.html", `a"; filename="b.html`, "題目 (1).svg"} {
@@ -206,6 +210,7 @@ func testPicture(t *testing.T) string {
 }
 
 func TestOnlyPictureIsShown(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	path := "/api/v1" + s.ids.Replace("/attachments/{attachment}/versions/{version}/image")
 	show := func(path, etag string) *httptest.ResponseRecorder {

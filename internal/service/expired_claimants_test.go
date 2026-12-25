@@ -7,6 +7,7 @@ import (
 )
 
 func TestBoardNamesExpiredClaimants(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	setClock := stopClock(s)
 	captain := addUser(t, s, "captain")

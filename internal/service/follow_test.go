@@ -102,6 +102,7 @@ func withSession(t *testing.T, s *Service, actor Actor) Actor {
 }
 
 func TestFollowerStartsWhereItIs(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := withSession(t, s, addUser(t, s, "captain"))
 	teamID := addTeam(t, s, captain)
@@ -144,6 +145,7 @@ func TestFollowerStartsWhereItIs(t *testing.T) {
 }
 
 func TestStreamLimitPerActor(t *testing.T) {
+	t.Parallel()
 	s := openEmptyService(t)
 	captain := withSession(t, s, addUser(t, s, "captain"))
 	teamID := addTeam(t, s, captain)

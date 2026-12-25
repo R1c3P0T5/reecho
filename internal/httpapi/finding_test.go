@@ -6,6 +6,7 @@ import (
 )
 
 func TestFindingEditRefusesNull(t *testing.T) {
+	t.Parallel()
 	s := newTeamServer(t)
 	route := s.ids.Replace("PATCH /challenges/{challenge}/findings/{finding}")
 	for _, field := range []string{"title", "body", "based_on"} {
