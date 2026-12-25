@@ -96,7 +96,7 @@ Without the frontend, `go build` still works and the server answers page request
 | `--addr` | `REECHO_ADDR` | `127.0.0.1:8080` | Address to listen on |
 | `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database, the attachments and the server key |
 | `--insecure-cookie` | | off | Send the session cookie over plain HTTP, for development only |
-| `--ctfd-network` | `REECHO_CTFD_NETWORKS` | none | Network that holds a CTFd at addresses that are not public, repeatable; the variable separates networks with spaces |
+| `--ctfd-network` | `REECHO_CTFD_NETWORKS` | none | Network that CTFd connections reach although it is refused by default, repeatable; the variable separates networks with spaces |
 
 Serve Reecho over HTTPS: browsers do not send the session cookie over plain HTTP, except some for `localhost`.
 
@@ -370,17 +370,22 @@ A challenge that CTFd lists but fails to show is skipped and counted, and the ne
 Removing the connection, or moving it to another CTFd, turns its challenges into challenges of the team and deletes the locked ones that have no content and that nobody has changed.
 Another spelling of the address, or `https` in place of `http`, is the same CTFd.
 
-Reecho connects only to public addresses.
-For a CTFd on a private network, name the network:
+Reecho connects to public addresses and to private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `100.64.0.0/10` and `fc00::/7`), so a CTFd behind a VPN or in a local network needs no setting.
+It refuses loopback, link-local and other reserved addresses, and the addresses where cloud providers hand out credentials or metadata.
+For a CTFd at a refused address, such as one on the same host, name its network:
 
 ```sh
-./reecho serve --ctfd-network 10.13.0.0/16
+./reecho serve --ctfd-network 127.0.0.1/32
 ```
 
-An object storage that CTFd redirects its downloads to needs the same where its address is not public.
+A file download reaches a private address only where CTFd itself answered in that sync, by IP address and port.
+An object storage at another private address, to which CTFd redirects its downloads, needs `--ctfd-network`.
 
-Every captain can then reach that network through Reecho: a captain who runs a server of their own in place of a CTFd can list any HTTP address there as a file, and read what it answers as an attachment.
-Name only a network whose HTTP services every captain may read, best the address of the CTFd alone, such as `10.13.0.5/32`.
+A captain, who can edit the connection, can therefore point it at any CTFd in those networks, including one that the host serves on its private addresses.
+A member who can set the CTFd address can also find out which hosts and ports answer in private networks.
+To forbid a network, block the connections from Reecho to it with a firewall rule of the host.
+A network named with `--ctfd-network` is open to files too: every captain can read any HTTP service there as an attachment, so name only what every captain may read, best a single address.
+If you named a private range with `--ctfd-network` only to reach a CTFd there, remove it.
 
 ### Backing up
 

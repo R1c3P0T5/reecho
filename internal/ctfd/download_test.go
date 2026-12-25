@@ -16,7 +16,7 @@ import (
 
 const handoutPath = "/files/0a1b2c/handout.zip"
 
-// newFileClient reaches only 127.0.0.1, so that 127.0.0.2 stands for a private address.
+// newFileClient reaches only 127.0.0.1, so that 127.0.0.2 stands for a refused address.
 func newFileClient() *Client {
 	client := newClient()
 	client.Files = outbound.NewClient(outbound.Options{
