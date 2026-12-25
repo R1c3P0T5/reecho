@@ -16,15 +16,18 @@ import (
 
 // Routes that name no object of a team.
 var routesOutsideTeams = map[string]bool{
-	"POST /session":        true,
-	"DELETE /session":      true,
-	"GET /me":              true,
-	"PUT /me/password":     true,
-	"PUT /me/name":         true,
-	"POST /teams":          true,
-	"POST /invites/lookup": true,
-	"POST /invites/accept": true,
-	"GET /system/log":      true,
+	"POST /session":                 true,
+	"DELETE /session":               true,
+	"GET /me":                       true,
+	"PUT /me/password":              true,
+	"PUT /me/name":                  true,
+	"POST /teams":                   true,
+	"POST /invites/lookup":          true,
+	"POST /invites/accept":          true,
+	"GET /system/log":               true,
+	"GET /me/sessions":              true,
+	"DELETE /me/sessions":           true,
+	"DELETE /me/sessions/{session}": true,
 }
 
 // The order matters, because the requests of the team succeed.

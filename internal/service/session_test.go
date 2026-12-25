@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -56,6 +57,31 @@ func TestSessionUseRecordedOncePerInterval(t *testing.T) {
 		if want := start.Add(use.recorded); got == nil || !got.Equal(want) {
 			t.Errorf("a request %s after the login left the last use at %v, want %v", use.after, got, want)
 		}
+	}
+}
+
+// An ended session that could still write could end the one that ended it.
+func TestEndedSessionEndsNoOthers(t *testing.T) {
+	s := openServiceWithAdmin(t)
+	logIn := func() Actor {
+		session, _, err := s.LogIn(t.Context(), Actor{}, "admin", firstPassword)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actor, err := s.Authenticate(t.Context(), session.Token, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		actor.user.PasswordChangeRequired = false
+		return actor
+	}
+	owner, other := logIn(), logIn()
+	// Both requests authenticated before either wrote.
+	if err := s.EndOtherSessions(t.Context(), owner); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.EndOtherSessions(t.Context(), other); !errors.Is(err, ErrUnauthenticated) {
+		t.Errorf("an ended session ending the others got %v", err)
 	}
 }
 

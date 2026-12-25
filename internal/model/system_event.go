@@ -9,6 +9,7 @@ const (
 	EventLoggedIn             SystemEventType = "logged_in"
 	EventLoginFailed          SystemEventType = "login_failed"
 	EventLoggedOut            SystemEventType = "logged_out"
+	EventSessionEnded         SystemEventType = "session_ended"
 	EventPasswordChanged      SystemEventType = "password_changed"
 	EventPasswordChangeFailed SystemEventType = "password_change_failed"
 	EventPasswordReset        SystemEventType = "password_reset"
