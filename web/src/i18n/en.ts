@@ -1231,6 +1231,7 @@ export const en = {
     closed: "Closed",
   },
   workingNow: "Working now",
+  solver: "Solver",
   moreWorking: (count: number) => `+${count} more working`,
   stuckFor: (age: string) => `Stuck for ${age}`,
   clientsAtWork: (names: string) => `Client: ${names}`,
