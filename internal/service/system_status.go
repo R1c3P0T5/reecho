@@ -8,7 +8,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/R1c3P0T5/reecho/internal/ctfd"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -18,7 +17,6 @@ import (
 const (
 	lowSpaceTimesReserved = 3
 	maxBackupAge          = 7 * 24 * time.Hour
-	failuresOfFailingSync = 3
 	maxJobSilence         = 5 * time.Minute
 )
 
@@ -111,10 +109,8 @@ func (s *Service) countUnopened(connections []store.CTFdHealth) (count int) {
 // failingSyncs names each team once for each reason, and no competition.
 func failingSyncs(connections []store.CTFdHealth) (problems []model.Problem) {
 	for _, c := range connections {
-		keeps := c.Failures >= failuresOfFailingSync || c.Waits
-		// The key has its own problem. A CTFd that has not opened yet forbids its challenges.
-		notOpen := c.Reason == model.CTFdFailureReason(ctfd.Forbidden) && c.NeverSynced
-		if c.Reason == "" || c.Reason == model.CTFdKeyUnavailable || c.Ended || notOpen || !keeps {
+		// The key has its own problem.
+		if c.Reason == model.CTFdKeyUnavailable || !isFailingSync(c) {
 			continue
 		}
 		problem := model.Problem{Type: model.ProblemFailingSync, Team: c.TeamName, Reason: c.Reason}
