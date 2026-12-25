@@ -146,9 +146,11 @@ func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error
 	if challenge.Flags, err = t.Flags(challengeID); err != nil {
 		return challenge, err
 	}
-	if challenge.Writeup, err = t.writeupVersion(challengeID); err != nil {
+	writeups, err := t.writeupStates("h.id = ?", challengeID)
+	if err != nil {
 		return challenge, err
 	}
+	challenge.Writeup = writeups[challengeID]
 	comments, err := t.comments(challengeID, everyComment)
 	challenge.Comments = []model.Comment{}
 	for _, comment := range comments {
@@ -239,7 +241,14 @@ func (t *Tx) Challenges(competitionID string) ([]model.BoardChallenge, error) {
 	if err := t.countFindings(competitionID, byID); err != nil {
 		return nil, err
 	}
-	return challenges, t.countFlags(competitionID, byID)
+	if err := t.countFlags(competitionID, byID); err != nil {
+		return nil, err
+	}
+	writeups, err := t.writeupStates("h.competition_id = ?", competitionID)
+	for id, writeup := range writeups {
+		byID[id].Writeup = writeup
+	}
+	return challenges, err
 }
 
 func scanChallenge(row scanner, c *model.Challenge) error {

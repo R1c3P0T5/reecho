@@ -1,7 +1,6 @@
 package store
 
 import (
-	"errors"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -41,14 +40,28 @@ func (t *Tx) WriteupVersionsBefore(challengeID string, number int64, limit int) 
 		WHERE w.challenge_id = ? AND w.version < ? ORDER BY w.version DESC LIMIT ?`, challengeID, number, limit)
 }
 
-// writeupVersion is nil for a challenge without a writeup.
-func (t *Tx) writeupVersion(challengeID string) (*model.WriteupVersion, error) {
-	writeup, err := t.Writeup(challengeID, 0)
-	if errors.Is(err, ErrNotFound) {
-		return nil, nil
+// writeupStates selects the current version of each writeup of the challenges that the condition names.
+func (t *Tx) writeupStates(condition, id string) (map[string]*model.WriteupState, error) {
+	type row struct {
+		challengeID string
+		state       model.WriteupState
 	}
-	if err != nil {
-		return nil, err
+	rows, err := list(t, func(scanned scanner, r *row) error {
+		v := &r.state
+		var at int64
+		err := scanned.Scan(&r.challengeID, &v.Version, &v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor},
+			&at, &v.EditedByMember)
+		v.At = time.Unix(at, 0).UTC()
+		return err
+	}, `SELECT w.challenge_id, w.version, u.id, u.name, `+clientOf("w")+`, w.at,
+			EXISTS (SELECT 1 FROM writeup_versions m WHERE m.challenge_id = w.challenge_id AND m.agent_id IS NULL)
+		FROM challenges h
+		JOIN writeup_versions w ON w.challenge_id = h.id
+			AND w.version = (SELECT max(version) FROM writeup_versions WHERE challenge_id = h.id)
+		JOIN users u ON u.id = w.user_id WHERE `+condition, id)
+	states := map[string]*model.WriteupState{}
+	for _, r := range rows {
+		states[r.challengeID] = &r.state
 	}
-	return &model.WriteupVersion{Version: writeup.Version, Actor: *writeup.Actor, At: *writeup.At}, nil
+	return states, err
 }

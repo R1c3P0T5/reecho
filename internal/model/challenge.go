@@ -54,6 +54,7 @@ type BoardChallenge struct {
 	Findings    FindingCounts `json:"findings"`
 	LastFinding *FindingTitle `json:"last_finding" doc:"The newest finding that is not closed, null when there is none"`
 	Flags       FlagCounts    `json:"flags"`
+	Writeup     *WriteupState `json:"writeup" doc:"Null before the first write"`
 	LastWorker  *LastWorker   `json:"last_worker" doc:"Whose claim ended last, null while a claim is active or when there never was one"`
 }
 
@@ -91,9 +92,9 @@ type Challenge struct {
 	Hints                []Hint       `json:"hints"`
 	Attachments          []Attachment `json:"attachments" doc:"The files from the organizers first"`
 	// Writeup leaves out the text, which only a Writeup holds.
-	Writeup   *WriteupVersion `json:"writeup" doc:"The current version of the writeup without its text, null before the first write"`
-	Version   int64           `json:"version"`
-	UpdatedAt time.Time       `json:"updated_at"`
+	Writeup   *WriteupState `json:"writeup" doc:"The current version of the writeup without its text, null before the first write"`
+	Version   int64         `json:"version"`
+	UpdatedAt time.Time     `json:"updated_at"`
 	// ContentVersion and ContentUpdatedAt pass over a version that changed neither the description nor the files.
 	ContentVersion   int64      `json:"content_version" doc:"The last version that changed the description or files, 1 when none did"`
 	ContentUpdatedAt *time.Time `json:"content_updated_at" doc:"When that version was made, null when none did"`
