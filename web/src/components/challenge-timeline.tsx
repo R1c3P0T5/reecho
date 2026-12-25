@@ -9,9 +9,9 @@ import { ShowAllActors } from "@/components/show-all-actors"
 import { TimeRange } from "@/components/time-range"
 import { TimeRows } from "@/components/time-rows"
 import { useNow } from "@/hooks/use-now"
+import { useShortenedMembers } from "@/hooks/use-shortened-members"
 import { useText } from "@/i18n/language"
 import { type TimedClaim, timesOfClaim } from "@/timed-claim"
-import { rowCount, shortenMembers } from "@/timeline-members"
 
 const maxRows = 5
 
@@ -28,7 +28,6 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
   const headingId = useId()
   const [hours, setHours] = useState(Number.POSITIVE_INFINITY)
   const clock = useNow()
-  const [showsAll, setShowsAll] = useState(false)
   const { claims, findings, state } = challenge
   const starts = [
     ...claims.map(({ started_at }) => Date.parse(started_at)),
@@ -47,20 +46,11 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
   })
   const ends = claims.map((claim) => timedClaim(claim).end)
 
-  const members = claimsByMember(claims)
-  const rows = rowCount(members)
-  const isLong = rows > maxRows
-  const shown =
-    isLong && !showsAll
-      ? shortenMembers(
-          members,
-          maxRows,
-          (claim) => timedClaim(claim).isRunning,
-          (claim) => timedClaim(claim).end
-        )
-      : members
-  const clientCounts = new Map(
-    members.map(({ user, clients }) => [user.id, clients.length])
+  const { shown, toggle } = useShortenedMembers(
+    claimsByMember(claims),
+    maxRows,
+    ({ own }) => own.map(timedClaim),
+    (client) => client.claims.map(timedClaim)
   )
 
   return (
@@ -83,13 +73,13 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
         present={present}
         isNow={present === now}
       >
-        {shown.map(({ user, own, clients }) => (
+        {shown.map(({ member: { user, own, clients: all }, clients }) => (
           <MemberRows
             key={user.id}
             userId={user.id}
             name={user.name}
             claims={own.map(timedClaim)}
-            clientCount={clientCounts.get(user.id)}
+            clientCount={all.length}
             clients={clients.map((client) => ({
               ...client,
               claims: client.claims.map(timedClaim),
@@ -98,13 +88,7 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
         ))}
         {findings.length > 0 && <FindingMarks findings={findings} />}
       </TimeRows>
-      {isLong && (
-        <ShowAllActors
-          showsAll={showsAll}
-          count={rows}
-          onToggle={() => setShowsAll(!showsAll)}
-        />
-      )}
+      {toggle && <ShowAllActors {...toggle} />}
     </section>
   )
 }
