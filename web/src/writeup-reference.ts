@@ -1,7 +1,7 @@
 import type { Finding } from "@/api"
 import { codeBlock, selfContained } from "@/markdown-edits"
 
-const asPlainText = (text: string) => text.replace(/[\\*[\]<]/g, "\\$&")
+export const asPlainText = (text: string) => text.replace(/[\\*[\]<]/g, "\\$&")
 
 /** Without its number and author, which mean nothing outside of the challenge. */
 export const findingMarkdown = ({ title, body }: Finding) =>
@@ -10,7 +10,7 @@ export const findingMarkdown = ({ title, body }: Finding) =>
 const labelOf = (name: string) => asPlainText(name).replaceAll("`", "\\`")
 
 /** A backtick would start code, so it is encoded, and with it the percent sign that encodes. */
-function fileAddress(name: string) {
+export function fileAddress(name: string) {
   if (/^[\p{L}\p{N}._-]+$/u.test(name)) return name
   const encoded = name.includes("`")
     ? name.replaceAll("%", "%25").replaceAll("`", "%60")

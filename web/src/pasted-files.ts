@@ -37,7 +37,7 @@ function screenshotName({ name }: File, now: Date) {
   return `screenshot-${date.map(pad).join("")}-${time.map(pad).join("")}-${random}${extension}`
 }
 
-function freeName(name: string, taken: Set<string>) {
+export function freeName(name: string, taken: Set<string>) {
   const dot = name.lastIndexOf(".")
   const end = dot > 0 ? dot : name.length
   let free = name

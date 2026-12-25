@@ -19,6 +19,17 @@ export const writeupZhTW: typeof writeupEn = {
     not_text: "這個檔案不是文字，無法插入內容。",
   },
   pasteHint: "貼上或拖入的圖片與檔案會成為團隊檔案。",
+  import: {
+    hasText: "內文已有內容",
+    replace: "取代內文",
+    append: "附加在後面",
+    chooseFiles: "選擇檔案",
+    oneDocument: "一次只能匯入一個 .md。",
+    unreadable: (name) =>
+      `沒有匯入 ${name}：它不是 UTF-8 文字檔，或超過 1 MiB。`,
+    skipped: (count) => `內文沒引用的 ${count} 個檔案未上傳。`,
+    missing: (count) => `缺少 ${count} 個檔案，拖到這裡補上。`,
+  },
   insert: "插入",
   insertNamed: (name) => `插入 ${name}`,
   insertContent: "插入內容",

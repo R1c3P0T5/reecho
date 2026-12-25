@@ -43,6 +43,18 @@ type Props = {
 const panelStyles =
   "max-h-[50dvh] min-h-32 overflow-y-auto rounded-lg border px-2.5 py-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 
+/** insertText takes seconds for hundreds of lines in Chromium, so those go in as HTML. */
+function typeOverSelection(text: string) {
+  if (text.includes("\n")) {
+    const lines = text.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    // insertHTML drops one line break at the end.
+    const html =
+      lines.replace(/\n/g, "<br>") + (text.endsWith("\n") ? "<br>" : "")
+    if (document.execCommand("insertHTML", false, html)) return
+  }
+  document.execCommand("insertText", false, text)
+}
+
 /** The control of a form field. */
 export function MarkdownEditor({
   value,
@@ -82,8 +94,8 @@ export function MarkdownEditor({
     element.setSelectionRange(edit.start, edit.end)
     // Setting the value would clear the undo steps of the browser.
     if (edit.replacement) {
-      document.execCommand("insertText", false, edit.replacement)
-    } else {
+      typeOverSelection(edit.replacement)
+    } else if (edit.start < edit.end) {
       document.execCommand("delete")
     }
     element.setSelectionRange(edit.selectionStart, edit.selectionEnd)
