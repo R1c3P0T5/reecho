@@ -291,7 +291,7 @@ func TestJudgeFlagStateChange(t *testing.T) {
 		{from: "unsubmitted", to: "accepted", other: "unsubmitted", state: "review", want: "solved"},
 		{from: "unsubmitted", to: "accepted", other: "rejected", state: "closed", want: "solved"},
 		{from: "unsubmitted", to: "accepted", other: "accepted", state: "solved", want: "solved"},
-		{from: "unsubmitted", to: "rejected", other: "rejected", state: "review", want: "doing"},
+		{from: "unsubmitted", to: "rejected", other: "rejected", state: "review", want: "open"},
 		{from: "unsubmitted", to: "rejected", other: "unsubmitted", state: "review", want: "review"},
 		{from: "unsubmitted", to: "rejected", other: "rejected", state: "stuck", want: "stuck"},
 		{from: "unsubmitted", to: "rejected", other: "accepted", state: "solved", want: "solved"},

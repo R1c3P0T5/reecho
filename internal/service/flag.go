@@ -189,7 +189,7 @@ func stateAfterJudgment(
 	case to == model.FlagAccepted:
 		return model.StateSolved
 	case to == model.FlagRejected && state == model.StateReview && !hasFlag(model.FlagUnsubmitted):
-		return model.StateDoing
+		return model.StateOpen
 	case to == model.FlagRejected || state == model.StateClosed || hasFlag(model.FlagAccepted):
 		return state
 	case state == model.StateSolved && (from == model.FlagRejected || challenge.SolvedOnCTFd):

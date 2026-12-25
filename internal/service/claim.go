@@ -44,49 +44,9 @@ func (s *Service) ClaimWork(
 		if finding != nil && *finding != nil && !hasFinding(challenge, **finding) {
 			return ErrFindingNotFound
 		}
-		// write ends a bounded number, and the table allows one claim that has not ended for each actor and challenge.
-		expired, err := tx.ExpiredClaimsOn(challengeID)
-		if err != nil {
+		var claim model.Claim
+		if claim, renewed, err = claimChallenge(tx, actor, challenge, note, finding, minutes); err != nil {
 			return err
-		}
-		if err := endAsExpired(tx, expired); err != nil {
-			return err
-		}
-
-		claim := model.Claim{
-			TeamID: challenge.TeamID, CompetitionID: challenge.CompetitionID, ChallengeID: challengeID,
-			Actor: actor.author(), Minutes: defaultClaimMinutes, StartedAt: tx.Now(),
-		}
-		own := slices.IndexFunc(challenge.Claims, func(c model.Claim) bool {
-			return c.EndedAt == nil && c.Actor.Is(claim.Actor)
-		})
-		if renewed = own >= 0; renewed {
-			claim = challenge.Claims[own]
-		}
-		if finding != nil && !equalPointee(*finding, claim.Finding) {
-			// The note was about other work.
-			claim.Finding, claim.Note = *finding, ""
-		}
-		if err := setClaimTerms(&claim, note, minutes, tx.Now()); err != nil {
-			return err
-		}
-		change := model.EventClaimRenewed
-		if renewed {
-			err = tx.UpdateClaim(claim)
-		} else {
-			change = model.EventClaimed
-			claim.ID, err = tx.CreateClaim(claim)
-		}
-		if err != nil {
-			return err
-		}
-		if err := recordClaim(tx, actor, claim, change); err != nil {
-			return err
-		}
-		if challenge.State == model.StateOpen {
-			if err := changeState(tx, actor, challenge, model.StateDoing, ""); err != nil {
-				return err
-			}
 		}
 
 		claimed.DeadEnds = deadEnds(challenge)
@@ -103,6 +63,49 @@ func (s *Service) ClaimWork(
 		return err
 	})
 	return claimed, renewed, err
+}
+
+// claimChallenge creates the claim of the actor on the challenge, or renews the one that is active.
+func claimChallenge(
+	tx *store.Tx, actor Actor, challenge model.Challenge, note *string, finding **int64, minutes *int64,
+) (claim model.Claim, renewed bool, err error) {
+	// write ends a bounded number, and the table allows one claim that has not ended for each actor and challenge.
+	expired, err := tx.ExpiredClaimsOn(challenge.ID)
+	if err != nil {
+		return claim, false, err
+	}
+	if err := endAsExpired(tx, expired); err != nil {
+		return claim, false, err
+	}
+
+	claim = model.Claim{
+		TeamID: challenge.TeamID, CompetitionID: challenge.CompetitionID, ChallengeID: challenge.ID,
+		Actor: actor.author(), Minutes: defaultClaimMinutes, StartedAt: tx.Now(),
+	}
+	own := slices.IndexFunc(challenge.Claims, func(c model.Claim) bool {
+		return c.EndedAt == nil && c.Actor.Is(claim.Actor)
+	})
+	if renewed = own >= 0; renewed {
+		claim = challenge.Claims[own]
+	}
+	if finding != nil && !equalPointee(*finding, claim.Finding) {
+		// The note was about other work.
+		claim.Finding, claim.Note = *finding, ""
+	}
+	if err := setClaimTerms(&claim, note, minutes, tx.Now()); err != nil {
+		return claim, false, err
+	}
+	change := model.EventClaimRenewed
+	if renewed {
+		err = tx.UpdateClaim(claim)
+	} else {
+		change = model.EventClaimed
+		claim.ID, err = tx.CreateClaim(claim)
+	}
+	if err != nil {
+		return claim, false, err
+	}
+	return claim, renewed, recordClaim(tx, actor, claim, change)
 }
 
 func setClaimTerms(claim *model.Claim, note *string, minutes *int64, now time.Time) (err error) {

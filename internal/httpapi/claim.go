@@ -44,7 +44,7 @@ func (v v1) registerClaims(api huma.API) {
 		Method:        http.MethodPost,
 		Path:          "/challenges/{challenge}/claims",
 		Summary:       "Claim work on a challenge, or renew the claim that the user has on it",
-		Description:   "Answers 200 when it renewed a claim. An open challenge moves to doing.",
+		Description:   "Answers 200 when it renewed a claim. An open challenge reads as doing while a claim on it is active.",
 		DefaultStatus: http.StatusCreated,
 		Errors:        challengeWriteErrors,
 	}, v.claimWork)

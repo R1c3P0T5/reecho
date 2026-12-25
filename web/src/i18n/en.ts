@@ -156,6 +156,8 @@ export const en = {
     invalid_points: `Enter a whole number from 0 to ${maxPoints}, or leave it empty.`,
     invalid_connection: "Use at most 500 characters and no control characters.",
     invalid_description: `The description is longer than ${maxDescriptionBytes / 1024} KiB.`,
+    others_working:
+      "Others are working on this challenge. End your own work, or ask them or a captain.",
     state_changed:
       "Someone else moved this challenge first. Check where it is now, then try again.",
     invalid_finding_title:

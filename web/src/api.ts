@@ -756,6 +756,7 @@ export const isOutdated = (error: unknown) =>
   [
     "not_found",
     "state_changed",
+    "others_working",
     "version_conflict",
     "challenge_finished",
     "claim_ended",
