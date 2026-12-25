@@ -24,6 +24,7 @@ const (
 	maxCTFdAccountCharacters = 100
 	defaultSyncMinutes       = 5
 	maxSyncMinutes           = 60
+	failuresOfFailingSync    = 3
 )
 
 var (
@@ -250,6 +251,13 @@ func sameCTFd(a, b string) bool {
 	_, a, _ = strings.Cut(a, "://")
 	_, b, _ = strings.Cut(b, "://")
 	return a == b
+}
+
+// isFailingSync tells whether the syncs of a connection fail for long enough that someone should act.
+func isFailingSync(c store.CTFdHealth) bool {
+	// A CTFd that has not opened yet forbids its challenges.
+	notOpen := c.Reason == model.CTFdFailureReason(ctfd.Forbidden) && c.NeverSynced
+	return c.Reason != "" && !c.Ended && !notOpen && (c.Failures >= failuresOfFailingSync || c.Waits)
 }
 
 func ctfdSource(tx *store.Tx, competitionID string) (model.CTFdSource, error) {
