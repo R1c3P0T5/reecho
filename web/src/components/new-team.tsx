@@ -1,8 +1,10 @@
+import { useNavigate } from "react-router"
+
 import { createTeam, type TeamDetails } from "@/api"
 import { FormDialog } from "@/components/form-dialog"
 import { TeamForm } from "@/components/team-form"
-import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
+import { teamPath } from "@/team-handle"
 
 type Props = {
   open: boolean
@@ -12,22 +14,17 @@ type Props = {
 
 export function NewTeam({ open, onOpenChange, onCreated }: Props) {
   const text = useText()
-  const { setItemToFocus, takeItemToFocus } = useItemToFocus()
+  const navigate = useNavigate()
 
   async function create(details: TeamDetails) {
     const team = await createTeam(details)
     await onCreated()
-    setItemToFocus(itemId("team", team.id))
     onOpenChange(false)
+    await navigate(teamPath(team.handle))
   }
 
   return (
-    <FormDialog
-      title={text.newTeam}
-      open={open}
-      onOpenChange={onOpenChange}
-      elementToFocus={takeItemToFocus}
-    >
+    <FormDialog title={text.newTeam} open={open} onOpenChange={onOpenChange}>
       <TeamForm
         submitLabel={text.create}
         pendingLabel={text.creating}

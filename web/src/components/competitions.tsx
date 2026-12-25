@@ -1,4 +1,3 @@
-import { PlusIcon } from "lucide-react"
 import { useState } from "react"
 
 import type { Membership } from "@/api"
@@ -7,7 +6,6 @@ import { NewTeam } from "@/components/new-team"
 import { NoTeam } from "@/components/no-team"
 import { PageHeading } from "@/components/page-heading"
 import { TeamCompetitions } from "@/components/team-competitions"
-import { Button } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
 
 type Props = { teams: Membership[]; onTeamsChanged: () => Promise<void> }
@@ -19,15 +17,7 @@ export function Competitions({ teams, onTeamsChanged }: Props) {
 
   return (
     <>
-      <div className="flex max-w-table items-start justify-between gap-4 xl:max-w-none">
-        <PageHeading>{text.competitions}</PageHeading>
-        {teams.length > 0 && (
-          <Button variant="ghost" onClick={createTeam}>
-            <PlusIcon data-icon="inline-start" />
-            {text.newTeam}
-          </Button>
-        )}
-      </div>
+      <PageHeading>{text.competitions}</PageHeading>
       {teams.length === 0 && <NoTeam onCreateTeam={createTeam} />}
       {teams.map((team) => (
         <TeamCompetitions key={team.id} team={team} />

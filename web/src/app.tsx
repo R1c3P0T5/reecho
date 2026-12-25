@@ -92,7 +92,15 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
           <LeaveQuestion />
           <NotificationsContext value={notifications}>
             <Routes>
-              <Route element={<WorkspaceFrame user={user} onLeave={leave} />}>
+              <Route
+                element={
+                  <WorkspaceFrame
+                    user={user}
+                    onLeave={leave}
+                    onTeamsChanged={refresh}
+                  />
+                }
+              >
                 <Route element={<CompetitionPages user={user} />}>
                   {competitionRoutes("competitions/:competition")}
                   {competitionRoutes("teams/:handle/competitions/:competition")}
