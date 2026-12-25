@@ -64,7 +64,7 @@ export const hasEarlierWork = ({ claims, last_claim_ended_at }: Challenge) =>
   last_claim_ended_at !== null || claims.length > 0
 
 /** Stuck, or open after earlier work, and nobody works on it now. */
-export const isUnclaimed = (challenge: Challenge, now: number) =>
+export const needsAttention = (challenge: Challenge, now: number) =>
   (challenge.state === "stuck" ||
     (challenge.state === "open" && hasEarlierWork(challenge))) &&
   activeClaims(challenge.claims, now).length === 0

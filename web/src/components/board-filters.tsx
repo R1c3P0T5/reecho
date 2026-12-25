@@ -3,7 +3,7 @@ import { useRef } from "react"
 import type { BoardChallenge } from "@/api"
 import { type BoardFilter, isFiltering, noFilter } from "@/board-filter"
 import { categoriesOf, knownCategory } from "@/categories"
-import { isUnclaimed } from "@/claims"
+import { needsAttention } from "@/claims"
 import { BoardSearch } from "@/components/board-search"
 import { FilterMenu } from "@/components/filter-menu"
 import { FilterToggle } from "@/components/filter-toggle"
@@ -55,7 +55,7 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
       />
       <FilterToggle
         label={text.unclaimed}
-        count={challenges.filter((each) => isUnclaimed(each, now)).length}
+        count={challenges.filter((each) => needsAttention(each, now)).length}
         active={filter.unclaimed !== ""}
         onChange={(active) => onChange({ unclaimed: active ? "true" : "" })}
       />
