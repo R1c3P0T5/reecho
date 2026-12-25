@@ -17,6 +17,8 @@ import (
 // Shorter than the time that a graceful stop waits for a blocked write.
 const streamWriteTimeout = 5 * time.Second
 
+const unexpectedBodyTimeout = time.Second
+
 type teamStreamInput struct {
 	TeamID      string `path:"team"`
 	Since       int64  `query:"since" minimum:"0" doc:"Send the events after this seq. When absent, only those from now on"`
@@ -37,13 +39,23 @@ func (v v1) registerStream(api huma.API) {
 		Responses: map[string]*huma.Response{
 			"200": {Description: "OK", Content: map[string]*huma.MediaType{"text/event-stream": {}}},
 		},
-		Errors: append([]int{http.StatusTooManyRequests}, teamErrors...),
+		Errors: append([]int{http.StatusBadRequest, http.StatusTooManyRequests}, teamErrors...),
 	}, v.openTeamStream)
+}
+
+// refuseBody answers a GET request with a body. net/http waits for the whole body before it sends any response.
+func refuseBody(w http.ResponseWriter) {
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(unexpectedBodyTimeout))
+	writeError(w, newError(http.StatusBadRequest, "the request must have no body"))
 }
 
 func (v v1) openTeamStream(_ context.Context, input *teamStreamInput) (*huma.StreamResponse, error) {
 	return &huma.StreamResponse{Body: func(ctx huma.Context) {
 		r, w := humachi.Unwrap(ctx)
+		if r.ContentLength != 0 {
+			refuseBody(w)
+			return
+		}
 		var since *int64
 		switch {
 		case r.Header.Get("Last-Event-ID") != "":
