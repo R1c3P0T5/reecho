@@ -40,6 +40,7 @@ const (
 	editChallenges     action = "edit challenges"
 	finishChallenge    action = "move a challenge into or out of solved and closed"
 	deleteChallenge    action = "delete challenge"
+	deleteFile         action = "delete file"
 	editAnyFinding     action = "edit any finding"
 	judgeFlag          action = "judge a flag"
 	nameWriteupAuthor  action = "name writeup author"
@@ -105,6 +106,7 @@ var permissions = map[action]struct {
 	editChallenges:     {allowed: members, clients: writingClient},
 	finishChallenge:    {allowed: members},
 	deleteChallenge:    {allowed: captains},
+	deleteFile:         {allowed: members},
 	editAnyFinding:     {allowed: members},
 	judgeFlag:          {allowed: members},
 	nameWriteupAuthor:  {allowed: members},

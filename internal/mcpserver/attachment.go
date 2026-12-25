@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -68,7 +69,7 @@ func (t tools) addAttachments(server *mcp.Server) {
 func (t tools) listAttachments(ctx context.Context, actor service.Actor, input listAttachmentsInput) (attachmentList, error) {
 	attachments, err := t.service.Attachments(ctx, actor, input.Challenge)
 	shown := []attachment{}
-	for _, a := range attachments {
+	for _, a := range withoutDeleted(attachments) {
 		shown = append(shown, newAttachment(actor, a))
 	}
 	position := 0
@@ -77,6 +78,11 @@ func (t tools) listAttachments(ctx context.Context, actor service.Actor, input l
 	}
 	page, omitted := entriesFrom(shown, position, maxPageBytes, readAttachmentsHint)
 	return attachmentList{page, omitted}, err
+}
+
+// withoutDeleted leaves out the files that a person deleted, of which a client can read nothing.
+func withoutDeleted(attachments []model.Attachment) []model.Attachment {
+	return slices.DeleteFunc(slices.Clone(attachments), func(a model.Attachment) bool { return a.Deletion != nil })
 }
 
 func newAttachment(actor service.Actor, a model.Attachment) attachment {
@@ -95,7 +101,7 @@ func newAttachment(actor service.Actor, a model.Attachment) attachment {
 
 func summarizeAttachments(attachments []model.Attachment) []attachmentSummary {
 	summaries := []attachmentSummary{}
-	for _, a := range attachments {
+	for _, a := range withoutDeleted(attachments) {
 		summary := attachmentSummary{ID: a.ID, Source: a.Source, Name: untrusted(a.Name), NotStoredReason: a.NotStoredReason}
 		if len(a.Versions) > 0 {
 			current := a.Current()

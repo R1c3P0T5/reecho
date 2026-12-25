@@ -36,6 +36,9 @@ var (
 		maxFileNameCharacters)
 	ErrTooManyUploads            = fmt.Errorf("an account can have at most %d uploads in progress", maxUploadsOfUser)
 	ErrInvalidAttachmentSource   = errors.New("the source must be challenge or team")
+	ErrDeleteOrganizerFile       = errors.New("a file from the organizers cannot be deleted")
+	ErrFileNamedByWriteup        = errors.New("the current writeup of the challenge refers to this file")
+	ErrFileNameTaken             = errors.New("a file with this name already exists")
 	ErrTooManyAttachmentVersions = fmt.Errorf(
 		"the files of a challenge can have at most %d versions together", maxAttachmentVersionsOfChallenge)
 )

@@ -55,7 +55,16 @@ type Attachment struct {
 	CTFdFailures int        `json:"-"`
 	CTFdRetryAt  *time.Time `json:"-"`
 	// Removed is a file that CTFd no longer lists.
-	Removed bool `json:"-"`
+	Removed  bool                `json:"-"`
+	Deletion *AttachmentDeletion `json:"deletion" doc:"Set while the file of the team is deleted and can be restored. It then lists no version. Null otherwise"`
+}
+
+type AttachmentDeletion struct {
+	By       UserIdentity `json:"by"`
+	At       time.Time    `json:"at"`
+	PurgedAt time.Time    `json:"purged_at" doc:"When the file is permanently deleted"`
+	// UploaderID is who may restore the file beside the captains.
+	UploaderID *string `json:"uploader_id" doc:"The user who uploaded every version, or null"`
 }
 
 type AttachmentVersion struct {
@@ -80,4 +89,9 @@ func (a Attachment) Current() AttachmentVersion {
 		return AttachmentVersion{}
 	}
 	return a.Versions[len(a.Versions)-1]
+}
+
+// IsExpired is true for a deleted file that can no longer be restored.
+func (a Attachment) IsExpired(now time.Time) bool {
+	return a.Deletion != nil && !now.Before(a.Deletion.PurgedAt)
 }
