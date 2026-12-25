@@ -13,9 +13,9 @@ import { useCompetitionAddress } from "@/hooks/use-competition-address"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { usePageAnswers, usePageReload } from "@/hooks/use-page-answers"
 import { useNotedStates } from "@/hooks/use-seen-states"
-import { useStartPageOnDeletion } from "@/hooks/use-start-page-on-deletion"
 import { useStartPageWithoutTeam } from "@/hooks/use-start-page-without-team"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
+import { useTeamPageOnDeletion } from "@/hooks/use-team-page-on-deletion"
 import { type Viewer, ViewerContext } from "@/hooks/use-viewer"
 
 /** Holds the pages of a competition, which share its board and members. */
@@ -24,11 +24,13 @@ export function CompetitionPages({ user }: { user: User }) {
   const { failure } = usePageAnswers()
   // Someone who was removed can still be typing on the page.
   const shown = useLastLoaded(board.loaded)
-  useStartPageOnDeletion(board.loaded, shown.state === "loaded")
-  useStartPageWithoutTeam(
-    user.teams,
+  const teamId =
     shown.state === "loaded" ? shown.value.competition.team : undefined
+  useTeamPageOnDeletion(
+    board.loaded,
+    user.teams.find(({ id }) => id === teamId)
   )
+  useStartPageWithoutTeam(user.teams, teamId)
 
   if (failure) return <UnknownCompetition failure={failure} />
   return (

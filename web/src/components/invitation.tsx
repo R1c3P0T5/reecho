@@ -11,19 +11,20 @@ import { SessionGate } from "@/components/session-gate"
 import { useLoaded } from "@/hooks/use-loaded"
 import type { SessionControl } from "@/hooks/use-session"
 import { useText } from "@/i18n/language"
+import { teamPath } from "@/team-handle"
 
 type Props = { token: string; control: SessionControl }
 
 export function Invitation({ token, control }: Props) {
   const text = useText()
   const { loaded, retry } = useLoaded(lookUpInvite, token)
-  const [joined, setJoined] = useState(false)
+  const [joinedPath, setJoinedPath] = useState<string>()
 
-  if (joined) {
+  if (joinedPath) {
     return (
       <>
         <LoadingPage />
-        <Navigate to="/" replace />
+        <Navigate to={joinedPath} replace />
       </>
     )
   }
@@ -36,8 +37,12 @@ export function Invitation({ token, control }: Props) {
     return <LinkProblem problem={text.inviteUnusable} />
   }
 
-  function enterTeam(user: User) {
-    setJoined(true)
+  /** `before` is the user as they were, unset for a new account. */
+  function enterTeam(user: User, before?: User) {
+    const team = user.teams.find(
+      ({ id }) => !before?.teams.some((team) => team.id === id)
+    )
+    setJoinedPath(team ? teamPath(team.handle) : "/")
     control.enter(user)
   }
 
@@ -51,7 +56,7 @@ export function Invitation({ token, control }: Props) {
           token={token}
           teamName={teamName}
           onLoggedIn={control.enter}
-          onJoined={enterTeam}
+          onJoined={(joined) => enterTeam(joined)}
         />
       )}
     >
@@ -60,7 +65,7 @@ export function Invitation({ token, control }: Props) {
           token={token}
           teamName={teamName}
           user={user}
-          onJoined={enterTeam}
+          onJoined={(joined) => enterTeam(joined, user)}
           onLeave={control.leave}
         />
       )}

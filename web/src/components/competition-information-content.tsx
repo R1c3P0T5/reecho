@@ -22,6 +22,8 @@ import type { CompetitionInformationControl } from "@/hooks/use-competition-info
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
 import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
+import { sessionUser } from "@/session-user"
+import { teamPath } from "@/team-handle"
 
 type Props = {
   competition: FullCompetition
@@ -70,7 +72,9 @@ export function CompetitionInformationContent({ competition, control }: Props) {
             {isCaptain && (
               <DeleteCompetition
                 competition={competition}
-                onDeleted={() => navigate("/", { replace: true })}
+                onDeleted={() =>
+                  navigate(teamPageOf(competition), { replace: true })
+                }
               />
             )}
             <Button
@@ -133,4 +137,10 @@ export function CompetitionInformationContent({ competition, control }: Props) {
       )}
     </PageContent>
   )
+}
+
+/** The start page for a team that the user is not known to be in. */
+function teamPageOf({ team }: FullCompetition) {
+  const handle = sessionUser()?.teams.find(({ id }) => id === team)?.handle
+  return handle ? teamPath(handle) : "/"
 }
