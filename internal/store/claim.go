@@ -1,6 +1,7 @@
 package store
 
 import (
+	"encoding/json"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -160,11 +161,15 @@ func (t *Tx) ExpiredClaimsOn(challengeID string) ([]model.Claim, error) {
 		ORDER BY cl.expires_at, cl.rowid`, t.now.Unix(), challengeID)
 }
 
-// ClaimsOfSolved returns every claim of each solved challenge of the competition, oldest first.
-func (t *Tx) ClaimsOfSolved(competitionID string) (map[string][]model.Claim, error) {
+// ClaimsOfChallenges returns every claim of each challenge, oldest first.
+func (t *Tx) ClaimsOfChallenges(challengeIDs []string) (map[string][]model.Claim, error) {
+	encoded, err := json.Marshal(challengeIDs)
+	if err != nil {
+		return nil, err
+	}
 	claims, err := list(t, scanClaim,
-		selectClaims+"WHERE c.id = ?2 AND h.state = 'solved' ORDER BY cl.started_at, cl.rowid",
-		t.now.Unix(), competitionID)
+		selectClaims+"WHERE cl.challenge_id IN (SELECT value FROM json_each(?2)) ORDER BY cl.started_at, cl.rowid",
+		t.now.Unix(), string(encoded))
 	byChallenge := map[string][]model.Claim{}
 	for _, claim := range claims {
 		byChallenge[claim.ChallengeID] = append(byChallenge[claim.ChallengeID], claim)

@@ -1,19 +1,26 @@
 package store
 
-import "github.com/R1c3P0T5/reecho/internal/model"
+import (
+	"encoding/json"
 
-// NamedWriteupAuthors returns, by challenge, the members who were named for the writeups of a competition.
-func (t *Tx) NamedWriteupAuthors(competitionID string) (map[string]model.UserIdentity, error) {
+	"github.com/R1c3P0T5/reecho/internal/model"
+)
+
+// NamedWriteupAuthors returns, by challenge, the members who were named for the writeups.
+func (t *Tx) NamedWriteupAuthors(challengeIDs []string) (map[string]model.UserIdentity, error) {
+	encoded, err := json.Marshal(challengeIDs)
+	if err != nil {
+		return nil, err
+	}
 	authors := map[string]model.UserIdentity{}
-	_, err := list(t, func(row scanner, _ *struct{}) error {
+	_, err = list(t, func(row scanner, _ *struct{}) error {
 		var challengeID string
 		var author model.UserIdentity
 		err := row.Scan(&challengeID, &author.ID, &author.Name)
 		authors[challengeID] = author
 		return err
-	}, `SELECT w.challenge_id, u.id, u.name FROM writeup_authors w
-		JOIN challenges h ON h.id = w.challenge_id JOIN users u ON u.id = w.user_id
-		WHERE h.competition_id = ?`, competitionID)
+	}, `SELECT w.challenge_id, u.id, u.name FROM writeup_authors w JOIN users u ON u.id = w.user_id
+		WHERE w.challenge_id IN (SELECT value FROM json_each(?))`, string(encoded))
 	return authors, err
 }
 

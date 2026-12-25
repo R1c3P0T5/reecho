@@ -97,21 +97,24 @@ func defaultWriteupAuthor(challenge model.Challenge, members []string) *model.Wr
 	return &model.WriteupAuthor{UserIdentity: solver}
 }
 
-// addWriteupAuthors reads the flags and claims of all solved challenges at once, for a board of hundreds.
-func addWriteupAuthors(tx *store.Tx, competition model.Competition, challenges []model.BoardChallenge) error {
-	named, err := tx.NamedWriteupAuthors(competition.ID)
+// addWriteupAuthors reads only the ID and state of each challenge, and the flags and claims of all solved ones at
+// once, for a board of hundreds. The members are those who can be a default author.
+func addWriteupAuthors(tx *store.Tx, members []string, challenges []model.BoardChallenge) error {
+	var solvedIDs []string
+	for _, listed := range challenges {
+		if listed.State == model.StateSolved {
+			solvedIDs = append(solvedIDs, listed.ID)
+		}
+	}
+	named, err := tx.NamedWriteupAuthors(solvedIDs)
 	if err != nil {
 		return err
 	}
-	flags, err := tx.FlagsOfSolved(competition.ID)
+	flags, err := tx.FlagsOfChallenges(solvedIDs)
 	if err != nil {
 		return err
 	}
-	claims, err := tx.ClaimsOfSolved(competition.ID)
-	if err != nil {
-		return err
-	}
-	members, err := tx.MemberIDs(competition.TeamID)
+	claims, err := tx.ClaimsOfChallenges(solvedIDs)
 	if err != nil {
 		return err
 	}

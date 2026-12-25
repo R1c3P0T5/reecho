@@ -61,11 +61,15 @@ func (t *Tx) Flags(challengeID string) ([]model.Flag, error) {
 		"SELECT "+flagColumns+fromFlags+"WHERE fl.challenge_id = ? ORDER BY fl.number", challengeID)
 }
 
-// FlagsOfSolved returns the flags of each solved challenge of the competition, oldest first.
-func (t *Tx) FlagsOfSolved(competitionID string) (map[string][]model.Flag, error) {
+// FlagsOfChallenges returns the flags of each challenge, oldest first.
+func (t *Tx) FlagsOfChallenges(challengeIDs []string) (map[string][]model.Flag, error) {
+	encoded, err := json.Marshal(challengeIDs)
+	if err != nil {
+		return nil, err
+	}
 	flags, err := list(t, func(row scanner, f *model.Flag) error { return scanFlag(row, f) },
-		"SELECT "+flagColumns+fromFlags+`JOIN challenges h ON h.id = fl.challenge_id
-			WHERE h.competition_id = ? AND h.state = 'solved' ORDER BY fl.number`, competitionID)
+		"SELECT "+flagColumns+fromFlags+`WHERE fl.challenge_id IN (SELECT value FROM json_each(?)) ORDER BY fl.number`,
+		string(encoded))
 	byChallenge := map[string][]model.Flag{}
 	for _, flag := range flags {
 		byChallenge[flag.ChallengeID] = append(byChallenge[flag.ChallengeID], flag)
