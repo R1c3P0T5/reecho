@@ -15,7 +15,8 @@ import {
 import {
   type BasicValues,
   basicFieldOfCode,
-  CompetitionBasicFields,
+  CompetitionNameFields,
+  CompetitionTimeFields,
   readBasics,
 } from "@/components/competition-basic-fields"
 import { FailureMessage } from "@/components/failure-message"
@@ -129,76 +130,84 @@ export function CompetitionInformationForm({
       className="flex min-w-0 flex-col gap-4"
     >
       <FormFields pending={pending}>
-        <CompetitionBasicFields teamId={teamId} details={details} />
-        <FieldSection title={text.formatAndFlags}>
-          <FormField
-            name="flags"
-            label={text.flagFormat}
-            hint={text.flagFormatHint}
-          >
-            <Input
-              defaultValue={details.flag_format}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              className="h-9 font-mono"
-            />
-          </FormField>
-          <RadioField<CompetitionFormat>
-            name="format"
-            label={text.format}
-            options={formats.map((value) => ({
-              value,
-              label: value ? text.formats[value] : text.unspecifiedFormat,
-            }))}
-            defaultValue={details.format}
-          />
-          <div className="grid grid-cols-2 items-start gap-4">
+        {/* The columns of the page. */}
+        <div className="page-split xl:grid-rows-[auto_1fr]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <CompetitionNameFields teamId={teamId} details={details} />
             <FormField
-              name="size"
-              label={text.teamSize}
-              validate={validateSize}
+              name="flags"
+              label={text.flagFormat}
+              hint={text.flagFormatHint}
             >
-              <NumberInput
-                defaultValue={details.team_size ?? ""}
-                inputMode="numeric"
-              />
-            </FormField>
-            <FormField
-              name="weight"
-              label={text.weight}
-              validate={validateWeight}
-            >
-              <NumberInput
-                defaultValue={details.weight ?? ""}
-                inputMode="decimal"
+              <Input
+                defaultValue={details.flag_format}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="h-9 font-mono"
               />
             </FormField>
           </div>
-        </FieldSection>
-        <FieldSection title={text.links}>
-          <FormField name="website" label={text.website}>
-            <AddressInput defaultValue={details.website} />
-          </FormField>
-          <FormField name="ctftime" label="CTFtime">
-            <AddressInput
-              defaultValue={details.ctftime_url}
-              placeholder="https://ctftime.org/event/1234"
+          <div className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+            <FieldSection title={text.scheduleAndFormat}>
+              <CompetitionTimeFields details={details} />
+              <RadioField<CompetitionFormat>
+                name="format"
+                label={text.format}
+                options={formats.map((value) => ({
+                  value,
+                  label: value ? text.formats[value] : text.unspecifiedFormat,
+                }))}
+                defaultValue={details.format}
+              />
+              <div className="grid grid-cols-2 items-start gap-4">
+                <FormField
+                  name="size"
+                  label={text.teamSize}
+                  validate={validateSize}
+                >
+                  <NumberInput
+                    defaultValue={details.team_size ?? ""}
+                    inputMode="numeric"
+                  />
+                </FormField>
+                <FormField
+                  name="weight"
+                  label={text.weight}
+                  validate={validateWeight}
+                >
+                  <NumberInput
+                    defaultValue={details.weight ?? ""}
+                    inputMode="decimal"
+                  />
+                </FormField>
+              </div>
+            </FieldSection>
+            <FieldSection title={text.links}>
+              <FormField name="website" label={text.website}>
+                <AddressInput defaultValue={details.website} />
+              </FormField>
+              <FormField name="ctftime" label="CTFtime">
+                <AddressInput
+                  defaultValue={details.ctftime_url}
+                  placeholder="https://ctftime.org/event/1234"
+                />
+              </FormField>
+              <LinksField links={links} onChange={setLinks} />
+            </FieldSection>
+          </div>
+          <div className="flex min-w-0 flex-col gap-2">
+            <MarkdownField
+              name="description"
+              label={text.competitionDescription}
+              defaultValue={details.description}
+              maxBytes={maxDescriptionBytes}
+              headingsBelow={2}
             />
-          </FormField>
-          <LinksField links={links} onChange={setLinks} />
-        </FieldSection>
-        <div className="flex flex-col gap-2 pt-4">
-          <MarkdownField
-            name="description"
-            label={text.competitionDescription}
-            defaultValue={details.description}
-            maxBytes={maxDescriptionBytes}
-            headingsBelow={2}
-          />
-          <p className="text-pretty text-muted-foreground">
-            {text.competitionDescriptionHint}
-          </p>
+            <p className="text-pretty text-muted-foreground">
+              {text.competitionDescriptionHint}
+            </p>
+          </div>
         </div>
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}
@@ -216,10 +225,10 @@ type FieldSectionProps = { title: string; children: ReactNode }
 function FieldSection({ title, children }: FieldSectionProps) {
   const headingId = useId()
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4 pt-4">
-      <h3 id={headingId} className="border-b pb-1 font-semibold">
+    <section aria-labelledby={headingId} className="flex flex-col gap-4">
+      <h2 id={headingId} className="border-b pb-1 font-semibold">
         {title}
-      </h3>
+      </h2>
       {children}
     </section>
   )

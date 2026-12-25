@@ -31,10 +31,10 @@ export function LinksField({ links, onChange }: Props) {
   }
 
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3">
+    <fieldset className="@container flex min-w-0 flex-col gap-3">
       <legend className="sr-only">{text.moreLinks}</legend>
       {links.length > 0 && (
-        <ul className="flex flex-col gap-4 sm:gap-2">
+        <ul className="flex flex-col gap-4 @md:gap-2">
           {links.map((link, index) => (
             <li key={link.key}>
               <LinkFields

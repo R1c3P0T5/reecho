@@ -35,7 +35,7 @@ export function LinkFields({
   onRemove,
 }: Props) {
   const text = useText()
-  const labelClass = cn(number > 1 && "sm:sr-only")
+  const labelClass = cn(number > 1 && "@md:sr-only")
 
   // An empty row is left out.
   function validateLabel() {
@@ -52,7 +52,7 @@ export function LinkFields({
   }
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:grid-cols-[12rem_minmax(0,1fr)_auto]">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 @md:grid-cols-[12rem_minmax(0,1fr)_auto]">
       <Field.Root
         name={`link-${link.key}-label`}
         validate={validateLabel}
@@ -74,7 +74,7 @@ export function LinkFields({
       <Field.Root
         name={`link-${link.key}-address`}
         validate={validateAddress}
-        className="relative flex flex-col gap-2 max-sm:col-span-2 max-sm:row-start-2"
+        className="relative flex flex-col gap-2 @max-md:col-span-2 @max-md:row-start-2"
       >
         <Field.Label render={<Label className={labelClass} />}>
           {text.linkAddress}
@@ -97,7 +97,7 @@ export function LinkFields({
         size="icon-lg"
         aria-label={text.removeLink(number)}
         // Level with the input below the label.
-        className={cn("mt-5.5", number > 1 && "sm:mt-0")}
+        className={cn("mt-5.5", number > 1 && "@md:mt-0")}
         onClick={onRemove}
       >
         <XIcon />
