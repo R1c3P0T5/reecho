@@ -2,9 +2,9 @@ import { Field } from "@base-ui/react/field"
 import { cn } from "cn"
 import type { Token } from "marked"
 import { type KeyboardEvent, useRef, useState } from "react"
-import { CompletionList } from "@/components/completion-list"
 import { Markdown, type MarkdownVariant } from "@/components/markdown"
 import { MarkdownToolbar } from "@/components/markdown-toolbar"
+import { MemberCompletionList } from "@/components/member-completion-list"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { useMentionCompletion } from "@/hooks/use-mention-completion"
@@ -119,11 +119,7 @@ export function MarkdownEditor({
             />
           }
         />
-        <CompletionList
-          completion={mentions}
-          label={text.members}
-          announcement={text.membersFound(mentions.found.length)}
-        />
+        <MemberCompletionList completion={mentions} />
       </TabsContent>
       <TabsContent
         value="preview"
