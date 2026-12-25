@@ -138,13 +138,19 @@ func (s *Service) SetCTFdSource(
 		Account: cleanLine(account, maxCTFdAccountCharacters), IntervalMinutes: input.IntervalMinutes,
 		NextSyncAt: new(s.store.Now()),
 	}
+	return s.saveCTFdSource(ctx, actor, source, input.Credential)
+}
+
+func (s *Service) saveCTFdSource(
+	ctx context.Context, actor Actor, source model.CTFdSource, credential string,
+) (saved model.CTFdSource, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
-		competition, err := authorizeCompetition(tx, actor, manageCTFd, competitionID)
+		competition, err := authorizeCompetition(tx, actor, manageCTFd, source.CompetitionID)
 		if err != nil {
 			return err
 		}
 		change := "replaced"
-		current, err := tx.CTFdSource(competitionID)
+		current, err := tx.CTFdSource(source.CompetitionID)
 		if errors.Is(err, store.ErrNotFound) {
 			change = "set"
 		} else if err != nil {
@@ -155,7 +161,7 @@ func (s *Service) SetCTFdSource(
 				return err
 			}
 		}
-		if err := tx.ReplaceCTFdSource(source, s.key.Seal(input.Credential, credentialOwner(source))); err != nil {
+		if err := tx.ReplaceCTFdSource(source, s.key.Seal(credential, credentialOwner(source))); err != nil {
 			return err
 		}
 		err = recordCTFdSource(tx, actor, competition, model.EventData{
@@ -165,10 +171,10 @@ func (s *Service) SetCTFdSource(
 		if err != nil {
 			return err
 		}
-		source, err = tx.CTFdSource(competitionID)
+		saved, err = tx.CTFdSource(source.CompetitionID)
 		return err
 	})
-	return source, err
+	return saved, err
 }
 
 // DeleteCTFdSource keeps the challenges that CTFd managed, as challenges of the team.
