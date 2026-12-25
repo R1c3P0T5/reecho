@@ -41,6 +41,13 @@ func recordSystem(tx *store.Tx, actor Actor, event model.SystemEvent) error {
 	return tx.AddSystemEvent(event)
 }
 
+func clearOutdated(tx *store.Tx) error {
+	if err := tx.DeleteExpiredSessions(tx.Now()); err != nil {
+		return err
+	}
+	return clearOldAddresses(tx)
+}
+
 func clearOldAddresses(tx *store.Tx) error {
 	return tx.ClearSystemEventAddresses(tx.Now().Add(-addressLifetime))
 }

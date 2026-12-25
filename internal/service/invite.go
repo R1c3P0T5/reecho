@@ -172,7 +172,7 @@ func (s *Service) SignUp(
 		if err != nil {
 			return err
 		}
-		if session, err = startSession(tx, user.ID); err != nil {
+		if session, err = startSession(tx, user.ID, actor); err != nil {
 			return err
 		}
 		account, err = accountOf(tx, user)

@@ -19,7 +19,7 @@ func addUser(t *testing.T, s *Service, name string) Actor {
 		if user.ID, err = tx.CreateUser(user, "no password"); err != nil {
 			return err
 		}
-		session, err = startSession(tx, user.ID)
+		session, err = startSession(tx, user.ID, Actor{})
 		return err
 	})
 	if err != nil {
