@@ -2,7 +2,7 @@ import { ChevronRightIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { useLocation } from "react-router"
 
-import { flagsHeadingId } from "@/flags"
+import { namesFlags } from "@/flags"
 import { useIsWide } from "@/hooks/use-is-wide"
 import { useText } from "@/i18n/language"
 
@@ -11,13 +11,13 @@ export function PropertyFold({ children }: { children: ReactNode }) {
   const text = useText()
   const isWide = useIsWide()
   const { hash, key } = useLocation()
-  const namesFlags = hash === `#${flagsHeadingId}`
-  const [isOpen, setIsOpen] = useState(namesFlags)
+  const isLinked = namesFlags(hash)
+  const [isOpen, setIsOpen] = useState(isLinked)
   // A link to the flags opens it, also when it is followed again.
   const [followed, setFollowed] = useState(key)
   if (followed !== key) {
     setFollowed(key)
-    if (namesFlags) setIsOpen(true)
+    if (isLinked) setIsOpen(true)
   }
   return (
     <details

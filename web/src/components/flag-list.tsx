@@ -1,13 +1,15 @@
 import { useState } from "react"
 import { flushSync } from "react-dom"
+import { useLocation } from "react-router"
 
 import type { FullChallenge } from "@/api"
 import { FlagItem } from "@/components/flag-item"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { Button } from "@/components/ui/button"
-import { flagElement, flagsByRelevance } from "@/flags"
+import { flagElement, flagsByRelevance, linkedFlag } from "@/flags"
 import { useFlagControl } from "@/hooks/use-flag-control"
 import { useFlagTexts } from "@/hooks/use-flag-texts"
+import { useLinkedFlag } from "@/hooks/use-linked-flag"
 import { useText } from "@/i18n/language"
 
 const shownAtFirst = 5
@@ -20,6 +22,12 @@ export function FlagList({ challenge }: { challenge: FullChallenge }) {
   const { lastChanged, questions } = useFlagControl()
   const [showsAll, setShowsAll] = useState(false)
   const sorted = flagsByRelevance(flags)
+  const { hash } = useLocation()
+  const linked = linkedFlag(sorted, hash)?.id
+  useLinkedFlag(linked)
+  const hidesLinked = sorted.slice(shownAtFirst).some(({ id }) => id === linked)
+  // A link can name one of the others, and it stays when the address moves on.
+  if (hidesLinked && !showsAll) setShowsAll(true)
   // Neither the last change nor an open form goes behind the button.
   const hidesNeeded = sorted
     .slice(shownAtFirst)
