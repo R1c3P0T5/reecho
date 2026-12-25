@@ -55,7 +55,7 @@ func (t tools) addEvents(server *mcp.Server) {
 		Name: "get_updates",
 		Description: "List what others in the team and their agents did after a cursor. " +
 			"Use it during long work and before you write, to see new findings, verdicts and claims. " +
-			"The text is the name, note or title that the event is about. Titles and claim notes are as they are now, " +
+			"The text is the name, note, title or first line of what the event is about. Titles and claim notes are as they are now, " +
 			"close_reason tells how the finding is closed, and note why, both as of its latest verdict. The result of a claim says how that work went. " +
 			"Your own events are left out, except a claim that expired. " +
 			"Give the cursor of each result as since of the next call. When more is true, call it again at once. " +
@@ -114,6 +114,7 @@ func closingNote(e model.Event) *untrustedText {
 // describe keeps the text that someone wrote out of the summary.
 func describe(e model.Event) (summary, text string) {
 	name, _ := e.Data["name"].(string)
+	headline, _ := e.Data["headline"].(string)
 	switch e.Type {
 	case model.EventTeamChanged:
 		return "changed the " + changedFields(e) + " of the team", ""
@@ -167,6 +168,12 @@ func describe(e model.Event) (summary, text string) {
 			return "returned the writeup of the challenge to its default author", ""
 		}
 		return "named a member as the author of the writeup", ""
+	case model.EventAnnouncementAdded:
+		return "passed on an announcement of the organizers", headline
+	case model.EventAnnouncementEdited:
+		return describeAnnouncementEdit(e), headline
+	case model.EventAnnouncementDeleted:
+		return "deleted an announcement of the organizers", headline
 	case model.EventAPITokenAdded:
 		return "added an API token", name
 	case model.EventAPITokenRevoked:
@@ -213,6 +220,16 @@ func describeFlagJudgment(e model.Event) string {
 		summary += "; get_flags shows the note of the judgment"
 	}
 	return summary
+}
+
+func describeAnnouncementEdit(e model.Event) string {
+	switch e.Data["change"] {
+	case "linked":
+		return "linked an announcement of the organizers to the challenge"
+	case "unlinked":
+		return "unlinked an announcement of the organizers from the challenge"
+	}
+	return "changed the text of an announcement of the organizers"
 }
 
 func describeVerdict(e model.Event) string {

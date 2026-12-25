@@ -109,6 +109,20 @@ func TestNewsLeftOutStaysUnseen(t *testing.T) {
 	}
 }
 
+// An agent at work must learn that the challenge is broken without asking.
+func TestNewsHasAnnouncement(t *testing.T) {
+	s := newTeamServer(t)
+	client := connect(t, s, s.client)
+	const challenge = `{"challenge":"{challenge}"}`
+	s.newsOf(t, client, "get_challenge", challenge)
+	s.must(t, s.member, s.ids.Replace("POST /competitions/{competition}/announcements"),
+		s.ids.Replace(`{"text":"Down","challenges":["{challenge}"]}`), nil)
+	want := "passed on an announcement of the organizers"
+	if got := s.newsOf(t, client, "get_flags", challenge).summaries(); got != want {
+		t.Errorf("the news are %q, want %q", got, want)
+	}
+}
+
 func TestRefusedCallKeepsNews(t *testing.T) {
 	s := newTeamServer(t)
 	client := connect(t, s, s.client)

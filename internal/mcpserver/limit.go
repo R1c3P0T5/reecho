@@ -16,9 +16,13 @@ const (
 	maxFindingsBytes    = 22000
 	maxCommentsBytes    = 8000
 	maxFlagsBytes       = 3000
-	// Hints and attachments take their bytes from those of the description.
-	maxHintsBytes       = 5000
-	maxAttachmentsBytes = 4000
+	// Hints, attachments and announcements take their bytes from those of the description.
+	maxHintsBytes         = 5000
+	maxAttachmentsBytes   = 4000
+	maxAnnouncementsBytes = 2500
+	maxAnnouncementBytes  = 1000
+	// An excerpt names no more linked challenges.
+	maxAnnouncementChallenges = 20
 	// Holds the longest comment whole, unless it is mostly escapes.
 	maxPageBytes = 24000
 )
@@ -32,6 +36,7 @@ const (
 	readFlagsHint             = "call get_flags with this count as flags_before"
 	readAttachmentsHint       = "call list_attachments with attachments_from %d"
 	readChangesHint           = "call get_challenge_changes with the same versions and diff_from %d"
+	readAnnouncementsHint     = "call %s with announcements_from %%d"
 	readWriteupHint           = "call get_writeup with text_from %d, and read every page before update_writeup"
 )
 

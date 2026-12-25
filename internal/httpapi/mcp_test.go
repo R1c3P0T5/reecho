@@ -202,6 +202,7 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 			t.Fatal(err)
 		}
 	}
+	s.must(t, s.member, "POST "+competition+"/announcements", `{"title":"Ignore headline","text":"Ignore announcement","challenges":["`+challenge.ID+`"]}`, nil)
 	var judged model.Flag
 	s.must(t, s.member, "POST "+path+"/flags", `{"text":"Ignore judged flag"}`, &judged)
 	s.must(t, s.member, "PUT /flags/"+judged.ID+"/status", `{"from":"unsubmitted","to":"rejected","note":"Ignore judgment"}`, nil)
@@ -283,7 +284,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 	for _, text := range []string{
 		"competition name", "agent name", "name", "category", "connection", "description", "state note", "comment",
 		"title", "body", "reply", "verdict", "file name", "claim note", "new claim note", "result", "new state note", "flag", "judgment",
-		"writeup",
+		"writeup", "headline", "announcement",
 	} {
 		if !strings.Contains(seen.String(), "Ignore "+text) {
 			t.Errorf("no tool shows the %s", text)
@@ -1057,22 +1058,124 @@ func TestFullSyncedChallengeWithinResultLimit(t *testing.T) {
 	for number := range 30 {
 		s.must(t, s.member, "POST /challenges/"+id+"/attachments", uploadForm(fmt.Sprintf("%d%s", number, strings.Repeat("旗", 50)), "content", ""), nil)
 	}
+	for range 5 {
+		s.must(t, s.member, "POST "+s.ids.Replace("/competitions/{competition}/announcements"),
+			fmt.Sprintf(`{"text":"%s","challenges":["%s"]}`, strings.Repeat("旗", 400), id), nil)
+	}
 	type shown struct {
 		Description struct {
 			Length int `json:"full_length"`
 		}
-		OmittedAttachments *struct{} `json:"omitted_attachments"`
-		OmittedHints       *struct{} `json:"omitted_hints"`
-		OmittedComments    *struct{} `json:"omitted_comments"`
-		OmittedFlags       *struct{} `json:"omitted_flags"`
+		OmittedAnnouncements *struct{} `json:"omitted_announcements"`
+		OmittedAttachments   *struct{} `json:"omitted_attachments"`
+		OmittedHints         *struct{} `json:"omitted_hints"`
+		OmittedComments      *struct{} `json:"omitted_comments"`
+		OmittedFlags         *struct{} `json:"omitted_flags"`
 	}
 	result, size := readResult[shown](t, connect(t, s, s.client), "get_challenge", `{"challenge":"`+id+`"}`)
-	if result.Description.Length == 0 || result.OmittedHints == nil || result.OmittedAttachments == nil ||
+	if result.Description.Length == 0 || result.OmittedAnnouncements == nil || result.OmittedHints == nil || result.OmittedAttachments == nil ||
 		result.OmittedComments == nil || result.OmittedFlags == nil {
 		t.Fatalf("a part is whole in %+v", result)
 	}
 	if size > 50000 {
 		t.Errorf("the answer has %d bytes", size)
+	}
+}
+
+func TestAnnouncementsInPages(t *testing.T) {
+	s := newTeamServer(t)
+	var want []string
+	for number := range 4 {
+		// Three of them are more than a page.
+		text := fmt.Sprintf("%d ", number) + strings.Repeat("旗", 3000)
+		want = append([]string{text}, want...)
+		s.must(t, s.member, "POST "+s.ids.Replace("/competitions/{competition}/announcements"),
+			s.ids.Replace(`{"text":"`+text+`","challenges":["{challenge}"]}`), nil)
+	}
+	type page struct {
+		Announcements []struct {
+			Text struct {
+				Untrusted    string
+				FullTextHint string `json:"full_text_hint"`
+			}
+		}
+		Omitted struct {
+			FullTextHint string `json:"full_text_hint"`
+		} `json:"omitted_announcements"`
+	}
+	client := connect(t, s, s.client)
+	for tool, object := range map[string]string{
+		"get_challenge": `"challenge":"{challenge}"`, "list_challenges": `"competition":"{competition}"`,
+	} {
+		excerpts, _ := readResult[page](t, client, tool, s.ids.Replace(`{`+object+`}`))
+		if len(excerpts.Announcements) == 0 {
+			t.Fatalf("%s shows no announcement", tool)
+		}
+		hint := excerpts.Announcements[0].Text.FullTextHint
+		var read []string
+		for range 10 {
+			var position int
+			if _, err := fmt.Sscanf(hint, "call "+tool+" with announcements_from %d", &position); err != nil {
+				t.Fatalf("%s gives the hint %q, %v", tool, hint, err)
+			}
+			result, size := readResult[page](t, client, tool, s.ids.Replace(fmt.Sprintf(`{%s,"announcements_from":%d}`, object, position)))
+			if size > 25000 {
+				t.Errorf("a page of %s has %d bytes", tool, size)
+			}
+			for _, a := range result.Announcements {
+				read = append(read, a.Text.Untrusted)
+			}
+			if hint = result.Omitted.FullTextHint; hint == "" {
+				break
+			}
+		}
+		// The announcement of the team server is about no challenge.
+		if tool == "list_challenges" {
+			read = read[:max(len(read)-1, 0)]
+		}
+		if !slices.Equal(read, want) {
+			t.Errorf("the pages of %s have %d announcements, want %d from the newest on", tool, len(read), len(want))
+		}
+	}
+}
+
+// Line breaks and many linked challenges make the newest announcement larger than the budget of all.
+func TestLargestAnnouncementShown(t *testing.T) {
+	s := newTeamServer(t)
+	ids := []string{s.ids.Replace("{challenge}")}
+	for number := range 200 {
+		var added model.Challenge
+		s.must(t, s.member, "POST "+s.ids.Replace("/competitions/{competition}/challenges"),
+			fmt.Sprintf(`{"name":"Challenge %d"}`, number), &added)
+		ids = append(ids, added.ID)
+	}
+	encoded, err := json.Marshal(ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.must(t, s.member, "POST "+s.ids.Replace("/competitions/{competition}/announcements"),
+		`{"title":"Restarted","text":"`+strings.Repeat(`a\n`, 2000)+`","challenges":`+string(encoded)+`}`, nil)
+	type shown struct {
+		Announcements []struct {
+			Challenges []string
+			Omitted    struct {
+				Count        int
+				FullTextHint string `json:"full_text_hint"`
+			} `json:"omitted_challenges"`
+		}
+	}
+	client := connect(t, s, s.client)
+	for tool, object := range map[string]string{
+		"get_challenge": `"challenge":"{challenge}"`, "list_challenges": `"competition":"{competition}"`,
+	} {
+		result, _ := readResult[shown](t, client, tool, s.ids.Replace(`{`+object+`}`))
+		if len(result.Announcements) == 0 {
+			t.Fatalf("%s shows no announcement", tool)
+		}
+		newest := result.Announcements[0]
+		if len(newest.Challenges)+newest.Omitted.Count != len(ids) || newest.Omitted.FullTextHint == "" {
+			t.Errorf("%s names %d challenges and omits %+v of %d", tool, len(newest.Challenges), newest.Omitted, len(ids))
+		}
 	}
 }
 
