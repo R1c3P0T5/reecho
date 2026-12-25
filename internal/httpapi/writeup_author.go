@@ -22,7 +22,20 @@ type writeupAuthorOutput struct {
 	}
 }
 
+type writeupsDueOutput struct {
+	Body []model.WriteupDue
+}
+
 func (v v1) registerWriteupAuthors(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "list-writeups-due",
+		Method:      http.MethodGet,
+		Path:        "/me/writeups-due",
+		Summary:     "List the solved challenges that the logged-in user is to write a writeup of",
+		Description: "From every team, the competitions that are running, have no times, or ended at most 30 days ago. " +
+			"At most 50, the latest competition first, then the latest solve.",
+		Errors: []int{http.StatusUnauthorized, http.StatusForbidden},
+	}, v.writeupsDue)
 	huma.Register(api, huma.Operation{
 		OperationID: "name-writeup-author",
 		Method:      http.MethodPut,
@@ -58,4 +71,12 @@ func newWriteupAuthorOutput(author *model.WriteupAuthor, err error) (*writeupAut
 	var output writeupAuthorOutput
 	output.Body.Author = author
 	return &output, nil
+}
+
+func (v v1) writeupsDue(ctx context.Context, _ *struct{}) (*writeupsDueOutput, error) {
+	due, err := v.service.WriteupsDue(ctx, actorFrom(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return &writeupsDueOutput{Body: due}, nil
 }

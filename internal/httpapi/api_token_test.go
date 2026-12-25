@@ -21,6 +21,7 @@ func TestClientRefusedOnAccountRoutes(t *testing.T) {
 		"POST /invites/accept":         `{"token":"any"}`,
 		"GET /system/log":              "",
 		"GET /me/notifications":        "",
+		"GET /me/writeups-due":         "",
 		"PUT /me/notifications/1/read": "",
 		"PUT /me/notifications/read":   `{"up_to":1}`,
 	} {

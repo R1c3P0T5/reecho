@@ -1328,6 +1328,15 @@ export const saveWriteup = (
     text,
   })
 
+export type WriteupDue = {
+  competition: { id: string; team: string; name: string }
+  challenge: { id: string; name: string; points: number | null }
+}
+
+/** Challenges of every team whose writeup the logged-in user is to write, the latest competition first. */
+export const getWriteupsDue = () =>
+  requestJson<WriteupDue[]>("GET", "/me/writeups-due")
+
 type WriteupAuthorAnswer = { author: WriteupAuthor | null }
 
 export const nameWriteupAuthor = (challengeId: string, userId: string) =>

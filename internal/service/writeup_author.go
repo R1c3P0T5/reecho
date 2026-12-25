@@ -4,12 +4,48 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
 var ErrChallengeUnsolved = errors.New("only a solved challenge has a writeup author")
+
+const (
+	maxWriteupsDue = 50
+	// writeupsDueAfterEnd is how long after its end a competition still lists writeups to write.
+	writeupsDueAfterEnd = 30 * 24 * time.Hour
+)
+
+// WriteupsDue returns the solved challenges without a writeup whose writeup author is the actor.
+func (s *Service) WriteupsDue(ctx context.Context, actor Actor) (due []model.WriteupDue, err error) {
+	if err := authorize(actor, viewOwnWriteups, noRole); err != nil {
+		return nil, err
+	}
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		unwritten, err := tx.SolvedWithoutWriteup(actor.user.ID, tx.Now().Add(-writeupsDueAfterEnd))
+		if err != nil {
+			return err
+		}
+		challenges := make([]model.BoardChallenge, len(unwritten))
+		for i, each := range unwritten {
+			challenges[i].ID, challenges[i].State = each.Challenge.ID, model.StateSolved
+		}
+		// The actor is a member of every team in the list, and no other default author matters here.
+		if err := addWriteupAuthors(tx, []string{actor.user.ID}, challenges); err != nil {
+			return err
+		}
+		due = []model.WriteupDue{}
+		for i, challenge := range challenges {
+			if author := challenge.WriteupAuthor; author != nil && author.ID == actor.user.ID && len(due) < maxWriteupsDue {
+				due = append(due, unwritten[i])
+			}
+		}
+		return nil
+	})
+	return due, err
+}
 
 // NameWriteupAuthor makes the member the author of the writeup, whatever flags come later.
 func (s *Service) NameWriteupAuthor(
