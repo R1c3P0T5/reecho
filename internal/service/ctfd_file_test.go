@@ -164,9 +164,12 @@ func TestFailedDownloadKeepsText(t *testing.T) {
 	s.wantFiles(t, "before four times the interval", "RSA", "handout.zip 1 download_failed", "other.txt 1 other")
 	s.syncWith(t, second.Add(21*time.Minute), scheduledDownloads)
 	s.wantFiles(t, "after the download", "RSA", "handout.zip 2 two", "other.txt 1 other")
+	// CTFd listed the file already, so its content completes the version.
 	want := []string{
-		`1|[]|ctfd|handout.zip 1, other.txt 1`, `2|["description","file:handout.zip"]|ctfd|handout.zip not stored, other.txt 1`,
-		`3|["file:handout.zip"]|ctfd|handout.zip 2, other.txt 1`,
+		`1|[]|ctfd|handout.zip 1, other.txt 1`, `2|["description","file:handout.zip"]|ctfd|handout.zip 2, other.txt 1`,
+	}
+	if got := s.eventTypes(t, before); !slices.Equal(got, []string{"attachment_added by ctfd"}) {
+		t.Errorf("the late file wrote %q", got)
 	}
 	if got := revisions(t, dir); !slices.Equal(got, want) {
 		t.Errorf("the revisions are %q, want %q", got, want)
@@ -177,6 +180,21 @@ func TestFailedDownloadKeepsText(t *testing.T) {
 	s.ctfd.ServeFile(newHandoutPath, http.HandlerFunc(refuseFile))
 	s.sync(t)
 	s.wantFiles(t, "after a check that failed", "RSA", "handout.zip 2 two", "other.txt 1 other")
+}
+
+func TestLateFileBesideOtherChange(t *testing.T) {
+	remote := ctfdtest.Challenge{ID: 1, Name: "RSA", Files: []string{handoutPath}}
+	s, dir := newFileTeam(t, remote)
+	s.ctfd.ServeFile(handoutPath, http.HandlerFunc(refuseFile))
+	s.sync(t)
+	s.ctfd.SetFile(handoutPath, "one")
+	remote.Description = "Factor it."
+	s.ctfd.SetChallenges(remote)
+	s.sync(t)
+	want := []string{`1|[]|ctfd|handout.zip 1`, `2|["description"]|ctfd|handout.zip 1`}
+	if got := revisions(t, dir); !slices.Equal(got, want) {
+		t.Errorf("the revisions are %q, want %q", got, want)
+	}
 }
 
 func TestScheduledSyncDownloadsOnce(t *testing.T) {

@@ -112,6 +112,14 @@ func (t *Tx) CopyHintsToRevision(challengeID string) error {
 		WHERE h.id = ? AND challenge_id = h.id AND challenge_revisions.version = h.version`, challengeID)
 }
 
+// CopyFileToRevision puts the stored version of the file into the revision of the current version of the challenge.
+func (t *Tx) CopyFileToRevision(challengeID, attachmentID string) error {
+	return t.exec(`UPDATE challenge_revision_files
+		SET attachment_version = (SELECT max(version) FROM attachment_versions WHERE attachment_id = ?2)
+		WHERE challenge_id = ?1 AND attachment_id = ?2 AND version = (SELECT version FROM challenges WHERE id = ?1)`,
+		challengeID, attachmentID)
+}
+
 // Challenge returns the challenge with all its findings, comments, attachments and flags, without the text of the flags,
 // and the version of its writeup without the text.
 func (t *Tx) Challenge(challengeID string) (challenge model.Challenge, err error) {
