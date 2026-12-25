@@ -5,7 +5,7 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development.
-The web pages cover accounts, teams with their activity, invites, API tokens, competitions with a challenge board and a CTFd connection, findings with a map of what led to what, comments, flags, attachments, writeups and a dashboard and, for system administrators, the system log and a status page with the problems and facts of the server, in English and Traditional Chinese.
+The web pages cover accounts, teams with their activity, invites, API tokens, competitions with a challenge board and a CTFd connection, findings with a map of what led to what, comments, flags, attachments, writeups and a dashboard and, for system administrators, the accounts of the server, the system log and a status page with the problems and facts of the server, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
 The page of a challenge shows what others changed in it since the member last looked, lists all its versions, and marks findings written before a change of its description or files.
 Agents also reach challenges and the changes between their versions, findings, flags, writeups, the list of attachments and the event log through MCP.
@@ -131,7 +131,7 @@ Settings, under Account, lists the logged-in devices and ends one or all others.
 An upload that such a session has started adds no file, and its event stream sends no further event.
 A password change ends every other session and keeps the API tokens of the account, and `DELETE /api/v1/session` ends the current one.
 `PUT /api/v1/me/name` changes the login name, takes the current password and keeps every session.
-The system log keeps the client address of each login, password change and name change, failed ones included, and of each sign-up, logout and ended session.
+The system log keeps the client address of logins, sign-ups, logouts, ended sessions and changes to accounts, failed logins and changes included.
 The address is cleared at the first event or server start after 180 days.
 `/api/v1/openapi.json` describes every endpoint.
 
@@ -178,7 +178,7 @@ Files from before this route get their size in the background after the start of
 
 The content is in `attachments` in the data directory, under its SHA-256.
 An attachment whose content is missing there cannot be downloaded.
-The server deletes content after its last attachment is deleted.
+The server deletes content after its last attachment or challenge picture is deleted.
 At its start it deletes only the temporary files that a crash left, and logs how many files the database does not name.
 Run only one server on a data directory, because the start of a second one breaks off the uploads of the first.
 
@@ -272,7 +272,8 @@ The client sends it as `Authorization: Bearer TOKEN`, and the session cookie of 
 
 A client reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
 It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, sync with CTFd, link a challenge to it, or manage the team or its competitions.
-`DELETE /api/v1/tokens/TOKEN_ID` revokes the token, as does removing the member from the team or resetting their password.
+`DELETE /api/v1/tokens/TOKEN_ID` revokes the token, as does removing the member from the team or resetting their password with `reecho passwd`.
+A password reset by link keeps the tokens, and the tokens of a disabled account do not work until it is enabled again.
 The active claims of the client end with it.
 
 A request that creates a challenge, finding, verdict, comment or flag accepts an `Idempotency-Key`.
@@ -355,6 +356,9 @@ Run this on the server, with the same data directory as `reecho serve`:
 It asks for the new password, or reads one line from standard input when that is not a terminal.
 A reset ends every session of the account and revokes its API tokens, and the password must be changed at the next login.
 
+A system administrator can also send a user a reset link, made on the Users page under Settings.
+It works once, for one hour, logs the account out everywhere and keeps its API tokens.
+
 ### CTFd
 
 A captain connects a competition to its CTFd on the page "CTFd connection" of the competition, or with `PUT /api/v1/competitions/{competition}/ctfd`.
@@ -372,7 +376,9 @@ CTFd shows the content of a hint after a member unlocks it, and of all hints aft
 CTFd records that the account opened every challenge that a sync reads.
 
 Descriptions and hints can have HTML in them, as on CTFd.
-The web page shows its structure and formatting, runs no script, applies no style and loads no image or frame: it links to their addresses.
+The web page shows its structure and formatting, runs no script, applies no style and loads no frame: it links to its address.
+A sync stores the PNG, JPEG and GIF pictures of descriptions and hints, also from other sites, up to 30 for each challenge.
+The page shows these stored copies, so the browser loads no picture from another server, and a picture without a copy stays a link.
 A link without a host leads to the file stored here, or else to CTFd.
 "View source" shows the text as the organizers wrote it, which the API and MCP always return.
 
@@ -500,7 +506,7 @@ cp -r reecho-backup/. data/
 
 ### Behind a reverse proxy
 
-Each client address gets 20 attempts a minute, counted together, to log in, change a password or name, or look up or accept an invite.
+Each client address gets 20 attempts a minute, counted together, to log in, change a password or name, look up or accept an invite, use a reset link, or change an account as a system administrator.
 Reecho reads the client address from `X-Forwarded-For` only when the proxy connects from a loopback address:
 
 | Proxy | Limit applies to |
