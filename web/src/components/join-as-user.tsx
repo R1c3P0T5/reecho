@@ -56,7 +56,7 @@ export function JoinAsUser({
               className: "max-md:min-h-10",
             })}
           >
-            {text.toCompetitions}
+            {text.toHome}
           </Link>
         ) : (
           <PendingButton

@@ -2,10 +2,10 @@ import {
   CableIcon,
   Columns3Icon,
   FileTextIcon,
+  HouseIcon,
   InfoIcon,
   LayoutDashboardIcon,
   MegaphoneIcon,
-  TrophyIcon,
 } from "lucide-react"
 import { NavLink } from "react-router"
 
@@ -31,8 +31,8 @@ export function CompetitionNavigation({ board, userId }: Props) {
       className="my-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden"
     >
       <SidebarItem
-        icon={<TrophyIcon />}
-        label={text.allCompetitions}
+        icon={<HouseIcon />}
+        label={text.home}
         render={<NavLink to="/" end />}
       />
       {board && competition && (

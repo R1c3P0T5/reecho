@@ -1,4 +1,4 @@
-import { PlusIcon, SettingsIcon, TrophyIcon } from "lucide-react"
+import { HouseIcon, PlusIcon, SettingsIcon } from "lucide-react"
 import { NavLink } from "react-router"
 
 import type { Competition, Membership } from "@/api"
@@ -27,8 +27,8 @@ export function MainNavigation({ teams, competitions, onNewTeam }: Props) {
           <ul>
             <li>
               <SidebarItem
-                icon={<TrophyIcon />}
-                label={text.competitions}
+                icon={<HouseIcon />}
+                label={text.home}
                 render={<NavLink to="/" end />}
               />
             </li>

@@ -10,10 +10,10 @@ import { CaptainPage } from "@/components/captain-page"
 import { ChallengePage } from "@/components/challenge-page"
 import { CompetitionInformationPage } from "@/components/competition-information-page"
 import { CompetitionPages } from "@/components/competition-pages"
-import { Competitions } from "@/components/competitions"
 import { CTFdConnection } from "@/components/ctfd-connection"
 import { Dashboard } from "@/components/dashboard"
 import { EditCTFd } from "@/components/edit-ctfd"
+import { Home } from "@/components/home"
 import { InvitePage } from "@/components/invite-page"
 import { LeaveQuestion } from "@/components/leave-question"
 import { LoadingPage } from "@/components/loading-page"
@@ -116,12 +116,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                 <Route element={<MainPages />}>
                   <Route
                     index
-                    element={
-                      <Competitions
-                        teams={user.teams}
-                        onTeamsChanged={refresh}
-                      />
-                    }
+                    element={<Home user={user} onTeamsChanged={refresh} />}
                   />
                   <Route
                     path="teams/:handle"
