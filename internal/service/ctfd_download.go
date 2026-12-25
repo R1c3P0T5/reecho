@@ -237,7 +237,7 @@ func (s *Service) downloadFiles(
 		return fileDownloads{}, err
 	}
 	if run.failures > 0 {
-		log.Warn("ctfd", "download %d files of competition %s failed, first: %v",
+		log.Warn("sync", "download %d files of competition %s failed, first: %v",
 			run.failures, source.CompetitionID, run.firstFailure)
 	}
 	// A CTFd that never finishes a file must not be read without a pause.

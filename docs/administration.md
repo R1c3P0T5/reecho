@@ -9,7 +9,7 @@
 | `--addr` | `REECHO_ADDR` | `127.0.0.1:8080` | Address to listen on |
 | `--data-dir` | `REECHO_DATA_DIR` | `data` | Directory of the database, the attachments and the server key |
 | `--insecure-cookie` | | off | Send the session cookie over plain HTTP, for development only |
-| `--ctfd-network` | `REECHO_CTFD_NETWORKS` | none | Network that CTFd connections reach although it is refused by default, repeatable; the variable separates networks with spaces |
+| `--platform-network` | `REECHO_PLATFORM_NETWORKS` | none | Network that CTFd connections reach although it is refused by default, repeatable; the variable separates networks with spaces |
 
 Serve Reecho over HTTPS: browsers do not send the session cookie over plain HTTP, except some for `localhost`.
 

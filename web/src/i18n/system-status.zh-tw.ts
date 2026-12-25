@@ -44,7 +44,7 @@ export const systemStatusZhTW: typeof systemStatusEn = {
   lastBackup: "上次備份",
   never: "沒有",
   jobsTitle: "背景工作",
-  jobs: { ctfd_sync: "CTFd 同步" },
+  jobs: { platform_sync: "CTFd 同步" },
   running: "正常",
   stopped: "已中斷",
   lastRun: "上次執行",

@@ -122,7 +122,7 @@ func failingSyncs(connections []store.CTFdHealth) (problems []model.Problem) {
 }
 
 func (s *Service) syncJob(now time.Time) model.BackgroundJob {
-	job := model.BackgroundJob{Name: "ctfd_sync"}
+	job := model.BackgroundJob{Name: "platform_sync"}
 	alive := s.startedAt
 	if last := s.lastSyncCheck.Load(); last != nil {
 		run := last.UTC()

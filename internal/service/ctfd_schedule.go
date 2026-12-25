@@ -47,7 +47,7 @@ func (s *Service) startDueSyncs(ctx context.Context, now time.Time, syncs *sync.
 	})
 	if err != nil {
 		if ctx.Err() == nil {
-			log.Error("ctfd", "list due CTFd connections failed, %v", err)
+			log.Error("sync", "list due CTFd connections failed, %v", err)
 		}
 		return
 	}
@@ -73,7 +73,7 @@ func (s *Service) startDueSyncs(ctx context.Context, now time.Time, syncs *sync.
 func (s *Service) syncDueSource(ctx context.Context, competitionID string, now time.Time) {
 	defer func() {
 		if cause := recover(); cause != nil {
-			log.Error("ctfd", "sync of competition %s panicked, %v", competitionID, cause)
+			log.Error("sync", "sync of competition %s panicked, %v", competitionID, cause)
 			s.postponeSync(ctx, competitionID, now)
 		}
 	}()
@@ -86,10 +86,10 @@ func (s *Service) syncDueSource(ctx context.Context, competitionID string, now t
 	switch {
 	case ctx.Err() != nil || errors.Is(err, ErrCTFdSourceNotFound) || errors.Is(err, ErrCTFdSourceChanged):
 	case err != nil:
-		log.Error("ctfd", "sync of competition %s failed, %v", competitionID, err)
+		log.Error("sync", "sync of competition %s failed, %v", competitionID, err)
 		s.postponeSync(ctx, competitionID, now)
 	case result != nil && result.Added+result.Linked+result.Updated+result.Missing+result.Skipped > 0:
-		log.OK("ctfd", "synced competition %s: %d added, %d linked, %d updated, %d missing, %d skipped",
+		log.OK("sync", "synced competition %s: %d added, %d linked, %d updated, %d missing, %d skipped",
 			competitionID, result.Added, result.Linked, result.Updated, result.Missing, result.Skipped)
 	}
 }
@@ -107,7 +107,7 @@ func (s *Service) postponeSync(ctx context.Context, competitionID string, now ti
 			retryTime(source, failure, now))
 	})
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
-		log.Error("ctfd", "postpone sync of competition %s failed, %v", competitionID, err)
+		log.Error("sync", "postpone sync of competition %s failed, %v", competitionID, err)
 	}
 }
 

@@ -254,7 +254,7 @@ func (s *Service) openCTFd(source model.PlatformConnection, sealed []byte) (ctfd
 	}
 	secret, err := s.key.Open(sealed, credentialOwner(source))
 	if err != nil {
-		log.Error("ctfd", "open credential of competition %s failed, %v", source.CompetitionID, err)
+		log.Error("sync", "open credential of competition %s failed, %v", source.CompetitionID, err)
 		return ctfd.Source{}, &failedRead{reason: model.CTFdKeyUnavailable}
 	}
 	return ctfd.Source{
@@ -275,11 +275,11 @@ func (s *Service) readCTFd(
 	case ctx.Err() != nil:
 		return ctfd.Snapshot{}, nil, ctx.Err()
 	case isFailure:
-		log.Warn("ctfd", "sync of competition %s failed with %s, %v",
+		log.Warn("sync", "sync of competition %s failed with %s, %v",
 			source.CompetitionID, log.Public(failure.Reason), failure)
 		return ctfd.Snapshot{}, &failedRead{model.CTFdFailureReason(failure.Reason), failure.RetryAfter}, nil
 	case errors.Is(err, context.DeadlineExceeded):
-		log.Warn("ctfd", "sync of competition %s took longer than %s", source.CompetitionID, ctfdSyncTimeout)
+		log.Warn("sync", "sync of competition %s took longer than %s", source.CompetitionID, ctfdSyncTimeout)
 		return ctfd.Snapshot{}, &failedRead{reason: model.CTFdFailureReason(ctfd.Unreachable)}, nil
 	}
 	return ctfd.Snapshot{}, nil, err

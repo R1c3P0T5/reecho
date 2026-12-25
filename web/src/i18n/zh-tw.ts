@@ -139,7 +139,7 @@ export const zhTW: Text = {
     platform_unreachable:
       "Reecho 連不上這個網址。請確認網址正確，且 CTFd 正在運作。",
     platform_address_not_allowed:
-      "伺服器不連線到這個位址。請系統管理員以 --ctfd-network 允許它所在的網段。",
+      "伺服器不連線到這個位址。請系統管理員以 --platform-network 允許它所在的網段。",
     platform_key_unavailable:
       "伺服器無法讀取已儲存的憑證。隊長可以重新輸入；如果仍然失敗，請系統管理員還原 server.key。",
     platform_internal_error:

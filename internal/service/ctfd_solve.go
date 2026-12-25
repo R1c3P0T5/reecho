@@ -50,7 +50,7 @@ func (s *Service) readSolves(
 	if !isFailure && !errors.Is(err, context.DeadlineExceeded) {
 		return nil, nil, err
 	}
-	log.Warn("ctfd", "read solves of competition %s failed, %v", source.CompetitionID, err)
+	log.Warn("sync", "read solves of competition %s failed, %v", source.CompetitionID, err)
 	return nil, failure, nil
 }
 
