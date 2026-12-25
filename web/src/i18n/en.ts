@@ -601,7 +601,9 @@ export const en = {
   deleting: "Deleting",
   deleteCompetition: {
     title: "Delete this competition?",
-    consequence: "It disappears for the whole team. This cannot be undone.",
+    consequence:
+      "Its challenges, writeups, flags and files disappear for the whole team, and API tokens limited to it stop reaching it. A captain can restore it on the competitions page within 30 days. Its files count toward the storage limit of the team until then.",
+    typeName: "Type the competition name to confirm",
   },
   teams: "Teams",
   deleteTeam: {
@@ -625,6 +627,12 @@ export const en = {
     purgedAt: "Will be removed for good on",
     restore: "Restore",
     restoring: "Restoring",
+  },
+  deletedCompetitions: {
+    title: "Deleted competitions",
+    newHandle: (name: string, handle: string) =>
+      `${name} was restored. Another competition has its URL name, so it is now ${handle}.`,
+    gone: (name: string) => `${name} is no longer there to restore.`,
   },
   teamSettings: "Team settings",
   editTeam: "Edit team",
@@ -665,6 +673,9 @@ export const en = {
       competitionEdited: "{actor} edited the competition {competition}",
       competitionRenamed: "{actor} renamed the competition from {from} to {to}",
       competitionDeleted: "{actor} deleted the competition {competition}",
+      competitionRestored: "{actor} restored the competition {competition}",
+      competitionPurged:
+        "{competition}, which {actor} deleted, was removed for good",
       ctfdConnected: "{actor} connected {competition} to CTFd",
       ctfdConnectionChanged:
         "{actor} changed the CTFd connection of {competition}",

@@ -546,7 +546,9 @@ export const zhTW: Text = {
   deleting: "刪除中",
   deleteCompetition: {
     title: "刪除這場比賽？",
-    consequence: "整個團隊都會看不到這場比賽，而且無法復原。",
+    consequence:
+      "整個團隊都會看不到它的題目、writeup、flag 和檔案，僅限這場比賽的 API token 也無法再存取。隊長可以在 30 天內從比賽頁面還原。在那之前，它的檔案仍計入團隊的儲存空間上限。",
+    typeName: "輸入比賽名稱以確認",
   },
   teams: "團隊",
   deleteTeam: {
@@ -569,6 +571,12 @@ export const zhTW: Text = {
     purgedAt: "永久移除時間",
     restore: "還原",
     restoring: "還原中",
+  },
+  deletedCompetitions: {
+    title: "已刪除的比賽",
+    newHandle: (name: string, handle: string) =>
+      `「${name}」已還原。它的網址名稱已被另一場比賽使用，現在改為 ${handle}。`,
+    gone: (name: string) => `「${name}」已經不在可還原的比賽中。`,
   },
   teamSettings: "團隊設定",
   editTeam: "編輯團隊",
@@ -606,6 +614,8 @@ export const zhTW: Text = {
       competitionEdited: "{actor} 編輯了比賽 {competition}",
       competitionRenamed: "{actor} 把比賽名稱從 {from} 改為 {to}",
       competitionDeleted: "{actor} 刪除了比賽 {competition}",
+      competitionRestored: "{actor} 還原了比賽 {competition}",
+      competitionPurged: "{actor} 先前刪除的比賽 {competition} 已永久清除",
       ctfdConnected: "{actor} 將 {competition} 連接到 CTFd",
       ctfdConnectionChanged: "{actor} 變更了 {competition} 的 CTFd 連線",
       ctfdDisconnected: "{actor} 移除了 {competition} 的 CTFd 連線",

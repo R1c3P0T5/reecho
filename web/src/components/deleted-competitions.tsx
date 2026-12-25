@@ -1,0 +1,81 @@
+import { useId, useState } from "react"
+
+import {
+  type Competition,
+  type DeletedItem as Deleted,
+  getDeletedCompetitions,
+  restoreCompetition,
+} from "@/api"
+import { DeletedItem } from "@/components/deleted-item"
+import { UntrustedText } from "@/components/untrusted-text"
+import { useDeleted } from "@/hooks/use-deleted"
+import { useText } from "@/i18n/language"
+
+type Props = {
+  teamId: string
+  competitions: Competition[]
+  onRestored: () => Promise<void>
+}
+
+/** Shown only when the team has a competition to restore. */
+export function DeletedCompetitions({
+  teamId,
+  competitions,
+  onRestored,
+}: Props) {
+  const text = useText().deletedCompetitions
+  const headingId = useId()
+  const deleted = useDeleted(() => getDeletedCompetitions(teamId), competitions)
+  const [renamed, setRenamed] = useState<Competition>()
+  const [gone, setGone] = useState<Deleted>()
+
+  async function showRestored(restored: Competition, former: Deleted) {
+    if (restored.handle !== former.handle) setRenamed(restored)
+    setGone(undefined)
+    await onRestored()
+  }
+
+  // Reloading the competitions also asks for the deleted ones again.
+  async function showGone(competition: Deleted) {
+    setGone(competition)
+    await onRestored()
+  }
+
+  return (
+    <>
+      {renamed && (
+        <p role="status" className="wrap-anywhere text-pretty">
+          <UntrustedText>
+            {text.newHandle(renamed.name, renamed.handle)}
+          </UntrustedText>
+        </p>
+      )}
+      {gone && (
+        <p role="alert" className="wrap-anywhere text-pretty">
+          <UntrustedText>{text.gone(gone.name)}</UntrustedText>
+        </p>
+      )}
+      {deleted.length > 0 && (
+        <section
+          aria-labelledby={headingId}
+          className="flex flex-col gap-2 pt-4"
+        >
+          <h3 id={headingId} className="text-muted-foreground">
+            {text.title}
+          </h3>
+          <ul className="divide-y border-y">
+            {deleted.map((competition) => (
+              <DeletedItem
+                key={competition.id}
+                item={competition}
+                restore={restoreCompetition}
+                onRestored={showRestored}
+                onGone={showGone}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}

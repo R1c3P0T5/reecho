@@ -1,5 +1,8 @@
+import { useState } from "react"
+
 import { type Competition, deleteCompetition } from "@/api"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { TypedNameField } from "@/components/typed-name-field"
 import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
 
@@ -18,6 +21,12 @@ export function DeleteCompetition({
 }: Props) {
   const text = useText()
   const { setItemToFocus, takeItemToFocus } = useItemToFocus()
+  const [typedName, setTypedName] = useState("")
+
+  function changeOpen(open: boolean) {
+    setTypedName("")
+    onOpenChange(open)
+  }
 
   async function confirm() {
     await deleteCompetition(competition.id)
@@ -28,14 +37,22 @@ export function DeleteCompetition({
 
   return (
     <ConfirmDialog
-      {...text.deleteCompetition}
+      title={text.deleteCompetition.title}
+      consequence={text.deleteCompetition.consequence}
       object={competition.name}
       confirmLabel={text.delete}
       pendingLabel={text.deleting}
       open={open}
-      onOpenChange={onOpenChange}
+      confirmDisabled={typedName.trim() !== competition.name}
+      onOpenChange={changeOpen}
       onConfirm={confirm}
       elementToFocus={takeItemToFocus}
-    />
+    >
+      <TypedNameField
+        label={text.deleteCompetition.typeName}
+        value={typedName}
+        onChange={setTypedName}
+      />
+    </ConfirmDialog>
   )
 }

@@ -1050,6 +1050,12 @@ export const updateCompetition = (
 export const deleteCompetition = (id: string) =>
   requestDeletion(`/competitions/${id}`)
 
+export const getDeletedCompetitions = (teamId: string) =>
+  requestJson<DeletedItem[]>("GET", `/teams/${teamId}/deleted-competitions`)
+
+export const restoreCompetition = (id: string) =>
+  requestJson<Competition>("POST", `/competitions/${id}/restore`)
+
 export async function getBoard(competitionId: string) {
   const board = await requestJson<Board>(
     "GET",

@@ -30,7 +30,9 @@ type Message = { userId: User["id"]; mark: Mark }
 // Reading leaves no event, so the other tabs of the browser tell each other.
 const otherTabs = new BroadcastChannel("reecho-notifications")
 
-const isNotified = ({ notification }: TeamEvent) => notification !== undefined
+// A deletion or a restore of a competition takes away or brings back its notifications.
+const changesNotifications = ({ type, notification }: TeamEvent) =>
+  notification !== undefined || type === "competition_changed"
 
 function withMark({ upTo, numbers }: ReadMarks, mark: Mark): ReadMarks {
   return "upTo" in mark
@@ -46,7 +48,7 @@ export function useNotificationFeed({ id: userId, teams }: User) {
   )
   const [marks, setMarks] = useState<ReadMarks>({ upTo: 0, numbers: new Set() })
 
-  useAnyMatchingTeamEvents(isNotified, refresh)
+  useAnyMatchingTeamEvents(changesNotifications, refresh)
 
   // Leaving a team deletes the notifications from it.
   const teamList = teams.map(({ id }) => id).join()
