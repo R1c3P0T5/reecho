@@ -23,7 +23,7 @@ export function MapChallenge({ connection, files, level }: Props) {
           <span className="sr-only">{text.findingMap.challenge}</span>
         </>
       ) : (
-        <p className="truncate font-medium text-[13px] leading-5">
+        <p className="truncate font-medium supporting-text leading-5">
           {text.findingMap.challenge}
         </p>
       )}

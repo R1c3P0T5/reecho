@@ -20,7 +20,7 @@ export function DashboardSection({ title, detail, controls, children }: Props) {
           {title}
         </h2>
         {detail && (
-          <p className="text-[13px] text-muted-foreground tabular-nums">
+          <p className="supporting-text text-muted-foreground tabular-nums">
             {detail}
           </p>
         )}

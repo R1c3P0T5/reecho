@@ -36,7 +36,7 @@ export function OrganizerFileItem({ attachment, syncReadsFiles }: Props) {
           <div className="ml-auto flex items-center gap-3">
             {/* The opened version states it. */}
             {!showsDetails && (
-              <span className="text-[13px] text-muted-foreground tabular-nums">
+              <span className="supporting-text text-muted-foreground tabular-nums">
                 {formatSize(current.size, language)}
               </span>
             )}

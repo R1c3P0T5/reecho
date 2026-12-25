@@ -5,7 +5,7 @@ import type { TimedClaim } from "@/timed-claim"
 export function ClaimDescription({ timed }: { timed: TimedClaim }) {
   const [title, ...lines] = useDescribeClaim()(timed)
   return (
-    <div className="flex flex-col items-start gap-0.5 text-[13px]">
+    <div className="flex flex-col items-start gap-0.5 supporting-text">
       <span className="wrap-anywhere font-medium">
         <bdi>{title}</bdi>
       </span>

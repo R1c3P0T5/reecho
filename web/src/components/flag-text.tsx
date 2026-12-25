@@ -31,7 +31,7 @@ export function FlagText({ children: flagText, ref }: Props) {
         <code
           ref={ref}
           onCopy={copyStoredText}
-          className="wrap-anywhere block whitespace-pre-wrap font-mono text-[13px] leading-5"
+          className="wrap-anywhere block whitespace-pre-wrap font-mono supporting-text leading-5"
         >
           {flagText.split(unclearCharacters).map((part, index) =>
             index % 2 === 0 ? (

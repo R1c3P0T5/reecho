@@ -9,7 +9,7 @@ export function ReferenceConnection({ connection }: { connection: string }) {
   return (
     <TitledSection title={text.connection}>
       <div className="flex items-start justify-between gap-2 py-2">
-        <code className="wrap-anywhere min-w-0 py-1 font-mono text-[13px] leading-5">
+        <code className="wrap-anywhere min-w-0 py-1 font-mono supporting-text leading-5">
           <UntrustedText>{connection}</UntrustedText>
         </code>
         <InsertButton

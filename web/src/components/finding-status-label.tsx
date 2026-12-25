@@ -9,7 +9,7 @@ export function FindingStatusLabel({ status }: { status: FindingStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] leading-5",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap supporting-text leading-5",
         status === "confirmed" ? "text-solved" : "text-muted-foreground"
       )}
     >

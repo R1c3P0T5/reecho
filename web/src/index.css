@@ -39,6 +39,11 @@
   --container-column-max: 22rem;
 }
 
+/* The size of secondary information. No text-* name: cn() would take it for a color. */
+@utility supporting-text {
+  font-size: 13px;
+}
+
 /* One column, as wide as the main one beside a side column. */
 @utility page-main {
   @apply flex flex-col gap-8 xl:max-w-[calc(100%-var(--container-side)-(--spacing(12)))];

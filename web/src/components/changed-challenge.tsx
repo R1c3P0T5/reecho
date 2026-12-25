@@ -42,11 +42,11 @@ export function ChangedChallenge({ challenge, change }: Props) {
     <li className="flex flex-col gap-1 py-2">
       <div className="flex items-baseline justify-between gap-4">
         <ChallengeLink challenge={challenge} />
-        <span className="shrink-0 text-[13px] text-muted-foreground">
+        <span className="shrink-0 supporting-text text-muted-foreground">
           <TimeSince time={last_event.at} phrase={text.dashboard.ago} />
         </span>
       </div>
-      <p className="flex flex-wrap gap-x-2 text-[13px] text-muted-foreground">
+      <p className="flex flex-wrap gap-x-2 supporting-text text-muted-foreground">
         {from_state === null && (
           <span className="shrink-0 text-foreground">
             {text.dashboard.isNew}

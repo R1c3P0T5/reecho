@@ -42,7 +42,7 @@ export function ChallengeNeedingAttention({
     <li ref={row} className="flex items-center gap-4 py-2">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <ChallengeLink challenge={challenge} className="self-start" />
-        <p className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground">
+        <p className="flex flex-wrap gap-x-3 supporting-text text-muted-foreground">
           <StateLabel state={challenge.state} />
           <span className="wrap-anywhere min-w-0">
             <UntrustedText>{challenge.state_note}</UntrustedText>
@@ -51,7 +51,7 @@ export function ChallengeNeedingAttention({
         {claims.length > 0 && (
           <ul
             aria-label={text.workingNow}
-            className="flex flex-col items-start gap-1 text-[13px] text-muted-foreground"
+            className="flex flex-col items-start gap-1 supporting-text text-muted-foreground"
           >
             {claims.map((claim) => (
               <li key={claim.id}>
@@ -61,7 +61,7 @@ export function ChallengeNeedingAttention({
           </ul>
         )}
       </div>
-      <span className="shrink-0 text-[13px]">
+      <span className="shrink-0 supporting-text">
         <span className="sr-only">{text.dashboard.needingAttentionFor} </span>
         <TimeSince time={new Date(since).toISOString()} phrase={(age) => age} />
       </span>

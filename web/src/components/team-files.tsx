@@ -73,7 +73,7 @@ export function TeamFiles({ challenge, onUploaded }: Props) {
           hint={
             <p
               className={cn(
-                "text-[13px] text-muted-foreground",
+                "supporting-text text-muted-foreground",
                 !isOver && "pointer-coarse:hidden"
               )}
             >

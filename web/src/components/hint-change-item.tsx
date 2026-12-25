@@ -22,12 +22,12 @@ export function HintChangeItem({ change }: { change: HintChange }) {
           <UntrustedText>{titleOf(after) || titleOf(before)}</UntrustedText>
         )}
         {!isKept && (
-          <span className="text-[13px] text-muted-foreground">
+          <span className="supporting-text text-muted-foreground">
             {text.challengeVersions[after ? "added" : "removed"]}
           </span>
         )}
         {isKept && before.cost !== after.cost && (
-          <span className="text-[13px] text-muted-foreground tabular-nums">
+          <span className="supporting-text text-muted-foreground tabular-nums">
             {text.labelled(text.challengeVersions.hintCost)}
             <ValueChange from={before.cost} to={after.cost} />
           </span>

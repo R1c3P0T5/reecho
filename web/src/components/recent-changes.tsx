@@ -69,7 +69,7 @@ function ChangesSince({ competitionId, challenges, since }: ChangesSinceProps) {
       detail={changed.length > 0 && changed.length}
       controls={
         at && (
-          <p className="text-[13px] text-muted-foreground">
+          <p className="supporting-text text-muted-foreground">
             <TimeSince
               time={at}
               phrase={(age) =>

@@ -16,11 +16,11 @@ export function FileChangeItem({ change }: { change: FileChange }) {
     <li className="flex items-start justify-between gap-2">
       <p className="flex min-w-0 flex-wrap items-baseline gap-x-3">
         <FileName>{file.name}</FileName>
-        <span className="text-[13px] text-muted-foreground tabular-nums">
+        <span className="supporting-text text-muted-foreground tabular-nums">
           {text[kind]}
         </span>
         {sizes.length > 0 && (
-          <span className="text-[13px] text-muted-foreground tabular-nums">
+          <span className="supporting-text text-muted-foreground tabular-nums">
             {[...new Set(sizes)].join(" → ")}
           </span>
         )}

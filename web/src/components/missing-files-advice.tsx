@@ -44,7 +44,7 @@ export function MissingFilesAdvice({
   if (!canSync && sentences.length === 0) return null
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-pretty text-[13px] text-muted-foreground">
+      <p className="text-pretty supporting-text text-muted-foreground">
         {canSync && (
           <>
             {text.sync.before}

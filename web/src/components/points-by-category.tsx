@@ -50,7 +50,10 @@ export function PointsByCategory({ challenges }: { challenges: Challenge[] }) {
     <DashboardSection title={text.pointsByCategory}>
       {categories.length > 0 ? (
         <>
-          <ul aria-hidden="true" className="flex flex-wrap gap-x-4 text-[13px]">
+          <ul
+            aria-hidden="true"
+            className="flex flex-wrap gap-x-4 supporting-text"
+          >
             {barStates.map((state) => (
               <li key={state}>
                 <StateLabel state={state} />
@@ -113,7 +116,7 @@ function CategoryItem({ category, total, parts, most }: CategoryItemProps) {
             />
           ))}
         </div>
-        <ul className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground tabular-nums">
+        <ul className="flex flex-wrap gap-x-3 supporting-text text-muted-foreground tabular-nums">
           {parts.map(({ state, points }) => (
             <li key={state} className="flex items-center gap-1">
               <StateIcon state={state} className="size-3" />

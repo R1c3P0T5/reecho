@@ -35,7 +35,7 @@ export function SegmentedChoice<Value extends string | number>({
           lang={langOf?.(choice)}
           nativeButton
           render={<button type="button" />}
-          className="h-7 cursor-default border-input px-2.5 font-medium text-[13px] outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] not-data-checked:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
+          className="h-7 cursor-default border-input px-2.5 font-medium supporting-text outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] not-data-checked:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
         >
           {labelOf(choice)}
         </Radio.Root>
