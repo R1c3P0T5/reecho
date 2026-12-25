@@ -106,7 +106,7 @@ func (t *Tx) countEvents(teamID, competitionID string, since int64) (map[string]
 }
 
 func (t *Tx) challengeStates(competitionID string) (map[string]model.ChallengeState, error) {
-	rows, err := t.tx.QueryContext(t.ctx, "SELECT id, state FROM challenges WHERE competition_id = ?", competitionID)
+	rows, err := t.tx.QueryContext(t.ctx, "SELECT h.id, "+stateColumn+" FROM challenges h WHERE h.competition_id = ?", competitionID)
 	if err != nil {
 		return nil, err
 	}

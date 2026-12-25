@@ -8,8 +8,15 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
+// Every reader of a challenge selects its state with these, from the table as h.
+const (
+	stateColumn      = `h.state`
+	stateSinceColumn = `h.state_since`
+)
+
 // The first parameter is the time of the transaction, which tells the ended claims from the active ones.
-const summaryColumns = `h.id, h.name, h.category, h.points, h.connection, h.state, h.state_since, h.state_note,
+const summaryColumns = `h.id, h.name, h.category, h.points, h.connection,
+	` + stateColumn + `, ` + stateSinceColumn + `, h.state_note,
 	(SELECT json_group_array(u.id ORDER BY u.name)
 		FROM assignments a JOIN users u ON u.id = a.user_id WHERE a.challenge_id = h.id),
 	(SELECT max(coalesce(ended_at, expires_at)) FROM claims
