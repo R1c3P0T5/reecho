@@ -23,6 +23,7 @@ import { type ApplyEdit, EditTarget } from "@/hooks/use-edit-target"
 import { FindingNumbers, FindingsPath } from "@/hooks/use-finding-numbers"
 import { useIsWide } from "@/hooks/use-is-wide"
 import { useMatchingTeamEvents } from "@/hooks/use-team-events"
+import { TeamFiles } from "@/hooks/use-team-files"
 import { useWriteup } from "@/hooks/use-writeup"
 import { useText } from "@/i18n/language"
 import { writeupDraft } from "@/writeup-draft"
@@ -72,6 +73,10 @@ export function WriteupContent({ challenge, control }: Props) {
   const editor = useRef<ApplyEdit>(null)
   const showsReference = useIsWide() && isEditing
   const challengePath = `/challenges/${challenge.id}`
+  const teamFiles = useMemo(
+    () => challenge.attachments.filter(({ source }) => source === "team"),
+    [challenge.attachments]
+  )
   const listed = challenge.findings.map(({ number }) => number).join()
   // Every text with a link renders again when the set changes.
   const numbers = useMemo(
@@ -107,61 +112,63 @@ export function WriteupContent({ challenge, control }: Props) {
               />
             )}
             {/* The space lets the end of the page scroll above a notice. */}
-            <EditTarget value={editor}>
-              <div className="page-split pb-16">
-                <div className="flex min-w-0 flex-col gap-8">
-                  <header className="flex min-w-0 flex-col gap-2">
-                    <BackLink to={challengePath}>
-                      <span className="wrap-anywhere min-w-0">
-                        <UntrustedText>{challenge.name}</UntrustedText>
-                      </span>
-                    </BackLink>
-                    <PageHeading>{text.heading(challenge.name)}</PageHeading>
-                  </header>
-                  <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
-                    {(current) =>
-                      isEditing ? (
-                        <WriteupEditor
-                          challenge={challenge}
-                          writeup={current}
-                          onSave={save}
-                          onClose={() => setIsEditing(false)}
-                        />
-                      ) : isEarlier(current.version) ? (
-                        <EarlierWriteup
-                          challenge={challenge}
-                          version={asked}
-                          latest={current.version}
-                          onRestore={(text) => save(current.version, text)}
-                          onRestored={() => setSearch({})}
-                          onStale={writeup.refresh}
-                        />
-                      ) : (
-                        <WriteupReading
-                          writeup={current}
-                          onEdit={() => setIsEditing(true)}
-                          editButton={hasLeftReading ? focus : undefined}
-                        />
-                      )
-                    }
-                  </WhenLoaded>
+            <TeamFiles value={teamFiles}>
+              <EditTarget value={editor}>
+                <div className="page-split pb-16">
+                  <div className="flex min-w-0 flex-col gap-8">
+                    <header className="flex min-w-0 flex-col gap-2">
+                      <BackLink to={challengePath}>
+                        <span className="wrap-anywhere min-w-0">
+                          <UntrustedText>{challenge.name}</UntrustedText>
+                        </span>
+                      </BackLink>
+                      <PageHeading>{text.heading(challenge.name)}</PageHeading>
+                    </header>
+                    <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
+                      {(current) =>
+                        isEditing ? (
+                          <WriteupEditor
+                            challenge={challenge}
+                            writeup={current}
+                            onSave={save}
+                            onClose={() => setIsEditing(false)}
+                          />
+                        ) : isEarlier(current.version) ? (
+                          <EarlierWriteup
+                            challenge={challenge}
+                            version={asked}
+                            latest={current.version}
+                            onRestore={(text) => save(current.version, text)}
+                            onRestored={() => setSearch({})}
+                            onStale={writeup.refresh}
+                          />
+                        ) : (
+                          <WriteupReading
+                            writeup={current}
+                            onEdit={() => setIsEditing(true)}
+                            editButton={hasLeftReading ? focus : undefined}
+                          />
+                        )
+                      }
+                    </WhenLoaded>
+                  </div>
+                  {!isEditing && latest > 1 && (
+                    <aside className="min-w-0">
+                      <WriteupVersions
+                        challengeId={challenge.id}
+                        latest={latest}
+                        shownVersion={isEarlier(latest) ? asked : latest}
+                      />
+                    </aside>
+                  )}
+                  {showsReference && (
+                    <aside className="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto">
+                      <WriteupReference challenge={challenge} />
+                    </aside>
+                  )}
                 </div>
-                {!isEditing && latest > 1 && (
-                  <aside className="min-w-0">
-                    <WriteupVersions
-                      challengeId={challenge.id}
-                      latest={latest}
-                      shownVersion={isEarlier(latest) ? asked : latest}
-                    />
-                  </aside>
-                )}
-                {showsReference && (
-                  <aside className="sticky top-4 max-h-[calc(100dvh-2rem)] min-w-0 overflow-y-auto">
-                    <WriteupReference challenge={challenge} />
-                  </aside>
-                )}
-              </div>
-            </EditTarget>
+              </EditTarget>
+            </TeamFiles>
           </PageContent>
         </FindingsPath>
       </FindingNumbers>

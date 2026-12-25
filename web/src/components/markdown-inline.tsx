@@ -2,11 +2,13 @@ import type { Token, Tokens } from "marked"
 import type { ReactNode } from "react"
 
 import { ChallengeReference } from "@/components/challenge-reference"
+import { EnlargeableImage } from "@/components/enlargeable-image"
 import { MentionedText } from "@/components/mentioned-text"
 import { StoredFileLink } from "@/components/stored-file-link"
 import { TaskState } from "@/components/task-state"
 import { WebLink } from "@/components/web-link"
 import { type LinkTarget, useLinkTarget } from "@/hooks/use-link-target"
+import { useTeamFile } from "@/hooks/use-team-files"
 import { useText } from "@/i18n/language"
 import { inOrder } from "@/in-order"
 import { referencedChallenge } from "@/references"
@@ -46,13 +48,16 @@ function Link({ link }: { link: Tokens.Link }) {
 }
 
 function AddressLink({ link }: { link: Tokens.Link }) {
-  const target = useLinkTarget(
-    link.autolink ? link.href : decodeCharacterReferences(link.href)
-  )
+  const address = link.autolink
+    ? link.href
+    : decodeCharacterReferences(link.href)
+  const outside = useLinkTarget(address)
+  const file = useTeamFile(address)
+  const target = outside ?? file
   const content = link.autolink ? (
     visibleLines(link.text)
   ) : (
-    <MarkdownInline tokens={link.tokens} inLink={target !== null} />
+    <MarkdownInline tokens={link.tokens} inLink={!!target} />
   )
   if (!target) return content
   return (
@@ -76,14 +81,30 @@ function TargetLink({ target, text, children }: TargetLinkProps) {
   )
 }
 
-/** Loading the image would tell its server who reads the text. */
-function ImageLink({ image }: { image: Tokens.Image }) {
-  const target = useLinkTarget(decodeCharacterReferences(image.href))
-  if (!target) return <ImageName image={image} />
-  return (
+/** Shows only a file of the team. Loading an image from elsewhere would tell its server who reads the text. */
+function Picture({ image }: { image: Tokens.Image }) {
+  const address = decodeCharacterReferences(image.href)
+  const outside = useLinkTarget(address)
+  const file = useTeamFile(address)
+  const name = <ImageName image={image} />
+  const target = outside ?? file
+  if (!target) return name
+  const link = (
     <TargetLink target={target} text="">
-      <ImageName image={image} />
+      {name}
     </TargetLink>
+  )
+  const current = file?.versions.at(-1)
+  if (outside || !file || !current?.image) return link
+  return (
+    <EnlargeableImage
+      key={file.id}
+      file={{ id: file.id, name: file.name, version: current.version }}
+      size={current.image}
+      alt={visibleLines(decodeCharacterReferences(image.text))}
+      maxHeight="70dvh"
+      fallback={link}
+    />
   )
 }
 
@@ -156,11 +177,7 @@ export function MarkdownInline({ tokens, inLink = false }: Props) {
       case "link":
         return <Link link={token} />
       case "image":
-        return inLink ? (
-          <ImageName image={token} />
-        ) : (
-          <ImageLink image={token} />
-        )
+        return inLink ? <ImageName image={token} /> : <Picture image={token} />
       case "checkbox":
         return <TaskState done={token.checked} />
       default:

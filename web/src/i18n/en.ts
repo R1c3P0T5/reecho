@@ -1126,6 +1126,7 @@ export const en = {
     sourceHasMore: "The source has more than is shown here.",
     image: "Image",
     imageNamed: (name: string) => `Image: ${name}`,
+    enlarge: (name: string) => `Enlarge ${name}`,
     done: "Done",
     notDone: "Not done",
     copyCode: "Copy code",

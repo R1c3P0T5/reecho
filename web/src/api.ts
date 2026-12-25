@@ -386,6 +386,8 @@ export type AttachmentVersion = {
   size: number
   actor: EventActor
   at: string
+  /** The size in pixels of a picture that the server shows. */
+  image: { width: number; height: number } | null
 }
 
 export type NotStoredReason =
@@ -1047,6 +1049,9 @@ export const getChallengeRevision = (id: string, version: number) =>
 
 export const attachmentAddress = (id: string, version: number) =>
   `/api/v1/attachments/${id}/versions/${version}`
+
+export const attachmentImageAddress = (id: string, version: number) =>
+  `${attachmentAddress(id, version)}/image`
 
 /** Throws not_text for content that is not text. */
 export async function getAttachmentText(id: string, version: number) {

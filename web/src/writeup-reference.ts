@@ -22,6 +22,10 @@ function fileAddress(name: string) {
 export const fileLink = (name: string) =>
   `[${labelOf(name)}](${fileAddress(name)})`
 
+/** The name without its ending says what the picture shows, until someone says it better. */
+export const filePicture = (name: string) =>
+  `![${asPlainText(name.replace(/\.[^.]*$/, "").replaceAll("`", "'"))}](${fileAddress(name)})`
+
 export function fileCode(name: string, content: string) {
   const [, extension] = /\.([a-z\d]+)$/i.exec(name) ?? []
   return codeBlock(content, extension?.toLowerCase())

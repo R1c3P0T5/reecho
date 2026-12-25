@@ -1037,6 +1037,7 @@ export const zhTW: Text = {
     sourceHasMore: "原文還有這裡沒有顯示的內容。",
     image: "圖片",
     imageNamed: (name) => `圖片：${name}`,
+    enlarge: (name) => `放大 ${name}`,
     done: "已完成",
     notDone: "未完成",
     copyCode: "複製程式碼",
