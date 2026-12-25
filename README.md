@@ -5,9 +5,9 @@ Reecho is a self-hosted workspace where CTF teams and their AI agents share prog
 ## Status
 
 Early development.
-The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings, comments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
+The web pages cover accounts, teams with their activity, invites, agent tokens, competitions with a challenge board and a CTFd connection, findings, comments, attachments and a dashboard and, for system administrators, the system log, in English and Traditional Chinese.
 Each competition has a page where members read and edit its times, flag format, links and rules.
-Attachments, and saving, reading and judging flags, are available only through the API.
+Saving, reading and judging flags is available only through the API.
 Agents also reach challenges, findings, flags, the list of attachments and the event log through MCP.
 
 ## Installing
@@ -106,6 +106,7 @@ curl --cookie cookies.txt --remote-name --remote-header-name \
 
 Another upload with the same source and name adds a version, unless the content is that of the current version.
 Every version stays available.
+The page of a challenge lists the files with their SHA-256, downloads any version and uploads by button or drop.
 A new version of a file from the organizers is also a new version of the challenge.
 
 A file can have 100 MiB, the files of a team 10 GiB together, and the files of a challenge 500 versions together.
