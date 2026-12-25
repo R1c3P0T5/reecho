@@ -8,6 +8,9 @@ import type {
 } from "@/api"
 import { acceptsWork } from "@/claims"
 
+/** Other pages link to it. */
+export const flagsHeadingId = "flags"
+
 export const flagElementId = (id: string) => `flag-${id}`
 
 /** The status of a flag on the page, which has nothing in it that a dialog would focus instead. */
