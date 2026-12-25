@@ -69,15 +69,23 @@ const requestsByPath: Record<string, PageRequests> = {
       page.requestBriefly(loadTeamActivity, team.id),
     ])
   },
-  "/teams/:handle/settings": async (page, handle, { teams }) => {
+  "/teams/:handle/members": async (page, handle, { teams }) => {
     const team = teams.find((team) => isSameHandle(team.handle, handle))
     if (!team) return
-    const requests: Promise<unknown>[] = [page.request(getTeam, team.id)]
-    if (team.role === "captain") {
-      requests.push(page.request(getInvites, team.id))
-      requests.push(page.request(getTeamApiTokens, team.id))
+    await Promise.all([
+      page.request(getTeam, team.id),
+      team.role === "captain" && page.request(getInvites, team.id),
+    ])
+  },
+  "/teams/:handle/tokens": async (page, handle, { teams }) => {
+    const team = teams.find((team) => isSameHandle(team.handle, handle))
+    if (team?.role === "captain") {
+      await page.request(getTeamApiTokens, team.id)
     }
-    await Promise.all(requests)
+  },
+  "/teams/:handle/settings": async (page, handle, { teams }) => {
+    const team = teams.find((team) => isSameHandle(team.handle, handle))
+    if (team?.role === "captain") await page.request(getTeam, team.id)
   },
   "/teams/:handle/activity": async (page, handle, { teams }) => {
     const team = teams.find((team) => isSameHandle(team.handle, handle))

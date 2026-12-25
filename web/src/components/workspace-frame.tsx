@@ -5,10 +5,12 @@ import { CompetitionNavigation } from "@/components/competition-navigation"
 import { Frame } from "@/components/frame"
 import { MainNavigation } from "@/components/main-navigation"
 import { SettingsNavigation } from "@/components/settings-navigation"
+import { TeamNavigation } from "@/components/team-navigation"
 import { useBoard } from "@/hooks/use-board"
 import { useCompetitions } from "@/hooks/use-competitions-of-teams"
 import { usePageAnswers } from "@/hooks/use-page-answers"
 import { usePageScroll } from "@/hooks/use-page-scroll"
+import { useShownTeam } from "@/hooks/use-shown-team"
 
 type Props = { user: User; onLeave: () => void }
 
@@ -18,6 +20,8 @@ export function WorkspaceFrame({ user, onLeave }: Props) {
   const board = useBoard(competitionId)
   const competitions = useCompetitions()
   const isInSettings = useMatch("/settings/*") !== null
+  const teamMatch = useMatch("/teams/:handle/*")
+  const { team } = useShownTeam(user.teams, teamMatch?.params.handle ?? "")
   usePageScroll()
   return (
     <Frame
@@ -33,6 +37,8 @@ export function WorkspaceFrame({ user, onLeave }: Props) {
           />
         ) : isInSettings ? (
           <SettingsNavigation isAdministrator={user.is_admin} />
+        ) : team ? (
+          <TeamNavigation team={team} />
         ) : (
           <MainNavigation teams={user.teams} competitions={competitions} />
         )
