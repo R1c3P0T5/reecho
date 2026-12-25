@@ -95,6 +95,10 @@ export const en = {
     busy: "The server is busy. Try again in a moment.",
     server_stopping:
       "The server is shutting down. Try again when it is back up.",
+    disk_space_low:
+      "The server is low on disk space and takes no files for now. Ask its administrator to free disk space. Text is still saved.",
+    disk_full:
+      "Not saved: the disk of the server is full. Keep a copy of your text, and ask the administrator to free disk space.",
     invalid_ctfd_url:
       "Enter an address that starts with http:// or https://, without a user name, query or fragment.",
     invalid_ctfd_credential:

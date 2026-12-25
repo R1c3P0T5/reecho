@@ -87,6 +87,10 @@ export const zhTW: Text = {
     too_many_requests: "嘗試次數過多，請等一分鐘再試。",
     busy: "伺服器忙碌中，請稍後再試。",
     server_stopping: "伺服器正在關閉，請等它重新啟動後再試。",
+    disk_space_low:
+      "伺服器的磁碟空間不足，暫時不接收檔案。請通知系統管理員清出空間。文字內容仍可儲存。",
+    disk_full:
+      "尚未儲存：伺服器的磁碟已滿。請先自行保留內容，並通知系統管理員清出空間。",
     invalid_ctfd_url:
       "請輸入以 http:// 或 https:// 開頭的網址，不能包含使用者名稱、查詢參數或 #。",
     invalid_ctfd_credential: "請只複製內容本身，不含空格、引號、逗號或分號。",

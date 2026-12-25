@@ -64,6 +64,9 @@ func (s *Service) StartUpload(ctx context.Context, actor Actor, challengeID stri
 	if err != nil {
 		return nil, err
 	}
+	if !s.files.HasSpace() {
+		return nil, blob.ErrLowSpace
+	}
 	if !s.uploads.acquire(actor.user.ID, maxUploadsOfUser) {
 		return nil, ErrTooManyUploads
 	}
@@ -322,7 +325,9 @@ func (s *Service) removeIfUnused(tx *store.Tx, sha256 string) error {
 // CleanAttachmentDir removes the temporary files that a crash left.
 // Only the server may call it, at its start, because it takes a running upload for one that did not end.
 // Content that the database does not name stays, because the database can be the wrong one.
+// It also logs when the disk has too little space for files.
 func (s *Service) CleanAttachmentDir(ctx context.Context) error {
+	defer s.files.HasSpace()
 	return errors.Join(s.files.RemoveTemporary(), s.reportUnusedContent(ctx))
 }
 

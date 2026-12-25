@@ -1,6 +1,11 @@
 package service
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/R1c3P0T5/reecho/internal/blob"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
 
 // InternalErrorMessage is what a client reads when RefusalOf does not know the error.
 const InternalErrorMessage = "the server failed to handle the request"
@@ -16,6 +21,7 @@ const (
 	RateLimited
 	Unavailable
 	TooLarge
+	StorageFull
 )
 
 // Refusal tells a client why the service did not do what it asked.
@@ -100,6 +106,8 @@ var refusals = []struct {
 	{ErrTooManyUploads, RateLimited, "too_many_uploads"},
 	{ErrFileTooLarge, TooLarge, "file_too_large"},
 	{ErrQuotaExceeded, Conflict, "quota_exceeded"},
+	{blob.ErrLowSpace, StorageFull, "disk_space_low"},
+	{store.ErrDiskFull, StorageFull, "disk_full"},
 	{ErrInvalidAttachmentName, Invalid, "invalid_attachment_name"},
 	{ErrInvalidAttachmentSource, Invalid, "invalid_attachment_source"},
 	{ErrTooManyAttachmentVersions, Conflict, "too_many_attachment_versions"},

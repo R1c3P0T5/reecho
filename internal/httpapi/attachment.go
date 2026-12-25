@@ -65,6 +65,7 @@ func (v v1) registerAttachments(api huma.API) {
 		Errors: append([]int{
 			http.StatusBadRequest, http.StatusRequestTimeout, http.StatusRequestEntityTooLarge,
 			http.StatusUnsupportedMediaType, http.StatusTooManyRequests, http.StatusServiceUnavailable,
+			http.StatusInsufficientStorage,
 		}, challengeWriteErrors...),
 	}, v.uploadAttachment)
 	// huma would read a body that the operation declares into memory.

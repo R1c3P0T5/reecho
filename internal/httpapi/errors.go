@@ -24,6 +24,7 @@ var refusalStatuses = map[service.RefusalKind]int{
 	service.RateLimited:     http.StatusTooManyRequests,
 	service.Unavailable:     http.StatusServiceUnavailable,
 	service.TooLarge:        http.StatusRequestEntityTooLarge,
+	service.StorageFull:     http.StatusInsufficientStorage,
 }
 
 // huma answers 500 with this message when the body breaks off or is malformed.
