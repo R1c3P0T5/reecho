@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
-import { useState } from "react"
+import { type ReactNode, useState } from "react"
 
 import { MenuChoice } from "@/components/menu-choice"
 import { Button } from "@/components/ui/button"
@@ -17,7 +17,7 @@ type Props = {
   label: string
   /** Names the choice that filters nothing. */
   anyLabel: string
-  options: { value: string; label: string }[]
+  options: { value: string; label: string; icon?: ReactNode }[]
   /** Empty when it filters nothing. */
   value: string
   onChange: (value: string) => void

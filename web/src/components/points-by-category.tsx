@@ -1,6 +1,7 @@
 import type { Challenge } from "@/api"
 import { categoriesOf, isSameCategory } from "@/categories"
 import { competitionPath } from "@/competition-path"
+import { CategoryIcon } from "@/components/category-icon"
 import { DashboardSection } from "@/components/dashboard-section"
 import { NameLink } from "@/components/name-link"
 import { StateIcon, StateLabel } from "@/components/state-label"
@@ -90,18 +91,24 @@ function CategoryItem({ category, total, parts, most }: CategoryItemProps) {
   const filter = new URLSearchParams({ category })
 
   return (
-    <li className="grid grid-cols-[6rem_minmax(0,1fr)_3.5rem] gap-x-4 gap-y-1 py-2 sm:grid-cols-[8rem_minmax(0,1fr)_3.5rem]">
-      <p className="wrap-anywhere">
-        {category ? (
-          <NameLink to={`${competitionPath(competition)}?${filter}`}>
-            <UntrustedText>{category}</UntrustedText>
-          </NameLink>
-        ) : (
-          <span className="text-muted-foreground">
-            {text.dashboard.noCategory}
+    <li className="grid grid-cols-[7.5rem_minmax(0,1fr)_3rem] gap-x-3 gap-y-1 py-2 sm:grid-cols-[8rem_minmax(0,1fr)_3.5rem] sm:gap-x-4">
+      {category ? (
+        <p className="flex items-start gap-1.5">
+          <CategoryIcon
+            category={category}
+            className="mt-1 size-3.5 shrink-0 text-muted-foreground"
+          />
+          <span className="wrap-anywhere min-w-0">
+            <NameLink to={`${competitionPath(competition)}?${filter}`}>
+              <UntrustedText>{category}</UntrustedText>
+            </NameLink>
           </span>
-        )}
-      </p>
+        </p>
+      ) : (
+        <p className="wrap-anywhere pl-5 text-muted-foreground">
+          {text.dashboard.noCategory}
+        </p>
+      )}
       <div className="flex flex-col gap-1">
         <div
           aria-hidden="true"

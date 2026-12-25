@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -6,7 +8,12 @@ import {
 
 type Props<T extends string> = {
   label: string
-  options: readonly { value: T; label: string; lang?: string }[]
+  options: readonly {
+    value: T
+    label: string
+    lang?: string
+    icon?: ReactNode
+  }[]
   value: T
   onChange: (value: T) => void
 }
@@ -28,6 +35,7 @@ export function MenuChoice<T extends string>({
           value={option.value}
           lang={option.lang}
         >
+          {option.icon}
           {option.label}
         </DropdownMenuRadioItem>
       ))}

@@ -5,6 +5,7 @@ import { type BoardFilter, isFiltering, noFilter } from "@/board-filter"
 import { categoriesOf, knownCategory } from "@/categories"
 import { needsAttention } from "@/claims"
 import { BoardSearch } from "@/components/board-search"
+import { CategoryIcon } from "@/components/category-icon"
 import { FilterMenu } from "@/components/filter-menu"
 import { FilterToggle } from "@/components/filter-toggle"
 import { Button } from "@/components/ui/button"
@@ -42,7 +43,11 @@ export function BoardFilters({ challenges, filter, onChange }: Props) {
       <FilterMenu
         label={text.category}
         anyLabel={text.anyCategory}
-        options={categories.map((name) => ({ value: name, label: name }))}
+        options={categories.map((name) => ({
+          value: name,
+          label: name,
+          icon: <CategoryIcon category={name} className="size-3.5" />,
+        }))}
         value={knownCategory(filter.category, categories)}
         onChange={(category) => onChange({ category })}
       />
