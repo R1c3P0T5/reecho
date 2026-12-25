@@ -858,7 +858,7 @@ export const en = {
   },
   mcpConfiguration: {
     title: "MCP configuration",
-    hint: "For Claude Code, Cursor and Gemini CLI. Other clients may need another format. It holds the token.",
+    hint: "For Claude Code, Grok Build (formerly Cursor), Antigravity and Gemini CLI. Other clients may need another format. It holds the token.",
   },
   revoke: "Revoke",
   revoking: "Revoking",
