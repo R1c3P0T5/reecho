@@ -40,9 +40,14 @@ var (
 // CTFdError is why CTFd did not accept a connection. Its text holds nothing that CTFd sent.
 type CTFdError struct {
 	Reason ctfd.Reason
+	// Address is the cleaned address that was tried, without a user, query or fragment.
+	Address string
 }
 
 func (e *CTFdError) Error() string {
+	if e.Reason == ctfd.UnexpectedResponse {
+		return e.Address + " does not respond as CTFd does"
+	}
 	return ctfdFailures[e.Reason]
 }
 
@@ -52,7 +57,6 @@ var ctfdFailures = map[ctfd.Reason]string{
 	ctfd.Redirected:         "the address redirects: CTFd is not set up there, or the account has no team",
 	ctfd.RateLimited:        "CTFd limits the requests of the server, try again later",
 	ctfd.ServerError:        "CTFd reported a server error",
-	ctfd.UnexpectedResponse: "the address does not respond as CTFd does",
 	ctfd.TooLarge:           "the response of CTFd is too large",
 	ctfd.Unreachable:        "the server cannot reach the address",
 	ctfd.TeamRequired:       "the account has no team, and this CTFd shows its challenges only to teams",
@@ -128,7 +132,7 @@ func (s *Service) SetCTFdSource(
 		return err
 	})
 	if failure, ok := errors.AsType[*ctfd.Error](err); ok {
-		return model.CTFdSource{}, &CTFdError{failure.Reason}
+		return model.CTFdSource{}, &CTFdError{failure.Reason, input.URL}
 	}
 	if err != nil {
 		return model.CTFdSource{}, err

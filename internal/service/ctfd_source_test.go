@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"sync"
@@ -280,5 +281,20 @@ func TestNormalizeCTFdURL(t *testing.T) {
 		if got, err := normalizeCTFdURL(address); err != nil || got != want {
 			t.Errorf("%q became %q, %v, want %q", address, got, err, want)
 		}
+	}
+}
+
+func TestUnexpectedResponseNamesCleanedAddress(t *testing.T) {
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	competition := addCompetition(t, s, captain, addTeam(t, s, captain))
+	server := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(server.Close)
+
+	connection := model.CTFdSourceInput{CredentialKind: model.CTFdToken, Credential: "ctfd_made-up"}
+	connection.URL = server.URL + "/nowhere/challenges?page=2"
+	_, err := s.SetCTFdSource(t.Context(), captain, competition.ID, connection)
+	if want := server.URL + "/nowhere does not respond as CTFd does"; err == nil || err.Error() != want {
+		t.Errorf("an address without a CTFd got %v, want %q", err, want)
 	}
 }
