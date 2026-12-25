@@ -53,7 +53,7 @@ export function OwnChallenges({ challenges, userId }: Props) {
                   aria-label={[name, text.states[state], work]
                     .filter((part) => part !== undefined)
                     .map(visibleText)
-                    .join(", ")}
+                    .join(text.listSeparator)}
                 />
               }
             />
