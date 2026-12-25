@@ -1,7 +1,7 @@
 import { NavLink } from "react-router"
 
 import type { Challenge, Claim } from "@/api"
-import { activeClaims } from "@/claims"
+import { activeClaims, withShownState } from "@/claims"
 import { SidebarItem } from "@/components/sidebar-item"
 import { SidebarSection } from "@/components/sidebar-section"
 import { stateColor, stateIcons } from "@/components/state-label"
@@ -18,9 +18,9 @@ type Props = { challenges: Challenge[]; userId: string }
 export function OwnChallenges({ challenges, userId }: Props) {
   const text = useText()
   const now = useNow()
-  const unfinished = challenges.filter(
-    ({ state }) => state !== "solved" && state !== "closed"
-  )
+  const unfinished = challenges
+    .filter(({ state }) => state !== "solved" && state !== "closed")
+    .map((challenge) => withShownState(challenge, now))
   const withClaims = unfinished.map((challenge) => ({
     challenge,
     claims: activeClaims(challenge.claims, now).filter(

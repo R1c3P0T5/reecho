@@ -103,7 +103,7 @@ export function stateAfterJudgment(
     case "accepted":
       return "solved"
     case "rejected":
-      return state === "review" && !hasOther("unsubmitted") ? "doing" : state
+      return state === "review" && !hasOther("unsubmitted") ? "open" : state
     case "unsubmitted": {
       const isSettled = state === "closed" || hasOther("accepted")
       // Something other than this flag solved the challenge.

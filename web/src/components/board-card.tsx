@@ -20,6 +20,7 @@ type Props = {
   isLifted: boolean
   handle: DragHandle
   onMove: (challenge: BoardChallenge, to: ChallengeState) => void
+  onMenuOpenChange: (open: boolean) => void
 }
 
 /** Memoized, because a drag renders the board at every column that it crosses. */
@@ -28,6 +29,7 @@ export const BoardCard = memo(function BoardCard({
   isLifted,
   handle,
   onMove,
+  onMenuOpenChange,
 }: Props) {
   const location = useLocation()
   const pill = useRef<HTMLSpanElement>(null)
@@ -63,7 +65,7 @@ export const BoardCard = memo(function BoardCard({
         }
       />
       <div className="absolute top-1 right-1 text-muted-foreground max-md:top-0 max-md:right-0">
-        <ActionsMenu itemName={challenge.name}>
+        <ActionsMenu itemName={challenge.name} onOpenChange={onMenuOpenChange}>
           <ClaimActions challenge={challenge} />
           <MoveActions
             from={challenge.state}

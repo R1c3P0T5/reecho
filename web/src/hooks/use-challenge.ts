@@ -22,12 +22,14 @@ import {
   undoVerdict,
   type VerdictDetails,
 } from "@/api"
-import { claimChanges } from "@/claims"
+import { claimChanges, withShownState } from "@/claims"
 import { forBoard, withComment, withFinding } from "@/findings"
 import { withFlag } from "@/flags"
 import { useCompetition } from "@/hooks/use-competition"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { covers, useLoaded } from "@/hooks/use-loaded"
+import { useNow } from "@/hooks/use-now"
+import { serverNow } from "@/server-clock"
 
 export async function loadChallenge(id: string) {
   const { cursor, ...challenge } = await getChallenge(id)
@@ -41,7 +43,18 @@ export function useChallenge(id: string) {
     id
   )
   // Someone may be reading or editing it, so it stays on the page.
-  const shown = useLastLoaded(loaded)
+  const answered = useLastLoaded(loaded)
+  const now = useNow()
+  const shown =
+    answered.state === "loaded"
+      ? {
+          ...answered,
+          value: {
+            ...answered.value,
+            challenge: withShownState(answered.value.challenge, now),
+          },
+        }
+      : answered
   const isDeleted =
     loaded.state === "failed" &&
     isGone(loaded.failure) &&
@@ -76,8 +89,11 @@ export function useChallenge(id: string) {
   const edit = (version: number, changes: Partial<ChallengeDetails>) =>
     show(editChallenge(id, version, changes))
 
-  const move = (challenge: Challenge, to: ChallengeState, note = "") =>
-    show(moveChallenge(id, { from: challenge.state, to, note }))
+  const move = (challenge: Challenge, to: ChallengeState, note = "") => {
+    // A claim may have run out since the page showed the state.
+    const from = withShownState(challenge, serverNow()).state
+    return show(moveChallenge(id, { from, to, note }))
+  }
 
   const assign = (userId: string) =>
     show(assignChallenge(id, userId).then(() => getChallenge(id)))
