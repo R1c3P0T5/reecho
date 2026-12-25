@@ -739,7 +739,6 @@ export const en = {
   searchChallenges: "Search name or category",
   category: "Category",
   stateProperty: "State",
-  moreProperties: "More properties",
   anyCategory: "All categories",
   assignee: "Assignee",
   anyAssignee: "Everyone",
