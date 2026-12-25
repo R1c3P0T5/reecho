@@ -8,6 +8,7 @@ import { HandleField } from "@/components/handle-field"
 import { NameField } from "@/components/name-field"
 import { isHandle } from "@/handle"
 import { useFormSubmit } from "@/hooks/use-form-submit"
+import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -24,6 +25,9 @@ export function TeamForm({ team, submitLabel, pendingLabel, onSubmit }: Props) {
   const [enteredHandle, setEnteredHandle] = useState(team?.handle)
   const suggestedHandle = isHandle(name.trim()) ? name.trim() : ""
   const handle = enteredHandle ?? suggestedHandle
+  useUnsavedInput(
+    () => name !== (team?.name ?? "") || enteredHandle !== team?.handle
+  )
   const describeUrl = team ? text.changedTeamUrl : text.teamUrl
   const { submit, pending, fieldErrors, formFailure } = useFormSubmit(
     onSubmit,

@@ -2,9 +2,9 @@ import { PlusIcon } from "lucide-react"
 import { useState } from "react"
 
 import { type CreatedInvite, createInvite, type InviteDetails } from "@/api"
+import { FormDialog } from "@/components/form-dialog"
 import { InviteForm } from "@/components/invite-form"
 import { InviteLink } from "@/components/invite-link"
-import { TitledDialog } from "@/components/titled-dialog"
 import { Button } from "@/components/ui/button"
 import { itemId, useItemToFocus } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
@@ -36,7 +36,7 @@ export function NewInvite({ teamId, onCreated }: Props) {
         <PlusIcon data-icon="inline-start" />
         {text.newInvite}
       </Button>
-      <TitledDialog
+      <FormDialog
         title={created ? text.inviteCreated.title : text.newInvite}
         open={open}
         onOpenChange={setOpen}
@@ -47,7 +47,7 @@ export function NewInvite({ teamId, onCreated }: Props) {
         ) : (
           <InviteForm onSubmit={create} />
         )}
-      </TitledDialog>
+      </FormDialog>
     </>
   )
 }
