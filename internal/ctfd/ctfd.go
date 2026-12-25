@@ -354,7 +354,7 @@ func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
 		return nil, &Error{Reason: Forbidden, Status: http.StatusForbidden}
 	}
 	detail := &Detail{Files: []File{}, Hints: []Hint{}}
-	detail.Description, detail.Connection = cut(value(shown.Description), maxTextBytes), cut(value(shown.Connection), maxLineBytes)
+	detail.Description, detail.Connection = cut(textOrEmpty(shown.Description), maxTextBytes), cut(textOrEmpty(shown.Connection), maxLineBytes)
 	for _, address := range shown.Files[:min(len(shown.Files), maxFiles)] {
 		if location, err := url.Parse(address); err == nil && location.Path != "" && len(location.Path) <= maxLineBytes {
 			detail.Files = append(detail.Files, File{Name: path.Base(location.Path), Path: location.Path, address: location})
@@ -371,13 +371,13 @@ func (r *reading) detail(ctx context.Context, id int64) (*Detail, error) {
 			content = new(cut(*content, maxTextBytes))
 		}
 		detail.Hints = append(detail.Hints, Hint{
-			ID: hint.ID, Title: cut(value(hint.Title), maxLineBytes), Cost: hint.Cost, Content: content,
+			ID: hint.ID, Title: cut(textOrEmpty(hint.Title), maxLineBytes), Cost: hint.Cost, Content: content,
 		})
 	}
 	return detail, nil
 }
 
-func value(text *string) string {
+func textOrEmpty(text *string) string {
 	if text == nil {
 		return ""
 	}
