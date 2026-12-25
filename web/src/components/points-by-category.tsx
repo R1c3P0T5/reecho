@@ -19,9 +19,6 @@ const stateFill: Record<(typeof barStates)[number], string> = {
   open: "border border-open",
 }
 
-/** Only in the full width of the page, not beside another section. */
-const twoColumns = "gap-8 lg:@xl:columns-2"
-
 /** The points in each category, with the most valuable one first. */
 function pointsByCategory(challenges: Challenge[]) {
   return ["", ...categoriesOf(challenges)]
@@ -59,17 +56,15 @@ export function PointsByCategory({ challenges }: { challenges: Challenge[] }) {
               </li>
             ))}
           </ul>
-          <div className="@container">
-            <ul className={categories.length > 2 ? twoColumns : undefined}>
-              {categories.map((points) => (
-                <CategoryItem
-                  key={points.category}
-                  {...points}
-                  most={categories[0].total}
-                />
-              ))}
-            </ul>
-          </div>
+          <ul>
+            {categories.map((points) => (
+              <CategoryItem
+                key={points.category}
+                {...points}
+                most={categories[0].total}
+              />
+            ))}
+          </ul>
         </>
       ) : (
         <p className="border-y py-2 text-muted-foreground">{text.noPoints}</p>
@@ -91,7 +86,7 @@ function CategoryItem({ category, total, parts, most }: CategoryItemProps) {
   const filter = new URLSearchParams({ category })
 
   return (
-    <li className="grid break-inside-avoid grid-cols-[6rem_minmax(0,1fr)_3.5rem] gap-x-4 gap-y-1 py-2 sm:grid-cols-[8rem_minmax(0,1fr)_3.5rem]">
+    <li className="grid grid-cols-[6rem_minmax(0,1fr)_3.5rem] gap-x-4 gap-y-1 py-2 sm:grid-cols-[8rem_minmax(0,1fr)_3.5rem]">
       <p className="wrap-anywhere">
         {category ? (
           <Link

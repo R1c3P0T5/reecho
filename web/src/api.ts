@@ -226,6 +226,23 @@ export type Challenge = {
 }
 
 export type FlagStatus = "unsubmitted" | "accepted" | "rejected"
+
+/** A flag without its text. */
+export type Flag = {
+  id: string
+  actor: Actor
+  at: string
+  status: FlagStatus
+  /** The last change of the status. */
+  judgment: { at: string } | null
+}
+
+export type UnsubmittedFlags = {
+  unsubmitted: number
+  /** The one that has waited longest, with the time since when it does. */
+  oldest_unsubmitted: { actor: Actor; at: string } | null
+}
+
 export const findingStatuses = ["open", "confirmed", "closed"] as const
 export type FindingStatus = (typeof findingStatuses)[number]
 
@@ -293,6 +310,8 @@ export type FullChallenge = Challenge & {
   description: string
   /** By number. */
   findings: Finding[]
+  /** The oldest first. */
+  flags: Flag[]
   /** Those on the challenge itself, the oldest first. */
   comments: Comment[]
   /** Changes with every field that an edit can change, except the points. */
@@ -312,6 +331,7 @@ export type BoardChallenge = Challenge & {
   /** How many there are of each status. */
   findings: Record<FindingStatus, number>
   last_finding: Pick<Finding, "number" | "title"> | null
+  flags: UnsubmittedFlags
 }
 
 export type BoardCompetition = Omit<Competition, "solved" | "total" | "version">

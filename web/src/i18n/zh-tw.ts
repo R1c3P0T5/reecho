@@ -737,6 +737,12 @@ export const zhTW: Text = {
     ago: (age) => `${age}前`,
     showAll: (count) => `顯示全部 ${count} 項`,
     showLess: "收合",
+    noChallengesToReview: "沒有待審核的題目。",
+    noUnsubmittedFlag: "沒有未提交的 flag",
+    flagsFrom: (count, oldestActor) =>
+      count === 1
+        ? `flag 來自 ${oldestActor}`
+        : `${count} 個 flag，最早的來自 ${oldestActor}`,
     unclaimedFor: "無人處理已",
     noUnclaimed: "沒有無人處理的題目。",
     workingMembers: (working, members) => `${members} 人中 ${working} 人處理中`,
