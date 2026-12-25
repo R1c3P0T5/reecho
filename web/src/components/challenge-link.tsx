@@ -1,11 +1,11 @@
 import { cn } from "cn"
-import type { ComponentProps } from "react"
-import { Link } from "react-router"
+import type { LinkProps } from "react-router"
 
 import type { Challenge } from "@/api"
+import { NameLink } from "@/components/name-link"
 import { UntrustedText } from "@/components/untrusted-text"
 
-type Props = Omit<ComponentProps<typeof Link>, "to" | "children"> & {
+type Props = Omit<LinkProps, "to" | "children"> & {
   challenge: Challenge
   /** The ID of the heading that it leads to. */
   section?: string
@@ -18,15 +18,12 @@ export function ChallengeLink({
   ...props
 }: Props) {
   return (
-    <Link
+    <NameLink
       to={{ pathname: `/challenges/${challenge.id}`, hash: section }}
-      className={cn(
-        "wrap-anywhere min-w-0 rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring",
-        className
-      )}
+      className={cn("wrap-anywhere min-w-0 font-medium", className)}
       {...props}
     >
       <UntrustedText>{challenge.name}</UntrustedText>
-    </Link>
+    </NameLink>
   )
 }

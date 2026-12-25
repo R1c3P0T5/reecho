@@ -1,8 +1,9 @@
-import { Link, useParams } from "react-router"
+import { useParams } from "react-router"
 
 import type { Challenge } from "@/api"
 import { categoriesOf, isSameCategory } from "@/categories"
 import { DashboardSection } from "@/components/dashboard-section"
+import { NameLink } from "@/components/name-link"
 import { StateIcon, StateLabel } from "@/components/state-label"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useLanguage, useText } from "@/i18n/language"
@@ -89,12 +90,9 @@ function CategoryItem({ category, total, parts, most }: CategoryItemProps) {
     <li className="grid grid-cols-[6rem_minmax(0,1fr)_3.5rem] gap-x-4 gap-y-1 py-2 sm:grid-cols-[8rem_minmax(0,1fr)_3.5rem]">
       <p className="wrap-anywhere">
         {category ? (
-          <Link
-            to={`/competitions/${competition}?${filter}`}
-            className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-          >
+          <NameLink to={`/competitions/${competition}?${filter}`}>
             <UntrustedText>{category}</UntrustedText>
-          </Link>
+          </NameLink>
         ) : (
           <span className="text-muted-foreground">
             {text.dashboard.noCategory}
