@@ -189,6 +189,39 @@ func TestSyncKeepsTeamFields(t *testing.T) {
 	}
 }
 
+// CTFd names a challenge ??? and lists it as unsolved while a prerequisite is unsolved, even one that the team solved.
+func TestRelockedChallengeKeepsItsFields(t *testing.T) {
+	onCTFd := baseChallenges()
+	s := newSyncedTeam(t, onCTFd...)
+	s.sync(t)
+	known := s.challenge(t, "Warm-up")
+	if _, err := s.MoveChallenge(t.Context(), s.captain, known.ID, model.StateSolved, model.StateOpen, ""); err != nil {
+		t.Fatal(err)
+	}
+
+	onCTFd[1].Locked = true
+	s.ctfd.SetChallenges(onCTFd...)
+	s.sync(t)
+	locked, _, err := s.Challenge(t.Context(), s.captain, known.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if locked.Name != "Warm-up" || locked.Category != "misc" || *locked.Points != 50 || locked.Version != known.Version {
+		t.Errorf("the challenge that CTFd locked again is %q in %q with %d points and version %d",
+			locked.Name, locked.Category, *locked.Points, locked.Version)
+	}
+	if !locked.Locked || !locked.SolvedOnCTFd {
+		t.Errorf("the challenge that CTFd locked again has locked %t and solved %t", locked.Locked, locked.SolvedOnCTFd)
+	}
+
+	onCTFd[1].Locked, onCTFd[1].Value = false, 40
+	s.ctfd.SetChallenges(onCTFd...)
+	s.sync(t)
+	if opened := s.challenge(t, "Warm-up"); opened.Locked || *opened.Points != 40 || opened.State != model.StateOpen {
+		t.Errorf("the challenge that CTFd opened again has %d points and is %s", *opened.Points, opened.State)
+	}
+}
+
 func TestUnlockedHintAddsNoRevision(t *testing.T) {
 	hinted := ctfdtest.Challenge{
 		ID: 1, Name: "RSA", Category: "crypto", Value: 200,
@@ -764,9 +797,9 @@ func TestFlagsAndSyncKeepTheirChanges(t *testing.T) {
 	s := newSyncedTeam(t, onCTFd...)
 	s.sync(t)
 	rsa := s.challenge(t, "RSA").ID
-	report := func(solved, locked bool) {
+	report := func(solved bool) {
 		t.Helper()
-		onCTFd[2].Solved, onCTFd[2].Locked = solved, locked
+		onCTFd[2].Solved = solved
 		s.ctfd.SetChallenges(onCTFd...)
 		s.sync(t)
 	}
@@ -788,7 +821,7 @@ func TestFlagsAndSyncKeepTheirChanges(t *testing.T) {
 		}
 	}
 
-	report(true, false)
+	report(true)
 	expect("a solve on CTFd", model.StateSolved, model.FlagUnsubmitted)
 	judge(model.FlagUnsubmitted, model.FlagAccepted)
 	judge(model.FlagAccepted, model.FlagUnsubmitted)
@@ -797,8 +830,8 @@ func TestFlagsAndSyncKeepTheirChanges(t *testing.T) {
 	expect("a rejected flag", model.StateSolved, model.FlagRejected)
 	judge(model.FlagRejected, model.FlagUnsubmitted)
 	judge(model.FlagUnsubmitted, model.FlagAccepted)
-	report(false, true)
-	expect("a relock without the solve", model.StateSolved, model.FlagAccepted)
+	report(false)
+	expect("the removal of the solve", model.StateSolved, model.FlagAccepted)
 	judge(model.FlagAccepted, model.FlagUnsubmitted)
 	expect("a withdrawn judgment without a solve on CTFd", model.StateReview, model.FlagUnsubmitted)
 

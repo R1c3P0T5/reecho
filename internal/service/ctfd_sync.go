@@ -445,12 +445,17 @@ func linkChallenge(
 	return challenge, recordChallenge(tx, actor, challenge, model.EventChallengeLinked, linked)
 }
 
-// withRemote returns the challenge with what CTFd shows of it. CTFd shows only the list entry of a locked challenge.
+// withRemote returns the challenge with what CTFd shows of it. CTFd shows only the list entry of a locked challenge,
+// which can hide the name, category and points, and never tells that the challenge is solved.
 func withRemote(challenge model.Challenge, remote ctfd.Challenge) model.Challenge {
-	challenge.Name = remoteName(remote)
-	challenge.Category = cleanLine(remote.Category, maxCategoryCharacters)
-	challenge.Points = new(min(max(remote.Points, 0), maxPoints))
-	challenge.Locked, challenge.SolvedOnCTFd, challenge.MissingOnCTFdSince = remote.Locked, remote.Solved, nil
+	isAnonymized := remote.Locked && remote.Name == lockedName
+	if isNew := challenge.Name == ""; isNew || !isAnonymized {
+		challenge.Name = remoteName(remote)
+		challenge.Category = cleanLine(remote.Category, maxCategoryCharacters)
+		challenge.Points = new(min(max(remote.Points, 0), maxPoints))
+	}
+	challenge.SolvedOnCTFd = remote.Solved || remote.Locked && challenge.SolvedOnCTFd
+	challenge.Locked, challenge.MissingOnCTFdSince = remote.Locked, nil
 	if detail := remote.Detail; detail != nil {
 		challenge.Description = cutBytes(detail.Description, maxMarkdownBytes)
 		challenge.Connection = cleanLine(detail.Connection, maxConnectionCharacters)

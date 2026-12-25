@@ -558,7 +558,7 @@ func TestLockedChallengeWithFilesStays(t *testing.T) {
 	if err := s.DeleteCTFdSource(t.Context(), s.captain, s.competition.ID); err != nil {
 		t.Fatal(err)
 	}
-	s.wantFiles(t, "without the connection", lockedName, "handout.zip 1 "+handoutPath)
+	s.wantFiles(t, "without the connection", "RSA", "handout.zip 1 "+handoutPath)
 }
 
 // The first transaction takes the challenge back whose name the other two have.
