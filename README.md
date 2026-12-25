@@ -124,6 +124,7 @@ EOF
 ```
 
 A session lasts 30 days.
+Your settings lists the logged-in devices and ends one or all others.
 `GET /api/v1/me/sessions` lists those of the account with their browser, system, client address at login and last use.
 `DELETE /api/v1/me/sessions/SESSION_ID` ends one, and `DELETE /api/v1/me/sessions` all others.
 An upload that such a session has started adds no file, and its event stream sends no further event.

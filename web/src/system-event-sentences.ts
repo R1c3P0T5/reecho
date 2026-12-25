@@ -9,6 +9,7 @@ const meaningOfType: Record<string, Meaning> = {
   logged_in: { sentence: "loggedIn" },
   login_failed: { sentence: "loginRefused", isRefusal: true },
   logged_out: { sentence: "loggedOut" },
+  session_ended: { sentence: "sessionEnded" },
   password_changed: { sentence: "passwordChanged" },
   password_change_failed: {
     sentence: "passwordChangeRefused",

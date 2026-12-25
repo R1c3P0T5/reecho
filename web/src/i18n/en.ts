@@ -231,6 +231,7 @@ export const en = {
       loginRefused: "Login as {subject} refused: wrong password",
       unknownLoginRefused: "Login refused: no account had the name entered",
       loggedOut: "{subject} logged out",
+      sessionEnded: "{subject} logged out another of their devices",
       passwordChanged: "{subject} changed their password",
       passwordChangeRefused:
         "Password change by {subject} refused: wrong current password",
@@ -241,6 +242,35 @@ export const en = {
       unknown: "Unrecognized event",
       nowNamed: ", now {subject}",
       doneBy: " (by {actor})",
+    },
+  },
+  sessions: {
+    title: "Logged-in devices",
+    current: "This device",
+    loggedIn: "Logged in",
+    browserOnSystem: (browser: string, system: string) =>
+      `${browser} on ${system}`,
+    unknownBrowserOnSystem: (system: string) =>
+      `Unrecognized browser on ${system}`,
+    unknownDevice: "Unrecognized device",
+    noOthers: "No other device is logged in.",
+    deviceSince: (device: string, time: string) =>
+      `${device}, logged in ${time}`,
+    ending: "Logging out",
+    deviceCount: (count: number) =>
+      `${count} ${count === 1 ? "device" : "devices"}`,
+    end: {
+      title: "Log out this device?",
+      consequence: "It must log in again to use Reecho.",
+    },
+    endOthers: {
+      button: "Log out all others",
+      title: (count: number): string =>
+        count === 1
+          ? "Log out the other device?"
+          : "Log out all other devices?",
+      consequence: (count: number) =>
+        `${count === 1 ? "It" : "Each of them"} must log in again. This device stays logged in.`,
     },
   },
   language: "Language",

@@ -119,6 +119,21 @@ export type Competition = CompetitionDetails & {
 /** The lists leave out what only the page of the competition shows. */
 export type FullCompetition = Competition & CompetitionInformation
 
+/** One login of the user. */
+export type LoginSession = {
+  id: string
+  /** The one of this browser. */
+  current: boolean
+  /** Empty when the server did not recognize it. */
+  browser: string
+  system: string
+  /** Of the client at login, null when unknown. */
+  address: string | null
+  created_at: string
+  /** Null when unknown. */
+  last_used_at: string | null
+}
+
 /** Something that happened to an account. */
 export type SystemEvent = {
   id: number
@@ -758,6 +773,14 @@ export const logIn = (name: string, password: string) =>
   requestJson<User>("POST", "/session", { name, password })
 
 export const logOut = () => request("DELETE", "/session")
+
+/** The current one comes first. */
+export const getSessions = () =>
+  requestJson<LoginSession[]>("GET", "/me/sessions")
+
+export const endSession = (id: string) => requestDeletion(`/me/sessions/${id}`)
+
+export const endOtherSessions = () => request("DELETE", "/me/sessions")
 
 /** The password is the current one. */
 export const renameUser = (name: string, password: string) =>

@@ -7,9 +7,10 @@ type Props = {
   userName: string
   /** Unset for a user who can have no agent tokens. */
   agentListId?: string
+  onChanged: () => void
 }
 
-export function ChangePassword({ userName, agentListId }: Props) {
+export function ChangePassword({ userName, agentListId, onChanged }: Props) {
   const text = useText()
   const [changed, setChanged] = useState(false)
   return (
@@ -35,7 +36,10 @@ export function ChangePassword({ userName, agentListId }: Props) {
       <PasswordForm
         userName={userName}
         submitLabel={text.changePassword}
-        onChanged={() => setChanged(true)}
+        onChanged={() => {
+          setChanged(true)
+          onChanged()
+        }}
       />
       <p role="status">{changed && text.passwordChanged}</p>
     </section>
