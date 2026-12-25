@@ -2,6 +2,8 @@ import { formatList } from "@/i18n/format-list"
 
 export const challengeVersionsEn = {
   updates: (count: number) => (count === 1 ? "1 update" : `${count} updates`),
+  sinceSeen: "Updated since you last looked",
+  gotIt: "Got it",
   updatesOf: (name: string) => `Updates to ${name}`,
   list: (items: string[]) => items.join(", "),
   inSentence: (items: string[]) => formatList(items, "en"),

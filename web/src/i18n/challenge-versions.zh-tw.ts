@@ -2,6 +2,8 @@ import type { challengeVersionsEn } from "@/i18n/challenge-versions.en"
 
 export const challengeVersionsZhTW: typeof challengeVersionsEn = {
   updates: (count) => `${count} 次更新`,
+  sinceSeen: "上次看過後有更新",
+  gotIt: "知道了",
   updatesOf: (name) => `${name} 的更新`,
   list: (items) => items.join("、"),
   inSentence: (items) => items.join("、"),

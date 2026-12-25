@@ -41,12 +41,17 @@ export class PageAnswers {
     return loaded
   }
 
-  /** Requests what can come after the page has opened. A component without the answer requests it itself. */
-  async requestBriefly<Argument, Value>(
+  /** Waits for requests only for a short time. A component without their answers requests them itself. */
+  async briefly(requests: Promise<unknown>) {
+    await Promise.race([requests, sleep(latestMs)])
+  }
+
+  /** Requests what can come after the page has opened. */
+  requestBriefly<Argument, Value>(
     load: Load<Argument, Value>,
     argument: Argument
   ) {
-    await Promise.race([this.request(load, argument), sleep(latestMs)])
+    return this.briefly(this.request(load, argument))
   }
 
   find<Argument, Value>(load: Load<Argument, Value>, argument: Argument) {
