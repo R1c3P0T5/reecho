@@ -2,6 +2,7 @@ import type { User } from "@/api"
 import { AgentItem } from "@/components/agent-item"
 import { NewAgent } from "@/components/new-agent"
 import { RefreshFailure } from "@/components/refresh-failure"
+import { SettingsSection } from "@/components/settings-section"
 import { UntrustedText } from "@/components/untrusted-text"
 import { WhenLoaded } from "@/components/when-loaded"
 import { agentsHeadingId } from "@/hooks/use-item-to-focus"
@@ -34,21 +35,12 @@ export function OwnAgents({ user }: { user: User }) {
     .filter(({ agents }) => agents.length > 0)
 
   return (
-    <section
-      aria-labelledby={agentsHeadingId}
-      className="flex max-w-list flex-col gap-2 xl:max-w-none"
+    <SettingsSection
+      title={text.agents}
+      headingId={agentsHeadingId}
+      // Stays whatever the list does: its dialog holds input, then the only copy of a token.
+      action={<NewAgent teams={user.teams} onCreated={refresh} />}
     >
-      <div className="section-header">
-        <h2
-          id={agentsHeadingId}
-          tabIndex={-1}
-          className="font-medium outline-none"
-        >
-          {text.agents}
-        </h2>
-        {/* Stays whatever the list does: its dialog holds input, then the only copy of a token. */}
-        <NewAgent teams={user.teams} onCreated={refresh} />
-      </div>
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
       )}
@@ -83,6 +75,6 @@ export function OwnAgents({ user }: { user: User }) {
           )
         }
       </WhenLoaded>
-    </section>
+    </SettingsSection>
   )
 }

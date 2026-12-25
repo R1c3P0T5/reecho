@@ -2,6 +2,7 @@ import { useEffect } from "react"
 
 import { getTeam, type Membership } from "@/api"
 import { MemberItem } from "@/components/member-item"
+import { SettingsSection } from "@/components/settings-section"
 import { WhenLoaded } from "@/components/when-loaded"
 import { membersHeadingId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
@@ -30,19 +31,7 @@ export function TeamMembers({ team, userId, onOwnRoleChanged }: Props) {
   }, [ownRole, team.role, onOwnRoleChanged])
 
   return (
-    <section
-      aria-labelledby={membersHeadingId}
-      className="flex max-w-list flex-col gap-2 xl:max-w-none"
-    >
-      <div className="section-header">
-        <h2
-          id={membersHeadingId}
-          tabIndex={-1}
-          className="font-medium outline-none"
-        >
-          {text.members}
-        </h2>
-      </div>
+    <SettingsSection title={text.members} headingId={membersHeadingId}>
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {({ members }) => (
           <ul className="divide-y border-y">
@@ -58,6 +47,6 @@ export function TeamMembers({ team, userId, onOwnRoleChanged }: Props) {
           </ul>
         )}
       </WhenLoaded>
-    </section>
+    </SettingsSection>
   )
 }
