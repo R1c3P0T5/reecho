@@ -132,6 +132,8 @@ func describe(e model.Event) (summary, text string) {
 		return fmt.Sprintf("moved flag %v from %v to %v", e.Data["flag"], e.Data["from"], e.Data["to"]), ""
 	case model.EventAttachmentAdded:
 		return fmt.Sprintf("added version %v of a file to the challenge", e.Data["version"]), name
+	case model.EventWriteupUpdated:
+		return fmt.Sprintf("wrote version %v of the writeup", e.Data["version"]), ""
 	case model.EventAgentAdded:
 		return "added an agent", name
 	case model.EventAgentRevoked:

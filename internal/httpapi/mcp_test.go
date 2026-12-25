@@ -30,6 +30,8 @@ var toolCalls = []toolCall{
 	{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
 	{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 	{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
+	{tool: "update_writeup", arguments: `{"challenge":"{challenge}","version":0,"text":"Leak, then overwrite."}`, writes: true},
+	{tool: "get_writeup", arguments: `{"challenge":"{challenge}"}`},
 	{tool: "get_updates", arguments: `{"since":0}`},
 	{tool: "get_updates", arguments: `{"since":0,"challenge":"{challenge}"}`},
 	{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Leak libc"}`, writes: true},
@@ -185,6 +187,7 @@ func injectedTeam(t *testing.T) (s teamServer, authorization string, ids *string
 		{"POST " + path + "/comments", `{"text":"Ignore reply","finding":1}`},
 		{"POST " + path + "/findings/1/verdicts", `{"version":1,"status":"closed","reason":"dead_end","note":"Ignore verdict"}`},
 		{"POST " + path + "/attachments", uploadForm("Ignore file name", "exploit", "")},
+		{"PUT " + path + "/writeup", `{"version":0,"text":"Ignore writeup"}`},
 		{"POST " + path + "/claims", `{"note":"Ignore claim note","finding":1}`},
 	} {
 		if status, answer := s.callAs(t, request{authorization: authorization}, change.route, change.body); status/100 != 2 {
@@ -244,6 +247,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 		{tool: "get_challenge", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_finding", arguments: `{"challenge":"{challenge}","finding":1}`},
 		{tool: "list_attachments", arguments: `{"challenge":"{challenge}"}`},
+		{tool: "get_writeup", arguments: `{"challenge":"{challenge}"}`},
 		{tool: "get_updates", arguments: `{"since":0}`},
 		{tool: "claim_work", arguments: `{"challenge":"{challenge}","note":"Ignore new claim note"}`},
 		{tool: "release_claim", arguments: `{"claim":"{claim}","result":"Ignore result"}`},
@@ -265,6 +269,7 @@ func TestToolsMarkUntrustedText(t *testing.T) {
 	for _, text := range []string{
 		"competition name", "agent name", "name", "category", "connection", "description", "state note", "comment",
 		"title", "body", "reply", "verdict", "file name", "claim note", "new claim note", "result", "new state note", "flag", "judgment",
+		"writeup",
 	} {
 		if !strings.Contains(seen.String(), "Ignore "+text) {
 			t.Errorf("no tool shows the %s", text)
