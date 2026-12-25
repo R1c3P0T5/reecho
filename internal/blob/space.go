@@ -3,6 +3,8 @@ package blob
 import (
 	"errors"
 	"io"
+	"io/fs"
+	"path/filepath"
 	"sync"
 	"sync/atomic"
 
@@ -49,7 +51,7 @@ func (s *Store) HasSpace() bool {
 	}
 	r.isUnknown = false
 
-	reserved := min(maxReservedBytes, total/reservedPartOfAll)
+	reserved := reservedOf(total)
 	wasLow, needed := r.isLow.Load(), reserved
 	if wasLow {
 		// The space of a refused file must not end the state that refused it.
@@ -77,6 +79,35 @@ func (r *reserve) explainFullDisk(err error) error {
 		log.OK("blob", "disk or quota no longer full, files are stored again")
 	}
 	return err
+}
+
+func reservedOf(total uint64) uint64 { return min(maxReservedBytes, total/reservedPartOfAll) }
+
+// Space gives the free space and size of the disk, and the free space below which files are refused.
+func (s *Store) Space() (available, total, reserved uint64, err error) {
+	available, total, err = s.DiskSpace(s.dir)
+	return available, total, reservedOf(total), err
+}
+
+// IsFull reports that the last write found the disk or quota full.
+func (s *Store) IsFull() bool { return s.reserve.isFull.Load() }
+
+// Size gives the bytes of every file in the directory.
+func (s *Store) Size() (bytes int64, err error) {
+	err = filepath.WalkDir(s.dir, func(_ string, entry fs.DirEntry, err error) error {
+		if err == nil && !entry.IsDir() {
+			var info fs.FileInfo
+			if info, err = entry.Info(); err == nil {
+				bytes += info.Size()
+			}
+		}
+		// The server removes files meanwhile.
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	})
+	return bytes, err
 }
 
 type reservingWriter struct {

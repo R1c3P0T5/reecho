@@ -23,6 +23,7 @@ import { PreferencesPage } from "@/components/preferences-page"
 import { ResetPasswordPage } from "@/components/reset-password-page"
 import { SessionGate } from "@/components/session-gate"
 import { SystemLogPage } from "@/components/system-log-page"
+import { SystemStatusPage } from "@/components/system-status-page"
 import { TeamActivityPage } from "@/components/team-activity-page"
 import { TeamSettings } from "@/components/team-settings"
 import { UsersPage } from "@/components/users-page"
@@ -126,6 +127,12 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                   <Route
                     path="settings/tokens"
                     element={<ApiTokensPage user={user} />}
+                  />
+                  <Route
+                    path="settings/system/status"
+                    element={
+                      user.is_admin ? <SystemStatusPage /> : <PageNotFound />
+                    }
                   />
                   <Route
                     path="settings/system/users"

@@ -23,6 +23,15 @@ export function formatDateTime(time: string, language: Language) {
   }).format(new Date(time))
 }
 
+/** Writes a server time to the second, as the log of the process is read. */
+export function formatDateTimeToSecond(time: string, language: Language) {
+  return dateFormatter(language, {
+    dateStyle: "medium",
+    timeStyle: "medium",
+    hourCycle: "h23",
+  }).format(new Date(time))
+}
+
 const dayMs = 86_400_000
 
 /** Writes a short time: with the weekday within the last six days, with the date before. */

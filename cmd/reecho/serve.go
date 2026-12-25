@@ -16,10 +16,12 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/R1c3P0T5/reecho/internal/datadir"
 	"github.com/R1c3P0T5/reecho/internal/httpapi"
 	"github.com/R1c3P0T5/reecho/internal/log"
+	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/service"
 )
 
@@ -37,7 +39,8 @@ func serveCommand() *cobra.Command {
 		Short: "Run the server",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return serve(cmd.Context(), address, dataDir, insecureCookie, ctfdNetworks)
+			facts := service.ServerFacts{Version: version(), Flags: flagsOf(cmd), InsecureCookie: insecureCookie}
+			return serve(cmd.Context(), address, dataDir, facts, ctfdNetworks)
 		},
 	}
 	command.Flags().StringVar(&address, "addr", cmp.Or(os.Getenv("REECHO_ADDR"), "127.0.0.1:8080"),
@@ -51,7 +54,23 @@ func serveCommand() *cobra.Command {
 	return command
 }
 
-func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ctfdNetworks []string) error {
+func flagsOf(command *cobra.Command) (flags []model.ServerFlag) {
+	command.Flags().VisitAll(func(flag *pflag.Flag) {
+		value := flag.Value.String()
+		if list, isList := flag.Value.(pflag.SliceValue); isList {
+			value = strings.Join(list.GetSlice(), ",")
+		}
+		if flag.Name != "help" && value != "" {
+			flags = append(flags, model.ServerFlag{Name: flag.Name, Value: value})
+		}
+	})
+	return flags
+}
+
+func serve(
+	ctx context.Context, address, dataDir string, facts service.ServerFacts, ctfdNetworks []string,
+) error {
+	insecureCookie := facts.InsecureCookie
 	log.Info("", "reecho %s", version())
 
 	if insecureCookie {
@@ -64,7 +83,7 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 	if len(networks) > 0 {
 		log.Warn("serve", "CTFd connections may also reach the networks %s", log.Public(strings.Join(ctfdNetworks, ", ")))
 	}
-	app, err := openService(ctx, dataDir, networks)
+	app, err := openService(ctx, dataDir, service.Config{CTFdNetworks: networks, Server: facts})
 	if err != nil {
 		return err
 	}
@@ -124,16 +143,15 @@ func serve(ctx context.Context, address, dataDir string, insecureCookie bool, ct
 	return nil
 }
 
-func openService(ctx context.Context, dir string, ctfdNetworks []netip.Prefix) (*service.Service, error) {
+// openService fills in the paths of the data directory.
+func openService(ctx context.Context, dir string, config service.Config) (*service.Service, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
-	return service.Open(ctx, service.Config{
-		DatabasePath:  datadir.Database(dir),
-		AttachmentDir: datadir.Attachments(dir),
-		KeyPath:       datadir.ServerKey(dir),
-		CTFdNetworks:  ctfdNetworks,
-	})
+	config.DatabasePath = datadir.Database(dir)
+	config.AttachmentDir = datadir.Attachments(dir)
+	config.KeyPath = datadir.ServerKey(dir)
+	return service.Open(ctx, config)
 }
 
 func parseNetworks(texts []string) ([]netip.Prefix, error) {

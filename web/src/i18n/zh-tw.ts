@@ -11,6 +11,7 @@ import {
 import { attachmentsZhTW } from "@/i18n/attachments.zh-tw"
 import { challengeVersionsZhTW } from "@/i18n/challenge-versions.zh-tw"
 import type { Text } from "@/i18n/en"
+import { systemStatusZhTW } from "@/i18n/system-status.zh-tw"
 import { writeupZhTW } from "@/i18n/writeup.zh-tw"
 
 export const zhTW: Text = {
@@ -210,6 +211,7 @@ export const zhTW: Text = {
   },
   noEvents: "還沒有紀錄。",
   showOlderEvents: "顯示更早的紀錄",
+  systemStatus: systemStatusZhTW,
   forgottenPassword: "忘記密碼時，可請系統管理員產生重設連結。",
   users: {
     title: "使用者",
@@ -283,7 +285,7 @@ export const zhTW: Text = {
   systemLog: {
     title: "系統紀錄",
     detail:
-      "這台伺服器上的帳號紀錄，以及團隊的刪除、還原與永久移除。帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。團隊內的變更在該團隊的動態，程式錯誤在伺服器程式的 log。",
+      "這台伺服器上的帳號紀錄，以及團隊的刪除、還原與永久移除。帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。團隊內的變更在該團隊的動態，程式錯誤在「狀態」頁。",
     filter: "顯示",
     filters: {
       all: "全部",

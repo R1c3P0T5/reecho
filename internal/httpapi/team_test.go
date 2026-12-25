@@ -41,6 +41,7 @@ var routesOutsideTeams = map[string]bool{
 	"POST /system/users/{user}/revoke-api-tokens":    true,
 	"POST /password-resets/lookup":                   true,
 	"POST /password-resets/use":                      true,
+	"GET /system/status":                             true,
 	// TestNotificationsKeepToTheirUser covers these.
 	"GET /me/notifications":                     true,
 	"PUT /me/notifications/{notification}/read": true,
