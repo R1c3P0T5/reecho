@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useMemo, useState } from "react"
+import { type ReactNode, useId, useMemo, useRef, useState } from "react"
 
 import type { Claim, FullChallenge } from "@/api"
 import { activeClaims } from "@/claims"
@@ -9,10 +9,12 @@ import { MapZoom } from "@/components/map-zoom"
 import { findingGraph } from "@/finding-graph"
 import { withStatus } from "@/findings"
 import { useClosedOnMap } from "@/hooks/use-closed-on-map"
+import { useKeptNode } from "@/hooks/use-kept-node"
 import { useNow } from "@/hooks/use-now"
 import { useWidth } from "@/hooks/use-width"
 import { useText } from "@/i18n/language"
-import { drawingAt, isFit, type MapChoice } from "@/map-drawing"
+import { drawingAt, isFit, levelBeside, type MapChoice } from "@/map-drawing"
+import type { Position } from "@/pointer-drag"
 
 /** Around the drawing, so that the frame does not clip focus rings. */
 const framePadding = 4
@@ -32,6 +34,8 @@ export function FindingMap({ challenge, viewChoice, newFinding }: Props) {
   const [showsClosed, showClosed] = useClosedOnMap()
   const [choice, setChoice] = useState<MapChoice>()
   const [area, width] = useWidth()
+  const frame = useRef<HTMLDivElement>(null)
+  const keepNode = useKeptNode(frame)
   const now = useNow()
   const { connection, attachments, findings, flags } = challenge
 
@@ -57,6 +61,16 @@ export function FindingMap({ challenge, viewChoice, newFinding }: Props) {
   }, [choice, nodes, claims, room, showsClosed])
   const closedCount = withStatus(findings, "closed").length
   const isEmpty = !next.nodes.some(({ kind }) => kind !== "challenge")
+
+  function choose(chosen: MapChoice, at?: Position) {
+    keepNode(at)
+    setChoice(chosen)
+  }
+
+  function step(by: 1 | -1, at: Position) {
+    const level = levelBeside(next.level, by)
+    if (level) choose(level, at)
+  }
 
   return (
     <section
@@ -84,7 +98,7 @@ export function FindingMap({ challenge, viewChoice, newFinding }: Props) {
             <MapZoom
               level={next.level}
               isFitted={isFit(choice, next, room)}
-              onChoose={setChoice}
+              onChoose={choose}
             />
           )}
         </div>
@@ -95,7 +109,7 @@ export function FindingMap({ challenge, viewChoice, newFinding }: Props) {
         </p>
       ) : (
         // A drawing needs the width, which the first render does not have.
-        width > 0 && <MapFrame drawing={next} />
+        width > 0 && <MapFrame ref={frame} drawing={next} onPinch={step} />
       )}
     </section>
   )
