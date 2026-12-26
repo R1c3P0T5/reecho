@@ -13,6 +13,7 @@ import {
   moveChallenge,
   nameWriteupAuthor,
   resetWriteupAuthor,
+  takeWriteup,
   type WriteupAuthor,
 } from "@/api"
 import { claimChanges, withShownState } from "@/claims"
@@ -148,6 +149,8 @@ export function useBoard(competitionId: string) {
     move,
     nameWriteupAuthor: (challengeId: string, userId: string) =>
       changeWriteupAuthor(challengeId, nameWriteupAuthor(challengeId, userId)),
+    takeWriteup: (challengeId: string, userId: string) =>
+      changeWriteupAuthor(challengeId, takeWriteup(challengeId, userId)),
     resetWriteupAuthor: (challengeId: string) =>
       changeWriteupAuthor(challengeId, resetWriteupAuthor(challengeId)),
     ...claimChanges(changeClaim),
