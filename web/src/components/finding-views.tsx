@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router"
 
 import type { Finding, FindingDetails, FullChallenge } from "@/api"
@@ -33,6 +33,17 @@ export function FindingViews({ challenge, onAdd }: Props) {
   const isLinked = linkedFinding(challenge.findings, hash) !== undefined
   const view = isLinked ? "list" : chosen
 
+  const root = useRef<HTMLDivElement>(null)
+  const wasChosen = useRef(false)
+  // Each view has its own choice, so the one that had the focus is gone or hidden.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the other view is there
+  useLayoutEffect(() => {
+    if (!wasChosen.current) return
+    wasChosen.current = false
+    // The hidden list comes after the map.
+    root.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus()
+  }, [view])
+
   function show(next: View) {
     setChosen(next)
     storeChoice(key, next)
@@ -47,7 +58,10 @@ export function FindingViews({ challenge, onAdd }: Props) {
       labelOf={(each) =>
         each === "map" ? text.findingMap.name : text.findingList
       }
-      onChange={show}
+      onChange={(next) => {
+        wasChosen.current = true
+        show(next)
+      }}
     />
   )
   const [hasListed, setHasListed] = useState(false)
@@ -60,7 +74,7 @@ export function FindingViews({ challenge, onAdd }: Props) {
   }
 
   return (
-    <>
+    <div ref={root}>
       {view === "map" && (
         <FindingMap
           challenge={challenge}
@@ -85,6 +99,6 @@ export function FindingViews({ challenge, onAdd }: Props) {
           />
         </div>
       )}
-    </>
+    </div>
   )
 }
