@@ -996,6 +996,7 @@ export const en = {
   noFindings: "No findings yet.",
   noFindingsWith: (status: string) => `No finding is ${status.toLowerCase()}.`,
   allFindingsClosed: "Every finding is closed.",
+  findingFilter: "Filter findings",
   notClosed: "Not closed",
   findingStatuses: {
     open: "Open",

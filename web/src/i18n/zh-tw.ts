@@ -905,6 +905,7 @@ export const zhTW: Text = {
   noFindings: "尚無發現。",
   noFindingsWith: (status) => `沒有${status}的發現。`,
   allFindingsClosed: "所有發現都已關閉。",
+  findingFilter: "篩選發現",
   notClosed: "未關閉",
   findingStatuses: {
     open: "待驗證",
