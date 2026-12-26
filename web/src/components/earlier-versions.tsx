@@ -1,3 +1,5 @@
+import { cn } from "cn"
+
 import type { Attachment } from "@/api"
 import { DownloadLink } from "@/components/download-link"
 import { ShowAll } from "@/components/show-all"
@@ -11,9 +13,12 @@ const mostShown = 5
 export function EarlierVersions({
   id,
   attachment,
+  keepsActionPlace = false,
 }: {
   id: string
   attachment: Attachment
+  /** Keeps the downloads below that of the file, which has an action after it. */
+  keepsActionPlace?: boolean
 }) {
   const text = useText().attachments
   const { shown, toggle } = useShortened(
@@ -25,7 +30,13 @@ export function EarlierVersions({
       <ul className="flex flex-col gap-2">
         {shown.map((version) => (
           <li key={version.version} className="flex flex-col gap-1">
-            <div className="flex items-start justify-between gap-2">
+            <div
+              className={cn(
+                "flex items-start justify-between gap-2",
+                // The action of the file and the gap before it.
+                keepsActionPlace && "pr-10 max-md:pr-13"
+              )}
+            >
               <p className="font-medium">
                 {text.versionNumber(version.version)}
               </p>
