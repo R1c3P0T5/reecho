@@ -14,6 +14,8 @@ type Drag = {
   /** Runs on every frame of the drag, because the page can scroll under a pointer at rest. */
   onFrame: (position: Position, moved: Position) => void
   onDrop: (position: Position) => void
+  /** A lifted press was let go without having moved, which is a click. */
+  onClick: () => void
   onCancel: () => void
 }
 
@@ -27,6 +29,7 @@ export function followPress(press: PointerEvent, drag: Drag) {
   const start = { x: press.clientX, y: press.clientY }
   let position = start
   let lifted = false
+  let moved = false
   let frame = 0
   const hold = isMouse ? undefined : setTimeout(lift, touchHoldMs)
   const listeners = new AbortController()
@@ -41,7 +44,7 @@ export function followPress(press: PointerEvent, drag: Drag) {
   }
 
   function follow() {
-    scrollNearEdge(position)
+    if (moved) scrollNearEdge(position)
     drag.onFrame(position, {
       x: position.x - start.x,
       y: position.y - start.y,
@@ -65,17 +68,22 @@ export function followPress(press: PointerEvent, drag: Drag) {
   function move(event: PointerEvent) {
     if (event.pointerId !== press.pointerId) return
     position = { x: event.clientX, y: event.clientY }
-    if (lifted) return
     const distance = Math.hypot(position.x - start.x, position.y - start.y)
-    if (isMouse && distance > mouseTolerance) lift()
+    moved ||= distance > (isMouse ? mouseTolerance : touchTolerance)
+    if (lifted || !moved) return
+    if (isMouse) lift()
     // The finger scrolls.
-    if (!isMouse && distance > touchTolerance) cancel()
+    else cancel()
   }
 
   function release(event: PointerEvent) {
     if (event.pointerId !== press.pointerId) return
     stop()
-    if (lifted) drag.onDrop({ x: event.clientX, y: event.clientY })
+    if (!lifted) return
+    if (moved) return drag.onDrop({ x: event.clientX, y: event.clientY })
+    drag.onClick()
+    // A browser sends no click after a press as long as this one can be.
+    ;(press.target as HTMLElement).click()
   }
 
   function keepFromScrolling(event: Event) {
@@ -111,7 +119,7 @@ export function followPress(press: PointerEvent, drag: Drag) {
   return cancel
 }
 
-/** The release after a drag also clicks, where the pressed element is under the pointer again. */
+/** The release after a lift also clicks, on whatever is under the pointer by then. */
 function ignoreClickOfPress() {
   const listeners = new AbortController()
   const { signal } = listeners
@@ -119,7 +127,9 @@ function ignoreClickOfPress() {
     "click",
     (event) => {
       // The keyboard clicks without a press.
-      if (event.detail > 0) event.preventDefault()
+      if (event.detail === 0) return
+      event.preventDefault()
+      event.stopPropagation()
     },
     { signal, capture: true }
   )
