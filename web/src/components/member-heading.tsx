@@ -35,10 +35,7 @@ export function MemberHeading({ team, member, nameAction, children }: Props) {
         </div>
         <p className="wrap-anywhere flex flex-wrap gap-x-3 text-muted-foreground">
           <span>{text.roles[member.role]}</span>
-          <NameLink
-            to={teamPath(team.handle)}
-            className="font-medium text-foreground"
-          >
+          <NameLink to={teamPath(team.handle)} className="text-foreground">
             <UntrustedText>{team.name}</UntrustedText>
           </NameLink>
         </p>

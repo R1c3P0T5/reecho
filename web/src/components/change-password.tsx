@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link } from "react-router"
+import { FullPageLink } from "@/components/full-page-link"
 
 import { PasswordForm } from "@/components/password-form"
 import { useText } from "@/i18n/language"
@@ -27,12 +27,10 @@ export function ChangePassword({
         <h2 className="font-semibold">{text.password}</h2>
         <p className="text-muted-foreground">{text.passwordChangeEffect}</p>
         {apiTokenListPath && (
-          <p className="text-pretty text-muted-foreground">
-            {text.apiTokensKept}{" "}
-            <Link to={apiTokenListPath} className="inline-link">
-              {text.reviewApiTokens}
-            </Link>
-          </p>
+          <>
+            <p className="text-muted-foreground">{text.apiTokensKept}</p>
+            <FullPageLink to={apiTokenListPath} label={text.reviewApiTokens} />
+          </>
         )}
       </div>
       <PasswordForm

@@ -31,10 +31,7 @@ export function UploadFailureCard({ uploads, ...notice }: Props) {
               <FileName>{file.name}</FileName>
             </p>
             <p>
-              <NameLink
-                to={`/challenges/${challenge.id}`}
-                className="font-medium"
-              >
+              <NameLink to={`/challenges/${challenge.id}`}>
                 <UntrustedText>{challenge.name}</UntrustedText>
               </NameLink>
             </p>

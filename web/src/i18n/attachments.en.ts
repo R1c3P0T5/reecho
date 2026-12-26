@@ -122,11 +122,8 @@ export const attachmentsEn = {
       address_not_allowed: "Address not allowed",
       download_failed: "Download failed",
     } satisfies Record<NotStoredReason, string>,
-    sync: {
-      before: "",
-      link: "Sync",
-      after: " with CTFd to download what is pending or failed.",
-    },
+    sync: "A sync with CTFd downloads what is pending or failed.",
+    toConnection: "Go to CTFd connection",
     upload:
       "A file downloaded from CTFd can be uploaded to this challenge under the same name.",
     uploadCopy:

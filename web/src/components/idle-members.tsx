@@ -28,7 +28,7 @@ export function IdleMembers({ handle, members }: Props) {
           <Fragment key={index}>
             {member ? (
               <NameLink
-                className="font-medium text-foreground"
+                className="text-foreground"
                 to={teamMemberPath(handle, member.name)}
               >
                 <UntrustedText>{member.name}</UntrustedText>

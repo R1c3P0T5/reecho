@@ -1,3 +1,4 @@
+import { ArrowUpRightIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 type Props = {
@@ -18,6 +19,12 @@ export function OutsideLink({ url, inText, children }: Props) {
       }
     >
       {children}
+      {!inText && (
+        <ArrowUpRightIcon
+          className="ml-0.5 inline size-3.5 align-[-0.125em]"
+          aria-hidden="true"
+        />
+      )}
     </a>
   )
 }

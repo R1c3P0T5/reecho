@@ -44,14 +44,14 @@
   font-size: 13px;
 }
 
-/* A link inside a sentence or running text. */
+/* A link in Markdown, where nothing else tells it from the text. */
 @utility inline-link {
   @apply rounded-sm underline decoration-muted-foreground underline-offset-3 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring;
 }
 
-/* A link that stands alone, or a name in a sentence. */
+/* Any other link. The shadow widens the fill without moving the text. */
 @utility standalone-link {
-  @apply rounded-sm underline-offset-3 outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring;
+  @apply rounded-sm outline-none hover:bg-foreground/8 hover:shadow-[0_0_0_2px] hover:shadow-foreground/8 focus-visible:ring-2 focus-visible:ring-ring;
 }
 
 /* As wide as the main column beside a side column. */

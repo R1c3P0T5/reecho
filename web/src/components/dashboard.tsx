@@ -1,7 +1,6 @@
-import { Link } from "react-router"
-
 import { competitionPath } from "@/competition-path"
 import { phaseOf } from "@/competition-phase"
+import { ButtonLink } from "@/components/button-link"
 import { ChallengesNeedingAttention } from "@/components/challenges-needing-attention"
 import { ChallengesToReview } from "@/components/challenges-to-review"
 import { ClaimControls } from "@/components/claim-controls"
@@ -32,12 +31,12 @@ export function Dashboard() {
         <CompetitionSummary competition={competition} challenges={challenges} />
       </div>
       {challenges.length === 0 ? (
-        <p className="text-muted-foreground">
-          {text.noChallenges}{" "}
-          <Link to={competitionPath(competition)} className="inline-link">
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-muted-foreground">{text.noChallenges}</p>
+          <ButtonLink to={competitionPath(competition)} size="default">
             {text.dashboard.addOnBoard}
-          </Link>
-        </p>
+          </ButtonLink>
+        </div>
       ) : (
         <ClaimControls
           onClaim={board.claim}
