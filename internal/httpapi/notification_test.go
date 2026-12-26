@@ -55,6 +55,15 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 		t.Fatalf("the teammate has %d unread notifications in %v", page.Unread, teams)
 	}
 
+	for _, filter := range []string{"unread", "mentions"} {
+		for name, cookie := range others {
+			status, answer := s.call(t, cookie, "GET /me/notifications?filter="+filter, "")
+			if status != http.StatusOK || strings.Contains(answer, excerpt) {
+				t.Errorf("the %s listing %s got %d %s", name, filter, status, answer)
+			}
+		}
+	}
+
 	readAll := fmt.Sprintf(`{"up_to":%d}`, page.Notifications[0].Number)
 	for route, body := range map[string]string{
 		"GET /me/notifications": "", "PUT /me/notifications/1/read": "", "PUT /me/notifications/read": readAll,

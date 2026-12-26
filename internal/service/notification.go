@@ -21,7 +21,7 @@ const (
 
 // Notifications returns those of the actor before the number, newest first, or the newest when before is 0.
 func (s *Service) Notifications(
-	ctx context.Context, actor Actor, before int64, limit int,
+	ctx context.Context, actor Actor, filter model.NotificationFilter, before int64, limit int,
 ) (page model.NotificationPage, err error) {
 	if err := authorize(actor, readNotifications, noRole); err != nil {
 		return page, err
@@ -30,7 +30,7 @@ func (s *Service) Notifications(
 		if page.Unread, err = tx.CountUnreadNotifications(actor.user.ID); err != nil {
 			return err
 		}
-		found, err := tx.NotificationsBefore(actor.user.ID, cmp.Or(before, math.MaxInt64), limit+1)
+		found, err := tx.NotificationsBefore(actor.user.ID, filter, cmp.Or(before, math.MaxInt64), limit+1)
 		page.Notifications, page.More = cutPage(found, limit)
 		for _, notification := range page.Notifications {
 			if notification.Excerpt != nil {

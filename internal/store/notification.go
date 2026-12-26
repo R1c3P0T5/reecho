@@ -55,8 +55,15 @@ const noteOfEvent = `nullif(CASE e.type
 		ORDER BY version DESC LIMIT 1)
 	END, '')`
 
+var notificationConditions = map[model.NotificationFilter]string{
+	model.FilterUnread:   "AND n.read_at IS NULL ",
+	model.FilterMentions: "AND e.type = 'commented' ",
+}
+
 // NotificationsBefore returns the whole comment of a mention as its excerpt.
-func (t *Tx) NotificationsBefore(userID string, number int64, limit int) ([]model.Notification, error) {
+func (t *Tx) NotificationsBefore(
+	userID string, filter model.NotificationFilter, number int64, limit int,
+) ([]model.Notification, error) {
 	return list(t, scanNotification, "SELECT "+eventColumns+`, n.number, n.read_at IS NOT NULL,
 			t.id, t.handle, t.name, c.id, c.handle, c.name, h.id IS NULL,
 			coalesce(h.name, (SELECT data ->> 'name' FROM events
@@ -67,7 +74,7 @@ func (t *Tx) NotificationsBefore(userID string, number int64, limit int) ([]mode
 		LEFT JOIN competitions c ON c.id = e.competition_id
 		LEFT JOIN challenges h ON h.id = e.challenge_id
 		LEFT JOIN comments k ON e.type = 'commented' AND k.id = e.data ->> 'comment'
-		WHERE n.user_id = ? AND n.number < ? AND t.deleted_at IS NULL `+ofLiveCompetition+`
+		WHERE n.user_id = ? AND n.number < ? AND t.deleted_at IS NULL `+ofLiveCompetition+notificationConditions[filter]+`
 		ORDER BY n.number DESC LIMIT ?`, userID, number, limit)
 }
 

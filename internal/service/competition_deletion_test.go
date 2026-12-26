@@ -51,7 +51,7 @@ func TestDeletedCompetitionIsRestoredOrPurged(t *testing.T) {
 		t.Errorf("the archive of the deleted competition wrote %d bytes, %v", written.Len(), err)
 	}
 	archive.Close()
-	if page, err := s.Notifications(t.Context(), member, 0, 10); err != nil || len(page.Notifications) != 0 || page.Unread != 0 {
+	if page, err := s.Notifications(t.Context(), member, "", 0, 10); err != nil || len(page.Notifications) != 0 || page.Unread != 0 {
 		t.Errorf("the deleted competition still notifies %+v, %v", page, err)
 	}
 	draft := model.Competition{CompetitionSummary: model.CompetitionSummary{
@@ -87,7 +87,7 @@ func TestDeletedCompetitionIsRestoredOrPurged(t *testing.T) {
 	if _, err := s.CTFdSource(t.Context(), captain, competitionID); err != nil {
 		t.Errorf("the CTFd connection after the restore got %v", err)
 	}
-	if page, err := s.Notifications(t.Context(), member, 0, 10); err != nil || len(page.Notifications) == 0 {
+	if page, err := s.Notifications(t.Context(), member, "", 0, 10); err != nil || len(page.Notifications) == 0 {
 		t.Errorf("the restored competition lost its notifications, %v", err)
 	}
 
