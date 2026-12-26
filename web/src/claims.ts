@@ -88,6 +88,12 @@ export const latestWorker = (workers: LastWorker[]) =>
     (a, b) => Date.parse(b.ended_at) - Date.parse(a.ended_at)
   )[0] ?? null
 
+/** The work that ended last among those with a result. */
+export const latestResult = (claims: Claim[]) =>
+  claims
+    .filter(({ result }) => result)
+    .toSorted((a, b) => endOf(b) - endOf(a))[0]
+
 /** Whether anyone can start to work on it. */
 export const acceptsWork = ({ state }: Challenge) =>
   state !== "solved" && state !== "closed"

@@ -1364,6 +1364,7 @@ export const en = {
     "Work on a challenge ends after this long without an update, and a challenge in Doing with nobody on it returns to Open. From 15 to 1440.",
   workNoteHint: "The whole team can read this. Do not put a flag in it.",
   addWorkResult: "Add result",
+  latestResult: "Latest result",
   workResult: "Result",
   workResultMissing: "Enter the result.",
   collapseColumn: (state: string) => `Collapse ${state}`,

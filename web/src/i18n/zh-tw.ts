@@ -1255,6 +1255,7 @@ export const zhTW: Text = {
     "超過這段時間沒有更新，就視為停止解題；進行中的題目沒有人解題時回到待處理。可填 15 到 1440。",
   workNoteHint: "全隊可見，請勿填入 flag。",
   addWorkResult: "新增結果",
+  latestResult: "最近結果",
   workResult: "結果",
   workResultMissing: "請輸入結果。",
   collapseColumn: (state) => `收合「${state}」`,
