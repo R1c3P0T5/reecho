@@ -40,6 +40,7 @@ type Props = {
   challenges: BoardChallenge[]
   /** Those that the filter lets through. */
   matching: BoardChallenge[]
+  isFiltered: boolean
   view: BoardView
   onMove: (
     challenge: BoardChallenge,
@@ -53,6 +54,7 @@ type Props = {
 export function BoardColumns({
   challenges: all,
   matching,
+  isFiltered,
   view,
   onMove,
   whenEmpty,
@@ -72,8 +74,13 @@ export function BoardColumns({
     ? [...matching.filter(({ id }) => id !== held.id), held]
     : matching
   const { shownState, show, follow } = view
-  const { isCollapsed, toggle } = useColumnCollapse()
   const isPhone = useIsPhone()
+  // `challenges` holds still during a drag, so that no column opens or closes.
+  // A phone has no collapsed columns.
+  const { isCollapsed, toggle } = useColumnCollapse(
+    (state) =>
+      isFiltered && !isPhone && challengesIn(state, challenges).length === 0
+  )
   const [outcome, setOutcome] = useState("")
   // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
