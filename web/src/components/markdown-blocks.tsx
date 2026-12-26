@@ -2,6 +2,7 @@ import { cn } from "cn"
 import { ChevronRightIcon } from "lucide-react"
 import type { Token, Tokens } from "marked"
 
+import { codeLanguageOf } from "@/code-language"
 import { CodeBlock } from "@/components/code-block"
 import { MarkdownInline } from "@/components/markdown-inline"
 import { MarkdownTable } from "@/components/markdown-table"
@@ -103,7 +104,9 @@ export function MarkdownBlocks({ tokens, headingsBelow }: Props) {
       case "text":
         return <MarkdownInline tokens={token.tokens ?? [token]} />
       case "code":
-        return <CodeBlock code={token.text} />
+        return (
+          <CodeBlock code={token.text} language={codeLanguageOf(token.lang)} />
+        )
       case "blockquote":
         return (
           <blockquote className="space-y-3 pl-5 text-muted-foreground">

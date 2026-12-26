@@ -95,6 +95,12 @@
   --color-review: var(--review);
   --color-solved: var(--solved);
   --color-closed: var(--closed);
+  --color-code-comment: var(--muted-foreground);
+  --color-code-string: var(--solved);
+  --color-code-keyword: var(--code-keyword);
+  --color-code-constant: var(--review);
+  --color-code-function: var(--doing);
+  --color-code-deleted: var(--stuck);
   --color-avatar-1: var(--avatar-1);
   --color-avatar-2: var(--avatar-2);
   --color-avatar-3: var(--avatar-3);
@@ -152,6 +158,7 @@
   --review: light-dark(oklch(0.49 0.1 75), oklch(0.84 0.15 88));
   --solved: light-dark(oklch(0.47 0.12 152), oklch(0.78 0.15 152));
   --closed: light-dark(oklch(0.52 0 0), oklch(0.7 0 0));
+  --code-keyword: light-dark(oklch(0.47 0.13 305), oklch(0.79 0.1 305));
   /* Fills of avatars: muted and solid, unlike the text of states and the pale pills of categories. */
   --avatar-1: light-dark(oklch(0.47 0.065 20), oklch(0.46 0.065 20));
   --avatar-2: light-dark(oklch(0.55 0.065 65), oklch(0.54 0.065 65));

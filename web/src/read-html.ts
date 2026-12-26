@@ -339,7 +339,9 @@ class HtmlReader {
 
   private readCodeBlock(element: Element): Tokens.Code {
     this.codeBlocks++
-    return { type: "code", raw: "", text: codeOf(element) }
+    const className = element.querySelector(":scope > code")?.className ?? ""
+    const lang = /(?:^|\s)language-(\S+)/.exec(className)?.[1]
+    return { type: "code", raw: "", text: codeOf(element), lang }
   }
 
   /** Reads an element whose content has to fit in lines of text. */

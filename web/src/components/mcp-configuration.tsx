@@ -22,7 +22,10 @@ export function McpConfiguration({ token }: { token: string }) {
         {text.title}
       </h3>
       <p className="text-pretty text-muted-foreground">{text.hint}</p>
-      <CodeBlock code={JSON.stringify(configuration, null, 2)} />
+      <CodeBlock
+        code={JSON.stringify(configuration, null, 2)}
+        language="json"
+      />
     </section>
   )
 }

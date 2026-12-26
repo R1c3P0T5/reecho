@@ -76,7 +76,7 @@ function OrganizerSource({ name, source, hidesContent }: OrganizerSourceProps) {
           id={sourceId}
           className="[&_pre]:wrap-anywhere [&_pre]:whitespace-pre-wrap"
         >
-          <CodeBlock code={source} />
+          <CodeBlock code={source} language="html" />
         </div>
       )}
     </div>

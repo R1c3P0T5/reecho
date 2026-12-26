@@ -129,8 +129,10 @@ def main(argv: list[str]) -> int:
     build = json.loads(go("version", "-m", "-json", binary))
     check_go_licenses(build)
     # Terms that linked Go code names only in its source.
-    notices = (ROOT / "licenses" / "go-notices.txt").read_text(encoding="utf-8")
-    sections = [*go_sections(build), notices, *npm_sections()]
+    go_notices = (ROOT / "licenses" / "go-notices.txt").read_text(encoding="utf-8")
+    # Shiki does not ship the terms of the grammars that it collects.
+    grammar_notices = (ROOT / "licenses" / "grammar-notices.txt").read_text(encoding="utf-8")
+    sections = [*go_sections(build), go_notices, *npm_sections(), grammar_notices]
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(sections), encoding="utf-8")
     return 0
