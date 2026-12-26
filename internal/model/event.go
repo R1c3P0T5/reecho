@@ -50,6 +50,8 @@ const (
 	EventPointsChanged EventType = "points_changed"
 	// EventChallengesImported ends a sync, with the number of challenges added since the last one, also by a sync that broke off.
 	EventChallengesImported EventType = "challenges_imported"
+	// EventAnnouncementsImported ends a sync that added several announcements, with their number.
+	EventAnnouncementsImported EventType = "announcements_imported"
 	// Nothing writes these two any more, but stored events have them.
 	EventAssigned   EventType = "assigned"
 	EventUnassigned EventType = "unassigned"
@@ -71,6 +73,8 @@ type Event struct {
 	Finding     *FindingHeadline `json:"-"`
 	ClaimNote   *string          `json:"-"`
 	ClaimResult *string          `json:"-"`
+	// Silent keeps a new event from notifying anybody. It is not stored.
+	Silent bool `json:"-"`
 }
 
 // Actor is a user, or the system that made the change without one.

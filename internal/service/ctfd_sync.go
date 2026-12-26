@@ -154,12 +154,29 @@ func (s *Service) syncCTFd(
 		s.removeUnusedContent(ctx, pictures.committed())
 	}()
 	var solves []ctfd.Solve
-	if failure == nil && !downloads.rateLimited {
+	// pause is why this sync asks CTFd for nothing more.
+	var pause *ctfd.Error
+	if downloads.rateLimited {
+		pause = &ctfd.Error{Reason: ctfd.RateLimited}
+	}
+	if failure == nil && pause == nil {
 		var refused *ctfd.Error
 		if solves, refused, err = s.readSolves(lasting, source, from, snapshot, policy); err != nil {
 			return nil, goneAsNoSource(lasting, err)
 		}
 		if refused != nil {
+			downloads.retryAfter = max(downloads.retryAfter, refused.RetryAfter)
+			if refused.IsAboutServer() {
+				pause = refused
+			}
+		}
+	}
+	announcements := announcementReading{failure: pause}
+	if failure == nil && pause == nil {
+		if announcements, err = s.readAnnouncements(lasting, source, from, snapshot); err != nil {
+			return nil, goneAsNoSource(lasting, err)
+		}
+		if refused := announcements.failure; refused != nil {
 			downloads.retryAfter = max(downloads.retryAfter, refused.RetryAfter)
 		}
 	}
@@ -204,6 +221,9 @@ func (s *Service) syncCTFd(
 			}
 			return tx.RecordCTFdSuccess(competitionID, now, new(nextSync(source, downloads, now)), missingSince)
 		})
+	}
+	if err == nil && failure == nil {
+		merge.result.Announcements, err = s.saveAnnouncements(ctx, source, sealed, announcements)
 	}
 	if errors.Is(err, store.ErrNotFound) {
 		return nil, ErrCTFdSourceNotFound

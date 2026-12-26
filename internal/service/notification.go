@@ -124,7 +124,7 @@ func replaceKey(event model.Event) string {
 }
 
 // topic is what a user gets one notification about: a challenge or an announcement.
-// The subject is empty for all the challenges that a sync added.
+// The subject is empty for all the challenges that a sync added, and the type of the event for its announcements.
 type topic struct{ userID, subject string }
 
 func eventsToNotify(tx *store.Tx) (map[topic]model.Event, error) {
@@ -134,6 +134,9 @@ func eventsToNotify(tx *store.Tx) (map[topic]model.Event, error) {
 	}
 	chosen := map[topic]model.Event{}
 	for _, event := range tx.AddedEvents() {
+		if event.Silent {
+			continue
+		}
 		recipients, err := recipientsOf(tx, event, participants)
 		if err != nil {
 			return nil, err
@@ -155,6 +158,8 @@ func subjectOf(event model.Event) string {
 	switch {
 	case event.Type == model.EventAnnouncementAdded:
 		return event.Data["announcement"].(string)
+	case event.Type == model.EventAnnouncementsImported:
+		return string(event.Type)
 	case event.ChallengeID != nil:
 		return *event.ChallengeID
 	}
@@ -177,7 +182,7 @@ func participantsToNotify(tx *store.Tx) (map[string][]string, error) {
 
 func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]string) ([]string, error) {
 	switch event.Type {
-	case model.EventChallengesImported, model.EventAnnouncementAdded:
+	case model.EventChallengesImported, model.EventAnnouncementsImported, model.EventAnnouncementAdded:
 		return tx.MemberIDs(event.TeamID)
 	case model.EventFlagJudged:
 		flag, err := tx.Flag(event.Data["flag"].(string))

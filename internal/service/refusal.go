@@ -94,6 +94,7 @@ var refusals = []struct {
 	{ErrInvalidAnnouncement, Invalid, "invalid_announcement"},
 	{ErrInvalidAnnouncementTitle, Invalid, "invalid_announcement_title"},
 	{ErrAnnouncementLimitReached, Conflict, "announcement_limit_reached"},
+	{ErrAnnouncementManagedByCTFd, Conflict, "announcement_managed_by_platform"},
 	{ErrChallengeNotFound, Invalid, "challenge_not_found"},
 	{ErrFindingNotFound, Invalid, "finding_not_found"},
 	{ErrAPITokenLimitReached, Conflict, "token_limit_reached"},

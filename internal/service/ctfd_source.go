@@ -106,7 +106,7 @@ func (s *Service) CTFdOverview(
 }
 
 // SetCTFdSource reads the account from CTFd first, and stores nothing unless CTFd accepts the credential.
-// The challenges that came from another address become challenges of the team.
+// The challenges and announcements that came from another address become those of the team.
 func (s *Service) SetCTFdSource(
 	ctx context.Context, actor Actor, competitionID string, input model.CTFdSourceInput,
 ) (source model.PlatformConnection, err error) {
@@ -168,9 +168,12 @@ func (s *Service) saveCTFdSource(
 			return err
 		}
 		if change == "replaced" && !sameCTFd(current.URL, source.URL) {
-			if err := unlinkChallenges(tx, actor, competition, current.URL); err != nil {
+			if err := releaseFromCTFd(tx, actor, competition, current.URL); err != nil {
 				return err
 			}
+		}
+		if change == "replaced" && sameCTFd(current.URL, source.URL) {
+			source.AnnouncementsReadAt = current.AnnouncementsReadAt
 		}
 		// Another account can be of another team.
 		if change == "replaced" && current.Account != source.Account {
@@ -179,6 +182,9 @@ func (s *Service) saveCTFdSource(
 			}
 		}
 		if err := tx.ReplaceCTFdSource(source, s.key.Seal(credential, credentialOwner(source))); err != nil {
+			return err
+		}
+		if err := tx.ReclaimAnnouncements(source.CompetitionID, source.URL); err != nil {
 			return err
 		}
 		err = recordCTFdSource(tx, actor, competition, model.EventData{
@@ -194,7 +200,7 @@ func (s *Service) saveCTFdSource(
 	return saved, err
 }
 
-// DeleteCTFdSource keeps the challenges that CTFd managed, as challenges of the team.
+// DeleteCTFdSource keeps the challenges and announcements that CTFd managed, as those of the team.
 func (s *Service) DeleteCTFdSource(ctx context.Context, actor Actor, competitionID string) error {
 	return s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		competition, err := authorizeCompetition(tx, actor, manageCTFd, competitionID)
@@ -205,7 +211,7 @@ func (s *Service) DeleteCTFdSource(ctx context.Context, actor Actor, competition
 		if err != nil {
 			return err
 		}
-		if err := unlinkChallenges(tx, actor, competition, source.URL); err != nil {
+		if err := releaseFromCTFd(tx, actor, competition, source.URL); err != nil {
 			return err
 		}
 		if err := tx.DeleteCTFdSource(competitionID); err != nil {
@@ -215,9 +221,9 @@ func (s *Service) DeleteCTFdSource(ctx context.Context, actor Actor, competition
 	})
 }
 
-// unlinkChallenges hands the challenges that CTFd managed to the team. A locked one without content
+// releaseFromCTFd hands the challenges and announcements that CTFd managed to the team. A locked challenge without content
 // that no user has changed would come back as a second "???".
-func unlinkChallenges(tx *store.Tx, actor Actor, competition model.Competition, from string) error {
+func releaseFromCTFd(tx *store.Tx, actor Actor, competition model.Competition, from string) error {
 	challenges, err := tx.ChallengesWithoutFindings(competition.ID)
 	if err != nil {
 		return err
@@ -246,6 +252,9 @@ func unlinkChallenges(tx *store.Tx, actor Actor, competition model.Competition, 
 		return err
 	}
 	if err := tx.DeleteCTFdAccountMembers(competition.ID); err != nil {
+		return err
+	}
+	if err := tx.ReleaseAnnouncements(competition.ID); err != nil {
 		return err
 	}
 	return tx.UnlinkCTFdChallenges(competition.ID, from)
