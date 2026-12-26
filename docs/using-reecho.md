@@ -47,7 +47,7 @@ An open page of another member shows a change after it is loaded again.
 
 ## Finding map
 
-The challenge is at the top, and each finding is below what it is based on.
+The challenge is at the top, and each finding or flag is below what it is based on.
 The map opens whole if that takes it no smaller than 90%, or else at full size on the flag to check, the newest unverified finding, or the newest finding.
 Drag the finding map with a mouse or one finger to move it, or turn the wheel.
 Pinch with two fingers, or turn the wheel with Ctrl or ⌘ held, to zoom.

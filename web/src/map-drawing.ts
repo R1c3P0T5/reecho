@@ -39,9 +39,6 @@ export function placeMap(
   nodes: MapNode[],
   claims: Map<number, Claim[]>
 ): Layout {
-  const flags = new Set(
-    nodes.filter(({ kind }) => kind === "flags").map(({ id }) => id)
-  )
   const items = nodes.map((node) => ({
     id: node.id,
     premises: node.premises,
@@ -50,5 +47,5 @@ export function placeMap(
       node.kind === "finding" && claims.has(node.finding.number)
     ),
   }))
-  return layoutMap(items, flags, nodeWidth)
+  return layoutMap(items, nodeWidth)
 }
