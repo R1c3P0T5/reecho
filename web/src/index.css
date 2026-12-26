@@ -195,6 +195,52 @@
   color-scheme: dark;
 }
 
+/*
+ * The fill of what floats above the page, solid unless the browser can blur what is behind it.
+ * Not under `not (prefers-reduced-transparency: reduce)`, which is false where the query is unknown.
+ */
+@utility floating-* {
+  --floating-color: --value(--color-*);
+  background-color: var(--floating-color);
+
+  @supports (backdrop-filter: blur(1px)) or
+    (-webkit-backdrop-filter: blur(1px)) {
+    background-color: color-mix(
+      in srgb,
+      var(--floating-color) 82%,
+      transparent
+    );
+    backdrop-filter: blur(16px);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--floating-color);
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * The popups of the shadcn components. Unlayered, to win over their bg-popover. --popover stays
+ * solid for the parts inside a popup that content scrolls under.
+ */
+:is(
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="select-content"],
+  [data-slot="combobox-content"],
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="sheet-content"]
+) {
+  @apply floating-popover;
+}
+
+/* The menu of a phone. */
+[data-slot="sheet-content"][data-sidebar] {
+  @apply floating-sidebar;
+}
+
 /* Deep enough against the background, light enough under the title. */
 @utility bg-elapsed-category {
   background-color: light-dark(

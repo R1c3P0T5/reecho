@@ -22,7 +22,7 @@ function SlowNotice() {
   return (
     <div role="status">
       {isSlow && (
-        <p className="mx-auto flex w-fit items-center gap-2 rounded-md border border-input bg-popover px-3 py-2 shadow-xl">
+        <p className="mx-auto flex w-fit items-center gap-2 rounded-md border floating-popover border-input px-3 py-2 shadow-xl">
           <Spinner aria-hidden="true" />
           {text.loading}
         </p>

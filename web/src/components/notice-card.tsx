@@ -28,7 +28,7 @@ export function NoticeCard({
     <div
       ref={card}
       role={role}
-      className="flex items-start gap-2 rounded-md border border-input bg-popover p-3 shadow-xl"
+      className="flex items-start gap-2 rounded-md border floating-popover border-input p-3 shadow-xl"
     >
       <div className="wrap-anywhere min-w-0 flex-1">{children}</div>
       <Button
