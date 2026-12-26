@@ -8,7 +8,7 @@ type Props = { connection: string; files: string[] }
 export function MapChallenge({ connection, files }: Props) {
   const text = useText()
   return (
-    <div className="flex size-full flex-col justify-center overflow-hidden rounded-md border border-input bg-card px-2">
+    <div className="flex size-full flex-col justify-center overflow-hidden rounded-md border border-line bg-card px-2">
       <p className="truncate font-medium supporting-text leading-5">
         {text.findingMap.challenge}
       </p>

@@ -20,7 +20,7 @@ export function MapFlags({ status, flags }: Props) {
       state={state}
       draggable={false}
       aria-label={text.findingMap.flags(count, text.flagStatuses[status])}
-      className="flex size-full flex-col gap-1 overflow-hidden rounded-md border border-input bg-background px-2 py-1.5 text-xs outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex size-full flex-col gap-1 overflow-hidden rounded-md border border-line bg-background px-2 py-1.5 text-xs outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring"
     >
       <FlagStatusLabel status={status} />
       {count > 1 && <span className="tabular-nums">×{count}</span>}

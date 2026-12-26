@@ -43,7 +43,7 @@ export function MapFinding(details: MapFindingDetails) {
       draggable={false}
       aria-label={name}
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-md border border-input bg-background px-2 py-1.5 outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "flex size-full flex-col overflow-hidden rounded-md border border-line bg-background px-2 py-1.5 outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
         isClosed && "border-dashed text-muted-foreground"
       )}
     >

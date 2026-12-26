@@ -51,7 +51,7 @@ export const BoardCard = memo(function BoardCard({
               }
               // The browser would drag the address.
               draggable={false}
-              className="select-none text-left outline-none [-webkit-touch-callout:none] after:absolute after:inset-0 after:rounded-md hover:after:border hover:after:border-input focus-visible:after:border-2 focus-visible:after:border-ring"
+              className="select-none text-left outline-none [-webkit-touch-callout:none] after:absolute after:inset-0 after:rounded-md hover:after:border hover:after:border-line focus-visible:after:border-2 focus-visible:after:border-ring"
               onPointerDown={(event) => handle.onPress(event, challenge)}
               onKeyDown={(event) => handle.onKey(event, challenge)}
               onBlur={() => handle.onBlur(challenge)}

@@ -4,7 +4,7 @@ import type { Finding, FindingStatus } from "@/api"
 
 /** Opaque, so that lines behind it do not show. */
 export const findingBadgeColor: Record<FindingStatus, string> = {
-  open: "border border-input bg-background text-foreground",
+  open: "border border-line bg-background text-foreground",
   confirmed:
     "bg-[color-mix(in_oklab,var(--solved)_18%,var(--background))] text-solved",
   closed: "bg-secondary text-muted-foreground",

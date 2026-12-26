@@ -25,7 +25,7 @@ export function EditConflict<Field extends string>({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex min-w-0 flex-col gap-3 rounded-md border border-input p-3"
+      className="flex min-w-0 flex-col gap-3 rounded-md border border-line p-3"
     >
       <div>
         <h3

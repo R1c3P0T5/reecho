@@ -30,7 +30,7 @@ export function RunningCompetition({ competition, teamName, children }: Props) {
         {/* Covers the whole card. */}
         <Link
           to={competitionPath(competition)}
-          className="outline-none after:absolute after:-inset-px after:rounded-md hover:after:border hover:after:border-input focus-visible:after:border-2 focus-visible:after:border-ring"
+          className="outline-none after:absolute after:-inset-px after:rounded-md hover:after:border hover:after:border-line focus-visible:after:border-2 focus-visible:after:border-ring"
         >
           <UntrustedText>{competition.name}</UntrustedText>
         </Link>
