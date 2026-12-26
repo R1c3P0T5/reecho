@@ -19,10 +19,9 @@ export function NotificationFilters({ shown, onShow }: Props) {
         label={text.filter}
         value={shown ?? "all"}
         choices={choices}
-        labelOf={(choice) =>
-          choice === "unread" && unread > 0
-            ? `${text.filters.unread} ${unread}`
-            : text.filters[choice]
+        labelOf={(choice) => text.filters[choice]}
+        countOf={(choice) =>
+          choice === "unread" && unread > 0 ? unread : undefined
         }
         onChange={(choice) => onShow(choice === "all" ? undefined : choice)}
       />
