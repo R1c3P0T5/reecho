@@ -12,6 +12,7 @@ import {
   type CompetitionInformation,
   maxDescriptionBytes,
 } from "@/api"
+import { AddressInput } from "@/components/address-input"
 import {
   type BasicValues,
   basicFieldOfCode,
@@ -236,15 +237,4 @@ function FieldSection({ title, children }: FieldSectionProps) {
 
 const NumberInput = (props: ComponentProps<typeof Input>) => (
   <Input autoComplete="off" className="tabular-nums" {...props} />
-)
-
-const AddressInput = (props: ComponentProps<typeof Input>) => (
-  <Input
-    placeholder="https://"
-    inputMode="url"
-    autoComplete="off"
-    autoCapitalize="none"
-    spellCheck={false}
-    {...props}
-  />
 )
