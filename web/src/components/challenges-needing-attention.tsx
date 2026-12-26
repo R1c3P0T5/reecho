@@ -22,7 +22,8 @@ export function ChallengesNeedingAttention({
       detail={waiting.length > 0 && waiting.length}
     >
       {waiting.length > 0 ? (
-        <ul className="divide-y border-y">
+        // A row without a button keeps its time under the other times.
+        <ul className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-4 divide-y border-y">
           {shown.map(({ challenge, since }, at) => (
             <ChallengeNeedingAttention
               key={challenge.id}
