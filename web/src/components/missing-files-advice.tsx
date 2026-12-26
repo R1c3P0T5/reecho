@@ -51,7 +51,7 @@ export function MissingFilesAdvice({
             {text.sync.before}
             <Link
               to={competitionPath(competition, "connection")}
-              className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-link"
             >
               {text.sync.link}
             </Link>

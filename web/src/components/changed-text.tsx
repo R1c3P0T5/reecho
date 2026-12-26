@@ -51,7 +51,8 @@ function Part({ part }: { part: TextPart }) {
       )
     case "added":
       return (
-        <ins className="bg-foreground/12 underline underline-offset-3">
+        // Forced colors drop the fill.
+        <ins className="bg-foreground/12 no-underline forced-colors:underline">
           <span className="sr-only select-none">{text.addedText} </span>
           {withLineBreaks(part.text)}
         </ins>

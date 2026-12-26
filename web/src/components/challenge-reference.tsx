@@ -16,10 +16,7 @@ export function ChallengeReference({ id, children }: Props) {
   if (!challenge) return children
   return (
     <>
-      <ChallengeLink
-        challenge={challenge}
-        className="underline decoration-muted-foreground underline-offset-3 hover:decoration-current"
-      />{" "}
+      <ChallengeLink challenge={challenge} className="inline-link" />{" "}
       <span className="*:align-bottom">
         <StateLabel state={challenge.state} />
       </span>

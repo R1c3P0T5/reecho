@@ -18,7 +18,7 @@ export function IncompleteSolvesLink({
     <Link
       to={{ search: "" }}
       state={{ group: writeupGroupOf(first) }}
-      className="supporting-text flex min-h-10 items-center self-start rounded-sm text-muted-foreground tabular-nums underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:min-h-8"
+      className="supporting-text flex min-h-10 items-center self-start standalone-link font-medium tabular-nums md:min-h-8"
     >
       {text.incompleteSolves(incomplete.length)}
     </Link>

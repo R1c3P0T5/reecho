@@ -1,6 +1,5 @@
-import { Link } from "react-router"
-
 import type { Membership } from "@/api"
+import { NameLink } from "@/components/name-link"
 import { PageHeading } from "@/components/page-heading"
 import { UntrustedText } from "@/components/untrusted-text"
 import { teamPath } from "@/team-handle"
@@ -18,12 +17,12 @@ export function TeamPageHeading({ title, team, id }: Props) {
     <div className="flex flex-col gap-1">
       <PageHeading id={id}>{title}</PageHeading>
       <p className="wrap-anywhere text-pretty text-muted-foreground">
-        <Link
+        <NameLink
           to={teamPath(team.handle)}
-          className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="font-medium text-foreground"
         >
           <UntrustedText>{team.name}</UntrustedText>
-        </Link>
+        </NameLink>
       </p>
     </div>
   )

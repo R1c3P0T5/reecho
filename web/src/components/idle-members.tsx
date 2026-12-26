@@ -27,7 +27,10 @@ export function IdleMembers({ handle, members }: Props) {
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts keep their order
           <Fragment key={index}>
             {member ? (
-              <NameLink to={teamMemberPath(handle, member.name)}>
+              <NameLink
+                className="font-medium text-foreground"
+                to={teamMemberPath(handle, member.name)}
+              >
                 <UntrustedText>{member.name}</UntrustedText>
               </NameLink>
             ) : (

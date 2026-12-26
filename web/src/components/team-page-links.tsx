@@ -13,7 +13,7 @@ export function TeamPageLinks({ teams }: { teams: Membership[] }) {
       <ul className="contents">
         {teams.map((team) => (
           <li key={team.id} className="wrap-anywhere">
-            <NameLink to={teamPath(team.handle)} className="underline">
+            <NameLink to={teamPath(team.handle)} className="font-medium">
               <UntrustedText>{team.name}</UntrustedText>
             </NameLink>
           </li>

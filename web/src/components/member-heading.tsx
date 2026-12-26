@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
-import { Link } from "react-router"
 
 import type { Member, Membership } from "@/api"
 import { MemberAvatar } from "@/components/member-avatar"
+import { NameLink } from "@/components/name-link"
 import { PageHeading } from "@/components/page-heading"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
@@ -35,12 +35,12 @@ export function MemberHeading({ team, member, nameAction, children }: Props) {
         </div>
         <p className="wrap-anywhere flex flex-wrap gap-x-3 text-muted-foreground">
           <span>{text.roles[member.role]}</span>
-          <Link
+          <NameLink
             to={teamPath(team.handle)}
-            className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="font-medium text-foreground"
           >
             <UntrustedText>{team.name}</UntrustedText>
-          </Link>
+          </NameLink>
         </p>
       </div>
       {children && (

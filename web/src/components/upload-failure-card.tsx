@@ -1,6 +1,5 @@
-import { Link } from "react-router"
-
 import { FileName } from "@/components/file-name"
+import { NameLink } from "@/components/name-link"
 import { NoticeCard, type NoticeProps } from "@/components/notice-card"
 import { UntrustedText } from "@/components/untrusted-text"
 import { describeUploadFailure } from "@/i18n/describe-upload-failure"
@@ -32,12 +31,12 @@ export function UploadFailureCard({ uploads, ...notice }: Props) {
               <FileName>{file.name}</FileName>
             </p>
             <p>
-              <Link
+              <NameLink
                 to={`/challenges/${challenge.id}`}
-                className="underline underline-offset-4"
+                className="font-medium"
               >
                 <UntrustedText>{challenge.name}</UntrustedText>
-              </Link>
+              </NameLink>
             </p>
             {failure && <p>{describeUploadFailure(failure, text)}</p>}
           </li>
