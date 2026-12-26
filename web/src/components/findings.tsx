@@ -63,14 +63,15 @@ export function Findings({ findings, viewChoice, newFinding }: Props) {
       <h2 id={findingsHeadingId} tabIndex={-1} className="sr-only">
         {text.findings}
       </h2>
-      <FindingViewHeader viewChoice={viewChoice} newFinding={newFinding}>
+      <FindingViewHeader viewChoice={viewChoice} newFinding={newFinding} />
+      <div className="flex min-w-0 flex-col gap-3">
         {findings.length > 0 && <FindingFilter findings={findings} />}
-      </FindingViewHeader>
-      {shown.length > 0 ? (
-        <FindingList shown={shown} findings={findings} selected={selected} />
-      ) : (
-        <p className="text-muted-foreground">{describeEmpty()}</p>
-      )}
+        {shown.length > 0 ? (
+          <FindingList shown={shown} findings={findings} selected={selected} />
+        ) : (
+          <p className="text-muted-foreground">{describeEmpty()}</p>
+        )}
+      </div>
     </section>
   )
 }
