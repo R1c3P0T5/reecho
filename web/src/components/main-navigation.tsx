@@ -32,7 +32,6 @@ export function MainNavigation({ teams, competitions, onNewTeam }: Props) {
             />
           </li>
         </ul>
-        <SidebarCompetitions competitions={competitions} teams={teams} />
         <SidebarSection title={text.teams}>
           {teams.map((team) => (
             <li key={team.id}>
@@ -47,6 +46,7 @@ export function MainNavigation({ teams, competitions, onNewTeam }: Props) {
             />
           </li>
         </SidebarSection>
+        <SidebarCompetitions competitions={competitions} teams={teams} />
       </div>
       <ul className="mt-auto shrink-0">
         <li>
