@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { Link, useLocation } from "react-router"
 
 import type { FullChallenge } from "@/api"
@@ -36,16 +37,24 @@ export function ChallengeTabs({ challenge, control }: Props) {
     discussion: comments.length,
     findings: notClosed(findings).length,
   }
-  const notes: Partial<Record<ChallengeTab, string | false>> = {
+  const notes: Partial<Record<ChallengeTab, ReactNode>> = {
     discussion: fresh > 0 && text.newComments(fresh),
-    findings: toReview > 0 && text.toReview(toReview),
+    // A phone has no room for the words.
+    findings: toReview > 0 && (
+      <>
+        <span aria-hidden="true" className="sm:hidden">
+          {toReview}
+        </span>
+        <span className="max-sm:sr-only">{text.toReview(toReview)}</span>
+      </>
+    ),
   }
 
   return (
     <Tabs value={current} className="min-w-0 gap-4">
       <TabsList
         variant="line"
-        className="w-full justify-start overflow-x-auto rounded-none border-b p-0 group-data-horizontal/tabs:h-auto"
+        className="w-full justify-start overflow-x-auto rounded-none border-b p-0 group-data-horizontal/tabs:h-auto max-sm:gap-0"
       >
         {tabs.map((tab) => (
           <TabsTrigger
@@ -53,7 +62,7 @@ export function ChallengeTabs({ challenge, control }: Props) {
             value={tab}
             nativeButton={false}
             render={<Link to={{ search: searchFor(tab) }} state={state} />}
-            className="h-9 flex-none rounded-sm px-2 group-data-horizontal/tabs:after:bottom-0 focus-visible:ring-inset"
+            className="h-9 flex-none rounded-sm px-2 max-sm:h-10 max-sm:px-1.5 group-data-horizontal/tabs:after:bottom-0 focus-visible:ring-inset"
           >
             {labels[tab]}
             {!!counts[tab] && (
