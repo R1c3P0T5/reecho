@@ -205,6 +205,8 @@ export type TeamEvent = {
     from?: Role | null
     to?: Role | null
     change?: string
+    /** How many a sync added. */
+    count?: number
     /** The software of a connected platform. */
     kind?: "ctfd"
     /** The name of a CTFd account. */
@@ -711,7 +713,7 @@ export type ChallengeEvent = {
       data: {
         announcement: string
         headline: string
-        change: "text" | "linked" | "unlinked"
+        change: "text" | "linked" | "unlinked" | "withdrawn" | "restored"
       }
     }
   | { type: "flag_judged"; data: Change<FlagStatus> & { flag: string } }
@@ -756,7 +758,7 @@ export type UserNotification = {
         seq: number
         actor: EventActor
         at: string
-        type: "challenges_imported"
+        type: "challenges_imported" | "announcements_imported"
         data: { count: number }
       }
 }

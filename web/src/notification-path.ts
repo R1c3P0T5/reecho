@@ -14,6 +14,9 @@ export function notificationPath({
     const hash = itemId("announcement", event.data.announcement)
     return `/competitions/${competition.id}/announcements#${hash}`
   }
+  if (event.type === "announcements_imported" && competition) {
+    return `/competitions/${competition.id}/announcements`
+  }
   if (!challenge) {
     return competition ? `/competitions/${competition.id}` : undefined
   }

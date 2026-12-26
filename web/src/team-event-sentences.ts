@@ -80,8 +80,22 @@ export function describeTeamEvent(
     case "announcement_edited":
     case "announcement_deleted":
       return {
-        sentences: [announcementChanges[type]],
+        sentences: [
+          platformAnnouncementChanges[data.change ?? ""] ??
+            announcementChanges[type],
+        ],
         names: { ...names, competition: competitions.get(competition ?? "") },
+      }
+    case "announcements_imported":
+      return {
+        sentences: [
+          data.count === 1 ? "announcementAdded" : "announcementsImported",
+        ],
+        names: {
+          ...names,
+          competition: competitions.get(competition ?? ""),
+          count: String(data.count),
+        },
       }
     case "platform_connection_changed":
       return {
@@ -126,6 +140,11 @@ const announcementChanges = {
   announcement_edited: "announcementEdited",
   announcement_deleted: "announcementDeleted",
 } as const
+
+const platformAnnouncementChanges: Record<string, Sentence | undefined> = {
+  withdrawn: "announcementWithdrawn",
+  restored: "announcementRestored",
+}
 
 const ctfdSourceChanges: Record<string, Sentence | undefined> = {
   set: "ctfdConnected",
