@@ -22,7 +22,18 @@ type setMemberRoleInput struct {
 	}
 }
 
+type memberHistoryOutput struct {
+	Body model.MemberHistory
+}
+
 func (v v1) registerMembers(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "get-member-history",
+		Method:      http.MethodGet,
+		Path:        "/teams/{team}/members/{user}/history",
+		Summary:     "Get what a member solved and writes up, by competition",
+		Errors:      teamErrors,
+	}, v.memberHistory)
 	huma.Register(api, huma.Operation{
 		OperationID: "set-member-role",
 		Method:      http.MethodPatch,
@@ -49,4 +60,12 @@ func (v v1) setMemberRole(ctx context.Context, input *setMemberRoleInput) (*team
 
 func (v v1) removeMember(ctx context.Context, input *memberInput) (*struct{}, error) {
 	return nil, v.service.RemoveMember(ctx, actorFrom(ctx), input.TeamID, input.UserID)
+}
+
+func (v v1) memberHistory(ctx context.Context, input *memberInput) (*memberHistoryOutput, error) {
+	history, err := v.service.MemberHistory(ctx, actorFrom(ctx), input.TeamID, input.UserID)
+	if err != nil {
+		return nil, err
+	}
+	return &memberHistoryOutput{Body: history}, nil
 }
