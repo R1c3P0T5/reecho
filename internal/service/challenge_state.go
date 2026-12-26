@@ -108,7 +108,18 @@ func releaseForMove(tx *store.Tx, actor Actor, challenge model.Challenge) error 
 }
 
 // changeState replaces the state note, and ends the claims on a challenge that becomes solved or closed.
+// The event names the members that a new note mentions.
 func changeState(tx *store.Tx, actor Actor, challenge model.Challenge, to model.ChallengeState, note string) error {
+	data := model.EventData{"from": challenge.State, "to": to, "note": note}
+	if note != challenge.StateNote {
+		mentioned, err := mentionedMembers(tx, challenge.TeamID, mentionedNames(note))
+		if err != nil {
+			return err
+		}
+		if len(mentioned) > 0 {
+			data["mentioned"] = mentioned
+		}
+	}
 	since := challenge.StateSince
 	if to != challenge.State {
 		since = tx.Now()
@@ -125,6 +136,5 @@ func changeState(tx *store.Tx, actor Actor, challenge model.Challenge, to model.
 			return err
 		}
 	}
-	return recordChallenge(tx, actor, challenge, model.EventChallengeMoved,
-		model.EventData{"from": challenge.State, "to": to, "note": note})
+	return recordChallenge(tx, actor, challenge, model.EventChallengeMoved, data)
 }

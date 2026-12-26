@@ -55,12 +55,16 @@ const noteOfEvent = `nullif(CASE e.type
 		ORDER BY version DESC LIMIT 1)
 	END, '')`
 
+// isMentionInNote is a state change whose note names the user of the notification.
+const isMentionInNote = `(e.type = 'challenge_moved'
+	AND EXISTS (SELECT 1 FROM json_each(e.data, '$.mentioned') WHERE value = n.user_id))`
+
 var notificationConditions = map[model.NotificationFilter]string{
 	model.FilterUnread:   "AND n.read_at IS NULL ",
-	model.FilterMentions: "AND e.type = 'commented' ",
+	model.FilterMentions: "AND (e.type = 'commented' OR " + isMentionInNote + ") ",
 }
 
-// NotificationsBefore returns the whole comment of a mention as its excerpt.
+// NotificationsBefore returns the whole comment or state note of a mention as its excerpt, and no note for it.
 func (t *Tx) NotificationsBefore(
 	userID string, filter model.NotificationFilter, number int64, limit int,
 ) ([]model.Notification, error) {
@@ -68,7 +72,8 @@ func (t *Tx) NotificationsBefore(
 			t.id, t.handle, t.name, c.id, c.handle, c.name, h.id IS NULL,
 			coalesce(h.name, (SELECT data ->> 'name' FROM events
 				WHERE challenge_id = e.challenge_id AND type = 'challenge_deleted' ORDER BY seq DESC LIMIT 1), ''),
-			k.text, `+noteOfEvent+fromEvents+`
+			CASE WHEN `+isMentionInNote+` THEN e.data ->> 'note' ELSE k.text END,
+			CASE WHEN NOT `+isMentionInNote+` THEN `+noteOfEvent+` END`+fromEvents+`
 		JOIN notifications n ON n.team_id = e.team_id AND n.seq = e.seq
 		JOIN teams t ON t.id = e.team_id
 		LEFT JOIN competitions c ON c.id = e.competition_id

@@ -89,6 +89,59 @@ func TestMentionNotifiesMember(t *testing.T) {
 	}
 }
 
+func TestMentionInStateNote(t *testing.T) {
+	t.Parallel()
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	bystander := addMember(t, s, captain, teamID, "bystander")
+	outsider := addUser(t, s, "outsider")
+	addTeamWithHandle(t, s, outsider, "others")
+	challenge := createChallenge(t, s, captain, teamID)
+	// Taking part, the member is told of the state changes too.
+	claimWork(t, s, member, challenge.ID, "Leak")
+	move := func(from, to model.ChallengeState, note string) {
+		t.Helper()
+		if _, err := s.MoveChallenge(t.Context(), captain, challenge.ID, from, to, note); err != nil {
+			t.Fatal(err)
+		}
+	}
+	move(model.StateDoing, model.StateStuck, "@member @outsider @captain the libc")
+	move(model.StateStuck, model.StateReview, "@member @bystander and you")
+	if got := unreadTypes(t, s, bystander); !slices.Equal(got, []model.EventType{model.EventChallengeMoved}) {
+		t.Errorf("a member who takes no part is told of %q, want the mention", got)
+	}
+	// The note stays, so the state change is all there is to tell.
+	move(model.StateReview, model.StateStuck, "@member @bystander and you")
+	move(model.StateStuck, model.StateReview, "Still the libc")
+
+	page := notificationsOf(t, s, member)
+	var excerpts []string
+	for _, notification := range page.Notifications {
+		if excerpt := notification.Excerpt; excerpt != nil {
+			excerpts = append(excerpts, *excerpt)
+			if notification.Note != nil {
+				t.Errorf("the mention has the note %q beside its excerpt", *notification.Note)
+			}
+		}
+	}
+	// Both mentions, and the latest of the two changes after them.
+	want := []string{"@member @bystander and you", "@member @outsider @captain the libc"}
+	if len(page.Notifications) != 3 || !slices.Equal(excerpts, want) {
+		t.Errorf("the member has %d notifications with the excerpts %q", len(page.Notifications), excerpts)
+	}
+	mentions, err := s.Notifications(t.Context(), member, model.FilterMentions, 0, 10)
+	if err != nil || len(mentions.Notifications) != 2 {
+		t.Errorf("the mentions of the member are %+v, %v", mentions.Notifications, err)
+	}
+	for name, actor := range map[string]Actor{"outsider": outsider, "author": captain} {
+		if got := unreadTypes(t, s, actor); got != nil {
+			t.Errorf("the %s is told of %q", name, got)
+		}
+	}
+}
+
 func TestMentionsOfCommentAreBounded(t *testing.T) {
 	t.Parallel()
 	s := openEmptyService(t)
@@ -96,16 +149,16 @@ func TestMentionsOfCommentAreBounded(t *testing.T) {
 	teamID := addTeam(t, s, captain)
 	challenge := createChallenge(t, s, captain, teamID)
 	text := "@captain"
-	for number := range maxMentionsOfComment {
+	for number := range maxMentions {
 		name := "member-" + strings.Repeat("i", number+1)
 		addMember(t, s, captain, teamID, name)
 		text += " @" + name
 	}
 	if _, err := s.AddComment(t.Context(), captain, challenge.ID, nil, text); !errors.Is(err, ErrTooManyMentions) {
-		t.Errorf("a comment with %d mentions got %v", maxMentionsOfComment+1, err)
+		t.Errorf("a comment with %d mentions got %v", maxMentions+1, err)
 	}
 	if _, err := s.AddComment(t.Context(), captain, challenge.ID, nil, strings.TrimPrefix(text, "@captain")); err != nil {
-		t.Errorf("a comment with %d mentions got %v", maxMentionsOfComment, err)
+		t.Errorf("a comment with %d mentions got %v", maxMentions, err)
 	}
 }
 
