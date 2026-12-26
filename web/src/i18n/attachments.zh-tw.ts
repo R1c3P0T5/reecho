@@ -77,7 +77,7 @@ export const attachmentsZhTW: typeof attachmentsEn = {
     purge: "立即永久刪除",
     purging: "刪除中…",
     purgeTitle: "永久刪除這個檔案？",
-    purgeConsequence: "所有版本都會從團隊中移除，無法復原。",
+    purgeConsequence: "全團隊的所有版本都會永久刪除，無法復原。",
   },
   downloadNamed: (name, version) => `下載 ${name} 第 ${version} 版`,
   versions: (count) => `${count} 個版本`,

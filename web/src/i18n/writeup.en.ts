@@ -23,7 +23,7 @@ export const writeupEn = {
     challenge_unsolved: "The challenge is not solved any more.",
   },
   pasteHint: (keys: string) =>
-    `Press ${keys} to paste a screenshot, or drop files. Drop a .md with its pictures to import it.`,
+    `Press ${keys} to paste a screenshot, or drop files. Drop a .md with its images to import it.`,
   dropNow: "Drop to upload or import.",
   import: {
     hasText: "The writeup already has text",

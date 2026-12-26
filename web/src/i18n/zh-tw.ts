@@ -231,7 +231,7 @@ export const zhTW: Text = {
       invitedBy: "邀請者",
       created: "建立",
       lastLogin: "上次登入",
-      actions: "動作",
+      actions: "操作",
     },
     neverLoggedIn: "從未登入",
     yourPassword: "你的密碼",
@@ -296,7 +296,7 @@ export const zhTW: Text = {
   systemLog: {
     title: "系統紀錄",
     detail:
-      "這台伺服器上的帳號紀錄，以及團隊的刪除、還原與永久移除。帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。團隊內的變更在該團隊的動態，程式錯誤在「狀態」頁。",
+      "這台伺服器上的帳號紀錄，以及團隊的刪除、還原與永久刪除。帳號以現在的名稱顯示。來源位址會在 180 天後清除；在伺服器上以指令執行的操作沒有位址。團隊內的變更在該團隊的動態，程式錯誤在「狀態」頁。",
     filter: "顯示",
     filters: {
       all: "全部",
@@ -333,7 +333,7 @@ export const zhTW: Text = {
       teamRestored:
         "{actor} 還原了團隊 {team}（網址名稱 {handle}）。成員 {members} 人，比賽 {competitions} 場。",
       teamPurged:
-        "已刪除的團隊 {team}（網址名稱 {handle}）已永久移除。成員 {members} 人，比賽 {competitions} 場。",
+        "已刪除的團隊 {team}（網址名稱 {handle}）已永久刪除。成員 {members} 人，比賽 {competitions} 場。",
       unknownAbout: "無法辨識的紀錄，與 {subject} 有關",
       unknown: "無法辨識的紀錄",
       nowNamed: "，現在的名稱是 {subject}",
@@ -580,7 +580,7 @@ export const zhTW: Text = {
       "所有成員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊。",
     pending: "刪除團隊中",
     consequence: (competitions: number, members: number) =>
-      `比賽 ${competitions} 場，成員 ${members} 人。所有成員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊，期限過後，題目、writeup、flag 和附件會一併永久移除。`,
+      `比賽 ${competitions} 場，成員 ${members} 人。所有成員和他們的 API token 會立即無法存取。隊長可以在 30 天內從首頁還原團隊，期限過後，題目、writeup、flag 和檔案會一併永久刪除。`,
     typeName: "輸入團隊名稱以確認",
   },
   deletedTeams: {
@@ -592,7 +592,7 @@ export const zhTW: Text = {
   },
   deletedItem: {
     deletedBy: "刪除者：{actor}",
-    purgedAt: "永久移除時間",
+    purgedAt: "永久刪除時間",
     restore: "還原",
     restoring: "還原中",
   },
@@ -661,7 +661,7 @@ export const zhTW: Text = {
       competitionRenamed: "{actor} 把比賽名稱從 {from} 改為 {to}",
       competitionDeleted: "{actor} 刪除了比賽 {competition}",
       competitionRestored: "{actor} 還原了比賽 {competition}",
-      competitionPurged: "{actor} 先前刪除的比賽 {competition} 已永久移除",
+      competitionPurged: "{actor} 先前刪除的比賽 {competition} 已永久刪除",
       announcementAdded: "{actor} 在 {competition} 新增了公告",
       announcementEdited: "{actor} 修改了 {competition} 的公告",
       announcementDeleted: "{actor} 刪除了 {competition} 的公告",
@@ -1181,7 +1181,7 @@ export const zhTW: Text = {
   claimTimeEffect:
     "超過這段時間沒有更新，就視為停止解題；進行中的題目沒有人解題時回到待處理。可填 15 到 1440。",
   workNoteHint: "全隊都看得到，請不要填入 flag。",
-  addWorkResult: "補上結果",
+  addWorkResult: "新增結果",
   workResult: "結果",
   workResultMissing: "請輸入結果。",
   collapseColumn: (state) => `收合「${state}」`,
@@ -1285,7 +1285,7 @@ export const zhTW: Text = {
     wholeTime: "全部",
     runningClaim: (start, left) => `${start} 開始，剩餘 ${left}`,
     endedClaim: (start, length) => `${start} 開始，共 ${length}`,
-    workDetails: "解題詳情",
+    workDetails: "解題詳細資料",
     openChallenge: "開啟題目",
     client: (client) => `用戶端「${client}」`,
     clientsOf: (owner, count) => `${owner} 的 ${count} 個用戶端`,
