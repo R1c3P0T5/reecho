@@ -11,7 +11,7 @@ export function PageNotFound() {
       <div className="page-main">
         <p>
           {text.pageNotFound.detail}{" "}
-          <Link to="/" className="underline underline-offset-4">
+          <Link to="/" className="inline-link">
             {text.toHome}
           </Link>
         </p>

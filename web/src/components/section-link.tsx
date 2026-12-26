@@ -15,7 +15,7 @@ export function SectionLink({ anchor, children }: Props) {
       replace
       // The address may name the section already.
       onClick={() => showSection(anchor)}
-      className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-link"
     >
       {children}
     </Link>

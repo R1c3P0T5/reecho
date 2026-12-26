@@ -1,14 +1,21 @@
 import type { ReactNode } from "react"
 
-type Props = { url: URL; children: ReactNode }
+type Props = {
+  url: URL
+  /** Stands in a sentence or running text. */
+  inText?: boolean
+  children: ReactNode
+}
 
-export function OutsideLink({ url, children }: Props) {
+export function OutsideLink({ url, inText, children }: Props) {
   return (
     <a
       href={url.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="rounded-sm underline decoration-muted-foreground underline-offset-3 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
+      className={
+        inText ? "inline-link" : "standalone-link font-medium text-foreground"
+      }
     >
       {children}
     </a>

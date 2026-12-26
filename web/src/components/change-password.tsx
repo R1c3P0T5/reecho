@@ -29,10 +29,7 @@ export function ChangePassword({
         {apiTokenListPath && (
           <p className="text-pretty text-muted-foreground">
             {text.apiTokensKept}{" "}
-            <Link
-              to={apiTokenListPath}
-              className="rounded-sm underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
+            <Link to={apiTokenListPath} className="inline-link">
               {text.reviewApiTokens}
             </Link>
           </p>

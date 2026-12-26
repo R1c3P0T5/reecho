@@ -34,10 +34,7 @@ export function Dashboard() {
       {challenges.length === 0 ? (
         <p className="text-muted-foreground">
           {text.noChallenges}{" "}
-          <Link
-            to={competitionPath(competition)}
-            className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
+          <Link to={competitionPath(competition)} className="inline-link">
             {text.dashboard.addOnBoard}
           </Link>
         </p>

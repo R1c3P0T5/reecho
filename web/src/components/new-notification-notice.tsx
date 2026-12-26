@@ -67,10 +67,7 @@ function Announcement({
           <NotificationSummary notification={newest} />
         </p>
         {othersCount > 0 && (
-          <Link
-            to="/notifications"
-            className="rounded-sm text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          >
+          <Link to="/notifications" className="standalone-link font-medium">
             {text.others(othersCount)}
           </Link>
         )}

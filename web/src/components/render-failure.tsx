@@ -11,7 +11,7 @@ export function RenderFailure() {
       description={text.renderFailure.detail}
     >
       {/* Loads the page anew: what is in memory led to the failure. */}
-      <a href="/" className="underline underline-offset-4">
+      <a href="/" className="standalone-link self-start font-medium">
         {text.toReecho}
       </a>
     </CenteredPage>

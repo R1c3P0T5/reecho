@@ -75,21 +75,26 @@ function AddressLink({ link }: { link: Tokens.Link }) {
   )
   if (!target) return content
   return (
-    <TargetLink target={target} text={link.text}>
+    <TargetLink target={target} text={link.text} inText>
       {content}
     </TargetLink>
   )
 }
 
-type TargetLinkProps = { target: LinkTarget; text: string; children: ReactNode }
+type TargetLinkProps = {
+  target: LinkTarget
+  text: string
+  inText?: boolean
+  children: ReactNode
+}
 
-function TargetLink({ target, text, children }: TargetLinkProps) {
+function TargetLink({ target, text, inText, children }: TargetLinkProps) {
   return target instanceof URL ? (
-    <WebLink url={target} text={text}>
+    <WebLink url={target} text={text} inText={inText}>
       {children}
     </WebLink>
   ) : (
-    <StoredFileLink file={target} text={text}>
+    <StoredFileLink file={target} text={text} inText={inText}>
       {children}
     </StoredFileLink>
   )
@@ -171,7 +176,7 @@ function TeamFilePicture({ image }: { image: Tokens.Image }) {
   const target = outside ?? file
   if (!target) return name
   const link = (
-    <TargetLink target={target} text="">
+    <TargetLink target={target} text="" inText>
       {name}
     </TargetLink>
   )
