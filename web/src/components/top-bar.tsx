@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
 import { NotificationsBell } from "@/components/notifications-bell"
-import { NotificationsSidebarLink } from "@/components/notifications-sidebar-link"
+import { NotificationsMenuItem } from "@/components/notifications-menu-item"
 import { productName } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,6 +18,8 @@ import { useText } from "@/i18n/language"
 type Props = {
   menuOpen: boolean
   onMenuOpenChange: (open: boolean) => void
+  notificationsOpen: boolean
+  onNotificationsOpenChange: (open: boolean) => void
   navigation: ReactNode
   accountMenu: ReactNode
 }
@@ -25,6 +27,8 @@ type Props = {
 export function TopBar({
   menuOpen,
   onMenuOpenChange,
+  notificationsOpen,
+  onNotificationsOpenChange,
   navigation,
   accountMenu,
 }: Props) {
@@ -43,6 +47,8 @@ export function TopBar({
           side="left"
           showCloseButton={false}
           data-sidebar="expanded"
+          // The notification panel, when opened from here, takes the focus.
+          finalFocus={() => !notificationsOpen}
           className="gap-0 bg-sidebar p-2 motion-reduce:transition-none"
         >
           <SheetTitle className="sr-only">{text.menu}</SheetTitle>
@@ -62,7 +68,12 @@ export function TopBar({
           </div>
           <ul className="mt-2">
             <li>
-              <NotificationsSidebarLink />
+              <NotificationsMenuItem
+                onOpenPanel={() => {
+                  onMenuOpenChange(false)
+                  onNotificationsOpenChange(true)
+                }}
+              />
             </li>
           </ul>
           {navigation}
@@ -70,7 +81,10 @@ export function TopBar({
         </SheetContent>
       </Sheet>
       <span className="font-semibold">{productName}</span>
-      <NotificationsBell />
+      <NotificationsBell
+        panelOpen={notificationsOpen}
+        onPanelOpenChange={onNotificationsOpenChange}
+      />
     </header>
   )
 }

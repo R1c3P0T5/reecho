@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { type ReactNode, useRef } from "react"
 import { Link } from "react-router"
 
@@ -8,7 +9,7 @@ import { useHeldPage } from "@/hooks/use-held-page"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useText } from "@/i18n/language"
 
-/** The content of the popover beside the sidebar. */
+/** The content of the popover beside the sidebar and of the sheet on a phone. */
 export function NotificationPanel({
   onLeave,
   closeButton,
@@ -22,7 +23,13 @@ export function NotificationPanel({
   const viewAll = useRef<HTMLAnchorElement>(null)
   return (
     <div className="flex min-h-0 flex-col" {...holdProps}>
-      <div className="flex min-h-12 shrink-0 border-b">
+      <div
+        className={cn(
+          "flex min-h-12 shrink-0 border-b",
+          // The close button is taller than the others and stays on the first row.
+          closeButton && "min-h-14"
+        )}
+      >
         <div className="flex flex-1 flex-wrap items-center gap-x-1 px-4 py-2">
           <h2 className="mr-auto font-semibold">{text.title}</h2>
           {feed.unread > 0 && (
