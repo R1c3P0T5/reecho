@@ -44,13 +44,24 @@ func (t *Tx) TrimNotifications(teamID, userID string, kept int) error {
 		teamID, userID, kept)
 }
 
+// noteOfEvent finds the judgment or verdict that an event recorded by what both rows hold, the time included.
+const noteOfEvent = `nullif(CASE e.type
+	WHEN 'challenge_moved' THEN e.data ->> 'note'
+	WHEN 'flag_judged' THEN (SELECT note FROM flag_judgments WHERE flag_id = e.data ->> 'flag'
+		AND status = e.data ->> 'to' AND user_id = e.user_id AND at = e.at ORDER BY number DESC LIMIT 1)
+	WHEN 'finding_judged' THEN (SELECT note FROM finding_verdicts
+		WHERE challenge_id = e.challenge_id AND finding = e.data ->> 'finding'
+		AND status = e.data ->> 'to' AND user_id = e.user_id AND agent_id IS e.agent_id AND at = e.at
+		ORDER BY version DESC LIMIT 1)
+	END, '')`
+
 // NotificationsBefore returns the whole comment of a mention as its excerpt.
 func (t *Tx) NotificationsBefore(userID string, number int64, limit int) ([]model.Notification, error) {
 	return list(t, scanNotification, "SELECT "+eventColumns+`, n.number, n.read_at IS NOT NULL,
 			t.id, t.handle, t.name, c.id, c.handle, c.name, h.id IS NULL,
 			coalesce(h.name, (SELECT data ->> 'name' FROM events
 				WHERE challenge_id = e.challenge_id AND type = 'challenge_deleted' ORDER BY seq DESC LIMIT 1), ''),
-			k.text`+fromEvents+`
+			k.text, `+noteOfEvent+fromEvents+`
 		JOIN notifications n ON n.team_id = e.team_id AND n.seq = e.seq
 		JOIN teams t ON t.id = e.team_id
 		LEFT JOIN competitions c ON c.id = e.competition_id
@@ -64,7 +75,7 @@ func scanNotification(row scanner, n *model.Notification) error {
 	var competitionID, competitionHandle, competitionName *string
 	var challenge model.ChallengeOfNotification
 	err := scanEventAnd(row, &n.Event, &n.Number, &n.Read, &n.Team.ID, &n.Team.Handle, &n.Team.Name,
-		&competitionID, &competitionHandle, &competitionName, &challenge.Deleted, &challenge.Name, &n.Excerpt)
+		&competitionID, &competitionHandle, &competitionName, &challenge.Deleted, &challenge.Name, &n.Excerpt, &n.Note)
 	if competitionID != nil {
 		n.Competition = &model.CompetitionName{ID: *competitionID, Handle: *competitionHandle, Name: *competitionName}
 	}

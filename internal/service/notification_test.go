@@ -484,3 +484,50 @@ func TestVerdictNotifiesAuthorOfFinding(t *testing.T) {
 	}
 	expect("withdrawn verdict")
 }
+
+func TestNotificationKeepsNoteOfItsEvent(t *testing.T) {
+	t.Parallel()
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := createChallenge(t, s, captain, teamID)
+	// Two verdicts and two judgments, so that the older notification could take the newer note.
+	addFinding(t, s, member, challenge.ID, "Leaks")
+	addFinding(t, s, member, challenge.ID, "Overflows")
+	for number, note := range []string{"first verdict", "second verdict"} {
+		verdict := model.Verdict{Finding: int64(number) + 1, Status: model.FindingConfirmed, Note: note}
+		if _, err := s.JudgeFinding(t.Context(), captain, challenge.ID, 1, verdict); err != nil {
+			t.Fatal(err)
+		}
+	}
+	flag := saveFlag(t, s, member, challenge.ID, "EOF{leak}")
+	for _, judgment := range []struct {
+		from, to model.FlagStatus
+		note     string
+	}{
+		{model.FlagUnsubmitted, model.FlagRejected, "wrong case"},
+		{model.FlagRejected, model.FlagUnsubmitted, "try again"},
+	} {
+		if _, err := s.JudgeFlag(t.Context(), captain, flag.ID, judgment.from, judgment.to, judgment.note); err != nil {
+			t.Fatal(err)
+		}
+	}
+	moveChallenge(t, s, captain, challenge.ID, model.StateReview, model.StateStuck)
+
+	var got []string
+	for _, notification := range notificationsOf(t, s, member).Notifications {
+		note := "none"
+		if notification.Note != nil {
+			note = *notification.Note
+		}
+		got = append(got, fmt.Sprintf("%s: %s", notification.Event.Type, note))
+	}
+	want := []string{
+		"challenge_moved: Need a leak", "flag_judged: try again", "flag_judged: wrong case",
+		"finding_judged: second verdict", "finding_judged: first verdict",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("the notifications have the notes %q, want %q", got, want)
+	}
+}
