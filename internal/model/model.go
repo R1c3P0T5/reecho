@@ -25,11 +25,18 @@ var Specialties = []Specialty{
 	"misc", "blockchain", "hardware", "mobile", "ai", "programming",
 }
 
+// Profile is what a user says about themselves, the same in every team.
+type Profile struct {
+	// Website is an http or https URL, or empty.
+	Website     string      `json:"website"`
+	Specialties []Specialty `json:"specialties" nullable:"false"`
+}
+
 // Account is a user as they see themselves.
 type Account struct {
 	User
-	Specialties []Specialty  `json:"specialties" nullable:"false"`
-	Teams       []Membership `json:"teams"`
+	Profile
+	Teams []Membership `json:"teams"`
 }
 
 type Membership struct {
@@ -63,11 +70,11 @@ type TeamEdit struct {
 }
 
 type Member struct {
-	ID          string        `json:"id"`
-	Name        string        `json:"name"`
-	Role        Role          `json:"role"`
-	InvitedBy   *UserIdentity `json:"invited_by" doc:"Null for the creator of the team"`
-	Specialties []Specialty   `json:"specialties" nullable:"false"`
+	ID        string        `json:"id"`
+	Name      string        `json:"name"`
+	Role      Role          `json:"role"`
+	InvitedBy *UserIdentity `json:"invited_by" doc:"Null for the creator of the team"`
+	Profile
 }
 
 type Invite struct {
