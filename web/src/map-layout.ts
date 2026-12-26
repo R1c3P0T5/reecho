@@ -25,71 +25,74 @@ export type Layout = Size & {
 type Vertex = {
   id: string
   layer: number
+  width: number
   height: number
   isPass: boolean
   into: Edge[]
   out: Edge[]
-  y: number
+  x: number
 }
 
 type Edge = { from: Vertex; to: Vertex; links: Link[] }
 
-const passHeight = 2
+const passWidth = 2
 /** Between unrelated lines, across and down: dots stay apart at the smallest readable scale. */
-const laneWidth = 16
-const rowGap = 12
+const laneSpacing = 16
+const trackGap = 12
 /** Leaves room for a line between two that pass a layer. */
-const nodeGap = 2 * rowGap
+const nodeGap = 2 * trackGap
 /** From a node to the first lane, and from the last lane to the next node with its arrowhead. */
 const laneStart = 16
 const laneEnd = 24
 const minLayerGap = 48
 
-const middle = ({ y, height }: Vertex) => y + Math.round(height / 2)
+const middle = ({ x, width }: Vertex) => x + Math.round(width / 2)
 
 /**
- * Places the items in layers from left to right, each one layer after the last of its premises.
- * Items in `last` share the last layer. Every line arrives in the middle of the height of its target.
+ * Places the items in layers from top to bottom, each one layer below the last of its premises.
+ * Items in `last` share the last layer. Every line arrives at the middle of the top of its target.
  */
 export function layoutMap(
   items: Item[],
   last: ReadonlySet<string>,
   nodeWidth: number
 ): Layout {
-  const layers = layersOf(items, last)
+  const layers = layersOf(items, last, nodeWidth)
   sortLayers(layers)
   layers.forEach((layer, index) => {
     place(layer)
     if (index > 0) separate(layer, layers[index - 1])
   })
-  // A line that passes a layer can reach above or below every node.
+  // A line that passes a layer can reach left or right of every node.
   const vertices = layers.flat()
-  const top = Math.min(...vertices.map(({ y }) => y))
-  for (const vertex of vertices) vertex.y -= top
-  let bottom = Math.max(...vertices.map(({ y, height }) => y + height))
+  const left = Math.min(...vertices.map(({ x }) => x))
+  for (const vertex of vertices) vertex.x -= left
+  let right = Math.max(...vertices.map(({ x, width }) => x + width))
 
   const boxes = new Map<string, Box>()
   const wires: Wire[] = []
   const dots: Dot[] = []
   const arrows: Arrow[] = []
-  let x = 0
+  let y = 0
+  let layerHeight = 0
   layers.forEach((layer, index) => {
-    for (const { id, y, height, isPass } of layer) {
-      if (!isPass) boxes.set(id, { x, y, width: nodeWidth, height })
+    for (const { id, x, width, height, isPass } of layer) {
+      if (!isPass) boxes.set(id, { x, y, width, height })
     }
+    layerHeight = Math.max(...layer.map(({ height }) => height))
     const next = layers[index + 1]
     if (!next) return
-    const between = route(layer, next, x, x + nodeWidth)
+    const between = route(layer, next, y, y + layerHeight)
     wires.push(...between.wires)
     dots.push(...between.dots)
     arrows.push(...between.arrows)
-    bottom = Math.max(bottom, between.bottom)
-    x += nodeWidth + between.width
+    right = Math.max(right, between.right)
+    y += layerHeight + between.height
   })
 
   return {
-    width: x + nodeWidth,
-    height: bottom,
+    width: right,
+    height: y + layerHeight,
     boxes,
     wires,
     dots,
@@ -98,7 +101,7 @@ export function layoutMap(
 }
 
 /** Sorts the items and the passes of long lines into layers, and links them. */
-function layersOf(items: Item[], last: ReadonlySet<string>) {
+function layersOf(items: Item[], last: ReadonlySet<string>, nodeWidth: number) {
   const byId = new Map(items.map((item) => [item.id, item]))
   const depths = new Map<string, number>()
   const depthOf = (item: Item): number => {
@@ -126,15 +129,18 @@ function layersOf(items: Item[], last: ReadonlySet<string>) {
   const add = (
     id: string,
     layer: number,
+    width: number,
     height: number,
     isPass: boolean
   ): Vertex => {
-    const vertex = { id, layer, height, isPass, into: [], out: [], y: 0 }
+    const vertex = { id, layer, width, height, isPass, into: [], out: [], x: 0 }
     vertices.set(id, vertex)
     layers[layer].push(vertex)
     return vertex
   }
-  for (const item of items) add(item.id, depthOf(item), item.height, false)
+  for (const item of items) {
+    add(item.id, depthOf(item), nodeWidth, item.height, false)
+  }
 
   const edges = new Map<string, Edge>()
   const connect = (from: Vertex, to: Vertex, link: Link) => {
@@ -154,7 +160,7 @@ function layersOf(items: Item[], last: ReadonlySet<string>) {
       // All lines from one node pass a layer at one place.
       for (let at = previous.layer + 1; at < target.layer; at++) {
         const id = `${premise}@${at}`
-        const pass = vertices.get(id) ?? add(id, at, passHeight, true)
+        const pass = vertices.get(id) ?? add(id, at, passWidth, 0, true)
         connect(previous, pass, link)
         previous = pass
       }
@@ -205,7 +211,7 @@ function sortLayers(layers: Vertex[][]) {
 }
 
 /**
- * Gives each vertex of a layer a height close to that of its premises, without overlap.
+ * Puts each vertex of a layer close to below its premises, without overlap.
  * Neighbors that would overlap are merged into a block around their mean wish.
  */
 function place(layer: Vertex[]) {
@@ -215,14 +221,14 @@ function place(layer: Vertex[]) {
   let offset = 0
   layer.forEach((vertex, at) => {
     if (at > 0) {
-      offset += layer[at - 1].height + nodeGap
+      offset += layer[at - 1].width + nodeGap
     }
     offsets.push(offset)
     const wished = vertex.into.length
       ? vertex.into.reduce((sum, { from }) => sum + middle(from), 0) /
         vertex.into.length
       : 0
-    let block = { sum: wished - vertex.height / 2 - offset, count: 1 }
+    let block = { sum: wished - vertex.width / 2 - offset, count: 1 }
     let above = blocks.at(-1)
     while (above && above.sum / above.count >= block.sum / block.count) {
       block = {
@@ -238,7 +244,7 @@ function place(layer: Vertex[]) {
   for (const { sum, count } of blocks) {
     const start = Math.round(sum / count)
     for (let each = 0; each < count; each++, at++) {
-      layer[at].y = start + offsets[at]
+      layer[at].x = start + offsets[at]
     }
   }
 }
@@ -246,7 +252,7 @@ function place(layer: Vertex[]) {
 /** Whether the lines at the middles of two neighbors would read as one line without being one. */
 function isTooClose(source: Vertex, target: Vertex) {
   const gap = Math.abs(middle(source) - middle(target))
-  if (gap >= rowGap || source.out.length === 0) return false
+  if (gap >= trackGap || source.out.length === 0) return false
   const isOneLine =
     gap === 0 &&
     source.out.some(({ to }) => to === target) &&
@@ -254,20 +260,20 @@ function isTooClose(source: Vertex, target: Vertex) {
   return !isOneLine
 }
 
-/** Moves vertices down until none is too close to one of the layer before. */
+/** Moves vertices right until none is too close to one of the layer above. */
 function separate(layer: Vertex[], previous: Vertex[]) {
   let floor = Number.NEGATIVE_INFINITY
   for (const vertex of layer) {
-    vertex.y = Math.max(vertex.y, floor)
-    while (previous.some((source) => isTooClose(source, vertex))) vertex.y++
-    floor = vertex.y + vertex.height + nodeGap
+    vertex.x = Math.max(vertex.x, floor)
+    while (previous.some((source) => isTooClose(source, vertex))) vertex.x++
+    floor = vertex.x + vertex.width + nodeGap
   }
 }
 
-/** The vertical piece where the lines of one source part, or those of one target join. */
+/** The horizontal piece where the lines of one source part, or those of one target join. */
 type Trunk = {
   key: string
-  /** The height at its own vertex. */
+  /** Where its own vertex is. */
   own: number
   ins: Set<number>
   outs: Set<number>
@@ -275,18 +281,18 @@ type Trunk = {
   lane: number
 }
 
-const lowest = ({ ins, outs }: Trunk) => Math.min(...ins, ...outs)
-const highest = ({ ins, outs }: Trunk) => Math.max(...ins, ...outs)
+const leftmost = ({ ins, outs }: Trunk) => Math.min(...ins, ...outs)
+const rightmost = ({ ins, outs }: Trunk) => Math.max(...ins, ...outs)
 
-/** The free height nearest to `near`, on the side of `toward` if there is one before it. */
-function freeRow(near: number, toward: number, taken: number[]) {
-  const isFree = (y: number) =>
-    y > 0 && taken.every((other) => Math.abs(other - y) >= rowGap)
+/** The free place for a line down nearest to `near`, on the side of `toward` if there is one before it. */
+function freeTrack(near: number, toward: number, taken: number[]) {
+  const isFree = (x: number) =>
+    x > 0 && taken.every((other) => Math.abs(other - x) >= trackGap)
   const sign = Math.sign(toward - near) || 1
-  for (let step = rowGap; step < Math.abs(toward - near); step++) {
+  for (let step = trackGap; step < Math.abs(toward - near); step++) {
     if (isFree(near + sign * step)) return near + sign * step
   }
-  for (let step = rowGap; ; step++) {
+  for (let step = trackGap; ; step++) {
     if (isFree(near + sign * step)) return near + sign * step
     if (isFree(near - sign * step)) return near - sign * step
   }
@@ -308,15 +314,16 @@ function straightSource(target: Vertex) {
 function assignLanes(trunks: Trunk[], first: number, direction: 1 | -1) {
   // This order keeps crossings few.
   const order = (trunk: Trunk) => {
-    const isDown = highest(trunk) - trunk.own > trunk.own - lowest(trunk)
-    return (isDown ? -trunk.own : trunk.own) * direction
+    const isRightward =
+      rightmost(trunk) - trunk.own > trunk.own - leftmost(trunk)
+    return (isRightward ? -trunk.own : trunk.own) * direction
   }
   const lanes: Trunk[][] = []
-  const bent = trunks.filter((trunk) => lowest(trunk) !== highest(trunk))
+  const bent = trunks.filter((trunk) => leftmost(trunk) !== rightmost(trunk))
   for (const trunk of bent.sort((a, b) => order(a) - order(b))) {
     const meets = (other: Trunk) =>
-      lowest(other) - rowGap < highest(trunk) &&
-      lowest(trunk) - rowGap < highest(other)
+      leftmost(other) - trackGap < rightmost(trunk) &&
+      leftmost(trunk) - trackGap < rightmost(other)
     const lane = lanes.findLastIndex((taken) => taken.some(meets)) + 1
     lanes[lane] ??= []
     lanes[lane].push(trunk)
@@ -326,14 +333,14 @@ function assignLanes(trunks: Trunk[], first: number, direction: 1 | -1) {
 }
 
 /**
- * Draws the lines between two neighboring layers. The trunks of sources are left of those of targets,
- * and a line that needs both runs between them on a row of its own, so that no two lines can be confused.
+ * Draws the lines between two neighboring layers. The trunks of sources are above those of targets,
+ * and a line that needs both runs between them on a track of its own, so that no two lines can be confused.
  */
 function route(
   sources: Vertex[],
   targets: Vertex[],
-  left: number,
-  right: number
+  top: number,
+  bottom: number
 ) {
   const taken = [
     ...sources.filter(({ out }) => out.length > 0),
@@ -355,63 +362,65 @@ function route(
   const straight = new Map(
     targets.map((target) => [target, straightSource(target)])
   )
-  let bottom = 0
+  let right = 0
   const lines = sources.flatMap(({ out }) =>
     out.map(({ from, to, links }) => {
       const [start, end] = [middle(from), middle(to)]
       const isJoining = to.into.length > 1
       const isParting = from.out.length > 1 || (!isJoining && start !== end)
-      let row = isParting ? end : start
+      let track = isParting ? end : start
       if (from.out.length > 1 && isJoining && straight.get(to) !== from) {
-        row = freeRow(end, start, taken)
-        taken.push(row)
-        bottom = Math.max(bottom, row + 1)
+        track = freeTrack(end, start, taken)
+        taken.push(track)
+        right = Math.max(right, track + 1)
       }
       const departure = isParting ? trunkOf(departures, from) : undefined
       departure?.ins.add(start)
-      departure?.outs.add(row)
+      departure?.outs.add(track)
       departure?.links.push(...links)
       const arrival = isJoining ? trunkOf(arrivals, to) : undefined
-      arrival?.ins.add(row)
+      arrival?.ins.add(track)
       arrival?.outs.add(end)
       arrival?.links.push(...links)
-      return { from, to, links, start, row, end, departure, arrival }
+      return { from, to, links, start, track, end, departure, arrival }
     })
   )
 
   const firstArrival = assignLanes([...departures.values()], 0, 1)
   const count = assignLanes([...arrivals.values()], firstArrival, -1)
-  const width = Math.max(
+  const height = Math.max(
     minLayerGap,
-    count ? laneStart + (count - 1) * laneWidth + laneEnd : 0
+    count ? laneStart + (count - 1) * laneSpacing + laneEnd : 0
   )
-  const laneX = ({ lane }: Trunk) => right + laneStart + lane * laneWidth + 0.5
-  const edge = right + width
+  const laneY = ({ lane }: Trunk) =>
+    bottom + laneStart + lane * laneSpacing + 0.5
+  const edge = bottom + height
 
   const wires: Wire[] = lines.map((line) => {
-    const { from, to, start, row, end, departure, arrival } = line
-    let path = `M${from.isPass ? left : right} ${start}`
-    if (departure && row !== start) path += `H${laneX(departure)}V${row}`
-    if (arrival && end !== row) path += `H${laneX(arrival)}V${end}`
+    const { from, to, start, track, end, departure, arrival } = line
+    // A pass has no height, so its line goes through the whole layer.
+    let path = `M${start} ${top + from.height}`
+    if (departure && track !== start) path += `V${laneY(departure)}H${track}`
+    if (arrival && end !== track) path += `V${laneY(arrival)}H${end}`
     return {
       key: `${from.id}>${to.id}`,
-      path: `${path}H${edge}`,
+      path: `${path}V${edge}`,
       links: line.links,
     }
   })
 
   const dots: Dot[] = []
   for (const trunk of [...departures.values(), ...arrivals.values()]) {
-    const [low, high] = [lowest(trunk), highest(trunk)]
+    const [low, high] = [leftmost(trunk), rightmost(trunk)]
     if (low === high) continue
-    for (const y of new Set([...trunk.ins, ...trunk.outs])) {
+    for (const x of new Set([...trunk.ins, ...trunk.outs])) {
       const arms =
-        Number(y > low) +
-        Number(y < high) +
-        Number(trunk.ins.has(y)) +
-        Number(trunk.outs.has(y))
+        Number(x > low) +
+        Number(x < high) +
+        Number(trunk.ins.has(x)) +
+        Number(trunk.outs.has(x))
       if (arms < 3) continue
-      const x = laneX(trunk)
+      const y = laneY(trunk)
       dots.push({ key: `${trunk.key} ${x} ${y}`, x, y, links: trunk.links })
     }
   }
@@ -420,9 +429,9 @@ function route(
     .filter(({ isPass }) => !isPass)
     .map((target) => ({
       key: target.id,
-      x: edge,
-      y: middle(target),
+      x: middle(target),
+      y: edge,
       links: target.into.flatMap(({ links }) => links),
     }))
-  return { width, bottom, wires, dots, arrows }
+  return { height, right, wires, dots, arrows }
 }

@@ -50,8 +50,8 @@ export function MapCanvas({ drawing }: { drawing: MapDrawing }) {
       const box = layout.boxes.get(node.id)
       return box ? [{ node, box }] : []
     })
-    // The keyboard goes through the columns from left to right.
-    placed.sort((a, b) => a.box.x - b.box.x || a.box.y - b.box.y)
+    // The keyboard goes through the layers from top to bottom, each from left to right.
+    placed.sort((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
     return (
       <ul>
         {placed.map(({ node, box }) => (
