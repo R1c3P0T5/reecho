@@ -5,6 +5,7 @@ import { type FullChallenge, isGone } from "@/api"
 import { changesChallenge } from "@/board-events"
 import { BackLink } from "@/components/back-link"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
+import { ChallengeLink } from "@/components/challenge-link"
 import { EarlierWriteup } from "@/components/earlier-writeup"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
@@ -15,6 +16,7 @@ import { WriteupEditor } from "@/components/writeup-editor"
 import { WriteupReading } from "@/components/writeup-reading"
 import { WriteupReference } from "@/components/writeup-reference"
 import { WriteupVersions } from "@/components/writeup-versions"
+import { WriteupsBackLink } from "@/components/writeups-back-link"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { ChallengeInView } from "@/hooks/use-challenge-in-view"
 import { useCompetition } from "@/hooks/use-competition"
@@ -29,6 +31,7 @@ import { useWriteup } from "@/hooks/use-writeup"
 import { useText } from "@/i18n/language"
 import { liveTeamFiles } from "@/team-file-names"
 import { writeupDraft } from "@/writeup-draft"
+import { historyIndex, type ListOrigin } from "@/writeup-list-origin"
 
 const focus = (button: HTMLButtonElement | null) => button?.focus()
 
@@ -69,10 +72,18 @@ export function WriteupContent({ challenge, control }: Props) {
   // Also from a link on this page.
   if (state?.isWriting && !isEditing) setIsEditing(true)
 
-  // Else a reload would open the editor again.
+  const list: ListOrigin | undefined = state?.list
+  // Else a reload would open the editor again. A list that led here is one entry back.
   useEffect(() => {
-    if (state?.isWriting) navigate(pathname, { replace: true })
-  }, [state, pathname, navigate])
+    const hasArrived = list !== undefined && list.index === undefined
+    if (!state?.isWriting && !hasArrived) return
+    navigate(pathname, {
+      replace: true,
+      state: list && {
+        list: { ...list, index: list.index ?? historyIndex() - 1 },
+      },
+    })
+  }, [state, list, pathname, navigate])
   const editor = useRef<ApplyEdit>(null)
   const showsReference = useIsWide() && isEditing
   const challengePath = `/challenges/${challenge.id}`
@@ -117,11 +128,18 @@ export function WriteupContent({ challenge, control }: Props) {
                 <div className="page-split pb-16">
                   <div className="flex min-w-0 flex-col gap-8">
                     <header className="flex min-w-0 flex-col gap-2">
-                      <BackLink to={challengePath}>
-                        <span className="wrap-anywhere min-w-0">
-                          <UntrustedText>{challenge.name}</UntrustedText>
-                        </span>
-                      </BackLink>
+                      {list ? (
+                        <div className="flex flex-wrap items-center gap-x-4">
+                          <WriteupsBackLink list={list} />
+                          <ChallengeLink challenge={challenge} />
+                        </div>
+                      ) : (
+                        <BackLink to={challengePath}>
+                          <span className="wrap-anywhere min-w-0">
+                            <UntrustedText>{challenge.name}</UntrustedText>
+                          </span>
+                        </BackLink>
+                      )}
                       <PageHeading>{text.heading(challenge.name)}</PageHeading>
                     </header>
                     <WhenLoaded loaded={writeup.loaded} onRetry={writeup.retry}>
@@ -139,7 +157,7 @@ export function WriteupContent({ challenge, control }: Props) {
                             version={asked}
                             latest={current.version}
                             onRestore={(text) => save(current.version, text)}
-                            onRestored={() => setSearch({})}
+                            onRestored={() => setSearch({}, { state })}
                             onStale={writeup.refresh}
                           />
                         ) : (

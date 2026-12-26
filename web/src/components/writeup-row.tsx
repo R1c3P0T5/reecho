@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import type { ReactNode } from "react"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 
 import type { BoardChallenge } from "@/api"
 import { EventActorLabel } from "@/components/event-actor-label"
@@ -19,6 +19,7 @@ type Props = {
 /** A challenge and its writeup. The whole row leads to the writeup, apart from its own controls. */
 export function WriteupRow({ challenge, children }: Props) {
   const text = useText()
+  const { search } = useLocation()
   const { writeup, points, category } = challenge
   const action = writeup ? text.writeup.read : text.writeup.write
   const notes = [
@@ -72,7 +73,7 @@ export function WriteupRow({ challenge, children }: Props) {
       {/* The link covers the row. Last in the order of the keys, as on screen. */}
       <Link
         to={writeupPath(challenge.id)}
-        state={writeup ? undefined : { isWriting: true }}
+        state={{ isWriting: !writeup, list: { search } }}
         data-control="action"
         aria-label={text.writeup.list.actionOf(action, challenge.name)}
         className="col-start-2 row-start-1 -my-2.5 flex min-h-10 min-w-12 items-center justify-end font-medium md:my-0 outline-none after:absolute after:inset-0 hover:underline hover:underline-offset-4 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset md:min-h-8 @4xl:col-start-6"

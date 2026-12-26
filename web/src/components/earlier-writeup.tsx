@@ -35,7 +35,8 @@ export function EarlierWriteup({
 }: Props) {
   const text = useText()
   // Loading a page leaves the focus alone, and its history entry has this key.
-  const isLoaded = useLocation().key === "default"
+  const { key, state } = useLocation()
+  const isLoaded = key === "default"
   const load = useCallback(
     (version: number) => getWriteup(challenge.id, version),
     [challenge.id]
@@ -54,7 +55,9 @@ export function EarlierWriteup({
         className="flex scroll-mt-16 flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/50 p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <p className="font-medium">{text.writeup.versionOf(version, latest)}</p>
-        <ButtonLink to={{ search: "" }}>{text.writeup.current}</ButtonLink>
+        <ButtonLink to={{ search: "" }} state={state}>
+          {text.writeup.current}
+        </ButtonLink>
       </div>
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {(earlier) => (

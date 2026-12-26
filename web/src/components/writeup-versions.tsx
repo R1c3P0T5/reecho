@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { useState } from "react"
-import { Link } from "react-router"
+import { Link, useLocation } from "react-router"
 
 import { Byline } from "@/components/byline"
 import { FailureMessage } from "@/components/failure-message"
@@ -23,6 +23,7 @@ type Props = {
 
 export function WriteupVersions({ challengeId, latest, shownVersion }: Props) {
   const text = useText()
+  const { state } = useLocation()
   const { loaded, retry, loadOlder, pending, failure } = useWriteupVersions(
     challengeId,
     latest
@@ -45,6 +46,7 @@ export function WriteupVersions({ challengeId, latest, shownVersion }: Props) {
                     to={{
                       search: version === latest ? "" : `version=${version}`,
                     }}
+                    state={state}
                     aria-current={version === shownVersion ? "page" : undefined}
                     className={cn(
                       "flex flex-col rounded-md px-2 py-1 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
