@@ -16,7 +16,7 @@ import { useText } from "@/i18n/language"
 export function NotificationsPopover() {
   const text = useText().notifications
   const { unread, refresh } = useNotifications()
-  const { key } = useLocation()
+  const { key, pathname } = useLocation()
   // Keyed by location, so that every navigation closes it.
   const [openAt, setOpenAt] = useState<string>()
   const panel = useRef<HTMLDivElement>(null)
@@ -40,6 +40,7 @@ export function NotificationsPopover() {
         render={
           <PopoverTrigger
             aria-label={unread ? text.withUnread(unread) : text.title}
+            aria-current={pathname === "/notifications" ? "page" : undefined}
           />
         }
       />
