@@ -3,8 +3,9 @@ import { useContext, useRef, useState } from "react"
 
 import { isUser } from "@/actors"
 import type { Challenge } from "@/api"
-import { acceptsWork, activeClaims } from "@/claims"
+import { acceptsWork, activeClaims, latestResult } from "@/claims"
 import { DeletedChallenge } from "@/components/challenge-fieldset"
+import { LatestResult } from "@/components/latest-result"
 import { PendingButton } from "@/components/pending-button"
 import { TitledSection } from "@/components/titled-section"
 import { Button } from "@/components/ui/button"
@@ -37,6 +38,15 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
     ({ id, ended_at }) => id === endedId && ended_at
   )
   const canStart = !own && acceptsWork(challenge)
+  const latestText = useRef<HTMLParagraphElement>(null)
+  const latest = acceptsWork(challenge)
+    ? latestResult(challenge.claims)
+    : undefined
+  // Once it has a result, it can stand as the latest one instead.
+  const showsEnded =
+    ended &&
+    (!own || reportedId === ended.id) &&
+    (isReporting || latest?.id !== ended.id)
   const isDeleted = useContext(DeletedChallenge)
 
   // The note stays open when the work runs out, so that nothing typed is lost.
@@ -119,17 +129,21 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
           elementToFocus={() => noteButton.current ?? startButton.current}
         />
       )}
-      {ended && (!own || reportedId === ended.id) && (
+      {showsEnded && (
         <div className="pt-2 text-muted-foreground">
           <WorkResult
             challenge={challenge}
             claim={ended}
+            elementToFocus={() => latestText.current}
             onOpenChange={(open) => {
               setIsReporting(open)
               if (open) setReportedId(ended.id)
             }}
           />
         </div>
+      )}
+      {latest && !(showsEnded && latest.id === ended.id) && (
+        <LatestResult ref={latestText} claim={latest} />
       )}
     </TitledSection>
   )

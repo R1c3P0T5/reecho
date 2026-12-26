@@ -8,7 +8,7 @@ import { InPlaceForm } from "@/components/in-place-form"
 import { LinkedNote } from "@/components/linked-note"
 import { Button } from "@/components/ui/button"
 import { WorkResultForm } from "@/components/work-result-form"
-import { useClaimControl } from "@/hooks/use-claim-control"
+import { type ElementToFocus, useClaimControl } from "@/hooks/use-claim-control"
 import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
 
@@ -17,10 +17,17 @@ type Props = {
   /** One that has ended. */
   claim: Claim
   onOpenChange?: (open: boolean) => void
+  /** Where the focus goes, when the result then shows elsewhere. */
+  elementToFocus?: ElementToFocus
 }
 
 /** Tells what came of some work. Where that is missing, the member who did it can add it once. */
-export function WorkResult({ challenge, claim, onOpenChange }: Props) {
+export function WorkResult({
+  challenge,
+  claim,
+  onOpenChange,
+  elementToFocus,
+}: Props) {
   const text = useText()
   const viewer = useViewer()
   const { report } = useClaimControl()
@@ -37,7 +44,11 @@ export function WorkResult({ challenge, claim, onOpenChange }: Props) {
   return (
     <>
       {claim.result ? (
-        <p ref={result} tabIndex={-1} className="text-foreground outline-none">
+        <p
+          ref={result}
+          tabIndex={-1}
+          className="wrap-anywhere text-foreground outline-none"
+        >
           <LinkedNote>{claim.result}</LinkedNote>
         </p>
       ) : (
@@ -60,7 +71,9 @@ export function WorkResult({ challenge, claim, onOpenChange }: Props) {
         <InPlaceForm
           label={text.addWorkResult}
           onClose={() => changeOpen(false)}
-          elementToFocus={() => result.current ?? button.current}
+          elementToFocus={() =>
+            result.current ?? button.current ?? elementToFocus?.()
+          }
           className="self-stretch"
         >
           <WorkResultForm
