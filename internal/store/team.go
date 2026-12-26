@@ -2,11 +2,12 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const selectMembers = `SELECT u.id, u.name, m.role, inviter.id, inviter.name
+const selectMembers = `SELECT u.id, u.name, u.specialties, m.role, inviter.id, inviter.name
 	FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users inviter ON inviter.id = m.invited_by `
 
 func (t *Tx) CreateTeam(team model.Team) (id string, err error) {
@@ -37,11 +38,14 @@ func (t *Tx) Team(teamID string) (team model.Team, err error) {
 
 func scanMember(row scanner, member *model.Member) error {
 	var inviterID, inviterName sql.NullString
-	err := row.Scan(&member.ID, &member.Name, &member.Role, &inviterID, &inviterName)
+	var specialties []byte
+	if err := row.Scan(&member.ID, &member.Name, &specialties, &member.Role, &inviterID, &inviterName); err != nil {
+		return err
+	}
 	if inviterID.Valid {
 		member.InvitedBy = &model.UserIdentity{ID: inviterID.String, Name: inviterName.String}
 	}
-	return err
+	return json.Unmarshal(specialties, &member.Specialties)
 }
 
 func (t *Tx) ClaimMinutes(teamID string) (minutes int64, err error) {
