@@ -24,7 +24,8 @@ The form links the challenges that the title and the text name, and the member c
 Each announcement also appears on the pages of its challenges, and notifies the other members of the team once.
 An edit notifies nobody, so add new information as a new announcement.
 A deleted one stays in the event log with its title or first line.
-A competition can have 200.
+A competition can have 200 of them.
+With a CTFd connection, a sync [adds the announcements there](ctfd.md#announcements).
 
 ```sh
 curl --cookie cookies.txt --json '{"text": "Baby pwn is back.", "challenges": ["CHALLENGE_ID"]}' \
@@ -104,7 +105,7 @@ A user gets a notification in the web app when
 - its description, connection, hints or files from the organizers change, or the team unlocks a hint of it,
 - CTFd uses its ID for another challenge, so it stays on the board as a challenge of the team,
 - a member adds an announcement of the organizers, or
-- a sync with CTFd adds challenges to a competition of the team.
+- a sync with CTFd adds challenges or announcements to a competition of the team.
 
 Those who have a claim, finding, comment or flag on a challenge take part in it, also through their clients.
 Nobody is notified of what they did, but of what their clients did.

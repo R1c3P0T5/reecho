@@ -13,6 +13,7 @@ If it is lost while credentials are stored, Reecho logs that, uses none of them,
 ## What a sync does
 
 A sync reads the challenges: name, category, author, points, description, connection, hints with the content that CTFd shows, files, and whether the account has solved them.
+It also reads the [announcements](#announcements), with one more request.
 Reecho only reads: it submits no flag and unlocks no hint.
 CTFd shows the content of a hint after a member unlocks it, and of all hints after the end.
 CTFd records that the account opened every challenge that a sync reads.
@@ -45,6 +46,22 @@ When a team shares one account, that account is the solver until it belongs to a
 If CTFd does not list the solves, the sync goes on without them.
 A change to another CTFd, and removing the connection, discard the stored solves and the members of the accounts.
 
+## Announcements
+
+A sync adds the notifications of CTFd as announcements, with the time at which they were published, and leaves out those for another team or user.
+It links each one to the challenges that its title and text name, also to a challenge that appears later.
+The first sync notifies nobody, and each later one notifies every member once, however many it adds.
+
+A new text on CTFd replaces the old one without a notification.
+An announcement that CTFd no longer lists stays and is marked as withdrawn, unless the whole list is empty.
+A sync reads the newest 200, stores up to 500 for each competition, and cuts a text at 16 KiB and says so.
+
+Members cannot edit the text of a synced announcement or delete it, but can change its challenges, which syncs then leave alone.
+When CTFd does not list its announcements, the challenges are still synced, the announcements stay as they are, and the page "CTFd connection" shows the reason.
+
+After the connection is removed or moved to another CTFd, members can edit and delete these announcements.
+A new connection to the same CTFd manages them again, except those with a text that a member has changed.
+
 ## Files and texts
 
 A sync stores the files as attachments with the source `challenge`, under the [limits](administration.md#limits) of an upload.
@@ -53,7 +70,7 @@ A file that is not stored stays in the list with the reason, and a failed downlo
 A file over a limit is tried again only by a requested sync.
 While a file is pending or its download failed or was refused, a member can also download it on CTFd and upload it as a challenge file with the same name.
 
-Descriptions and hints can have HTML in them, as on CTFd.
+Descriptions, hints and synced announcements can have HTML in them, as on CTFd.
 The web page shows its structure and formatting, runs no script, applies no style and loads no frame: it links to its address.
 A sync stores the PNG, JPEG and GIF pictures of descriptions and hints, also from other sites, up to 30 for each challenge.
 The page shows these stored copies, so the browser loads no picture from another server, and a picture without a copy stays a link.

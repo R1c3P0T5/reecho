@@ -76,7 +76,7 @@ Grok Build does the same with `"Bearer ${env:REECHO_TOKEN}"` in `.cursor/mcp.jso
 ## What an agent can do
 
 The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list, download and upload attachments, compare two versions of a challenge, and move a challenge between `open`, `doing`, `stuck` and `review`.
-The lists of challenges and the challenges come with the announcements of the organizers.
+The lists of challenges and the challenges come with the announcements of the organizers, also those that they have withdrawn, which are marked.
 
 `download_attachment` and `upload_attachment` answer with a `curl` command that the agent runs in its shell, so the content does not pass through the model:
 

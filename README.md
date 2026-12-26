@@ -11,7 +11,7 @@ Early development.
 
 - Teams with invites, competitions, and challenges added by hand or synced from [CTFd](docs/ctfd.md).
 - Findings, claims, flags, comments, files and writeups for each challenge.
-- Announcements of the organizers, entered by members and shown on the challenges that they name.
+- Announcements of the organizers, synced from CTFd or entered by members, and shown on the challenges that they name.
 - Notifications for flags, mentions and changes to challenges.
 - An API and an [MCP server](docs/clients.md) for scripts and AI agents.
 
