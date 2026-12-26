@@ -2,13 +2,13 @@ import type { challengeVersionsEn } from "@/i18n/challenge-versions.en"
 
 export const challengeVersionsZhTW: typeof challengeVersionsEn = {
   updates: (count) => `${count} 次更新`,
-  sinceSeen: "上次看過後有更新",
-  gotIt: "知道了",
+  sinceSeen: "上次檢視後已更新",
+  gotIt: "標為已讀",
   updatesOf: (name) => `${name} 的更新`,
   list: (items) => items.join("、"),
   inSentence: (items) => items.join("、"),
   firstVersion: "最初版本",
-  noDifference: "現在已沒有差異。",
+  noDifference: "目前已無差異。",
   added: "新增",
   removed: "已移除",
   replaced: "已替換",

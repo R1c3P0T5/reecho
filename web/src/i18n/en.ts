@@ -129,13 +129,13 @@ export const en = {
     already_managed_by_platform:
       "CTFd already manages this challenge. Reload the page to see the current state.",
     platform_challenge_not_found:
-      "The challenge from CTFd is no longer here. Sync again, then look at the list.",
+      "The challenge from CTFd is no longer here. Sync again, then check the list.",
     platform_duplicate_in_use:
       "Someone has already worked on the challenge from CTFd, and Reecho does not merge the two. Keep that one, and close or delete this one.",
     platform_credential_rejected:
       "CTFd, or a proxy in front of it, rejected the credential. Check that it is complete and has not expired, or create a new one.",
     platform_forbidden:
-      "CTFd does not let the account read the challenges. That is normal before the start and after the end; while the competition runs, check the account on CTFd.",
+      "CTFd does not allow the account to read the challenges. That is normal before the start and after the end; while the competition runs, check the account on CTFd.",
     platform_team_required:
       "The account has no team on CTFd, which shows the challenges only to teams. Join a team there, then connect again.",
     platform_redirected:
@@ -173,13 +173,12 @@ export const en = {
     invalid_flag:
       "Use 1 to 1,000 characters. At least one must be visible, and none may be a control character.",
     flag_limit_reached:
-      "This challenge has as many flags as it can hold: 100 to check, or 1,000 in all.",
+      "This challenge has reached the flag limit: 100 to check, or 1,000 in all.",
     invalid_flag_note: "Use up to 500 characters for the note.",
     flag_changed:
-      "Someone else has changed the status of this flag. Look at it again.",
+      "Someone else has changed the status of this flag. Review it.",
     invalid_based_on: "Choose earlier findings of this challenge.",
-    too_many_findings:
-      "This challenge has as many findings as it can hold, 500.",
+    too_many_findings: "This challenge has reached the limit of 500 findings.",
     finding_not_open:
       "Someone judged this finding while you were editing. Only an open finding can be edited, so reopen it first.",
     verdict_note_required: "Enter a reason.",
@@ -187,10 +186,10 @@ export const en = {
       "Use at most 500 characters and no control characters.",
     invalid_verdict: "The finding has this status already.",
     undo_not_allowed:
-      "That works for 10 minutes, and only before the finding changes or gets a comment.",
+      "Undo is possible only within 10 minutes, before the finding changes or gets a comment.",
     invalid_duplicate: "Choose another finding that is not a duplicate itself.",
     too_many_comments:
-      "This challenge has as many comments as it can hold, 2,000.",
+      "This challenge has reached the limit of 2,000 comments.",
     too_many_mentions: "Mention at most 10 members in a comment.",
     invalid_comment: `Enter some visible text, at most ${maxCommentBytes / 1024} KiB.`,
     finding_not_found: "There is no such finding on this challenge.",
@@ -198,18 +197,18 @@ export const en = {
     invalid_claim_result:
       "Use at most 200 characters and no control characters.",
     invalid_claim_minutes: "Choose from 5 minutes to 4 hours.",
-    challenge_finished: "This challenge is solved or closed by now.",
+    challenge_finished: "This challenge is already solved or closed.",
     invalid_team_claim_minutes: "Enter from 15 to 1440 minutes.",
-    claim_ended: "This work has ended already. Start again to go on.",
+    claim_ended: "This work has ended. Start work again to continue.",
     invalid_state_note: "Use at most 200 characters and no control characters.",
     state_note_required: "Enter a reason.",
     forbidden:
       "The server took this for a request from another site. Check that the proxy keeps the Host header.",
   },
-  nameUnchanged: "This is your name already. Enter a new one.",
+  nameUnchanged: "Same as your current name. Enter a new one.",
   changeName: "Change name",
   nameChangeEffect:
-    "You log in with this name. Everything you did will show the new one, and others can take the old one.",
+    "This is your login name. Past activity will show the new name, and others can take the old one.",
   changePassword: "Change password",
   passwordChangeEffect: "Changing it logs you out everywhere else.",
   apiTokensKept: "API tokens keep working.",
@@ -234,7 +233,7 @@ export const en = {
     detail:
       "There is no page at this URL, or it belongs to a team that you are not in.",
   },
-  noEvents: "Nothing recorded yet.",
+  noEvents: "No entries yet.",
   showOlderEvents: "Show older",
   systemStatus: systemStatusEn,
   forgottenPassword:
@@ -263,7 +262,7 @@ export const en = {
       confirm: "Create link",
       pending: "Creating",
       createdTitle: "Password reset link",
-      created: "Send it to the user. It is shown only now.",
+      created: "Send it to the user. It is shown only once.",
       link: "Link",
     },
     disable: {
@@ -311,7 +310,7 @@ export const en = {
     logIn: "Log in",
     missingTitle: "Open the reset link again",
     missing:
-      "This page does not keep the link, so reloading it is not enough. Open the whole link that you were sent.",
+      "This page does not keep the link, and reloading does not restore it. Open the whole link that you were sent.",
     unusableTitle: "This link does not work",
     unusable:
       "It has expired, was used or was replaced. Ask a system administrator for a new one.",
@@ -418,7 +417,7 @@ export const en = {
   starts: "Starts",
   ends: "Ends",
   noTeam: {
-    title: "You are not in a team yet",
+    title: "No team yet",
     detail:
       "Competitions belong to a team. Create one, or open an invite link from the captain of an existing team.",
   },
@@ -458,7 +457,7 @@ export const en = {
     serverKeyMissing: {
       title: "The server cannot store or use CTFd credentials.",
       remedy:
-        "It has lost the key that seals them. Its administrator has to restore server.key in the data directory and restart Reecho. If the file is gone for good, every CTFd connection on the server has to be removed first, so that a new key can be made.",
+        "It has lost the key that seals them. Its administrator has to restore server.key in the data directory and restart Reecho. If the file cannot be recovered, every CTFd connection on the server has to be removed first, so that a new key can be made.",
     },
     changedElsewhere: (url: string) =>
       `Someone else changed the connection, which now goes to ${url}. Saving replaces it with what is in this form.`,
@@ -640,7 +639,7 @@ export const en = {
       "The team was deleted. A captain can restore it here within 30 days.",
     newHandle: (name: string, handle: string) =>
       `${name} was restored. Another team has its URL name, so it is now ${handle}.`,
-    gone: (name: string) => `${name} is no longer there to restore.`,
+    gone: (name: string) => `${name} can no longer be restored.`,
   },
   deletedItem: {
     deletedBy: "Deleted by {actor}",
@@ -652,7 +651,7 @@ export const en = {
     title: "Deleted competitions",
     newHandle: (name: string, handle: string) =>
       `${name} was restored. Another competition has its URL name, so it is now ${handle}.`,
-    gone: (name: string) => `${name} is no longer there to restore.`,
+    gone: (name: string) => `${name} can no longer be restored.`,
   },
   overview: "Overview",
   nameAndUrl: "Name and URL",
@@ -683,7 +682,7 @@ export const en = {
     title: "Team activity",
     link: "Activity",
     detail:
-      "Changes to the team, its members, invites, API tokens and competitions. People and competitions appear under their current names. Of the challenge activity, only the deletion, restoring and permanent deletion of files are listed.",
+      "Changes to the team, its members, invites, API tokens and competitions. People and competitions appear under their current names. Challenge activity is not listed, except deleted, restored and permanently deleted files.",
     formerMember: "a former member",
     // {actor}, {member}, {inviter}, {invite}, {token}, {competition}, {from}, {to}, {fromHandle} and {toHandle} stand for names.
     sentences: {
@@ -790,7 +789,7 @@ export const en = {
   leaveTeam: {
     title: "Leave this team?",
     consequence:
-      "You lose access to everything in the team at once. You need an invite to come back.",
+      "You lose access to everything in the team at once. You need an invite to join again.",
     action: "Leave team",
     pending: "Leaving",
   },
@@ -823,10 +822,10 @@ export const en = {
     consequence: "Its link stops working. Members who already joined stay.",
   },
   apiTokens: "API tokens",
-  ownApiTokens: "Your tokens",
+  ownApiTokens: "My API tokens",
   apiTokensPurpose:
     "Scripts and AI agents such as Claude Code read and update the challenges of one team with an API token.",
-  noOwnApiTokens: "No API tokens.",
+  noOwnApiTokens: "No API tokens yet.",
   teamApiTokensHint:
     "Scripts and AI agents such as Claude Code read and update the challenges of this team with these tokens. Members create their own in their settings.",
   noTeamApiTokens: "No member has an API token for this team.",
@@ -854,7 +853,7 @@ export const en = {
   tokenCreated: {
     title: "API token created",
     detail:
-      "Copy the token now: it cannot be shown again. Anyone who has it can act for you in the team.",
+      "Copy the token now: it cannot be shown again. Anyone who has it can act as you in the team.",
     token: "API token",
   },
   mcpConfiguration: {
@@ -876,8 +875,8 @@ export const en = {
     asUser: "You have been invited to this team.",
     join: "Join team",
     joining: "Joining",
-    haveAccount: "I already have an account",
-    needAccount: "I need a new account",
+    haveAccount: "Use an existing account",
+    needAccount: "Create an account",
     otherAccount: "Use another account",
   },
   inviteUnusable: {
@@ -888,7 +887,7 @@ export const en = {
   inviteMissing: {
     title: "Open the invite link again",
     detail:
-      "This page does not keep the invite, so reloading it is not enough. Open the whole link that you were sent.",
+      "This page does not keep the invite, and reloading does not restore it. Open the whole link that you were sent.",
   },
   startsIn: (time: string) => `Starts in ${time}`,
   timeLeft: (time: string) => `${time} left`,
@@ -938,8 +937,8 @@ export const en = {
   category: "Category",
   stateProperty: "State",
   anyCategory: "All categories",
-  whoIsWorking: "Who is working",
-  anyMember: "Everyone",
+  whoIsWorking: "Member",
+  anyMember: "All members",
   clearFilters: "Clear filters",
   newChallenge: "New challenge",
   deleteChallenge: {
@@ -948,7 +947,7 @@ export const en = {
       "It disappears for the whole team, with its activity. This cannot be undone.",
   },
   findings: "Findings",
-  noFindings: "Nobody has added a finding yet.",
+  noFindings: "No findings yet.",
   noFindingsWith: (status: string) => `No finding is ${status.toLowerCase()}.`,
   allFindingsClosed: "Every finding is closed.",
   notClosed: "Not closed",
@@ -965,11 +964,11 @@ export const en = {
   closeReason: "Close reason",
   closeReasonMeanings: {
     dead_end: "Tried, and it does not lead to the flag.",
-    invalid: "What it says is wrong.",
-    duplicate: "Another finding says the same.",
+    invalid: "The content is incorrect.",
+    duplicate: "Same content as another finding.",
   },
   original: "Duplicate of",
-  originalMissing: "Choose the finding that says the same.",
+  originalMissing: "Choose the original finding.",
   judgements: {
     confirm: {
       title: (finding: string) => `Confirm ${finding}`,
@@ -995,7 +994,7 @@ export const en = {
     close: {
       title: (finding: string) => `Close ${finding}`,
       label: "Evidence",
-      missing: "Enter the evidence, so that nobody tries it again.",
+      missing: "Enter the evidence.",
       action: "Close",
       done: (finding: string) => `${finding} is closed.`,
     },
@@ -1007,8 +1006,7 @@ export const en = {
   notUndone: (finding: string) => `Could not undo the verdict on ${finding}.`,
   verdictConflict: (status: string) =>
     `Not sent: someone else judged it first. This finding is now ${status.toLowerCase()}.`,
-  findingChanged:
-    "Someone else changed it first. Look at it again, then decide.",
+  findingChanged: "Someone else changed it first. Review it, then decide.",
   unsentNote: "Your note",
   duplicateOf: (original: string) => `Duplicate of ${original}`,
   overturned: "Overturned",
@@ -1017,11 +1015,11 @@ export const en = {
   newFinding: "New finding",
   editFinding: (finding: string) => `Edit ${finding}`,
   findingTitle: "Title",
-  findingTitleHint: "What you found, in one line. Do not put a flag in it.",
-  findingTitleMissing: "Enter what you found.",
+  findingTitleHint: "One-line summary. Do not put a flag in it.",
+  findingTitleMissing: "Enter a title.",
   findingBody: "Details",
   basedOnLabel: "Based on",
-  basedOnHint: "The earlier findings that led to this one.",
+  basedOnHint: "Earlier findings that this one builds on.",
   removeBasis: (finding: string) => `Remove ${finding}`,
   noSuchFinding: "No finding matches.",
   add: "Add",
@@ -1048,8 +1046,7 @@ export const en = {
   flagMissing: "Enter the flag.",
   flagBasedOnHint: "The findings that led to this flag.",
   flagSaved: "Flag saved.",
-  flagKnown: (status: string) =>
-    `This flag was saved before. Its status: ${status}.`,
+  flagKnown: (status: string) => `This flag already exists. Status: ${status}.`,
   flagFormatMismatch:
     "The flag does not match the flag format of the competition. Check it before you submit it.",
   flagNotKept: "The flag may not be saved. Add it again.",
@@ -1075,9 +1072,8 @@ export const en = {
   flagNote: "Note (optional)",
   flagConflict: (status: string) =>
     `Not saved. Someone else has changed the status of this flag to ${status}.`,
-  flagNotJudged:
-    "The status of a flag may not be saved. Look at the flag again.",
-  flagNoteLost: "Your note was not kept.",
+  flagNotJudged: "The status of a flag may not be saved. Review the flag.",
+  flagNoteLost: "The note was not kept.",
   copyFlag: "Copy flag",
   showMoreFlags: (count: number) => `Show ${count} more`,
   discussion: "Discussion",
@@ -1101,7 +1097,7 @@ export const en = {
     view: "View",
     challenge: "Challenge",
     moreFiles: (count: number) => `${count} more`,
-    arrows: "Arrows point from a basis to what it led to.",
+    arrows: "Arrows point from basis to result.",
     showLess: "Show less of each finding",
     showMore: "Show more of each finding",
     fit: "Fit",
@@ -1127,7 +1123,7 @@ export const en = {
     mentionedYou: "mentioned you",
     mentionedYouOn: (finding: string) => `mentioned you on ${finding}`,
     assignedYou: "assigned you",
-    namedYouWriteupAuthor: "asked you to write the writeup",
+    namedYouWriteupAuthor: "assigned you the writeup",
     imported: (count: number) =>
       count === 1 ? "added a challenge" : `added ${count} challenges`,
   },
@@ -1191,8 +1187,8 @@ export const en = {
     announcementDeleted: "deleted an announcement",
     writeupAdded: "added the writeup",
     writeupUpdated: "updated the writeup",
-    writeupAuthorNamed: (name: string) => `asked ${name} to write the writeup`,
-    writeupAuthorSelf: "took on the writeup",
+    writeupAuthorNamed: (name: string) => `assigned the writeup to ${name}`,
+    writeupAuthorSelf: "assigned themselves the writeup",
     writeupAuthorReset: "returned the writeup to its default writer",
     unknown: "made an unrecognized change",
     formerMember: "a former member",
@@ -1200,7 +1196,7 @@ export const en = {
   editChallenge: "Edit challenge",
   discardInput: {
     title: "Discard your input?",
-    consequence: "What you entered is not saved.",
+    consequence: "Your input is not saved.",
     keepEditing: "Keep editing",
     discard: "Discard",
   },
@@ -1253,7 +1249,7 @@ export const en = {
   moreWorking: (count: number) => `+${count} more working`,
   stuckFor: (age: string) => `Stuck for ${age}`,
   clientsAtWork: (names: string) => `Client: ${names}`,
-  ownChallenges: "Your challenges",
+  ownChallenges: "My challenges",
   unclaimed: "Unclaimed",
   needsAttention: "Needs attention",
   flagToCheck: "Flag to check",
@@ -1301,17 +1297,17 @@ export const en = {
   moreFailures: (count: number) =>
     count === 1 ? "1 more failure" : `${count} more failures`,
   inputKept: (place: string) =>
-    `The next time you open ${place}, it starts with what you entered.`,
+    `Your input is kept for the next time you open ${place}.`,
   noteKept: (place: string) =>
-    `The next time you open ${place}, it starts with your note.`,
-  showInput: "Show what you entered",
-  enteredInput: "What you entered",
+    `Your note is kept for the next time you open ${place}.`,
+  showInput: "Show your input",
+  enteredInput: "Your input",
   quoted: (title: string) => `“${title}”`,
   commentFormOf: (finding: string) => `the comment form of ${finding}`,
   discussionForm: "the comment form of the discussion",
   challengeDeleted: "Not moved: someone else deleted this challenge.",
   stateNote: {
-    hint: "The whole team can read this later. Do not put a flag in it.",
+    hint: "The whole team can read this. Do not put a flag in it.",
     stuck: {
       title: "Mark as stuck",
       label: "Blocker and help needed (optional)",
@@ -1430,7 +1426,7 @@ export const en = {
     changes: "Changed since your last visit",
     noEarlierVisit:
       "This browser has no record of an earlier visit. After a break of 30 minutes, this lists what changed in between.",
-    noChanges: "Nothing changed.",
+    noChanges: "No changes.",
     isNew: "New",
     movedTo: "to",
     changeCounts: {

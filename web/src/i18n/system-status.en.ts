@@ -2,7 +2,7 @@ import type { CTFdFailureReason, ProblemType } from "@/api"
 
 const reasons: Record<CTFdFailureReason, string> = {
   credential_rejected: "CTFd rejected the credential",
-  forbidden: "CTFd does not let the account read the challenges",
+  forbidden: "CTFd does not allow the account to read the challenges",
   redirected: "the address leads to another page",
   rate_limited: "CTFd limits the requests",
   server_error: "CTFd reported a server error",
@@ -23,14 +23,14 @@ const problemTitles: Record<ProblemType, string> = {
   stopped_job: "A background job has stopped",
   no_recent_backup: "No recent backup",
   single_administrator: "Only one system administrator",
-  insecure_cookie: "Session cookies go over plain HTTP",
+  insecure_cookie: "Session cookies are sent over plain HTTP",
 }
 
 export const systemStatusEn = {
   title: "Status",
   detail: "Problems and facts of this server.",
   problems: "Problems",
-  noProblems: "Nothing needs your attention.",
+  noProblems: "No problems.",
   problemTitles,
   lowSpace: (free: string, reserved: string) =>
     `${free} is free. Files are refused below ${reserved}.`,
@@ -51,8 +51,7 @@ export const systemStatusEn = {
   singleAdministrator:
     "Nobody else can manage the server if that account is lost.",
   addAdministrator: "Make a second account a system administrator.",
-  insecureCookie:
-    "Somebody on the network can read a session and take it over.",
+  insecureCookie: "Anyone on the network can read a session and take it over.",
   useHttps: "Serve over HTTPS and start without --insecure-cookie.",
   server: "Server",
   version: "Version",
@@ -73,7 +72,7 @@ export const systemStatusEn = {
   log: "Warnings and errors",
   logDetail:
     "The latest 100 since the start. Names, addresses and causes are left out; the log of the server process has them.",
-  noLines: "None since the start.",
+  noLines: "No warnings or errors since the start.",
   warning: "Warning",
   error: "Error",
   reasons,

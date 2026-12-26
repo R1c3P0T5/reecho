@@ -52,7 +52,7 @@ export const attachmentsEn = {
     version === 1 ? `${name} added.` : `${name}: version ${version} added.`,
   connectionLost: "Connection lost. Try again.",
   unreadable:
-    "The file has changed or is gone since you chose it. Choose it again.",
+    "The file has changed or no longer exists since you selected it. Select it again.",
   folder: "Folders cannot be uploaded. Pack it into one file first.",
   notUploaded: (count: number) =>
     count === 1
@@ -61,7 +61,7 @@ export const attachmentsEn = {
   leave: {
     title: "Leave while files upload?",
     consequence:
-      "The uploads go on, and a notice tells you if one fails. Closing or reloading the tab stops them.",
+      "Uploads continue, and you are notified if one fails. Closing or reloading the tab stops them.",
     stay: "Stay",
     leave: "Leave",
   },
@@ -75,7 +75,7 @@ export const attachmentsEn = {
       "The current writeup of this challenge refers to the file. Remove the reference first.",
     organizer_file_not_deletable:
       "A file from the organizers cannot be deleted.",
-    too_many_attachment_versions: `This challenge holds as many file versions as it can, ${maxAttachmentVersions}.`,
+    too_many_attachment_versions: `This challenge has reached the limit of ${maxAttachmentVersions} file versions.`,
     too_many_uploads: `Your account has ${maxUploadsOfUser} uploads in progress already, in other tabs or through clients. Try again when one ends.`,
     invalid_attachment_name: `Reecho cannot store this file name. Use 1 to ${maxAttachmentNameLength} characters, without slashes, backslashes, line breaks or control characters.`,
     request_timeout: "The upload stalled or took over an hour. Try again.",
