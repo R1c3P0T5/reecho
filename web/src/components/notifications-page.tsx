@@ -31,13 +31,13 @@ export function NotificationsPage() {
   return (
     <div className="page-main">
       <div className="flex flex-col gap-4" {...holdProps}>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4">
           <PageHeading>{text.title}</PageHeading>
           {/* It marks everything up to the newest one, not only the mentions. */}
           {filter !== "mentions" && (
             <MarkAllReadButton
-              // Its text ends where the times do.
-              className="-mr-2.75"
+              // Its text ends where the times do. The row stays as high as the heading.
+              className="-my-0.5 max-md:-my-1.5 -mr-2.75"
               shown={
                 held ??
                 (source.loaded.state === "loaded"

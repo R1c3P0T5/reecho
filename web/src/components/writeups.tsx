@@ -33,7 +33,7 @@ export function Writeups() {
     <PageContent>
       <div className="flex flex-col gap-4">
         {/* The heading and the tabs end where the list does, and stay there for the wider preview. */}
-        <div className="flex min-h-8 max-w-table flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex max-w-table flex-wrap items-center justify-between gap-x-4 gap-y-4">
           <PageHeading>{text.writeup.list.title}</PageHeading>
           {challenges.some(({ writeup }) => writeup) && (
             <DownloadWriteups competitionId={competition.id} />
