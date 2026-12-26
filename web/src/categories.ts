@@ -57,6 +57,26 @@ export const categoryKind = (category: string) =>
     )
   )
 
+const categoryColors: Partial<
+  Record<CategoryKind, { text: string; fill: string }>
+> = {
+  web: { text: "text-category-web", fill: "bg-category-web-fill" },
+  pwn: { text: "text-category-pwn", fill: "bg-category-pwn-fill" },
+  rev: { text: "text-category-rev", fill: "bg-category-rev-fill" },
+  crypto: { text: "text-category-crypto", fill: "bg-category-crypto-fill" },
+  forensics: {
+    text: "text-category-forensics",
+    fill: "bg-category-forensics-fill",
+  },
+  osint: { text: "text-category-osint", fill: "bg-category-osint-fill" },
+}
+
+/** The classes of the color of a category, where it has one. */
+export function categoryColor(category: string) {
+  const kind = categoryKind(category)
+  return kind && categoryColors[kind]
+}
+
 export function categoryIcon(category: string) {
   const kind = categoryKind(category)
   return kind ? categoryKinds[kind].Icon : TagIcon
