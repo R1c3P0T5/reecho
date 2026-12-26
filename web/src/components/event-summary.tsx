@@ -1,8 +1,9 @@
 import { actorName, isSameActor } from "@/actors"
-import type { ChallengeEvent, Claim, CloseReason, FindingStatus } from "@/api"
+import type { ChallengeEvent, Claim } from "@/api"
 import { LinkedText } from "@/components/linked-text"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useLanguage, useText } from "@/i18n/language"
+import { judgementOf } from "@/judgements"
 import { visibleText } from "@/visible-text"
 
 type Props = {
@@ -120,15 +121,4 @@ export function EventSummary({ event, claim }: Props) {
     default:
       return text.events.unknown
   }
-}
-
-type Judgement = {
-  from: FindingStatus
-  to: FindingStatus
-  reason?: CloseReason
-}
-
-function judgementOf({ from, to, reason }: Judgement) {
-  if (to === "confirmed") return to
-  return reason ?? (from === "confirmed" ? "overturned" : "reopened")
 }

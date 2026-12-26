@@ -1,6 +1,6 @@
 import { CircleCheckIcon, CircleIcon, CircleSlashIcon } from "lucide-react"
 
-import type { Finding } from "@/api"
+import type { CloseReason, Finding, FindingStatus } from "@/api"
 import { effectiveVerdict } from "@/findings"
 
 const undoWindowMs = 10 * 60_000
@@ -52,3 +52,17 @@ export const possibleOriginals = (finding: Finding, findings: Finding[]) =>
       (status !== "closed" ||
         effectiveVerdict(verdicts)?.reason !== "duplicate")
   )
+
+/** Names what a verdict did, from the statuses before and after it. */
+export function judgementOf({
+  from,
+  to,
+  reason,
+}: {
+  from: FindingStatus
+  to: FindingStatus
+  reason?: CloseReason
+}) {
+  if (to === "confirmed") return to
+  return reason ?? (from === "confirmed" ? "overturned" : "reopened")
+}
