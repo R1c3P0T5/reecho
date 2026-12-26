@@ -465,10 +465,15 @@ export const maxWriteupBytes = 64 * 1024
 
 export type WriteupVersion = { version: number; actor: Actor; at: string }
 
+/** The mark of a member that a writeup is complete. */
+export type WriteupCompletion = { user: UserIdentity; at: string }
+
 /** The current version without its text. */
 export type WriteupState = WriteupVersion & {
   /** Whether any version was written without a client. */
   edited_by_member: boolean
+  /** Null while the writeup is not complete. */
+  completed: WriteupCompletion | null
 }
 
 /** Newest first. */
@@ -482,6 +487,8 @@ export type Writeup = {
   text: string
   actor: Actor | null
   at: string | null
+  /** Null while not complete, and for an earlier version. */
+  completed: WriteupCompletion | null
 }
 
 export type ChallengePicture = {
@@ -701,7 +708,8 @@ export type ChallengeEvent = {
       data: { comment: string; finding?: number; mentioned?: string[] }
     }
   | { type: "flag_added"; data: { flag: string } }
-  | { type: "writeup_updated"; data: { version: number } }
+  | { type: "writeup_updated" | "writeup_completed"; data: { version: number } }
+  | { type: "writeup_reopened"; data: Record<string, never> }
   /** The user is null for a return to the default. */
   | { type: "writeup_author_changed"; data: { user: string | null } }
   | {
@@ -1485,6 +1493,22 @@ export type WriteupDue = {
 /** Challenges of every team whose writeup the logged-in user is to write, the latest competition first. */
 export const getWriteupsDue = () =>
   requestJson<WriteupDue[]>("GET", "/me/writeups-due")
+
+type WriteupCompletionAnswer = { completed: WriteupCompletion | null }
+
+/** Fails when the writeup has a newer version than `version`. */
+export const completeWriteup = (challengeId: string, version: number) =>
+  requestJson<WriteupCompletionAnswer>(
+    "PUT",
+    `/challenges/${challengeId}/writeup/completion`,
+    { version }
+  )
+
+export const reopenWriteup = (challengeId: string) =>
+  requestJson<WriteupCompletionAnswer>(
+    "DELETE",
+    `/challenges/${challengeId}/writeup/completion`
+  )
 
 type WriteupAuthorAnswer = { author: WriteupAuthor | null }
 

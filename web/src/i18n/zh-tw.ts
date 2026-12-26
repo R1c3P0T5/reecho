@@ -1148,6 +1148,8 @@ export const zhTW: Text = {
     announcementDeleted: "刪除了公告",
     writeupAdded: "新增了 writeup",
     writeupUpdated: "更新了 writeup",
+    writeupCompleted: "將 writeup 標示為完成",
+    writeupReopened: "重新開啟了 writeup",
     writeupAuthorNamed: (name) => `指定 ${name} 撰寫 writeup`,
     writeupAuthorSelf: "將自己指定為 writeup 撰寫人",
     writeupAuthorReset: "將 writeup 撰寫人改回預設",

@@ -8,6 +8,8 @@ import { useText } from "@/i18n/language"
 
 const writeupEvents = [
   "writeup_updated",
+  "writeup_completed",
+  "writeup_reopened",
   "writeup_author_changed",
   "challenge_updated",
   "challenge_moved",

@@ -17,6 +17,8 @@ const countedEvents = {
     "finding_edited",
     "writeup_updated",
     "writeup_author_changed",
+    "writeup_completed",
+    "writeup_reopened",
     "verdict_undone",
     "announcement_edited",
     "announcement_deleted",

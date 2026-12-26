@@ -1250,6 +1250,8 @@ export const en = {
     announcementDeleted: "deleted an announcement",
     writeupAdded: "added the writeup",
     writeupUpdated: "updated the writeup",
+    writeupCompleted: "marked the writeup as complete",
+    writeupReopened: "reopened the writeup",
     writeupAuthorNamed: (name: string) => `assigned the writeup to ${name}`,
     writeupAuthorSelf: "assigned themselves the writeup",
     writeupAuthorReset: "returned the writeup to its default writer",

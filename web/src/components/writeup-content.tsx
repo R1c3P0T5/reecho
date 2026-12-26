@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 
-import { type FullChallenge, isGone } from "@/api"
+import { type FullChallenge, isGone, isOutdated } from "@/api"
 import { changesChallenge } from "@/board-events"
 import { BackLink } from "@/components/back-link"
 import { ChallengeDeleted } from "@/components/challenge-deleted"
@@ -94,15 +94,18 @@ export function WriteupContent({ challenge, control }: Props) {
     () => new Set(listed.split(",").map(Number)),
     [listed]
   )
-  /** A refusal can be the first sign that the challenge is out of reach. */
-  async function save(version: number, text: string) {
+  /** A refusal can be the first sign that the page is out of date. */
+  async function followingRefusal(change: Promise<void>) {
     try {
-      await writeup.save(version, text)
+      await change
     } catch (error) {
       if (isGone(error)) control.refresh()
+      else if (isOutdated(error)) writeup.refresh()
       throw error
     }
   }
+  const save = (version: number, text: string) =>
+    followingRefusal(writeup.save(version, text))
   // The notice of a challenge that is gone says enough.
   const refreshFailure = control.isDeleted
     ? undefined
@@ -162,7 +165,14 @@ export function WriteupContent({ challenge, control }: Props) {
                           />
                         ) : (
                           <WriteupReading
+                            challenge={challenge}
                             writeup={current}
+                            onMarkComplete={() =>
+                              followingRefusal(
+                                writeup.complete(current.version)
+                              )
+                            }
+                            onReopen={() => followingRefusal(writeup.reopen())}
                             onEdit={() => setIsEditing(true)}
                             editButton={hasLeftReading ? focus : undefined}
                           />
