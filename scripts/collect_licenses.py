@@ -81,6 +81,12 @@ def bundled_packages() -> list[dict]:
     return json.loads((WEB / "build/dist/licenses.json").read_text(encoding="utf-8"))
 
 
+def worker_packages() -> list[str]:
+    """The directories of the packages in the workers of the frontend, below node_modules."""
+    reports = (WEB / "build/dist/assets").glob("worker-packages-*.json")
+    return sorted({p for report in reports for p in json.loads(report.read_text(encoding="utf-8"))})
+
+
 def installed_package(path: str) -> dict:
     """A package whose code is in the bundle and that the build does not report."""
     # pnpm places the dependencies of a package beside its real directory.
@@ -103,7 +109,8 @@ def installed_package(path: str) -> dict:
 def npm_sections() -> list[str]:
     stylesheets = "".join(p.read_text(encoding="utf-8") for p in (WEB / "src").rglob("*.css"))
     imported = sorted(set(CSS_IMPORT.findall(stylesheets)))
-    packages = bundled_packages() + [installed_package(p) for p in (*imported, *EMITTING_TOOLS)]
+    unreported = (*imported, *EMITTING_TOOLS, *worker_packages())
+    packages = bundled_packages() + [installed_package(p) for p in unreported]
     failures = [
         f"{p['name']} {p['version']}: {p.get('identifier')}"
         for p in packages
