@@ -15,7 +15,8 @@ export function DownloadWriteups({ competitionId }: { competitionId: string }) {
       download
       className={cn(
         buttonVariants({ variant: "secondary" }),
-        " max-md:min-h-10"
+        // The row of the page heading stays as high as the heading.
+        "-my-0.5 max-md:-my-1.5 max-md:min-h-10"
       )}
     >
       <DownloadIcon data-icon="inline-start" />

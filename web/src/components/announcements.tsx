@@ -77,12 +77,17 @@ export function Announcements() {
   return (
     <PageContent>
       <div className="page-main gap-4">
-        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4">
           <div id={announcementsHeadingId} tabIndex={-1}>
             <PageHeading>{text.title}</PageHeading>
           </div>
           {loaded.state === "loaded" && !isAdding && (
-            <Button id={addButtonId} onClick={() => setIsAdding(true)}>
+            <Button
+              id={addButtonId}
+              // The row stays as high as the heading.
+              className="-my-0.5 max-md:-my-1.5"
+              onClick={() => setIsAdding(true)}
+            >
               <PlusIcon data-icon="inline-start" />
               {text.add}
             </Button>
