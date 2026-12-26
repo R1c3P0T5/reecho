@@ -14,6 +14,8 @@ import type { TimedClaim } from "@/timed-claim"
 
 const leastIconWidth = 26
 const leastTitledWidth = 44
+/** Beside an icon, which takes 20 px. */
+const leastTitledWidthWithIcon = 64
 
 type Props = {
   timed: TimedClaim
@@ -49,7 +51,9 @@ export function ClaimBlock({
   const { icon } = look
   const describe = useDescribeClaim()
   const text = useText()
-  const isTitledInside = !isTitledOutside && width >= leastTitledWidth
+  const isTitledInside =
+    !isTitledOutside &&
+    width >= (icon ? leastTitledWidthWithIcon : leastTitledWidth)
   const elapsedWidth = Math.max(0, x(present) - left)
 
   return (

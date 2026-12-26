@@ -5,7 +5,7 @@ import { useLanguage, useText } from "@/i18n/language"
 import type { TimedClaim } from "@/timed-claim"
 import { visibleText } from "@/visible-text"
 
-/** Gives the title, the state, the client, the time and the details of the work as lines. */
+/** Gives the title, the state, the category, the client, the time and the details as lines. */
 export function useDescribeClaim() {
   const { timeRows: text, states } = useText()
   const { language } = useLanguage()
@@ -14,6 +14,7 @@ export function useDescribeClaim() {
   return ({
     title,
     state,
+    category = "",
     clientName,
     details,
     start,
@@ -29,8 +30,9 @@ export function useDescribeClaim() {
       ? text.runningClaim(from, length)
       : text.endedClaim(from, length)
     const client = clientName ? text.client(clientName) : ""
-    // The state colors only work that runs.
-    return [title, isRunning ? states[state] : "", client, time, ...details]
+    // The state is that of now, which work that ended may not have had.
+    const current = isRunning ? states[state] : ""
+    return [title, current, category, client, time, ...details]
       .filter(Boolean)
       .map(visibleText)
   }
