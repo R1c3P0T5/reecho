@@ -1,5 +1,8 @@
+import { Link } from "react-router"
+
 import { MarkAllReadButton } from "@/components/mark-all-read-button"
 import { NotificationList } from "@/components/notification-list"
+import { buttonVariants } from "@/components/ui/button"
 import { useHeldPage } from "@/hooks/use-held-page"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useText } from "@/i18n/language"
@@ -22,6 +25,22 @@ export function NotificationPanel({ onLeave }: { onLeave: () => void }) {
       </div>
       <div className="min-h-0 overflow-y-auto p-2">
         <NotificationList source={feed} held={held} onLeave={onLeave} />
+      </div>
+      <div className="shrink-0 border-t p-2">
+        <Link
+          to="/notifications"
+          onClick={({ ctrlKey, metaKey, shiftKey }) => {
+            // With a modifier, the browser opens it elsewhere, and the panel stays.
+            if (!ctrlKey && !metaKey && !shiftKey) onLeave()
+          }}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "w-full",
+          })}
+        >
+          {text.viewAll}
+        </Link>
       </div>
     </div>
   )

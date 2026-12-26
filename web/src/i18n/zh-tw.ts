@@ -1042,6 +1042,7 @@ export const zhTW: Text = {
       unread: "沒有未讀通知。",
       mentions: "沒有提及我的通知。",
     },
+    viewAll: "查看全部",
     markRead: "標為已讀",
     markAllRead: "全部標為已讀",
     markingRead: "標記中",
