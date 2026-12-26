@@ -1,6 +1,6 @@
 import { CollectedWriteups } from "@/components/collected-writeups"
 import { RefreshFailure } from "@/components/refresh-failure"
-import { UnwrittenSolves } from "@/components/unwritten-solves"
+import { UnwrittenSolvesLink } from "@/components/unwritten-solves-link"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useCompetition } from "@/hooks/use-competition"
 import { useViewer } from "@/hooks/use-viewer"
@@ -16,8 +16,8 @@ export function WriteupPreview() {
     competition.team
   )
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-8">
-      <UnwrittenSolves challenges={board.challenges} viewerId={viewerId} />
+    <div className="flex w-full max-w-3xl flex-col gap-4">
+      <UnwrittenSolvesLink challenges={board.challenges} viewerId={viewerId} />
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
       )}
