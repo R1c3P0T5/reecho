@@ -76,6 +76,7 @@ export function useFullScreen(
     window.addEventListener(
       "keydown",
       (event) => {
+        if (event.key === "Tab") return wrapTab(element, event)
         if (event.key !== "Escape" || event.isComposing) return
         if (document.querySelector("[data-base-ui-portal] [data-open]")) return
         leaveLatest.current()
@@ -104,6 +105,22 @@ export function useFullScreen(
   }, [isFull, placeholder, button])
 
   return { isFull, height: isFull ? entry.height : undefined, toggle }
+}
+
+/** Keeps Tab in the element, which would go on to the browser from either end. */
+function wrapTab(element: HTMLElement, event: KeyboardEvent) {
+  const from = document.activeElement
+  // A dialog above the element keeps its own focus.
+  if (from?.closest("[data-base-ui-portal]")) return
+  const stops = [
+    ...element.querySelectorAll<HTMLElement>(
+      "a[href], button:not(:disabled), [tabindex]"
+    ),
+  ].filter((each) => each.tabIndex >= 0)
+  const [first, last] = [stops[0], stops.at(-1)]
+  if (element.contains(from) && from !== (event.shiftKey ? first : last)) return
+  event.preventDefault()
+  ;(event.shiftKey ? last : first)?.focus()
 }
 
 /** Puts everything beside and above the element out of reach, and returns what undoes it. */
