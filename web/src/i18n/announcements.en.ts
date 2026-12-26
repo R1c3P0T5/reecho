@@ -8,6 +8,7 @@ export const announcementsEn = {
   titleLabel: "Title (optional)",
   text: "Announcement",
   missing: "Enter the text of the announcement.",
+  none: "No announcements.",
   challenges: "Challenges",
   challengesHint:
     "Challenges mentioned in the announcement are linked automatically.",

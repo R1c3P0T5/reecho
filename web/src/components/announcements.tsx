@@ -105,7 +105,7 @@ export function Announcements() {
         )}
         <WhenLoaded loaded={loaded} onRetry={retry}>
           {() =>
-            rows.length > 0 && (
+            rows.length > 0 ? (
               <ul aria-label={text.title} className="divide-y border-y">
                 {rows.map(({ announcement, isEditing, isDeleted }) => (
                   <AnnouncementItem
@@ -122,6 +122,8 @@ export function Announcements() {
                   />
                 ))}
               </ul>
+            ) : (
+              !isAdding && <p className="text-muted-foreground">{text.none}</p>
             )
           }
         </WhenLoaded>

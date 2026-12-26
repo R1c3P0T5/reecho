@@ -9,6 +9,7 @@ export const announcementsZhTW: typeof announcementsEn = {
   titleLabel: "標題（選填）",
   text: "公告內容",
   missing: "請輸入公告內容。",
+  none: "尚無公告。",
   challenges: "相關題目",
   challengesHint: "公告內容提及的題目會自動連結。",
   noSuchChallenge: "沒有符合的題目。",
