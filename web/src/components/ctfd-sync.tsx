@@ -7,6 +7,7 @@ import {
   type CTFdSyncResult,
   syncCTFd,
 } from "@/api"
+import { AnnouncementsFailure } from "@/components/announcements-failure"
 import { DateTime } from "@/components/date-time"
 import { FailureMessage } from "@/components/failure-message"
 import { NextSync } from "@/components/next-sync"
@@ -40,7 +41,7 @@ export function CTFdSync({ source, competition, onSynced }: Props) {
   // A later answer of the server can show that the other sync has ended.
   const isOver =
     failure?.code === "platform_sync_running" && refused.source !== source
-  const { last_success_at, last_failure } = source
+  const { last_success_at, last_failure, announcements_failure } = source
   return (
     <TitledSection
       title={text.sync}
@@ -59,6 +60,9 @@ export function CTFdSync({ source, competition, onSynced }: Props) {
     >
       <div className="flex flex-col gap-4 pt-4">
         <SyncHealth source={source} />
+        {announcements_failure && (
+          <AnnouncementsFailure reason={announcements_failure} />
+        )}
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1">
           <dt className="text-muted-foreground">{text.lastSuccess}</dt>
           <dd>

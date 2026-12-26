@@ -1,4 +1,5 @@
 import {
+  type AnnouncementsFailureReason,
   type Challenge,
   type CTFdSyncResult,
   maxApiTokensOfMember,
@@ -450,7 +451,7 @@ export const en = {
     none: {
       title: "This competition is not connected to CTFd.",
       benefit:
-        "A connection keeps the challenges up to date: name, category, points, text and hints, and whether they are solved.",
+        "A connection keeps the challenges up to date: name, category, points, text and hints, and whether they are solved. It also adds the announcements of the organizers.",
       askCaptain: "A captain of the team can set it up.",
       connect: "Connect to CTFd",
     },
@@ -481,17 +482,52 @@ export const en = {
       over: "None, the competition is over",
     },
     syncFailed: "This sync failed.",
-    result: ({ added, linked, updated, missing, skipped }: CTFdSyncResult) => {
-      const parts = [
+    result: ({
+      added,
+      linked,
+      updated,
+      missing,
+      skipped,
+      announcements,
+    }: CTFdSyncResult) => {
+      const challenges = [
         added && `${added} added`,
         linked && `${linked} linked to existing challenges`,
         updated && `${updated} updated`,
         missing && `${missing} no longer on CTFd`,
         skipped && `${skipped} not readable, tried again next time`,
       ].filter(Boolean)
-      return parts.length > 0
-        ? `Synced. Challenges: ${parts.join(", ")}.`
-        : "Synced. Nothing has changed."
+      const announced = [
+        announcements.added && `${announcements.added} added`,
+        announcements.updated && `${announcements.updated} updated`,
+        announcements.withdrawn && `${announcements.withdrawn} withdrawn`,
+      ].filter(Boolean)
+      const parts = [
+        challenges.length > 0 && `Challenges: ${challenges.join(", ")}.`,
+        announced.length > 0 && `Announcements: ${announced.join(", ")}.`,
+      ].filter(Boolean)
+      return `Synced. ${parts.join(" ") || "Nothing has changed."}`
+    },
+    announcementsFailure: {
+      title: "New announcements could not be added.",
+      reasons: {
+        credential_rejected: "CTFd rejected the credential.",
+        forbidden: "CTFd does not allow the account to read announcements.",
+        not_offered: "This CTFd does not provide announcements.",
+        redirected: "The address of the announcements leads to another page.",
+        rate_limited:
+          "CTFd limits the number of requests. The next sync tries again.",
+        server_error:
+          "CTFd reported a server error. The next sync tries again.",
+        unexpected_response:
+          "The response of CTFd was incomplete or in an unknown format.",
+        too_large: "The response of CTFd is larger than Reecho reads.",
+        unreachable: "CTFd did not respond. The next sync tries again.",
+        address_not_allowed:
+          "The server does not connect to the address of the announcements.",
+        limit_reached:
+          "The competition has reached the limit of 500 synced announcements, so new ones are left out.",
+      } satisfies Record<AnnouncementsFailureReason, string>,
     },
     connection: "Connection",
     address: "Address",
@@ -513,14 +549,14 @@ export const en = {
     remove: {
       title: "Remove the CTFd connection?",
       consequence:
-        "Syncing stops and Reecho deletes the credential. The challenges stay as the team's own, with their state and findings, and can then be edited and deleted. Locked challenges that nobody has changed and that have no content are deleted. The credential stays valid on CTFd until you delete the token or log out there.",
+        "Syncing stops and Reecho deletes the credential. The challenges and announcements stay as the team's own, the challenges with their state and findings, and can then be edited and deleted. Locked challenges that nobody has changed and that have no content are deleted. The credential stays valid on CTFd until you delete the token or log out there.",
       action: "Remove connection",
       pending: "Removing",
     },
     form: {
       addressHint: "The front page, not the page with the challenges.",
       changedAddress:
-        "With the address of another CTFd, the challenges so far become the team's own, and locked ones without content that nobody has changed are deleted. The next sync matches them by name.",
+        "With the address of another CTFd, the challenges and announcements so far become the team's own, and locked challenges without content that nobody has changed are deleted. The next sync matches them by name.",
       addressMissing: "Enter the address of the CTFd.",
       whereToFind: {
         token:
