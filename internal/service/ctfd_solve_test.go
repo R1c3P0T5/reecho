@@ -1,6 +1,8 @@
 package service
 
 import (
+	"encoding/json"
+	"io"
 	"net/http"
 	"slices"
 	"testing"
@@ -205,5 +207,27 @@ func TestLinkKeepsSolveOfCTFd(t *testing.T) {
 	}
 	if solver, _ := s.solver(t, "Warm-up"); solver.Name != "Night" {
 		t.Errorf("after the link the solver is %+v", solver)
+	}
+}
+
+func TestSolveOutsideJSONYears(t *testing.T) {
+	t.Parallel()
+	s := newSyncedTeam(t, baseChallenges()...)
+	s.ctfd.Override(func(w http.ResponseWriter, r *http.Request) bool {
+		if r.URL.Path != "/api/v1/teams/me/solves" {
+			return false
+		}
+		// The offset puts the date in a year before 0 in UTC.
+		_, _ = io.WriteString(w, `{"success": true, "data": [
+			{"challenge_id": 2, "user": {"id": 31, "name": "Night"}, "date": "0000-01-01T00:00:00+23:00"}]}`)
+		return true
+	})
+	s.sync(t)
+	board, err := s.Board(t.Context(), s.captain, s.competition.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := json.Marshal(board); err != nil {
+		t.Error(err)
 	}
 }

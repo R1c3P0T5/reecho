@@ -406,6 +406,16 @@ func textOrEmpty(text *string) string {
 	return *text
 }
 
+// parseTimestamp is nil for a text that is no time, and for a time before 1970 or after the year 9999,
+// which JSON cannot hold in all cases.
+func parseTimestamp(text string) *time.Time {
+	at, err := time.Parse(time.RFC3339, text)
+	if err != nil || at.Unix() < 0 || at.UTC().Year() > 9999 {
+		return nil
+	}
+	return &at
+}
+
 // cut keeps whole characters.
 func cut(text string, maxBytes int) string {
 	text = strings.ToValidUTF8(text, "")
