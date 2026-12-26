@@ -29,7 +29,7 @@ type moveChallengeInput struct {
 	Challenge string    `json:"challenge" jsonschema:"The ID of the challenge"`
 	From      workState `json:"from" jsonschema:"The state that you read"`
 	To        workState `json:"to" jsonschema:"open: nobody works on it. doing: someone does. stuck: tried without progress, needs help. review: has a result that a person must check"`
-	Note      string    `json:"note,omitempty" jsonschema:"One line that replaces the state note, such as where you are stuck, at most 200 characters. An absent note clears it. Never a flag"`
+	Note      string    `json:"note,omitempty" jsonschema:"One line that replaces the state note, such as where you are stuck, at most 200 characters. An absent note clears it. @name in a new note notifies that member of the team. Never a flag"`
 }
 
 type challengeState struct {
