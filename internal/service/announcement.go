@@ -76,7 +76,7 @@ func insertAnnouncement(
 	if err := checkAnnouncement(tx, &draft); err != nil {
 		return "", err
 	}
-	count, err := tx.CountAnnouncements(competition.ID)
+	count, _, err := tx.CountAnnouncements(competition.ID)
 	if err != nil {
 		return "", err
 	}
