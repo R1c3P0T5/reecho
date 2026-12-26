@@ -172,13 +172,6 @@ Passwords, sessions and API tokens return to their state at the backup: a sessio
 `reecho serve` and `reecho passwd` upgrade the database schema when they open it, so do not run a newer `reecho passwd` while an older server runs.
 There is no downgrade: an older program refuses a database with a newer schema and leaves it unchanged.
 To go back, restore the backup from before the upgrade with the older program, which loses every later change.
-A program without `reecho restore` takes a copy of the backup, which has the layout of a data directory:
-
-```sh
-mv data data-replaced
-mkdir -m 700 data
-cp -r reecho-backup/. data/
-```
 
 ## Behind a reverse proxy
 
