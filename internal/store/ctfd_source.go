@@ -7,11 +7,13 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-// ReplaceCTFdSource forgets the state of the connection that the competition had, except the unannounced challenges.
+// ReplaceCTFdSource forgets the state of the connection that the competition had, except the unannounced challenges
+// and announcements.
+// The source brings the time when its announcements were read.
 func (t *Tx) ReplaceCTFdSource(source model.PlatformConnection, sealedCredential []byte) error {
-	var unannounced int
-	err := t.row("SELECT coalesce(max(unannounced_challenges), 0) FROM platform_connections WHERE competition_id = ?", source.CompetitionID).
-		Scan(&unannounced)
+	var challenges, announcements int
+	err := t.row(`SELECT coalesce(max(unannounced_challenges), 0), coalesce(max(unannounced_announcements), 0)
+		FROM platform_connections WHERE competition_id = ?`, source.CompetitionID).Scan(&challenges, &announcements)
 	if err != nil {
 		return err
 	}
@@ -20,9 +22,10 @@ func (t *Tx) ReplaceCTFdSource(source model.PlatformConnection, sealedCredential
 	}
 	return t.exec(`INSERT INTO platform_connections
 		(competition_id, kind, url, credential_kind, sealed_credential, account, interval_minutes, next_sync_at,
-			unannounced_challenges)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, source.CompetitionID, source.Kind, source.URL, source.CredentialKind, sealedCredential,
-		source.Account, source.IntervalMinutes, unixOrNull(source.NextSyncAt), unannounced)
+			unannounced_challenges, unannounced_announcements, announcements_read_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, source.CompetitionID, source.Kind, source.URL, source.CredentialKind, sealedCredential,
+		source.Account, source.IntervalMinutes, unixOrNull(source.NextSyncAt), challenges,
+		announcements, unixOrNull(source.AnnouncementsReadAt))
 }
 
 func (t *Tx) DeleteCTFdSource(competitionID string) error {
@@ -30,19 +33,19 @@ func (t *Tx) DeleteCTFdSource(competitionID string) error {
 }
 
 func (t *Tx) CTFdSource(competitionID string) (source model.PlatformConnection, err error) {
-	var lastSuccessAt, lastFailureAt, nextSyncAt, filesMissingSince sql.NullInt64
+	var lastSuccessAt, lastFailureAt, nextSyncAt, filesMissingSince, announcementsReadAt sql.NullInt64
 	var lastFailure sql.NullString
 	err = t.row(`SELECT s.competition_id, s.kind, s.url, s.credential_kind, s.account,
 			(SELECT count(*) FROM challenges WHERE competition_id = s.competition_id AND external_id IS NOT NULL AND NOT locked),
 			s.last_success_at, s.last_failure_at, s.last_failure, s.interval_minutes, s.next_sync_at, s.failures,
-			s.files_missing_since
+			s.files_missing_since, s.announcements_failure, s.announcements_read_at
 		FROM platform_connections s WHERE s.competition_id = ?
 			AND s.competition_id IN `+liveCompetitions, competitionID).
 		Scan(&source.CompetitionID, &source.Kind, &source.URL, &source.CredentialKind, &source.Account, &source.OpenedChallenges,
 			&lastSuccessAt, &lastFailureAt, &lastFailure, &source.IntervalMinutes, &nextSyncAt, &source.Failures,
-			&filesMissingSince)
+			&filesMissingSince, &source.AnnouncementsFailure, &announcementsReadAt)
 	source.LastSuccessAt, source.NextSyncAt = timeOrNil(lastSuccessAt), timeOrNil(nextSyncAt)
-	source.FilesMissingSince = timeOrNil(filesMissingSince)
+	source.FilesMissingSince, source.AnnouncementsReadAt = timeOrNil(filesMissingSince), timeOrNil(announcementsReadAt)
 	if lastFailure.Valid {
 		source.LastFailure = &model.PlatformFailure{
 			At: time.Unix(lastFailureAt.Int64, 0).UTC(), Reason: model.CTFdFailureReason(lastFailure.String),
@@ -79,6 +82,29 @@ func (t *Tx) RecordCTFdFailure(competitionID string, failure model.PlatformFailu
 	return t.exec(`UPDATE platform_connections
 		SET last_failure_at = ?, last_failure = ?, failures = failures + 1, next_sync_at = ?
 		WHERE competition_id = ?`, failure.At.Unix(), failure.Reason, unixOrNull(next), competitionID)
+}
+
+// AddUnannouncedAnnouncements returns how many the competition has with these.
+func (t *Tx) AddUnannouncedAnnouncements(competitionID string, count int) (total int, err error) {
+	err = t.row(`UPDATE platform_connections SET unannounced_announcements = unannounced_announcements + ?
+		WHERE competition_id = ? RETURNING unannounced_announcements`, count, competitionID).Scan(&total)
+	return total, err
+}
+
+func (t *Tx) ClearUnannouncedAnnouncements(competitionID string) error {
+	return t.exec("UPDATE platform_connections SET unannounced_announcements = 0 WHERE competition_id = ?", competitionID)
+}
+
+// RecordAnnouncementsRead takes a failure that left out only new announcements, or nil.
+func (t *Tx) RecordAnnouncementsRead(
+	competitionID string, at time.Time, failure *model.AnnouncementsFailureReason,
+) error {
+	return t.exec(`UPDATE platform_connections SET announcements_read_at = ?, announcements_failure = ?
+		WHERE competition_id = ?`, at.Unix(), failure, competitionID)
+}
+
+func (t *Tx) RecordAnnouncementsFailure(competitionID string, reason model.AnnouncementsFailureReason) error {
+	return t.exec("UPDATE platform_connections SET announcements_failure = ? WHERE competition_id = ?", reason, competitionID)
 }
 
 // DueCTFdSources returns the competitions to sync: those that have started, and after their end

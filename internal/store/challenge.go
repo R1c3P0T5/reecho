@@ -200,6 +200,15 @@ func (t *Tx) ChallengeKeys(competitionID string) ([]ChallengeKey, error) {
 		FROM challenges WHERE competition_id = ? ORDER BY id`, competitionID)
 }
 
+// ChallengesNamedSince returns the IDs of the challenges that got their name at the time or later.
+func (t *Tx) ChallengesNamedSince(competitionID string, since time.Time) ([]string, error) {
+	return list(t, func(row scanner, id *string) error { return row.Scan(id) },
+		`SELECT h.id FROM challenges h WHERE h.competition_id = ? AND EXISTS (
+			SELECT 1 FROM challenge_revisions r WHERE r.challenge_id = h.id AND r.at >= ?
+				AND (r.version = 1 OR EXISTS (SELECT 1 FROM json_each(r.changed) WHERE value = 'name')))`,
+		competitionID, since.Unix())
+}
+
 func (t *Tx) ChallengeOfCTFd(competitionID, ctfdID string) (challenge model.Challenge, err error) {
 	query := selectChallenges + "WHERE h.competition_id = ?2 AND h.external_id = ?3"
 	err = scanChallenge(t.row(query, t.now.Unix(), competitionID, ctfdID), &challenge)

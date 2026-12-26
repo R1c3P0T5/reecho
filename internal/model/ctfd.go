@@ -27,6 +27,10 @@ type PlatformConnection struct {
 	LastFailure      *PlatformFailure `json:"last_failure" doc:"Null after a sync that succeeded"`
 	IntervalMinutes  int              `json:"interval_minutes" doc:"Minutes between two syncs while the competition runs"`
 	NextSyncAt       *time.Time       `json:"next_sync_at" doc:"Later than the interval after failures. Null after CTFd rejected the credential: only a new credential or a requested sync helps"`
+	// AnnouncementsFailure does not fail the sync.
+	AnnouncementsFailure *AnnouncementsFailureReason `json:"announcements_failure" enum:"credential_rejected,forbidden,not_offered,redirected,rate_limited,server_error,unexpected_response,too_large,unreachable,address_not_allowed,limit_reached" doc:"Why the last sync could not add the announcements, which stay as they were, or null. limit_reached leaves out only new ones"`
+	// AnnouncementsReadAt is nil until a sync has read the announcements of this CTFd.
+	AnnouncementsReadAt *time.Time `json:"-"`
 	// Failures counts the failed syncs since the last success.
 	Failures int `json:"-"`
 	// FilesMissingSince is the first sync that left files for the next, or nil when none can bring more.
@@ -84,6 +88,15 @@ type PlatformFailure struct {
 	At     time.Time         `json:"at"`
 	Reason CTFdFailureReason `json:"reason" enum:"credential_rejected,forbidden,redirected,rate_limited,server_error,unexpected_response,too_large,unreachable,address_not_allowed,key_unavailable,internal_error" doc:"internal_error is a failure of Reecho, which its log explains"`
 }
+
+type AnnouncementsFailureReason string
+
+// The reasons that are not one of package ctfd.
+const (
+	// AnnouncementsNotOffered is a 404: a proxy or plugin can take the announcements away.
+	AnnouncementsNotOffered   AnnouncementsFailureReason = "not_offered"
+	AnnouncementsLimitReached AnnouncementsFailureReason = "limit_reached"
+)
 
 // PlatformSync is the connection after a sync.
 type PlatformSync struct {

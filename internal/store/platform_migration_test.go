@@ -1,10 +1,8 @@
 package store
 
 import (
-	"maps"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -169,11 +167,47 @@ INSERT INTO notifications (user_id, number, team_id, seq, replace_key, read_at)
 	for _, index := range indexesAfter {
 		gotIndexes[index[0]] = true
 	}
-	if !maps.Equal(gotIndexes, wantIndexes) {
-		t.Errorf("the indexes are %v, want %v", slices.Collect(maps.Keys(gotIndexes)), slices.Collect(maps.Keys(wantIndexes)))
+	// Later migrations add others.
+	for name := range wantIndexes {
+		if !gotIndexes[name] {
+			t.Errorf("the index %v is gone", name)
+		}
 	}
 	_, named := queryRows(t, db, "SELECT name FROM sqlite_schema WHERE instr(lower(sql), 'ctfd')")
 	if len(named) > 0 {
 		t.Errorf("the schema still says CTFd in %v", named)
+	}
+}
+
+func TestPlatformAnnouncementsMigrationKeepsLinks(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reecho.db")
+	if err := migrate(t.Context(), path, migrationsBefore(t, "_platform_announcements.sql")); err != nil {
+		t.Fatal(err)
+	}
+	db, err := connect(path, 1, map[string][]string{"_foreign_keys": {"on"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	_, err = db.ExecContext(t.Context(), `
+INSERT INTO users (id, name, password_hash, is_admin, password_change_required) VALUES ('user00000000', 'captain', '', 0, 0);
+INSERT INTO teams (id, handle, name) VALUES ('team00000000', 'team', 'Team');
+INSERT INTO competitions (id, team_id, handle, name) VALUES ('competition0', 'team00000000', 'ctf', 'CTF');
+INSERT INTO challenges (id, competition_id, name, category, connection, state, state_since, state_note, version, description)
+	VALUES ('challenge000', 'competition0', 'RSA', 'crypto', '', 'open', 1, '', 1, '');
+INSERT INTO announcements (id, competition_id, title, text, user_id, published_at, version)
+	VALUES ('announcement', 'competition0', 'Down', 'RSA restarts.', 'user00000000', 7, 3);
+INSERT INTO announcement_challenges VALUES ('announcement', 'challenge000');`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := migrate(t.Context(), path, migrations); err != nil {
+		t.Fatal(err)
+	}
+	_, got := queryRows(t, db, `SELECT title, text, user_id, system, published_at, version, is_managed, challenge_id
+		FROM announcements JOIN announcement_challenges ON announcement_id = id`)
+	want := [][]any{{"Down", "RSA restarts.", "user00000000", nil, int64(7), int64(3), int64(0), "challenge000"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("the migration left %v, want %v", got, want)
 	}
 }
