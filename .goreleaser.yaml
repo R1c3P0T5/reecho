@@ -16,6 +16,7 @@ archives:
     files:
       - LICENSE
       - README.md
+      - README.tw.md
       - docs/*.md
       - docs/screenshots/*.webp
       - src: dist/licenses/{{ .Os }}_{{ .Arch }}.txt

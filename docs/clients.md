@@ -1,5 +1,7 @@
 # API tokens and MCP clients
 
+English | [繁體中文](clients.tw.md)
+
 Scripts and AI agents use an API token to connect as a client, which acts for one member in one team.
 Its changes show the names of the member and the token.
 

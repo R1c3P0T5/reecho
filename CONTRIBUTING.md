@@ -1,5 +1,7 @@
 # Contributing
 
+English | [繁體中文](CONTRIBUTING.tw.md)
+
 ## Setup
 
 Install what [Building from source](README.md#building-from-source) requires, then follow [Development](README.md#development).
