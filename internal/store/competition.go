@@ -72,11 +72,11 @@ func (t *Tx) CompetitionProgress(teamID string) (map[string]model.CompetitionPro
 	rows, err := list(t, func(scanned scanner, r *row) error {
 		p := &r.progress
 		return scanned.Scan(&r.competitionID, &p.States.Open, &p.States.Doing, &p.States.Stuck, &p.States.Review,
-			&p.States.Solved, &p.States.Closed, &p.Points.Solved, &p.Points.Total, &p.ToReview, &p.WriteupsMissing)
+			&p.States.Solved, &p.States.Closed, &p.Points.Solved, &p.Points.Total, &p.ToReview, &p.WriteupsIncomplete)
 	}, `WITH challenge AS MATERIALIZED (
 			SELECT h.competition_id, h.points, `+stateColumn+` AS state,
 				EXISTS (SELECT 1 FROM flags WHERE challenge_id = h.id AND status = 'unsubmitted') AS unsubmitted,
-				EXISTS (SELECT 1 FROM writeup_versions WHERE challenge_id = h.id) AS written
+				EXISTS (SELECT 1 FROM writeup_completions WHERE challenge_id = h.id) AS complete
 			FROM competitions c JOIN challenges h ON h.competition_id = c.id
 			WHERE c.team_id = ?2 AND c.deleted_at IS NULL)
 		SELECT competition_id,
@@ -86,7 +86,7 @@ func (t *Tx) CompetitionProgress(teamID string) (map[string]model.CompetitionPro
 			coalesce(sum(points) FILTER (WHERE state = 'solved'), 0),
 			coalesce(sum(points) FILTER (WHERE state <> 'closed'), 0),
 			count(*) FILTER (WHERE state NOT IN ('solved', 'closed') AND (state = 'review' OR unsubmitted)),
-			count(*) FILTER (WHERE state = 'solved' AND NOT written)
+			count(*) FILTER (WHERE state = 'solved' AND NOT complete)
 		FROM challenge GROUP BY competition_id`, t.now.Unix(), teamID)
 	progress := map[string]model.CompetitionProgress{}
 	for _, r := range rows {

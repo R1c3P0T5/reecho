@@ -699,7 +699,8 @@ export const en = {
     `${solved} / ${total} points`,
   stuckCount: (count: number) => `${count} stuck`,
   awaitingReview: (count: number) => `${count} to review`,
-  writeupsMissing: (count: number) => `${count} without writeup`,
+  writeupsIncomplete: (count: number) =>
+    count === 1 ? "1 incomplete writeup" : `${count} incomplete writeups`,
   home: "Home",
   noneRunning: "No competition is running.",
   ownClaims: "Challenges in work",

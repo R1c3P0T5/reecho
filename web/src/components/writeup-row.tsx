@@ -9,6 +9,7 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 import { writeupColumns } from "@/writeup-grid"
 import { writeupPath } from "@/writeup-path"
+import { writeupGroupOf } from "@/writeup-status"
 
 type Props = {
   challenge: BoardChallenge
@@ -23,6 +24,9 @@ export function WriteupRow({ challenge, children }: Props) {
   const { writeup, points, category } = challenge
   const action = writeup ? text.writeup.read : text.writeup.write
   const notes = [
+    writeupGroupOf(challenge) === "writing" &&
+      !writeup?.edited_by_member &&
+      text.writeup.list.byClientsOnly,
     challenge.locked && text.ctfd.origin.locked,
     challenge.missing_on_platform_since && text.ctfd.origin.missing,
   ].filter((note) => typeof note === "string")

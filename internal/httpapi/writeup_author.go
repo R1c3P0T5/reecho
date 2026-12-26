@@ -32,7 +32,7 @@ func (v v1) registerWriteupAuthors(api huma.API) {
 		OperationID: "list-writeups-due",
 		Method:      http.MethodGet,
 		Path:        "/me/writeups-due",
-		Summary:     "List the solved challenges that the logged-in user is to write a writeup of",
+		Summary:     "List the solved challenges whose writeup the logged-in user is to complete",
 		Description: "From every team, the competitions that are running, have no times, or ended at most 30 days ago. " +
 			"At most 50, the latest competition first, then the latest solve.",
 		Errors: []int{http.StatusUnauthorized, http.StatusForbidden},

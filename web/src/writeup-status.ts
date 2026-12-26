@@ -3,8 +3,8 @@ import type { BoardChallenge } from "@/api"
 /** The groups of the list, with what is left to do first. */
 export const writeupGroups = [
   "missing",
-  "clients_only",
-  "edited",
+  "writing",
+  "complete",
   "unsolved",
 ] as const
 export type WriteupGroup = (typeof writeupGroups)[number]
@@ -15,7 +15,7 @@ export const writeupGroupOf = ({
 }: BoardChallenge): WriteupGroup => {
   if (state !== "solved") return "unsolved"
   if (!writeup) return "missing"
-  return writeup.edited_by_member ? "edited" : "clients_only"
+  return writeup.completed ? "complete" : "writing"
 }
 
 export const writeupFilters = ["solved", "left_to_me", "all"] as const
@@ -30,10 +30,13 @@ export const matchesWriteupFilter = (
   const group = writeupGroupOf(challenge)
   if (filter === "solved") return group !== "unsolved"
   return (
-    (group === "missing" || group === "clients_only") &&
+    (group === "missing" || group === "writing") &&
     challenge.writeup_author?.id === viewerId
   )
 }
 
-export const solvedWithoutWriteup = (challenges: BoardChallenge[]) =>
-  challenges.filter((each) => writeupGroupOf(each) === "missing")
+/** The solved challenges whose writeup is not complete, those without one first. */
+export const incompleteSolves = (challenges: BoardChallenge[]) =>
+  (["missing", "writing"] as const).flatMap((group) =>
+    challenges.filter((each) => writeupGroupOf(each) === group)
+  )

@@ -1,6 +1,6 @@
 import { CollectedWriteups } from "@/components/collected-writeups"
+import { IncompleteSolvesLink } from "@/components/incomplete-solves-link"
 import { RefreshFailure } from "@/components/refresh-failure"
-import { UnwrittenSolvesLink } from "@/components/unwritten-solves-link"
 import { WhenLoaded } from "@/components/when-loaded"
 import { WriteupContents } from "@/components/writeup-contents"
 import { useCompetition } from "@/hooks/use-competition"
@@ -31,7 +31,7 @@ export function WriteupPreview() {
         </WhenLoaded>
       </div>
       <aside className="order-1 flex min-w-0 flex-col gap-4 empty:hidden xl:sticky xl:top-4 xl:order-2 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
-        <UnwrittenSolvesLink challenges={board.challenges} />
+        <IncompleteSolvesLink challenges={board.challenges} />
         {loaded.state === "loaded" && loaded.value.sections.length > 0 && (
           <WriteupContents
             sections={loaded.value.sections}

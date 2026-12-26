@@ -31,16 +31,18 @@ func TestListedCompetitionCountsAsBoard(t *testing.T) {
 		}
 	}
 	expired, doing := add("expired", new(int64(100))), add("doing", new(int64(50)))
-	written, unwritten := add("written", new(int64(200))), add("unwritten", new(int64(10)))
+	completed, drafted := add("completed", new(int64(200))), add("drafted", new(int64(10)))
 	closed, review, stuck := add("closed", new(int64(1000))), add("review", nil), first.ID
 
-	for _, id := range []string{unwritten, closed, review, stuck} {
+	for _, id := range []string{drafted, closed, review, stuck} {
 		saveFlag(t, s, captain, id, "flag")
 	}
-	saveWriteup(t, s, captain, written, 0, "Solved")
-	saveWriteup(t, s, captain, written, 1, "Solved by a leak")
-	setState(t, s, written, model.StateSolved)
-	setState(t, s, unwritten, model.StateSolved)
+	saveWriteup(t, s, captain, completed, 0, "Solved")
+	saveWriteup(t, s, captain, completed, 1, "Solved by a leak")
+	completeWriteupOf(t, s, captain, completed, 2)
+	saveWriteup(t, s, captain, drafted, 0, "Draft")
+	setState(t, s, completed, model.StateSolved)
+	setState(t, s, drafted, model.StateSolved)
 	setState(t, s, closed, model.StateClosed)
 	setState(t, s, stuck, model.StateStuck)
 	claim(doing, 240)
@@ -56,8 +58,8 @@ func TestListedCompetitionCountsAsBoard(t *testing.T) {
 		States: model.StateCounts{Open: 1, Doing: 1, Stuck: 1, Review: 1, Solved: 2, Closed: 1},
 		Points: model.PointTotals{Solved: 210, Total: 360},
 		// The review and the stuck one: the flags of the finished ones need no check.
-		ToReview:        2,
-		WriteupsMissing: 1,
+		ToReview:           2,
+		WriteupsIncomplete: 1,
 	}
 	if got := competitions[0].CompetitionProgress; got != want {
 		t.Errorf("got %+v, want %+v", got, want)

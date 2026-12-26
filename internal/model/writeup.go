@@ -38,7 +38,7 @@ type WriteupState struct {
 	Completed      *WriteupCompletion `json:"completed" doc:"Null while the writeup is not complete"`
 }
 
-// WriteupDue is a solved challenge without a writeup, in the list of those that its writeup author is to write.
+// WriteupDue is a solved challenge without a complete writeup, in the list of those of its writeup author.
 type WriteupDue struct {
 	Competition CompetitionOfWriteup `json:"competition"`
 	Challenge   ChallengeOfWriteup   `json:"challenge"`
