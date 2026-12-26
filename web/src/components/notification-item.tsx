@@ -80,55 +80,63 @@ function NotificationContent({
   showsCompetition,
 }: Props) {
   const text = useText()
-  const { event, challenge, competition, team } = notification
+  const { event, challenge, competition, team, excerpt, note } = notification
+  const headline =
+    event.type === "announcement_added" ? event.data.headline : undefined
+  // Without a challenge or a headline, the competition is what it is about.
+  const title = challenge?.name ?? headline ?? competition?.name ?? team.name
   const place = [
-    event.type === "announcement_added" && event.data.headline,
-    challenge?.name,
     challenge?.deleted && text.notifications.deletedChallenge,
-    // Without a challenge, the competition is what it is about.
-    (showsCompetition || !challenge) && competition?.name,
+    (showsCompetition || headline) && competition?.name,
     showsTeam && team.name,
-  ].filter((part) => typeof part === "string")
+  ].filter((part) => typeof part === "string" && part !== title) as string[]
+  // Shown on two lines at most, where a line break would cut the first one short.
+  const detail = (excerpt ?? note)?.replace(/\s+/g, " ").trim()
   return (
     <>
       <NotificationMark
         isRead={isRead}
         isMention={event.type === "commented"}
       />
-      <span className="flex min-w-0 flex-col gap-1">
+      <span
+        className={cn(
+          "flex min-w-0 flex-col gap-1",
+          isRead && "text-muted-foreground"
+        )}
+      >
         <span className="flex items-baseline justify-between gap-3">
-          <span
-            className={cn(
-              "wrap-anywhere min-w-0",
-              isRead ? "text-muted-foreground" : "font-semibold"
-            )}
-          >
-            <ActorAvatar
-              actor={event.actor}
-              className="mr-1.5 align-text-bottom"
-            />
-            <UntrustedText>{actorName(event.actor)}</UntrustedText>{" "}
-            <NotificationSummary notification={notification} />
+          <span className="wrap-anywhere min-w-0">
+            <span className={cn(!isRead && "font-semibold")}>
+              <UntrustedText>{title}</UntrustedText>
+            </span>
+            {place.map((part, index) => (
+              <span
+                // biome-ignore lint/suspicious/noArrayIndexKey: names can be equal
+                key={index}
+                className="supporting-text text-muted-foreground"
+              >
+                {" · "}
+                <UntrustedText>{part}</UntrustedText>
+              </span>
+            ))}
           </span>
           <span className="shrink-0 supporting-text text-muted-foreground">
             <TimeSince time={event.at} phrase={text.ago} />
           </span>
         </span>
-        <span className="wrap-anywhere line-clamp-2 supporting-text text-muted-foreground">
-          {place.map((part, index) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: names can be equal
-              key={index}
-              // The first part is the name of the challenge, if there is one.
-              className={cn(
-                !isRead && challenge && index === 0 && "text-foreground"
-              )}
-            >
-              {index > 0 && " · "}
-              <UntrustedText>{part}</UntrustedText>
-            </span>
-          ))}
+        <span className="wrap-anywhere">
+          <ActorAvatar
+            actor={event.actor}
+            className="mr-1.5 align-text-bottom"
+          />
+          <UntrustedText>{actorName(event.actor)}</UntrustedText>{" "}
+          <NotificationSummary notification={notification} />
         </span>
+        {detail && (
+          <span className="wrap-anywhere line-clamp-2 supporting-text text-muted-foreground">
+            <UntrustedText>{detail}</UntrustedText>
+          </span>
+        )}
       </span>
     </>
   )
