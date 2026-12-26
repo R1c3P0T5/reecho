@@ -2,13 +2,13 @@ import { formatList } from "@/i18n/format-list"
 
 export const challengeVersionsEn = {
   updates: (count: number) => (count === 1 ? "1 update" : `${count} updates`),
-  sinceSeen: "Updated since you last looked",
-  gotIt: "Got it",
+  sinceSeen: "Updated since your last view",
+  gotIt: "Mark as read",
   updatesOf: (name: string) => `Updates to ${name}`,
   list: (items: string[]) => items.join(", "),
   inSentence: (items: string[]) => formatList(items, "en"),
   firstVersion: "First version",
-  noDifference: "Nothing differs any more.",
+  noDifference: "No differences now.",
   added: "Added",
   removed: "Removed",
   replaced: "Replaced",

@@ -3,7 +3,7 @@ import { maxWriteupBytes } from "@/api"
 export const writeupEn = {
   title: "Writeup",
   heading: (challenge: string) => `Writeup: ${challenge}`,
-  none: "Nobody has written it yet.",
+  none: "No writeup yet.",
   read: "Read",
   version: (version: number) => `Version ${version}`,
   write: "Write",
@@ -11,16 +11,16 @@ export const writeupEn = {
   writeChallenge: (challenge: string) => `Write the writeup of ${challenge}`,
   noneCollected: "No writeups for solved challenges yet.",
   readSaved: "Read writeup",
-  missing: "Write something first.",
+  missing: "Enter some text.",
   present: "Saved version",
   open: "Open the writeup",
   savedMeanwhile: (name: string) =>
     `${name} saved a new version while you were writing. Your text stays as it is.`,
   // Keys are server error codes.
   errors: {
-    invalid_writeup: `The writeup needs something to read and at most ${maxWriteupBytes / 1024} KiB.`,
+    invalid_writeup: `The writeup cannot be empty and can be at most ${maxWriteupBytes / 1024} KiB.`,
     not_text: "This file is not text, so its content cannot be inserted.",
-    challenge_unsolved: "The challenge is not solved any more.",
+    challenge_unsolved: "The challenge is no longer solved.",
   },
   pasteHint: (keys: string) =>
     `Press ${keys} to paste a screenshot, or drop files. Drop a .md with its images to import it.`,
@@ -69,7 +69,7 @@ export const writeupEn = {
     defaultWriter: "Return to default",
     writerNotChanged: "Writer not changed.",
     filters: {
-      left_to_me: "Left to me",
+      left_to_me: "Mine to write",
       solved_missing: "Solved, not written",
       clients_only: "By clients only",
     },

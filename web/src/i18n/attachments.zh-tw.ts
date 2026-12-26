@@ -22,7 +22,7 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   undoNamed: (name: string) => `復原 ${name}`,
   uploadTo: { challenge: "上傳題目檔案", team: "上傳團隊檔案" },
   dropHint: (limit) =>
-    `也可以把檔案拖到這裡，每個最大 ${limit}。同名檔案會成為新版本。`,
+    `或將檔案拖放到此處，每個最大 ${limit}。同名檔案會成為新版本。`,
   dropNow: {
     challenge: "放開即可上傳到題目檔案。",
     team: (limit) => `放開即可上傳到團隊檔案，每個最大 ${limit}。`,
@@ -35,14 +35,14 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   retryNamed: (name) => `重新上傳 ${name}`,
   dismiss: "移除",
   dismissNamed: (name) => `移除 ${name}`,
-  unchanged: "沒有新增：內容和目前版本相同。",
-  unchangedNamed: (name) => `${name} 沒有新增：內容和目前版本相同。`,
+  unchanged: "未新增：內容和目前版本相同。",
+  unchangedNamed: (name) => `${name} 未新增：內容和目前版本相同。`,
   added: (name, version) =>
     version === 1 ? `已新增 ${name}。` : `已新增 ${name} 第 ${version} 版。`,
   connectionLost: "連線中斷，請重試。",
   unreadable: "這個檔案在選取後已變更或不存在，請重新選擇。",
   folder: "無法上傳資料夾，請先打包成一個檔案。",
-  notUploaded: (count) => `${count} 個檔案沒有上傳成功`,
+  notUploaded: (count) => `${count} 個檔案上傳失敗`,
   leave: {
     title: "檔案上傳中，離開此頁？",
     consequence: "上傳會繼續，失敗時會通知你。關閉或重新整理分頁則會中斷上傳。",
