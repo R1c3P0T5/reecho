@@ -931,6 +931,11 @@ export const en = {
   competitionDescriptionHint:
     "The whole team can read this. Do not enter flags or passwords.",
   noChallenges: "No challenges yet.",
+  jump: {
+    title: "Jump to challenge",
+    current: "Current",
+    none: "No matching challenge.",
+  },
   notRefreshed: "Could not refresh. This may be out of date.",
   noMatchingChallenges: "No challenge matches the filters.",
   searchChallenges: "Search name or category",
