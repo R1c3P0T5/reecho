@@ -20,7 +20,7 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 		}
 		return answer
 	}
-	const excerpt = `"excerpt":"@teammate look"`
+	const excerpt, note = `"excerpt":"@teammate look"`, `"note":"Seen"`
 	// The member wrote the first finding of the challenge.
 	s.must(t, s.teammate, s.ids.Replace("POST /challenges/{challenge}/findings/1/verdicts"),
 		`{"version":1,"status":"confirmed","note":"Seen"}`, nil)
@@ -38,6 +38,9 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 	for name, answer := range before {
 		if told := strings.Contains(answer, `"finding_judged"`); told != (name == "member") {
 			t.Errorf("the %s is told of the verdict: %t", name, told)
+		}
+		if strings.Contains(answer, note) != (name == "member") {
+			t.Errorf("the %s reads %s", name, answer)
 		}
 	}
 	// The member mentioned the teammate in each team.
