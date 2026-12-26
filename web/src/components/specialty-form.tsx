@@ -46,7 +46,7 @@ export function SpecialtyForm({ saved, onSubmit }: Props) {
       <FormFields pending={pending}>
         <fieldset className="min-w-0">
           <legend className="mb-2 font-medium">{text.specialties.title}</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-md:gap-y-3">
             {allSpecialties.map((specialty) => (
               <SpecialtyToggle
                 key={specialty}
