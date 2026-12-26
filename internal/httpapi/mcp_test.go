@@ -1375,7 +1375,7 @@ func TestGetUpdatesShowsOwnExpiredClaim(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = database.Close() })
-	if _, err := database.ExecContext(t.Context(), "UPDATE claims SET expires_at = started_at"); err != nil {
+	if _, err := database.ExecContext(t.Context(), "UPDATE claims SET started_at = started_at - 60, expires_at = started_at - 60"); err != nil {
 		t.Fatal(err)
 	}
 	// A write ends the claims past their time.
