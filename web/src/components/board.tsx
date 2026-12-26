@@ -1,9 +1,8 @@
 import type { ChallengeDetails } from "@/api"
 import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
-import { competitionPath } from "@/competition-path"
 import { BoardColumns } from "@/components/board-columns"
 import { BoardFilters } from "@/components/board-filters"
-import { ButtonLink } from "@/components/button-link"
+import { EmptyBoardCTFdLink } from "@/components/empty-board-ctfd-link"
 import { NewChallenge } from "@/components/new-challenge"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
@@ -17,7 +16,7 @@ import { useText } from "@/i18n/language"
 export function Board() {
   const text = useText()
   const { isCaptain } = useViewer()
-  const { competition, board } = useCompetition()
+  const { board } = useCompetition()
   const { challenges, refresh, refreshFailure, create, move } = board
   const { filter, changeFilter } = useBoardFilter()
   const now = useNow()
@@ -64,11 +63,7 @@ export function Board() {
                   ? text.noMatchingChallenges
                   : text.noChallenges}
               </p>
-              {challenges.length === 0 && isCaptain && (
-                <ButtonLink to={competitionPath(competition, "connection")}>
-                  {text.ctfd.title}
-                </ButtonLink>
-              )}
+              {challenges.length === 0 && isCaptain && <EmptyBoardCTFdLink />}
             </div>
           }
         />
