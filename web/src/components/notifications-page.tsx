@@ -36,6 +36,8 @@ export function NotificationsPage() {
           {/* It marks everything up to the newest one, not only the mentions. */}
           {filter !== "mentions" && (
             <MarkAllReadButton
+              // Its text ends where the times do.
+              className="-mr-2.75"
               shown={
                 held ??
                 (source.loaded.state === "loaded"

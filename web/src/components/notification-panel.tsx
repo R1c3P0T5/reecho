@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { Link } from "react-router"
 
 import { MarkAllReadButton } from "@/components/mark-all-read-button"
@@ -12,22 +13,22 @@ export function NotificationPanel({ onLeave }: { onLeave: () => void }) {
   const text = useText().notifications
   const feed = useNotifications()
   const { held, holdProps } = useHeldPage(feed.loaded)
+  const viewAll = useRef<HTMLAnchorElement>(null)
   return (
     <div className="flex min-h-0 flex-col" {...holdProps}>
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-4 border-b py-2 pr-2 pl-4">
-        <h2 className="font-semibold">{text.title}</h2>
-        <MarkAllReadButton
-          shown={
-            held ??
-            (feed.loaded.state === "loaded" ? feed.loaded.value : undefined)
-          }
-        />
-      </div>
-      <div className="min-h-0 overflow-y-auto p-2">
-        <NotificationList source={feed} held={held} onLeave={onLeave} />
-      </div>
-      <div className="shrink-0 border-t p-2">
+      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-1 border-b px-4 py-2">
+        <h2 className="mr-auto font-semibold">{text.title}</h2>
+        {feed.unread > 0 && (
+          <MarkAllReadButton
+            shown={
+              held ??
+              (feed.loaded.state === "loaded" ? feed.loaded.value : undefined)
+            }
+            elementToFocus={() => viewAll.current}
+          />
+        )}
         <Link
+          ref={viewAll}
           to="/notifications"
           onClick={({ ctrlKey, metaKey, shiftKey }) => {
             // With a modifier, the browser opens it elsewhere, and the panel stays.
@@ -36,11 +37,16 @@ export function NotificationPanel({ onLeave }: { onLeave: () => void }) {
           className={buttonVariants({
             variant: "ghost",
             size: "sm",
-            className: "w-full",
+            // Its text ends where the times do.
+            className: "-mr-2.75",
           })}
         >
           {text.viewAll}
         </Link>
+      </div>
+      {/* A classic scrollbar would push the times out of line with the heading. */}
+      <div className="no-scrollbar min-h-0 overflow-y-auto p-2">
+        <NotificationList source={feed} held={held} onLeave={onLeave} />
       </div>
     </div>
   )
