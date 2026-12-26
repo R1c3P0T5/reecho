@@ -50,7 +50,7 @@ export function NotificationsBell({ panelOpen, onPanelOpenChange }: Props) {
       <NavLink
         to="/notifications"
         aria-label={label}
-        className={`${buttonVariants({ variant: "ghost", size: "icon-lg" })} ${place} aria-[current]:bg-secondary`}
+        className={`${buttonVariants({ variant: "ghost", size: "icon-lg" })} ${place} aria-[current]:bg-sidebar-accent`}
       >
         {icon}
       </NavLink>

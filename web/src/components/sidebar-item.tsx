@@ -51,7 +51,7 @@ export function SidebarItem({
       <TooltipTrigger
         render={render}
         className={cn(
-          "relative flex min-h-9 w-full shrink-0 items-center gap-3 overflow-hidden rounded-md px-2.5 text-left text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[haspopup=menu]:aria-expanded:bg-secondary aria-expanded:text-foreground aria-[current]:bg-secondary aria-[current]:font-medium aria-[current]:text-foreground max-md:min-h-10",
+          "relative flex min-h-9 w-full shrink-0 items-center gap-3 overflow-hidden rounded-md px-2.5 text-left text-muted-foreground outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[haspopup=menu]:aria-expanded:bg-sidebar-accent aria-expanded:text-foreground aria-[current]:bg-sidebar-accent aria-[current]:font-medium aria-[current]:text-foreground max-md:min-h-10",
           detail && "py-1"
         )}
       >
