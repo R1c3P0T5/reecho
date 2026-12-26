@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useState } from "react"
 
 import type { BoardCompetition, Claim, FullChallenge } from "@/api"
+import { stateLook } from "@/claim-look"
 import { claimsByMember } from "@/claims"
 import { nowOrEnd } from "@/competition-phase"
 import { FindingMarks } from "@/components/finding-marks"
@@ -39,13 +40,17 @@ export function ChallengeTimeline({ competition, challenge, heading }: Props) {
   const now = Math.max(clock, ...starts)
   const present = nowOrEnd(competition, now)
 
-  const timedClaim = (claim: Claim): TimedClaim => ({
-    ...timesOfClaim(claim, now),
-    claim,
-    state,
-    title: claim.note,
-    details: claim.result ? [text.resultWas(claim.result)] : [],
-  })
+  const timedClaim = (claim: Claim): TimedClaim => {
+    const times = timesOfClaim(claim, now)
+    return {
+      ...times,
+      claim,
+      state,
+      look: stateLook(state, times.isRunning),
+      title: claim.note,
+      details: claim.result ? [text.resultWas(claim.result)] : [],
+    }
+  }
   const ends = claims.map((claim) => timedClaim(claim).end)
 
   const { shown, toggle } = useShortenedMembers(
