@@ -27,6 +27,7 @@ import { useCompetition } from "@/hooks/use-competition"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { covers, useLoaded } from "@/hooks/use-loaded"
 import { useNow } from "@/hooks/use-now"
+import { useWorkFromFinding } from "@/hooks/use-work-from-finding"
 import { serverNow } from "@/server-clock"
 
 export async function loadChallenge(id: string) {
@@ -43,6 +44,7 @@ export function useChallenge(id: string) {
   // Someone may be reading or editing it, so it stays on the page.
   const answered = useLastLoaded(loaded)
   const now = useNow()
+  const workFromFinding = useWorkFromFinding(id)
   const shown =
     answered.state === "loaded"
       ? {
@@ -108,6 +110,17 @@ export function useChallenge(id: string) {
     )
   }
 
+  async function add(details: FindingDetails) {
+    const known = shown.state === "loaded" ? shown.value.challenge.claims : []
+    const finding = await changeChallenge(addFinding(id, details), withFinding)
+    // The finding is saved, so the form does not wait, and a failure only leaves out the notice.
+    workFromFinding
+      .find(finding, known)
+      .then((claim) => claim && refresh())
+      .catch(() => {})
+    return finding
+  }
+
   return {
     loaded: shown,
     otherChallenges: board.challenges.filter(
@@ -123,8 +136,9 @@ export function useChallenge(id: string) {
     hasSeen: (seq: number) => covers(loaded, seq),
     edit,
     move,
-    addFinding: (details: FindingDetails) =>
-      changeChallenge(addFinding(id, details), withFinding),
+    addFinding: add,
+    workFromFinding: workFromFinding.started,
+    dismissWorkFromFinding: workFromFinding.dismiss,
     editFinding: saveFinding,
     comment: (text: string, finding?: number) =>
       changeChallenge(addComment(id, text, finding), (challenge, comment) =>

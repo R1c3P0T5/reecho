@@ -2,23 +2,37 @@ import { CircleStopIcon, PlayIcon } from "lucide-react"
 import { useContext, useRef, useState } from "react"
 
 import { isUser } from "@/actors"
-import type { Challenge } from "@/api"
+import type { Challenge, Claim } from "@/api"
 import { acceptsWork, activeClaims, latestResult } from "@/claims"
 import { DeletedChallenge } from "@/components/challenge-fieldset"
 import { LatestResult } from "@/components/latest-result"
+import { NoticeStatus } from "@/components/notice-status"
 import { PendingButton } from "@/components/pending-button"
 import { TitledSection } from "@/components/titled-section"
 import { Button } from "@/components/ui/button"
 import { WorkNote } from "@/components/work-note"
 import { WorkResult } from "@/components/work-result"
+import { WorkStartedNotice } from "@/components/work-started-notice"
 import { WorkingMembers } from "@/components/working-members"
-import { useClaimControl } from "@/hooks/use-claim-control"
+import { findingOrHeading } from "@/findings"
+import { type ElementToFocus, useClaimControl } from "@/hooks/use-claim-control"
 import { useNow } from "@/hooks/use-now"
 import { useViewer } from "@/hooks/use-viewer"
+import type { WorkFromFinding } from "@/hooks/use-work-from-finding"
 import { useText } from "@/i18n/language"
 
+type Props = {
+  challenge: Challenge
+  workFromFinding?: WorkFromFinding
+  onDismissWorkFromFinding: () => void
+}
+
 /** Who works on a challenge now, and what the viewer can do about their part. */
-export function CurrentWork({ challenge }: { challenge: Challenge }) {
+export function CurrentWork({
+  challenge,
+  workFromFinding,
+  onDismissWorkFromFinding,
+}: Props) {
   const text = useText()
   const viewer = useViewer()
   const { start, renew, release } = useClaimControl()
@@ -48,6 +62,14 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
     (!own || reportedId === ended.id) &&
     (isReporting || latest?.id !== ended.id)
   const isDeleted = useContext(DeletedChallenge)
+
+  async function end(claim: Claim, elementToFocus: ElementToFocus) {
+    // A result that is being written stays with its own work.
+    if (!isReporting) setEndedId(claim.id)
+    setIsEnding(true)
+    await release(challenge, claim, elementToFocus)
+    setIsEnding(false)
+  }
 
   // The note stays open when the work runs out, so that nothing typed is lost.
   if (!acceptsWork(challenge) && !isNoting && !ended) return null
@@ -91,13 +113,7 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
                   label={text.endWork}
                   pendingLabel={text.endingWork}
                   pending={isEnding}
-                  onClick={async () => {
-                    // A result that is being written stays with its own work.
-                    if (!isReporting) setEndedId(own.id)
-                    setIsEnding(true)
-                    await release(challenge, own, () => startButton.current)
-                    setIsEnding(false)
-                  }}
+                  onClick={() => end(own, () => startButton.current)}
                 />
                 <Button
                   ref={noteButton}
@@ -145,6 +161,21 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
       {latest && !(showsEnded && latest.id === ended.id) && (
         <LatestResult ref={latestText} claim={latest} />
       )}
+      <NoticeStatus>
+        {own && own.id === workFromFinding?.claimId && (
+          <WorkStartedNotice
+            claimId={own.id}
+            challengeName={challenge.name}
+            isEnding={isEnding}
+            // The finding stays in view.
+            onEnd={() =>
+              end(own, () => findingOrHeading(workFromFinding.finding))
+            }
+            onDismiss={onDismissWorkFromFinding}
+            elementToFocus={() => findingOrHeading(workFromFinding.finding)}
+          />
+        )}
+      </NoticeStatus>
     </TitledSection>
   )
 }

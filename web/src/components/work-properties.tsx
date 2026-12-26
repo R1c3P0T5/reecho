@@ -60,7 +60,11 @@ export function WorkProperties({ challenge, control }: Props) {
         </p>
       )}
       <ChallengeFieldset className="empty:hidden">
-        <CurrentWork challenge={challenge} />
+        <CurrentWork
+          challenge={challenge}
+          workFromFinding={control.workFromFinding}
+          onDismissWorkFromFinding={control.dismissWorkFromFinding}
+        />
       </ChallengeFieldset>
       {challenge.state === "solved" && (
         <SolvedWriteupLink challenge={challenge} />
