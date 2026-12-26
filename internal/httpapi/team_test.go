@@ -89,6 +89,8 @@ var teamRoutes = []struct {
 	{route: "PUT /challenges/{challenge}/writeup", body: `{"version":0,"text":"Leak, then overwrite."}`},
 	{route: "GET /challenges/{challenge}/writeup"},
 	{route: "GET /challenges/{challenge}/writeup/versions"},
+	{route: "PUT /challenges/{challenge}/writeup/completion", body: `{"version":1}`, noClients: true},
+	{route: "DELETE /challenges/{challenge}/writeup/completion", noClients: true},
 	{route: "GET /competitions/{competition}/announcements"},
 	{
 		route: "POST /competitions/{competition}/announcements",

@@ -91,6 +91,7 @@ var refusals = []struct {
 	{ErrInvalidWriteup, Invalid, "invalid_writeup"},
 	{ErrChallengeUnsolved, Conflict, "challenge_unsolved"},
 	{ErrWriteupAuthorAssigned, Conflict, "writeup_author_assigned"},
+	{ErrWriteupMissing, Conflict, "writeup_missing"},
 	{ErrTooManyMentions, Invalid, "too_many_mentions"},
 	{ErrInvalidAnnouncement, Invalid, "invalid_announcement"},
 	{ErrInvalidAnnouncementTitle, Invalid, "invalid_announcement_title"},

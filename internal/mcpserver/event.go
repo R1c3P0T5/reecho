@@ -175,6 +175,10 @@ func describe(e model.Event) (summary, text string) {
 			return "returned the writeup of the challenge to its default author", ""
 		}
 		return "named a member as the author of the writeup", ""
+	case model.EventWriteupCompleted:
+		return fmt.Sprintf("marked version %v of the writeup as complete", e.Data["version"]), ""
+	case model.EventWriteupReopened:
+		return "reopened the writeup, which is no longer complete", ""
 	case model.EventAnnouncementAdded:
 		return "passed on an announcement of the organizers", headline
 	case model.EventAnnouncementEdited:
