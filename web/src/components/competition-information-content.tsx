@@ -15,6 +15,7 @@ import { Markdown } from "@/components/markdown"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
 import { RefreshFailure } from "@/components/refresh-failure"
+import { SettingsSection } from "@/components/settings-section"
 import { TitledSection } from "@/components/titled-section"
 import { Button } from "@/components/ui/button"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -74,15 +75,7 @@ export function CompetitionInformationContent({ competition, control }: Props) {
           )}
         </div>
         {!isEditing && (
-          <fieldset disabled={isDeleted} className="flex gap-2">
-            {isCaptain && (
-              <DeleteCompetition
-                competition={competition}
-                onDeleted={() =>
-                  navigate(teamPageOf(competition), { replace: true })
-                }
-              />
-            )}
+          <fieldset disabled={isDeleted}>
             <Button
               id={editId}
               variant="secondary"
@@ -138,6 +131,23 @@ export function CompetitionInformationContent({ competition, control }: Props) {
               {text.noCompetitionInformation}
             </p>
           )}
+        </div>
+      )}
+      {!isEditing && isCaptain && (
+        <div className="page-main">
+          <SettingsSection title={text.deleteCompetition.action}>
+            <p className="text-pretty text-muted-foreground">
+              {text.deleteCompetition.effect}
+            </p>
+            <fieldset disabled={isDeleted}>
+              <DeleteCompetition
+                competition={competition}
+                onDeleted={() =>
+                  navigate(teamPageOf(competition), { replace: true })
+                }
+              />
+            </fieldset>
+          </SettingsSection>
         </div>
       )}
     </PageContent>

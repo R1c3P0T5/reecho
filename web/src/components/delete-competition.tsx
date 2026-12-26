@@ -22,15 +22,14 @@ export function DeleteCompetition({ competition, onDeleted }: Props) {
   return (
     <>
       <Button
-        variant="ghost"
-        className="text-muted-foreground"
+        variant="destructive"
         onClick={() => {
           setTypedName("")
           setOpen(true)
         }}
       >
         <Trash2Icon data-icon="inline-start" />
-        {text.delete}
+        {text.deleteCompetition.action}
       </Button>
       <ConfirmDialog
         title={text.deleteCompetition.title}
