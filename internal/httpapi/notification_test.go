@@ -21,6 +21,9 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 		return answer
 	}
 	const excerpt = `"excerpt":"@teammate look"`
+	// The member wrote the first finding of the challenge.
+	s.must(t, s.teammate, s.ids.Replace("POST /challenges/{challenge}/findings/1/verdicts"),
+		`{"version":1,"status":"confirmed","note":"Seen"}`, nil)
 	others := map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin, "captain": s.captain, "member": s.member}
 	before := map[string]string{}
 	for name, cookie := range others {
@@ -31,6 +34,11 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 	}
 	if answer := list(s.teammate); strings.Count(answer, excerpt) != 2 {
 		t.Errorf("the teammate reads %s, want two excerpts", answer)
+	}
+	for name, answer := range before {
+		if told := strings.Contains(answer, `"finding_judged"`); told != (name == "member") {
+			t.Errorf("the %s is told of the verdict: %t", name, told)
+		}
 	}
 	// The member mentioned the teammate in each team.
 	var page model.NotificationPage

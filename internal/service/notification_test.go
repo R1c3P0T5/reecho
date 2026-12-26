@@ -437,3 +437,50 @@ func TestMentionHasExcerptOfComment(t *testing.T) {
 		t.Errorf("the excerpt is %v, want %q", mention.Excerpt, want)
 	}
 }
+
+func TestVerdictNotifiesAuthorOfFinding(t *testing.T) {
+	t.Parallel()
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	laptop := clientOf(t, s, member, teamID, "laptop")
+	challenge := createChallenge(t, s, captain, teamID)
+	own := addFinding(t, s, member, challenge.ID, "Leaks")
+	ofClient := addFinding(t, s, laptop, challenge.ID, "Overflows")
+
+	judge := func(actor Actor, finding model.Finding, version int64, status model.FindingStatus) {
+		t.Helper()
+		verdict := model.Verdict{Finding: finding.Number, Status: status, Note: "Checked"}
+		if status == model.FindingClosed {
+			verdict.Reason = new(model.ReasonDeadEnd)
+		}
+		if _, err := s.JudgeFinding(t.Context(), actor, challenge.ID, version, verdict); err != nil {
+			t.Fatal(err)
+		}
+	}
+	expect := func(when string, want ...int64) {
+		t.Helper()
+		var got []int64
+		for _, notification := range notificationsOf(t, s, member).Notifications {
+			if !notification.Read && notification.Event.Type == model.EventFindingJudged {
+				got = append(got, int64(notification.Event.Data["finding"].(float64)))
+			}
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: verdicts on the findings %d are unread, want %d", when, got, want)
+		}
+	}
+	judge(member, own, 1, model.FindingConfirmed)
+	expect("own verdict")
+	judge(captain, own, 2, model.FindingOpen)
+	judge(captain, ofClient, 1, model.FindingConfirmed)
+	expect("of another member", ofClient.Number, own.Number)
+	judge(laptop, own, 3, model.FindingClosed)
+	expect("of an own client", own.Number, ofClient.Number)
+	unreadTypes(t, s, member)
+	if _, err := s.UndoVerdict(t.Context(), laptop, challenge.ID, own.Number, 4); err != nil {
+		t.Fatal(err)
+	}
+	expect("withdrawn verdict")
+}
