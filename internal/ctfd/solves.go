@@ -45,9 +45,7 @@ func (c *Client) Solves(ctx context.Context, source Source) ([]Solve, error) {
 		solve := Solve{
 			ChallengeID: strconv.FormatInt(l.ChallengeID, 10), AccountID: strconv.FormatInt(l.User.ID, 10), Account: cut(l.User.Name, maxLineBytes),
 		}
-		if at, err := time.Parse(time.RFC3339, l.Date); err == nil {
-			solve.At = &at
-		}
+		solve.At = parseTimestamp(l.Date)
 		solves = append(solves, solve)
 	}
 	return solves, nil
