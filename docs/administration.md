@@ -114,6 +114,30 @@ Check a backup, for example after copying it to another machine:
 
 It checks the integrity of the database and the SHA-256 of every attachment.
 
+For a daily backup that keeps the newest seven, save this as `backup-daily.sh` beside `reecho`, here in `/srv/reecho`, with the data directory in `/srv/reecho/data`:
+
+```sh
+#!/bin/sh
+set -eu
+cd /srv/reecho
+mkdir -p -m 700 backups
+./reecho backup --data-dir data "backups/$(date +%F)"
+set -- backups/????-??-??
+while [ "$#" -gt 7 ]; do
+  rm -rf "$1"
+  shift
+done
+```
+
+Run `crontab -e` as the user that runs `reecho serve` and add a line, here for 04:30:
+
+```text
+30 4 * * * sh /srv/reecho/backup-daily.sh
+```
+
+A backup that fails or is incomplete ends the script before it deletes anything, so backups pile up until one succeeds.
+These backups are on the disk of the server: copy them to another machine too.
+
 ## Restoring
 
 Stop the server and move the data directory away, because `reecho restore` creates it and it must not exist.
