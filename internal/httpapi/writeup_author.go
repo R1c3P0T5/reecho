@@ -12,7 +12,8 @@ import (
 type nameWriteupAuthorInput struct {
 	ChallengeID string `path:"challenge"`
 	Body        struct {
-		User string `json:"user" doc:"The ID of a member of the team"`
+		User         string `json:"user" doc:"The ID of a member of the team"`
+		IfUnassigned bool   `json:"if_unassigned,omitempty" doc:"Fail with 409 writeup_author_assigned when somebody else is the author"`
 	}
 }
 
@@ -55,7 +56,11 @@ func (v v1) registerWriteupAuthors(api huma.API) {
 }
 
 func (v v1) nameWriteupAuthor(ctx context.Context, input *nameWriteupAuthorInput) (*writeupAuthorOutput, error) {
-	author, err := v.service.NameWriteupAuthor(ctx, actorFrom(ctx), input.ChallengeID, input.Body.User)
+	name := v.service.NameWriteupAuthor
+	if input.Body.IfUnassigned {
+		name = v.service.NameUnassignedWriteupAuthor
+	}
+	author, err := name(ctx, actorFrom(ctx), input.ChallengeID, input.Body.User)
 	return newWriteupAuthorOutput(author, err)
 }
 

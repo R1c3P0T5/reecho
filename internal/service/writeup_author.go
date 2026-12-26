@@ -9,7 +9,10 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
-var ErrChallengeUnsolved = errors.New("only a solved challenge has a writeup author")
+var (
+	ErrChallengeUnsolved     = errors.New("only a solved challenge has a writeup author")
+	ErrWriteupAuthorAssigned = errors.New("the writeup already has an author")
+)
 
 const (
 	maxWriteupsDue = 50
@@ -50,16 +53,39 @@ func (s *Service) WriteupsDue(ctx context.Context, actor Actor) (due []model.Wri
 func (s *Service) NameWriteupAuthor(
 	ctx context.Context, actor Actor, challengeID, userID string,
 ) (author *model.WriteupAuthor, err error) {
+	return s.changeWriteupAuthor(ctx, actor, challengeID, naming(userID))
+}
+
+// NameUnassignedWriteupAuthor is NameWriteupAuthor for a writeup that nobody else has been given meanwhile.
+func (s *Service) NameUnassignedWriteupAuthor(
+	ctx context.Context, actor Actor, challengeID, userID string,
+) (author *model.WriteupAuthor, err error) {
+	name := naming(userID)
 	return s.changeWriteupAuthor(ctx, actor, challengeID,
 		func(tx *store.Tx, challenge model.Challenge, named string) (model.EventData, error) {
-			if _, err := tx.MemberRole(challenge.TeamID, userID); err != nil {
+			current, err := writeupAuthor(tx, challenge)
+			if err != nil {
 				return nil, err
 			}
-			if named == userID {
-				return nil, nil
+			if current != nil && current.ID != userID {
+				return nil, ErrWriteupAuthorAssigned
 			}
-			return model.EventData{"user": userID}, tx.NameWriteupAuthor(challengeID, challenge.TeamID, userID)
+			return name(tx, challenge, named)
 		})
+}
+
+type authorChange func(tx *store.Tx, challenge model.Challenge, named string) (model.EventData, error)
+
+func naming(userID string) authorChange {
+	return func(tx *store.Tx, challenge model.Challenge, named string) (model.EventData, error) {
+		if _, err := tx.MemberRole(challenge.TeamID, userID); err != nil {
+			return nil, err
+		}
+		if named == userID {
+			return nil, nil
+		}
+		return model.EventData{"user": userID}, tx.NameWriteupAuthor(challenge.ID, challenge.TeamID, userID)
+	}
 }
 
 // ResetWriteupAuthor returns the writeup to its default author.
@@ -77,8 +103,7 @@ func (s *Service) ResetWriteupAuthor(
 
 // changeWriteupAuthor records what change returns, which is nil when nothing changed.
 func (s *Service) changeWriteupAuthor(
-	ctx context.Context, actor Actor, challengeID string,
-	change func(tx *store.Tx, challenge model.Challenge, named string) (model.EventData, error),
+	ctx context.Context, actor Actor, challengeID string, change authorChange,
 ) (author *model.WriteupAuthor, err error) {
 	err = s.writeAs(ctx, actor, func(tx *store.Tx) error {
 		challenge, err := authorizeChallenge(tx, actor, nameWriteupAuthor, challengeID)

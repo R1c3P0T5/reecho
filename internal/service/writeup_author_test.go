@@ -177,6 +177,30 @@ func TestWriteupAuthorWhoLeftIsNobody(t *testing.T) {
 	}
 }
 
+func TestUnassignedWriteupIsNotTakenOver(t *testing.T) {
+	t.Parallel()
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	first := addMember(t, s, captain, teamID, "first")
+	challenge := createChallenge(t, s, captain, teamID)
+	setState(t, s, challenge.ID, model.StateSolved)
+	take := func(member Actor) error {
+		_, err := s.NameUnassignedWriteupAuthor(t.Context(), member, challenge.ID, member.user.ID)
+		return err
+	}
+
+	if err := take(first); err != nil {
+		t.Fatal(err)
+	}
+	if err := take(captain); !errors.Is(err, ErrWriteupAuthorAssigned) {
+		t.Errorf("taking a writeup that has an author got %v", err)
+	}
+	if author := listedAuthor(t, s, captain, challenge); author != "first*" {
+		t.Errorf("the author is %q, want who took it first", author)
+	}
+}
+
 func TestWriteupAuthorStaysInTeam(t *testing.T) {
 	t.Parallel()
 	s := openEmptyService(t)
