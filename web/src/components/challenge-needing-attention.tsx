@@ -40,8 +40,11 @@ export function ChallengeNeedingAttention({
   )
   useFocusAfterUnmount(row, () => cardOrHeading(neighbor?.id ?? ""))
   return (
-    <li ref={row} className="flex items-center gap-4 py-2">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <li
+      ref={row}
+      className="col-span-full grid grid-cols-subgrid items-center py-2"
+    >
+      <div className="flex min-w-0 flex-col gap-1">
         <ChallengeLink challenge={challenge} className="self-start" />
         <p className="flex flex-wrap gap-x-3 supporting-text text-muted-foreground">
           <StateLabel state={challenge.state} />
@@ -62,7 +65,7 @@ export function ChallengeNeedingAttention({
           </ul>
         )}
       </div>
-      <span className="shrink-0 supporting-text">
+      <span className="supporting-text justify-self-end">
         <span className="sr-only">{text.dashboard.needingAttentionFor} </span>
         <TimeSince time={new Date(since).toISOString()} phrase={(age) => age} />
       </span>
