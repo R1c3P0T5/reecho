@@ -1,5 +1,7 @@
 # Reecho
 
+English | [繁體中文](README.tw.md)
+
 Reecho is a self-hosted workspace where the members of a CTF team and their AI agents work on the same challenges.
 
 ## Status

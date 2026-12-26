@@ -1,5 +1,7 @@
 # CTFd
 
+English | [繁體中文](ctfd.tw.md)
+
 ## Connecting
 
 A captain connects a competition on its page "CTFd connection", with the address of the CTFd and an access token.

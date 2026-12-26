@@ -1,5 +1,7 @@
 # Administration
 
+English | [繁體中文](administration.tw.md)
+
 ## Running
 
 `./reecho serve` runs until Ctrl+C or `SIGTERM`, then gives open requests 10 seconds to finish.
