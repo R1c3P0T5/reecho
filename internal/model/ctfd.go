@@ -104,13 +104,20 @@ type PlatformSync struct {
 	Result *PlatformSyncResult `json:"result" doc:"Null when the sync failed"`
 }
 
-// PlatformSyncResult counts challenges.
+// PlatformSyncResult counts challenges, and announcements apart from them.
 type PlatformSyncResult struct {
-	Added   int `json:"added"`
-	Linked  int `json:"linked" doc:"Challenges of the team that CTFd manages from now on, because exactly one had the name of exactly one challenge on CTFd"`
-	Updated int `json:"updated"`
-	Missing int `json:"missing" doc:"Newly missing on CTFd"`
-	Skipped int `json:"skipped" doc:"Listed by CTFd, which then refused or failed to show them. The next sync tries them again"`
+	Added         int                 `json:"added"`
+	Linked        int                 `json:"linked" doc:"Challenges of the team that CTFd manages from now on, because exactly one had the name of exactly one challenge on CTFd"`
+	Updated       int                 `json:"updated"`
+	Missing       int                 `json:"missing" doc:"Newly missing on CTFd"`
+	Skipped       int                 `json:"skipped" doc:"Listed by CTFd, which then refused or failed to show them. The next sync tries them again"`
+	Announcements SyncedAnnouncements `json:"announcements"`
+}
+
+type SyncedAnnouncements struct {
+	Added     int `json:"added"`
+	Updated   int `json:"updated" doc:"With another text, or listed again after they were withdrawn"`
+	Withdrawn int `json:"withdrawn" doc:"No longer listed by CTFd"`
 }
 
 // CTFdSourceInput is what a captain enters to connect a competition.

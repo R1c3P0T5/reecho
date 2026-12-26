@@ -26,7 +26,8 @@ var (
 		"the title can have at most %d characters and no line breaks or control characters", maxAnnouncementTitleCharacters)
 	ErrAnnouncementLimitReached = fmt.Errorf(
 		"a competition can have at most %d announcements", maxAnnouncementsOfCompetition)
-	ErrChallengeNotFound = errors.New("the competition has no challenge with one of these IDs")
+	ErrAnnouncementManagedByCTFd = errors.New("a sync with CTFd manages this announcement: only its challenges can be changed here")
+	ErrChallengeNotFound         = errors.New("the competition has no challenge with one of these IDs")
 )
 
 // Announcements returns those of the competition, newest first.
@@ -73,7 +74,10 @@ func insertAnnouncement(
 	tx *store.Tx, actor Actor, competition model.Competition, draft model.Announcement,
 ) (id string, err error) {
 	draft.CompetitionID, draft.Actor, draft.PublishedAt, draft.Version = competition.ID, actor.author(), tx.Now(), 1
-	if err := checkAnnouncement(tx, &draft); err != nil {
+	if err := checkAnnouncementText(&draft); err != nil {
+		return "", err
+	}
+	if err := checkAnnouncementLinks(tx, &draft); err != nil {
 		return "", err
 	}
 	count, _, err := tx.CountAnnouncements(competition.ID)
@@ -104,10 +108,22 @@ func (s *Service) EditAnnouncement(
 		setIfGiven(&edited.Title, edit.Title)
 		setIfGiven(&edited.Text, edit.Text)
 		setIfGiven(&edited.ChallengeIDs, edit.ChallengeIDs)
-		if err := checkAnnouncement(tx, &edited); err != nil {
+		if err := checkAnnouncementLinks(tx, &edited); err != nil {
 			return err
 		}
-		if isReworded(current, edited) || !slices.Equal(edited.ChallengeIDs, current.ChallengeIDs) {
+		isRelinked := !slices.Equal(edited.ChallengeIDs, current.ChallengeIDs)
+		edited.LinksCorrected = current.LinksCorrected || isRelinked && current.ExternalID != nil
+		if isReworded(current, edited) {
+			if current.ManagedBy == model.ManagedByPlatform {
+				return ErrAnnouncementManagedByCTFd
+			}
+			// CTFd can have a text of any form, so only a new one is checked.
+			if err := checkAnnouncementText(&edited); err != nil {
+				return err
+			}
+			forgetPlatform(&edited)
+		}
+		if isReworded(current, edited) || isRelinked {
 			edited.Version++
 			if err := tx.UpdateAnnouncement(edited); err != nil {
 				return err
@@ -127,6 +143,9 @@ func (s *Service) DeleteAnnouncement(ctx context.Context, actor Actor, id string
 		announcement, competition, err := authorizeAnnouncement(tx, actor, editAnnouncements, id)
 		if err != nil {
 			return err
+		}
+		if announcement.ManagedBy == model.ManagedByPlatform {
+			return ErrAnnouncementManagedByCTFd
 		}
 		if err := tx.DeleteAnnouncement(id); err != nil {
 			return err
@@ -149,7 +168,13 @@ func authorizeAnnouncement(
 	return announcement, competition, err
 }
 
-func checkAnnouncement(tx *store.Tx, a *model.Announcement) error {
+// forgetPlatform makes the words those of the member, which a later connection to the platform leaves alone.
+func forgetPlatform(a *model.Announcement) {
+	a.ExternalID, a.ExternalAt, a.PlatformURL = nil, nil, ""
+	a.WithdrawnAt, a.Truncated, a.LinksCorrected = nil, false, false
+}
+
+func checkAnnouncementText(a *model.Announcement) error {
 	if len(a.Text) > maxAnnouncementBytes || !strings.ContainsFunc(a.Text, isVisible) {
 		return ErrInvalidAnnouncement
 	}
@@ -158,6 +183,10 @@ func checkAnnouncement(tx *store.Tx, a *model.Announcement) error {
 		return err
 	}
 	a.Title = title
+	return nil
+}
+
+func checkAnnouncementLinks(tx *store.Tx, a *model.Announcement) error {
 	a.ChallengeIDs = slices.Compact(slices.Sorted(slices.Values(a.ChallengeIDs)))
 	challenges, err := tx.ChallengeKeys(a.CompetitionID)
 	if err != nil {
@@ -171,11 +200,17 @@ func checkAnnouncement(tx *store.Tx, a *model.Announcement) error {
 	return nil
 }
 
-// recordAnnouncement adds one event for each challenge that the announcement is about, because a reader
-// can follow only one challenge. Without a challenge, the event is about the competition.
 func recordAnnouncement(
 	tx *store.Tx, actor Actor, competition model.Competition, a model.Announcement, change model.EventType, details model.EventData,
 ) error {
+	return recordForChallenges(tx, actor, a, model.Event{
+		TeamID: competition.TeamID, Type: change, CompetitionID: &competition.ID, Data: details,
+	})
+}
+
+// recordForChallenges adds the event once for each challenge that the announcement is about, because a reader
+// can follow only one challenge. Without a challenge, the event is about the competition.
+func recordForChallenges(tx *store.Tx, actor Actor, a model.Announcement, event model.Event) error {
 	challengeIDs := []*string{nil}
 	if len(a.ChallengeIDs) > 0 {
 		challengeIDs = nil
@@ -184,12 +219,10 @@ func recordAnnouncement(
 		}
 	}
 	data := model.EventData{"announcement": a.ID, "headline": headlineOf(a)}
-	maps.Copy(data, details)
-	for _, challengeID := range challengeIDs {
-		err := record(tx, actor, model.Event{
-			TeamID: competition.TeamID, Type: change, CompetitionID: &competition.ID, ChallengeID: challengeID, Data: data,
-		})
-		if err != nil {
+	maps.Copy(data, event.Data)
+	event.Data = data
+	for _, event.ChallengeID = range challengeIDs {
+		if err := record(tx, actor, event); err != nil {
 			return err
 		}
 	}

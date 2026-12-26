@@ -212,6 +212,8 @@ func describe(e model.Event) (summary, text string) {
 		return fmt.Sprintf("changed the points of %v challenges", e.Data["count"]), ""
 	case model.EventChallengesImported:
 		return fmt.Sprintf("challenges added by the sync: %v", e.Data["count"]), ""
+	case model.EventAnnouncementsImported:
+		return fmt.Sprintf("announcements added by the sync: %v", e.Data["count"]), ""
 	}
 	return string(e.Type), ""
 }
@@ -239,6 +241,10 @@ func describeAnnouncementEdit(e model.Event) string {
 		return "linked an announcement of the organizers to the challenge"
 	case "unlinked":
 		return "unlinked an announcement of the organizers from the challenge"
+	case "withdrawn":
+		return "found an announcement of the organizers withdrawn"
+	case "restored":
+		return "found a withdrawn announcement of the organizers published again"
 	}
 	return "changed the text of an announcement of the organizers"
 }
