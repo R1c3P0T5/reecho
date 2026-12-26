@@ -123,6 +123,17 @@ A hidden tab and the page of that challenge show none.
 The notice closes after 10 seconds, but not while the tab is hidden or the pointer or keyboard focus is in it.
 Its notifications stay unread.
 
+"Desktop notifications" in the preferences shows the same two as notifications of the operating system, while a tab of Reecho is open and none has the focus.
+It is off at first, applies to one account in one browser, and asks the browser for permission when turned on.
+A notification names the challenge, who did what, and never the text of a comment or a note.
+However many tabs are open, one is shown, and several that arrive together, as after a lost connection, make one with their count.
+No notification is shown of a challenge that a visible tab has open.
+A click focuses the tab and opens the challenge; reading it in the same browser closes the notification.
+
+It needs HTTPS, or `localhost`, and a browser for desktop with shared workers: Chrome on Android and Safari on iOS are not supported.
+The browser and the operating system can each block or silence the notifications, and a browser that unloads an inactive tab shows none for it.
+A browser with them on keeps its event streams open while its tabs are hidden, up to 4 teams.
+
 A newer notification can replace an unread one about the same challenge and of the same kind: a change of its state or of its content, or a verdict on the same finding.
 Reecho keeps the newest 500 of a user in a team, and leaving a team deletes them.
 
