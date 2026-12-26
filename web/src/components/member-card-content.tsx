@@ -3,7 +3,7 @@ import { ButtonLink } from "@/components/button-link"
 import { MemberAvatar } from "@/components/member-avatar"
 import { MemberWork } from "@/components/member-work"
 import { NameLink } from "@/components/name-link"
-import { SpecialtyPills } from "@/components/specialty-pills"
+import { ProfileDetails } from "@/components/profile-details"
 import { PopoverTitle } from "@/components/ui/popover"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useCompetition } from "@/hooks/use-competition"
@@ -26,7 +26,7 @@ export function MemberCardContent({ userId, onLeave }: Props) {
   const { competition, board } = useCompetition()
   const name = useMemberNames().get(userId) ?? ""
   const role = useMemberRoles().get(userId)
-  const specialties = useMembersById().get(userId)?.specialties ?? []
+  const member = useMembersById().get(userId)
   // The viewer of a competition is a member of its team.
   const handle =
     sessionUser()?.teams.find((team) => team.id === competition.team)?.handle ??
@@ -52,7 +52,7 @@ export function MemberCardContent({ userId, onLeave }: Props) {
           )}
         </div>
       </div>
-      {specialties.length > 0 && <SpecialtyPills specialties={specialties} />}
+      {member && <ProfileDetails profile={member} />}
       <MemberWork userId={userId} onLeave={onLeave} />
       <dl className="flex justify-between gap-2">
         <dt className="text-muted-foreground">{text.memberCard.solved}</dt>

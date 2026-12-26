@@ -3,8 +3,8 @@ import { useState } from "react"
 import type { User } from "@/api"
 import { AccountInformation } from "@/components/account-information"
 import { ChangePassword } from "@/components/change-password"
+import { OwnProfile } from "@/components/own-profile"
 import { OwnSessions } from "@/components/own-sessions"
-import { OwnSpecialties } from "@/components/own-specialties"
 import { OwnTeams } from "@/components/own-teams"
 import { PageHeading } from "@/components/page-heading"
 import { SettingsSection } from "@/components/settings-section"
@@ -22,11 +22,8 @@ export function AccountPage({ user, onAccountChanged }: Props) {
       <PageHeading>{text.account}</PageHeading>
       <div className="page-main">
         <AccountInformation user={user} onRenamed={onAccountChanged} />
-        <SettingsSection title={text.specialties.title}>
-          <OwnSpecialties
-            specialties={user.specialties}
-            onSaved={onAccountChanged}
-          />
+        <SettingsSection title={text.profile.title}>
+          <OwnProfile profile={user} onSaved={onAccountChanged} />
         </SettingsSection>
         <OwnTeams teams={user.teams} />
         <ChangePassword

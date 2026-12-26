@@ -49,12 +49,19 @@ export type Membership = {
 
 export type UserIdentity = { id: string; name: string }
 
-export type Member = UserIdentity & {
-  role: Role
-  /** Null for the creator of the team. */
-  invited_by: UserIdentity | null
+/** What a user says about themselves, the same in every team. */
+export type Profile = {
+  /** Empty when not given. */
+  website: string
   specialties: Specialty[]
 }
+
+export type Member = UserIdentity &
+  Profile & {
+    role: Role
+    /** Null for the creator of the team. */
+    invited_by: UserIdentity | null
+  }
 
 export type TeamDetails = { handle: string; name: string }
 
@@ -95,12 +102,11 @@ export type CreatedInvite = Invite & { token: string }
 /** What an invite tells before it is accepted. */
 export type InviteOffer = { team_name: string; expires_at: string }
 
-export type User = {
+export type User = Profile & {
   id: string
   name: string
   is_admin: boolean
   password_change_required: boolean
-  specialties: Specialty[]
   teams: Membership[]
 }
 
@@ -1177,8 +1183,8 @@ export const endOtherSessions = () => request("DELETE", "/me/sessions")
 export const renameUser = (name: string, password: string) =>
   requestJson<User>("PUT", "/me/name", { name, current_password: password })
 
-export const changeSpecialties = (specialties: Specialty[]) =>
-  requestJson<User>("PUT", "/me/specialties", { specialties })
+export const changeProfile = (profile: Profile) =>
+  requestJson<User>("PUT", "/me/profile", profile)
 
 export const changePassword = (current: string, next: string) =>
   request("PUT", "/me/password", {

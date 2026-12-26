@@ -29,15 +29,20 @@ It shows what the member and their clients work on now, and for each competition
 Beside it are the writeups that they write, those to be written first.
 The page belongs to one team, and its address changes when the member is renamed.
 
-## Specialties
+## Profile
 
-A user names up to five kinds of challenge that they are good at, on their member page or in **Settings** under **Account**.
-The keys are web, pwn, rev, crypto, forensics, osint, misc, blockchain, hardware, mobile, ai and programming.
-They belong to the account and are the same in every team.
-Only the user changes them: with `PUT /api/v1/me/specialties`, which API tokens may not call.
+A user changes their name on their own member page, with the pencil beside it, or in **Settings** under **Account**.
+The current password is needed, because the name is the login name.
 
-They show on the member page, in the member list and on the member card.
+In the same places a user gives a website and names up to five kinds of challenge that they are good at.
+The website is an `http` or `https` URL.
+It shows on the member page and the member card, and the server never opens it.
+The specialty keys are web, pwn, rev, crypto, forensics, osint, misc, blockchain, hardware, mobile, ai and programming.
+Specialties show on the member page, in the member list and on the member card.
 The list after `@` shows them as icons, and puts members who have the category of the challenge first.
+
+Both belong to the account and are the same in every team.
+Only the user changes them: with `PUT /api/v1/me/profile`, which API tokens may not call.
 An open page of another member shows a change after it is loaded again.
 
 ## Finding map
