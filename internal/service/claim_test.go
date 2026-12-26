@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -32,11 +33,10 @@ func claimWork(t *testing.T, s *Service, actor Actor, challengeID, note string) 
 // stopClock returns a function that sets the time of the transactions that follow to a time after the start.
 func stopClock(s *Service) (setTo func(sinceStart time.Duration)) {
 	start := time.Now().Truncate(time.Second)
-	setTo = func(sinceStart time.Duration) {
-		s.store.Now = func() time.Time { return start.Add(sinceStart) }
-	}
-	setTo(0)
-	return setTo
+	// Set while a removal of content can read the clock in the background.
+	var elapsed atomic.Int64
+	s.store.Now = func() time.Time { return start.Add(time.Duration(elapsed.Load())) }
+	return func(sinceStart time.Duration) { elapsed.Store(int64(sinceStart)) }
 }
 
 func lastSeq(t *testing.T, s *Service, actor Actor, teamID string) int64 {
