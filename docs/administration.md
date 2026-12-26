@@ -109,7 +109,7 @@ Keep a copy of that file too, but not with the backups.
 Check a backup, for example after copying it to another machine:
 
 ```sh
-./reecho verify-backup reecho-backup
+./reecho restore --check reecho-backup
 ```
 
 It checks the integrity of the database and the SHA-256 of every attachment.
@@ -124,7 +124,7 @@ mv data data-replaced
 ./reecho restore reecho-backup
 ```
 
-`restore` takes `--data-dir` and `REECHO_DATA_DIR` like `serve`, makes the same checks as `verify-backup` and creates nothing when one fails.
+`restore` takes `--data-dir` and `REECHO_DATA_DIR` like `serve`, makes the same checks as with `--check` and creates nothing when one fails.
 Use it instead of starting the server on the backup itself, which changes the backup.
 
 If the backup holds CTFd connections, copy the `server.key` that you kept into the data directory before you start the server:
