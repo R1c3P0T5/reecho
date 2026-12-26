@@ -20,6 +20,7 @@ export function WriteupSummary({ challenge }: { challenge: FullChallenge }) {
       {writeup ? (
         <Byline actor={writeup.actor} at={writeup.at}>
           <span>{text.version(writeup.version)}</span>
+          {writeup.completed && <span>{text.complete}</span>}
         </Byline>
       ) : (
         <p className="text-muted-foreground">{text.none}</p>

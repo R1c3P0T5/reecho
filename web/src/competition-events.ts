@@ -13,6 +13,8 @@ export const competitionProgressEvents = [
   "flag_added",
   "flag_judged",
   "writeup_updated",
+  "writeup_completed",
+  "writeup_reopened",
   "claimed",
   "claim_released",
   "claim_expired",

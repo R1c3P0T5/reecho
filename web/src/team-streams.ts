@@ -41,6 +41,8 @@ export type TeamEventType =
   | "attachment_purged"
   | "writeup_updated"
   | "writeup_author_changed"
+  | "writeup_completed"
+  | "writeup_reopened"
   | "announcement_added"
   | "announcement_edited"
   | "announcement_deleted"

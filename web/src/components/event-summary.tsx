@@ -105,6 +105,10 @@ export function EventSummary({ event, claim }: Props) {
       return data.version === 1
         ? text.events.writeupAdded
         : text.events.writeupUpdated
+    case "writeup_completed":
+      return text.events.writeupCompleted
+    case "writeup_reopened":
+      return text.events.writeupReopened
     case "writeup_author_changed": {
       const { user } = data
       if (user === null) return text.events.writeupAuthorReset
