@@ -31,7 +31,6 @@ export function HandleField({ handle, hint, onChange }: Props) {
         autoCapitalize="none"
         spellCheck={false}
         aria-required
-        className="h-9"
       />
     </FormField>
   )

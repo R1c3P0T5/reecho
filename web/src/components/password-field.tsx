@@ -51,14 +51,14 @@ export function PasswordField({
           autoCapitalize="none"
           spellCheck={false}
           aria-required
-          className="h-9 pr-10"
+          className="pr-10"
         />
         <Tooltip>
           <TooltipTrigger
             render={
               <Button
                 variant="ghost"
-                size="icon-lg"
+                size="icon"
                 aria-label={toggleLabel}
                 className="absolute top-0 right-0 text-muted-foreground"
                 // The input keeps the focus and the caret, and a phone its keyboard.

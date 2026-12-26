@@ -30,7 +30,7 @@ export function CategoryField({ categories, defaultValue }: Props) {
           showTrigger={false}
           autoCapitalize="none"
           spellCheck={false}
-          className="h-9 max-md:h-10"
+          className="max-md:h-10"
         >
           <ComboboxTrigger className="flex items-center justify-center self-stretch pl-2" />
         </ComboboxInput>

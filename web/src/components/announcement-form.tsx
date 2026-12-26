@@ -77,7 +77,6 @@ export function AnnouncementForm({
             onChange={({ target }) => setTitle(target.value)}
             maxLength={maxAnnouncementTitleLength}
             autoComplete="off"
-            className="h-9"
           />
         </FormField>
         <MarkdownField

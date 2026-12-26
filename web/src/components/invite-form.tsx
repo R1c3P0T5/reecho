@@ -56,7 +56,7 @@ export function InviteForm({ onSubmit }: Props) {
       className="flex flex-col gap-4"
     >
       <FormField name="name" label={text.inviteName} hint={text.inviteNameHint}>
-        <Input autoComplete="off" className="h-9" />
+        <Input autoComplete="off" />
       </FormField>
       <RadioField
         name="days"
@@ -73,7 +73,7 @@ export function InviteForm({ onSubmit }: Props) {
           inputMode="numeric"
           autoComplete="off"
           aria-required
-          className="h-9 tabular-nums"
+          className="tabular-nums"
         />
       </FormField>
       {formFailure && <FailureMessage failure={formFailure} />}

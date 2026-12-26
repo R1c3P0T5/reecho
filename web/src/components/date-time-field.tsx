@@ -47,7 +47,7 @@ export function DateTimeField({ defaultValue, validate, ...field }: Props) {
           placeholder="YYYY-MM-DD HH:MM"
           autoComplete="off"
           spellCheck={false}
-          className="h-9 pr-10 tabular-nums"
+          className="pr-10 tabular-nums"
         />
         <DatePicker
           label={text.openCalendar(field.label)}

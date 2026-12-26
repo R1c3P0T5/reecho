@@ -21,7 +21,6 @@ export function NameField({ label, missing, defaultValue, onChange }: Props) {
         onChange={(event) => onChange?.(event.target.value)}
         autoComplete="off"
         aria-required
-        className="h-9"
       />
     </FormField>
   )

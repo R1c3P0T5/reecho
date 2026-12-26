@@ -26,7 +26,6 @@ export function AccountNameField({ hint, replacedName, autoFocus }: Props) {
         spellCheck={false}
         autoFocus={autoFocus}
         aria-required
-        className="h-9"
       />
     </FormField>
   )

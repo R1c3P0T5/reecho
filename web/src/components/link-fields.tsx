@@ -67,7 +67,6 @@ export function LinkFields({
           value={link.label}
           onChange={(event) => onChange({ label: event.target.value })}
           autoComplete="off"
-          className="h-9"
         />
         <Field.Error className="text-destructive" />
       </Field.Root>
@@ -88,13 +87,12 @@ export function LinkFields({
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
-          className="h-9"
         />
         <Field.Error className="text-destructive" />
       </Field.Root>
       <Button
         variant="ghost"
-        size="icon-lg"
+        size="icon"
         aria-label={text.removeLink(number)}
         // Level with the input below the label.
         className={cn("mt-5.5", number > 1 && "@md:mt-0")}
