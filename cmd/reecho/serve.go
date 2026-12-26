@@ -83,6 +83,12 @@ func serve(
 	if len(networks) > 0 {
 		log.Warn("serve", "CTFd connections may also reach the networks %s", log.Public(strings.Join(ctfdNetworks, ", ")))
 	}
+	// Before the first account, whose password is shown only once.
+	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", address)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = listener.Close() }()
 	app, err := openService(ctx, dataDir, service.Config{CTFdNetworks: networks, Server: facts})
 	if err != nil {
 		return err
@@ -91,12 +97,6 @@ func serve(
 		return errors.Join(err, app.Close())
 	}
 
-	// No sync starts in a server that cannot listen.
-	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", address)
-	if err != nil {
-		return errors.Join(err, app.Close())
-	}
-	defer func() { _ = listener.Close() }()
 	// The listener proves that no other server runs at this address, whose uploads this would remove.
 	if err := app.CleanAttachmentDir(ctx); err != nil {
 		log.Warn("serve", "clean attachment directory failed, %v", err)
