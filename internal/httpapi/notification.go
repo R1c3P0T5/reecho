@@ -26,7 +26,8 @@ type readNotificationInput struct {
 
 type readNotificationsInput struct {
 	Body struct {
-		UpTo int64 `json:"up_to" minimum:"1" doc:"The number of the newest notification that the user has seen. Later ones stay unread"`
+		UpTo      int64  `json:"up_to" minimum:"1" doc:"The number of the newest notification that the user has seen. Later ones stay unread"`
+		Challenge string `json:"challenge,omitempty" doc:"Mark only those of this challenge, which leaves out announcements"`
 	}
 }
 
@@ -56,8 +57,8 @@ func (v v1) registerNotifications(api huma.API) {
 		OperationID: "read-notifications",
 		Method:      http.MethodPut,
 		Path:        "/me/notifications/read",
-		Summary:     "Mark all notifications up to a number as read",
-		Errors:      notificationErrors,
+		Summary:     "Mark the notifications up to a number as read, all or those of one challenge",
+		Errors:      append([]int{http.StatusNotFound}, notificationErrors...),
 	}, v.readNotifications)
 }
 
@@ -74,7 +75,11 @@ func (v v1) readNotification(ctx context.Context, input *readNotificationInput) 
 }
 
 func (v v1) readNotifications(ctx context.Context, input *readNotificationsInput) (*unreadOutput, error) {
-	return unreadAfter(v.service.ReadNotificationsUpTo(ctx, actorFrom(ctx), input.Body.UpTo))
+	actor, upTo := actorFrom(ctx), input.Body.UpTo
+	if input.Body.Challenge != "" {
+		return unreadAfter(v.service.ReadChallengeNotificationsUpTo(ctx, actor, input.Body.Challenge, upTo))
+	}
+	return unreadAfter(v.service.ReadNotificationsUpTo(ctx, actor, upTo))
 }
 
 func unreadAfter(unread int, err error) (*unreadOutput, error) {

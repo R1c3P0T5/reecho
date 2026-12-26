@@ -531,3 +531,35 @@ func TestNotificationKeepsNoteOfItsEvent(t *testing.T) {
 		t.Errorf("the notifications have the notes %q, want %q", got, want)
 	}
 }
+
+func TestReadingChallengeLeavesTheRestUnread(t *testing.T) {
+	t.Parallel()
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	competition := addCompetition(t, s, captain, teamID)
+	read := mentionIn(t, s, captain, member, competition.ID)
+	mentionIn(t, s, captain, member, competition.ID)
+	_, err := s.AddAnnouncement(t.Context(), captain, competition.ID, model.Announcement{
+		Text: "Wait", ChallengeIDs: []string{read.ID},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := notificationsOf(t, s, member).Notifications[0].Number
+	if _, err := s.AddComment(t.Context(), captain, read.ID, nil, "@member later"); err != nil {
+		t.Fatal(err)
+	}
+	unread, err := s.ReadChallengeNotificationsUpTo(t.Context(), member, read.ID, seen)
+	if err != nil || unread != 3 {
+		t.Errorf("%d are unread, %v, want the other challenge, the announcement and the later mention", unread, err)
+	}
+	for _, notification := range notificationsOf(t, s, member).Notifications {
+		isFirstMention := notification.Event.Type == model.EventCommented &&
+			*notification.Event.ChallengeID == read.ID && notification.Number <= seen
+		if notification.Read != isFirstMention {
+			t.Errorf("notification %d is read: %t", notification.Number, notification.Read)
+		}
+	}
+}

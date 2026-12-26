@@ -3,6 +3,7 @@ package httpapi
 import (
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -67,6 +68,14 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 	if left.Unread != page.Unread-1 {
 		t.Errorf("%d notifications are unread after reading one of %d", left.Unread, page.Unread)
 	}
+	mentioned := page.Notifications[slices.IndexFunc(page.Notifications, func(n model.Notification) bool { return n.Challenge != nil })]
+	ofMentioned := fmt.Sprintf(`{"up_to":%d,"challenge":%q}`, page.Notifications[0].Number, mentioned.Challenge.ID)
+	for _, name := range []string{"outsider", "administrator"} {
+		if status, answer := s.call(t, others[name], "PUT /me/notifications/read", ofMentioned); status != http.StatusNotFound {
+			t.Errorf("the %s marked a challenge of another team: %d %s", name, status, answer)
+		}
+	}
+	s.must(t, s.captain, "PUT /me/notifications/read", ofMentioned, nil)
 	s.must(t, s.teammate, "PUT /me/notifications/read", readAll, &left)
 	if left.Unread != 0 {
 		t.Errorf("%d notifications are unread after reading all", left.Unread)

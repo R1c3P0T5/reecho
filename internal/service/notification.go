@@ -60,6 +60,18 @@ func (s *Service) ReadNotificationsUpTo(ctx context.Context, actor Actor, number
 	return s.markRead(ctx, actor, func(tx *store.Tx) error { return tx.ReadNotificationsUpTo(actor.user.ID, number) })
 }
 
+// ReadChallengeNotificationsUpTo leaves those of announcements, which can be about several challenges.
+func (s *Service) ReadChallengeNotificationsUpTo(
+	ctx context.Context, actor Actor, challengeID string, number int64,
+) (unread int, err error) {
+	return s.markRead(ctx, actor, func(tx *store.Tx) error {
+		if _, err := authorizeChallenge(tx, actor, viewTeam, challengeID); err != nil {
+			return err
+		}
+		return tx.ReadChallengeNotificationsUpTo(actor.user.ID, challengeID, number)
+	})
+}
+
 // markRead leaves no event, because what someone has read is not for the team.
 func (s *Service) markRead(ctx context.Context, actor Actor, mark func(*store.Tx) error) (unread int, err error) {
 	if err := authorize(actor, readNotifications, noRole); err != nil {
