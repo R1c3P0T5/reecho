@@ -95,10 +95,10 @@ type ListedCompetition struct {
 
 // CompetitionProgress counts the challenges as the board shows them.
 type CompetitionProgress struct {
-	States          StateCounts `json:"states"`
-	Points          PointTotals `json:"points"`
-	ToReview        int         `json:"to_review" doc:"Neither solved nor closed, and in review or with an unsubmitted flag"`
-	WriteupsMissing int         `json:"writeups_missing" doc:"Solved without a writeup"`
+	States             StateCounts `json:"states"`
+	Points             PointTotals `json:"points"`
+	ToReview           int         `json:"to_review" doc:"Neither solved nor closed, and in review or with an unsubmitted flag"`
+	WriteupsIncomplete int         `json:"writeups_incomplete" doc:"Solved without a complete writeup"`
 }
 
 type StateCounts struct {

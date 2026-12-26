@@ -635,7 +635,7 @@ export const zhTW: Text = {
   pointsOfTotal: (solved, total) => `${solved} / ${total} 分`,
   stuckCount: (count) => `卡住 ${count}`,
   awaitingReview: (count) => `待審核 ${count}`,
-  writeupsMissing: (count) => `${count} 題未撰寫 writeup`,
+  writeupsIncomplete: (count) => `${count} 題 writeup 未完成`,
   home: "首頁",
   noneRunning: "沒有進行中的比賽。",
   ownClaims: "解題中的題目",

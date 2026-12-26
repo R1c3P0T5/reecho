@@ -22,6 +22,13 @@ func dueNames(t *testing.T, s *Service, actor Actor) []string {
 	return names
 }
 
+func completeWriteupOf(t *testing.T, s *Service, actor Actor, challengeID string, version int64) {
+	t.Helper()
+	if _, err := s.CompleteWriteup(t.Context(), actor, challengeID, version); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestWriteupsDueFollowTheBoardAuthor(t *testing.T) {
 	t.Parallel()
 	s := openEmptyService(t)
@@ -51,13 +58,16 @@ func TestWriteupsDueFollowTheBoardAuthor(t *testing.T) {
 	solve("of another", captain)
 	nameAuthor(solve("handed over", member), captain)
 	nameAuthor(solve("taken on", captain), member)
-	written := solve("written", member)
-	saveWriteup(t, s, member, written.ID, 0, "Solved")
+	completed := solve("completed", member)
+	saveWriteup(t, s, member, completed.ID, 0, "Solved")
+	completeWriteupOf(t, s, member, completed.ID, 1)
+	drafted := solve("drafted", member)
+	saveWriteup(t, s, member, drafted.ID, 0, "Draft")
 	// A flag decides before the last worker.
 	flagged := solve("flag of another", member)
 	acceptFlag(t, s, captain, saveFlag(t, s, captain, flagged.ID, "EOF{a}"))
 
-	if names, want := dueNames(t, s, member), []string{"solved", "taken on"}; !slices.Equal(names, want) {
+	if names, want := dueNames(t, s, member), []string{"drafted", "solved", "taken on"}; !slices.Equal(names, want) {
 		t.Errorf("the member is to write %v, want %v", names, want)
 	}
 }

@@ -20,18 +20,18 @@ const (
 	writeupsDueAfterEnd = 30 * 24 * time.Hour
 )
 
-// WriteupsDue returns the solved challenges without a writeup whose writeup author is the actor.
+// WriteupsDue returns the solved challenges without a complete writeup whose writeup author is the actor.
 func (s *Service) WriteupsDue(ctx context.Context, actor Actor) (due []model.WriteupDue, err error) {
 	if err := authorize(actor, viewOwnWriteups, noRole); err != nil {
 		return nil, err
 	}
 	err = s.store.Read(ctx, func(tx *store.Tx) error {
-		unwritten, err := tx.SolvedWithoutWriteup(actor.user.ID, tx.Now().Add(-writeupsDueAfterEnd))
+		incomplete, err := tx.SolvedWithIncompleteWriteup(actor.user.ID, tx.Now().Add(-writeupsDueAfterEnd))
 		if err != nil {
 			return err
 		}
-		challenges := make([]model.BoardChallenge, len(unwritten))
-		for i, each := range unwritten {
+		challenges := make([]model.BoardChallenge, len(incomplete))
+		for i, each := range incomplete {
 			challenges[i].ID, challenges[i].State = each.Challenge.ID, model.StateSolved
 		}
 		// The actor is a member of every team in the list, and no other default author matters here.
@@ -41,7 +41,7 @@ func (s *Service) WriteupsDue(ctx context.Context, actor Actor) (due []model.Wri
 		due = []model.WriteupDue{}
 		for i, challenge := range challenges {
 			if author := challenge.WriteupAuthor; author != nil && author.ID == actor.user.ID && len(due) < maxWriteupsDue {
-				due = append(due, unwritten[i])
+				due = append(due, incomplete[i])
 			}
 		}
 		return nil

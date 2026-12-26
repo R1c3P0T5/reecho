@@ -139,7 +139,7 @@ export type ListedCompetition = Competition & {
   points: { solved: number; total: number }
   /** Neither solved nor closed, and in review or with an unsubmitted flag. */
   to_review: number
-  writeups_missing: number
+  writeups_incomplete: number
 }
 
 /** The lists leave out what only the page of the competition shows. */
