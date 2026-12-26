@@ -20,6 +20,7 @@ var typesOfFilter = map[model.SystemLogFilter][]model.SystemEventType{
 		model.EventAccountDisabled, model.EventAccountEnabled, model.EventAdministratorAdded,
 		model.EventAdministratorRemoved, model.EventAPITokensRevoked, model.EventResetLinkCreated,
 		model.EventPasswordResetByLink, model.EventSpecialtiesChanged,
+		model.EventProfileChanged,
 	},
 	model.FilterTeamChanges: {model.EventTeamDeleted, model.EventTeamRestored, model.EventTeamPurged},
 }
