@@ -9,8 +9,8 @@ type Props<Value> = {
   value: Value
   choices: readonly Value[]
   labelOf: (choice: Value) => string
-  /** How many items the choice stands for, after its label. */
-  countOf?: (choice: Value) => number
+  /** How many items the choice stands for, after its label. Undefined shows none. */
+  countOf?: (choice: Value) => number | undefined
   /** The language of a label that is not in the language of the page. */
   langOf?: (choice: Value) => string
   onChange: (value: Value) => void
@@ -39,21 +39,24 @@ export function SegmentedChoice<Value extends string | number>({
         aria-label={label}
         className="flex w-max rounded-md border border-input"
       >
-        {choices.map((choice) => (
-          <Radio.Root
-            key={choice}
-            value={choice}
-            lang={langOf?.(choice)}
-            nativeButton
-            render={<button type="button" />}
-            className="h-7 cursor-default whitespace-nowrap border-input px-2.5 font-medium supporting-text outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] not-data-checked:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
-          >
-            {labelOf(choice)}
-            {countOf && (
-              <span className="ml-1.5 tabular-nums">{countOf(choice)}</span>
-            )}
-          </Radio.Root>
-        ))}
+        {choices.map((choice) => {
+          const count = countOf?.(choice)
+          return (
+            <Radio.Root
+              key={choice}
+              value={choice}
+              lang={langOf?.(choice)}
+              nativeButton
+              render={<button type="button" />}
+              className="h-7 cursor-default whitespace-nowrap border-input px-2.5 font-medium supporting-text outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] not-data-checked:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
+            >
+              {labelOf(choice)}
+              {count !== undefined && (
+                <span className="ml-0.5 tabular-nums"> {count}</span>
+              )}
+            </Radio.Root>
+          )
+        })}
       </RadioGroup>
     </div>
   )
