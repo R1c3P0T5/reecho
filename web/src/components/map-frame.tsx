@@ -12,12 +12,14 @@ import { useSteadyLayout } from "@/hooks/use-steady-layout"
 import { useText } from "@/i18n/language"
 import type { MapDrawing } from "@/map-drawing"
 
+type Props = { challengeId: string; drawing: MapDrawing }
+
 /** The canvas that the drawing moves on, which can cover the screen. */
-export function MapFrame({ drawing }: { drawing: MapDrawing }) {
+export function MapFrame({ challengeId, drawing }: Props) {
   const text = useText().findingMap
   const { isPointing, pointing } = usePointing()
   const { drawn, isHeld } = useSteadyLayout(drawing, isPointing)
-  const { area, limits, zoom, fit } = useMapView(drawn.layout)
+  const { area, limits, zoom, fit } = useMapView(drawn.layout, challengeId)
   const placeholder = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const { isFull, height, toggle } = useFullScreen(placeholder, button)
