@@ -23,7 +23,7 @@ export function ChangedText({ before, after }: Props) {
       ref={area}
       {...scrollArea}
       className={cn(
-        "wrap-anywhere max-h-96 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted/50 px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "wrap-anywhere max-h-96 overflow-y-auto whitespace-pre-wrap rounded-md bg-muted px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring",
         kerningFor(before + after)
       )}
     >

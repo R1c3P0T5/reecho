@@ -16,7 +16,7 @@ export function HomeLink({ className, children }: Props) {
       // The name on screen comes first, for those who speak it to the browser.
       aria-label={`${productName} ${text.home}`}
       className={cn(
-        "flex items-center rounded-md font-semibold outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "flex items-center rounded-md font-semibold outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         className
       )}
     >

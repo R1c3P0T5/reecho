@@ -35,7 +35,7 @@ export function WriteupRow({ challenge, children }: Props) {
     <li
       data-row={challenge.id}
       className={cn(
-        "relative grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-2 py-1.5 hover:bg-muted/50",
+        "relative grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-2 py-1.5 hover:bg-muted",
         writeupColumns
       )}
     >
