@@ -37,7 +37,7 @@ export function Byline({
       {hasMemberCard && actor.user ? (
         <MemberCard
           userId={actor.user.id}
-          className="min-w-0 hover:text-foreground data-popup-open:text-foreground"
+          className="-my-0.5 min-w-0 py-0.5 hover:text-foreground data-popup-open:text-foreground"
         >
           {author}
         </MemberCard>
