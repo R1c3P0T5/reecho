@@ -37,6 +37,9 @@ export type MapLimits = {
   isFitted: boolean
 }
 
+/** A view that the user has chosen. */
+export type ChosenView = { placed: "fit" | "user"; view: View }
+
 /** Safari's event for a pinch, which TypeScript does not list. */
 type GestureEvent = MouseEvent & { scale: number }
 
@@ -44,19 +47,24 @@ type GestureEvent = MouseEvent & { scale: number }
  * Moves and scales the drawing on its canvas by wheel, pointers and keys.
  * It writes to the elements itself, so that a movement renders nothing.
  */
-export function createMapViewer(onLimits: (limits: MapLimits) => void) {
+export function createMapViewer(
+  onLimits: (limits: MapLimits) => void,
+  chosen: ChosenView | undefined,
+  onChoose: (chosen: ChosenView) => void
+) {
   let canvas: HTMLElement | null = null
   let drawing: HTMLElement | null = null
   let layout: Layout | undefined
   let size: Size = { width: 0, height: 0 }
-  let view: View = { x: 0, y: 0, scale: 1 }
+  let view: View = chosen?.view ?? { x: 0, y: 0, scale: 1 }
   /** Until the user moves something, a new size of the canvas places the drawing anew. */
-  let placed: "opening" | "fit" | "user" = "opening"
+  let placed: "opening" | "fit" | "user" = chosen?.placed ?? "opening"
   let limits: MapLimits | undefined
 
   function draw(next: View, isEased = false) {
     if (!canvas || !drawing || !layout || !size.width) return
     view = keptInSight(next, size, layout)
+    if (placed !== "opening") onChoose({ placed, view })
     const eases =
       isEased && !matchMedia("(prefers-reduced-motion: reduce)").matches
     drawing.style.transition = eases ? ease : ""
@@ -117,6 +125,14 @@ export function createMapViewer(onLimits: (limits: MapLimits) => void) {
     draw(fitView(size, layout), true)
   }
 
+  /** Where the drawing goes on a canvas that has not shown it yet. */
+  function start(canvas: Size, drawn: Layout) {
+    if (placed === "user") return view
+    return placed === "fit"
+      ? fitView(canvas, drawn)
+      : openingView(canvas, drawn)
+  }
+
   function resize(next: Size) {
     // A hidden canvas has no size.
     if (!next.width || !next.height) return
@@ -131,7 +147,7 @@ export function createMapViewer(onLimits: (limits: MapLimits) => void) {
         y: view.y + (next.height - last.height) / 2,
       })
     } else {
-      draw(placed === "fit" ? fitView(size, layout) : openingView(size, layout))
+      draw(start(size, layout))
     }
   }
 
@@ -140,7 +156,7 @@ export function createMapViewer(onLimits: (limits: MapLimits) => void) {
     layout = next
     if (!size.width) return
     if (last) draw(anchored(view, size, last, next))
-    else draw(openingView(size, next))
+    else draw(start(size, next))
   }
 
   /** Listens on the area that holds the canvas and its controls. */

@@ -1,16 +1,23 @@
 import { useCallback, useLayoutEffect, useState } from "react"
 
 import type { Layout } from "@/map-layout"
-import { createMapViewer, type MapLimits } from "@/map-viewer"
+import { type ChosenView, createMapViewer, type MapLimits } from "@/map-viewer"
+
+/** By challenge, until the page is reloaded. */
+const chosenViews = new Map<string, ChosenView>()
 
 /** The movement of the drawing on the canvas that `area` holds. */
-export function useMapView(layout: Layout) {
+export function useMapView(layout: Layout, challengeId: string) {
   const [limits, setLimits] = useState<MapLimits>({
     canZoomIn: true,
     canZoomOut: true,
     isFitted: true,
   })
-  const [viewer] = useState(() => createMapViewer(setLimits))
+  const [viewer] = useState(() =>
+    createMapViewer(setLimits, chosenViews.get(challengeId), (chosen) =>
+      chosenViews.set(challengeId, chosen)
+    )
+  )
   const area = useCallback(
     (element: HTMLElement | null) => {
       if (element) return viewer.attach(element)

@@ -81,7 +81,11 @@ export function FindingMap({ challenge, viewChoice, newFinding }: Props) {
           {findings.length === 0 ? text.noFindings : text.allFindingsClosed}
         </p>
       ) : (
-        <MapFrame drawing={drawing} />
+        <MapFrame
+          key={challenge.id}
+          challengeId={challenge.id}
+          drawing={drawing}
+        />
       )}
     </section>
   )
