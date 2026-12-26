@@ -9,6 +9,7 @@ import {
 import {
   getNewestNotifications,
   isGone,
+  type NotificationFilter,
   type RequestError,
   readNotification,
   readNotificationsUpTo,
@@ -28,6 +29,11 @@ type ReadMarks = {
   challenges: ReadonlyMap<string, number>
 }
 
+/** What each list has loaded. */
+type Histories = Partial<
+  Record<NotificationFilter | "all", NotificationHistory>
+>
+
 type Mark = { number: number } | { upTo: number; challenge?: string }
 
 type Message = { userId: User["id"]; mark: Mark }
@@ -36,7 +42,7 @@ type Message = { userId: User["id"]; mark: Mark }
 const otherTabs = new BroadcastChannel("reecho-notifications")
 
 // A deletion or a restore of a competition takes away or brings back its notifications.
-const changesNotifications = ({ type, notification }: TeamEvent) =>
+export const changesNotifications = ({ type, notification }: TeamEvent) =>
   notification !== undefined || type === "competition_changed"
 
 function withMark(marks: ReadMarks, mark: Mark): ReadMarks {
@@ -84,18 +90,33 @@ export function useNotificationFeed({ id: userId, teams }: User) {
 
   // Kept here, so that the older rows are still there after Back.
   const owner = `${userId} ${teamList}`
-  const [kept, setKept] = useState<{
-    owner: string
-    history: NotificationHistory
-  }>()
+  const [kept, setKept] = useState<{ owner: string; histories: Histories }>()
   const keepHistory = useCallback(
-    (change: (known?: NotificationHistory) => NotificationHistory) =>
-      setKept((current) => ({
-        owner,
-        history: change(current?.owner === owner ? current.history : undefined),
-      })),
+    (
+      change: (known?: NotificationHistory) => NotificationHistory,
+      filter: NotificationFilter | "all" = "all"
+    ) =>
+      setKept((current) => {
+        const histories = current?.owner === owner ? current.histories : {}
+        return {
+          owner,
+          histories: { ...histories, [filter]: change(histories[filter]) },
+        }
+      }),
     [owner]
   )
+  const forgetHistory = useCallback(
+    (filter: NotificationFilter) =>
+      setKept(
+        (current) =>
+          current && {
+            ...current,
+            histories: { ...current.histories, [filter]: undefined },
+          }
+      ),
+    []
+  )
+  const histories: Histories = kept?.owner === owner ? kept.histories : {}
   const [loadedTeamList, setLoadedTeamList] = useState(teamList)
   useEffect(() => {
     if (teamList === loadedTeamList) return
@@ -144,9 +165,12 @@ export function useNotificationFeed({ id: userId, teams }: User) {
     refresh,
     /** The IDs of the teams of the user, in one string that changes only with them. */
     teamList,
-    /** What the lists have loaded. Undefined again once the user or the teams change. */
-    history: kept?.owner === owner ? kept.history : undefined,
+    /** What the list of all has loaded. Undefined again once the user or the teams change. */
+    history: histories.all,
+    /** The same for a filtered list. */
+    historyOf: (filter: NotificationFilter) => histories[filter],
     keepHistory,
+    forgetHistory,
     retry,
     /** 0 as long as it is not known. */
     unread: loaded.state === "loaded" ? loaded.value.unread : 0,

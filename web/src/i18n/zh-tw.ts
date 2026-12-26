@@ -1036,6 +1036,12 @@ export const zhTW: Text = {
     title: "通知",
     withUnread: (count) => `通知，${count} 則未讀`,
     unread: "未讀",
+    filter: "篩選",
+    filters: { all: "全部", unread: "未讀", mentions: "提及我的" },
+    emptyFiltered: {
+      unread: "沒有未讀通知。",
+      mentions: "沒有提及我的通知。",
+    },
     markRead: "標為已讀",
     markAllRead: "全部標為已讀",
     markingRead: "標記中",
