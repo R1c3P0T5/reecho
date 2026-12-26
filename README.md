@@ -41,7 +41,8 @@ Reecho submits no flag to CTFd, and challenges can also be added by hand.
 ### Writeups
 
 Each challenge has one writeup in Markdown, written by members or clients, and every version is kept.
-The Writeups page counts the solved challenges that have one, and [downloads them as a zip](docs/using-reecho.md#writeups) of Markdown files with their pictures.
+A member marks a writeup as complete.
+The Writeups page counts the solved challenges whose writeup is complete, and [downloads them as a zip](docs/using-reecho.md#writeups) of Markdown files with their pictures.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/writeup-dark.webp">

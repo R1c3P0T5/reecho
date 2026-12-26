@@ -67,8 +67,14 @@ Each challenge has one writeup in Markdown, of at most 64 KiB.
 `![Heap after the overflow](heap.png)` shows the current version of the team file `heap.png`, and `[Exploit](solve.py)` downloads a file.
 A picture from another server is a link.
 
-The Writeups page of a competition counts the solved challenges that have a writeup.
-It lists them by what is left: not written, written by clients only, or edited by a member.
+Saving a writeup stores progress.
+Once it is finished, a member marks it as complete on its page, and can reopen it there.
+A member's change keeps the mark.
+A change by a client reopens the writeup, since no member has read the new text.
+An API token cannot mark or reopen.
+
+The Writeups page of a competition counts the solved challenges whose writeup is complete.
+It lists them as not written, in progress or complete, and notes a writeup in progress that only clients have written.
 Each has a writer, who is its solver unless a member names another, and an unassigned writeup can be taken from the list.
 Solved challenges are listed first; "Mine to write" keeps those left to you, and "All" adds the unsolved ones.
 
@@ -91,6 +97,8 @@ curl --cookie cookies.txt --request PUT --json '{"version": 0, "text": "How to s
 
 When there is a newer version, the answer is 409 and nothing changes.
 Earlier versions are kept, and `?version=N` reads one.
+
+`PUT` on `/writeup/completion` with `{"version": N}` marks the version that was read as complete, and `DELETE` reopens it.
 
 ## Challenge versions
 
