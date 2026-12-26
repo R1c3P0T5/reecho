@@ -16,8 +16,8 @@ export function TeamApiTokens({ teamId }: { teamId: string }) {
   useTeamEvents(teamId, teamApiTokenEvents, refresh)
 
   return (
-    <div className="flex max-w-list flex-col gap-2">
-      <p className="text-pretty text-muted-foreground">
+    <div className="flex max-w-list flex-col gap-2 xl:max-w-none">
+      <p className="max-w-list text-pretty text-muted-foreground">
         {text.teamApiTokensHint}
       </p>
       {refreshFailure && (
