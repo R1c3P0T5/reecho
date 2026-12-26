@@ -26,5 +26,7 @@ export function notificationPath({
   if (event.type === "flag_judged") {
     return `${page}#${flagElementId(event.data.flag)}`
   }
+  // The hash that selects a finding on the challenge page.
+  if (event.type === "finding_judged") return `${page}#${event.data.finding}`
   return page
 }
