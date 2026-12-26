@@ -1,11 +1,7 @@
 import type { TeamClaim, UserIdentity } from "@/api"
-import { ActorLabel } from "@/components/actor-label"
-import { ClientAvatar } from "@/components/client-avatar"
 import { MemberLabel } from "@/components/member-label"
-import { NameLink } from "@/components/name-link"
 import { ShowAll } from "@/components/show-all"
-import { TimeLeft } from "@/components/time-left"
-import { UntrustedText } from "@/components/untrusted-text"
+import { TeamClaimRow } from "@/components/team-claim-row"
 import { useShortened } from "@/hooks/use-shortened"
 import { useText } from "@/i18n/language"
 
@@ -23,31 +19,11 @@ export function MemberAtWork({ member, claims }: Props) {
         <MemberLabel userId={member.id} name={member.name} />
       </p>
       <ul className="pl-6.5">
-        {shown.map(({ challenge, actor, expires_at }) => (
-          <li
-            key={`${challenge.id} ${actor.client?.id}`}
-            className="flex justify-between gap-3 py-0.5"
-          >
-            <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-              <NameLink
-                to={`/challenges/${challenge.id}`}
-                className="wrap-anywhere"
-              >
-                <UntrustedText>{challenge.name}</UntrustedText>
-              </NameLink>
-              {actor.client && (
-                <span className="text-muted-foreground">
-                  <ActorLabel
-                    avatar={<ClientAvatar ownerId={member.id} />}
-                    name={actor.client.name}
-                  />
-                </span>
-              )}
-            </span>
-            <span className="text-muted-foreground">
-              <TimeLeft claim={{ expires_at }} />
-            </span>
-          </li>
+        {shown.map((claim) => (
+          <TeamClaimRow
+            key={`${claim.challenge.id} ${claim.actor.client?.id}`}
+            claim={claim}
+          />
         ))}
       </ul>
       {toggle && (
