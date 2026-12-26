@@ -1010,15 +1010,21 @@ async function requestDeletion(path: string) {
   }
 }
 
+export const notificationFilters = ["unread", "mentions"] as const
+export type NotificationFilter = (typeof notificationFilters)[number]
+
 /** Gives the newest notifications, or those before the number `before`. */
 export function getNotifications({
+  filter,
   before,
   limit,
 }: {
+  filter?: NotificationFilter
   before?: number
   limit?: number
 } = {}) {
   const query = new URLSearchParams()
+  if (filter) query.set("filter", filter)
   if (before) query.set("before", String(before))
   if (limit) query.set("limit", String(limit))
   return requestJson<NotificationPage>("GET", `/me/notifications?${query}`)

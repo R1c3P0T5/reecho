@@ -1,15 +1,32 @@
-import type { Competition, NotificationPage, UserNotification } from "@/api"
+import type {
+  Competition,
+  NotificationPage,
+  RequestError,
+  UserNotification,
+} from "@/api"
 import { FailureMessage } from "@/components/failure-message"
 import { NotificationItem } from "@/components/notification-item"
 import { PendingButton } from "@/components/pending-button"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useCompetitions } from "@/hooks/use-competitions-of-teams"
-import { useNotificationHistory } from "@/hooks/use-notification-history"
+import {
+  type NotificationStore,
+  useNotificationHistory,
+} from "@/hooks/use-notification-history"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useText } from "@/i18n/language"
+import type { Loaded } from "@/loaded"
+
+type Source = NotificationStore & {
+  loaded: Loaded<NotificationPage>
+  refreshFailure?: RequestError
+  refresh: () => void
+  retry: () => void
+}
 
 type Props = {
+  source: Source
   /** Called when a notification leads this tab elsewhere. */
   onLeave?: () => void
   /** The page to show instead of the newest one. */
@@ -27,8 +44,8 @@ const needsTeam = (
     (other) => other.team !== team.id && other.name === competition?.name
   )
 
-export function NotificationList({ onLeave, held }: Props) {
-  const { loaded, retry, refresh, refreshFailure } = useNotifications()
+export function NotificationList({ source, onLeave, held }: Props) {
+  const { loaded, retry, refresh, refreshFailure } = source
   return (
     <WhenLoaded loaded={loaded} onRetry={retry} className="not-has-[ul]:px-2">
       {(newest) => (
@@ -38,7 +55,11 @@ export function NotificationList({ onLeave, held }: Props) {
               <RefreshFailure failure={refreshFailure} onRetry={refresh} />
             </div>
           )}
-          <Notifications newest={held ?? newest} onLeave={onLeave} />
+          <Notifications
+            newest={held ?? newest}
+            store={source}
+            onLeave={onLeave}
+          />
         </>
       )}
     </WhenLoaded>
@@ -47,18 +68,24 @@ export function NotificationList({ onLeave, held }: Props) {
 
 function Notifications({
   newest,
+  store,
   onLeave,
-}: Pick<Props, "onLeave"> & { newest: NotificationPage }) {
+}: Pick<Props, "onLeave"> & {
+  newest: NotificationPage
+  store: NotificationStore
+}) {
   const text = useText()
   const { isRead, markRead } = useNotifications()
   const competitions = useCompetitions()
   const { notifications, more, loadOlder, firstOlder, failure, pending } =
-    useNotificationHistory(newest)
+    useNotificationHistory(newest, store)
 
   if (notifications.length === 0) {
     return (
       <p className="px-2 py-2 text-pretty text-muted-foreground">
-        {text.notifications.empty}
+        {store.filter
+          ? text.notifications.emptyFiltered[store.filter]
+          : text.notifications.empty}
       </p>
     )
   }

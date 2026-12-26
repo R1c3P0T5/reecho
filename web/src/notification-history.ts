@@ -1,4 +1,8 @@
-import type { NotificationPage, UserNotification } from "@/api"
+import type {
+  NotificationFilter,
+  NotificationPage,
+  UserNotification,
+} from "@/api"
 
 /** What the server keeps only the newest unread notification of. Undefined for the other kinds. */
 function replaceableSubject({ challenge, event }: UserNotification) {
@@ -19,22 +23,32 @@ export type NotificationHistory = {
 export function withNewestPage(
   known: NotificationHistory,
   newest: NotificationPage,
-  isRead: (notification: UserNotification) => boolean
+  isRead: (notification: UserNotification) => boolean,
+  filter?: NotificationFilter
 ): NotificationHistory {
   const last = newest.notifications.at(-1)
   const [latest] = known.notifications
-  if (!last || !newest.more || !latest) return newest
-  // Without what lies in between, the list starts over.
-  if (last.number > latest.number) return newest
+  // Without what lies in between, the older ones start over.
+  const reaches =
+    last && latest && newest.more && last.number <= latest.number
+      ? last.number
+      : undefined
+  const listed = new Set(newest.notifications.map(({ number }) => number))
   const replaced = new Set(newest.notifications.map(replaceableSubject))
-  const older = known.notifications.filter((notification) => {
-    if (notification.number >= last.number) return false
+  const kept = known.notifications.filter((notification) => {
+    if (listed.has(notification.number)) return false
+    // The server no longer lists what was read just now, which keeps its place.
+    if (filter === "unread" && isRead(notification)) return true
+    if (reaches === undefined || notification.number >= reaches) return false
     const subject = replaceableSubject(notification)
     return isRead(notification) || !subject || !replaced.has(subject)
   })
-  if (older.length === 0) return newest
+  if (kept.length === 0) return newest
+  const hasOlder = kept.some(({ number }) => number < (reaches ?? 0))
   return {
-    notifications: [...newest.notifications, ...older],
-    more: known.more,
+    notifications: [...newest.notifications, ...kept].sort(
+      (a, b) => b.number - a.number
+    ),
+    more: hasOlder ? known.more : newest.more,
   }
 }

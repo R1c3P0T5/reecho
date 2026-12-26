@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
 
-import { getNotifications, type NotificationPage } from "@/api"
+import {
+  getNotifications,
+  type NotificationFilter,
+  type NotificationPage,
+} from "@/api"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useSubmit } from "@/hooks/use-submit"
 import {
@@ -8,10 +12,22 @@ import {
   withNewestPage,
 } from "@/notification-history"
 
-export function useNotificationHistory(newest: NotificationPage) {
-  const { isRead, teamList, history: known, keepHistory } = useNotifications()
+/** What one list has loaded, and of which filter. */
+export type NotificationStore = {
+  filter?: NotificationFilter
+  history?: NotificationHistory
+  keepHistory: (
+    change: (known?: NotificationHistory) => NotificationHistory
+  ) => void
+}
+
+export function useNotificationHistory(
+  newest: NotificationPage,
+  { filter, history: known, keepHistory }: NotificationStore
+) {
+  const { isRead, teamList } = useNotifications()
   const merge = (older?: NotificationHistory) =>
-    older ? withNewestPage(older, newest, isRead) : newest
+    older ? withNewestPage(older, newest, isRead, filter) : newest
   const history = merge(known)
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new page or a reset changes what is kept
   useEffect(() => keepHistory(merge), [newest, keepHistory])
@@ -24,12 +40,17 @@ export function useNotificationHistory(newest: NotificationPage) {
     failure,
     pending,
   } = useSubmit<number>(async (before) => {
-    const older = await getNotifications({ before })
+    const older = await getNotifications({ filter, before })
     setFirstOlder(older.notifications[0]?.number)
-    keepHistory((known = newest) => ({
-      notifications: [...known.notifications, ...older.notifications],
-      more: older.more,
-    }))
+    keepHistory((known = newest) =>
+      // The list can have started over or grown meanwhile.
+      known.notifications.at(-1)?.number === before
+        ? {
+            notifications: [...known.notifications, ...older.notifications],
+            more: older.more,
+          }
+        : known
+    )
   })
 
   return {
