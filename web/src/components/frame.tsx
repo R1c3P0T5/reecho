@@ -13,6 +13,7 @@ import { mainContentId, SkipLink } from "@/components/skip-link"
 import { SlowNavigation } from "@/components/slow-navigation"
 import { TopBar } from "@/components/top-bar"
 import { useDesktopNotifications } from "@/hooks/use-desktop-notifications"
+import { useIsPhone } from "@/hooks/use-is-phone"
 import { useLogOut } from "@/hooks/use-log-out"
 import { useOpenUntilNavigation } from "@/hooks/use-open-until-navigation"
 
@@ -34,6 +35,11 @@ export function Frame({
 }: Props) {
   const main = useRef<HTMLElement>(null)
   const [menuOpen, setMenuOpen] = useOpenUntilNavigation(isJumping)
+  const isPhone = useIsPhone()
+  // Above that width, the top bar is hidden but a sheet of it would stay.
+  const [notificationsOpen, setNotificationsOpen] = useOpenUntilNavigation(
+    isJumping || !isPhone
+  )
   const { logOut, failure, dismiss } = useLogOut(onLeave)
   useDesktopNotifications(user.id)
 
@@ -55,6 +61,8 @@ export function Frame({
         <TopBar
           menuOpen={menuOpen}
           onMenuOpenChange={setMenuOpen}
+          notificationsOpen={notificationsOpen}
+          onNotificationsOpenChange={setNotificationsOpen}
           navigation={navigation}
           accountMenu={accountMenu}
         />
