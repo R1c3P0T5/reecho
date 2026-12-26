@@ -13,6 +13,8 @@ const hourMs = 3_600_000
 const spaceAfterNow = 200
 const spaceAfterEnd = 56
 const tickSpace = 72
+/** For the time left that stands behind a running block. */
+const timeLeftSpace = 88
 
 type Props = {
   /** How far back the rows go. Infinity goes back to the first of `times`. */
@@ -30,6 +32,7 @@ type Props = {
 export function TimeRows({ hours, times, present, isNow, children }: Props) {
   const text = useText().timeRows
   const scroller = useRef<HTMLDivElement>(null)
+  const names = useRef<HTMLSpanElement>(null)
   const [plot, width] = useWidth()
 
   const from = Number.isFinite(hours)
@@ -54,13 +57,22 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
     }
   }, [from, hasLaterActivity, isNow, present, until, width])
 
-  // Starts at the present, or at the first block once the competition is over.
+  // Starts with the past and the present in view, or at the first block once
+  // the competition is over.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only another width or range sets the position again
   useLayoutEffect(() => {
     const area = scroller.current
-    area?.scrollTo({
-      left: isNow ? scale.x(present) - area.clientWidth * 0.15 : 0,
-    })
+    if (!area || !names.current) return
+    // The column of names covers the left of the rows.
+    const visible = area.clientWidth - names.current.offsetWidth
+    const ahead =
+      until > present ? scale.x(until) - scale.x(present) + timeLeftSpace : 0
+    // The present gives way to the time left of running work, to a limit.
+    const nowAt = Math.max(
+      visible * 0.4,
+      Math.min(visible * 0.75, visible - ahead)
+    )
+    area.scrollTo({ left: isNow ? scale.x(present) - nowAt : 0 })
   }, [width, hours])
 
   return (
@@ -71,7 +83,7 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
       >
         <TimeScaleContext value={scale}>
           <div className="group/rows isolate grid min-w-176 [--branch-left:--spacing(8)] grid-cols-[8rem_minmax(0,1fr)] supporting-text has-data-clients-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-clients-toggle:grid-cols-[11rem_minmax(0,1fr)]">
-            <span className="sticky left-0 z-10 bg-background" />
+            <span ref={names} className="sticky left-0 z-10 bg-background" />
             <div ref={plot} className="overflow-hidden">
               {width > 0 && <TimeAxis isNow={isNow} />}
             </div>
