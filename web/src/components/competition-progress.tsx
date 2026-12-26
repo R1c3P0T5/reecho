@@ -15,10 +15,9 @@ export function CompetitionProgress({
   const { states, points, to_review } = competition
   const { solved, total } = solvedCount(competition)
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 tabular-nums">
-      <StateBar states={states} className="w-(--bar-width,14rem) max-w-full" />
-      {/* Together, so that none of them is left alone on a line. */}
-      <div className="flex basis-(--numbers-basis,auto) flex-wrap items-center gap-x-4 gap-y-1">
+    <div className="flex flex-col gap-2 tabular-nums">
+      <StateBar states={states} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <p>{text.solvedOf(solved, total)}</p>
         {points.total > 0 && (
           <p className="text-muted-foreground">

@@ -17,10 +17,10 @@ const segments: [ChallengeState, string][] = [
   ["open", "border border-muted-foreground"],
 ]
 
-type Props = { states: ListedCompetition["states"]; className?: string }
+type Props = { states: ListedCompetition["states"] }
 
 /** The shares of the challenges by their state. */
-export function StateBar({ states, className }: Props) {
+export function StateBar({ states }: Props) {
   const text = useText()
   const { language } = useLanguage()
   const counts = challengeStates.map(
@@ -30,7 +30,7 @@ export function StateBar({ states, className }: Props) {
     <span
       role="img"
       aria-label={formatList(counts, language)}
-      className={cn("flex h-1.5 gap-0.5", className)}
+      className="flex h-1.5 gap-0.5"
     >
       {segments.map(
         ([state, color]) =>

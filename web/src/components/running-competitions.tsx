@@ -17,7 +17,7 @@ export function RunningCompetitions({ competitions, teams, claimsOf }: Props) {
   const text = useText()
   return (
     <CompetitionGroup title={text.phase.running} count={competitions.length}>
-      <RunningCompetitionList count={competitions.length}>
+      <RunningCompetitionList>
         {competitions.map((competition) => {
           const claims = claimsOf(competition.team)
           return (
