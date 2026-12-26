@@ -9,12 +9,20 @@ type Props = {
   shown: ChallengeState
   /** The state that a card is held over. */
   target?: ChallengeState
+  /** Whether a card is being dragged, which each tab takes. */
+  isCardHeld: boolean
   challenges: Challenge[]
   onShow: (state: ChallengeState) => void
 }
 
 /** Chooses the column on a phone. A dragged card passes below it and can be dropped on it. */
-export function StateTabs({ shown, target, challenges, onShow }: Props) {
+export function StateTabs({
+  shown,
+  target,
+  isCardHeld,
+  challenges,
+  onShow,
+}: Props) {
   const text = useText()
   const shownTab = useRef<HTMLButtonElement>(null)
 
@@ -39,6 +47,8 @@ export function StateTabs({ shown, target, challenges, onShow }: Props) {
           onClick={() => onShow(state)}
           className={cn(
             "flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=true]:bg-secondary",
+            isCardHeld &&
+              "outline outline-input outline-solid -outline-offset-1",
             target === state && [
               stateColor[state],
               "bg-current/14 outline outline-current -outline-offset-1",

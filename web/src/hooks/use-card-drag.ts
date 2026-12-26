@@ -12,6 +12,7 @@ import {
   type ChallengeState,
   challengeStates,
 } from "@/api"
+import { followEdges } from "@/edge-turn"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { followPress, type Position } from "@/pointer-drag"
 
@@ -48,15 +49,20 @@ function stateAt({ x, y }: Position) {
   return challengeStates.find((state) => state === target?.dataset.dropState)
 }
 
-/** Drags cards between elements with `data-drop-state`. `onDrop` gets no state when the card goes back. */
+/**
+ * Drags cards between elements with `data-drop-state`. `onDrop` gets no state when the card goes back.
+ * `onTurn` asks for the neighbouring page of a `[data-turns-at-edge]` area.
+ */
 export function useCardDrag(
-  onDrop: (challengeId: string, to?: ChallengeState) => void
+  onDrop: (challengeId: string, to?: ChallengeState) => void,
+  onTurn: (step: -1 | 1) => void
 ) {
   const [drag, setDrag] = useState<CardDrag>()
   /** Follows the pointer without rendering. */
   const draggedCard = useRef<HTMLDivElement>(null)
   const cancelPress = useRef<() => void>(undefined)
   const reportDrop = useStableCallback(onDrop)
+  const turn = useStableCallback(onTurn)
 
   useEffect(() => () => cancelPress.current?.(), [])
 
@@ -73,11 +79,13 @@ export function useCardDrag(
       // Read now, because others' moves can shift the card before the lift.
       const origin = card.getBoundingClientRect()
       cancelPress.current?.()
+      const turnAtEdge = followEdges(turn)
       cancelPress.current = followPress(event.nativeEvent, {
         onLift: () => setDrag({ challengeId: id, origin }),
-        onFrame: (position, { x, y }) => {
+        onFrame: (position, moved) => {
+          turnAtEdge(position, moved)
           if (draggedCard.current) {
-            draggedCard.current.style.transform = `translate(${x}px, ${y}px)`
+            draggedCard.current.style.transform = `translate(${moved.x}px, ${moved.y}px)`
           }
           const over = stateAt(position)
           setDrag((current) =>

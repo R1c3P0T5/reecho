@@ -30,6 +30,7 @@ import {
 } from "@/hooks/use-column-collapse"
 import { useCompetition } from "@/hooks/use-competition"
 import { useFrozenValue } from "@/hooks/use-frozen-value"
+import { useIsPhone } from "@/hooks/use-is-phone"
 import { useMoves } from "@/hooks/use-moves"
 import { useText } from "@/i18n/language"
 import { serverNow } from "@/server-clock"
@@ -58,7 +59,7 @@ export function BoardColumns({
 }: Props) {
   const text = useText()
   const { competition, board } = useCompetition()
-  const { drag, draggedCard, handle } = useCardDrag(drop)
+  const { drag, draggedCard, handle } = useCardDrag(drop, turnColumn)
   const beforeDrag = useFrozenValue(matching, drag !== undefined)
   // The held card stays as it was picked up, which the drop compares with.
   const held = beforeDrag.find(({ id }) => id === drag?.challengeId)
@@ -67,6 +68,7 @@ export function BoardColumns({
     : matching
   const { shownState, show, follow } = view
   const { isCollapsed, toggle } = useColumnCollapse()
+  const isPhone = useIsPhone()
   const [outcome, setOutcome] = useState("")
   // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
@@ -101,6 +103,12 @@ export function BoardColumns({
     }
   }
 
+  /** Brings the neighbouring column of a phone to a held card. */
+  function turnColumn(step: -1 | 1) {
+    const next = challengeStates[challengeStates.indexOf(shownState) + step]
+    if (next) show(next)
+  }
+
   /** `held` is the card as it was picked up, which the board has shown since. */
   function startMove(held: BoardChallenge, to: ChallengeState) {
     setOutcome("")
@@ -120,6 +128,8 @@ export function BoardColumns({
       landCard(id, draggedCard.current.getBoundingClientRect())
     }
     if (to && to !== challenge.state) return startMove(challenge, to)
+    // A phone may have turned to another column meanwhile.
+    show(challenge.state)
     setOutcome(text.cardReturned(visibleText(challenge.name)))
   }
 
@@ -158,16 +168,20 @@ export function BoardColumns({
           <StateTabs
             shown={shownState}
             target={target}
+            isCardHeld={drag !== undefined}
             challenges={challenges}
             onShow={show}
           />
           <ColumnScroller
+            shownState={shownState}
+            onShow={show}
             isHeld={drag !== undefined}
             // A pointer scrolls the columns at their edges.
             keyboardTarget={drag?.origin ? undefined : target}
           >
             {challengeStates.map((state) =>
-              isCollapsed(state) ? (
+              // A phone has no room to save.
+              isCollapsed(state) && !isPhone ? (
                 <CollapsedColumn
                   key={state}
                   state={state}

@@ -82,6 +82,19 @@ export function followPress(press: PointerEvent, drag: Drag) {
     if (lifted) event.preventDefault()
   }
 
+  // A second finger takes the drag back.
+  addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.pointerId !== press.pointerId) cancel()
+    },
+    { signal }
+  )
+  // Touch events of an element that left the document do not reach the window.
+  press.target?.addEventListener("touchmove", keepFromScrolling, {
+    signal,
+    passive: false,
+  })
   addEventListener("pointermove", move, { signal })
   addEventListener("pointerup", release, { signal })
   addEventListener("pointercancel", cancel, { signal })
@@ -121,7 +134,8 @@ function scrollNearEdge({ x, y }: Position) {
   const area = document
     .elementFromPoint(x, y)
     ?.closest<HTMLElement>("[data-drag-scroll]")
-  if (!area) return
+  // An area with hidden overflow stays where it is.
+  if (!area || getComputedStyle(area).overflowX === "hidden") return
   const { left, right } = area.getBoundingClientRect()
   if (x < left + scrollEdge) area.scrollLeft -= scrollStep
   if (x > right - scrollEdge) area.scrollLeft += scrollStep

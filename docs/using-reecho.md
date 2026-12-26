@@ -9,6 +9,11 @@ The search matches names and categories.
 Before anything is typed, the own challenges are listed first, then the rest by state: doing, stuck, review, open, solved and closed.
 In the Markdown editor the same keys insert a link.
 
+## Board on a phone
+
+The board shows one column: swipe sideways, or select a state above the cards, to switch.
+To move a card, hold it until it lifts, then drop it on a state above the cards, or hold it at the left or right edge of the screen to bring the next column into view.
+
 ## Claims
 
 A challenge is `doing` while it is `open` and someone's claim on it is active.
