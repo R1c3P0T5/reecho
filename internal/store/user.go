@@ -51,6 +51,25 @@ func (t *Tx) SetSpecialties(userID string, specialties []model.Specialty) error 
 	return t.exec("UPDATE users SET specialties = ? WHERE id = ?", string(encoded), userID)
 }
 
+func (t *Tx) Profile(userID string) (profile model.Profile, err error) {
+	var specialties []byte
+	err = t.row("SELECT website, specialties FROM users WHERE id = ?", userID).Scan(&profile.Website, &specialties)
+	if err != nil {
+		return model.Profile{}, err
+	}
+	err = json.Unmarshal(specialties, &profile.Specialties)
+	return profile, err
+}
+
+func (t *Tx) SetProfile(userID string, profile model.Profile) error {
+	specialties, err := json.Marshal(profile.Specialties)
+	if err != nil {
+		return err
+	}
+	return t.exec("UPDATE users SET website = ?, specialties = ? WHERE id = ?",
+		profile.Website, string(specialties), userID)
+}
+
 func (t *Tx) User(userID string) (user model.User, err error) {
 	err = t.row("SELECT id, name, is_admin, password_change_required, disabled FROM users WHERE id = ?", userID).
 		Scan(&user.ID, &user.Name, &user.IsAdmin, &user.PasswordChangeRequired, &user.Disabled)
