@@ -2,7 +2,7 @@ import { ZoomInIcon, ZoomOutIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
-import { type MapLevel, mapLevels } from "@/map-drawing"
+import { levelBeside, type MapLevel } from "@/map-drawing"
 
 type Props = {
   level: MapLevel
@@ -14,16 +14,17 @@ type Props = {
 /** How much of each node the map shows. */
 export function MapZoom({ level, isFitted, onChoose }: Props) {
   const text = useText().findingMap
-  const at = mapLevels.indexOf(level)
+  const less = levelBeside(level, -1)
+  const more = levelBeside(level, 1)
   return (
     <div className="flex items-center gap-1">
       <Button
         variant="ghost"
         size="icon-sm"
         aria-label={text.showLess}
-        disabled={at === 0}
+        disabled={!less}
         focusableWhenDisabled
-        onClick={() => onChoose(mapLevels[at - 1])}
+        onClick={() => less && onChoose(less)}
       >
         <ZoomOutIcon />
       </Button>
@@ -31,9 +32,9 @@ export function MapZoom({ level, isFitted, onChoose }: Props) {
         variant="ghost"
         size="icon-sm"
         aria-label={text.showMore}
-        disabled={at === mapLevels.length - 1}
+        disabled={!more}
         focusableWhenDisabled
-        onClick={() => onChoose(mapLevels[at + 1])}
+        onClick={() => more && onChoose(more)}
       >
         <ZoomInIcon />
       </Button>
