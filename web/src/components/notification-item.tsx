@@ -12,7 +12,6 @@ import { actorName } from "@/actors"
 import type { UserNotification } from "@/api"
 import { ActorAvatar } from "@/components/actor-avatar"
 import { MarkReadButton } from "@/components/mark-read-button"
-import { NotificationMark } from "@/components/notification-mark"
 import { NotificationSummary } from "@/components/notification-summary"
 import { TimeSince } from "@/components/time-since"
 import { UntrustedText } from "@/components/untrusted-text"
@@ -31,7 +30,7 @@ type Props = {
 }
 
 const row =
-  "grid min-w-0 flex-1 grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 rounded-md px-2 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+  "flex min-w-0 gap-2 rounded-md p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 
 /** A link to what it tells about, where there is a page to open, beside the button that only marks it read. */
 export function NotificationItem(props: Props) {
@@ -56,7 +55,13 @@ export function NotificationItem(props: Props) {
   }
 
   return (
-    <div className="flex items-start gap-1">
+    // The button lies over the row, as it cannot be inside the link.
+    <div
+      className={cn(
+        "group/row relative rounded-md",
+        path && "hover:bg-secondary"
+      )}
+    >
       {path ? (
         <Link
           ref={setElement}
@@ -66,7 +71,7 @@ export function NotificationItem(props: Props) {
           onAuxClick={(event) => {
             if (event.button === 1 && !isRead) onRead()
           }}
-          className={cn(row, "cursor-pointer hover:bg-secondary")}
+          className={cn(row, "cursor-pointer")}
         >
           {content}
         </Link>
@@ -75,16 +80,16 @@ export function NotificationItem(props: Props) {
           {content}
         </div>
       )}
-      {/* Keeps its width once read, so that the times stay in one column. */}
-      <div className="flex w-7 shrink-0 justify-center pt-1 max-md:w-10 max-md:pt-0">
-        {!isRead && (
+      {!isRead && (
+        // Below the time. Its mark ends where the time does.
+        <div className="absolute top-7 right-0.5 max-md:top-5 max-md:right-0 pointer-coarse:top-5 pointer-coarse:right-0">
           <MarkReadButton
             describedBy={titleId}
             onMarkRead={onRead}
             elementToFocus={() => element.current}
           />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -111,18 +116,27 @@ function NotificationContent({
   const detail = (excerpt ?? note)?.replace(/\s+/g, " ").trim()
   return (
     <>
-      <NotificationMark
-        isRead={isRead}
-        isMention={event.type === "commented"}
-      />
+      <span className="-my-0.5 flex size-6 shrink-0">
+        <ActorAvatar
+          actor={event.actor}
+          className={
+            event.actor.system
+              ? "size-6 rounded-full border p-1"
+              : "size-6 text-xs [&>svg]:size-3.5"
+          }
+        />
+      </span>
       <span
         className={cn(
-          "flex min-w-0 flex-col gap-1",
+          "flex min-w-0 flex-1 flex-col gap-1",
           isRead && "text-muted-foreground"
         )}
       >
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="wrap-anywhere min-w-0">
+        <span className="flex items-baseline gap-3">
+          <span className="wrap-anywhere min-w-0 flex-1">
+            {!isRead && (
+              <span className="sr-only">{text.notifications.unread} </span>
+            )}
             <span id={titleId} className={cn(!isRead && "font-semibold")}>
               <UntrustedText>{title}</UntrustedText>
             </span>
@@ -137,15 +151,18 @@ function NotificationContent({
               </span>
             ))}
           </span>
-          <span className="shrink-0 supporting-text text-muted-foreground">
+          {/* At least as wide as the button below it. */}
+          <span className="min-w-7 shrink-0 text-right supporting-text text-muted-foreground max-md:min-w-10 pointer-coarse:min-w-10">
             <TimeSince time={event.at} phrase={text.ago} />
           </span>
         </span>
-        <span className="wrap-anywhere">
-          <ActorAvatar
-            actor={event.actor}
-            className="mr-1.5 align-text-bottom"
-          />
+        <span
+          className={cn(
+            "wrap-anywhere",
+            // Clear of the button.
+            !isRead && "pr-6 max-md:pr-8 pointer-coarse:pr-8"
+          )}
+        >
           <UntrustedText>{actorName(event.actor)}</UntrustedText>{" "}
           <NotificationSummary notification={notification} />
         </span>
