@@ -51,6 +51,12 @@ type challengeSummary struct {
 	Claims      []claim              `json:"claims"`
 	Findings    model.FindingCounts  `json:"findings"`
 	LastFinding *lastFinding         `json:"last_finding,omitempty"`
+	Writeup     *listedWriteup       `json:"writeup,omitempty"`
+}
+
+type listedWriteup struct {
+	Version    int64 `json:"version"`
+	IsComplete bool  `json:"is_complete"`
 }
 
 type lastFinding struct {
@@ -70,6 +76,7 @@ func (t tools) addCompetitions(server *mcp.Server) {
 		Description: "List the challenges of a competition with their state, active claims, findings count and last finding that is not closed. " +
 			"Use it to choose what to work on: prefer a challenge that nobody has claimed. " +
 			"A long list has solved and closed challenges too: give state or category to shorten it. " +
+			"writeup is there once someone has written one, and is_complete tells whether a member has marked it as complete. " +
 			"announcements are what the organizers said during the competition, newest first, with the challenges that they are about: " +
 			"one without a challenge is about the competition, and one that is withdrawn no longer applies. " +
 			"Give the cursor to get_updates as since.",
@@ -123,6 +130,9 @@ func (t tools) listChallenges(
 			State: c.State, StateNote: optionalText(c.StateNote),
 			Claims: activeClaims(actor, c.Claims), Findings: c.Findings,
 			LastFinding: newLastFinding(c),
+		}
+		if w := c.Writeup; w != nil {
+			summary.Writeup = &listedWriteup{Version: w.Version, IsComplete: w.Completed != nil}
 		}
 		list.Challenges = append(list.Challenges, summary)
 	}

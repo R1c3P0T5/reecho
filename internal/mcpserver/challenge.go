@@ -121,6 +121,7 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"One that is withdrawn no longer applies: the organizers have deleted it. text_incomplete means that the rest is only on CTFd. " +
 			"When the newest that applies says that it is broken, stop, and release your claim with that as the result. " +
 			"writeup tells that someone wrote how to solve the challenge: get_writeup reads it. " +
+			"One with is_complete has been marked as complete by a member. " +
 			"Long text is cut, with its full_length in bytes. Later hints and attachments and old announcements, findings, comments and flags of a long challenge are left out. " +
 			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
 			"Give the cursor to get_updates as since only together with this challenge: without it, you would miss what happened elsewhere. " +
@@ -179,7 +180,9 @@ func (t tools) getChallenge(ctx context.Context, actor service.Actor, input getC
 		Claims: activeClaims(actor, c.Claims), Cursor: cursor,
 	}
 	if w := c.Writeup; w != nil {
-		shown.Writeup = &writeupVersion{Version: w.Version, authorship: authorshipOf(actor, w.Actor), At: w.At}
+		shown.Writeup = &writeupVersion{
+			Version: w.Version, authorship: authorshipOf(actor, w.Actor), At: w.At, IsComplete: w.Completed != nil,
+		}
 	}
 	shown.Hints, shown.OmittedHints = firstEntries(hintExcerpts(c.Hints), maxHintsBytes, readHintsHint)
 	shown.Attachments, shown.OmittedAttachments = firstEntries(summarizeAttachments(c.Attachments), maxAttachmentsBytes, readAttachmentsHint)
