@@ -33,7 +33,7 @@ export function NewChallenge({ challenges, onCreate }: Props) {
       const challenge = await onCreate(details)
       created.current = challenge.id
       // The challenge is complete without them, and a notice tells of one that fails.
-      addFiles(challenge, files)
+      addFiles(challenge, files, { firstVersion: true })
       setOpen(false)
     } catch (error) {
       const isLate = takeOverLate(details, error, undefined, (text) => [
