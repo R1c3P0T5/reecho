@@ -21,10 +21,10 @@ export type Layout = Size & {
   arrows: Arrow[]
 }
 
-/** An item, or the place where a line passes a column that it has no end in. */
+/** An item, or the place where a line passes a layer that it has no end in. */
 type Vertex = {
   id: string
-  column: number
+  layer: number
   height: number
   isPass: boolean
   into: Edge[]
@@ -38,32 +38,32 @@ const passHeight = 2
 /** Between unrelated lines, across and down: dots stay apart at the smallest readable scale. */
 const laneWidth = 16
 const rowGap = 12
-/** Leaves room for a line between two that pass a column. */
+/** Leaves room for a line between two that pass a layer. */
 const nodeGap = 2 * rowGap
 /** From a node to the first lane, and from the last lane to the next node with its arrowhead. */
 const laneStart = 16
 const laneEnd = 24
-const minChannel = 48
+const minLayerGap = 48
 
 const middle = ({ y, height }: Vertex) => y + Math.round(height / 2)
 
 /**
- * Places the items in columns from left to right, each one column after the last of its premises.
- * Items in `last` share the last column. Every line arrives in the middle of the height of its target.
+ * Places the items in layers from left to right, each one layer after the last of its premises.
+ * Items in `last` share the last layer. Every line arrives in the middle of the height of its target.
  */
 export function layoutMap(
   items: Item[],
   last: ReadonlySet<string>,
   nodeWidth: number
 ): Layout {
-  const columns = columnsOf(items, last)
-  sortColumns(columns)
-  columns.forEach((column, index) => {
-    place(column)
-    if (index > 0) separate(column, columns[index - 1])
+  const layers = layersOf(items, last)
+  sortLayers(layers)
+  layers.forEach((layer, index) => {
+    place(layer)
+    if (index > 0) separate(layer, layers[index - 1])
   })
-  // A line that passes a column can reach above or below every node.
-  const vertices = columns.flat()
+  // A line that passes a layer can reach above or below every node.
+  const vertices = layers.flat()
   const top = Math.min(...vertices.map(({ y }) => y))
   for (const vertex of vertices) vertex.y -= top
   let bottom = Math.max(...vertices.map(({ y, height }) => y + height))
@@ -73,18 +73,18 @@ export function layoutMap(
   const dots: Dot[] = []
   const arrows: Arrow[] = []
   let x = 0
-  columns.forEach((column, index) => {
-    for (const { id, y, height, isPass } of column) {
+  layers.forEach((layer, index) => {
+    for (const { id, y, height, isPass } of layer) {
       if (!isPass) boxes.set(id, { x, y, width: nodeWidth, height })
     }
-    const next = columns[index + 1]
+    const next = layers[index + 1]
     if (!next) return
-    const channel = route(column, next, x, x + nodeWidth)
-    wires.push(...channel.wires)
-    dots.push(...channel.dots)
-    arrows.push(...channel.arrows)
-    bottom = Math.max(bottom, channel.bottom)
-    x += nodeWidth + channel.width
+    const between = route(layer, next, x, x + nodeWidth)
+    wires.push(...between.wires)
+    dots.push(...between.dots)
+    arrows.push(...between.arrows)
+    bottom = Math.max(bottom, between.bottom)
+    x += nodeWidth + between.width
   })
 
   return {
@@ -97,8 +97,8 @@ export function layoutMap(
   }
 }
 
-/** Sorts the items and the passes of long lines into columns, and links them. */
-function columnsOf(items: Item[], last: ReadonlySet<string>) {
+/** Sorts the items and the passes of long lines into layers, and links them. */
+function layersOf(items: Item[], last: ReadonlySet<string>) {
   const byId = new Map(items.map((item) => [item.id, item]))
   const depths = new Map<string, number>()
   const depthOf = (item: Item): number => {
@@ -121,17 +121,17 @@ function columnsOf(items: Item[], last: ReadonlySet<string>) {
     end++
   }
 
-  const columns: Vertex[][] = Array.from({ length: end + 1 }, () => [])
+  const layers: Vertex[][] = Array.from({ length: end + 1 }, () => [])
   const vertices = new Map<string, Vertex>()
   const add = (
     id: string,
-    column: number,
+    layer: number,
     height: number,
     isPass: boolean
   ): Vertex => {
-    const vertex = { id, column, height, isPass, into: [], out: [], y: 0 }
+    const vertex = { id, layer, height, isPass, into: [], out: [], y: 0 }
     vertices.set(id, vertex)
-    columns[column].push(vertex)
+    layers[layer].push(vertex)
     return vertex
   }
   for (const item of items) add(item.id, depthOf(item), item.height, false)
@@ -151,8 +151,8 @@ function columnsOf(items: Item[], last: ReadonlySet<string>) {
     for (const premise of item.premises) {
       const link = { from: premise, to: item.id }
       let previous = vertices.get(premise) as Vertex
-      // All lines from one node pass a column at one place.
-      for (let at = previous.column + 1; at < target.column; at++) {
+      // All lines from one node pass a layer at one place.
+      for (let at = previous.layer + 1; at < target.layer; at++) {
         const id = `${premise}@${at}`
         const pass = vertices.get(id) ?? add(id, at, passHeight, true)
         connect(previous, pass, link)
@@ -161,24 +161,21 @@ function columnsOf(items: Item[], last: ReadonlySet<string>) {
       connect(previous, target, link)
     }
   }
-  return columns
+  return layers
 }
 
-/** Orders each column by where its neighbors are, to cross fewer lines. */
-function sortColumns(columns: Vertex[][]) {
+/** Orders each layer by where its neighbors are, to cross fewer lines. */
+function sortLayers(layers: Vertex[][]) {
   const places = new Map<Vertex, number>()
-  const notePlaces = (column: Vertex[]) =>
-    column.forEach((vertex, at) => {
-      places.set(vertex, (at + 0.5) / column.length)
+  const notePlaces = (layer: Vertex[]) =>
+    layer.forEach((vertex, at) => {
+      places.set(vertex, (at + 0.5) / layer.length)
     })
-  columns.forEach(notePlaces)
+  layers.forEach(notePlaces)
 
-  const sortBy = (
-    column: Vertex[],
-    neighbors: (vertex: Vertex) => Vertex[]
-  ) => {
+  const sortBy = (layer: Vertex[], neighbors: (vertex: Vertex) => Vertex[]) => {
     const rank = new Map(
-      column.map((vertex) => {
+      layer.map((vertex) => {
         const near = neighbors(vertex)
         const sum = near.reduce(
           (total, each) => total + (places.get(each) as number),
@@ -190,35 +187,35 @@ function sortColumns(columns: Vertex[][]) {
         ]
       })
     )
-    column.sort((a, b) => (rank.get(a) as number) - (rank.get(b) as number))
-    notePlaces(column)
+    layer.sort((a, b) => (rank.get(a) as number) - (rank.get(b) as number))
+    notePlaces(layer)
   }
   for (let round = 0; round < 4; round++) {
-    for (const column of columns.slice(1)) {
-      sortBy(column, (vertex) => vertex.into.map(({ from }) => from))
+    for (const layer of layers.slice(1)) {
+      sortBy(layer, (vertex) => vertex.into.map(({ from }) => from))
     }
-    for (const column of columns.slice(0, -1).reverse()) {
-      sortBy(column, (vertex) => vertex.out.map(({ to }) => to))
+    for (const layer of layers.slice(0, -1).reverse()) {
+      sortBy(layer, (vertex) => vertex.out.map(({ to }) => to))
     }
   }
   // The last look is at the premises, which the arrows come from.
-  for (const column of columns.slice(1)) {
-    sortBy(column, (vertex) => vertex.into.map(({ from }) => from))
+  for (const layer of layers.slice(1)) {
+    sortBy(layer, (vertex) => vertex.into.map(({ from }) => from))
   }
 }
 
 /**
- * Gives each vertex of a column a height close to that of its premises, without overlap.
+ * Gives each vertex of a layer a height close to that of its premises, without overlap.
  * Neighbors that would overlap are merged into a block around their mean wish.
  */
-function place(column: Vertex[]) {
+function place(layer: Vertex[]) {
   type Block = { sum: number; count: number }
   const blocks: Block[] = []
   const offsets: number[] = []
   let offset = 0
-  column.forEach((vertex, at) => {
+  layer.forEach((vertex, at) => {
     if (at > 0) {
-      offset += column[at - 1].height + nodeGap
+      offset += layer[at - 1].height + nodeGap
     }
     offsets.push(offset)
     const wished = vertex.into.length
@@ -241,7 +238,7 @@ function place(column: Vertex[]) {
   for (const { sum, count } of blocks) {
     const start = Math.round(sum / count)
     for (let each = 0; each < count; each++, at++) {
-      column[at].y = start + offsets[at]
+      layer[at].y = start + offsets[at]
     }
   }
 }
@@ -257,10 +254,10 @@ function isTooClose(source: Vertex, target: Vertex) {
   return !isOneLine
 }
 
-/** Moves vertices down until none is too close to one of the column before. */
-function separate(column: Vertex[], previous: Vertex[]) {
+/** Moves vertices down until none is too close to one of the layer before. */
+function separate(layer: Vertex[], previous: Vertex[]) {
   let floor = Number.NEGATIVE_INFINITY
-  for (const vertex of column) {
+  for (const vertex of layer) {
     vertex.y = Math.max(vertex.y, floor)
     while (previous.some((source) => isTooClose(source, vertex))) vertex.y++
     floor = vertex.y + vertex.height + nodeGap
@@ -329,7 +326,7 @@ function assignLanes(trunks: Trunk[], first: number, direction: 1 | -1) {
 }
 
 /**
- * Draws the lines between two neighboring columns. The trunks of sources are left of those of targets,
+ * Draws the lines between two neighboring layers. The trunks of sources are left of those of targets,
  * and a line that needs both runs between them on a row of its own, so that no two lines can be confused.
  */
 function route(
@@ -385,7 +382,7 @@ function route(
   const firstArrival = assignLanes([...departures.values()], 0, 1)
   const count = assignLanes([...arrivals.values()], firstArrival, -1)
   const width = Math.max(
-    minChannel,
+    minLayerGap,
     count ? laneStart + (count - 1) * laneWidth + laneEnd : 0
   )
   const laneX = ({ lane }: Trunk) => right + laneStart + lane * laneWidth + 0.5
