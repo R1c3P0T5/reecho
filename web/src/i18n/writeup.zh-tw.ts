@@ -20,6 +20,7 @@ export const writeupZhTW: typeof writeupEn = {
     invalid_writeup: `Writeup 不可空白，且最多 ${maxWriteupBytes / 1024} KiB。`,
     not_text: "這個檔案不是文字，無法插入內容。",
     challenge_unsolved: "這道題目已不是「已解出」狀態。",
+    writeup_author_assigned: "撰寫人已指定給其他成員。",
   },
   pasteHint: (keys) =>
     `按 ${keys} 貼上截圖，或拖入檔案。.md 連同圖片資料夾拖入可匯入。`,
@@ -59,15 +60,32 @@ export const writeupZhTW: typeof writeupEn = {
     writerOf: (challenge, writer) => `${challenge}，${writer}`,
     defaultWriter: "改回預設",
     writerNotChanged: "撰寫人未變更。",
+    filter: "篩選題目",
     filters: {
+      solved: "已解出",
       left_to_me: "待我撰寫",
-      solved_missing: "已解出、未撰寫",
-      clients_only: "僅用戶端寫過",
+      all: "全部",
     },
-    statuses: {
+    groups: {
       missing: "未撰寫",
       clients_only: "僅用戶端寫過",
       edited: "成員編輯過",
+      unsolved: "未解出",
     },
+    columns: {
+      category: "分類",
+      challenge: "題目",
+      points: "分數",
+      writer: "撰寫人",
+      lastEdit: "最後修改",
+    },
+    written: "已撰寫",
+    unassigned: "未指定",
+    assignToMe: "指定給我",
+    assignToMeOf: (challenge) => `指定給我，${challenge}`,
+    actionOf: (action, challenge) => `${action}，${challenge}`,
+    nothingSolved: "尚無已解出的題目。",
+    nothingLeftToMe: "沒有待撰寫的 writeup。",
+    unsolvedNotListed: (count) => `${count} 題未解出，未列出`,
   },
 }

@@ -1,98 +1,84 @@
 import { cn } from "cn"
-import { CircleDashedIcon, SquareTerminalIcon, UserPenIcon } from "lucide-react"
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 
 import type { BoardChallenge } from "@/api"
-import { Byline } from "@/components/byline"
-import { StateLabel } from "@/components/state-label"
+import { EventActorLabel } from "@/components/event-actor-label"
+import { TimeSince } from "@/components/time-since"
 import { UntrustedText } from "@/components/untrusted-text"
-import { WriteupAuthorMenu } from "@/components/writeup-author-menu"
 import { useText } from "@/i18n/language"
+import { writeupColumns } from "@/writeup-grid"
 import { writeupPath } from "@/writeup-path"
-import {
-  isWriteupLeft,
-  type WriteupStatus,
-  writeupStatusOf,
-} from "@/writeup-status"
-
-const statusIcons: Record<WriteupStatus, typeof SquareTerminalIcon> = {
-  missing: CircleDashedIcon,
-  clients_only: SquareTerminalIcon,
-  edited: UserPenIcon,
-}
 
 type Props = {
   challenge: BoardChallenge
-  onNameAuthor: (userId: string) => Promise<void>
-  onResetAuthor: () => Promise<void>
+  /** Stands in the column of the writer. */
+  children: ReactNode
 }
 
-/** A challenge and the state of its writeup. The row leads to the writeup, apart from its writer. */
-export function WriteupRow({ challenge, onNameAuthor, onResetAuthor }: Props) {
+/** A challenge and its writeup. The whole row leads to the writeup, apart from its own controls. */
+export function WriteupRow({ challenge, children }: Props) {
   const text = useText()
   const { writeup, points, category } = challenge
-  const status = writeupStatusOf(challenge)
-  const Icon = statusIcons[status]
-  const isLeft = isWriteupLeft(challenge)
+  const action = writeup ? text.writeup.read : text.writeup.write
   const notes = [
     challenge.locked && text.ctfd.origin.locked,
     challenge.missing_on_platform_since && text.ctfd.origin.missing,
   ].filter((note) => typeof note === "string")
 
   return (
-    <li className="relative grid @4xl:grid-cols-[minmax(0,1fr)_5rem_4.5rem_11rem_10rem_minmax(0,12rem)] items-start gap-x-4 gap-y-1 px-2 py-2.5 hover:bg-muted/50">
-      <div className="flex min-w-0 flex-col">
-        <Link
-          to={writeupPath(challenge.id)}
-          state={writeup ? undefined : { isWriting: true }}
-          className="wrap-anywhere font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-        >
-          <UntrustedText>{challenge.name}</UntrustedText>
-        </Link>
-        {(category || notes.length > 0) && (
-          <p className="wrap-anywhere supporting-text text-muted-foreground">
-            {category && <UntrustedText>{category}</UntrustedText>}
-            {notes.map((note) => (
-              <span key={note} className="not-first:before:content-['_·_']">
-                {note}
-              </span>
-            ))}
-          </p>
-        )}
-      </div>
-      <div className="@4xl:contents flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span className="flex h-5 items-center">
-          <StateLabel state={challenge.state} />
-        </span>
-        <span className="@4xl:text-right supporting-text leading-5 text-muted-foreground tabular-nums">
-          {points !== null && text.pointCount(points)}
-        </span>
-        <span
-          className={cn(
-            "inline-flex h-5 items-center gap-1.5",
-            isLeft ? "font-medium" : "text-muted-foreground"
-          )}
-        >
-          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-          {text.writeup.list.statuses[status]}
-        </span>
-        {challenge.state === "solved" ? (
-          <WriteupAuthorMenu
-            challengeName={challenge.name}
-            author={challenge.writeup_author}
-            onName={onNameAuthor}
-            onReset={onResetAuthor}
-          />
-        ) : (
-          // Holds the column.
-          <span className="@4xl:block hidden" />
-        )}
-      </div>
-      {writeup && (
-        <Byline actor={writeup.actor} at={writeup.at}>
-          <span>{text.writeup.version(writeup.version)}</span>
-        </Byline>
+    <li
+      data-row={challenge.id}
+      className={cn(
+        "relative grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-2 py-1.5 hover:bg-muted/50",
+        writeupColumns
       )}
+    >
+      <div className="flex min-w-0 flex-col @4xl:col-start-2 @4xl:row-start-1">
+        <span className="wrap-anywhere font-medium">
+          <UntrustedText>{challenge.name}</UntrustedText>
+        </span>
+        {notes.length > 0 && (
+          <span className="supporting-text text-muted-foreground">
+            {notes.join(" · ")}
+          </span>
+        )}
+      </div>
+      <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 @4xl:contents">
+        <span className="wrap-anywhere supporting-text min-w-0 text-muted-foreground empty:hidden @4xl:col-start-1 @4xl:row-start-1">
+          <UntrustedText>{category}</UntrustedText>
+        </span>
+        {points !== null && (
+          <span className="supporting-text text-muted-foreground tabular-nums @4xl:col-start-3 @4xl:row-start-1 @4xl:text-right">
+            <span className="@4xl:hidden">{text.pointCount(points)}</span>
+            <span className="hidden @4xl:inline">{points}</span>
+          </span>
+        )}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 @4xl:col-start-4 @4xl:row-start-1">
+          {children}
+        </div>
+        {writeup && (
+          <div className="supporting-text flex min-w-0 flex-wrap items-center gap-x-2 text-muted-foreground @4xl:col-start-5 @4xl:row-start-1 @4xl:flex-col @4xl:items-start">
+            <span className="@4xl:sr-only">
+              {text.writeup.list.columns.lastEdit}
+            </span>
+            <span className="wrap-anywhere min-w-0">
+              <EventActorLabel actor={writeup.actor} />
+            </span>
+            <TimeSince time={writeup.at} phrase={text.ago} />
+          </div>
+        )}
+      </div>
+      {/* The link covers the row. Last in the order of the keys, as on screen. */}
+      <Link
+        to={writeupPath(challenge.id)}
+        state={writeup ? undefined : { isWriting: true }}
+        data-control="action"
+        aria-label={text.writeup.list.actionOf(action, challenge.name)}
+        className="col-start-2 row-start-1 -my-2.5 flex min-h-10 min-w-12 items-center justify-end font-medium md:my-0 outline-none after:absolute after:inset-0 hover:underline hover:underline-offset-4 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset md:min-h-8 @4xl:col-start-6"
+      >
+        {action}
+      </Link>
     </li>
   )
 }

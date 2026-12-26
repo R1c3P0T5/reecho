@@ -958,6 +958,7 @@ export const isOutdated = (error: unknown) =>
     "invalid_team_claim_minutes",
     "finding_not_open",
     "flag_changed",
+    "writeup_author_assigned",
     "undo_not_allowed",
   ].includes(error.code ?? "")
 
@@ -1487,12 +1488,22 @@ export const getWriteupsDue = () =>
 
 type WriteupAuthorAnswer = { author: WriteupAuthor | null }
 
-export const nameWriteupAuthor = (challengeId: string, userId: string) =>
+const putWriteupAuthor = (
+  challengeId: string,
+  body: { user: string; if_unassigned?: boolean }
+) =>
   requestJson<WriteupAuthorAnswer>(
     "PUT",
     `/challenges/${challengeId}/writeup/author`,
-    { user: userId }
+    body
   )
+
+export const nameWriteupAuthor = (challengeId: string, userId: string) =>
+  putWriteupAuthor(challengeId, { user: userId })
+
+/** Fails when somebody else has become the author meanwhile. */
+export const takeWriteup = (challengeId: string, userId: string) =>
+  putWriteupAuthor(challengeId, { user: userId, if_unassigned: true })
 
 export const resetWriteupAuthor = (challengeId: string) =>
   requestJson<WriteupAuthorAnswer>(
