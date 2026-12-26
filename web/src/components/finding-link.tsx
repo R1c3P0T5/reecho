@@ -16,7 +16,7 @@ export function FindingLink({ number }: { number: number }) {
           : { search, hash: `#${number}` }
       }
       state={pathname ? undefined : state}
-      className="rounded-sm tabular-nums underline decoration-muted-foreground underline-offset-3 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative rounded-sm tabular-nums underline decoration-muted-foreground underline-offset-3 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring after:absolute after:-inset-[3px]"
     >
       #{number}
     </Link>
