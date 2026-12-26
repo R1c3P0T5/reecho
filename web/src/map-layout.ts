@@ -50,14 +50,10 @@ const middle = ({ x, width }: Vertex) => x + Math.round(width / 2)
 
 /**
  * Places the items in layers from top to bottom, each one layer below the last of its premises.
- * Items in `last` share the last layer. Every line arrives at the middle of the top of its target.
+ * Every line arrives at the middle of the top of its target.
  */
-export function layoutMap(
-  items: Item[],
-  last: ReadonlySet<string>,
-  nodeWidth: number
-): Layout {
-  const layers = layersOf(items, last, nodeWidth)
+export function layoutMap(items: Item[], nodeWidth: number): Layout {
+  const layers = layersOf(items, nodeWidth)
   sortLayers(layers)
   layers.forEach((layer, index) => {
     place(layer)
@@ -101,7 +97,7 @@ export function layoutMap(
 }
 
 /** Sorts the items and the passes of long lines into layers, and links them. */
-function layersOf(items: Item[], last: ReadonlySet<string>, nodeWidth: number) {
+function layersOf(items: Item[], nodeWidth: number) {
   const byId = new Map(items.map((item) => [item.id, item]))
   const depths = new Map<string, number>()
   const depthOf = (item: Item): number => {
@@ -115,15 +111,7 @@ function layersOf(items: Item[], last: ReadonlySet<string>, nodeWidth: number) {
     }
     return depth
   }
-  let end = 0
-  for (const item of items) {
-    if (!last.has(item.id)) end = Math.max(end, depthOf(item))
-  }
-  if (last.size > 0) {
-    for (const id of last) depths.set(id, end + 1)
-    end++
-  }
-
+  const end = Math.max(...items.map(depthOf))
   const layers: Vertex[][] = Array.from({ length: end + 1 }, () => [])
   const vertices = new Map<string, Vertex>()
   const add = (
