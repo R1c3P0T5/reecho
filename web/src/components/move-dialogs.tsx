@@ -18,6 +18,7 @@ export function MoveDialogs({ moves, elementToFocus }: Props) {
           state={question.to}
           currentState={question.challenge.state}
           challengeName={question.challenge.name}
+          category={question.challenge.category}
           open={question.open}
           onClose={closeQuestion}
           onSubmit={answer}

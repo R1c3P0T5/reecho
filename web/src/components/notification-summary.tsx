@@ -4,7 +4,7 @@ import { useText } from "@/i18n/language"
 
 /** Tells what the actor did. Stands after the name of the actor. */
 export function NotificationSummary({
-  notification: { event },
+  notification: { event, excerpt },
 }: {
   notification: UserNotification
 }) {
@@ -15,6 +15,13 @@ export function NotificationSummary({
       const { finding } = event.data
       return finding ? text.mentionedYouOn(`#${finding}`) : text.mentionedYou
     }
+    case "challenge_moved":
+      // Only a mention has an excerpt.
+      return excerpt === null ? (
+        <EventSummary event={event} />
+      ) : (
+        text.mentionedYou
+      )
     case "writeup_author_changed":
       return text.namedYouWriteupAuthor
     case "assigned":

@@ -4,12 +4,12 @@ import type { FullChallenge } from "@/api"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { CurrentWork } from "@/components/current-work"
 import { InPlaceForm } from "@/components/in-place-form"
-import { LinkedNote } from "@/components/linked-note"
 import { MoveFailure } from "@/components/move-failure"
 import { PropertyRow } from "@/components/property-row"
 import { SolvedWriteupLink } from "@/components/solved-writeup-link"
 import { StateMenu } from "@/components/state-menu"
 import { StateNoteForm } from "@/components/state-note-form"
+import { StateNoteText } from "@/components/state-note-text"
 import { TimeSince } from "@/components/time-since"
 import type { ChallengeControl } from "@/hooks/use-challenge"
 import { useMoves } from "@/hooks/use-moves"
@@ -44,6 +44,7 @@ export function WorkProperties({ challenge, control }: Props) {
           elementToFocus={() => document.getElementById(menuId)}
         >
           <StateNoteForm
+            category={challenge.category}
             label={text.stateNote[question.to].label}
             missing={text.stateNote[question.to].missing}
             submitLabel={text.stateNote[question.to].action}
@@ -56,7 +57,7 @@ export function WorkProperties({ challenge, control }: Props) {
       )}
       {challenge.state_note && !question?.open && (
         <p className="wrap-anywhere text-pretty rounded-md bg-card px-3 py-2">
-          <LinkedNote>{challenge.state_note}</LinkedNote>
+          <StateNoteText>{challenge.state_note}</StateNoteText>
         </p>
       )}
       <ChallengeFieldset className="empty:hidden">

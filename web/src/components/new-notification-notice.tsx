@@ -1,6 +1,7 @@
 import { Link, useMatch } from "react-router"
 
 import { actorName } from "@/actors"
+import { isAnnounced } from "@/announced-events"
 import type { UserNotification } from "@/api"
 import { ButtonLink } from "@/components/button-link"
 import { ExpiringNoticeCard } from "@/components/expiring-notice-card"
@@ -22,6 +23,7 @@ export function NewNotificationNotice() {
       ? loaded.value.notifications.filter(
           (notification) =>
             numbers.has(notification.number) &&
+            isAnnounced(notification) &&
             !isRead(notification) &&
             notification.challenge?.id !== shown
         )
@@ -31,7 +33,7 @@ export function NewNotificationNotice() {
     <NoticeStatus>
       {newest && (
         <ExpiringNoticeCard
-          restartKey={numbers}
+          restartKey={newest.number}
           onDismiss={clear}
           elementToFocus={() => document.querySelector<HTMLElement>("h1")}
         >
