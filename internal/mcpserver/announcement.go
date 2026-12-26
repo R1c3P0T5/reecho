@@ -12,7 +12,11 @@ type announcement struct {
 	PublishedAt time.Time      `json:"published_at"`
 	Title       *untrustedText `json:"title,omitempty"`
 	Text        *untrustedText `json:"text"`
-	Challenges  []string       `json:"challenges,omitempty"`
+	// Withdrawn is true when the organizers have deleted it since.
+	Withdrawn bool `json:"withdrawn,omitempty"`
+	// TextIncomplete is true when CTFd has a longer text than Reecho stores.
+	TextIncomplete bool     `json:"text_incomplete,omitempty"`
+	Challenges     []string `json:"challenges,omitempty"`
 	// An excerpt leaves out the challenges of a long list.
 	OmittedChallenges *omittedEntries `json:"omitted_challenges,omitempty"`
 	authorship
@@ -20,7 +24,8 @@ type announcement struct {
 
 func newAnnouncement(actor service.Actor, a model.Announcement, text *untrustedText) announcement {
 	return announcement{
-		PublishedAt: a.PublishedAt, Title: optionalText(a.Title), Text: text, Challenges: a.ChallengeIDs, authorship: authorshipOf(actor, a.Actor),
+		PublishedAt: a.PublishedAt, Title: optionalText(a.Title), Text: text, Challenges: a.ChallengeIDs,
+		Withdrawn: a.WithdrawnAt != nil, TextIncomplete: a.Truncated, authorship: authorshipOf(actor, a.Actor),
 	}
 }
 
