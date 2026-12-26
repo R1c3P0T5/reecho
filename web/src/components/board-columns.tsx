@@ -1,5 +1,4 @@
-import { cn } from "cn"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { type ReactNode, useState } from "react"
 
 import {
   type BoardChallenge,
@@ -11,6 +10,7 @@ import { withShownState } from "@/claims"
 import { BoardCard } from "@/components/board-card"
 import { BoardColumn } from "@/components/board-column"
 import { CollapsedColumn } from "@/components/collapsed-column"
+import { ColumnScroller } from "@/components/column-scroller"
 import { DraggedCard } from "@/components/dragged-card"
 import { DropPlaceholder } from "@/components/drop-placeholder"
 import { MoveDialogs } from "@/components/move-dialogs"
@@ -30,9 +30,7 @@ import {
 } from "@/hooks/use-column-collapse"
 import { useCompetition } from "@/hooks/use-competition"
 import { useFrozenValue } from "@/hooks/use-frozen-value"
-import { useKeptScroll } from "@/hooks/use-kept-scroll"
 import { useMoves } from "@/hooks/use-moves"
-import { useOverflow } from "@/hooks/use-overflow"
 import { useText } from "@/i18n/language"
 import { serverNow } from "@/server-clock"
 import { visibleText } from "@/visible-text"
@@ -70,9 +68,6 @@ export function BoardColumns({
   const { shownState, show, follow } = view
   const { isCollapsed, toggle } = useColumnCollapse()
   const [outcome, setOutcome] = useState("")
-  const columns = useRef<HTMLElement>(null)
-  const scrollsSideways = useOverflow(columns, "width")
-  useKeptScroll(columns, "columns")
   // The focus scrolls the card into view first.
   const { focusCard } = useCardFocus()
   const { landCard } = useCardLanding()
@@ -139,15 +134,6 @@ export function BoardColumns({
     return challengesIn(state, [...others, moved])
   }
 
-  // The arrow keys reach columns that are scrolled out of view.
-  const keyboardTarget = drag?.origin ? undefined : target
-  useEffect(() => {
-    if (!keyboardTarget) return
-    columns.current
-      ?.querySelector(`[data-drop-state="${keyboardTarget}"]`)
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" })
-  }, [keyboardTarget])
-
   return (
     <>
       <p id="card-keys" className="sr-only">
@@ -175,57 +161,47 @@ export function BoardColumns({
             challenges={challenges}
             onShow={show}
           />
-          {/* Cards would cover a ring that the scrolled section draws itself. */}
-          <div className="relative flex min-h-0 flex-1 after:pointer-events-none after:absolute after:inset-0 after:border-ring has-[>:focus-visible]:after:border-2 md:-mx-4">
-            <section
-              ref={columns}
-              aria-label={text.board}
-              tabIndex={scrollsSideways ? 0 : undefined}
-              data-drag-scroll
-              className={cn(
-                "flex min-w-0 flex-1 outline-none md:scroll-px-4 md:overflow-x-auto md:px-4",
-                // Snapping would undo the scrolling of a drag.
-                !drag &&
-                  "md:pointer-coarse:snap-x md:pointer-coarse:snap-mandatory"
-              )}
-            >
-              {challengeStates.map((state) =>
-                isCollapsed(state) ? (
-                  <CollapsedColumn
-                    key={state}
-                    state={state}
-                    challenges={challengesIn(state, challenges)}
-                    isTarget={target === state}
-                    onExpand={() => toggle(state)}
-                  />
-                ) : (
-                  <BoardColumn
-                    key={state}
-                    state={state}
-                    count={challengesIn(state, challenges).length}
-                    isShown={shownState === state}
-                    onCollapse={() => toggle(state)}
-                  >
-                    {cardsIn(state).map((challenge) =>
-                      challenge.id === dragged?.id && target === state ? (
-                        <DropPlaceholder
-                          key="drop-placeholder"
-                          challenge={challenge}
-                        />
-                      ) : (
-                        <BoardCard
-                          key={challenge.id}
-                          challenge={challenge}
-                          isLifted={challenge.id === dragged?.id}
-                          handle={handle}
-                        />
-                      )
-                    )}
-                  </BoardColumn>
-                )
-              )}
-            </section>
-          </div>
+          <ColumnScroller
+            isHeld={drag !== undefined}
+            // A pointer scrolls the columns at their edges.
+            keyboardTarget={drag?.origin ? undefined : target}
+          >
+            {challengeStates.map((state) =>
+              isCollapsed(state) ? (
+                <CollapsedColumn
+                  key={state}
+                  state={state}
+                  challenges={challengesIn(state, challenges)}
+                  isTarget={target === state}
+                  onExpand={() => toggle(state)}
+                />
+              ) : (
+                <BoardColumn
+                  key={state}
+                  state={state}
+                  count={challengesIn(state, challenges).length}
+                  isShown={shownState === state}
+                  onCollapse={() => toggle(state)}
+                >
+                  {cardsIn(state).map((challenge) =>
+                    challenge.id === dragged?.id && target === state ? (
+                      <DropPlaceholder
+                        key="drop-placeholder"
+                        challenge={challenge}
+                      />
+                    ) : (
+                      <BoardCard
+                        key={challenge.id}
+                        challenge={challenge}
+                        isLifted={challenge.id === dragged?.id}
+                        handle={handle}
+                      />
+                    )
+                  )}
+                </BoardColumn>
+              )
+            )}
+          </ColumnScroller>
         </>
       )}
       {dragged && drag?.origin && (
