@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useRef, useState } from "react"
 import { useLocation, useNavigation } from "react-router"
 
 import type { User } from "@/api"
@@ -10,6 +10,7 @@ import { LogOutFailure } from "@/components/log-out-failure"
 import { NewNotificationNotice } from "@/components/new-notification-notice"
 import { NoticePortal, NoticeStack } from "@/components/notice-stack"
 import { Sidebar } from "@/components/sidebar"
+import { mainContentId, SkipLink } from "@/components/skip-link"
 import { SlowNavigation } from "@/components/slow-navigation"
 import { TopBar } from "@/components/top-bar"
 import { useLogOut } from "@/hooks/use-log-out"
@@ -31,6 +32,7 @@ export function Frame({
   isJumping,
 }: Props) {
   const { key } = useLocation()
+  const main = useRef<HTMLElement>(null)
   const isNavigating = useNavigation().state !== "idle"
   const [menuOpenAt, setMenuOpenAt] = useState<string>()
   // Forgets it at every navigation, so that Back does not open the menu again.
@@ -55,6 +57,7 @@ export function Frame({
     // A scrollbar covers the page padding instead of moving the page.
     <div className="overflow-x-clip">
       <div className="md:flex xl:w-screen">
+        <SkipLink target={main} />
         <Sidebar navigation={navigation} accountMenu={accountMenu} />
         <TopBar
           menuOpen={menuOpenAt !== undefined}
@@ -62,7 +65,12 @@ export function Frame({
           navigation={navigation}
           accountMenu={accountMenu}
         />
-        <main className="min-w-0 flex-1">
+        <main
+          ref={main}
+          id={mainContentId}
+          tabIndex={-1}
+          className="min-w-0 flex-1 outline-none"
+        >
           <NoticeStack>
             <CurrentPage>{children}</CurrentPage>
             <NewNotificationNotice />

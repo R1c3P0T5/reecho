@@ -19,6 +19,7 @@ import { writeupEn } from "@/i18n/writeup.en"
 export const en = {
   loading: "Loading",
   retry: "Try again",
+  skipToContent: "Skip to content",
   logIn: "Log in",
   loggingIn: "Logging in",
   logInTo: (host: string) => `Log in to ${host}`,
