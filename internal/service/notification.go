@@ -98,7 +98,10 @@ func addNotifications(tx *store.Tx) error {
 	recipients := map[recipient]bool{}
 	for _, about := range inOrder {
 		event := chosen[about]
-		added := store.NewNotification{UserID: about.userID, TeamID: event.TeamID, Seq: event.Seq, ReplaceKey: replaceKey(event)}
+		added := store.NewNotification{UserID: about.userID, TeamID: event.TeamID, Seq: event.Seq}
+		if !slices.Contains(mentionedBy(event), about.userID) {
+			added.ReplaceKey = replaceKey(event)
+		}
 		if err := tx.AddNotification(added); err != nil {
 			return err
 		}
@@ -190,9 +193,6 @@ func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]str
 	case model.EventFindingJudged:
 		finding, err := tx.Finding(*event.ChallengeID, event.Data["finding"].(int64))
 		return []string{finding.Actor.User.ID}, err
-	case model.EventCommented:
-		mentioned, _ := event.Data["mentioned"].([]string)
-		return mentioned, nil
 	case model.EventWriteupAuthorChanged:
 		// A return to the default names nobody.
 		if named, ok := event.Data["user"].(string); ok {
@@ -200,9 +200,15 @@ func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]str
 		}
 	}
 	if concernsParticipants(event) {
-		return participants[*event.ChallengeID], nil
+		return slices.Concat(mentionedBy(event), participants[*event.ChallengeID]), nil
 	}
-	return nil, nil
+	return mentionedBy(event), nil
+}
+
+// mentionedBy returns the IDs of the members that the comment or state note of the event names.
+func mentionedBy(event model.Event) []string {
+	mentioned, _ := event.Data["mentioned"].([]string)
+	return mentioned
 }
 
 func concernsParticipants(event model.Event) bool {

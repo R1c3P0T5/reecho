@@ -8,9 +8,9 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
-const maxMentionsOfComment = 10
+const maxMentions = 10
 
-var ErrTooManyMentions = fmt.Errorf("a comment can mention at most %d members", maxMentionsOfComment)
+var ErrTooManyMentions = fmt.Errorf("a comment or note can mention at most %d members", maxMentions)
 
 // mentionedNames returns the lowercase words after a sign outside code and addresses. Punctuation can follow the name in a word.
 func mentionedNames(markdown string) (words []string) {
@@ -100,7 +100,7 @@ func mentionedMembers(tx *store.Tx, teamID string, words []string) ([]string, er
 			mentioned = append(mentioned, id)
 		}
 	}
-	if len(mentioned) > maxMentionsOfComment {
+	if len(mentioned) > maxMentions {
 		return nil, ErrTooManyMentions
 	}
 	return mentioned, nil
