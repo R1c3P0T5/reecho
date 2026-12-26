@@ -7,13 +7,17 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
-// maxNotificationsInTeam is for each user. A new one replaces the oldest.
-const maxNotificationsInTeam = 500
+const (
+	// maxNotificationsInTeam is for each user. A new one replaces the oldest.
+	maxNotificationsInTeam = 500
+	maxExcerptCharacters   = 200
+)
 
 // Notifications returns those of the actor before the number, newest first, or the newest when before is 0.
 func (s *Service) Notifications(
@@ -28,9 +32,23 @@ func (s *Service) Notifications(
 		}
 		found, err := tx.NotificationsBefore(actor.user.ID, cmp.Or(before, math.MaxInt64), limit+1)
 		page.Notifications, page.More = cutPage(found, limit)
+		for _, notification := range page.Notifications {
+			if notification.Excerpt != nil {
+				*notification.Excerpt = excerptOf(*notification.Excerpt)
+			}
+		}
 		return err
 	})
 	return page, err
+}
+
+// excerptOf joins the lines, so that a few lines of a list show as much as they can.
+func excerptOf(comment string) string {
+	line := []rune(strings.Join(strings.Fields(comment), " "))
+	if len(line) <= maxExcerptCharacters {
+		return string(line)
+	}
+	return string(line[:maxExcerptCharacters]) + "…"
 }
 
 func (s *Service) ReadNotification(ctx context.Context, actor Actor, number int64) (unread int, err error) {

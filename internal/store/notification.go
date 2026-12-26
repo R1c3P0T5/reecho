@@ -44,15 +44,18 @@ func (t *Tx) TrimNotifications(teamID, userID string, kept int) error {
 		teamID, userID, kept)
 }
 
+// NotificationsBefore returns the whole comment of a mention as its excerpt.
 func (t *Tx) NotificationsBefore(userID string, number int64, limit int) ([]model.Notification, error) {
 	return list(t, scanNotification, "SELECT "+eventColumns+`, n.number, n.read_at IS NOT NULL,
 			t.id, t.handle, t.name, c.id, c.handle, c.name, h.id IS NULL,
 			coalesce(h.name, (SELECT data ->> 'name' FROM events
-				WHERE challenge_id = e.challenge_id AND type = 'challenge_deleted' ORDER BY seq DESC LIMIT 1), '')`+fromEvents+`
+				WHERE challenge_id = e.challenge_id AND type = 'challenge_deleted' ORDER BY seq DESC LIMIT 1), ''),
+			k.text`+fromEvents+`
 		JOIN notifications n ON n.team_id = e.team_id AND n.seq = e.seq
 		JOIN teams t ON t.id = e.team_id
 		LEFT JOIN competitions c ON c.id = e.competition_id
 		LEFT JOIN challenges h ON h.id = e.challenge_id
+		LEFT JOIN comments k ON e.type = 'commented' AND k.id = e.data ->> 'comment'
 		WHERE n.user_id = ? AND n.number < ? AND t.deleted_at IS NULL `+ofLiveCompetition+`
 		ORDER BY n.number DESC LIMIT ?`, userID, number, limit)
 }
@@ -61,7 +64,7 @@ func scanNotification(row scanner, n *model.Notification) error {
 	var competitionID, competitionHandle, competitionName *string
 	var challenge model.ChallengeOfNotification
 	err := scanEventAnd(row, &n.Event, &n.Number, &n.Read, &n.Team.ID, &n.Team.Handle, &n.Team.Name,
-		&competitionID, &competitionHandle, &competitionName, &challenge.Deleted, &challenge.Name)
+		&competitionID, &competitionHandle, &competitionName, &challenge.Deleted, &challenge.Name, &n.Excerpt)
 	if competitionID != nil {
 		n.Competition = &model.CompetitionName{ID: *competitionID, Handle: *competitionHandle, Name: *competitionName}
 	}

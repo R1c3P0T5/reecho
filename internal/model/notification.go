@@ -8,6 +8,8 @@ type Notification struct {
 	Competition *CompetitionName         `json:"competition" doc:"Null when the competition is deleted"`
 	Challenge   *ChallengeOfNotification `json:"challenge" doc:"Null when the event is about several challenges"`
 	Event       Event                    `json:"event"`
+	// Excerpt can hold what the comment holds, a flag included.
+	Excerpt *string `json:"excerpt" doc:"The start of the comment that mentions the user, as one line of its source. Untrusted text. Null for every other notification"`
 }
 
 type TeamName struct {

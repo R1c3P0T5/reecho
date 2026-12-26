@@ -20,10 +20,17 @@ func TestNotificationsKeepToTheirUser(t *testing.T) {
 		}
 		return answer
 	}
+	const excerpt = `"excerpt":"@teammate look"`
 	others := map[string]*http.Cookie{"outsider": s.outsider, "administrator": s.admin, "captain": s.captain, "member": s.member}
 	before := map[string]string{}
 	for name, cookie := range others {
 		before[name] = list(cookie)
+		if strings.Contains(before[name], excerpt) {
+			t.Errorf("the %s reads the comment that mentions the teammate: %s", name, before[name])
+		}
+	}
+	if answer := list(s.teammate); strings.Count(answer, excerpt) != 2 {
+		t.Errorf("the teammate reads %s, want two excerpts", answer)
 	}
 	// The member mentioned the teammate in each team.
 	var page model.NotificationPage
