@@ -117,8 +117,9 @@ func (t tools) addChallenges(server *mcp.Server) {
 			"A locked challenge shows its content after its prerequisites are solved there, and a locked hint after someone unlocks it there. " +
 			"Attachments are the files, and download_attachment gets one. " +
 			"One with not_stored_reason has other content on CTFd, which is not stored here: ask a person to download it there. " +
-			"announcements are what the organizers said about the challenge, newest first, and actor is who passed it on. " +
-			"When the newest says that it is broken, stop, and release your claim with that as the result. " +
+			"announcements are what the organizers said about the challenge, newest first, and actor is who passed it on, or system for a sync. " +
+			"One that is withdrawn no longer applies: the organizers have deleted it. text_incomplete means that the rest is only on CTFd. " +
+			"When the newest that applies says that it is broken, stop, and release your claim with that as the result. " +
 			"writeup tells that someone wrote how to solve the challenge: get_writeup reads it. " +
 			"Long text is cut, with its full_length in bytes. Later hints and attachments and old announcements, findings, comments and flags of a long challenge are left out. " +
 			"Each says how to read the rest: do so when you need it, with one call after the other until nothing is left out. " +
