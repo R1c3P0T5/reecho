@@ -1,10 +1,17 @@
 import { cn } from "cn"
-import type { MouseEvent, Ref } from "react"
+import {
+  type MouseEvent,
+  type RefCallback,
+  useCallback,
+  useId,
+  useRef,
+} from "react"
 import { Link } from "react-router"
 
 import { actorName } from "@/actors"
 import type { UserNotification } from "@/api"
 import { ActorAvatar } from "@/components/actor-avatar"
+import { MarkReadButton } from "@/components/mark-read-button"
 import { NotificationMark } from "@/components/notification-mark"
 import { NotificationSummary } from "@/components/notification-summary"
 import { TimeSince } from "@/components/time-since"
@@ -13,7 +20,7 @@ import { useText } from "@/i18n/language"
 import { notificationPath } from "@/notification-path"
 
 type Props = {
-  ref?: Ref<HTMLElement>
+  ref?: RefCallback<HTMLElement>
   notification: UserNotification
   isRead: boolean
   /** Whether the team or competition is needed to tell it apart. */
@@ -24,31 +31,22 @@ type Props = {
 }
 
 const row =
-  "grid w-full grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 rounded-md px-2 py-2 text-left outline-none"
-const stays =
-  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-const actionable = `${stays} cursor-pointer hover:bg-secondary`
+  "grid min-w-0 flex-1 grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2 rounded-md px-2 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 
-/** A link to what it tells about. Without a page to open, a button that only marks it read. */
+/** A link to what it tells about, where there is a page to open, beside the button that only marks it read. */
 export function NotificationItem(props: Props) {
   const { ref, notification, isRead, onRead, onLeave } = props
   const path = notificationPath(notification)
-  const content = <NotificationContent {...props} />
-
-  if (!path) {
-    return (
-      // Stays the same element once read, so that it keeps the focus.
-      <button
-        ref={ref as Ref<HTMLButtonElement>}
-        type="button"
-        aria-disabled={isRead}
-        onClick={isRead ? undefined : onRead}
-        className={cn(row, isRead ? stays : actionable)}
-      >
-        {content}
-      </button>
-    )
-  }
+  const titleId = useId()
+  const element = useRef<HTMLElement | null>(null)
+  const setElement = useCallback(
+    (node: HTMLElement | null) => {
+      element.current = node
+      ref?.(node)
+    },
+    [ref]
+  )
+  const content = <NotificationContent {...props} titleId={titleId} />
 
   function follow(event: MouseEvent) {
     if (!isRead) onRead()
@@ -58,18 +56,36 @@ export function NotificationItem(props: Props) {
   }
 
   return (
-    <Link
-      ref={ref as Ref<HTMLAnchorElement>}
-      to={path}
-      onClick={follow}
-      // The middle button gives no click.
-      onAuxClick={(event) => {
-        if (event.button === 1 && !isRead) onRead()
-      }}
-      className={cn(row, actionable)}
-    >
-      {content}
-    </Link>
+    <div className="flex items-start gap-1">
+      {path ? (
+        <Link
+          ref={setElement}
+          to={path}
+          onClick={follow}
+          // The middle button gives no click.
+          onAuxClick={(event) => {
+            if (event.button === 1 && !isRead) onRead()
+          }}
+          className={cn(row, "cursor-pointer hover:bg-secondary")}
+        >
+          {content}
+        </Link>
+      ) : (
+        <div ref={setElement} tabIndex={-1} className={row}>
+          {content}
+        </div>
+      )}
+      {/* Keeps its width once read, so that the times stay in one column. */}
+      <div className="flex w-7 shrink-0 justify-center pt-1 max-md:w-10 max-md:pt-0">
+        {!isRead && (
+          <MarkReadButton
+            describedBy={titleId}
+            onMarkRead={onRead}
+            elementToFocus={() => element.current}
+          />
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -78,7 +94,8 @@ function NotificationContent({
   isRead,
   showsTeam,
   showsCompetition,
-}: Props) {
+  titleId,
+}: Props & { titleId: string }) {
   const text = useText()
   const { event, challenge, competition, team, excerpt, note } = notification
   const headline =
@@ -106,7 +123,7 @@ function NotificationContent({
       >
         <span className="flex items-baseline justify-between gap-3">
           <span className="wrap-anywhere min-w-0">
-            <span className={cn(!isRead && "font-semibold")}>
+            <span id={titleId} className={cn(!isRead && "font-semibold")}>
               <UntrustedText>{title}</UntrustedText>
             </span>
             {place.map((part, index) => (

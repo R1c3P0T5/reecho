@@ -1113,6 +1113,7 @@ export const en = {
     title: "Notifications",
     withUnread: (count: number) => `Notifications, ${count} unread`,
     unread: "Unread",
+    markRead: "Mark as read",
     markAllRead: "Mark all as read",
     markingRead: "Marking as read",
     markFailed: "Could not mark as read.",
