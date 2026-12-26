@@ -195,6 +195,14 @@
   color-scheme: dark;
 }
 
+/* Deep enough against the background, light enough under the title. */
+@utility bg-elapsed-category {
+  background-color: light-dark(
+    color-mix(in srgb, currentColor 65%, transparent),
+    color-mix(in srgb, currentColor 48%, transparent)
+  );
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

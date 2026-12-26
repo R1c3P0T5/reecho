@@ -11,6 +11,8 @@ export type TimedClaim = {
   /** The state of the challenge. */
   state: ChallengeState
   look: ClaimLook
+  /** Where the rows show the work of more than one challenge. */
+  category?: string
   title: string
   /** The client that works, where the row is that of its owner. */
   clientName?: string
