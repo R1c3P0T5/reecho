@@ -1,4 +1,3 @@
-import { challengeNodeId } from "@/finding-graph"
 import type { Box, Layout, Size } from "@/map-layout"
 import type { Position } from "@/pointer-drag"
 
@@ -8,6 +7,10 @@ export type View = Position & { scale: number }
 export const maxScale = 2.5
 /** The smallest scale at which the text of a node reads well. */
 const readableScale = 0.6
+/** The whole drawing opens while it shrinks no further than this. */
+const wholeScale = 0.9
+/** Where the middle of the focus opens, as a share of the height above the controls. Its premises are above it. */
+const focusDepth = 2 / 3
 /** Kept free around the drawing, and below it for the controls. */
 const margin = 16
 const controlsRoom = 56
@@ -32,26 +35,32 @@ export function fitView(canvas: Size, drawing: Size): View {
   }
 }
 
-/** All of the drawing if the text stays readable, or else its start with the challenge in view. */
-export function openingView(canvas: Size, layout: Layout): View {
+/** All of the drawing if it shows at nearly its own size, or else that size around the focus. */
+export function openingView(canvas: Size, layout: Layout, focus: string): View {
   const fitted = fitView(canvas, layout)
-  if (fitted.scale >= readableScale) return fitted
-  const scale = readableScale
-  const width = layout.width * scale
-  const height = layout.height * scale
+  if (fitted.scale >= wholeScale) return fitted
+  const box = layout.boxes.get(focus) as Box
   const bottom = canvas.height - controlsRoom
-  const start = layout.boxes.get(challengeNodeId) as Box
+  /** Puts `point` of the drawing at `at`, without room left empty beyond an end; what fits is centered. */
+  const along = (at: number, point: number, length: number, end: number) =>
+    length <= end - margin
+      ? (margin + end - length) / 2
+      : clamp(at - point, end - length, margin)
   return {
-    scale,
-    x: width <= canvas.width - 2 * margin ? (canvas.width - width) / 2 : margin,
-    y:
-      height <= bottom - margin
-        ? (margin + bottom - height) / 2
-        : clamp(
-            canvas.height / 2 - (start.y + start.height / 2) * scale,
-            bottom - height,
-            margin
-          ),
+    scale: 1,
+    x: along(
+      canvas.width / 2,
+      box.x + box.width / 2,
+      layout.width,
+      canvas.width - margin
+    ),
+    // Not so low that the controls cover it.
+    y: along(
+      Math.min(bottom * focusDepth, bottom - box.height / 2),
+      box.y + box.height / 2,
+      layout.height,
+      bottom
+    ),
   }
 }
 

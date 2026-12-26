@@ -19,7 +19,11 @@ export function MapFrame({ challengeId, drawing }: Props) {
   const text = useText().findingMap
   const { isPointing, pointing } = usePointing()
   const { drawn, isHeld } = useSteadyLayout(drawing, isPointing)
-  const { area, limits, zoom, fit } = useMapView(drawn.layout, challengeId)
+  const { area, limits, zoom, fit } = useMapView(
+    drawn.layout,
+    drawn.focus,
+    challengeId
+  )
   const placeholder = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const { isFull, height, toggle } = useFullScreen(placeholder, button)

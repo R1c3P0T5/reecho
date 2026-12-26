@@ -14,6 +14,8 @@ export const filesShown = 2
 export type MapDrawing = {
   nodes: MapNode[]
   layout: Layout
+  /** The node that the map opens at, if it does not show whole. */
+  focus: string
   /** The claims that run, by the number of the finding. */
   claims: Map<number, Claim[]>
   /** Changes with what the user asks to see, not with the data. */
