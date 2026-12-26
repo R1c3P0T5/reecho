@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"reflect"
+	"strconv"
 	"strings"
 	"time"
 
@@ -85,6 +86,8 @@ func (v v1) registerAttachments(api huma.API) {
 			Properties: map[string]*huma.Schema{
 				"file":   {Type: "string", Format: "binary"},
 				"source": {Type: "string", Enum: []any{model.SourceChallenge, model.SourceTeam}, Default: model.SourceTeam},
+				"first_version": {Type: "boolean", Description: "The file was chosen with a new challenge. " +
+					"It joins the first version while that is the current one, has no findings and was created by the sender."},
 			},
 		}}},
 	}
@@ -225,6 +228,8 @@ func (v v1) addUploadedFile(
 			body.deadline.extend()
 		case "source":
 			source, err = readSource(part)
+		case "first_version":
+			upload.FirstVersion, err = readFirstVersion(part)
 		default:
 			err = errUnexpectedField
 		}
@@ -243,13 +248,26 @@ func (v v1) addUploadedFile(
 }
 
 var (
-	errMalformedForm   = newError(http.StatusBadRequest, "the request body is incomplete or malformed")
-	errFileRequired    = newError(http.StatusUnprocessableEntity, "the form must have a file in the field file")
-	errUnexpectedField = newError(http.StatusUnprocessableEntity, "the form can have only the fields file and source, each once")
+	errMalformedForm       = newError(http.StatusBadRequest, "the request body is incomplete or malformed")
+	errInvalidFirstVersion = newError(http.StatusUnprocessableEntity, "the field first_version must be true or false")
+	errFileRequired        = newError(http.StatusUnprocessableEntity, "the form must have a file in the field file")
+	errUnexpectedField     = newError(http.StatusUnprocessableEntity, "the form can have only the fields file, source and first_version, each once")
 )
 
 // The HTML standard has browsers escape these characters in a file name, and no others, not even the percent sign.
 var browserEscapes = strings.NewReplacer("%22", `"`, "%0D", "\r", "%0A", "\n")
+
+func readFirstVersion(part *multipart.Part) (bool, error) {
+	text, err := io.ReadAll(io.LimitReader(part, int64(len("false"))+1))
+	if err != nil {
+		return false, errMalformedForm
+	}
+	value, err := strconv.ParseBool(string(text))
+	if err != nil {
+		return false, errInvalidFirstVersion
+	}
+	return value, nil
+}
 
 func readSource(part *multipart.Part) (model.AttachmentSource, error) {
 	text, err := io.ReadAll(io.LimitReader(part, maxSourceBytes+1))

@@ -537,3 +537,75 @@ func TestPictureThatCannotBeReadIsReadAgain(t *testing.T) {
 		t.Errorf("unread content %v, %v, want the file that failed", unread, err)
 	}
 }
+
+func addFirstVersionFile(t *testing.T, s *Service, actor Actor, challengeID, name, content string) {
+	t.Helper()
+	upload, err := s.StartUpload(t.Context(), actor, challengeID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer upload.Close()
+	upload.FirstVersion = true
+	if err := upload.Receive(name, strings.NewReader(content)); err != nil {
+		t.Fatal(err)
+	}
+	if _, added, err := upload.Add(t.Context(), model.SourceChallenge); err != nil || !added {
+		t.Fatalf("file %s was added: %t, %v", name, added, err)
+	}
+}
+
+func TestFileOfNewChallengeBelongsToFirstVersion(t *testing.T) {
+	t.Parallel()
+	s, _ := openServiceWithFiles(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	challenge := createChallenge(t, s, captain, teamID)
+
+	addFirstVersionFile(t, s, captain, challenge.ID, "vuln", "elf")
+
+	first, err := s.ChallengeRevision(t.Context(), captain, challenge.ID, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Version != 1 || len(first.Files) != 1 || first.Files[0].Version == nil || *first.Files[0].Version != 1 {
+		t.Fatalf("the current revision is %d with the files %+v", first.Version, first.Files)
+	}
+}
+
+func TestLaterFileIsNoPartOfFirstVersion(t *testing.T) {
+	t.Parallel()
+	s, _ := openServiceWithFiles(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "bob")
+	expectVersion := func(t *testing.T, challengeID string, want int64) {
+		t.Helper()
+		challenge, _, err := s.Challenge(t.Context(), captain, challengeID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if challenge.Version != want {
+			t.Errorf("the version is %d, want %d", challenge.Version, want)
+		}
+	}
+	t.Run("of another member", func(t *testing.T) {
+		challenge := createChallenge(t, s, captain, teamID)
+		addFirstVersionFile(t, s, member, challenge.ID, "vuln", "elf")
+		expectVersion(t, challenge.ID, 2)
+	})
+	t.Run("after a finding", func(t *testing.T) {
+		challenge := createChallenge(t, s, captain, teamID)
+		addFinding(t, s, member, challenge.ID, "No canary")
+		addFirstVersionFile(t, s, captain, challenge.ID, "vuln", "elf")
+		expectVersion(t, challenge.ID, 2)
+		if findings := findingsOf(t, s, captain, challenge.ID); !findings[0].BeforeUpdate {
+			t.Error("the finding is not marked as written before the file")
+		}
+	})
+	t.Run("after another update", func(t *testing.T) {
+		challenge := createChallenge(t, s, captain, teamID)
+		mustAddFile(t, s, captain, challenge.ID, model.SourceChallenge, "libc.so", "libc")
+		addFirstVersionFile(t, s, captain, challenge.ID, "vuln", "elf")
+		expectVersion(t, challenge.ID, 3)
+	})
+}
