@@ -21,6 +21,8 @@ export function NotificationSummary({
       return text.assignedYou
     case "challenges_imported":
       return text.imported(event.data.count)
+    case "announcements_imported":
+      return text.announcementsImported(event.data.count)
     default:
       return <EventSummary event={event} />
   }

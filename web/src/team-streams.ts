@@ -14,6 +14,7 @@ export type TeamEventType =
   | "solvers_changed"
   | "points_changed"
   | "challenges_imported"
+  | "announcements_imported"
   | "challenge_added"
   | "challenge_updated"
   | "challenge_moved"

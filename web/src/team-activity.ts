@@ -53,7 +53,7 @@ export async function loadEventsAfter(
   const newestFirst = found.reverse()
   addNames(names, newestFirst)
   return {
-    events: newestFirst.filter((event) => !isChallengeEvent(event)),
+    events: newestFirst.filter(isListed),
     cursor: page.cursor,
   }
 }
@@ -85,6 +85,13 @@ const isChallengeEvent = ({ type, challenge }: TeamEvent) =>
     type === "solvers_changed" ||
     type === "challenges_imported")
 
+/** An `announcements_imported` event of the sync counts them in one row. */
+const isSyncedAnnouncement = ({ type, actor }: TeamEvent) =>
+  type === "announcement_added" && actor.system === "sync"
+
+const isListed = (event: TeamEvent) =>
+  !isChallengeEvent(event) && !isSyncedAnnouncement(event)
+
 /** Leaves out what happened to challenges, which can be hundreds of events in a row. */
 async function loadEventsUpTo(
   teamId: string,
@@ -98,7 +105,7 @@ async function loadEventsUpTo(
     const { events } = await getTeamEvents(teamId, since)
     const newestFirst = events.filter(({ seq }) => seq <= end).reverse()
     addNames(names, newestFirst)
-    found.push(...newestFirst.filter((event) => !isChallengeEvent(event)))
+    found.push(...newestFirst.filter(isListed))
     end = since
   }
   return {

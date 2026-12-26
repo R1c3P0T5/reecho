@@ -760,8 +760,13 @@ export const en = {
       competitionPurged:
         "{competition}, which {actor} deleted, was permanently deleted",
       announcementAdded: "{actor} added an announcement to {competition}",
+      announcementsImported:
+        "{actor} added {count} announcements to {competition}",
       announcementEdited: "{actor} edited an announcement of {competition}",
       announcementDeleted: "{actor} deleted an announcement of {competition}",
+      announcementWithdrawn:
+        "{actor} withdrew an announcement of {competition}",
+      announcementRestored: "{actor} restored an announcement of {competition}",
       ctfdConnected: "{actor} connected {competition} to CTFd",
       ctfdConnectionChanged:
         "{actor} changed the CTFd connection of {competition}",
@@ -1177,6 +1182,8 @@ export const en = {
     namedYouWriteupAuthor: "assigned you the writeup",
     imported: (count: number) =>
       count === 1 ? "added a challenge" : `added ${count} challenges`,
+    announcementsImported: (count: number) =>
+      count === 1 ? "added an announcement" : `added ${count} announcements`,
   },
   /** What someone did. Their name goes before it. */
   events: {
@@ -1234,6 +1241,8 @@ export const en = {
       text: "changed an announcement",
       linked: "linked an announcement",
       unlinked: "unlinked an announcement",
+      withdrawn: "withdrew an announcement",
+      restored: "restored an announcement",
     },
     announcementDeleted: "deleted an announcement",
     writeupAdded: "added the writeup",
