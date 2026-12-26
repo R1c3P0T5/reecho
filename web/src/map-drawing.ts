@@ -6,6 +6,12 @@ import { type Layout, layoutMap } from "@/map-layout"
 export const mapLevels = ["number", "line", "card"] as const
 export type MapLevel = (typeof mapLevels)[number]
 
+/** The next level towards more, or with -1 towards less. Undefined past either end. */
+export const levelBeside = (
+  level: MapLevel,
+  by: 1 | -1
+): MapLevel | undefined => mapLevels[mapLevels.indexOf(level) + by]
+
 /** A node is as wide as the map lets it be, between these. */
 export const nodeWidths: Record<MapLevel, { min: number; max: number }> = {
   number: { min: 56, max: 56 },
