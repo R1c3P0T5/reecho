@@ -55,6 +55,8 @@ type AttachmentUpload struct {
 	isImageUnread bool
 	// spendCode is nil for an upload without a transfer code.
 	spendCode func() bool
+	// FirstVersion tells that the file was chosen together with the new challenge, and is sent after it.
+	FirstVersion bool
 }
 
 // Name is empty before the content is received, unless a transfer code has set it.
@@ -202,9 +204,7 @@ func (u *AttachmentUpload) attach(
 			return attachment, false, err
 		}
 	}
-	if err := recordAttachment(tx, u.actor, challenge, source, model.EventData{
-		"attachment": id, "version": version, "name": u.name,
-	}); err != nil {
+	if err := u.record(tx, challenge, source, id, version); err != nil {
 		return attachment, false, err
 	}
 	if err := tx.RestartClaim(challenge.ID, u.actor.author()); err != nil {
@@ -252,13 +252,43 @@ func (t *teamStorage) admitContent(tx *store.Tx, sha256 string, size int64) erro
 	return nil
 }
 
-// recordAttachment gives a file from the organizers a revision of the challenge, because it is part of the challenge.
-func recordAttachment(
-	tx *store.Tx, actor Actor, challenge model.Challenge, source model.AttachmentSource, added model.EventData,
+// record gives a file from the organizers a revision of the challenge, because it is part of the challenge.
+func (u *AttachmentUpload) record(
+	tx *store.Tx, challenge model.Challenge, source model.AttachmentSource, id string, version int64,
 ) error {
-	if err := recordChallenge(tx, actor, challenge, model.EventAttachmentAdded, added); err != nil || source == model.SourceTeam {
+	err := recordChallenge(tx, u.actor, challenge, model.EventAttachmentAdded, model.EventData{
+		"attachment": id, "version": version, "name": u.name,
+	})
+	if err != nil || source == model.SourceTeam {
 		return err
 	}
+	if u.FirstVersion {
+		completes, err := completesFirstVersion(tx, u.actor, challenge)
+		if err != nil {
+			return err
+		}
+		if completes {
+			return tx.PutFileInRevision(challenge.ID, id)
+		}
+	}
+	return reviseFiles(tx, u.actor, challenge)
+}
+
+// completesFirstVersion reports whether the actor has created the challenge,
+// and nothing has been written for its first version that a file added now would change.
+func completesFirstVersion(tx *store.Tx, actor Actor, challenge model.Challenge) (bool, error) {
+	if challenge.Version != 1 {
+		return false, nil
+	}
+	first, err := tx.ChallengeRevision(challenge.ID, 1)
+	if err != nil || first.Actor.User.ID != actor.user.ID {
+		return false, err
+	}
+	findings, err := tx.FindingsWithoutBodies(challenge.ID)
+	return len(findings) == 0, err
+}
+
+func reviseFiles(tx *store.Tx, actor Actor, challenge model.Challenge) error {
 	challenge.Version++
 	if err := tx.UpdateChallenge(challenge); err != nil {
 		return err

@@ -115,6 +115,14 @@ func (t *Tx) AddRevision(challengeID string, changed []string, editor model.Acto
 		WHERE h.id = ?`, challengeID)
 }
 
+// PutFileInRevision adds the file, with its newest content, to the revision of the current version of the challenge.
+func (t *Tx) PutFileInRevision(challengeID, attachmentID string) error {
+	return t.exec(`INSERT INTO challenge_revision_files (challenge_id, version, attachment_id, attachment_version)
+		SELECT id, version, ?2, (SELECT max(version) FROM attachment_versions WHERE attachment_id = ?2)
+		FROM challenges WHERE id = ?1
+		ON CONFLICT DO UPDATE SET attachment_version = excluded.attachment_version`, challengeID, attachmentID)
+}
+
 // CopyHintsToRevision puts the hints of the challenge into the revision of its version.
 func (t *Tx) CopyHintsToRevision(challengeID string) error {
 	return t.exec(`UPDATE challenge_revisions SET hints = h.hints FROM challenges h
