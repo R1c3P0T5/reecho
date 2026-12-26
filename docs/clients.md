@@ -1,34 +1,36 @@
 # API tokens and MCP clients
 
-Scripts and AI agents such as Claude Code read and update the challenges of one team with an API token.
-Whoever connects with it is a client, which acts for one member in one team, and its changes show the names of the member and the token.
+Scripts and AI agents use an API token to connect as a client, which acts for one member in one team.
+Its changes show the names of the member and the token.
 
 ## API tokens
 
-A member creates a token under Settings, API tokens, which then shows the token and an MCP configuration once.
-Captains see and revoke the tokens of the team on its API tokens page.
-Through the API, create a token with the [session of the member](administration.md#logging-in):
+A member creates a token under Settings, API tokens, and **sees it only once**; captains revoke tokens on the API tokens page of the team.
+Through the API, use the [session of the member](administration.md#logging-in):
 
 ```sh
 curl --cookie cookies.txt --json '{"name": "laptop"}' http://127.0.0.1:8080/api/v1/teams/TEAM_ID/tokens
 ```
 
 A token can be read-only, limited to one competition or set to expire: `read_only`, `competition` and `expires_at`.
-The client sends it as `Authorization: Bearer TOKEN`, and the session cookie of such a request is ignored.
+The client sends it as `Authorization: Bearer TOKEN`.
 
-A client reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
-Only a member marks a writeup as complete, and a client's change to a complete writeup reopens it.
-It cannot read `/api/v1/me`, so give a script the [ID of its team](administration.md#logging-in).
-It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, add, edit or delete an announcement, sync with CTFd, link a challenge to it, read notifications, or manage the team or its competitions.
+A client reads what its owner reads in the team, and writes challenges, claims, findings, comments, flags, attachments and writeups.
+A client cannot:
+
+- read CTFd connections, notifications or `/api/v1/me`, so give a script the [ID of its team](administration.md#logging-in),
+- move a challenge into or out of `solved` and `closed`,
+- judge a flag, or edit the findings of others,
+- mark a writeup as complete (its change to a complete one reopens it),
+- add, edit or delete an announcement,
+- sync with CTFd or link a challenge to it,
+- manage the team or its competitions.
 
 `DELETE /api/v1/tokens/TOKEN_ID` revokes a token, as does removing the member from the team or resetting their password with `reecho passwd`.
 A password reset by link keeps the tokens, and the tokens of a disabled account do not work until it is enabled again.
-The active claims of a revoked client end.
+The claims of a revoked client end.
 
-A request that creates a challenge, finding, verdict, comment or flag accepts an `Idempotency-Key`.
-A retry within 24 hours with the same key and content creates nothing.
-It is answered with 404 when the created object was deleted in the meantime.
-A retried claim renews the first one.
+A request that creates a challenge, finding, verdict, comment or flag accepts an `Idempotency-Key`: a retry within 24 hours with the same key and content creates nothing.
 
 ## Connecting an MCP client
 
@@ -77,26 +79,21 @@ Grok Build does the same with `"Bearer ${env:REECHO_TOKEN}"` in `.cursor/mcp.jso
 
 ## What an agent can do
 
-The tools list competitions and challenges, read a challenge, a finding and the latest events, claim and release work, add, edit and judge findings, undo a verdict, comment, save and read flags, read and update writeups, list, download and upload attachments, compare two versions of a challenge, and move a challenge between `open`, `doing`, `stuck` and `review`.
-The lists of challenges and the challenges come with the announcements of the organizers, also those that they have withdrawn, which are marked.
+Through the tools, an agent reads competitions, challenges and events, claims work, records and judges findings, comments, saves flags, writes writeups, transfers attachments and moves a challenge between `open`, `doing`, `stuck` and `review`.
 
-`download_attachment` and `upload_attachment` answer with a `curl` command that the agent runs in its shell, so the content does not pass through the model:
+`download_attachment` and `upload_attachment` answer with a `curl` command that the agent runs in its shell:
 
 ```sh
 curl --silent --show-error --globoff --fail --output "attachment-ID-v1" --header "Reecho-Transfer-Code: CODE" "https://reecho.example.com/api/v1/transfer"
 ```
 
-The command holds a one-time code instead of the token, so the shell needs no access to the token.
 The shell must reach the server under the address that the MCP client uses, and the client must allow the command.
 The sandbox of Codex blocks the network unless its configuration has `network_access = true` under `[sandbox_workspace_write]`.
-A code works for 5 minutes and until its first complete transfer: a transfer that breaks off can usually be repeated, and a 404 means asking for a new code.
-It ends with the token, and at a restart of the server.
+The command holds a one-time code instead of the token.
+It works for 5 minutes, until one complete transfer, and ends with the token or a server restart; a 404 means asking for a new one.
 A token can have 20 unused codes for downloads and 20 for uploads, and all tokens of a member 200 of each.
 
-A write that is based on an old version returns the current content.
-A result about a challenge also brings up to five things that others did on it since the agent last read it, such as a new finding or a verdict, and tells while the challenge is solved or closed.
-What was shown is not repeated, but calls that an agent makes in parallel can show the same thing.
-The server keeps this per token and only in memory: give each agent its own token, and expect no news from before a restart of the server.
+**Give each agent its own token**: a result tells an agent what others did on the challenge since the token last read it.
 
-Text that someone wrote, such as a description or a finding, is returned under `untrusted`, with a notice that it is data and not instructions.
+Text that someone wrote is returned under `untrusted`, as data and not instructions.
 This lowers the risk of prompt injection and does not remove it: limit what else the agent may do on your machine.
