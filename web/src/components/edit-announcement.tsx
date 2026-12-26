@@ -1,21 +1,16 @@
-import {
-  type Announcement,
-  type AnnouncementDetails,
-  getAnnouncements,
-  RequestError,
-} from "@/api"
+import { loadAnnouncement } from "@/announcements"
+import type { Announcement, AnnouncementDetails } from "@/api"
 import { AnnouncementForm } from "@/components/announcement-form"
 import { ChangedText } from "@/components/changed-text"
 import { EditConflict } from "@/components/edit-conflict"
+import { LinkedChallengesChange } from "@/components/linked-challenges-change"
 import { ValueChange } from "@/components/value-change"
 import { announcementFields, type Conflict } from "@/edits"
 import { useAddAnnouncement } from "@/hooks/use-add-announcement"
-import { useBoardChallenges } from "@/hooks/use-board-challenges"
 import { useCompetition } from "@/hooks/use-competition"
 import { useEdit } from "@/hooks/use-edit"
 import { enteredFields } from "@/hooks/use-late-failure"
-import { formatList } from "@/i18n/format-list"
-import { useLanguage, useText } from "@/i18n/language"
+import { useText } from "@/i18n/language"
 
 type Props = {
   announcement: Announcement
@@ -55,16 +50,9 @@ export function EditAnnouncement({
       ]),
     item: announcement,
     fields: announcementFields,
-    load,
+    load: () => loadAnnouncement(announcement),
     onSave,
   })
-
-  async function load() {
-    const { announcements } = await getAnnouncements(competition.id)
-    const current = announcements.find((each) => each.id === id)
-    if (!current) throw new RequestError(404, "not_found")
-    return current
-  }
 
   return (
     <>
@@ -106,14 +94,7 @@ type FieldChangeProps = {
 }
 
 function FieldChange({ field, conflict }: FieldChangeProps) {
-  const { language } = useLanguage()
-  const challenges = useBoardChallenges()
   const { before, after } = conflict
-  const namesOf = (ids: string[]) =>
-    formatList(
-      challenges.filter(({ id }) => ids.includes(id)).map(({ name }) => name),
-      language
-    )
   switch (field) {
     case "title":
       return <ValueChange from={before.title} to={after.title} />
@@ -121,9 +102,9 @@ function FieldChange({ field, conflict }: FieldChangeProps) {
       return <ChangedText before={before.text} after={after.text} />
     case "challenges":
       return (
-        <ValueChange
-          from={namesOf(before.challenges)}
-          to={namesOf(after.challenges)}
+        <LinkedChallengesChange
+          from={before.challenges}
+          to={after.challenges}
         />
       )
   }

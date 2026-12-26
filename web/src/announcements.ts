@@ -1,4 +1,4 @@
-import type { Announcement } from "@/api"
+import { type Announcement, getAnnouncements, RequestError } from "@/api"
 
 const maxHeadlineCharacters = 100
 
@@ -9,4 +9,12 @@ export function headlineOf({ title, text }: Announcement) {
   return characters.length > maxHeadlineCharacters
     ? `${characters.slice(0, maxHeadlineCharacters - 1).join("")}…`
     : line
+}
+
+/** Reads one announcement. The server has no request for it, only for the list. */
+export async function loadAnnouncement({ id, competition }: Announcement) {
+  const { announcements } = await getAnnouncements(competition)
+  const current = announcements.find((each) => each.id === id)
+  if (!current) throw new RequestError(404, "not_found")
+  return current
 }

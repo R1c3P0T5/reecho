@@ -501,6 +501,7 @@ export type AnnouncementDetails = {
 /** What the organizers told every team. */
 export type Announcement = AnnouncementDetails & {
   id: string
+  competition: string
   /** Who passed it on. */
   actor: EventActor
   published_at: string
