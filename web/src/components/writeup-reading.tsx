@@ -36,9 +36,9 @@ export function WriteupReading({
     <ChallengeFieldset>
       <Button
         ref={editButton}
-        variant="outline"
+        variant="secondary"
         size="lg"
-        className="border-input max-md:min-h-10"
+        className="max-md:min-h-10"
         onClick={onEdit}
       >
         <PencilIcon data-icon="inline-start" />

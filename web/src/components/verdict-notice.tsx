@@ -30,9 +30,9 @@ export function VerdictNotice({
         <p id={messageId}>{message}</p>
         <PendingButton
           aria-describedby={messageId}
-          variant="outline"
+          variant="secondary"
           size="sm"
-          className="shrink-0 border-input"
+          className="shrink-0 "
           icon={Undo2Icon}
           label={text.undo}
           pendingLabel={text.undoing}

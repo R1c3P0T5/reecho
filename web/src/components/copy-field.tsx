@@ -29,12 +29,7 @@ export function CopyField({ label, value }: Props) {
           onFocus={(event) => event.target.select()}
           className="h-9"
         />
-        <Button
-          variant="outline"
-          className="border-input"
-          size="lg"
-          onClick={copy}
-        >
+        <Button variant="secondary" size="lg" onClick={copy}>
           {outcome === "copied" ? (
             <CheckIcon data-icon="inline-start" />
           ) : (

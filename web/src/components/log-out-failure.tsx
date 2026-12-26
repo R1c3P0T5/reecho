@@ -26,11 +26,7 @@ export function LogOutFailure({ failure, onRetry, onClose }: Props) {
           {describeFailure(failure, text)}
         </DialogDescription>
         <div className="flex justify-end gap-2">
-          <DialogClose
-            render={
-              <Button variant="outline" size="lg" className="border-input" />
-            }
-          >
+          <DialogClose render={<Button variant="secondary" size="lg" />}>
             {text.close}
           </DialogClose>
           <Button size="lg" onClick={onRetry}>

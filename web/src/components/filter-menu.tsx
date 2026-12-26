@@ -41,13 +41,13 @@ export function FilterMenu({
       <DropdownMenuTrigger
         render={
           <Button
-            variant="outline"
+            variant="secondary"
             aria-label={
               value ? text.labelled(label) + visibleText(chosen) : label
             }
             className={cn(
-              "min-w-0 shrink justify-between border-input font-normal max-md:flex-1 max-md:basis-2/5",
-              value && "border-foreground"
+              "min-w-0 shrink justify-between font-normal max-md:flex-1 max-md:basis-2/5",
+              value && "border-foreground bg-secondary-pressed"
             )}
           />
         }

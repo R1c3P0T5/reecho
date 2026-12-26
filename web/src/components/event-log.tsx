@@ -65,8 +65,8 @@ export function EventLog<Event extends { at: string }>({
       {loadOlder && (
         <PendingButton
           ref={showOlder}
-          variant="outline"
-          className="self-start border-input max-md:min-h-10"
+          variant="secondary"
+          className="self-start max-md:min-h-10"
           label={text.showOlderEvents}
           pendingLabel={text.loading}
           pending={pending}

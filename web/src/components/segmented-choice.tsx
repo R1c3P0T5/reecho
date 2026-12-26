@@ -37,7 +37,8 @@ export function SegmentedChoice<Value extends string | number>({
         value={value}
         onValueChange={onChange}
         aria-label={label}
-        className="flex w-max rounded-md border border-input"
+        data-slot="segmented-choice"
+        className="flex w-max gap-px rounded-md border border-transparent bg-secondary p-px max-md:p-0"
       >
         {choices.map((choice) => {
           const count = countOf?.(choice)
@@ -48,7 +49,7 @@ export function SegmentedChoice<Value extends string | number>({
               lang={langOf?.(choice)}
               nativeButton
               render={<button type="button" />}
-              className="h-7 cursor-default whitespace-nowrap border-input px-2.5 font-medium supporting-text outline-none not-first-of-type:border-l first-of-type:rounded-l-[5px] last-of-type:rounded-r-[5px] not-data-checked:hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
+              className="h-7 cursor-default whitespace-nowrap rounded-[4px] px-2.5 font-medium supporting-text outline-none not-data-checked:hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
             >
               {labelOf(choice)}
               {count !== undefined && (

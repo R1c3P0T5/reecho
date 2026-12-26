@@ -59,9 +59,9 @@ export function NameConflictItem({ conflict, challenges, onLinked }: Props) {
         )}
       </div>
       <Button
-        variant="outline"
+        variant="secondary"
         size="lg"
-        className="border-input max-md:min-h-10"
+        className="max-md:min-h-10"
         aria-label={text.linkNamed(visibleText(name))}
         onClick={() => setLinking(true)}
       >

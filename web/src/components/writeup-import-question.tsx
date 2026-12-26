@@ -54,13 +54,12 @@ export function WriteupImportQuestion({
           </AlertDialogDescription>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <AlertDialogCancel size="lg" className="border-input">
+          <AlertDialogCancel size="lg" variant="secondary">
             {text.cancel}
           </AlertDialogCancel>
           <Button
             size="lg"
-            variant="outline"
-            className="border-input"
+            variant="secondary"
             onClick={() => close("replace")}
           >
             {words.replace}

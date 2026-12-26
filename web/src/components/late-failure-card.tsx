@@ -29,9 +29,9 @@ export function LateFailureCard({ change, onShowInput, ...notice }: Props) {
       <p>{about ? text.sentences(reason, about) : reason}</p>
       {input && input(text).length > 0 && (
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
-          className="mt-2 border-input"
+          className="mt-2"
           onClick={({ currentTarget }) => onShowInput(input, currentTarget)}
         >
           {text.showInput}
@@ -43,8 +43,8 @@ export function LateFailureCard({ change, onShowInput, ...notice }: Props) {
           // Opens the form, also when the page is already shown.
           state={{ isWriting: true }}
           className={cn(
-            buttonVariants({ variant: "outline", size: "sm" }),
-            "mt-2 border-input"
+            buttonVariants({ variant: "secondary", size: "sm" }),
+            "mt-2"
           )}
         >
           {page.label(text)}

@@ -10,12 +10,7 @@ export function NewFindingButton({ id, onClick }: Props) {
   const text = useText()
   return (
     <ChallengeFieldset className="ml-auto">
-      <Button
-        id={id}
-        variant="outline"
-        className="border-input"
-        onClick={onClick}
-      >
+      <Button id={id} variant="secondary" onClick={onClick}>
         <PlusIcon data-icon="inline-start" />
         {text.newFinding}
       </Button>

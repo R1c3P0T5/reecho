@@ -74,9 +74,9 @@ export function CurrentWork({ challenge }: { challenge: Challenge }) {
             !isNoting && (
               <div className="flex flex-wrap gap-x-1 pt-1 pl-5">
                 <PendingButton
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
-                  className="mr-1 border-input text-foreground"
+                  className="mr-1 text-foreground"
                   icon={CircleStopIcon}
                   label={text.endWork}
                   pendingLabel={text.endingWork}

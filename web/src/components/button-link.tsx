@@ -11,8 +11,8 @@ export function ButtonLink({ size = "lg", className, ...props }: Props) {
     <Link
       {...props}
       className={cn(
-        buttonVariants({ variant: "outline", size }),
-        "border-input max-md:min-h-10",
+        buttonVariants({ variant: "secondary", size }),
+        "max-md:min-h-10",
         className
       )}
     />

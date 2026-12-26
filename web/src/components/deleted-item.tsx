@@ -53,8 +53,7 @@ export function DeletedItem<Restored>({
           </p>
         </div>
         <PendingButton
-          variant="outline"
-          className="border-input"
+          variant="secondary"
           size="default"
           icon={Undo2Icon}
           label={text.restore}

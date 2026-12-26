@@ -10,7 +10,7 @@ import { useText } from "@/i18n/language"
 
 type Props = {
   teamId: string
-  variant?: "ghost" | "outline"
+  variant?: "ghost" | "secondary"
   onCreated: () => Promise<void>
 }
 
@@ -32,11 +32,7 @@ export function NewCompetition({
 
   return (
     <>
-      <Button
-        variant={variant}
-        className={variant === "outline" ? "border-input" : undefined}
-        onClick={() => setOpen(true)}
-      >
+      <Button variant={variant} onClick={() => setOpen(true)}>
         <PlusIcon data-icon="inline-start" />
         {text.newCompetition}
       </Button>

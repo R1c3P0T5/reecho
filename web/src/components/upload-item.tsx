@@ -79,9 +79,8 @@ export function UploadItem({ upload, isNewVersion, elementToFocus }: Props) {
       {canRetry && (
         <div>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
-            className="border-input"
             aria-label={text.attachments.retryNamed(name)}
             onClick={() => {
               // The button goes away.

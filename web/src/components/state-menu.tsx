@@ -31,8 +31,7 @@ export function StateMenu({ id, challenge, onRequestMove }: Props) {
         id={id}
         render={
           <Button
-            variant="outline"
-            className="border-input"
+            variant="secondary"
             aria-label={text.stateIs(text.states[challenge.state])}
           />
         }

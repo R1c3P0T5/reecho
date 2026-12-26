@@ -47,7 +47,7 @@ export function WhenLoaded<Value>({
       {loaded.state === "failed" && (
         <div className="flex flex-col items-start gap-2">
           <FailureMessage failure={loaded.failure} />
-          <Button variant="outline" className="border-input" onClick={retry}>
+          <Button variant="secondary" onClick={retry}>
             {text.retry}
           </Button>
         </div>

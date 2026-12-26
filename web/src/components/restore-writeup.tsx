@@ -40,8 +40,8 @@ export function RestoreWriteup({
     <div className="flex flex-col items-end gap-2">
       <ChallengeFieldset>
         <PendingButton
-          variant="outline"
-          className="border-input max-md:min-h-10"
+          variant="secondary"
+          className="max-md:min-h-10"
           icon={Undo2Icon}
           label={text.writeup.restore}
           pendingLabel={text.writeup.restoring}

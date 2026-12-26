@@ -85,8 +85,7 @@ export function CompetitionInformationContent({ competition, control }: Props) {
             )}
             <Button
               id={editId}
-              variant="outline"
-              className="border-input"
+              variant="secondary"
               onClick={() => setIsEditing(true)}
             >
               <PencilIcon data-icon="inline-start" />
