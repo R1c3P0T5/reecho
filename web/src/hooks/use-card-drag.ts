@@ -51,11 +51,13 @@ function stateAt({ x, y }: Position) {
 
 /**
  * Drags cards between elements with `data-drop-state`. `onDrop` gets no state when the card goes back.
+ * `onClick` follows a card that was lifted and let go where it was.
  * `onTurn` asks for the neighbouring page of a `[data-turns-at-edge]` area.
  */
 export function useCardDrag(
   onDrop: (challengeId: string, to?: ChallengeState) => void,
-  onTurn: (step: -1 | 1) => void
+  onTurn: (step: -1 | 1) => void,
+  onClick: () => void
 ) {
   const [drag, setDrag] = useState<CardDrag>()
   /** Follows the pointer without rendering. */
@@ -63,6 +65,7 @@ export function useCardDrag(
   const cancelPress = useRef<() => void>(undefined)
   const reportDrop = useStableCallback(onDrop)
   const turn = useStableCallback(onTurn)
+  const reportClick = useStableCallback(onClick)
 
   useEffect(() => () => cancelPress.current?.(), [])
 
@@ -93,6 +96,10 @@ export function useCardDrag(
           )
         },
         onDrop: (position) => finish(id, stateAt(position)),
+        onClick: () => {
+          setDrag(undefined)
+          reportClick()
+        },
         onCancel: () => finish(id),
       })
     }

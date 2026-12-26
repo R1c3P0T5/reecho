@@ -59,7 +59,12 @@ export function BoardColumns({
 }: Props) {
   const text = useText()
   const { competition, board } = useCompetition()
-  const { drag, draggedCard, handle } = useCardDrag(drop, turnColumn)
+  const { drag, draggedCard, handle } = useCardDrag(
+    drop,
+    turnColumn,
+    // The live region would read the last move again.
+    () => setOutcome("")
+  )
   const beforeDrag = useFrozenValue(matching, drag !== undefined)
   // The held card stays as it was picked up, which the drop compares with.
   const held = beforeDrag.find(({ id }) => id === drag?.challengeId)
