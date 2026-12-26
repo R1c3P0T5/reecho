@@ -506,6 +506,14 @@ export type Announcement = AnnouncementDetails & {
   actor: EventActor
   published_at: string
   version: number
+  /** Only a sync changes the text of one that the platform manages, and nobody can delete it. */
+  managed_by: "team" | "platform"
+  /** Its ID on the platform, whose text can hold HTML. Null for the text of a member. */
+  external_id: string | null
+  /** When a sync found that the organizers have deleted it. */
+  withdrawn_at: string | null
+  /** The text on the platform is longer. */
+  truncated: boolean
 }
 
 /** Newest first. */

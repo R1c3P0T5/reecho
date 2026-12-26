@@ -91,6 +91,7 @@ export function AnnouncementForm({
         />
         {challenges.length > 0 && (
           <LinkedChallengesField
+            hint={text.announcements.challengesHint}
             challenges={challenges}
             value={details.challenges}
             onChange={choose}

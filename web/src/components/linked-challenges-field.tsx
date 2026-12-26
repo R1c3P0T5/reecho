@@ -6,6 +6,7 @@ import { useText } from "@/i18n/language"
 import { visibleText } from "@/visible-text"
 
 type Props = {
+  hint: string
   /** The challenges to choose from. */
   challenges: readonly BoardChallenge[]
   /** The IDs of the linked ones. */
@@ -13,7 +14,12 @@ type Props = {
   onChange: (ids: string[]) => void
 }
 
-export function LinkedChallengesField({ challenges, value, onChange }: Props) {
+export function LinkedChallengesField({
+  hint,
+  challenges,
+  value,
+  onChange,
+}: Props) {
   const text = useText().announcements
   const byId = new Map(challenges.map((each) => [each.id, each]))
   const nameOf = (id: string) => byId.get(id)?.name ?? id
@@ -22,7 +28,7 @@ export function LinkedChallengesField({ challenges, value, onChange }: Props) {
     <ChipsField
       name="challenges"
       label={text.challenges}
-      hint={text.challengesHint}
+      hint={hint}
       items={[...byId.keys()]}
       value={value}
       onChange={onChange}
