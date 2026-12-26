@@ -1119,6 +1119,7 @@ export const en = {
       unread: "No unread notifications.",
       mentions: "No mentions.",
     },
+    viewAll: "View all",
     markRead: "Mark as read",
     markAllRead: "Mark all as read",
     markingRead: "Marking as read",
