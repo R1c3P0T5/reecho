@@ -797,6 +797,7 @@ export const en = {
     },
   },
   members: "Members",
+  myPage: "My page",
   memberPage: {
     competitions: "Competitions",
     solved: (count: number) => `${count} solved`,

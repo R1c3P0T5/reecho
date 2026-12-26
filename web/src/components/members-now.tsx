@@ -32,7 +32,13 @@ export function MembersNow({ team, claims, onRetryClaims }: Props) {
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {({ members }) => (
           <WhenLoaded loaded={claims} onRetry={onRetryClaims}>
-            {(all) => <MembersAtWork members={members} claims={all} />}
+            {(all) => (
+              <MembersAtWork
+                handle={team.handle}
+                members={members}
+                claims={all}
+              />
+            )}
           </WhenLoaded>
         )}
       </WhenLoaded>

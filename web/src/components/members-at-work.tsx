@@ -1,17 +1,18 @@
 import type { Team, TeamClaim } from "@/api"
+import { IdleMembers } from "@/components/idle-members"
 import { MemberAtWork } from "@/components/member-at-work"
-import { UntrustedText } from "@/components/untrusted-text"
 import { useNow } from "@/hooks/use-now"
-import { formatList } from "@/i18n/format-list"
-import { useLanguage, useText } from "@/i18n/language"
 import { unexpired } from "@/team-claims"
+import { teamMemberPath } from "@/team-handle"
 
-type Props = { members: Team["members"]; claims: TeamClaim[] }
+type Props = {
+  handle: string
+  members: Team["members"]
+  claims: TeamClaim[]
+}
 
 /** The members with claims, then the names of the others. */
-export function MembersAtWork({ members, claims }: Props) {
-  const text = useText()
-  const { language } = useLanguage()
+export function MembersAtWork({ handle, members, claims }: Props) {
   const active = unexpired(claims, useNow())
   const all = members.map((member) => ({
     member,
@@ -24,21 +25,20 @@ export function MembersAtWork({ members, claims }: Props) {
       {working.length > 0 && (
         <ul className="divide-y border-b">
           {working.map(({ member, claims }) => (
-            <MemberAtWork key={member.id} member={member} claims={claims} />
+            <MemberAtWork
+              key={member.id}
+              member={member}
+              claims={claims}
+              page={teamMemberPath(handle, member.name)}
+            />
           ))}
         </ul>
       )}
       {others.length > 0 && (
-        <p className="wrap-anywhere pt-2 text-muted-foreground">
-          <UntrustedText>
-            {text.notWorking(
-              formatList(
-                others.map(({ member }) => member.name),
-                language
-              )
-            )}
-          </UntrustedText>
-        </p>
+        <IdleMembers
+          handle={handle}
+          members={others.map(({ member }) => member)}
+        />
       )}
     </>
   )
