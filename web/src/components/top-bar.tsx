@@ -35,7 +35,7 @@ export function TopBar({
 }: Props) {
   const text = useText()
   return (
-    <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b bg-background px-2 md:hidden">
+    <header className="sticky top-0 z-20 flex h-12 items-center gap-2 floating-background border-b px-2 md:hidden">
       <Sheet open={menuOpen} onOpenChange={onMenuOpenChange}>
         <SheetTrigger
           render={

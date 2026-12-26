@@ -55,7 +55,7 @@ export function CompletionPopup({
               // A press on the list or its scrollbar leaves the focus in the field.
               onMouseDown={(event) => event.preventDefault()}
               className={cn(
-                "flex flex-col rounded-lg bg-popover p-1 text-popover-foreground shadow-md outline-hidden ring-1 ring-foreground/10",
+                "flex flex-col floating-popover rounded-lg p-1 text-popover-foreground shadow-md outline-hidden ring-1 ring-foreground/10",
                 className
               )}
             >

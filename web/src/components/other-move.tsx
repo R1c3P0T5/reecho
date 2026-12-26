@@ -85,7 +85,7 @@ export function OtherMove({ challengeId, actor, from, onDone }: Props) {
       ref={tag}
       aria-hidden="true"
       data-mover
-      className="supporting-text pointer-events-none invisible fixed z-35 max-md:z-50 max-md:[body:has([data-dragged-card])_&]:z-35 w-max -translate-x-full -translate-y-full rounded-md border border-foreground bg-popover px-1.5 py-0.5 text-foreground leading-4 shadow-sm"
+      className="supporting-text pointer-events-none invisible fixed z-35 max-md:z-50 max-md:[body:has([data-dragged-card])_&]:z-35 w-max -translate-x-full -translate-y-full rounded-md border floating-popover border-foreground px-1.5 py-0.5 text-foreground leading-4 shadow-sm"
     >
       <EventActorLabel actor={actor} />
     </div>,

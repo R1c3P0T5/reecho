@@ -56,7 +56,7 @@ export function MapFrame({ drawing }: { drawing: MapDrawing }) {
               <MapCanvas drawing={drawn} />
             </div>
           </div>
-          <div className="absolute right-2 bottom-2 flex gap-1 rounded-lg border bg-background p-0.5">
+          <div className="absolute right-2 bottom-2 flex gap-1 floating-background rounded-lg border p-0.5">
             <MapZoom {...limits} onZoom={zoom} onFit={fit} />
             <MapControl
               ref={button}
