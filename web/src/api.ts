@@ -3,6 +3,7 @@ import {
   rememberCompetitionsOf,
 } from "@/known-competitions"
 import { adjustClock } from "@/server-clock"
+import type { Specialty } from "@/specialties"
 
 // Exceeds the server's 8-second wait before it answers busy.
 const requestTimeoutMs = 20_000
@@ -52,6 +53,7 @@ export type Member = UserIdentity & {
   role: Role
   /** Null for the creator of the team. */
   invited_by: UserIdentity | null
+  specialties: Specialty[]
 }
 
 export type TeamDetails = { handle: string; name: string }
@@ -98,6 +100,7 @@ export type User = {
   name: string
   is_admin: boolean
   password_change_required: boolean
+  specialties: Specialty[]
   teams: Membership[]
 }
 
@@ -1173,6 +1176,9 @@ export const endOtherSessions = () => request("DELETE", "/me/sessions")
 /** The password is the current one. */
 export const renameUser = (name: string, password: string) =>
   requestJson<User>("PUT", "/me/name", { name, current_password: password })
+
+export const changeSpecialties = (specialties: Specialty[]) =>
+  requestJson<User>("PUT", "/me/specialties", { specialties })
 
 export const changePassword = (current: string, next: string) =>
   request("PUT", "/me/password", {

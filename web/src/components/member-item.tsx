@@ -2,6 +2,7 @@ import type { Member, Membership } from "@/api"
 import { MemberActions } from "@/components/member-actions"
 import { MemberAvatar } from "@/components/member-avatar"
 import { NameLink } from "@/components/name-link"
+import { SpecialtyPills } from "@/components/specialty-pills"
 import { UntrustedText } from "@/components/untrusted-text"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
@@ -39,6 +40,9 @@ export function MemberItem({ member, team, isYou, onChanged }: Props) {
                 {text.invitedBy(member.invited_by.name)}
               </UntrustedText>
             </p>
+          )}
+          {member.specialties.length > 0 && (
+            <SpecialtyPills specialties={member.specialties} className="mt-1" />
           )}
         </div>
       </div>

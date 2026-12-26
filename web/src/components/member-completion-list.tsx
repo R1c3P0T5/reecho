@@ -1,9 +1,11 @@
 import { CompletionOption } from "@/components/completion-option"
 import { CompletionPopup } from "@/components/completion-popup"
 import { MemberAvatar } from "@/components/member-avatar"
+import { SpecialtyIcons } from "@/components/specialty-icons"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { Completion } from "@/hooks/use-completion"
 import { useMemberNames } from "@/hooks/use-member-names"
+import { useMemberSpecialties } from "@/hooks/use-member-specialties"
 import { useText } from "@/i18n/language"
 
 export function MemberCompletionList({
@@ -15,6 +17,7 @@ export function MemberCompletionList({
   const { listId, anchor, found, activeIndex, setActive, choose } = completion
   // Account names are unique.
   const ids = new Map(Array.from(useMemberNames(), ([id, name]) => [name, id]))
+  const specialties = useMemberSpecialties()
   return (
     <CompletionPopup
       listId={listId}
@@ -22,7 +25,7 @@ export function MemberCompletionList({
       open={found.length > 0}
       label={text.members}
       announcement={text.membersFound(found.length)}
-      className="max-h-[min(15rem,var(--available-height))] w-56"
+      className="max-h-[min(15rem,var(--available-height))] w-72 max-w-(--available-width)"
     >
       {found.map((name, index) => (
         <CompletionOption
@@ -34,7 +37,12 @@ export function MemberCompletionList({
           className="wrap-anywhere flex items-center gap-1.5"
         >
           <MemberAvatar userId={ids.get(name) ?? name} name={name} />
-          <UntrustedText>{name}</UntrustedText>
+          <span className="min-w-0">
+            <UntrustedText>{name}</UntrustedText>
+          </span>
+          <SpecialtyIcons
+            specialties={specialties.get(ids.get(name) ?? "") ?? []}
+          />
         </CompletionOption>
       ))}
     </CompletionPopup>

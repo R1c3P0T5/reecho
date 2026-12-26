@@ -29,6 +29,17 @@ It shows what the member and their clients work on now, and for each competition
 Beside it are the writeups that they write, those to be written first.
 The page belongs to one team, and its address changes when the member is renamed.
 
+## Specialties
+
+A user names up to five kinds of challenge that they are good at, on their member page or in **Settings** under **Account**.
+The keys are web, pwn, rev, crypto, forensics, osint, misc, blockchain, hardware, mobile, ai and programming.
+They belong to the account and are the same in every team.
+Only the user changes them: with `PUT /api/v1/me/specialties`, which API tokens may not call.
+
+They show on the member page, in the member list and on the member card.
+The list after `@` shows them as icons, and puts members who have the category of the challenge first.
+An open page of another member shows a change after it is loaded again.
+
 ## Finding map
 
 Drag the finding map with a mouse or one finger to move it, or turn the wheel.
