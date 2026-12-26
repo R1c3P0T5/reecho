@@ -11,11 +11,13 @@ import { useDraft } from "@/hooks/use-draft"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useLateReport } from "@/hooks/use-late-failure"
 import { useMemberNames } from "@/hooks/use-member-names"
+import { useMemberSpecialties } from "@/hooks/use-member-specialties"
 import { MentionableNames } from "@/hooks/use-mention-completion"
 import { MentionedNames } from "@/hooks/use-mentioned-names"
 import { useSubmit } from "@/hooks/use-submit"
 import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
+import { coversCategory } from "@/specialties"
 
 type Props = {
   challenge: Challenge
@@ -61,11 +63,19 @@ export function CommentForm({
   const { id: viewerId } = useViewer()
   // What the preview marks, which the server tells for a sent comment.
   const names = useMemo(() => [...members.values()], [members])
-  // A mention of oneself notifies nobody.
-  const others = useMemo(
-    () => [...members].flatMap(([id, name]) => (id === viewerId ? [] : name)),
-    [members, viewerId]
-  )
+  const specialties = useMemberSpecialties()
+  const { category } = challenge
+  const mentionable = useMemo(() => {
+    // A mention of oneself notifies nobody.
+    const others = [...members].filter(([id]) => id !== viewerId)
+    const suited = others.filter(([id]) =>
+      coversCategory(specialties.get(id) ?? [], category)
+    )
+    return {
+      names: others.map(([, name]) => name),
+      first: new Set(suited.map(([, name]) => name)),
+    }
+  }, [members, viewerId, specialties, category])
 
   return (
     <Form<{ text: string }>
@@ -75,7 +85,7 @@ export function CommentForm({
     >
       <FormFields pending={pending}>
         <MentionedNames value={names}>
-          <MentionableNames value={others}>
+          <MentionableNames value={mentionable}>
             <MarkdownField
               name="text"
               label={text.yourComment}

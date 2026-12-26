@@ -321,6 +321,7 @@ export const zhTW: Text = {
       passwordChangeRefused: "{subject} 變更密碼遭拒：目前的密碼錯誤",
       passwordReset: "在伺服器上重設了 {subject} 的密碼",
       renamed: "{from} 改名為 {to}",
+      specialtiesChanged: "{subject} 變更了擅長領域",
       passwordResetByLink: "{subject} 用連結重設了密碼",
       resetLinkCreated: "已產生 {subject} 的重設密碼連結",
       accountDisabled: "帳號 {subject} 已停用",
@@ -724,6 +725,13 @@ export const zhTW: Text = {
     },
   },
   members: "成員",
+  specialties: {
+    title: "擅長領域",
+    add: "新增擅長領域",
+    edit: "編輯擅長領域",
+    limit: (count) => `最多 ${count} 項。`,
+    full: (count) => `最多 ${count} 項；取消一項後才能選其他項目。`,
+  },
   you: "（你）",
   myPage: "我的頁面",
   memberPage: {

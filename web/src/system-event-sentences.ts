@@ -32,6 +32,7 @@ const meaningOfType: Record<string, Meaning> = {
     sentence: "accountChangeRefused",
     isRefusal: true,
   },
+  specialties_changed: { sentence: "specialtiesChanged" },
   name_changed: { sentence: "renamed" },
   name_change_failed: { sentence: "renameRefused", isRefusal: true },
   team_deleted: { sentence: "teamDeleted" },

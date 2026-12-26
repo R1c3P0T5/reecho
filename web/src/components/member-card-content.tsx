@@ -3,11 +3,13 @@ import { ButtonLink } from "@/components/button-link"
 import { MemberAvatar } from "@/components/member-avatar"
 import { MemberWork } from "@/components/member-work"
 import { NameLink } from "@/components/name-link"
+import { SpecialtyPills } from "@/components/specialty-pills"
 import { PopoverTitle } from "@/components/ui/popover"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useCompetition } from "@/hooks/use-competition"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useMemberRoles } from "@/hooks/use-member-roles"
+import { useMemberSpecialties } from "@/hooks/use-member-specialties"
 import { useText } from "@/i18n/language"
 import { sessionUser } from "@/session-user"
 import { teamMemberPath } from "@/team-handle"
@@ -24,6 +26,7 @@ export function MemberCardContent({ userId, onLeave }: Props) {
   const { competition, board } = useCompetition()
   const name = useMemberNames().get(userId) ?? ""
   const role = useMemberRoles().get(userId)
+  const specialties = useMemberSpecialties().get(userId) ?? []
   // The viewer of a competition is a member of its team.
   const handle =
     sessionUser()?.teams.find((team) => team.id === competition.team)?.handle ??
@@ -49,6 +52,7 @@ export function MemberCardContent({ userId, onLeave }: Props) {
           )}
         </div>
       </div>
+      {specialties.length > 0 && <SpecialtyPills specialties={specialties} />}
       <MemberWork userId={userId} onLeave={onLeave} />
       <dl className="flex justify-between gap-2">
         <dt className="text-muted-foreground">{text.memberCard.solved}</dt>

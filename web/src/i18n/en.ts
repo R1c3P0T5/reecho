@@ -347,6 +347,7 @@ export const en = {
         "Password change by {subject} refused: wrong current password",
       passwordReset: "The password of {subject} was reset on the server",
       renamed: "{from} changed their name to {to}",
+      specialtiesChanged: "{subject} changed their specialties",
       passwordResetByLink: "{subject} reset their password with a link",
       resetLinkCreated: "A password reset link was made for {subject}",
       accountDisabled: "The account {subject} was disabled",
@@ -808,6 +809,13 @@ export const en = {
   memberCard: {
     solved: "Solved in this competition",
     filterBoard: "Filter board",
+  },
+  specialties: {
+    title: "Specialties",
+    add: "Add specialties",
+    edit: "Edit specialties",
+    limit: (count: number) => `At most ${count}.`,
+    full: (count: number) => `At most ${count}. Remove one to choose another.`,
   },
   you: " (you)",
   roles: { captain: "Captain", member: "Member" },

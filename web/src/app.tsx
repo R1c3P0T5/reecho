@@ -143,7 +143,9 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                   />
                   <Route
                     path="teams/:handle/members/:name"
-                    element={<MemberRoute teams={user.teams} />}
+                    element={
+                      <MemberRoute user={user} onAccountChanged={enter} />
+                    }
                   />
                   <Route
                     path="teams/:handle/tokens"
@@ -186,7 +188,9 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                   />
                   <Route
                     path="settings/account"
-                    element={<AccountPage user={user} onRenamed={enter} />}
+                    element={
+                      <AccountPage user={user} onAccountChanged={enter} />
+                    }
                   />
                   <Route
                     path="settings/preferences"
