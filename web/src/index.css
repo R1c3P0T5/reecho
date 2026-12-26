@@ -387,3 +387,28 @@
     border-color: var(--line);
   }
 }
+
+/* Rings and fills are not drawn here. Unlayered, to win over outline-none. */
+@media (forced-colors: active) {
+  /* Fields have a caret, and those with a box an outline of their own. */
+  :focus-visible:not(input, textarea) {
+    outline: 2px solid Highlight;
+  }
+
+  /* An outline outside of these would be clipped. */
+  [class*="ring-inset"]:focus-visible {
+    outline-offset: -2px;
+  }
+
+  [data-slot="tabs-trigger"][data-active],
+  [data-highlighted] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+
+    * {
+      background-color: transparent;
+      color: inherit;
+    }
+  }
+}
