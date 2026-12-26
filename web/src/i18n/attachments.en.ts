@@ -128,8 +128,9 @@ export const attachmentsEn = {
       after: " with CTFd to download what is pending or failed.",
     },
     upload:
-      "A file downloaded on CTFd can be added with Edit, under the same name.",
-    uploadCopy: "A copy of a file can be added with Edit, under the same name.",
+      "A file downloaded from CTFd can be uploaded to this challenge under the same name.",
+    uploadCopy:
+      "A copy of a file can be uploaded to this challenge under the same name.",
     download: "Files over a limit can only be downloaded on CTFd.",
   },
 }

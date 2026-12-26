@@ -103,8 +103,8 @@ export const attachmentsZhTW: typeof attachmentsEn = {
       link: "同步",
       after: "可下載尚未下載或下載失敗的檔案。",
     },
-    upload: "從 CTFd 下載的檔案，可以用相同檔名上傳到這裡。",
-    uploadCopy: "手邊有的檔案，可以用相同檔名上傳到這裡。",
+    upload: "從 CTFd 下載的檔案，可以用相同檔名上傳到這道題目。",
+    uploadCopy: "現有的檔案副本，可以用相同檔名上傳到這道題目。",
     download: "超過上限的檔案只能到 CTFd 下載。",
   },
 }

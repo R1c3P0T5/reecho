@@ -25,7 +25,7 @@ export const zhTW: Text = {
   logOutFailed: "無法登出。",
   frontendUpdated: "Reecho 已更新。",
   reload: "重新整理",
-  reloadRefused: "尚未重新整理，否則未送出的內容或上傳中的檔案會遺失。",
+  reloadRefused: "未重新整理：重新整理會遺失未送出的內容或上傳中的檔案。",
   sessionEnded: "登入已失效，請重新登入。",
   sessionFailed: "無法開啟 Reecho",
   name: "名稱",
