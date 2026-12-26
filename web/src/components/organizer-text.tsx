@@ -2,13 +2,13 @@ import { ChevronDownIcon } from "lucide-react"
 import type { Token } from "marked"
 import { type ReactNode, useId, useMemo, useState } from "react"
 
-import { challengePictureAddress, type FullChallenge } from "@/api"
+import type { Attachment } from "@/api"
 import { CodeBlock } from "@/components/code-block"
 import { MarkdownText } from "@/components/markdown"
 import { Button } from "@/components/ui/button"
 import { useCTFdChallengesAddress } from "@/hooks/use-ctfd-challenges-address"
 import { RelativeTargets } from "@/hooks/use-link-target"
-import { TextPictures } from "@/hooks/use-text-picture"
+import { type TextPicture, TextPictures } from "@/hooks/use-text-picture"
 import { useText } from "@/i18n/language"
 import { readOrganizerText } from "@/read-organizer-text"
 import { someToken } from "@/some-token"
@@ -22,11 +22,14 @@ const hasRelativeLink = (tokens: Token[]) =>
       isRelativeAddress(token.href)
   )
 
-type RelativeLinksProps = { challenge: FullChallenge; children: ReactNode }
+type RelativeLinksProps = {
+  competitionId: string
+  files: Attachment[]
+  children: ReactNode
+}
 
-function RelativeLinks({ challenge, children }: RelativeLinksProps) {
-  const page = useCTFdChallengesAddress(challenge.competition)
-  const files = challenge.attachments
+function RelativeLinks({ competitionId, files, children }: RelativeLinksProps) {
+  const page = useCTFdChallengesAddress(competitionId)
   const targets = useMemo(() => ({ files, page }), [files, page])
   return <RelativeTargets value={targets}>{children}</RelativeTargets>
 }
@@ -81,7 +84,10 @@ function OrganizerSource({ name, source, hidesContent }: OrganizerSourceProps) {
 }
 
 type Props = {
-  challenge: FullChallenge
+  competitionId: string
+  /** The stored files and pictures that the text can lead to. */
+  files: Attachment[]
+  pictures: TextPicture[]
   /** Tells this text from the others on the page. */
   name: string
   children: string
@@ -89,9 +95,11 @@ type Props = {
   headingsBelow: number
 }
 
-/** A description or a hint, which can have HTML in it. */
+/** A text of the organizers, which can have HTML in it. */
 export function OrganizerText({
-  challenge,
+  competitionId,
+  files,
+  pictures,
   name,
   children,
   headingsBelow,
@@ -101,14 +109,6 @@ export function OrganizerText({
     [children]
   )
   const needsTargets = useMemo(() => hasRelativeLink(tokens), [tokens])
-  const pictures = useMemo(
-    () =>
-      challenge.pictures.map((picture) => ({
-        ...picture,
-        src: challengePictureAddress(challenge.id, picture.sha256),
-      })),
-    [challenge.id, challenge.pictures]
-  )
   const text = (
     <MarkdownText
       source={children}
@@ -120,7 +120,9 @@ export function OrganizerText({
     <div className="min-w-0">
       <TextPictures value={pictures}>
         {needsTargets ? (
-          <RelativeLinks challenge={challenge}>{text}</RelativeLinks>
+          <RelativeLinks competitionId={competitionId} files={files}>
+            {text}
+          </RelativeLinks>
         ) : (
           text
         )}

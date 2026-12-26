@@ -3,7 +3,7 @@ import { ChevronDownIcon } from "lucide-react"
 import { useId, useRef, useState } from "react"
 
 import type { FullChallenge } from "@/api"
-import { OrganizerText } from "@/components/organizer-text"
+import { ChallengeText } from "@/components/challenge-text"
 import { Button } from "@/components/ui/button"
 import { useOverflow } from "@/hooks/use-overflow"
 import { useText } from "@/i18n/language"
@@ -32,9 +32,9 @@ export function HintContent({ challenge, name, children }: Props) {
         onFocus={() => overflows && setIsOpen(true)}
         className={cn("min-w-0", !isOpen && "max-h-30 overflow-hidden")}
       >
-        <OrganizerText challenge={challenge} name={name} headingsBelow={3}>
+        <ChallengeText challenge={challenge} name={name} headingsBelow={3}>
           {children}
-        </OrganizerText>
+        </ChallengeText>
       </div>
       {(isOpen || overflows) && (
         <Button

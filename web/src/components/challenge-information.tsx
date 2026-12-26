@@ -12,12 +12,12 @@ import { ChallengeAnnouncements } from "@/components/challenge-announcements"
 import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { ChallengeHeader } from "@/components/challenge-header"
 import { ChallengeHints } from "@/components/challenge-hints"
+import { ChallengeText } from "@/components/challenge-text"
 import { ChallengeVersions } from "@/components/challenge-versions"
 import { Connection } from "@/components/connection"
 import { EditChallenge } from "@/components/edit-challenge"
 import { InPlaceForm } from "@/components/in-place-form"
 import { OrganizerFiles } from "@/components/organizer-files"
-import { OrganizerText } from "@/components/organizer-text"
 import { Button } from "@/components/ui/button"
 import { UnseenUpdate } from "@/components/unseen-update"
 import type { ChallengeControl } from "@/hooks/use-challenge"
@@ -89,13 +89,13 @@ export function ChallengeInformation({ challenge, control }: Props) {
           <h2 id={descriptionId} className="sr-only">
             {text.description}
           </h2>
-          <OrganizerText
+          <ChallengeText
             challenge={challenge}
             name={text.description}
             headingsBelow={2}
           >
             {challenge.description}
-          </OrganizerText>
+          </ChallengeText>
         </section>
       )}
       {form !== "details" && challenge.connection && (
