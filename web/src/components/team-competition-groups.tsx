@@ -56,7 +56,7 @@ export function TeamCompetitionGroups({
       )}
       {running.length > 0 && (
         <CompetitionGroup title={text.phase.running} count={running.length}>
-          <RunningCompetitionList count={running.length}>
+          <RunningCompetitionList>
             {running.map((competition) => (
               <RunningCompetition
                 key={competition.id}
