@@ -1,39 +1,24 @@
 import { NavLink } from "react-router"
 
 import type { BoardChallenge, Claim } from "@/api"
-import { activeClaims, hasExpiredClaim, withShownState } from "@/claims"
 import { SidebarItem } from "@/components/sidebar-item"
 import { SidebarSection } from "@/components/sidebar-section"
 import { stateColor, stateIcons } from "@/components/state-label"
 import { useNow } from "@/hooks/use-now"
 import type { Text } from "@/i18n/en"
 import { useText } from "@/i18n/language"
+import { ownChallenges } from "@/own-challenges"
 import { visibleText } from "@/visible-text"
 
 const maxShown = 8
 
 type Props = { challenges: BoardChallenge[]; userId: string }
 
-/** Unfinished challenges that a member or a client of theirs works on, then those where their claim expired. */
+/** The first of the own challenges. */
 export function OwnChallenges({ challenges, userId }: Props) {
   const text = useText()
   const now = useNow()
-  const unfinished = challenges
-    .filter(({ state }) => state !== "solved" && state !== "closed")
-    .map((challenge) => withShownState(challenge, now))
-  const withClaims = unfinished.map((challenge) => ({
-    challenge,
-    claims: activeClaims(challenge.claims, now).filter(
-      ({ actor }) => actor.user.id === userId
-    ),
-  }))
-  const own = [
-    ...withClaims.filter(({ claims }) => claims.length > 0),
-    ...withClaims.filter(
-      ({ challenge, claims }) =>
-        claims.length === 0 && hasExpiredClaim(challenge, userId, now)
-    ),
-  ].slice(0, maxShown)
+  const own = ownChallenges(challenges, userId, now).slice(0, maxShown)
   if (own.length === 0) return null
 
   return (
