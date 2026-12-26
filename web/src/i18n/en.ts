@@ -1120,6 +1120,8 @@ export const en = {
       mentions: "No mentions.",
     },
     viewAll: "View all",
+    open: "View",
+    others: (count: number) => `${count} more`,
     markRead: "Mark as read",
     markAllRead: "Mark all as read",
     markingRead: "Marking as read",

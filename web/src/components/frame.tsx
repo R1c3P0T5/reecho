@@ -7,6 +7,7 @@ import { CurrentPage } from "@/components/current-page"
 import { FrontendUpdateNotice } from "@/components/frontend-update-notice"
 import { LateFailureNotices } from "@/components/late-failure-notices"
 import { LogOutFailure } from "@/components/log-out-failure"
+import { NewNotificationNotice } from "@/components/new-notification-notice"
 import { NoticePortal, NoticeStack } from "@/components/notice-stack"
 import { Sidebar } from "@/components/sidebar"
 import { SlowNavigation } from "@/components/slow-navigation"
@@ -53,6 +54,7 @@ export function Frame({ user, onLeave, navigation, children }: Props) {
         <main className="min-w-0 flex-1">
           <NoticeStack>
             <CurrentPage>{children}</CurrentPage>
+            <NewNotificationNotice />
             <LateFailureNotices />
             <NoticePortal>
               <SlowNavigation />
