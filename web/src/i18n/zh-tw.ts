@@ -18,6 +18,7 @@ import { writeupZhTW } from "@/i18n/writeup.zh-tw"
 export const zhTW: Text = {
   loading: "載入中",
   retry: "重試",
+  skipToContent: "跳至主要內容",
   logIn: "登入",
   loggingIn: "登入中",
   logInTo: (host) => `登入 ${host}`,
