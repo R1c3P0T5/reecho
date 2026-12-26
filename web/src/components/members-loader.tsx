@@ -6,7 +6,7 @@ import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
 import { MemberNames } from "@/hooks/use-member-names"
 import { MemberRoles } from "@/hooks/use-member-roles"
-import { MemberSpecialties } from "@/hooks/use-member-specialties"
+import { MembersById } from "@/hooks/use-members-by-id"
 import { useTeamEvents } from "@/hooks/use-team-events"
 
 const memberEvents = ["member_changed"] as const
@@ -35,14 +35,14 @@ function WithMembers({ team, children }: { team: Team; children: ReactNode }) {
     () => new Map(team.members.map(({ id, role }) => [id, role])),
     [team]
   )
-  const specialties = useMemo(
-    () => new Map(team.members.map((each) => [each.id, each.specialties])),
+  const members = useMemo(
+    () => new Map(team.members.map((member) => [member.id, member])),
     [team]
   )
   return (
     <MemberNames value={names}>
       <MemberRoles value={roles}>
-        <MemberSpecialties value={specialties}>{children}</MemberSpecialties>
+        <MembersById value={members}>{children}</MembersById>
       </MemberRoles>
     </MemberNames>
   )

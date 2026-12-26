@@ -9,7 +9,7 @@ import { UntrustedText } from "@/components/untrusted-text"
 import { useCompetition } from "@/hooks/use-competition"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useMemberRoles } from "@/hooks/use-member-roles"
-import { useMemberSpecialties } from "@/hooks/use-member-specialties"
+import { useMembersById } from "@/hooks/use-members-by-id"
 import { useText } from "@/i18n/language"
 import { sessionUser } from "@/session-user"
 import { teamMemberPath } from "@/team-handle"
@@ -26,7 +26,7 @@ export function MemberCardContent({ userId, onLeave }: Props) {
   const { competition, board } = useCompetition()
   const name = useMemberNames().get(userId) ?? ""
   const role = useMemberRoles().get(userId)
-  const specialties = useMemberSpecialties().get(userId) ?? []
+  const specialties = useMembersById().get(userId)?.specialties ?? []
   // The viewer of a competition is a member of its team.
   const handle =
     sessionUser()?.teams.find((team) => team.id === competition.team)?.handle ??

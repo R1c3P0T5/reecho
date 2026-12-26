@@ -5,7 +5,7 @@ import { SpecialtyIcons } from "@/components/specialty-icons"
 import { UntrustedText } from "@/components/untrusted-text"
 import type { Completion } from "@/hooks/use-completion"
 import { useMemberNames } from "@/hooks/use-member-names"
-import { useMemberSpecialties } from "@/hooks/use-member-specialties"
+import { useMembersById } from "@/hooks/use-members-by-id"
 import { useText } from "@/i18n/language"
 
 export function MemberCompletionList({
@@ -17,7 +17,7 @@ export function MemberCompletionList({
   const { listId, anchor, found, activeIndex, setActive, choose } = completion
   // Account names are unique.
   const ids = new Map(Array.from(useMemberNames(), ([id, name]) => [name, id]))
-  const specialties = useMemberSpecialties()
+  const membersById = useMembersById()
   return (
     <CompletionPopup
       listId={listId}
@@ -41,7 +41,9 @@ export function MemberCompletionList({
             <UntrustedText>{name}</UntrustedText>
           </span>
           <SpecialtyIcons
-            specialties={specialties.get(ids.get(name) ?? "") ?? []}
+            specialties={
+              membersById.get(ids.get(name) ?? "")?.specialties ?? []
+            }
           />
         </CompletionOption>
       ))}
