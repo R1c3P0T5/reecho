@@ -1,4 +1,5 @@
 import type { ChallengeState, Claim } from "@/api"
+import type { ClaimLook } from "@/claim-look"
 
 /** A claim as a block in the time rows. */
 export type TimedClaim = {
@@ -7,8 +8,9 @@ export type TimedClaim = {
   /** When it ended or will run out. */
   end: number
   isRunning: boolean
-  /** The state of the challenge, which colors work that runs. */
+  /** The state of the challenge. */
   state: ChallengeState
+  look: ClaimLook
   title: string
   /** The client that works, where the row is that of its owner. */
   clientName?: string

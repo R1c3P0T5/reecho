@@ -3,6 +3,7 @@ import type {
   ChallengeClaim,
   MemberHistory,
 } from "@/claim-history"
+import { stateLook } from "@/claim-look"
 import { MemberRows } from "@/components/member-rows"
 import { IdleTime, MemberStatus } from "@/components/member-status"
 import { cardHandleId } from "@/hooks/use-card-focus"
@@ -35,6 +36,7 @@ export function MemberHistoryRows({
       ...times,
       claim,
       state: challenge.state,
+      look: stateLook(challenge.state, times.isRunning),
       title: challenge.name,
       details: [
         claim.note,

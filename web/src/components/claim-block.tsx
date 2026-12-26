@@ -3,7 +3,6 @@ import { SquareTerminalIcon } from "lucide-react"
 
 import { claimPopover } from "@/components/claim-popover"
 import { claimTooltip } from "@/components/claim-tooltip"
-import { StateIcon, stateColor } from "@/components/state-label"
 import { TimeLeft } from "@/components/time-left"
 import { PopoverTrigger } from "@/components/ui/popover"
 import { TooltipTrigger } from "@/components/ui/tooltip"
@@ -32,7 +31,7 @@ type Props = {
   isTabStop: boolean
 }
 
-/** Past work is grey. Work that runs has the color of the state, weaker from now on. Shows its details on a press. */
+/** The work of a claim, weaker from now on while it runs. Shows its details on a press. */
 export function ClaimBlock({
   timed,
   actorName,
@@ -46,7 +45,8 @@ export function ClaimBlock({
   isTabStop,
 }: Props) {
   const { x, present, until, width: rowWidth } = useTimeScale()
-  const { claim, end, isRunning, state, title, clientName, elementId } = timed
+  const { claim, end, isRunning, look, title, clientName, elementId } = timed
+  const { icon } = look
   const describe = useDescribeClaim()
   const text = useText()
   const isTitledInside = !isTitledOutside && width >= leastTitledWidth
@@ -71,32 +71,39 @@ export function ClaimBlock({
           className={cn(
             "absolute inset-y-0 flex items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-sm outline-foreground forced-colors:border group-hover/block:outline-2 group-focus-visible/block:outline-2 group-focus-visible/block:outline-ring",
             width >= leastIconWidth && "px-1.5",
-            isRunning ? "bg-background font-medium" : "bg-secondary",
+            "bg-background",
+            isRunning && "font-medium",
             // It goes on longer than the block shows.
             (end > until || isCut) && "rounded-r-none"
           )}
           style={{ left: left - targetLeft, width }}
         >
-          {isRunning && (
-            <span
-              className={cn(
-                "absolute inset-0 rounded-[inherit]",
-                stateColor[state],
-                clientName && "border border-current"
-              )}
-            >
-              <span
-                className="absolute inset-y-0 left-0 bg-current/30"
-                style={{ width: elapsedWidth }}
-              />
-              <span
-                className="absolute inset-y-0 right-0 bg-current/14"
-                style={{ left: elapsedWidth }}
-              />
-            </span>
-          )}
-          {isRunning && width >= leastIconWidth && (
-            <StateIcon state={state} className="relative" />
+          <span
+            className={cn(
+              "absolute inset-0 rounded-[inherit]",
+              look.color,
+              !isRunning && look.ended,
+              isRunning && clientName && "border border-current"
+            )}
+          >
+            {isRunning && (
+              <>
+                <span
+                  className={cn("absolute inset-y-0 left-0", look.elapsed)}
+                  style={{ width: elapsedWidth }}
+                />
+                <span
+                  className={cn("absolute inset-y-0 right-0", look.rest)}
+                  style={{ left: elapsedWidth }}
+                />
+              </>
+            )}
+          </span>
+          {icon && width >= leastIconWidth && (
+            <icon.Icon
+              className={cn("relative size-3.5 shrink-0", icon.className)}
+              aria-hidden="true"
+            />
           )}
           {isTitledInside && (
             <span className="relative truncate">
