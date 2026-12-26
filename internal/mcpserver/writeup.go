@@ -36,7 +36,8 @@ type updateWriteupInput struct {
 type writeupVersion struct {
 	Version int64 `json:"version"`
 	authorship
-	At time.Time `json:"at"`
+	At         time.Time `json:"at"`
+	IsComplete bool      `json:"is_complete"`
 }
 
 // writeupPage has version 0 and no author before the first write.
@@ -44,8 +45,9 @@ type writeupPage struct {
 	Challenge string `json:"challenge"`
 	Version   int64  `json:"version"`
 	*authorship
-	At   *time.Time     `json:"at,omitempty"`
-	Text *untrustedText `json:"text,omitempty"`
+	At         *time.Time     `json:"at,omitempty"`
+	IsComplete bool           `json:"is_complete"`
+	Text       *untrustedText `json:"text,omitempty"`
 }
 
 // writtenWriteup does not repeat what the caller has just sent.
@@ -58,6 +60,7 @@ func (t tools) addWriteups(server *mcp.Server) {
 		Name: "get_writeup",
 		Description: "Read the writeup of a challenge, which tells how the team solved it, and its version. " +
 			"A version of 0 means that there is none yet. " +
+			"is_complete means that a member has marked it as complete: your change takes the mark off. " +
 			"A long text is cut: full_text_hint says how to read on.",
 		Annotations: reads,
 	}, t.getWriteup)
@@ -93,7 +96,7 @@ func (t tools) updateWriteup(
 
 func newWriteupPage(actor service.Actor, challengeID string, w model.Writeup, position int) writeupPage {
 	page := writeupPage{
-		Challenge: challengeID, Version: w.Version, At: w.At,
+		Challenge: challengeID, Version: w.Version, At: w.At, IsComplete: w.Completed != nil,
 		Text: textFrom(w.Text, position, maxPageBytes, readWriteupHint),
 	}
 	if w.Actor != nil {
