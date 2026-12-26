@@ -23,18 +23,16 @@ export function MainNavigation({ teams, competitions, onNewTeam }: Props) {
     >
       {/* The bottom group stays in place while these lists scroll. */}
       <div className="flex min-h-28 flex-col gap-4 overflow-y-auto overflow-x-hidden">
-        <div className="flex flex-col gap-2">
-          <ul>
-            <li>
-              <SidebarItem
-                icon={<HouseIcon />}
-                label={text.home}
-                render={<NavLink to="/" end />}
-              />
-            </li>
-          </ul>
-          <SidebarCompetitions competitions={competitions} teams={teams} />
-        </div>
+        <ul>
+          <li>
+            <SidebarItem
+              icon={<HouseIcon />}
+              label={text.home}
+              render={<NavLink to="/" end />}
+            />
+          </li>
+        </ul>
+        <SidebarCompetitions competitions={competitions} teams={teams} />
         <SidebarSection title={text.teams}>
           {teams.map((team) => (
             <li key={team.id}>
