@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react"
 import { matchPath, useLocation } from "react-router"
 
+import { announcedEvents } from "@/announced-events"
 import { getNotifications } from "@/api"
 import { useStableCallback } from "@/hooks/use-stable-callback"
 import { onAnyTeamEvent } from "@/team-events"
 import type { TeamEvent } from "@/team-streams"
-
-/** A notification of these is a mention of the user or a verdict on a finding of theirs. */
-const announced: readonly TeamEvent["type"][] = ["commented", "finding_judged"]
 
 const none: ReadonlySet<number> = new Set()
 
@@ -40,7 +38,7 @@ export function useArrivedNotifications() {
     document.addEventListener("visibilitychange", skipUpToNewest)
     const unsubscribe = onAnyTeamEvent(
       async ({ type, challenge, notification }) => {
-        if (!notification || !announced.includes(type)) return
+        if (!notification || !announcedEvents.includes(type)) return
         if (document.visibilityState !== "visible" || isOnPage(challenge))
           return
         if (notification <= (await skippedUpTo)) return
