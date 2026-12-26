@@ -58,6 +58,8 @@ export const en = {
     ...announcementsEn.errors,
     ...writeupEn.errors,
     ...attachmentsEn.errors,
+    session_not_kept:
+      "The browser did not keep the login session. Open Reecho over HTTPS and log in there.",
     wrong_credentials: "Wrong name or password.",
     wrong_password: "The current password is wrong.",
     invalid_password: `The password is too short or too long. Use at least ${minPasswordLength} characters and at most 1024 bytes.`,

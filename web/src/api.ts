@@ -1140,8 +1140,25 @@ export const getSystemStatus = () =>
 
 export const getMe = () => requestJson<User>("GET", "/me")
 
-export const logIn = (name: string, password: string) =>
-  requestJson<User>("POST", "/session", { name, password })
+/**
+ * Fails when the browser has dropped the session cookie of the answer before,
+ * as it does over plain HTTP with a Secure cookie.
+ */
+async function withKeptSession(user: User) {
+  try {
+    await getMe()
+  } catch (error) {
+    if ((error as RequestError).status === 401) {
+      throw new RequestError(401, "session_not_kept")
+    }
+  }
+  return user
+}
+
+export const logIn = async (name: string, password: string) =>
+  withKeptSession(
+    await requestJson<User>("POST", "/session", { name, password })
+  )
 
 export const logOut = () => request("DELETE", "/session")
 
@@ -1641,11 +1658,18 @@ export const lookUpInvite = (token: string) =>
 export const joinTeam = (token: string) =>
   requestJson<User>("POST", "/invites/accept", { token })
 
-export const joinWithNewAccount = (
+export const joinWithNewAccount = async (
   token: string,
   name: string,
   password: string
-) => requestJson<User>("POST", "/invites/accept", { token, name, password })
+) =>
+  withKeptSession(
+    await requestJson<User>("POST", "/invites/accept", {
+      token,
+      name,
+      password,
+    })
+  )
 
 export type UserSummary = {
   id: string

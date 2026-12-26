@@ -53,6 +53,7 @@ export const zhTW: Text = {
     ...announcementsZhTW.errors,
     ...writeupZhTW.errors,
     ...attachmentsZhTW.errors,
+    session_not_kept: "瀏覽器未保留登入狀態。請改用 HTTPS 開啟 Reecho 再登入。",
     wrong_credentials: "名稱或密碼錯誤。",
     wrong_password: "目前的密碼錯誤。",
     invalid_password: `密碼太短或太長，請使用至少 ${minPasswordLength} 個字元、最多 1024 位元組。`,
