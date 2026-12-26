@@ -304,6 +304,12 @@
   }
 
   @media (width < 48rem) {
+    /* Keeps what takes the focus below the top bar. Padding of the page for
+       that would scroll it whenever the bar itself takes the focus. */
+    main :where(a, button, input, textarea, summary, [tabindex]) {
+      scroll-margin-top: calc(--spacing(12) + env(safe-area-inset-top));
+    }
+
     button,
     [data-slot="input"],
     [role^="menuitem"] {
