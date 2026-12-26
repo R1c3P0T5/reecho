@@ -69,6 +69,12 @@ type changeNameInput struct {
 	}
 }
 
+type changeSpecialtiesInput struct {
+	Body struct {
+		Specialties []model.Specialty `json:"specialties" nullable:"false" doc:"At most 5 keys, each once"`
+	}
+}
+
 func registerV1(stopping context.Context, router chi.Router, s *service.Service, insecureCookie bool) {
 	config := huma.DefaultConfig("reecho", "1")
 	config.Servers = []*huma.Server{{URL: "/api/v1"}}
@@ -127,6 +133,14 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 		MaxBodyBytes: maxCredentialsBytes,
 		Errors:       append([]int{http.StatusConflict}, credentialsErrors...),
 	}, handlers.changeName)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "change-specialties",
+		Method:      http.MethodPut,
+		Path:        "/me/specialties",
+		Summary:     "Set what the logged-in user is good at",
+		Errors:      []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusUnprocessableEntity},
+	}, handlers.changeSpecialties)
 
 	handlers.registerSessions(api)
 	handlers.registerTeams(api)
@@ -202,6 +216,14 @@ func (v v1) changePassword(ctx context.Context, input *changePasswordInput) (*st
 
 func (v v1) changeName(ctx context.Context, input *changeNameInput) (*accountOutput, error) {
 	account, err := v.service.ChangeName(ctx, actorFrom(ctx), input.Body.Name, input.Body.CurrentPassword)
+	if err != nil {
+		return nil, err
+	}
+	return &accountOutput{Body: account}, nil
+}
+
+func (v v1) changeSpecialties(ctx context.Context, input *changeSpecialtiesInput) (*accountOutput, error) {
+	account, err := v.service.ChangeSpecialties(ctx, actorFrom(ctx), input.Body.Specialties)
 	if err != nil {
 		return nil, err
 	}
