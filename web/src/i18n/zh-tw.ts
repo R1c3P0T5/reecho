@@ -724,6 +724,11 @@ export const zhTW: Text = {
   },
   members: "成員",
   you: "（你）",
+  memberPage: {
+    competitions: "比賽",
+    solved: (count) => `解出 ${count} 題`,
+    solvedByCategory: "各分類解題數",
+  },
   memberCard: {
     solved: "本場解題數",
     filterBoard: "篩選看板",

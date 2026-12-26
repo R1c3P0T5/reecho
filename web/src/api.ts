@@ -1208,6 +1208,36 @@ export async function getCompetitions(teamId: string) {
 export const getTeamClaims = (teamId: string) =>
   requestJson<TeamClaim[]>("GET", `/teams/${teamId}/claims`)
 
+export type MemberSolve = {
+  id: string
+  name: string
+  category: string
+  points: number | null
+}
+
+export type WriteupProgressState = "not_written" | "in_progress" | "complete"
+
+export type MemberWriteup = {
+  challenge: string
+  /** Of the challenge. */
+  name: string
+  state: WriteupProgressState
+}
+
+export type MemberCompetition = {
+  id: string
+  name: string
+  solved: MemberSolve[]
+  writeups: MemberWriteup[]
+}
+
+/** `member` is the part of the path after the teams: `team/members/user`. */
+export const getMemberHistory = (member: string) =>
+  requestJson<{ competitions: MemberCompetition[] }>(
+    "GET",
+    `/teams/${member}/history`
+  )
+
 export const getCompetition = (id: string) =>
   requestJson<FullCompetition>("GET", `/competitions/${id}`)
 

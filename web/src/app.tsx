@@ -19,6 +19,7 @@ import { LeaveQuestion } from "@/components/leave-question"
 import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
 import { MainPages } from "@/components/main-pages"
+import { MemberRoute } from "@/components/member-route"
 import { NotificationsPage } from "@/components/notifications-page"
 import { PageNotFound } from "@/components/page-not-found"
 import { PreferencesPage } from "@/components/preferences-page"
@@ -139,6 +140,10 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                         )}
                       </TeamRoute>
                     }
+                  />
+                  <Route
+                    path="teams/:handle/members/:name"
+                    element={<MemberRoute teams={user.teams} />}
                   />
                   <Route
                     path="teams/:handle/tokens"
