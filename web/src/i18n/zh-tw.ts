@@ -1043,6 +1043,8 @@ export const zhTW: Text = {
       mentions: "沒有提及我的通知。",
     },
     viewAll: "查看全部",
+    open: "前往",
+    others: (count) => `另有 ${count} 則`,
     markRead: "標為已讀",
     markAllRead: "全部標為已讀",
     markingRead: "標記中",
