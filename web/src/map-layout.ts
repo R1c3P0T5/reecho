@@ -34,15 +34,16 @@ type Vertex = {
 
 type Edge = { from: Vertex; to: Vertex; links: Link[] }
 
-const nodeGap = 8
 const passHeight = 2
-/** Unrelated lines closer than this would read as one. */
-const rowGap = 4
-/** The room for the arrowhead and its stem, and before the first lane. */
-const minChannel = 24
-const laneStart = 8
-const laneWidth = 6
-const laneEnd = 14
+/** Between unrelated lines, across and down: dots stay apart at the smallest readable scale. */
+const laneWidth = 16
+const rowGap = 12
+/** Leaves room for a line between two that pass a column. */
+const nodeGap = 2 * rowGap
+/** From a node to the first lane, and from the last lane to the next node with its arrowhead. */
+const laneStart = 16
+const laneEnd = 24
+const minChannel = 48
 
 const middle = ({ y, height }: Vertex) => y + Math.round(height / 2)
 
@@ -303,7 +304,8 @@ function assignLanes(trunks: Trunk[], first: number, direction: 1 | -1) {
   const bent = trunks.filter((trunk) => lowest(trunk) !== highest(trunk))
   for (const trunk of bent.sort((a, b) => order(a) - order(b))) {
     const meets = (other: Trunk) =>
-      lowest(other) - 6 <= highest(trunk) && lowest(trunk) - 6 <= highest(other)
+      lowest(other) - rowGap < highest(trunk) &&
+      lowest(trunk) - rowGap < highest(other)
     const lane = lanes.findLastIndex((taken) => taken.some(meets)) + 1
     lanes[lane] ??= []
     lanes[lane].push(trunk)
