@@ -44,4 +44,5 @@ A maintainer has to approve its run for a pull request from a fork.
 - Target `main`, and write `Closes #123` in the description.
 - Say what changes and how you checked it.
 - Keep to one topic, and mark a draft as ready when the checks pass.
+- A change to a document changes its `.tw.md` version in the same pull request.
 - Leave the version and the changelog alone: they come from the commit messages.

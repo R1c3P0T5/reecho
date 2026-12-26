@@ -44,4 +44,5 @@ CI 執行相同的檢查、啟用 race detector 的測試、`govulncheck`，以�
 - 目標分支為 `main`，並在描述中寫上 `Closes #123`。
 - 說明變更了什麼，以及如何檢查。
 - 一個 pull request 只處理一個主題，檢查通過後再將 draft 標示為可審查。
+- 修改文件時，在同一個 pull request 中一併修改它的 `.tw.md` 版本。
 - 不要改動版本號與 changelog：它們由 commit 訊息產生。
