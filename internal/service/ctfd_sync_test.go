@@ -55,6 +55,8 @@ func (s syncedTeam) sync(t *testing.T) model.PlatformSync {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The removals read the clock, which a test may replace after the sync.
+	s.removals.Wait()
 	return synced
 }
 
