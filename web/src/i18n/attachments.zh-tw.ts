@@ -44,7 +44,7 @@ export const attachmentsZhTW: typeof attachmentsEn = {
   folder: "無法上傳資料夾，請先打包成一個檔案。",
   notUploaded: (count) => `${count} 個檔案沒有上傳成功`,
   leave: {
-    title: "檔案還在上傳，要離開嗎？",
+    title: "檔案上傳中，離開此頁？",
     consequence: "上傳會繼續，失敗時會通知你。關閉或重新整理分頁則會中斷上傳。",
     stay: "留在此頁",
     leave: "離開",
