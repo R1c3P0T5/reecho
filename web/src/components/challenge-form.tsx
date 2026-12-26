@@ -134,16 +134,12 @@ export function ChallengeForm({
               defaultValue={details.points ?? ""}
               inputMode="numeric"
               autoComplete="off"
-              className="h-9 tabular-nums"
+              className="tabular-nums"
             />
           </FormField>
         </div>
         <FormField name="author" label={text.author}>
-          <Input
-            defaultValue={details.author}
-            autoComplete="off"
-            className="h-9"
-          />
+          <Input defaultValue={details.author} autoComplete="off" />
         </FormField>
         <FormField
           name="connection"
@@ -155,7 +151,6 @@ export function ChallengeForm({
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            className="h-9"
           />
         </FormField>
         <MarkdownField

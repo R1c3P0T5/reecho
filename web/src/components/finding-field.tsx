@@ -46,7 +46,7 @@ export function FindingField({
         <ComboboxInput
           showClear={missing === undefined}
           aria-required={missing !== undefined}
-          className="h-9 max-md:h-10"
+          className="max-md:h-10"
         />
         <ComboboxContent>
           <ComboboxEmpty>{text.noSuchFinding}</ComboboxEmpty>

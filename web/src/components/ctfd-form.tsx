@@ -111,7 +111,6 @@ export function CTFdForm({ source, onSubmit, onCancel }: Props) {
             autoCapitalize="none"
             spellCheck={false}
             aria-required
-            className="h-9"
           />
         </FormField>
         <RadioField<CTFdCredentialKind>
@@ -145,7 +144,7 @@ export function CTFdForm({ source, onSubmit, onCancel }: Props) {
             inputMode="numeric"
             autoComplete="off"
             aria-required
-            className="h-9 w-24 tabular-nums"
+            className="w-24 tabular-nums"
           />
         </FormField>
       </FormFields>

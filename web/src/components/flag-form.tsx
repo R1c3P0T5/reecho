@@ -64,7 +64,7 @@ export function FlagForm({ challenge, format, onSubmit }: Props) {
             autoCorrect="off"
             spellCheck={false}
             aria-required
-            className="h-9 font-mono"
+            className="font-mono"
           />
           {format && <FlagFormatNote format={format} />}
         </FormField>

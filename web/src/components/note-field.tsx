@@ -50,7 +50,9 @@ export function NoteField({
         {...completion.props}
         aria-required={missing !== undefined}
         // Without field-sizing, rows sets the height.
-        render={<Textarea rows={1} className="min-h-9 py-[7px]" />}
+        render={
+          <Textarea rows={1} className="min-h-8 py-[5px] max-md:min-h-10" />
+        }
       />
       <ReferenceCompletionList completion={references} />
     </FormField>

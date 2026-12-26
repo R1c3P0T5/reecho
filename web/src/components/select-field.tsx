@@ -35,7 +35,7 @@ export function SelectField<Value extends string | null>({
         value={value}
         onValueChange={(chosen) => onChange(chosen as Value)}
       >
-        <SelectTrigger className="w-full data-placeholder:text-foreground data-[size=default]:h-9 max-md:data-[size=default]:h-10">
+        <SelectTrigger className="w-full data-placeholder:text-foreground max-md:data-[size=default]:h-10">
           <SelectValue className="min-w-0" />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>

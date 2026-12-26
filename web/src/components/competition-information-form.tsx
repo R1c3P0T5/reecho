@@ -144,7 +144,7 @@ export function CompetitionInformationForm({
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="h-9 font-mono"
+                className="font-mono"
               />
             </FormField>
           </div>
@@ -235,7 +235,7 @@ function FieldSection({ title, children }: FieldSectionProps) {
 }
 
 const NumberInput = (props: ComponentProps<typeof Input>) => (
-  <Input autoComplete="off" className="h-9 tabular-nums" {...props} />
+  <Input autoComplete="off" className="tabular-nums" {...props} />
 )
 
 const AddressInput = (props: ComponentProps<typeof Input>) => (
@@ -245,7 +245,6 @@ const AddressInput = (props: ComponentProps<typeof Input>) => (
     autoComplete="off"
     autoCapitalize="none"
     spellCheck={false}
-    className="h-9"
     {...props}
   />
 )

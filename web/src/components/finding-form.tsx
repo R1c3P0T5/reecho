@@ -62,7 +62,6 @@ export function FindingForm({
             onChange={({ target }) => onChange({ title: target.value })}
             autoComplete="off"
             aria-required
-            className="h-9"
           />
         </FormField>
         <MarkdownField

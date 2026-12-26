@@ -27,9 +27,8 @@ export function CopyField({ label, value }: Props) {
           readOnly
           autoFocus
           onFocus={(event) => event.target.select()}
-          className="h-9"
         />
-        <Button variant="secondary" size="lg" onClick={copy}>
+        <Button variant="secondary" onClick={copy}>
           {outcome === "copied" ? (
             <CheckIcon data-icon="inline-start" />
           ) : (
