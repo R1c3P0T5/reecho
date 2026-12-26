@@ -8,7 +8,7 @@ type Props = {
   isFaint: (link: Link) => boolean
 }
 
-const arrowPath = ({ x, y }: Arrow) => `M${x} ${y}l-7 -4v8z`
+const arrowPath = ({ x, y }: Arrow) => `M${x} ${y}l-4 -7h8z`
 const dotPath = ({ x, y }: Dot) =>
   `M${x - 2.5} ${y}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0`
 
@@ -38,8 +38,8 @@ export function MapWires({ layout, isLit, isFaint }: Props) {
           <g
             key={String(lit)}
             className={lit ? "text-foreground" : "text-line"}
-            // Heights are whole pixels, where a horizontal line blurs over two.
-            transform="translate(0 0.5)"
+            // Places across are whole pixels, where a line down blurs over two.
+            transform="translate(0.5 0)"
           >
             <g fill="none" stroke="currentColor" strokeWidth={lit ? 2 : 1}>
               <path d={pathsOf(false)} />
