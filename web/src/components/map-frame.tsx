@@ -1,55 +1,77 @@
-import type { RefObject } from "react"
+import { cn } from "cn"
+import { MaximizeIcon, MinimizeIcon } from "lucide-react"
+import { useRef } from "react"
 
 import { MapCanvas } from "@/components/map-canvas"
-import { useDragScroll } from "@/hooks/use-drag-scroll"
-import { useOverflow } from "@/hooks/use-overflow"
-import { usePinchSteps } from "@/hooks/use-pinch-steps"
+import { MapControl } from "@/components/map-control"
+import { MapZoom } from "@/components/map-zoom"
+import { useFullScreen } from "@/hooks/use-full-screen"
+import { useMapView } from "@/hooks/use-map-view"
 import { usePointing } from "@/hooks/use-pointing"
 import { useSteadyLayout } from "@/hooks/use-steady-layout"
 import { useText } from "@/i18n/language"
 import type { MapDrawing } from "@/map-drawing"
-import type { Position } from "@/pointer-drag"
 
-type Props = {
-  drawing: MapDrawing
-  /** The element that scrolls. */
-  ref: RefObject<HTMLDivElement | null>
-  /** A pinch on the map asks to show more of each node, or with -1 less. */
-  onPinch: (by: 1 | -1, at: Position) => void
-}
-
-/** Scrolls the drawing, which stays still under the pointer. */
-export function MapFrame({ drawing, ref: frame, onPinch }: Props) {
+/** The canvas that the drawing moves on, which can cover the screen. */
+export function MapFrame({ drawing }: { drawing: MapDrawing }) {
   const text = useText().findingMap
   const { isPointing, pointing } = usePointing()
   const { drawn, isHeld } = useSteadyLayout(drawing, isPointing)
-  const isTooWide = useOverflow(frame, "width")
-  const isTooHigh = useOverflow(frame, "height")
-  const scrolls = isTooWide || isTooHigh
-  const dragScroll = useDragScroll()
-  usePinchSteps(frame, onPinch)
+  const { area, limits, zoom, fit } = useMapView(drawn.layout)
+  const placeholder = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  const { isFull, height, toggle } = useFullScreen(placeholder, button)
 
   return (
-    <>
+    <div ref={placeholder} style={{ minHeight: height }}>
       <div
-        ref={frame}
-        {...(scrolls && dragScroll)}
-        {...pointing}
-        data-scrolls={scrolls || undefined}
-        {...(scrolls && {
-          role: "group",
-          "aria-label": text.name,
-          // The keyboard scrolls it.
-          tabIndex: 0,
-        })}
-        className="max-h-[36rem] touch-pan-x touch-pan-y overflow-auto rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring data-scrolls:cursor-grab data-scrolls:select-none data-scrolls:active:cursor-grabbing"
+        className={cn(
+          "flex flex-col gap-2",
+          isFull &&
+            "fixed top-0 left-0 z-45 h-dvh w-full bg-background pt-[max(--spacing(2),env(safe-area-inset-top))] pr-[max(--spacing(2),env(safe-area-inset-right))] pb-[max(--spacing(2),env(safe-area-inset-bottom))] pl-[max(--spacing(2),env(safe-area-inset-left))]"
+        )}
       >
-        <MapCanvas drawing={drawn} />
+        <div
+          ref={area}
+          {...pointing}
+          className={cn(
+            "relative",
+            // On a phone the page keeps room to scroll past, as a finger on the canvas moves the map.
+            isFull
+              ? "min-h-0 flex-1"
+              : "h-[60svh] min-h-64 [@media(width>=48rem)_and_(height>=32rem)]:h-[calc(100svh-10rem)]"
+          )}
+        >
+          {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form controls */}
+          <div
+            data-canvas
+            role="group"
+            aria-label={text.name}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrow keys move it
+            tabIndex={0}
+            // Clipped, not hidden: the browser would scroll a hidden one to what has the focus.
+            className="size-full cursor-grab touch-none select-none overflow-clip rounded-md border outline-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          >
+            <div className="w-max origin-top-left">
+              <MapCanvas drawing={drawn} />
+            </div>
+          </div>
+          <div className="absolute right-2 bottom-2 flex gap-1 rounded-lg border bg-background p-0.5">
+            <MapZoom {...limits} onZoom={zoom} onFit={fit} />
+            <MapControl
+              ref={button}
+              label={isFull ? text.leaveFullScreen : text.fullScreen}
+              onClick={toggle}
+            >
+              {isFull ? <MinimizeIcon /> : <MaximizeIcon />}
+            </MapControl>
+          </div>
+        </div>
+        {/* Below the canvas, where a change of its height moves nothing on it. */}
+        <p role="status" className="text-muted-foreground text-xs">
+          {isHeld ? text.held : text.arrows}
+        </p>
       </div>
-      {/* Below the map, where a change of its height moves nothing on it. */}
-      <p role="status" className="text-muted-foreground text-xs">
-        {isHeld ? text.held : text.arrows}
-      </p>
-    </>
+    </div>
   )
 }
