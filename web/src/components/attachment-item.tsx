@@ -13,7 +13,7 @@ import { useText } from "@/i18n/language"
 type Props = {
   attachment: Attachment
   syncReadsFiles: boolean
-  /** What else can be done with the file, before its download. */
+  /** What else can be done with the file, after its download. False keeps its place free. */
   action?: ReactNode
   /** Why the action failed. */
   notice?: ReactNode
@@ -47,13 +47,16 @@ export function AttachmentItem({
       <div className="flex items-start justify-between gap-2">
         <FileName>{name}</FileName>
         {current && (
-          <div className="flex shrink-0 gap-1">
-            {action}
+          // Apart, so that a click for one does not hit the other.
+          <div className="flex shrink-0 gap-3">
             <DownloadLink
               attachmentId={id}
               name={name}
               version={current.version}
             />
+            {action !== undefined && (
+              <div className="flex w-7 max-md:w-10">{action}</div>
+            )}
           </div>
         )}
       </div>
@@ -86,7 +89,11 @@ export function AttachmentItem({
       )}
       {notice}
       {showsEarlier && (
-        <EarlierVersions id={earlierId} attachment={attachment} />
+        <EarlierVersions
+          id={earlierId}
+          attachment={attachment}
+          keepsActionPlace={action !== undefined}
+        />
       )}
     </li>
   )

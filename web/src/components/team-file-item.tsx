@@ -6,6 +6,11 @@ import { ChallengeFieldset } from "@/components/challenge-fieldset"
 import { FailureMessage } from "@/components/failure-message"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useFileRow } from "@/hooks/use-file-row"
 import { useSubmit } from "@/hooks/use-submit"
 import { useViewer } from "@/hooks/use-viewer"
@@ -19,7 +24,7 @@ type Props = {
 }
 
 export function TeamFileItem({ attachment, syncReadsFiles, onDeleted }: Props) {
-  const text = useText().attachments
+  const text = useText()
   const viewer = useViewer()
   const row = useFileRow(attachment.id)
   const { submit, failure, pending } = useSubmit<void>(async () => {
@@ -37,17 +42,26 @@ export function TeamFileItem({ attachment, syncReadsFiles, onDeleted }: Props) {
       action={
         mayDelete && (
           <ChallengeFieldset>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={text.deleteNamed(visibleText(attachment.name))}
-              className="-my-0.5 text-muted-foreground max-md:size-10"
-              disabled={pending}
-              focusableWhenDisabled
-              onClick={() => submit()}
-            >
-              {pending ? <Spinner aria-hidden="true" /> : <Trash2Icon />}
-            </Button>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={text.attachments.deleteNamed(
+                      visibleText(attachment.name)
+                    )}
+                    className="-my-0.5 text-muted-foreground max-md:size-10"
+                    disabled={pending}
+                    focusableWhenDisabled
+                    onClick={() => submit()}
+                  />
+                }
+              >
+                {pending ? <Spinner aria-hidden="true" /> : <Trash2Icon />}
+              </TooltipTrigger>
+              <TooltipContent>{text.delete}</TooltipContent>
+            </Tooltip>
           </ChallengeFieldset>
         )
       }
