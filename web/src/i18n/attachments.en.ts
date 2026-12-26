@@ -98,7 +98,7 @@ export const attachmentsEn = {
     purging: "Deleting…",
     purgeTitle: "Delete this file permanently?",
     purgeConsequence:
-      "All its versions are removed for the whole team. This cannot be undone.",
+      "All its versions are permanently deleted for the whole team. This cannot be undone.",
   },
   downloadNamed: (name: string, version: number) =>
     `Download ${name}, version ${version}`,

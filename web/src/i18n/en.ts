@@ -297,7 +297,7 @@ export const en = {
       action: "Revoke API tokens",
       title: "Revoke every API token of this account?",
       consequence:
-        "Its clients lose access at once in every team, and their active claims end. What they wrote stays.",
+        "Its clients lose access at once in every team, and their work on challenges ends. What they wrote stays.",
       pending: "Revoking",
     },
   },
@@ -319,7 +319,7 @@ export const en = {
   systemLog: {
     title: "System log",
     detail:
-      "What happened to the accounts on this server and which teams were deleted, restored or removed. Accounts appear under their current names. Each client address is cleared after 180 days, and commands on the server have none. Changes inside a team are in the activity of that team, and errors of the program are on the status page.",
+      "What happened to the accounts on this server and which teams were deleted, restored or permanently deleted. Accounts appear under their current names. Each client address is cleared after 180 days, and commands on the server have none. Changes inside a team are in the activity of that team, and errors of the program are on the status page.",
     filter: "Show",
     filters: {
       all: "All",
@@ -359,7 +359,7 @@ export const en = {
       teamRestored:
         "{actor} restored the team {team} (URL name {handle}). Members: {members}. Competitions: {competitions}.",
       teamPurged:
-        "The deleted team {team} (URL name {handle}) was removed for good. Members: {members}. Competitions: {competitions}.",
+        "The deleted team {team} (URL name {handle}) was permanently deleted. Members: {members}. Competitions: {competitions}.",
       unknownAbout: "Unrecognized event, about {subject}",
       unknown: "Unrecognized event",
       nowNamed: ", now {subject}",
@@ -577,9 +577,9 @@ export const en = {
         [
           "This challenge keeps its state and history, and takes the rest from CTFd. The one that the sync added is deleted.",
           becomesSolved === undefined
-            ? "If the team has solved it on CTFd, it also moves to solved, and claims on it end."
+            ? "If the team has solved it on CTFd, it also moves to solved, and work on it ends."
             : becomesSolved
-              ? "The team has solved it on CTFd, so it also moves to solved, and claims on it end."
+              ? "The team has solved it on CTFd, so it also moves to solved, and work on it ends."
               : "Its state stays as it is.",
           "This cannot be undone.",
         ].join(" "),
@@ -644,7 +644,7 @@ export const en = {
   },
   deletedItem: {
     deletedBy: "Deleted by {actor}",
-    purgedAt: "Will be removed for good on",
+    purgedAt: "Permanent deletion on",
     restore: "Restore",
     restoring: "Restoring",
   },
@@ -723,7 +723,7 @@ export const en = {
       expiredFilePurged:
         "{file}, which {actor} deleted, was permanently deleted",
       competitionPurged:
-        "{competition}, which {actor} deleted, was removed for good",
+        "{competition}, which {actor} deleted, was permanently deleted",
       announcementAdded: "{actor} added an announcement to {competition}",
       announcementEdited: "{actor} edited an announcement of {competition}",
       announcementDeleted: "{actor} deleted an announcement of {competition}",
@@ -866,7 +866,7 @@ export const en = {
   revokeApiToken: {
     title: "Revoke this API token?",
     consequence:
-      "The client loses access at once, and its active claims end. What it wrote stays.",
+      "The client loses access at once, and its work on challenges ends. What it wrote stays.",
   },
   accountNameHint: "1 to 32 letters, digits, dots, dashes or underscores.",
   invitation: {
@@ -1153,7 +1153,7 @@ export const en = {
     unassigned: (member: string) => `unassigned ${member}`,
     unassignedSelf: "unassigned themselves",
     startedWork: "started working on it",
-    renewedWork: "renewed the claim",
+    renewedWork: "renewed work on it",
     stoppedWork: "stopped working on it",
     stoppedWorkOf: (member: string) => `ended the work of ${member}`,
     workExpired: "stopped working on it (time expired)",
@@ -1229,7 +1229,7 @@ export const en = {
   connectionHint: "Such as nc example.com 1337 or an address.",
   description: "Description",
   hints: "Hints",
-  pictures: "Pictures",
+  pictures: "Images",
   files: "Files",
   copyConnection: "Copy connection",
   textNotCopied: "Could not copy. The text is selected; copy it manually.",
@@ -1341,7 +1341,7 @@ export const en = {
     originalPicture: "Open original",
     imageNamed: (name: string) => `Image: ${name}`,
     enlarge: (name: string) => `Enlarge ${name}`,
-    pictureFailed: "The picture cannot be loaded.",
+    pictureFailed: "The image could not be loaded.",
     done: "Done",
     notDone: "Not done",
     copyCode: "Copy code",
