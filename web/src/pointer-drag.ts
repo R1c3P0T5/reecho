@@ -1,7 +1,7 @@
 const mouseTolerance = 6
 const touchTolerance = 8
 /** Shorter than the long press that opens a context menu. */
-const touchHoldMs = 220
+const touchHoldMs = 400
 
 const scrollEdge = 48
 const scrollStep = 10
