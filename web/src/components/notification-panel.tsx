@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { type ReactNode, useRef } from "react"
 import { Link } from "react-router"
 
 import { MarkAllReadButton } from "@/components/mark-all-read-button"
@@ -9,40 +9,49 @@ import { useNotifications } from "@/hooks/use-notifications"
 import { useText } from "@/i18n/language"
 
 /** The content of the popover beside the sidebar. */
-export function NotificationPanel({ onLeave }: { onLeave: () => void }) {
+export function NotificationPanel({
+  onLeave,
+  closeButton,
+}: {
+  onLeave: () => void
+  closeButton?: ReactNode
+}) {
   const text = useText().notifications
   const feed = useNotifications()
   const { held, holdProps } = useHeldPage(feed.loaded)
   const viewAll = useRef<HTMLAnchorElement>(null)
   return (
     <div className="flex min-h-0 flex-col" {...holdProps}>
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-1 border-b px-4 py-2">
-        <h2 className="mr-auto font-semibold">{text.title}</h2>
-        {feed.unread > 0 && (
-          <MarkAllReadButton
-            shown={
-              held ??
-              (feed.loaded.state === "loaded" ? feed.loaded.value : undefined)
-            }
-            elementToFocus={() => viewAll.current}
-          />
-        )}
-        <Link
-          ref={viewAll}
-          to="/notifications"
-          onClick={({ ctrlKey, metaKey, shiftKey }) => {
-            // With a modifier, the browser opens it elsewhere, and the panel stays.
-            if (!ctrlKey && !metaKey && !shiftKey) onLeave()
-          }}
-          className={buttonVariants({
-            variant: "ghost",
-            size: "sm",
-            // Its text ends where the times do.
-            className: "-mr-2.75",
-          })}
-        >
-          {text.viewAll}
-        </Link>
+      <div className="flex min-h-12 shrink-0 border-b">
+        <div className="flex flex-1 flex-wrap items-center gap-x-1 px-4 py-2">
+          <h2 className="mr-auto font-semibold">{text.title}</h2>
+          {feed.unread > 0 && (
+            <MarkAllReadButton
+              shown={
+                held ??
+                (feed.loaded.state === "loaded" ? feed.loaded.value : undefined)
+              }
+              elementToFocus={() => viewAll.current}
+            />
+          )}
+          <Link
+            ref={viewAll}
+            to="/notifications"
+            onClick={({ ctrlKey, metaKey, shiftKey }) => {
+              // With a modifier, the browser opens it elsewhere, and the panel stays.
+              if (!ctrlKey && !metaKey && !shiftKey) onLeave()
+            }}
+            className={buttonVariants({
+              variant: "ghost",
+              size: "sm",
+              // Its text ends where the times do.
+              className: "-mr-2.75",
+            })}
+          >
+            {text.viewAll}
+          </Link>
+        </div>
+        {closeButton}
       </div>
       {/* A classic scrollbar would push the times out of line with the heading. */}
       <div className="no-scrollbar min-h-0 overflow-y-auto p-2">
