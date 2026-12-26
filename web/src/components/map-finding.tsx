@@ -1,16 +1,14 @@
 import { cn } from "cn"
-import type { ComponentProps } from "react"
 import { Link, useLocation } from "react-router"
 
 import { actorName } from "@/actors"
 import type { Claim, Finding } from "@/api"
 import { ActorAvatar } from "@/components/actor-avatar"
-import { FindingBadge, findingBadgeColor } from "@/components/finding-badge"
+import { FindingBadge } from "@/components/finding-badge"
 import { FindingStatusIcon } from "@/components/finding-status-icon"
 import { UntrustedText } from "@/components/untrusted-text"
 import { describeVerdict, effectiveVerdict } from "@/findings"
 import { useText } from "@/i18n/language"
-import type { MapLevel } from "@/map-drawing"
 import { visibleText } from "@/visible-text"
 
 export type MapFindingDetails = {
@@ -20,10 +18,8 @@ export type MapFindingDetails = {
   isPremiseOverturned: boolean
 }
 
-type Props = MapFindingDetails & { level: MapLevel }
-
 /** A finding on the map, which leads to its text in the list. */
-export function MapFinding({ level, ...details }: Props) {
+export function MapFinding(details: MapFindingDetails) {
   const text = useText()
   const { search, state } = useLocation()
   const { finding, claims } = details
@@ -40,51 +36,18 @@ export function MapFinding({ level, ...details }: Props) {
   ]
     .filter(Boolean)
     .join(text.listSeparator)
-  const link: ComponentProps<typeof Link> = {
-    to: { search, hash: `#${number}` },
-    state,
-    draggable: false,
-    "aria-label": name,
-    className: cn(
-      "flex size-full overflow-hidden rounded-md border border-input outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
-      isClosed && "border-dashed text-muted-foreground",
-      level === "card" && "flex-col px-2 py-1.5",
-      level === "line" && "items-center gap-1 px-1.5",
-      level !== "number" && "bg-background",
-      level === "number" && [
-        "items-center justify-center gap-1 text-xs tabular-nums",
-        findingBadgeColor[status],
-      ]
-    ),
-  }
   return (
-    <Link {...link}>
-      {level === "card" ? (
-        <CardContent {...details} />
-      ) : (
-        <>
-          <span
-            className={cn(
-              "flex shrink-0 items-center gap-0.5 text-xs tabular-nums",
-              level === "line" && status === "confirmed" && "text-solved"
-            )}
-          >
-            <FindingStatusIcon status={status} />
-            {number}
-          </span>
-          {level === "line" && (
-            <span
-              className={cn(
-                "min-w-0 flex-1 truncate supporting-text",
-                isClosed && "line-through"
-              )}
-            >
-              <UntrustedText>{title}</UntrustedText>
-            </span>
-          )}
-          {claims.length > 0 && <ActorAvatar actor={claims[0].actor} />}
-        </>
+    <Link
+      to={{ search, hash: `#${number}` }}
+      state={state}
+      draggable={false}
+      aria-label={name}
+      className={cn(
+        "flex size-full flex-col overflow-hidden rounded-md border border-input bg-background px-2 py-1.5 outline-none hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        isClosed && "border-dashed text-muted-foreground"
       )}
+    >
+      <CardContent {...details} />
     </Link>
   )
 }

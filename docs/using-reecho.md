@@ -24,7 +24,11 @@ A claim ends by itself after one hour without a write, a time that a captain can
 
 ## Finding map
 
-Pinch with two fingers on the finding map, or turn the wheel with Ctrl or ⌘ held, to show more or less of each finding.
+Drag the finding map with a mouse or one finger to move it, or turn the wheel.
+Pinch with two fingers, or turn the wheel with Ctrl or ⌘ held, to zoom.
+**Fit**, or a double click on empty space, shows all of it.
+With the focus on the map, the arrow keys move it, `+` and `-` zoom, and `0` fits.
+**Full screen** makes the map cover the screen, or the window in a browser that cannot; the same button or Esc leaves.
 
 ## Announcements
 

@@ -7,7 +7,7 @@ import { MapFlags } from "@/components/map-flags"
 import { MapTooltip } from "@/components/map-tooltip"
 import { MapWires } from "@/components/map-wires"
 import { challengeNodeId, lineOf } from "@/finding-graph"
-import type { MapDrawing, MapLevel } from "@/map-drawing"
+import type { MapDrawing } from "@/map-drawing"
 import type { Link } from "@/map-layout"
 
 const noClaims: Claim[] = []
@@ -15,24 +15,28 @@ const noClaims: Claim[] = []
 /** The node that the pointer or the focus is on. */
 type Subject = { id: string; isCut: boolean }
 
-function subjectAt(
-  { target }: SyntheticEvent,
-  level: MapLevel
-): Subject | undefined {
+/** Below this scale the text of a node is hard to read. */
+const smallScale = 0.75
+
+function subjectAt({
+  target,
+  currentTarget,
+}: SyntheticEvent): Subject | undefined {
   const node = (target as Element).closest<HTMLElement>("[data-node]")
   const id = node?.dataset.node
   // Everything follows from the challenge, so its line says nothing.
   if (!node || !id || id === challengeNodeId) return undefined
   const title = node.querySelector("[data-title]")
+  const map = currentTarget as HTMLElement
   const isCut =
-    level !== "card" ||
+    map.getBoundingClientRect().width < map.offsetWidth * smallScale ||
     (title !== null && title.scrollHeight > title.clientHeight)
   return { id, isCut }
 }
 
 /** Draws the nodes and lines. The one under the pointer or with the focus has its line stand out. */
 export function MapCanvas({ drawing }: { drawing: MapDrawing }) {
-  const { nodes, layout, level, claims } = drawing
+  const { nodes, layout, claims } = drawing
   const [hovered, setHovered] = useState<Subject>()
   const [focused, setFocused] = useState<Subject>()
   const [dismissed, setDismissed] = useState<string>()
@@ -54,7 +58,7 @@ export function MapCanvas({ drawing }: { drawing: MapDrawing }) {
           <li
             key={node.id}
             data-node={node.id}
-            className="absolute *:scroll-m-2"
+            className="absolute"
             style={{
               left: box.x,
               top: box.y,
@@ -63,28 +67,23 @@ export function MapCanvas({ drawing }: { drawing: MapDrawing }) {
             }}
           >
             {node.kind === "challenge" && (
-              <MapChallenge
-                connection={node.connection}
-                files={node.files}
-                level={level}
-              />
+              <MapChallenge connection={node.connection} files={node.files} />
             )}
             {node.kind === "finding" && (
               <MapFinding
                 finding={node.finding}
                 claims={claims.get(node.finding.number) ?? noClaims}
                 isPremiseOverturned={node.isPremiseOverturned}
-                level={level}
               />
             )}
             {node.kind === "flags" && (
-              <MapFlags status={node.status} flags={node.flags} level={level} />
+              <MapFlags status={node.status} flags={node.flags} />
             )}
           </li>
         ))}
       </ul>
     )
-  }, [nodes, layout, level, claims])
+  }, [nodes, layout, claims])
 
   const line = useMemo(
     () => (subject ? lineOf(nodes, subject) : undefined),
@@ -117,7 +116,7 @@ export function MapCanvas({ drawing }: { drawing: MapDrawing }) {
         if (event.pointerType === "touch") return
         // The tooltip is drawn elsewhere in the page, but its events arrive here too.
         if (!event.currentTarget.contains(event.target as Node)) return
-        const next = subjectAt(event, level)
+        const next = subjectAt(event)
         // A dismissed tooltip comes back with the next visit.
         if (next?.id !== dismissed) setDismissed(undefined)
         setHovered(next)
@@ -126,12 +125,12 @@ export function MapCanvas({ drawing }: { drawing: MapDrawing }) {
         setHovered(undefined)
         setDismissed(undefined)
       }}
+      // A press can start a drag, which moves the node from under the tooltip.
+      onPointerDown={() => setHovered(undefined)}
       onFocus={(event) => {
         setDismissed(undefined)
         if (!event.target.matches(":focus-visible")) return
-        // The browser leaves a link that shows in part where it is.
-        event.target.scrollIntoView({ block: "nearest", inline: "nearest" })
-        setFocused(subjectAt(event, level))
+        setFocused(subjectAt(event))
       }}
       onBlur={() => setFocused(undefined)}
     >

@@ -1,52 +1,50 @@
 import { ZoomInIcon, ZoomOutIcon } from "lucide-react"
 
+import { MapControl } from "@/components/map-control"
 import { Button } from "@/components/ui/button"
 import { useText } from "@/i18n/language"
-import { levelBeside, type MapLevel } from "@/map-drawing"
+import type { MapLimits } from "@/map-viewer"
 
-type Props = {
-  level: MapLevel
-  /** Whether "Fit" would change nothing. */
-  isFitted: boolean
-  onChoose: (choice: MapLevel | "fit") => void
+type Props = MapLimits & {
+  onZoom: (by: 1 | -1) => void
+  onFit: () => void
 }
 
-/** How much of each node the map shows. */
-export function MapZoom({ level, isFitted, onChoose }: Props) {
+/** The scale of the map. */
+export function MapZoom({
+  canZoomIn,
+  canZoomOut,
+  isFitted,
+  onZoom,
+  onFit,
+}: Props) {
   const text = useText().findingMap
-  const less = levelBeside(level, -1)
-  const more = levelBeside(level, 1)
   return (
-    <div className="flex items-center gap-1">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={text.showLess}
-        disabled={!less}
-        focusableWhenDisabled
-        onClick={() => less && onChoose(less)}
+    <>
+      <MapControl
+        label={text.zoomOut}
+        disabled={!canZoomOut}
+        onClick={() => onZoom(-1)}
       >
         <ZoomOutIcon />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={text.showMore}
-        disabled={!more}
-        focusableWhenDisabled
-        onClick={() => more && onChoose(more)}
+      </MapControl>
+      <MapControl
+        label={text.zoomIn}
+        disabled={!canZoomIn}
+        onClick={() => onZoom(1)}
       >
         <ZoomInIcon />
-      </Button>
+      </MapControl>
       <Button
         variant="ghost"
         size="sm"
+        className="max-md:h-10 pointer-coarse:h-10"
         disabled={isFitted}
         focusableWhenDisabled
-        onClick={() => onChoose("fit")}
+        onClick={onFit}
       >
         {text.fit}
       </Button>
-    </div>
+    </>
   )
 }

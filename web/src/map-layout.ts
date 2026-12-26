@@ -14,7 +14,6 @@ export type Dot = { key: string; x: number; y: number; links: Link[] }
 export type Arrow = { key: string; x: number; y: number; links: Link[] }
 
 export type Layout = Size & {
-  columns: number
   boxes: Map<string, Box>
   wires: Wire[]
   /** Where lines join or part. Lines that only cross have none. */
@@ -89,7 +88,6 @@ export function layoutMap(
 
   return {
     width: x + nodeWidth,
-    columns: columns.length,
     height: bottom,
     boxes,
     wires,
