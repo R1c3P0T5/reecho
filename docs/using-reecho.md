@@ -2,6 +2,13 @@
 
 The curl commands here use the session of [Logging in](administration.md#logging-in).
 
+## Jump to a challenge
+
+Ctrl+K, or ⌘K on macOS, searches the challenges of the competition from any of its pages, as **Jump to challenge** in the sidebar does.
+The search matches names and categories.
+Before anything is typed, the own challenges are listed first, then the rest by state: doing, stuck, review, open, solved and closed.
+In the Markdown editor the same keys insert a link.
+
 ## Claims
 
 A challenge is `doing` while it is `open` and someone's claim on it is active.

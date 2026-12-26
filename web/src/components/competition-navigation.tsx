@@ -6,6 +6,7 @@ import {
   InfoIcon,
   LayoutDashboardIcon,
   MegaphoneIcon,
+  SearchIcon,
 } from "lucide-react"
 import { NavLink } from "react-router"
 
@@ -15,14 +16,16 @@ import { CurrentCompetition } from "@/components/current-competition"
 import { OwnChallenges } from "@/components/own-challenges"
 import { SidebarItem } from "@/components/sidebar-item"
 import { useText } from "@/i18n/language"
+import { shortcutKeys, shortcutName } from "@/shortcut"
 
 type Props = {
   /** Unset until it is loaded. */
   board?: Pick<Board, "competition" | "challenges">
   userId: string
+  onJump: () => void
 }
 
-export function CompetitionNavigation({ board, userId }: Props) {
+export function CompetitionNavigation({ board, userId, onJump }: Props) {
   const text = useText()
   const competition = board?.competition
   return (
@@ -40,6 +43,21 @@ export function CompetitionNavigation({ board, userId }: Props) {
           <div className="flex shrink-0 flex-col gap-2">
             <CurrentCompetition competition={competition} />
             <ul>
+              <li>
+                <SidebarItem
+                  icon={<SearchIcon />}
+                  label={text.jump.title}
+                  shortcut={shortcutName("K")}
+                  render={
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-keyshortcuts={shortcutKeys("K")}
+                      onClick={onJump}
+                    />
+                  }
+                />
+              </li>
               <li>
                 <SidebarItem
                   icon={<Columns3Icon />}

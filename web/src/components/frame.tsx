@@ -18,14 +18,25 @@ type Props = {
   onLeave: () => void
   navigation: ReactNode
   children: ReactNode
+  /** The search of the challenges takes the place of the menu on a phone. */
+  isJumping: boolean
 }
 
-export function Frame({ user, onLeave, navigation, children }: Props) {
+export function Frame({
+  user,
+  onLeave,
+  navigation,
+  children,
+  isJumping,
+}: Props) {
   const { key } = useLocation()
   const isNavigating = useNavigation().state !== "idle"
   const [menuOpenAt, setMenuOpenAt] = useState<string>()
   // Forgets it at every navigation, so that Back does not open the menu again.
-  if (menuOpenAt !== undefined && (menuOpenAt !== key || isNavigating)) {
+  if (
+    menuOpenAt !== undefined &&
+    (menuOpenAt !== key || isNavigating || isJumping)
+  ) {
     setMenuOpenAt(undefined)
   }
   const { logOut, failure, dismiss } = useLogOut(onLeave)

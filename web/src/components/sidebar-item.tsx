@@ -20,6 +20,8 @@ type Props = {
   hasWarning?: boolean
   /** A second line. */
   detail?: string
+  /** The keys that do the same, which the tooltip shows. */
+  shortcut?: string
   /** The link or button that the item is. */
   render: ComponentProps<typeof TooltipTrigger>["render"]
 }
@@ -30,6 +32,7 @@ export function SidebarItem({
   unread = 0,
   hasWarning,
   detail,
+  shortcut,
   render,
 }: Props) {
   const labelElement = useRef<HTMLSpanElement>(null)
@@ -42,7 +45,7 @@ export function SidebarItem({
   return (
     <Tooltip
       onOpenChange={(open, details) => {
-        if (open && !isLabelCutOff()) details.cancel()
+        if (open && !shortcut && !isLabelCutOff()) details.cancel()
       }}
     >
       <TooltipTrigger
@@ -79,6 +82,7 @@ export function SidebarItem({
       </TooltipTrigger>
       <TooltipContent side="right" className="wrap-anywhere text-sm">
         <UntrustedText>{label}</UntrustedText>
+        {shortcut && <span>{shortcut}</span>}
       </TooltipContent>
     </Tooltip>
   )

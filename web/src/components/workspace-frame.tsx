@@ -1,9 +1,10 @@
 import { useState } from "react"
-import { Outlet, useMatch } from "react-router"
+import { Outlet, useLocation, useMatch } from "react-router"
 
 import type { User } from "@/api"
 import { CompetitionNavigation } from "@/components/competition-navigation"
 import { Frame } from "@/components/frame"
+import { JumpToChallenge } from "@/components/jump-to-challenge"
 import { MainNavigation } from "@/components/main-navigation"
 import { NewTeam } from "@/components/new-team"
 import { SettingsNavigation } from "@/components/settings-navigation"
@@ -13,6 +14,7 @@ import { useCompetitions } from "@/hooks/use-competitions-of-teams"
 import { usePageAnswers } from "@/hooks/use-page-answers"
 import { usePageScroll } from "@/hooks/use-page-scroll"
 import { useShownTeam } from "@/hooks/use-shown-team"
+import { pageKeyOf } from "@/page-key"
 
 type Props = {
   user: User
@@ -30,10 +32,17 @@ export function WorkspaceFrame({ user, onLeave, onTeamsChanged }: Props) {
   const { team } = useShownTeam(user.teams, teamMatch?.params.handle ?? "")
   usePageScroll()
   const [creatingTeam, setCreatingTeam] = useState(false)
+  const pageKey = pageKeyOf(useLocation())
+  const [jumpingOn, setJumpingOn] = useState<string>()
+  // Going to another page ends it, such as by Back.
+  if (jumpingOn !== undefined && jumpingOn !== pageKey) setJumpingOn(undefined)
+  const isJumping = jumpingOn !== undefined
+  const setJumping = (open: boolean) => setJumpingOn(open ? pageKey : undefined)
   return (
     <Frame
       user={user}
       onLeave={onLeave}
+      isJumping={isJumping}
       navigation={
         competitionId ? (
           <CompetitionNavigation
@@ -41,6 +50,7 @@ export function WorkspaceFrame({ user, onLeave, onTeamsChanged }: Props) {
               board.loaded.state === "loaded" ? board.loaded.value : undefined
             }
             userId={user.id}
+            onJump={() => setJumping(true)}
           />
         ) : isInSettings ? (
           <SettingsNavigation isAdministrator={user.is_admin} />
@@ -58,6 +68,15 @@ export function WorkspaceFrame({ user, onLeave, onTeamsChanged }: Props) {
       {/* Nothing of one competition may stay for the next. */}
       <Outlet key={competitionId} context={board} />
       {/* Outside the navigation, which the phone closes with its menu. */}
+      {competitionId && board.loaded.state === "loaded" && (
+        <JumpToChallenge
+          key={competitionId}
+          open={isJumping}
+          onOpenChange={setJumping}
+          challenges={board.challenges}
+          userId={user.id}
+        />
+      )}
       <NewTeam
         open={creatingTeam}
         onOpenChange={setCreatingTeam}

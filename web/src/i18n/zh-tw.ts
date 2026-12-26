@@ -854,6 +854,11 @@ export const zhTW: Text = {
   linkLimit: "最多 10 個連結。",
   competitionDescriptionHint: "全隊可見，請勿填入 flag 或密碼。",
   noChallenges: "尚無題目。",
+  jump: {
+    title: "跳至題目",
+    current: "目前",
+    none: "沒有符合的題目。",
+  },
   notRefreshed: "無法更新，畫面上可能是舊的資料。",
   noMatchingChallenges: "沒有符合篩選條件的題目。",
   searchChallenges: "搜尋題名或分類",

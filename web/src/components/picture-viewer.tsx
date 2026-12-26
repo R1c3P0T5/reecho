@@ -35,6 +35,7 @@ export function PictureViewer({ src, alt, name, action, onClose }: Props) {
   return (
     <DialogPrimitive.Popup
       ref={setPopup}
+      data-slot="dialog-content"
       initialFocus={popup}
       {...handlers}
       onKeyDown={(event) => {
