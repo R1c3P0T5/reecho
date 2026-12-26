@@ -7,7 +7,7 @@ import { type ChosenView, createMapViewer, type MapLimits } from "@/map-viewer"
 const chosenViews = new Map<string, ChosenView>()
 
 /** The movement of the drawing on the canvas that `area` holds. */
-export function useMapView(layout: Layout, challengeId: string) {
+export function useMapView(layout: Layout, focus: string, challengeId: string) {
   const [limits, setLimits] = useState<MapLimits>({
     canZoomIn: true,
     canZoomOut: true,
@@ -24,6 +24,6 @@ export function useMapView(layout: Layout, challengeId: string) {
     },
     [viewer]
   )
-  useLayoutEffect(() => viewer.show(layout), [viewer, layout])
+  useLayoutEffect(() => viewer.show(layout, focus), [viewer, layout, focus])
   return { area, limits, zoom: viewer.zoom, fit: viewer.fit }
 }

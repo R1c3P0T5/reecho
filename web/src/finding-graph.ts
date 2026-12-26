@@ -133,6 +133,18 @@ const organizerFiles = ({ attachments }: Source) =>
     .filter(({ source }) => source === "challenge")
     .map(({ name }) => name)
 
+/** The node to read first: a flag to check, or else the newest finding, an unverified one if there is one. */
+export function focusOf(nodes: MapNode[]) {
+  const toCheck = nodes.findLast(
+    (node) => node.kind === "flags" && node.status === "unsubmitted"
+  )
+  const toVerify = nodes.findLast(
+    (node) => node.kind === "finding" && node.finding.status === "open"
+  )
+  const newest = nodes.findLast(({ kind }) => kind === "finding")
+  return (toCheck ?? toVerify ?? newest)?.id ?? challengeNodeId
+}
+
 /** What leads to a node and what follows from it, the node included in both. */
 export function lineOf(nodes: MapNode[], id: string) {
   const followers = new Map<string, string[]>()

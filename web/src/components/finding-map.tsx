@@ -5,7 +5,7 @@ import { activeClaims } from "@/claims"
 import { FilterToggle } from "@/components/filter-toggle"
 import { FindingViewHeader } from "@/components/finding-view-header"
 import { MapFrame } from "@/components/map-frame"
-import { findingGraph } from "@/finding-graph"
+import { findingGraph, focusOf } from "@/finding-graph"
 import { withStatus } from "@/findings"
 import { useClosedOnMap } from "@/hooks/use-closed-on-map"
 import { useNow } from "@/hooks/use-now"
@@ -48,6 +48,7 @@ export function FindingMap({ challenge, viewChoice, newFinding }: Props) {
       nodes,
       claims,
       layout: placeMap(nodes, claims),
+      focus: focusOf(nodes),
       view: String(showsClosed),
     }),
     [nodes, claims, showsClosed]

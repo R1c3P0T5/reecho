@@ -55,6 +55,7 @@ export function createMapViewer(
   let canvas: HTMLElement | null = null
   let drawing: HTMLElement | null = null
   let layout: Layout | undefined
+  let focused = ""
   let size: Size = { width: 0, height: 0 }
   let view: View = chosen?.view ?? { x: 0, y: 0, scale: 1 }
   /** Until the user moves something, a new size of the canvas places the drawing anew. */
@@ -130,7 +131,7 @@ export function createMapViewer(
     if (placed === "user") return view
     return placed === "fit"
       ? fitView(canvas, drawn)
-      : openingView(canvas, drawn)
+      : openingView(canvas, drawn, focused)
   }
 
   function resize(next: Size) {
@@ -151,9 +152,10 @@ export function createMapViewer(
     }
   }
 
-  function show(next: Layout) {
+  function show(next: Layout, focus: string) {
     const last = layout
     layout = next
+    focused = focus
     if (!size.width) return
     if (last) draw(anchored(view, size, last, next))
     else draw(start(size, next))
