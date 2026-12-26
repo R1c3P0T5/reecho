@@ -49,6 +49,14 @@ type Solve struct {
 	At          time.Time
 }
 
+// Announcement is a notification of CTFd. One with a user or a team is for them alone, yet CTFd shows it to all.
+type Announcement struct {
+	ID             int64
+	Title, Content string
+	At             time.Time
+	UserID, TeamID int64
+}
+
 type Hint struct {
 	ID       int64
 	Title    string
@@ -60,18 +68,19 @@ type Hint struct {
 type Server struct {
 	*httptest.Server
 
-	mu         sync.Mutex
-	challenges []Challenge
-	teamless   bool
-	userMode   bool
-	solves     []Solve
-	hasEnded   bool
-	pageSize   int
-	override   func(http.ResponseWriter, *http.Request) bool
-	files      map[string]http.Handler
-	opened     map[int64]int
-	requests   int
-	writes     []string
+	mu            sync.Mutex
+	challenges    []Challenge
+	announcements []Announcement
+	teamless      bool
+	userMode      bool
+	solves        []Solve
+	hasEnded      bool
+	pageSize      int
+	override      func(http.ResponseWriter, *http.Request) bool
+	files         map[string]http.Handler
+	opened        map[int64]int
+	requests      int
+	writes        []string
 }
 
 func NewServer(challenges ...Challenge) *Server {
@@ -84,6 +93,12 @@ func (s *Server) SetChallenges(challenges ...Challenge) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.challenges = challenges
+}
+
+func (s *Server) SetAnnouncements(announcements ...Announcement) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.announcements = announcements
 }
 
 // LeaveTeam takes the account out of its team, without which CTFd shows it no challenge.
@@ -212,6 +227,8 @@ func (s *Server) answer(w http.ResponseWriter, r *http.Request) (file http.Handl
 		refuse(w, http.StatusNotFound)
 	case path == "/teams/me/solves" && !s.teamless, path == "/users/me/solves":
 		s.listSolves(w)
+	case path == "/notifications":
+		s.listAnnouncements(w)
 	case s.teamless && (strings.HasPrefix(path, "/teams/me") || strings.HasPrefix(path, "/challenges")):
 		refuse(w, http.StatusForbidden)
 	case path == "/challenges":
@@ -234,6 +251,26 @@ func (s *Server) listSolves(w http.ResponseWriter) {
 		})
 	}
 	succeed(w, listed, map[string]any{"count": len(listed)})
+}
+
+func (s *Server) listAnnouncements(w http.ResponseWriter) {
+	listed := []map[string]any{}
+	for _, a := range s.announcements {
+		listed = append(listed, map[string]any{
+			"id": a.ID, "title": a.Title, "content": a.Content, "html": "<p>" + a.Content + "</p>",
+			// CTFd keeps UTC without a zone, and writes the zone out.
+			"date":    a.At.UTC().Format("2006-01-02T15:04:05.999999") + "+00:00",
+			"user_id": nullIfZero(a.UserID), "user": nullIfZero(a.UserID), "team_id": nullIfZero(a.TeamID), "team": nullIfZero(a.TeamID),
+		})
+	}
+	succeed(w, listed, nil)
+}
+
+func nullIfZero(id int64) any {
+	if id == 0 {
+		return nil
+	}
+	return id
 }
 
 func (s *Server) lists(path string) bool {

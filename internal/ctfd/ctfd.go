@@ -104,6 +104,8 @@ type Snapshot struct {
 	Challenges []Challenge
 	// Skipped counts the challenges that CTFd listed but did not show: refused, failed or not as CTFd answers.
 	Skipped int
+	// account is the one that read it.
+	account account
 }
 
 type Challenge struct {
@@ -230,7 +232,8 @@ func (r *reading) account(ctx context.Context) (account, error) {
 // It asks for the account first, because CTFd can show its challenges to a credential that has ended.
 func (c *Client) Snapshot(ctx context.Context, source Source) (Snapshot, error) {
 	r := c.read(source)
-	if _, err := r.account(ctx); err != nil {
+	reader, err := r.account(ctx)
+	if err != nil {
 		return Snapshot{}, err
 	}
 	challenges, err := r.list(ctx)
@@ -288,7 +291,7 @@ func (c *Client) Snapshot(ctx context.Context, source Source) (Snapshot, error) 
 	if files > maxSnapshotFiles {
 		return Snapshot{}, &Error{Reason: TooLarge, overBudget: true, detail: "too many files"}
 	}
-	return Snapshot{Challenges: challenges, Skipped: int(skipped.Load())}, nil
+	return Snapshot{Challenges: challenges, Skipped: int(skipped.Load()), account: reader}, nil
 }
 
 // skipsChallenge reports whether the failure is about one challenge and says nothing about the next.
