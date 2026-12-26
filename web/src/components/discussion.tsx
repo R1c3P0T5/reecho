@@ -23,7 +23,7 @@ export function Discussion({ challenge, onComment }: Props) {
       <h2 id={headingId} className="sr-only">
         {text.discussion}
       </h2>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-6">
         {challenge.comments.length > 0 ? (
           <Comments
             comments={challenge.comments}
