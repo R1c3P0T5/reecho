@@ -1,5 +1,4 @@
-import { Link } from "react-router"
-
+import { ButtonLink } from "@/components/button-link"
 import { PageHeading } from "@/components/page-heading"
 import { useText } from "@/i18n/language"
 
@@ -9,12 +8,12 @@ export function PageNotFound() {
     <>
       <PageHeading>{text.pageNotFound.title}</PageHeading>
       <div className="page-main">
-        <p>
-          {text.pageNotFound.detail}{" "}
-          <Link to="/" className="inline-link">
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-muted-foreground">{text.pageNotFound.detail}</p>
+          <ButtonLink to="/" size="default">
             {text.toHome}
-          </Link>
-        </p>
+          </ButtonLink>
+        </div>
       </div>
     </>
   )

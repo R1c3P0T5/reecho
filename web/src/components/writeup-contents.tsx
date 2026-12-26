@@ -43,7 +43,7 @@ export function WriteupContents({ sections, challenges }: Props) {
                       // Another tab or window opens, and this page stays where it is.
                       if (!ctrlKey && !metaKey && !shiftKey) showSection(anchor)
                     }}
-                    className="wrap-anywhere block rounded-sm py-1 outline-none underline-offset-3 hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    className="standalone-link wrap-anywhere block py-1"
                   >
                     <UntrustedText>{challenge.name}</UntrustedText>
                   </Link>

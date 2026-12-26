@@ -1,6 +1,6 @@
 import { Link } from "react-router"
-
 import { competitionPath } from "@/competition-path"
+import { ButtonLink } from "@/components/button-link"
 import { SegmentedChoice } from "@/components/segmented-choice"
 import { SolvedWriteupRow } from "@/components/solved-writeup-row"
 import { UnsolvedWriteupRow } from "@/components/unsolved-writeup-row"
@@ -33,12 +33,12 @@ export function WriteupList() {
 
   if (challenges.length === 0) {
     return (
-      <p className="text-muted-foreground">
-        {text.noChallenges}{" "}
-        <Link to={competitionPath(competition)} className="inline-link">
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-muted-foreground">{text.noChallenges}</p>
+        <ButtonLink to={competitionPath(competition)} size="default">
           {text.dashboard.addOnBoard}
-        </Link>
-      </p>
+        </ButtonLink>
+      </div>
     )
   }
   const matching = challenges.filter((each) =>

@@ -20,7 +20,7 @@ export function ChallengeLink({
   return (
     <NameLink
       to={{ pathname: `/challenges/${challenge.id}`, hash: section }}
-      className={cn("wrap-anywhere min-w-0 font-medium", className)}
+      className={cn("wrap-anywhere min-w-0", className)}
       {...props}
     >
       <UntrustedText>{challenge.name}</UntrustedText>

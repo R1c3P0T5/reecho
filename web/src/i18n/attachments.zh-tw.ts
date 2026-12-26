@@ -98,11 +98,8 @@ export const attachmentsZhTW: typeof attachmentsEn = {
       address_not_allowed: "不允許連線的位址",
       download_failed: "下載失敗",
     },
-    sync: {
-      before: "與 CTFd ",
-      link: "同步",
-      after: "可下載尚未下載或下載失敗的檔案。",
-    },
+    sync: "與 CTFd 同步可下載尚未下載或下載失敗的檔案。",
+    toConnection: "前往 CTFd 連線",
     upload: "從 CTFd 下載的檔案，可以用相同檔名上傳到這道題目。",
     uploadCopy: "現有的檔案副本，可以用相同檔名上傳到這道題目。",
     download: "超過上限的檔案只能到 CTFd 下載。",

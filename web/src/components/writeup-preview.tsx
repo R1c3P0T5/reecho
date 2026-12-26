@@ -30,7 +30,7 @@ export function WriteupPreview() {
           }
         </WhenLoaded>
       </div>
-      <aside className="order-1 flex min-w-0 flex-col gap-4 empty:hidden xl:sticky xl:top-4 xl:order-2 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto">
+      <aside className="order-1 flex min-w-0 flex-col gap-4 empty:hidden xl:sticky xl:top-4 xl:order-2 xl:-mx-1 xl:max-h-[calc(100dvh-2rem)] xl:overflow-y-auto xl:px-1 xl:pb-1">
         <IncompleteSolvesLink challenges={board.challenges} />
         {loaded.state === "loaded" && loaded.value.sections.length > 0 && (
           <WriteupContents

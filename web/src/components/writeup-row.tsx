@@ -80,7 +80,7 @@ export function WriteupRow({ challenge, children }: Props) {
         state={{ isWriting: !writeup, list: { search } }}
         data-control="action"
         aria-label={text.writeup.list.actionOf(action, challenge.name)}
-        className="col-start-2 row-start-1 -my-2.5 flex min-h-10 min-w-12 items-center justify-end font-medium md:my-0 outline-none after:absolute after:inset-0 underline-offset-3 hover:underline focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset md:min-h-8 @4xl:col-start-6"
+        className="col-start-2 row-start-1 -my-2.5 flex min-h-10 min-w-12 items-center justify-end font-medium md:my-0 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset md:min-h-8 @4xl:col-start-6"
       >
         {action}
       </Link>

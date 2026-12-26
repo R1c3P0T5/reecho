@@ -1,8 +1,7 @@
-import { Link } from "react-router"
-
 import type { Attachment, FullChallenge, NotStoredReason } from "@/api"
 import { competitionPath } from "@/competition-path"
 import { CTFdChallengesLink } from "@/components/ctfd-challenges-link"
+import { FullPageLink } from "@/components/full-page-link"
 import { useCompetition } from "@/hooks/use-competition"
 import { useText } from "@/i18n/language"
 
@@ -46,19 +45,14 @@ export function MissingFilesAdvice({
   return (
     <div className="flex flex-col gap-1">
       <p className="text-pretty supporting-text text-muted-foreground">
-        {canSync && (
-          <>
-            {text.sync.before}
-            <Link
-              to={competitionPath(competition, "connection")}
-              className="inline-link"
-            >
-              {text.sync.link}
-            </Link>
-          </>
-        )}
-        {text.join(canSync ? [text.sync.after, ...sentences] : sentences)}
+        {text.join(canSync ? [text.sync, ...sentences] : sentences)}
       </p>
+      {canSync && (
+        <FullPageLink
+          to={competitionPath(competition, "connection")}
+          label={text.toConnection}
+        />
+      )}
       {challenge.managed_by === "platform" && !isHidden && (
         <CTFdChallengesLink competitionId={challenge.competition} />
       )}

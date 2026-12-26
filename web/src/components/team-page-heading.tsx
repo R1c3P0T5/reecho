@@ -17,10 +17,7 @@ export function TeamPageHeading({ title, team, id }: Props) {
     <div className="flex flex-col gap-1">
       <PageHeading id={id}>{title}</PageHeading>
       <p className="wrap-anywhere text-pretty text-muted-foreground">
-        <NameLink
-          to={teamPath(team.handle)}
-          className="font-medium text-foreground"
-        >
+        <NameLink to={teamPath(team.handle)} className="text-foreground">
           <UntrustedText>{team.name}</UntrustedText>
         </NameLink>
       </p>
