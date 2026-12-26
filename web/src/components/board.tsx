@@ -1,5 +1,10 @@
 import type { ChallengeDetails } from "@/api"
-import { filterChallenges, isFiltering, noFilter } from "@/board-filter"
+import {
+  type BoardFilter,
+  filterChallenges,
+  isFiltering,
+  noFilter,
+} from "@/board-filter"
 import { BoardColumns } from "@/components/board-columns"
 import { BoardFilters } from "@/components/board-filters"
 import { EmptyBoardCTFdLink } from "@/components/empty-board-ctfd-link"
@@ -23,6 +28,12 @@ export function Board() {
   const matching = filterChallenges(challenges, filter, now)
   const view = useBoardView(matching)
 
+  // Only a change of the filter turns the column of a phone, not a live change.
+  function filterBoard(change: Partial<BoardFilter>) {
+    changeFilter(change)
+    view.reveal(filterChallenges(challenges, { ...filter, ...change }, now))
+  }
+
   async function createAndShow(details: ChallengeDetails) {
     const created = await create(details)
     if (filterChallenges([created], filter, now).length === 0) {
@@ -40,7 +51,7 @@ export function Board() {
           <BoardFilters
             challenges={challenges}
             filter={filter}
-            onChange={changeFilter}
+            onChange={filterBoard}
           />
         )}
         <div className="ml-auto">
@@ -54,6 +65,7 @@ export function Board() {
         <BoardColumns
           challenges={challenges}
           matching={matching}
+          isFiltered={isFiltering(filter)}
           view={view}
           onMove={move}
           whenEmpty={

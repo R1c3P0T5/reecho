@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react"
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import type { ChallengeState } from "@/api"
 import {
@@ -10,11 +10,17 @@ import {
 /** The button that collapses the column, or expands it. */
 export const collapseButtonId = (state: ChallengeState) => `collapse-${state}`
 
-export function useColumnCollapse() {
+/** A column that `isUnmatched` by a filter is collapsed, whatever the saved choice is. */
+export function useColumnCollapse(
+  isUnmatched: (state: ChallengeState) => boolean
+) {
   const collapsed = useSyncExternalStore(
     subscribeToCollapsedColumns,
     collapsedColumns
   )
+  const [openedUnmatched, setOpenedUnmatched] = useState<
+    readonly ChallengeState[]
+  >([])
   const toggled = useRef<ChallengeState>(undefined)
 
   // The collapsed and the open column each render their own button.
@@ -29,10 +35,18 @@ export function useColumnCollapse() {
   })
 
   return {
-    isCollapsed: (state: ChallengeState) => collapsed.includes(state),
+    isCollapsed: (state: ChallengeState) =>
+      isUnmatched(state)
+        ? !openedUnmatched.includes(state)
+        : collapsed.includes(state),
     toggle: (state: ChallengeState) => {
       toggled.current = state
-      toggleColumn(state)
+      if (!isUnmatched(state)) return toggleColumn(state)
+      setOpenedUnmatched((opened) =>
+        opened.includes(state)
+          ? opened.filter((each) => each !== state)
+          : [...opened, state]
+      )
     },
   }
 }
