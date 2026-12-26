@@ -28,6 +28,9 @@ export function MapFinding(details: MapFindingDetails) {
   const name = [
     `#${number} ${visibleText(title)}`,
     text.findingStatuses[status],
+    finding.based_on.length > 0 &&
+      text.basedOn +
+        finding.based_on.map((base) => `#${base}`).join(text.listSeparator),
     details.isPremiseOverturned && text.findingMap.premiseOverturned,
     claims.length > 0 &&
       text.findingMap.workedOnBy(
