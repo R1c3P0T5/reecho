@@ -158,7 +158,15 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
           </WriteupUploads>
         </FormFields>
         {formFailure && <FailureMessage failure={formFailure} />}
-        <div className="flex justify-end gap-2">
+        <div className="flex gap-2">
+          <ChallengeFieldset>
+            <SubmitButton
+              label={text.save}
+              pendingLabel={text.saving}
+              pending={pending}
+              disabled={isUploading || importCount > 0}
+            />
+          </ChallengeFieldset>
           <Button
             variant="secondary"
             size="lg"
@@ -172,14 +180,6 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
           >
             {text.cancel}
           </Button>
-          <ChallengeFieldset>
-            <SubmitButton
-              label={text.save}
-              pendingLabel={text.saving}
-              pending={pending}
-              disabled={isUploading || importCount > 0}
-            />
-          </ChallengeFieldset>
         </div>
       </Form>
       <DiscardQuestion
