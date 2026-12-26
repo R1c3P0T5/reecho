@@ -797,6 +797,11 @@ export const en = {
     },
   },
   members: "Members",
+  memberPage: {
+    competitions: "Competitions",
+    solved: (count: number) => `${count} solved`,
+    solvedByCategory: "Solved by category",
+  },
   memberCard: {
     solved: "Solved in this competition",
     filterBoard: "Filter board",

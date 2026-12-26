@@ -12,6 +12,7 @@ import {
   getCompetitions,
   getCTFdOverview,
   getInvites,
+  getMemberHistory,
   getTeam,
   getTeamClaims,
   getWriteupsDue,
@@ -39,13 +40,15 @@ import { loadSystemEvents } from "@/system-events"
 import { loadSystemStatus } from "@/system-status"
 import { loadTeamActivity } from "@/team-activity"
 import { getApiTokensOfTeams, getTeamApiTokens } from "@/team-api-tokens"
-import { isSameHandle } from "@/team-handle"
+import { isSameHandle, isSameName } from "@/team-handle"
 
 type PageRequests = (
   page: PageAnswers,
   /** What stands for the parameter in the path. */
   name: string,
-  user: User
+  user: User,
+  /** What stands for the second parameter. */
+  second: string
 ) => Promise<unknown>
 
 /** Requests what a page shows as it opens. Its components request whatever is missing here. */
@@ -86,6 +89,21 @@ const requestsByPath: Record<string, PageRequests> = {
       page.request(getTeam, team.id),
       team.role === "captain" && page.request(getInvites, team.id),
     ])
+  },
+  "/teams/:handle/members/:name": async (page, handle, { teams }, name) => {
+    const team = teams.find((team) => isSameHandle(team.handle, handle))
+    if (!team) return
+    const [loaded] = await Promise.all([
+      page.request(getTeam, team.id),
+      page.request(getTeamClaims, team.id),
+    ])
+    if (loaded.state !== "loaded") return
+    const member = loaded.value.members.find((each) =>
+      isSameName(each.name, name)
+    )
+    if (member) {
+      await page.request(getMemberHistory, `${team.id}/members/${member.id}`)
+    }
   },
   "/teams/:handle/tokens": async (page, handle, { teams }) => {
     const team = teams.find((team) => isSameHandle(team.handle, handle))
@@ -243,7 +261,8 @@ export async function loadPage({
   for (const [path, request] of Object.entries(requestsByPath)) {
     const match = matchPath(path, opened)
     if (!match) continue
-    await request(page, Object.values(match.params)[0] ?? "", user)
+    const [first = "", second = ""] = Object.values(match.params)
+    await request(page, first, user, second)
   }
   // What has interrupted a reload must load the page too.
   if (!signal.aborted) endPageReload()
