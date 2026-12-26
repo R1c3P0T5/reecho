@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 
 import { getNotifications } from "@/api"
+import { holdLockWhile, shownChallengeLock } from "@/desktop-notifications"
 import { useNotifications } from "@/hooks/use-notifications"
 import { onTeamEvent } from "@/team-events"
 
@@ -12,6 +13,12 @@ const isShown = () => document.visibilityState === "visible"
  */
 export function useReadWhileShown(teamId: string, challengeId: string) {
   const { markChallengeRead } = useNotifications()
+
+  // No tab shows a desktop notification of what this one shows.
+  useEffect(
+    () => holdLockWhile(shownChallengeLock(challengeId), isShown),
+    [challengeId]
+  )
 
   useEffect(() => {
     let hasLeft = false

@@ -1170,6 +1170,7 @@ export const en = {
     viewAll: "View all",
     open: "View",
     others: (count: number) => `${count} more`,
+    newCount: (count: number) => `${count} new notifications`,
     markRead: "Mark as read",
     markAllRead: "Mark all as read",
     markingRead: "Marking as read",
@@ -1510,6 +1511,19 @@ export const en = {
     },
   },
   theme: { label: "Theme", system: "System", light: "Light", dark: "Dark" },
+  desktopNotifications: {
+    label: "Desktop notifications",
+    on: "On",
+    off: "Off",
+    scope:
+      "Mentions and verdicts on your findings. This browser only, while a tab of Reecho is open.",
+    unavailable: {
+      denied:
+        "Blocked by the browser. Allow notifications in its settings for this site.",
+      unsupported: "Not supported by this browser. Use a desktop browser.",
+      insecure: "Requires HTTPS. Open Reecho at its https:// address.",
+    },
+  },
 }
 
 export type Text = typeof en

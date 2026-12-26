@@ -1,3 +1,5 @@
+import type { User } from "@/api"
+import { DesktopNotificationSetting } from "@/components/desktop-notification-setting"
 import { PageHeading } from "@/components/page-heading"
 import { SegmentedChoice } from "@/components/segmented-choice"
 import { useSidebarMode } from "@/hooks/use-sidebar-mode"
@@ -11,7 +13,7 @@ const languageNames: Record<Language, string> = {
   en: "English",
 }
 
-export function PreferencesPage() {
+export function PreferencesPage({ userId }: { userId: User["id"] }) {
   const text = useText()
   const [theme, changeTheme] = useTheme()
   const { language, changeLanguage } = useLanguage()
@@ -41,6 +43,7 @@ export function PreferencesPage() {
             onChange={changeLanguage}
           />
         </dd>
+        <DesktopNotificationSetting userId={userId} />
         {/* The phone menu has no sidebar. */}
         <dt className="text-muted-foreground max-md:hidden">
           {text.sidebar.label}
