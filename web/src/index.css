@@ -44,9 +44,14 @@
   font-size: 13px;
 }
 
-/* One column, as wide as the main one beside a side column. */
+/* As wide as the main column beside a side column. */
+@utility max-w-main {
+  max-width: calc(100% - var(--container-side) - --spacing(12));
+}
+
+/* One column of that width. */
 @utility page-main {
-  @apply flex flex-col gap-8 xl:max-w-[calc(100%-var(--container-side)-(--spacing(12)))];
+  @apply flex flex-col gap-8 xl:max-w-main;
 }
 
 /* Equal rows keep the lists of a split level. */

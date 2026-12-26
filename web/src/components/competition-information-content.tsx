@@ -58,7 +58,13 @@ export function CompetitionInformationContent({ competition, control }: Props) {
       {refreshFailure && (
         <RefreshFailure failure={refreshFailure} onRetry={refresh} />
       )}
-      <header className="flex items-start justify-between gap-4">
+      {/* The buttons end where the content does. */}
+      <header
+        className={cn(
+          "flex items-start justify-between gap-4",
+          !isSplit && "xl:max-w-main"
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-1">
           <PageHeading>{text.competitionInformation}</PageHeading>
           {!isEditing && (
