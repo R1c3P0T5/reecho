@@ -53,6 +53,7 @@ var refusals = []struct {
 	{ErrLoggedIn, Conflict, "already_logged_in"},
 	{ErrTooManyStreams, RateLimited, "too_many_streams"},
 	{ErrInvalidName, Invalid, "invalid_name"},
+	{ErrInvalidSpecialties, Invalid, "invalid_specialties"},
 	{ErrInvalidHandle, Invalid, "invalid_handle"},
 	{ErrHandleTaken, Conflict, "handle_taken"},
 	{ErrInvalidTitle, Invalid, "invalid_title"},

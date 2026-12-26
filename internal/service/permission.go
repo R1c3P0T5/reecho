@@ -19,46 +19,47 @@ var (
 type action string
 
 const (
-	logOut             action = "log out"
-	viewSelf           action = "view self"
-	manageOwnSessions  action = "manage own sessions"
-	changeOwnPassword  action = "change own password"
-	changeOwnName      action = "change own name"
-	createTeam         action = "create team"
-	viewTeam           action = "view team"
-	leaveTeam          action = "leave team"
-	viewMemberHistory  action = "view member history"
-	editTeam           action = "edit team"
-	deleteTeam         action = "delete team"
-	restoreTeam        action = "restore team"
-	viewDeletedTeams   action = "view deleted teams"
-	manageMembers      action = "manage members"
-	manageInvites      action = "manage invites"
-	editCompetitions   action = "edit competitions"
-	deleteCompetition  action = "delete competition"
-	restoreCompetition action = "restore competition"
-	editAnnouncements  action = "edit announcements"
-	editChallenges     action = "edit challenges"
-	finishChallenge    action = "move a challenge into or out of solved and closed"
-	deleteChallenge    action = "delete challenge"
-	deleteFile         action = "delete file"
-	editAnyFinding     action = "edit any finding"
-	judgeFlag          action = "judge a flag"
-	nameWriteupAuthor  action = "name writeup author"
-	completeWriteup    action = "complete writeup"
-	viewOwnWriteups    action = "view own writeups"
-	releaseAnyClaim    action = "release any claim"
-	viewCTFd           action = "view CTFd connection"
-	manageCTFd         action = "manage CTFd connection"
-	syncCTFd           action = "sync with CTFd"
-	linkToCTFd         action = "link a challenge to CTFd"
-	joinTeam           action = "join team"
-	readNotifications  action = "read notifications"
-	manageOwnAPITokens action = "manage own API tokens" //nolint:gosec // no credential
-	manageAnyAPIToken  action = "manage any API token"  //nolint:gosec // no credential
-	viewSystemLog      action = "view system log"
-	viewSystemStatus   action = "view system status"
-	manageUsers        action = "manage users"
+	logOut               action = "log out"
+	viewSelf             action = "view self"
+	manageOwnSessions    action = "manage own sessions"
+	changeOwnPassword    action = "change own password"
+	changeOwnName        action = "change own name"
+	changeOwnSpecialties action = "change own specialties"
+	createTeam           action = "create team"
+	viewTeam             action = "view team"
+	leaveTeam            action = "leave team"
+	viewMemberHistory    action = "view member history"
+	editTeam             action = "edit team"
+	deleteTeam           action = "delete team"
+	restoreTeam          action = "restore team"
+	viewDeletedTeams     action = "view deleted teams"
+	manageMembers        action = "manage members"
+	manageInvites        action = "manage invites"
+	editCompetitions     action = "edit competitions"
+	deleteCompetition    action = "delete competition"
+	restoreCompetition   action = "restore competition"
+	editAnnouncements    action = "edit announcements"
+	editChallenges       action = "edit challenges"
+	finishChallenge      action = "move a challenge into or out of solved and closed"
+	deleteChallenge      action = "delete challenge"
+	deleteFile           action = "delete file"
+	editAnyFinding       action = "edit any finding"
+	judgeFlag            action = "judge a flag"
+	nameWriteupAuthor    action = "name writeup author"
+	completeWriteup      action = "complete writeup"
+	viewOwnWriteups      action = "view own writeups"
+	releaseAnyClaim      action = "release any claim"
+	viewCTFd             action = "view CTFd connection"
+	manageCTFd           action = "manage CTFd connection"
+	syncCTFd             action = "sync with CTFd"
+	linkToCTFd           action = "link a challenge to CTFd"
+	joinTeam             action = "join team"
+	readNotifications    action = "read notifications"
+	manageOwnAPITokens   action = "manage own API tokens" //nolint:gosec // no credential
+	manageAnyAPIToken    action = "manage any API token"  //nolint:gosec // no credential
+	viewSystemLog        action = "view system log"
+	viewSystemStatus     action = "view system status"
+	manageUsers          action = "manage users"
 )
 
 type audience int
@@ -87,46 +88,47 @@ var permissions = map[action]struct {
 	clients              clientAccess
 	beforePasswordChange bool
 }{
-	logOut:             {allowed: users, beforePasswordChange: true},
-	viewSelf:           {allowed: users, beforePasswordChange: true},
-	manageOwnSessions:  {allowed: users},
-	changeOwnPassword:  {allowed: users, beforePasswordChange: true},
-	changeOwnName:      {allowed: users},
-	createTeam:         {allowed: users},
-	viewTeam:           {allowed: members, clients: anyClient},
-	leaveTeam:          {allowed: members},
-	viewMemberHistory:  {allowed: members},
-	editTeam:           {allowed: captains},
-	deleteTeam:         {allowed: captains},
-	restoreTeam:        {allowed: captains},
-	viewDeletedTeams:   {allowed: users},
-	manageMembers:      {allowed: captains},
-	manageInvites:      {allowed: captains},
-	editCompetitions:   {allowed: members},
-	deleteCompetition:  {allowed: captains},
-	restoreCompetition: {allowed: captains},
-	editAnnouncements:  {allowed: members},
-	editChallenges:     {allowed: members, clients: writingClient},
-	finishChallenge:    {allowed: members},
-	deleteChallenge:    {allowed: captains},
-	deleteFile:         {allowed: members},
-	editAnyFinding:     {allowed: members},
-	judgeFlag:          {allowed: members},
-	nameWriteupAuthor:  {allowed: members},
-	completeWriteup:    {allowed: members},
-	viewOwnWriteups:    {allowed: users},
-	releaseAnyClaim:    {allowed: captains},
-	viewCTFd:           {allowed: members},
-	manageCTFd:         {allowed: captains},
-	syncCTFd:           {allowed: members},
-	linkToCTFd:         {allowed: members},
-	joinTeam:           {allowed: users},
-	readNotifications:  {allowed: users},
-	manageOwnAPITokens: {allowed: members},
-	manageAnyAPIToken:  {allowed: captains},
-	viewSystemLog:      {allowed: administrators},
-	viewSystemStatus:   {allowed: administrators},
-	manageUsers:        {allowed: hiddenFromOthers},
+	logOut:               {allowed: users, beforePasswordChange: true},
+	viewSelf:             {allowed: users, beforePasswordChange: true},
+	manageOwnSessions:    {allowed: users},
+	changeOwnPassword:    {allowed: users, beforePasswordChange: true},
+	changeOwnName:        {allowed: users},
+	changeOwnSpecialties: {allowed: users},
+	createTeam:           {allowed: users},
+	viewTeam:             {allowed: members, clients: anyClient},
+	leaveTeam:            {allowed: members},
+	viewMemberHistory:    {allowed: members},
+	editTeam:             {allowed: captains},
+	deleteTeam:           {allowed: captains},
+	restoreTeam:          {allowed: captains},
+	viewDeletedTeams:     {allowed: users},
+	manageMembers:        {allowed: captains},
+	manageInvites:        {allowed: captains},
+	editCompetitions:     {allowed: members},
+	deleteCompetition:    {allowed: captains},
+	restoreCompetition:   {allowed: captains},
+	editAnnouncements:    {allowed: members},
+	editChallenges:       {allowed: members, clients: writingClient},
+	finishChallenge:      {allowed: members},
+	deleteChallenge:      {allowed: captains},
+	deleteFile:           {allowed: members},
+	editAnyFinding:       {allowed: members},
+	judgeFlag:            {allowed: members},
+	nameWriteupAuthor:    {allowed: members},
+	completeWriteup:      {allowed: members},
+	viewOwnWriteups:      {allowed: users},
+	releaseAnyClaim:      {allowed: captains},
+	viewCTFd:             {allowed: members},
+	manageCTFd:           {allowed: captains},
+	syncCTFd:             {allowed: members},
+	linkToCTFd:           {allowed: members},
+	joinTeam:             {allowed: users},
+	readNotifications:    {allowed: users},
+	manageOwnAPITokens:   {allowed: members},
+	manageAnyAPIToken:    {allowed: captains},
+	viewSystemLog:        {allowed: administrators},
+	viewSystemStatus:     {allowed: administrators},
+	manageUsers:          {allowed: hiddenFromOthers},
 }
 
 const noRole model.Role = ""

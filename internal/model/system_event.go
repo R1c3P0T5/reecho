@@ -16,6 +16,7 @@ const (
 	EventPasswordReset        SystemEventType = "password_reset"
 	EventNameChanged          SystemEventType = "name_changed"
 	EventNameChangeFailed     SystemEventType = "name_change_failed"
+	EventSpecialtiesChanged   SystemEventType = "specialties_changed"
 	EventTeamDeleted          SystemEventType = "team_deleted"
 	EventTeamRestored         SystemEventType = "team_restored"
 	EventTeamPurged           SystemEventType = "team_purged"
