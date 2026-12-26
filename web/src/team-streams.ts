@@ -62,13 +62,21 @@ export type TeamEvent = {
   notification?: number
 }
 
-export type TabReport = { teamIds: string[]; visible: boolean }
+export type TabReport = {
+  teamIds: string[]
+  visible: boolean
+  /** Asks for the streams also while the tab is hidden, for what becomes a notification. */
+  keepsStreams: boolean
+}
 
 export type Tab = {
   teamIds: string[]
   notify: (teamId: string, event: TeamEvent) => void
   /** Visible now or a moment ago. */
   active: boolean
+  keepsStreams: boolean
+  /** Whether events were held back, which the tab has to make up for. */
+  missedEvents: boolean
   hideTimer?: ReturnType<typeof setTimeout>
 }
 
@@ -80,9 +88,9 @@ const pollMs = 60_000
 /** The server answers a position that is ahead of its log with the end of the log. */
 const endOfLog = Number.MAX_SAFE_INTEGER
 
-/** Keeps one stream for each team that the active tabs show, up to the limit. */
+/** Keeps one stream for each team that the active or keeping tabs show, up to the limit. */
 export class TeamStreams {
-  readonly #limit: number
+  #limit: number
   /** The most recently used tab is last. */
   readonly #tabs = new Set<Tab>()
   readonly #closeStream = new Map<string, () => void>()
@@ -95,7 +103,13 @@ export class TeamStreams {
   }
 
   addTab(notify: Tab["notify"]) {
-    const tab: Tab = { teamIds: [], notify, active: false }
+    const tab: Tab = {
+      teamIds: [],
+      notify,
+      active: false,
+      keepsStreams: false,
+      missedEvents: false,
+    }
     this.#tabs.add(tab)
     return tab
   }
@@ -106,11 +120,12 @@ export class TeamStreams {
     this.#reconcileStreams()
   }
 
-  update(tab: Tab, { teamIds, visible }: TabReport) {
+  update(tab: Tab, { teamIds, visible, keepsStreams }: TabReport) {
     // A stream tells its position only once, which may have been before.
     const added = teamIds.filter((id) => !tab.teamIds.includes(id))
     const wasActive = tab.active
     tab.teamIds = teamIds
+    tab.keepsStreams = keepsStreams
     clearTimeout(tab.hideTimer)
     if (visible) {
       tab.active = true
@@ -128,8 +143,17 @@ export class TeamStreams {
       const seq = this.#lastSeqs.get(id)
       if (seq) tab.notify(id, { type: "opened", seq: Number(seq) })
     }
+    if (visible && tab.missedEvents) {
+      tab.missedEvents = false
+      for (const id of teamIds) tab.notify(id, { type: "reset" })
+    }
     // The poll covers the others.
     if (visible) this.#resetUnstreamed(tab, wasActive ? added : teamIds)
+  }
+
+  setLimit(limit: number) {
+    this.#limit = limit
+    this.#reconcileStreams()
   }
 
   /** The teams without a stream would go stale without a sign. */
@@ -146,7 +170,9 @@ export class TeamStreams {
   }
 
   #reconcileStreams() {
-    const recentFirst = [...this.#tabs].filter((tab) => tab.active).reverse()
+    const recentFirst = [...this.#tabs]
+      .filter((tab) => tab.active || tab.keepsStreams)
+      .reverse()
     const requestedTeamIds = new Set(recentFirst.flatMap((tab) => tab.teamIds))
     const streamedTeamIds = [...requestedTeamIds].slice(0, this.#limit)
     for (const [teamId, close] of this.#closeStream) {
@@ -163,7 +189,15 @@ export class TeamStreams {
 
   #notifyTabs(teamId: string, event: TeamEvent) {
     for (const tab of this.#tabs) {
-      if (tab.teamIds.includes(teamId)) tab.notify(teamId, event)
+      if (!tab.teamIds.includes(teamId)) continue
+      // A hidden tab that only keeps the streams does not reload its page on every event.
+      const holdsBack =
+        !tab.active &&
+        tab.keepsStreams &&
+        event.type !== "reset" &&
+        event.notification === undefined
+      if (holdsBack) tab.missedEvents = true
+      else tab.notify(teamId, event)
     }
   }
 

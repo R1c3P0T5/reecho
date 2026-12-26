@@ -15,6 +15,14 @@ export const eventCount = () => events
 
 export const lastSeqOf = (teamId: string) => lastSeqs.get(teamId)
 
+let keepsStreams = false
+
+/** For as long as this tab may have to show a desktop notification. */
+export function keepStreamsWhileHidden(kept: boolean) {
+  keepsStreams = kept
+  reportSoon()
+}
+
 let sendReport: ((report: TabReport) => void) | undefined
 let reportPending = false
 
@@ -68,6 +76,7 @@ function report() {
       .sort(([, a], [, b]) => b.size - a.size)
       .map(([teamId]) => teamId),
     visible: document.visibilityState === "visible",
+    keepsStreams,
   })
 }
 
@@ -106,5 +115,7 @@ function connectToWorker() {
 function streamInThisTab() {
   const streams = new TeamStreams(2)
   const tab = streams.addTab(notify)
-  return (report: TabReport) => streams.update(tab, report)
+  // Every tab has streams of its own here, and hidden ones would use up the connections.
+  return (report: TabReport) =>
+    streams.update(tab, { ...report, keepsStreams: false })
 }
