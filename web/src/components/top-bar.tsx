@@ -1,5 +1,6 @@
 import { MenuIcon, XIcon } from "lucide-react"
-import type { ReactNode } from "react"
+import { type ReactNode, useRef } from "react"
+import { useLocation, useNavigation } from "react-router"
 
 import { Brand } from "@/components/brand"
 import { HomeLink } from "@/components/home-link"
@@ -15,6 +16,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { useText } from "@/i18n/language"
+import { pageKeyOf } from "@/page-key"
 
 type Props = {
   menuOpen: boolean
@@ -34,9 +36,18 @@ export function TopBar({
   accountMenu,
 }: Props) {
   const text = useText()
+  const page = pageKeyOf(useLocation())
+  const isNavigating = useNavigation().state !== "idle"
+  const openedOn = useRef(page)
   return (
     <header className="sticky top-0 z-20 flex h-12 items-center gap-2 floating-background border-b px-2 md:hidden">
-      <Sheet open={menuOpen} onOpenChange={onMenuOpenChange}>
+      <Sheet
+        open={menuOpen}
+        onOpenChange={(open) => {
+          if (open) openedOn.current = page
+          onMenuOpenChange(open)
+        }}
+      >
         <SheetTrigger
           render={
             <Button variant="ghost" size="icon-lg" aria-label={text.openMenu} />
@@ -48,8 +59,11 @@ export function TopBar({
           side="left"
           showCloseButton={false}
           data-sidebar="expanded"
-          // The notification panel, when opened from here, takes the focus.
-          finalFocus={() => !notificationsOpen}
+          // The notification panel, when opened from here, takes the focus,
+          // and so does the heading of another page.
+          finalFocus={() =>
+            !notificationsOpen && !isNavigating && page === openedOn.current
+          }
           className="gap-0 bg-sidebar p-2 motion-reduce:transition-none"
         >
           <SheetTitle className="sr-only">{text.menu}</SheetTitle>
