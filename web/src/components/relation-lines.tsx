@@ -40,7 +40,7 @@ export function RelationLines({ relations, boxes, subject, closed }: Props) {
           <g
             key={`${from}-${to}`}
             className={cn(
-              isOwn(route) ? "text-foreground" : "text-input",
+              isOwn(route) ? "text-foreground" : "text-line",
               closed.has(to) && "[stroke-dasharray:2_3]"
             )}
           >

@@ -37,7 +37,7 @@ export function MapWires({ layout, isLit, isFaint }: Props) {
         return (
           <g
             key={String(lit)}
-            className={lit ? "text-foreground" : "text-input"}
+            className={lit ? "text-foreground" : "text-line"}
             // Heights are whole pixels, where a horizontal line blurs over two.
             transform="translate(0 0.5)"
           >

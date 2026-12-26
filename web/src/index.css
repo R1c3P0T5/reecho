@@ -88,6 +88,7 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-line: var(--line);
   --color-ring: var(--ring);
   --color-open: var(--open);
   --color-doing: var(--doing);
@@ -151,6 +152,8 @@
   --destructive: var(--stuck);
   --border: light-dark(oklch(0.88 0 0), oklch(0.275 0 0));
   --input: light-dark(oklch(0.6 0 0), oklch(0.53 0 0));
+  /* Lines and outlines that carry meaning: 3:1 against the surfaces. */
+  --line: light-dark(oklch(0.6 0 0), oklch(0.53 0 0));
   --ring: var(--foreground);
   --open: light-dark(oklch(0.45 0 0), oklch(0.76 0 0));
   --doing: light-dark(oklch(0.48 0.12 250), oklch(0.76 0.12 245));
@@ -259,7 +262,7 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    scrollbar-color: var(--input) transparent;
+    scrollbar-color: var(--line) transparent;
     scrollbar-width: thin;
   }
 

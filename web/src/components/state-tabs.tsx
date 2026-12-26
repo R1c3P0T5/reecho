@@ -48,7 +48,7 @@ export function StateTabs({
           className={cn(
             "flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=true]:bg-secondary",
             isCardHeld &&
-              "outline outline-input outline-solid -outline-offset-1",
+              "outline outline-line outline-solid -outline-offset-1",
             target === state && [
               stateColor[state],
               "bg-current/14 outline outline-current -outline-offset-1",
