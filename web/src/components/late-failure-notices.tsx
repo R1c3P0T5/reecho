@@ -93,9 +93,9 @@ function FailureList({ failures }: { failures: Failure[] }) {
         </ul>
         {hiddenCount > 0 && (
           <Button
-            variant="outline"
+            variant="secondary"
             aria-expanded={showsAll}
-            className="self-center border-input shadow-xl"
+            className="self-center shadow-xl"
             onClick={() => setShowsAll(!showsAll)}
           >
             {showsAll

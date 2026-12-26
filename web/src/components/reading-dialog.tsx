@@ -21,11 +21,7 @@ export function ReadingDialog({ children, ...dialog }: Props) {
       {children}
       <DialogClose
         render={
-          <Button
-            variant="outline"
-            size="lg"
-            className="justify-self-end border-input"
-          />
+          <Button variant="secondary" size="lg" className="justify-self-end " />
         }
       >
         {text.close}

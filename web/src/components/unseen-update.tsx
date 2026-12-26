@@ -58,7 +58,7 @@ function ChangesBetween({
           failure={loaded.failure}
           operation={text.challengeVersions.sinceSeen}
         />
-        <Button variant="outline" className="border-input" onClick={retry}>
+        <Button variant="secondary" onClick={retry}>
           {text.retry}
         </Button>
       </div>
@@ -110,12 +110,7 @@ function UpdateSummary({ revisions, count, onSeen }: UpdateSummaryProps) {
             {count > 1 && <span>{text.updates(count)}</span>}
           </Byline>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="border-input"
-          onClick={onSeen}
-        >
+        <Button variant="secondary" size="sm" onClick={onSeen}>
           {text.gotIt}
         </Button>
       </header>

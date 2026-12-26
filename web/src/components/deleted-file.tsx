@@ -82,8 +82,7 @@ export function DeletedFile({
         {mayRestore && (
           <div className="flex shrink-0 gap-1">
             <PendingButton
-              variant="outline"
-              className="border-input"
+              variant="secondary"
               size="sm"
               icon={Undo2Icon}
               label={text.deletedItem.restore}

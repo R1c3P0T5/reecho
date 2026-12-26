@@ -160,9 +160,9 @@ export function WriteupEditor({ challenge, writeup, onSave, onClose }: Props) {
         {formFailure && <FailureMessage failure={formFailure} />}
         <div className="flex justify-end gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="lg"
-            className="border-input max-md:min-h-10"
+            className="max-md:min-h-10"
             // What a save has sent cannot be discarded.
             disabled={pending}
             onClick={() => {

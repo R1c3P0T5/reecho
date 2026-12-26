@@ -1,4 +1,3 @@
-import { cn } from "cn"
 import type { Ref } from "react"
 
 import { Button } from "@/components/ui/button"
@@ -17,9 +16,9 @@ export function CancelButton({ ref, label, disabled, className }: Props) {
   return (
     <Button
       ref={ref}
-      variant="outline"
+      variant="secondary"
       size="lg"
-      className={cn("border-input", className)}
+      className={className}
       disabled={disabled}
       onClick={cancel}
     >

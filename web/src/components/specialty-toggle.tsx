@@ -20,13 +20,13 @@ export function SpecialtyToggle({
 }: Props) {
   return (
     <Button
-      variant="outline"
+      variant="secondary"
       aria-pressed={chosen}
       aria-describedby={disabled ? reasonId : undefined}
       disabled={disabled}
       // Tab still reaches it, and its description says why it cannot be chosen.
       focusableWhenDisabled
-      className="border-input font-normal max-md:h-10 data-disabled:opacity-50 aria-pressed:border-foreground aria-pressed:bg-secondary"
+      className="font-normal max-md:h-10 data-disabled:opacity-50 aria-pressed:border-foreground aria-pressed:bg-secondary-pressed"
       onClick={onToggle}
     >
       <CategoryIcon

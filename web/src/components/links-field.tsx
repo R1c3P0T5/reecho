@@ -57,8 +57,7 @@ export function LinksField({ links, onChange }: Props) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Button
           ref={addButton}
-          variant="outline"
-          className="border-input"
+          variant="secondary"
           disabled={links.length >= maxLinks}
           focusableWhenDisabled
           onClick={add}

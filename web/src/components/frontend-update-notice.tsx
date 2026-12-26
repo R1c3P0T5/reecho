@@ -44,12 +44,7 @@ function ReloadOffer() {
     >
       <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p>{text.frontendUpdated}</p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="border-input"
-          onClick={reload}
-        >
+        <Button variant="secondary" size="sm" onClick={reload}>
           <RefreshCwIcon data-icon="inline-start" />
           {text.reload}
         </Button>

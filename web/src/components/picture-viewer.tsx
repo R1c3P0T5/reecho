@@ -69,9 +69,9 @@ export function PictureViewer({ src, alt, name, action, onClose }: Props) {
       <DialogClose
         render={
           <Button
-            variant="outline"
+            variant="secondary"
             size="icon-lg"
-            className="absolute top-2 right-2 border-input bg-background dark:bg-background"
+            className="absolute top-2 right-2"
             aria-label={text.close}
           />
         }

@@ -27,7 +27,11 @@ export function TeamOverview({ team }: { team: Membership }) {
     <>
       <div className="flex items-start justify-between gap-4">
         <PageHeading id={itemId("team", team.id)}>{team.name}</PageHeading>
-        <NewCompetition teamId={team.id} variant="outline" onCreated={reload} />
+        <NewCompetition
+          teamId={team.id}
+          variant="secondary"
+          onCreated={reload}
+        />
       </div>
       <div className="page-split">
         <WhenLoaded

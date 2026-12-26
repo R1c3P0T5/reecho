@@ -27,11 +27,10 @@ export function SolvedWriteupLink({ challenge }: { challenge: FullChallenge }) {
       state={isComplete ? undefined : { isWriting: true }}
       className={cn(
         buttonVariants({
-          variant: writeup ? "outline" : "default",
+          variant: writeup ? "secondary" : "default",
           size: "sm",
         }),
-        "self-start max-md:min-h-10",
-        writeup && "border-input"
+        "self-start max-md:min-h-10"
       )}
     >
       {!isComplete && <PencilIcon data-icon="inline-start" />}

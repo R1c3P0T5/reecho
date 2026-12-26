@@ -165,9 +165,9 @@ export function CTFdForm({ source, onSubmit, onCancel }: Props) {
       )}
       <div className="flex justify-end gap-2">
         <Button
-          variant="outline"
+          variant="secondary"
           size="lg"
-          className="border-input max-md:min-h-10"
+          className="max-md:min-h-10"
           // The server finishes the check in any case.
           disabled={pending}
           onClick={onCancel}

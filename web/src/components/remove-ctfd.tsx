@@ -34,8 +34,8 @@ export function RemoveCTFd({ competitionId, url, onRemoved }: Props) {
   return (
     <>
       <Button
-        variant="outline"
-        className="border-input max-md:min-h-10"
+        variant="secondary"
+        className="max-md:min-h-10"
         onClick={() => setOpen(true)}
       >
         <Trash2Icon data-icon="inline-start" />

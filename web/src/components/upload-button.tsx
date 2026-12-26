@@ -31,10 +31,9 @@ export function UploadButton({ ref, label, name, size, onFiles }: Props) {
       />
       <Button
         ref={ref}
-        variant="outline"
+        variant="secondary"
         size={size}
         aria-label={name}
-        className="border-input"
         onClick={() => input.current?.click()}
       >
         <UploadIcon data-icon="inline-start" />

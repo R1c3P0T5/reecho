@@ -74,11 +74,7 @@ export function ApiTokenCompetitionField({ teamId, chosen, onChoose }: Props) {
             failure={loaded.failure}
             operation={text.competitionsNotLoaded}
           />
-          <Button
-            variant="outline"
-            className="border-input"
-            onClick={retryFromField}
-          >
+          <Button variant="secondary" onClick={retryFromField}>
             {text.retry}
           </Button>
         </div>

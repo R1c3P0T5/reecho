@@ -90,11 +90,7 @@ function Question({
       {children}
       {failure && !pending && <FailureMessage failure={failure} />}
       <div className="flex justify-end gap-2">
-        <AlertDialogCancel
-          size="lg"
-          className="border-input"
-          disabled={pending}
-        >
+        <AlertDialogCancel size="lg" variant="secondary" disabled={pending}>
           {text.cancel}
         </AlertDialogCancel>
         <SubmitButton

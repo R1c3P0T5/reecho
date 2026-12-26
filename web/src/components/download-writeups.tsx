@@ -14,8 +14,8 @@ export function DownloadWriteups({ competitionId }: { competitionId: string }) {
       // Keeps the page where it is when the server answers with an error.
       download
       className={cn(
-        buttonVariants({ variant: "outline" }),
-        "border-input max-md:min-h-10"
+        buttonVariants({ variant: "secondary" }),
+        " max-md:min-h-10"
       )}
     >
       <DownloadIcon data-icon="inline-start" />

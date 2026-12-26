@@ -31,9 +31,8 @@ export function Flags({ challenge }: { challenge: FullChallenge }) {
           <ChallengeFieldset>
             <Button
               id={buttonId}
-              variant="outline"
+              variant="secondary"
               size="sm"
-              className="border-input"
               onClick={openFlagForm}
             >
               <PlusIcon data-icon="inline-start" />

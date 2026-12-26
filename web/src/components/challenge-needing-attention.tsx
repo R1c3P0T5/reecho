@@ -69,8 +69,7 @@ export function ChallengeNeedingAttention({
       {!isOwnWork && (
         <Button
           id={cardHandleId(challenge.id)}
-          variant="outline"
-          className="border-input"
+          variant="secondary"
           aria-label={
             text.labelled(text.startWork) + visibleText(challenge.name)
           }

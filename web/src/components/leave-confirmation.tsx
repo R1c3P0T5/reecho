@@ -38,7 +38,7 @@ export function LeaveConfirmation({
           </AlertDialogDescription>
         </div>
         <div className="flex justify-end gap-2">
-          <AlertDialogCancel size="lg" className="border-input">
+          <AlertDialogCancel size="lg" variant="secondary">
             {stayLabel}
           </AlertDialogCancel>
           <Button size="lg" onClick={onLeave}>

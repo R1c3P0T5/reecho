@@ -47,9 +47,9 @@ export function CTFdSync({ source, competition, onSynced }: Props) {
       title={text.sync}
       action={
         <PendingButton
-          variant="outline"
+          variant="secondary"
           size="default"
-          className="border-input max-md:min-h-10"
+          className="max-md:min-h-10"
           icon={RefreshCwIcon}
           label={text.syncNow}
           pendingLabel={text.syncing}
