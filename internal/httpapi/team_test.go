@@ -24,8 +24,7 @@ var routesOutsideTeams = map[string]bool{
 	"PUT /me/name":     true,
 	"POST /teams":      true,
 	// TestChangeProfile covers this one.
-	"PUT /me/specialties": true,
-	"PUT /me/profile":     true,
+	"PUT /me/profile": true,
 	// TestDeletedTeamIsClosed covers these.
 	"GET /teams/deleted":         true,
 	"POST /teams/{team}/restore": true,
