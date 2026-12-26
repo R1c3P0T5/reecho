@@ -82,7 +82,8 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
         className="scroll-pl-44 overflow-x-auto border-line/70 border-b"
       >
         <TimeScaleContext value={scale}>
-          <div className="group/rows isolate grid min-w-176 [--branch-left:--spacing(8)] grid-cols-[8rem_minmax(0,1fr)] supporting-text has-data-clients-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-clients-toggle:grid-cols-[11rem_minmax(0,1fr)]">
+          {/* The gap keeps an outline at the start of the axis out from under the names. */}
+          <div className="group/rows isolate grid min-w-176 gap-x-1 [--branch-left:--spacing(8)] grid-cols-[8rem_minmax(0,1fr)] supporting-text has-data-clients-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-clients-toggle:grid-cols-[11rem_minmax(0,1fr)]">
             <span ref={names} className="sticky left-0 z-10 bg-background" />
             <div ref={plot} className="overflow-hidden">
               {width > 0 && <TimeAxis isNow={isNow} />}
