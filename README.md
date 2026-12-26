@@ -73,7 +73,7 @@ Download the archive and `checksums.txt` into one directory, then check and unpa
 ```sh
 sha256sum --check --ignore-missing checksums.txt
 mkdir reecho
-tar -xzf reecho_*_linux_amd64.tar.gz -C reecho
+tar -xzf reecho_*_linux_*.tar.gz -C reecho
 cd reecho
 ./reecho serve
 ```
@@ -113,6 +113,14 @@ Serve Reecho over HTTPS: browsers do not send the session cookie over plain HTTP
 At the first start, the server creates the system administrator `admin` and prints a random password once.
 Open the server in a browser, log in and change the password.
 `REECHO_ADMIN_NAME` and `REECHO_ADMIN_PASSWORD` [set them instead](docs/administration.md#first-account).
+
+### First team
+
+1. Create a team with **New team** in the sidebar.
+2. On its **Members** page, create an invite and send the link.
+   Whoever opens it logs in, or chooses a name and a password for a new account.
+   An invite works once unless you allow more uses.
+3. On its overview, create a competition with **New competition**, then connect it to CTFd or add challenges by hand.
 
 ## Connecting an agent
 

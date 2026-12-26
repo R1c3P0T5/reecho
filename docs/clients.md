@@ -18,6 +18,7 @@ The client sends it as `Authorization: Bearer TOKEN`, and the session cookie of 
 
 A client reads what its owner reads in the team except CTFd connections, and writes challenges, claims, findings, comments, flags, attachments and writeups of the team.
 Only a member marks a writeup as complete, and a client's change to a complete writeup reopens it.
+It cannot read `/api/v1/me`, so give a script the [ID of its team](administration.md#logging-in).
 It cannot move a challenge into or out of `solved` and `closed`, judge a flag, edit the findings of others, add, edit or delete an announcement, sync with CTFd, link a challenge to it, read notifications, or manage the team or its competitions.
 
 `DELETE /api/v1/tokens/TOKEN_ID` revokes a token, as does removing the member from the team or resetting their password with `reecho passwd`.
