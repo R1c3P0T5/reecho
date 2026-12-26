@@ -44,7 +44,7 @@ export function FindingMarks({ findings }: { findings: Finding[] }) {
                       : text.findingCount(items.length)
                   }
                   className={cn(
-                    "absolute flex h-6 min-w-6 items-center justify-center rounded-sm text-xs tabular-nums outline-none hover:outline-2 hover:outline-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                    "absolute flex h-6 min-w-6 items-center justify-center rounded-sm text-xs tabular-nums hover:outline-2 hover:outline-foreground focus-visible:outline-2 focus-visible:outline-ring",
                     isAlone
                       ? findingBadgeColor[first.status]
                       : "bg-secondary text-foreground"
