@@ -11,13 +11,11 @@ import { useDraft } from "@/hooks/use-draft"
 import { useFieldErrors } from "@/hooks/use-field-errors"
 import { useLateReport } from "@/hooks/use-late-failure"
 import { useMemberNames } from "@/hooks/use-member-names"
-import { useMembersById } from "@/hooks/use-members-by-id"
 import { MentionableNames } from "@/hooks/use-mention-completion"
+import { useMentionable } from "@/hooks/use-mentionable"
 import { MentionedNames } from "@/hooks/use-mentioned-names"
 import { useSubmit } from "@/hooks/use-submit"
-import { useViewer } from "@/hooks/use-viewer"
 import { useText } from "@/i18n/language"
-import { coversCategory } from "@/specialties"
 
 type Props = {
   challenge: Challenge
@@ -60,22 +58,9 @@ export function CommentForm({
     too_many_mentions: "text",
   })
   const members = useMemberNames()
-  const { id: viewerId } = useViewer()
   // What the preview marks, which the server tells for a sent comment.
   const names = useMemo(() => [...members.values()], [members])
-  const membersById = useMembersById()
-  const { category } = challenge
-  const mentionable = useMemo(() => {
-    // A mention of oneself notifies nobody.
-    const others = [...members].filter(([id]) => id !== viewerId)
-    const suited = others.filter(([id]) =>
-      coversCategory(membersById.get(id)?.specialties ?? [], category)
-    )
-    return {
-      names: others.map(([, name]) => name),
-      first: new Set(suited.map(([, name]) => name)),
-    }
-  }, [members, viewerId, membersById, category])
+  const mentionable = useMentionable(challenge.category)
 
   return (
     <Form<{ text: string }>
