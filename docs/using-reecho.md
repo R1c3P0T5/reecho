@@ -123,7 +123,7 @@ To clear the mark of a confirmed finding, reopen it and confirm it again.
 The web app notifies a user when
 
 - someone judges a flag of the user, or a finding of the user or their clients,
-- a comment mentions `@name`, the login name, outside code (at most 10 in a comment),
+- a comment or the note of a state change mentions `@name`, the login name, outside code (at most 10 in one text),
 - a challenge that the user takes part in becomes `stuck`, `review`, `solved` or `closed`, or is reopened,
 - its description, connection, hints or organizer files change, or a hint of it is unlocked,
 - CTFd reuses its ID, so it becomes a challenge of the team,
