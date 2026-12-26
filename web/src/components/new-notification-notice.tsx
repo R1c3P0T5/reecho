@@ -1,15 +1,13 @@
-import type { ReactNode } from "react"
 import { Link, useMatch } from "react-router"
 
 import { actorName } from "@/actors"
 import type { UserNotification } from "@/api"
 import { ButtonLink } from "@/components/button-link"
-import { NoticeCard } from "@/components/notice-card"
-import { NoticePortal } from "@/components/notice-stack"
+import { ExpiringNoticeCard } from "@/components/expiring-notice-card"
+import { NoticeStatus } from "@/components/notice-status"
 import { NotificationSummary } from "@/components/notification-summary"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useArrivedNotifications } from "@/hooks/use-arrived-notifications"
-import { useExpiry } from "@/hooks/use-expiry"
 import { useNotifications } from "@/hooks/use-notifications"
 import { useText } from "@/i18n/language"
 import { notificationPath } from "@/notification-path"
@@ -30,35 +28,18 @@ export function NewNotificationNotice() {
       : []
   const [newest] = unread
   return (
-    <NoticePortal>
-      {/* A screen reader announces only what enters a region it already knows. */}
-      <div role="status" className="empty:absolute">
-        {newest && (
-          <Expiring onExpire={clear} restartKey={numbers}>
-            <NoticeCard
-              onDismiss={clear}
-              elementToFocus={() => document.querySelector<HTMLElement>("h1")}
-            >
-              <Announcement newest={newest} othersCount={unread.length - 1} />
-            </NoticeCard>
-          </Expiring>
-        )}
-      </div>
-    </NoticePortal>
+    <NoticeStatus>
+      {newest && (
+        <ExpiringNoticeCard
+          restartKey={numbers}
+          onDismiss={clear}
+          elementToFocus={() => document.querySelector<HTMLElement>("h1")}
+        >
+          <Announcement newest={newest} othersCount={unread.length - 1} />
+        </ExpiringNoticeCard>
+      )}
+    </NoticeStatus>
   )
-}
-
-function Expiring({
-  onExpire,
-  restartKey,
-  children,
-}: {
-  onExpire: () => void
-  restartKey: unknown
-  children: ReactNode
-}) {
-  const holdProps = useExpiry(onExpire, restartKey)
-  return <div {...holdProps}>{children}</div>
 }
 
 /** Names the challenge, the actor and what they did. Never the text, which can hold a flag. */
