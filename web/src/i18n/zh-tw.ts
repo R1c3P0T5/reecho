@@ -237,7 +237,7 @@ export const zhTW: Text = {
     yourPassword: "你的密碼",
     resetLink: {
       action: "重設密碼連結",
-      title: "要產生重設密碼的連結嗎？",
+      title: "產生重設密碼的連結？",
       consequence:
         "連結一小時內有效、限用一次，先前的連結會失效。使用後這個帳號的所有裝置都會登出，API token 不受影響。",
       confirm: "產生連結",
@@ -248,7 +248,7 @@ export const zhTW: Text = {
     },
     disable: {
       action: "停用",
-      title: "要停用這個帳號嗎？",
+      title: "停用這個帳號？",
       consequence:
         "帳號會登出且無法登入，它的 API token 在重新啟用前都不能用。",
       onlyCaptainOf: (teams: string) => `這個帳號是 ${teams} 唯一的隊長。`,
@@ -256,25 +256,25 @@ export const zhTW: Text = {
     },
     enable: {
       action: "啟用",
-      title: "要啟用這個帳號嗎？",
+      title: "啟用這個帳號？",
       consequence: "帳號可以再次登入，API token 也恢復可用。",
       pending: "啟用中",
     },
     addAdministrator: {
       action: "設為管理員",
-      title: "要設為系統管理員嗎？",
+      title: "將這個帳號設為系統管理員？",
       consequence: "這個帳號可以管理這台伺服器上的所有帳號，包括你的。",
       pending: "儲存中",
     },
     removeAdministrator: {
       action: "取消管理員",
-      title: "要取消系統管理員身分嗎？",
+      title: "取消這個帳號的系統管理員身分？",
       consequence: "這個帳號將不能再管理這台伺服器。",
       pending: "取消中",
     },
     revokeApiTokens: {
       action: "撤銷 API token",
-      title: "要撤銷這個帳號的所有 API token 嗎？",
+      title: "撤銷這個帳號的所有 API token？",
       consequence:
         "它在各團隊的用戶端會立即失去存取權，正在進行的解題也會結束。已寫入的內容保留。",
       pending: "撤銷中",
