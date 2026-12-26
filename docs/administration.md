@@ -45,6 +45,9 @@ A password change ends every other session and keeps the API tokens of the accou
 The system log keeps the client address of logins, sign-ups, logouts, ended sessions and changes to accounts, failed logins and changes included.
 The address is cleared at the first event or server start after 180 days.
 
+The paths of the API take IDs, not the names in the addresses of the web app.
+`GET /api/v1/me` lists the teams of the account with their IDs, `GET /api/v1/teams/TEAM_ID/competitions` the competitions of a team, and `GET /api/v1/competitions/COMPETITION_ID/board` the challenges.
+
 ## Resetting a password
 
 A system administrator can send a user a reset link, made on the Users page under Settings.
