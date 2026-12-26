@@ -33,16 +33,14 @@ export function TeamSettingsPage({ team, onTeamsChanged }: Props) {
   return (
     <div className="page-main">
       <TeamPageHeading title={text.teamSettings} team={team} />
-      <div className="flex max-w-list flex-col gap-8">
-        <TeamNameSettings team={team} onEdited={showEditedTeam} />
-        <TeamClaimTime teamId={team.id} />
-        <SettingsSection title={text.deleteTeam.action}>
-          <p className="text-pretty text-muted-foreground">
-            {text.deleteTeam.effect}
-          </p>
-          <DeleteTeam team={team} onDeleted={showDeletion} />
-        </SettingsSection>
-      </div>
+      <TeamNameSettings team={team} onEdited={showEditedTeam} />
+      <TeamClaimTime teamId={team.id} />
+      <SettingsSection title={text.deleteTeam.action}>
+        <p className="max-w-list text-pretty text-muted-foreground">
+          {text.deleteTeam.effect}
+        </p>
+        <DeleteTeam team={team} onDeleted={showDeletion} />
+      </SettingsSection>
     </div>
   )
 }
