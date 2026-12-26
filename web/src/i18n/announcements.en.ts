@@ -4,6 +4,7 @@ export const announcementsEn = {
   title: "Announcements",
   add: "Add announcement",
   edit: "Edit announcement",
+  editChallenges: "Change challenges",
   titleField: "Title",
   titleLabel: "Title (optional)",
   text: "Announcement",
@@ -11,8 +12,11 @@ export const announcementsEn = {
   challenges: "Challenges",
   challengesHint:
     "Challenges mentioned in the announcement are linked automatically.",
+  syncedChallengesHint: "After a change here, syncs leave them as they are.",
   noSuchChallenge: "No challenge matches.",
   unlink: (challenge: string) => `Unlink ${challenge}`,
+  withdrawn: "Withdrawn",
+  truncated: "This text is cut. The whole text is on CTFd.",
   deleted: "This announcement has been deleted.",
   addAsNew: "Add as new announcement",
   deletion: {
@@ -25,6 +29,8 @@ export const announcementsEn = {
     invalid_announcement_title: `The title can have at most ${maxAnnouncementTitleLength} characters and no control characters.`,
     announcement_limit_reached:
       "The competition has reached the announcement limit. Delete one first.",
+    announcement_managed_by_platform:
+      "CTFd manages this announcement, so its text cannot be edited here and it cannot be deleted.",
     challenge_not_found: "One of the challenges no longer exists.",
   },
 }

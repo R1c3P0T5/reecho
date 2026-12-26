@@ -1,16 +1,14 @@
-import { PencilIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
-import { headlineOf } from "@/announcements"
 import type { Announcement, AnnouncementDetails } from "@/api"
-import { ActionsMenu } from "@/components/actions-menu"
-import { Byline } from "@/components/byline"
+import { AnnouncementActions } from "@/components/announcement-actions"
+import { AnnouncementByline } from "@/components/announcement-byline"
+import { AnnouncementText } from "@/components/announcement-text"
 import { ChallengeLink } from "@/components/challenge-link"
 import { DeleteAnnouncement } from "@/components/delete-announcement"
 import { EditAnnouncement } from "@/components/edit-announcement"
+import { EditAnnouncementChallenges } from "@/components/edit-announcement-challenges"
 import { InPlaceForm } from "@/components/in-place-form"
-import { Markdown } from "@/components/markdown"
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useBoardChallenges } from "@/hooks/use-board-challenges"
 import { itemId } from "@/hooks/use-item-to-focus"
@@ -47,7 +45,8 @@ export function AnnouncementItem({
   const text = useText()
   const challenges = useBoardChallenges()
   const [isDeleting, setIsDeleting] = useState(false)
-  const { id, title, text: content, actor, published_at } = announcement
+  const { id, title, managed_by } = announcement
+  const isManaged = managed_by === "platform"
   const linked = challenges.filter((each) =>
     announcement.challenges.includes(each.id)
   )
@@ -60,16 +59,28 @@ export function AnnouncementItem({
     >
       {isEditing ? (
         <InPlaceForm
-          label={text.announcements.edit}
+          label={
+            isManaged
+              ? text.announcements.editChallenges
+              : text.announcements.edit
+          }
           onClose={onEditEnd}
           elementToFocus={elementToFocus}
         >
-          <EditAnnouncement
-            announcement={announcement}
-            onSave={onEdit}
-            onSaved={onEditEnd}
-            onAddAsNew={isDeleted ? onAddAsNew : undefined}
-          />
+          {isManaged ? (
+            <EditAnnouncementChallenges
+              announcement={announcement}
+              onSave={onEdit}
+              onSaved={onEditEnd}
+            />
+          ) : (
+            <EditAnnouncement
+              announcement={announcement}
+              onSave={onEdit}
+              onSaved={onEditEnd}
+              onAddAsNew={isDeleted ? onAddAsNew : undefined}
+            />
+          )}
         </InPlaceForm>
       ) : (
         <>
@@ -80,29 +91,18 @@ export function AnnouncementItem({
                   <UntrustedText>{title}</UntrustedText>
                 </h2>
               )}
-              <Byline actor={actor} at={published_at} />
+              <AnnouncementByline announcement={announcement} />
             </div>
             {/* As high as one line, so that the button adds no space above the text. */}
             <div className="flex h-5 shrink-0 items-center">
-              <ActionsMenu
-                itemName={headlineOf(announcement)}
-                className="text-muted-foreground focus-visible:text-foreground aria-expanded:text-foreground"
-              >
-                <DropdownMenuItem onClick={onEditStart}>
-                  <PencilIcon />
-                  {text.edit}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={() => setIsDeleting(true)}
-                >
-                  <Trash2Icon />
-                  {text.delete}
-                </DropdownMenuItem>
-              </ActionsMenu>
+              <AnnouncementActions
+                announcement={announcement}
+                onEditStart={onEditStart}
+                onDeleteStart={() => setIsDeleting(true)}
+              />
             </div>
           </div>
-          <Markdown headingsBelow={2}>{content}</Markdown>
+          <AnnouncementText announcement={announcement} headingsBelow={2} />
           {linked.length > 0 && (
             <dl className="flex flex-wrap gap-x-3 gap-y-1 supporting-text">
               <dt className="text-muted-foreground">

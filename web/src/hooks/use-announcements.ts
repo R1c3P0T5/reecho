@@ -15,6 +15,8 @@ const announcementEvents: readonly TeamEventType[] = [
   "announcement_added",
   "announcement_edited",
   "announcement_deleted",
+  // The team gets those of a platform whose connection is removed.
+  "platform_connection_changed",
   // It takes the links to it along.
   "challenge_deleted",
 ]
