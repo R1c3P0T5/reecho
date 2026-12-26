@@ -1,5 +1,4 @@
-import { type ReactNode, useRef, useState } from "react"
-import { useLocation, useNavigation } from "react-router"
+import { type ReactNode, useRef } from "react"
 
 import type { User } from "@/api"
 import { AccountMenu } from "@/components/account-menu"
@@ -15,6 +14,7 @@ import { SlowNavigation } from "@/components/slow-navigation"
 import { TopBar } from "@/components/top-bar"
 import { useDesktopNotifications } from "@/hooks/use-desktop-notifications"
 import { useLogOut } from "@/hooks/use-log-out"
+import { useOpenUntilNavigation } from "@/hooks/use-open-until-navigation"
 
 type Props = {
   user: User
@@ -32,17 +32,8 @@ export function Frame({
   children,
   isJumping,
 }: Props) {
-  const { key } = useLocation()
   const main = useRef<HTMLElement>(null)
-  const isNavigating = useNavigation().state !== "idle"
-  const [menuOpenAt, setMenuOpenAt] = useState<string>()
-  // Forgets it at every navigation, so that Back does not open the menu again.
-  if (
-    menuOpenAt !== undefined &&
-    (menuOpenAt !== key || isNavigating || isJumping)
-  ) {
-    setMenuOpenAt(undefined)
-  }
+  const [menuOpen, setMenuOpen] = useOpenUntilNavigation(isJumping)
   const { logOut, failure, dismiss } = useLogOut(onLeave)
   useDesktopNotifications(user.id)
 
@@ -50,7 +41,7 @@ export function Frame({
     <AccountMenu
       user={user}
       onLogOut={() => {
-        setMenuOpenAt(undefined)
+        setMenuOpen(false)
         logOut()
       }}
     />
@@ -62,8 +53,8 @@ export function Frame({
         <SkipLink target={main} />
         <Sidebar navigation={navigation} accountMenu={accountMenu} />
         <TopBar
-          menuOpen={menuOpenAt !== undefined}
-          onMenuOpenChange={(open) => setMenuOpenAt(open ? key : undefined)}
+          menuOpen={menuOpen}
+          onMenuOpenChange={setMenuOpen}
           navigation={navigation}
           accountMenu={accountMenu}
         />
