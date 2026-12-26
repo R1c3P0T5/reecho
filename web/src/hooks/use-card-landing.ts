@@ -84,7 +84,8 @@ export function useCardLanding() {
     const { challengeId, from } = waiting.current
     waiting.current = undefined
     const card = findCard(challengeId)
-    if (card && !reducedMotion.matches) {
+    // An inert column is out of view on a phone.
+    if (card && !card.closest("[inert]") && !reducedMotion.matches) {
       slide(card, from, card.getBoundingClientRect(), ownDrop)
     }
   })

@@ -1,4 +1,3 @@
-import { cn } from "cn"
 import { ChevronsRightLeftIcon } from "lucide-react"
 import { Children, type ReactNode, useId } from "react"
 
@@ -7,6 +6,7 @@ import { ColumnCards } from "@/components/column-cards"
 import { StateLabel } from "@/components/state-label"
 import { Button } from "@/components/ui/button"
 import { collapseButtonId } from "@/hooks/use-column-collapse"
+import { useIsPhone } from "@/hooks/use-is-phone"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -28,14 +28,14 @@ export function BoardColumn({
 }: Props) {
   const text = useText()
   const headingId = useId()
+  const isPhone = useIsPhone()
   return (
     <section
       aria-labelledby={headingId}
       data-drop-state={state}
-      className={cn(
-        "flex min-w-0 flex-1 flex-col md:min-w-column md:max-w-column-max md:snap-start md:border-l md:px-2 md:first:border-l-0 md:first:pl-0 md:last:pr-0",
-        !isShown && "max-md:hidden"
-      )}
+      // Out of view, but drawn for the swipe that brings it in.
+      inert={isPhone && !isShown}
+      className="flex min-w-0 flex-1 flex-col max-md:w-full max-md:flex-none max-md:snap-start max-md:snap-always max-md:px-4 md:min-w-column md:max-w-column-max md:snap-start md:border-l md:px-2 md:first:border-l-0 md:first:pl-0 md:last:pr-0"
     >
       <header className="flex h-9 shrink-0 items-center gap-2 px-1 max-md:sr-only">
         <h2 id={headingId}>
