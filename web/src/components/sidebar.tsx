@@ -32,7 +32,7 @@ export function Sidebar({ navigation, accountMenu }: Props) {
             mode === "collapsed" ? "flex-col items-start" : "items-center"
           )}
         >
-          <div className="min-w-9 flex-1">
+          <div className="min-w-9 flex-1 self-stretch">
             <Brand />
           </div>
           {mode !== "hover" && (

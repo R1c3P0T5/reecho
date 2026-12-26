@@ -2,6 +2,7 @@ import { MenuIcon, XIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Brand } from "@/components/brand"
+import { HomeLink } from "@/components/home-link"
 import { NotificationsBell } from "@/components/notifications-bell"
 import { NotificationsMenuItem } from "@/components/notifications-menu-item"
 import { productName } from "@/components/page-title"
@@ -80,7 +81,7 @@ export function TopBar({
           {accountMenu}
         </SheetContent>
       </Sheet>
-      <span className="font-semibold">{productName}</span>
+      <HomeLink className="-mx-2 h-10 px-2">{productName}</HomeLink>
       <NotificationsBell
         panelOpen={notificationsOpen}
         onPanelOpenChange={onNotificationsOpenChange}
