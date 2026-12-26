@@ -16,7 +16,7 @@ export function RecentLogLines({ lines }: { lines: LogLine[] }) {
       {lines.length === 0 ? (
         <p className="text-muted-foreground">{text.noLines}</p>
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul className="flex flex-col divide-y border-y">
           {lines.map(({ at, failed, tag, message, count }, index) => {
             const Icon = failed ? CircleXIcon : TriangleAlertIcon
             return (
