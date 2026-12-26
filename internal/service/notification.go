@@ -82,16 +82,11 @@ func addNotifications(tx *store.Tx) error {
 	return nil
 }
 
-// replaceKey lets only the latest state, the latest update and the latest mention by a client of a challenge
-// be unread, so that a client does not push out what else is unread.
+// replaceKey lets only the latest state and the latest update of a challenge be unread.
 func replaceKey(event model.Event) string {
 	switch event.Type {
 	case model.EventChallengeMoved, model.EventChallengeUpdated:
 		return fmt.Sprintf("%s %s", event.Type, *event.ChallengeID)
-	case model.EventCommented:
-		if client := event.Actor.Client; client != nil {
-			return fmt.Sprintf("%s %s %s", event.Type, *event.ChallengeID, client.ID)
-		}
 	}
 	return ""
 }

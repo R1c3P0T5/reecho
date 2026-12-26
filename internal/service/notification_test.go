@@ -347,7 +347,7 @@ func TestFloodKeepsOtherNotifications(t *testing.T) {
 	}
 }
 
-func TestMentionsOfClientKeepOtherNotifications(t *testing.T) {
+func TestMentionsOfClientStayUnread(t *testing.T) {
 	t.Parallel()
 	s := openEmptyService(t)
 	captain := addUser(t, s, "captain")
@@ -360,7 +360,7 @@ func TestMentionsOfClientKeepOtherNotifications(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	want := []model.EventType{model.EventCommented, model.EventCommented}
+	want := slices.Repeat([]model.EventType{model.EventCommented}, 4)
 	if got := unreadTypes(t, s, member); !slices.Equal(got, want) {
 		t.Errorf("the member is told of %q, want %q", got, want)
 	}
