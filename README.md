@@ -46,7 +46,7 @@ The Writeups page counts the solved challenges whose writeup is complete, and [d
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/writeup-dark.webp">
-  <img alt="Writeups page with the count of written writeups and solved challenges grouped as not written, written by clients only and edited by members" src="docs/screenshots/writeup-light.webp">
+  <img alt="Writeups page with the count of complete writeups and solved challenges grouped as not written, in progress and complete" src="docs/screenshots/writeup-light.webp">
 </picture>
 
 ### Also
