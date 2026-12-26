@@ -1,4 +1,5 @@
 import { Form } from "@base-ui/react/form"
+import { cn } from "cn"
 import { type ReactNode, useRef } from "react"
 
 import { changePassword, minPasswordLength } from "@/api"
@@ -76,7 +77,10 @@ export function PasswordForm({
         autoComplete="new-password"
       />
       {formFailure && <FailureMessage failure={formFailure} />}
-      <div className="flex flex-col gap-2">
+      {/* With a second action it is a page of its own, whose buttons fill the column. */}
+      <div
+        className={cn("flex flex-col gap-2", !secondaryAction && "items-start")}
+      >
         <SubmitButton
           label={submitLabel}
           pendingLabel={text.saving}
