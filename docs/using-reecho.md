@@ -102,7 +102,20 @@ A user gets a notification in the web app when
 Those who have a claim, finding, comment or flag on a challenge take part in it, also through their clients.
 Nobody is notified of what they did, but of what their clients did.
 A comment can mention at most 10 members.
-A newer notification can replace an unread one about the same challenge.
+Each row names the challenge, who did what and when.
+A mention shows the start of the comment, and a move or a verdict shows its note.
+The sidebar opens the newest ones beside the page, and "View all" leads to `/notifications`, which can show all, the unread ones or the mentions.
+
+Opening a challenge marks its notifications as read, and so are those that arrive while its page is visible.
+A button on each row marks one as read without opening it.
+Announcements are not marked by opening a challenge.
+
+A mention and a verdict on an own finding also appear as a notice at the bottom of the page, without the text of the comment or the note.
+A hidden tab and the page of that challenge show none.
+The notice closes after 10 seconds, but not while the tab is hidden or the pointer or keyboard focus is in it.
+Its notifications stay unread.
+
+A newer notification can replace an unread one about the same challenge and of the same kind: a change of its state or of its content, or a verdict on the same finding.
 Reecho keeps the newest 500 of a user in a team, and leaving a team deletes them.
 
 ## Deleting a team or a competition
