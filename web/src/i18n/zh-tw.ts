@@ -1036,6 +1036,7 @@ export const zhTW: Text = {
     title: "通知",
     withUnread: (count) => `通知，${count} 則未讀`,
     unread: "未讀",
+    markRead: "標為已讀",
     markAllRead: "全部標為已讀",
     markingRead: "標記中",
     markFailed: "無法標為已讀。",
