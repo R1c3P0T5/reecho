@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
@@ -97,6 +98,15 @@ func (t *Tx) writeupStates(condition, id string) (map[string]*model.WriteupState
 		states[r.challengeID] = &r.state
 	}
 	return states, err
+}
+
+// WriteupStatesOfChallenges holds no entry for a challenge without a writeup.
+func (t *Tx) WriteupStatesOfChallenges(challengeIDs []string) (map[string]*model.WriteupState, error) {
+	encoded, err := json.Marshal(challengeIDs)
+	if err != nil {
+		return nil, err
+	}
+	return t.writeupStates("h.id IN (SELECT value FROM json_each(?))", string(encoded))
 }
 
 // CurrentWriteups returns the text and time of the current writeup of each challenge that has one.
