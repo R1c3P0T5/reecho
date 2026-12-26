@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -415,5 +416,24 @@ func TestNotificationsInTeamAreBounded(t *testing.T) {
 	slices.Reverse(want)
 	if !slices.Equal(numbers, want) {
 		t.Errorf("the notifications %d are left, want %d", numbers, want)
+	}
+}
+
+func TestMentionHasExcerptOfComment(t *testing.T) {
+	t.Parallel()
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	challenge := createChallenge(t, s, captain, teamID)
+	start := "@member\n\n  the heap "
+	_, err := s.AddComment(t.Context(), captain, challenge.ID, nil, start+strings.Repeat("堆", 300))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mention := notificationsOf(t, s, member).Notifications[0]
+	want := "@member the heap " + strings.Repeat("堆", maxExcerptCharacters-len("@member the heap ")) + "…"
+	if mention.Excerpt == nil || *mention.Excerpt != want {
+		t.Errorf("the excerpt is %v, want %q", mention.Excerpt, want)
 	}
 }
