@@ -38,12 +38,7 @@ export function TeamNameSettings({ team, onEdited }: Props) {
     <SettingsSection
       title={text.nameAndUrl}
       action={
-        <Button
-          id={editId}
-          variant="outline"
-          className="border-input"
-          onClick={() => setIsEditing(true)}
-        >
+        <Button id={editId} variant="ghost" onClick={() => setIsEditing(true)}>
           <PencilIcon data-icon="inline-start" />
           {text.editTeam}
         </Button>
