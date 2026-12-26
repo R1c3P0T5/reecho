@@ -281,16 +281,30 @@ type Trunk = {
 const lowest = ({ ins, outs }: Trunk) => Math.min(...ins, ...outs)
 const highest = ({ ins, outs }: Trunk) => Math.max(...ins, ...outs)
 
-/** The height nearest to `near` that no other line has, looking towards `toward` first. */
+/** The free height nearest to `near`, on the side of `toward` if there is one before it. */
 function freeRow(near: number, toward: number, taken: number[]) {
+  const isFree = (y: number) =>
+    y > 0 && taken.every((other) => Math.abs(other - y) >= rowGap)
   const sign = Math.sign(toward - near) || 1
-  for (let step = rowGap; ; step++) {
-    for (const y of [near + sign * step, near - sign * step]) {
-      if (y > 0 && taken.every((other) => Math.abs(other - y) >= rowGap)) {
-        return y
-      }
-    }
+  for (let step = rowGap; step < Math.abs(toward - near); step++) {
+    if (isFree(near + sign * step)) return near + sign * step
   }
+  for (let step = rowGap; ; step++) {
+    if (isFree(near + sign * step)) return near + sign * step
+    if (isFree(near - sign * step)) return near - sign * step
+  }
+}
+
+/** The nearest source that parts, whose line can run straight into the target unless another is level with it. */
+function straightSource(target: Vertex) {
+  const end = middle(target)
+  const sources = target.into.map(({ from }) => from)
+  if (sources.some((source) => middle(source) === end)) return undefined
+  const away = (source: Vertex) => Math.abs(middle(source) - end)
+  return sources
+    .filter(({ out }) => out.length > 1)
+    .sort((a, b) => away(a) - away(b))
+    .at(0)
 }
 
 /** Gives the trunks lanes from `first` on, shared where they do not meet, and returns the next free lane. */
@@ -341,6 +355,9 @@ function route(
     return trunk
   }
 
+  const straight = new Map(
+    targets.map((target) => [target, straightSource(target)])
+  )
   let bottom = 0
   const lines = sources.flatMap(({ out }) =>
     out.map(({ from, to, links }) => {
@@ -348,7 +365,7 @@ function route(
       const isJoining = to.into.length > 1
       const isParting = from.out.length > 1 || (!isJoining && start !== end)
       let row = isParting ? end : start
-      if (from.out.length > 1 && isJoining) {
+      if (from.out.length > 1 && isJoining && straight.get(to) !== from) {
         row = freeRow(end, start, taken)
         taken.push(row)
         bottom = Math.max(bottom, row + 1)
