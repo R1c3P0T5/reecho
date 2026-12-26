@@ -49,7 +49,7 @@ export function SegmentedChoice<Value extends string | number>({
               lang={langOf?.(choice)}
               nativeButton
               render={<button type="button" />}
-              className="h-7 cursor-default whitespace-nowrap rounded-[4px] px-2.5 font-medium supporting-text outline-none not-data-checked:hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground"
+              className="h-7 cursor-default whitespace-nowrap rounded-[4px] px-2.5 font-medium supporting-text outline-none not-data-checked:hover:bg-foreground/8 focus-visible:ring-2 focus-visible:ring-ring data-checked:bg-primary data-checked:text-primary-foreground forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] forced-colors:data-checked:forced-color-adjust-none"
             >
               {labelOf(choice)}
               {count !== undefined && (
