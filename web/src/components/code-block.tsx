@@ -1,17 +1,22 @@
 import { useRef } from "react"
 
+import type { CodeLanguage } from "@/code-language"
 import { CopyButton } from "@/components/copy-button"
 import { CopyStatus } from "@/components/copy-status"
+import { HighlightedCode } from "@/components/highlighted-code"
 import { useCopyableCode } from "@/hooks/use-copyable-code"
+import { useHighlight } from "@/hooks/use-highlight"
 import { useScrollArea } from "@/hooks/use-scroll-area"
 import { useText } from "@/i18n/language"
-import { visibleLines } from "@/visible-text"
 
-export function CodeBlock({ code }: { code: string }) {
+type Props = { code: string; language?: CodeLanguage }
+
+export function CodeBlock({ code, language }: Props) {
   const text = useText().markdown
   const { codeElement, copy, outcome } = useCopyableCode(code)
   const area = useRef<HTMLPreElement>(null)
   const scrollArea = useScrollArea(area, text.codeBlock)
+  const ranges = useHighlight(code, language)
 
   return (
     <div>
@@ -21,7 +26,9 @@ export function CodeBlock({ code }: { code: string }) {
           {...scrollArea}
           className="max-h-96 min-w-0 flex-1 overflow-auto rounded-md px-3 py-2 font-mono text-[0.8125rem] leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <code ref={codeElement}>{visibleLines(code)}</code>
+          <code ref={codeElement}>
+            <HighlightedCode code={code} ranges={ranges} />
+          </code>
         </pre>
         <CopyButton
           label={text.copyCode}
