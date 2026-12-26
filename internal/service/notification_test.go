@@ -16,7 +16,7 @@ import (
 
 func notificationsOf(t *testing.T, s *Service, actor Actor) model.NotificationPage {
 	t.Helper()
-	page, err := s.Notifications(t.Context(), actor, 0, 1000)
+	page, err := s.Notifications(t.Context(), actor, "", 0, 1000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -399,7 +399,7 @@ func TestNotificationsInTeamAreBounded(t *testing.T) {
 	mentionIn(t, s, captain, member, addCompetition(t, s, captain, teamID).ID)
 	var numbers []int64
 	for before, isLast := int64(0), false; !isLast; {
-		page, err := s.Notifications(t.Context(), member, before, 200)
+		page, err := s.Notifications(t.Context(), member, "", before, 200)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -560,6 +560,38 @@ func TestReadingChallengeLeavesTheRestUnread(t *testing.T) {
 			*notification.Event.ChallengeID == read.ID && notification.Number <= seen
 		if notification.Read != isFirstMention {
 			t.Errorf("notification %d is read: %t", notification.Number, notification.Read)
+		}
+	}
+}
+
+func TestFilteredNotificationsPageOverTheirOwn(t *testing.T) {
+	t.Parallel()
+	s := openEmptyService(t)
+	captain := addUser(t, s, "captain")
+	teamID := addTeam(t, s, captain)
+	member := addMember(t, s, captain, teamID, "member")
+	competition := addCompetition(t, s, captain, teamID)
+	// Mentions are 1 and 3, the announcement is 2.
+	mentionIn(t, s, captain, member, competition.ID)
+	if _, err := s.AddAnnouncement(t.Context(), captain, competition.ID, model.Announcement{Text: "Wait"}); err != nil {
+		t.Fatal(err)
+	}
+	mentionIn(t, s, captain, member, competition.ID)
+	if _, err := s.ReadNotification(t.Context(), member, 3); err != nil {
+		t.Fatal(err)
+	}
+	for filter, want := range map[model.NotificationFilter][]int64{model.FilterUnread: {2, 1}, model.FilterMentions: {3, 1}} {
+		var got []int64
+		for before, more := int64(0), true; more; {
+			page, err := s.Notifications(t.Context(), member, filter, before, 1)
+			if err != nil || page.Unread != 2 || len(page.Notifications) != 1 {
+				t.Fatalf("a page of %s holds %+v, %v", filter, page, err)
+			}
+			before, more = page.Notifications[0].Number, page.More
+			got = append(got, before)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("the pages of %s hold %d, want %d", filter, got, want)
 		}
 	}
 }

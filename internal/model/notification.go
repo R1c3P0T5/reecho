@@ -31,6 +31,14 @@ type ChallengeOfNotification struct {
 	Deleted bool   `json:"deleted" doc:"True when there is no page left to open"`
 }
 
+// NotificationFilter names a part of the notifications. It is empty for all of them.
+type NotificationFilter string
+
+const (
+	FilterUnread   NotificationFilter = "unread"
+	FilterMentions NotificationFilter = "mentions"
+)
+
 // NotificationPage runs from the newest notification to the oldest.
 type NotificationPage struct {
 	Unread        int            `json:"unread" doc:"Of every page and every team"`

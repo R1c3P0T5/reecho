@@ -172,7 +172,7 @@ func TestAnnouncementNotifiesTeamOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	for actor, want := range map[*Actor]int{&captain: 0, &member: 1} {
-		page, err := s.Notifications(t.Context(), *actor, 0, 10)
+		page, err := s.Notifications(t.Context(), *actor, "", 0, 10)
 		if err != nil || len(page.Notifications) != want || page.Unread != want {
 			t.Fatalf("got %+v, %v, want %d notifications", page, err, want)
 		}

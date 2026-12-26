@@ -12,8 +12,9 @@ import (
 var notificationErrors = []int{http.StatusUnauthorized, http.StatusForbidden}
 
 type notificationsInput struct {
-	Before int64 `query:"before" minimum:"1" doc:"Return the notifications before this number instead of the newest"`
-	Limit  int   `query:"limit" minimum:"1" maximum:"200" default:"50"`
+	Filter model.NotificationFilter `query:"filter" enum:"unread,mentions" doc:"Return only the unread ones or the mentions, instead of all"`
+	Before int64                    `query:"before" minimum:"1" doc:"Return the notifications before this number instead of the newest"`
+	Limit  int                      `query:"limit" minimum:"1" maximum:"200" default:"50"`
 }
 
 type notificationsOutput struct {
@@ -63,7 +64,7 @@ func (v v1) registerNotifications(api huma.API) {
 }
 
 func (v v1) notifications(ctx context.Context, input *notificationsInput) (*notificationsOutput, error) {
-	page, err := v.service.Notifications(ctx, actorFrom(ctx), input.Before, input.Limit)
+	page, err := v.service.Notifications(ctx, actorFrom(ctx), input.Filter, input.Before, input.Limit)
 	if err != nil {
 		return nil, err
 	}

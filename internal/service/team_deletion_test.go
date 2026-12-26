@@ -27,7 +27,7 @@ func TestDeletedTeamIsRestoredOrPurged(t *testing.T) {
 	if _, err := s.AddComment(t.Context(), client, challenge.ID, nil, "@member see this"); err != nil {
 		t.Fatal(err)
 	}
-	if page, err := s.Notifications(t.Context(), member, 0, 10); err != nil || len(page.Notifications) == 0 {
+	if page, err := s.Notifications(t.Context(), member, "", 0, 10); err != nil || len(page.Notifications) == 0 {
 		t.Fatalf("the member has no notification to delete, %v", err)
 	}
 	saveWriteup(t, s, client, challenge.ID, 0, "Solved")
@@ -44,7 +44,7 @@ func TestDeletedTeamIsRestoredOrPurged(t *testing.T) {
 	if err := s.DeleteTeam(t.Context(), captain, teamID); err != nil {
 		t.Fatal(err)
 	}
-	if page, err := s.Notifications(t.Context(), member, 0, 10); err != nil || len(page.Notifications) != 0 || page.Unread != 0 {
+	if page, err := s.Notifications(t.Context(), member, "", 0, 10); err != nil || len(page.Notifications) != 0 || page.Unread != 0 {
 		t.Errorf("the deleted team still notifies %+v, %v", page, err)
 	}
 	again, err := s.CreateTeam(t.Context(), captain, model.Team{Handle: "team", Name: "Again"})
@@ -55,7 +55,7 @@ func TestDeletedTeamIsRestoredOrPurged(t *testing.T) {
 	if err != nil || restored.Handle != "team-2" || len(restored.Members) != 2 {
 		t.Fatalf("the restored team is %+v, %v", restored, err)
 	}
-	if page, err := s.Notifications(t.Context(), member, 0, 10); err != nil || len(page.Notifications) == 0 {
+	if page, err := s.Notifications(t.Context(), member, "", 0, 10); err != nil || len(page.Notifications) == 0 {
 		t.Errorf("the restored team lost its notifications, %v", err)
 	}
 
