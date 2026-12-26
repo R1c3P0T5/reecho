@@ -1,6 +1,6 @@
 import { type ReactNode, useRef } from "react"
 
-import type { User } from "@/api"
+import type { Membership, User } from "@/api"
 import { AccountMenu } from "@/components/account-menu"
 import { CurrentPage } from "@/components/current-page"
 import { FrontendUpdateNotice } from "@/components/frontend-update-notice"
@@ -19,6 +19,8 @@ import { useOpenUntilNavigation } from "@/hooks/use-open-until-navigation"
 
 type Props = {
   user: User
+  /** The one team that the page or the account means. */
+  myTeam?: Membership
   onLeave: () => void
   navigation: ReactNode
   children: ReactNode
@@ -28,6 +30,7 @@ type Props = {
 
 export function Frame({
   user,
+  myTeam,
   onLeave,
   navigation,
   children,
@@ -46,6 +49,7 @@ export function Frame({
   const accountMenu = (
     <AccountMenu
       user={user}
+      team={myTeam}
       onLogOut={() => {
         setMenuOpen(false)
         logOut()

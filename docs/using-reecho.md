@@ -22,6 +22,13 @@ A move to `open` releases your claims, or all claims for a captain.
 It is refused when a member or client would end the claims of others.
 A claim ends by itself after one hour without a write, a time that a captain can change from 15 minutes to 24 hours.
 
+## Member page
+
+A name in the member list, on the team page or on a member card opens the page of that member; **My page** in the account menu opens yours.
+It shows what the member and their clients work on now, and for each competition of the team the challenges that they solved, counted by category.
+Beside it are the writeups that they write, those to be written first.
+The page belongs to one team, and its address changes when the member is renamed.
+
 ## Finding map
 
 Drag the finding map with a mouse or one finger to move it, or turn the wheel.

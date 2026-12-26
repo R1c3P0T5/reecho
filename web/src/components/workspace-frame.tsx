@@ -30,6 +30,13 @@ export function WorkspaceFrame({ user, onLeave, onTeamsChanged }: Props) {
   const isInSettings = useMatch("/settings/*") !== null
   const teamMatch = useMatch("/teams/:handle/*")
   const { team } = useShownTeam(user.teams, teamMatch?.params.handle ?? "")
+  const competitionTeam =
+    board.loaded.state === "loaded"
+      ? board.loaded.value.competition.team
+      : undefined
+  const teamHere = competitionId
+    ? user.teams.find(({ id }) => id === competitionTeam)
+    : team
   usePageScroll()
   const [creatingTeam, setCreatingTeam] = useState(false)
   const pageKey = pageKeyOf(useLocation())
@@ -41,6 +48,7 @@ export function WorkspaceFrame({ user, onLeave, onTeamsChanged }: Props) {
   return (
     <Frame
       user={user}
+      myTeam={user.teams.length === 1 ? user.teams[0] : teamHere}
       onLeave={onLeave}
       isJumping={isJumping}
       navigation={

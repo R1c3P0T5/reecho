@@ -724,6 +724,7 @@ export const zhTW: Text = {
   },
   members: "成員",
   you: "（你）",
+  myPage: "我的頁面",
   memberPage: {
     competitions: "比賽",
     solved: (count) => `解出 ${count} 題`,

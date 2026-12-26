@@ -1,9 +1,11 @@
 import type { Member, Membership } from "@/api"
 import { MemberActions } from "@/components/member-actions"
 import { MemberAvatar } from "@/components/member-avatar"
+import { NameLink } from "@/components/name-link"
 import { UntrustedText } from "@/components/untrusted-text"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useText } from "@/i18n/language"
+import { teamMemberPath } from "@/team-handle"
 
 type Props = {
   member: Member
@@ -26,7 +28,9 @@ export function MemberItem({ member, team, isYou, onChanged }: Props) {
         </span>
         <div className="wrap-anywhere min-w-0">
           <p>
-            <UntrustedText>{member.name}</UntrustedText>
+            <NameLink to={teamMemberPath(team.handle, member.name)}>
+              <UntrustedText>{member.name}</UntrustedText>
+            </NameLink>
             {isYou && <span className="text-muted-foreground">{text.you}</span>}
           </p>
           {member.invited_by && (

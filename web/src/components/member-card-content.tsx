@@ -2,12 +2,15 @@ import { competitionPath } from "@/competition-path"
 import { ButtonLink } from "@/components/button-link"
 import { MemberAvatar } from "@/components/member-avatar"
 import { MemberWork } from "@/components/member-work"
+import { NameLink } from "@/components/name-link"
 import { PopoverTitle } from "@/components/ui/popover"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useCompetition } from "@/hooks/use-competition"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useMemberRoles } from "@/hooks/use-member-roles"
 import { useText } from "@/i18n/language"
+import { sessionUser } from "@/session-user"
+import { teamMemberPath } from "@/team-handle"
 
 type Props = {
   userId: string
@@ -21,6 +24,10 @@ export function MemberCardContent({ userId, onLeave }: Props) {
   const { competition, board } = useCompetition()
   const name = useMemberNames().get(userId) ?? ""
   const role = useMemberRoles().get(userId)
+  // The viewer of a competition is a member of its team.
+  const handle =
+    sessionUser()?.teams.find((team) => team.id === competition.team)?.handle ??
+    ""
   const solved = board.challenges.filter(
     ({ state, solver }) => state === "solved" && solver?.id === userId
   ).length
@@ -31,7 +38,9 @@ export function MemberCardContent({ userId, onLeave }: Props) {
         <MemberAvatar userId={userId} name={name} className="size-8 text-sm" />
         <div className="min-w-0">
           <PopoverTitle className="wrap-anywhere leading-5">
-            <UntrustedText>{name}</UntrustedText>
+            <NameLink to={teamMemberPath(handle, name)} onClick={onLeave}>
+              <UntrustedText>{name}</UntrustedText>
+            </NameLink>
           </PopoverTitle>
           {role && (
             <p className="supporting-text text-muted-foreground">
