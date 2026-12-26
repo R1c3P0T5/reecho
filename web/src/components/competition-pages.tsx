@@ -10,6 +10,7 @@ import { holdCompetition } from "@/held-competition"
 import { type BoardControl, loadBoard } from "@/hooks/use-board"
 import { CompetitionContext } from "@/hooks/use-competition"
 import { useCompetitionAddress } from "@/hooks/use-competition-address"
+import { useCompetitionPageTitle } from "@/hooks/use-competition-page-title"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { usePageAnswers, usePageReload } from "@/hooks/use-page-answers"
 import { useNotedStates } from "@/hooks/use-seen-states"
@@ -31,10 +32,11 @@ export function CompetitionPages({ user }: { user: User }) {
     user.teams.find(({ id }) => id === teamId)
   )
   useStartPageWithoutTeam(user.teams, teamId)
+  const title = useCompetitionPageTitle()
 
   if (failure) return <UnknownCompetition failure={failure} />
   return (
-    <WhenPageLoaded loaded={shown} onRetry={board.retry}>
+    <WhenPageLoaded loaded={shown} onRetry={board.retry} heading={title}>
       {({ competition, cursor }) => (
         <ViewerContext value={viewerIn(competition.team, user)}>
           <MembersLoader teamId={competition.team}>
@@ -51,8 +53,10 @@ export function CompetitionPages({ user }: { user: User }) {
 /** Stands in for a page whose competition could not be told. */
 function UnknownCompetition({ failure }: { failure: RequestError }) {
   const { reload, isReloading } = usePageReload()
+  const title = useCompetitionPageTitle()
   return (
     <WhenPageLoaded
+      heading={title}
       loaded={isReloading ? { state: "loading" } : { state: "failed", failure }}
       onRetry={reload}
     >
