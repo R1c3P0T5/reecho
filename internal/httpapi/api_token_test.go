@@ -18,6 +18,7 @@ func TestClientRefusedOnAccountRoutes(t *testing.T) {
 		"PUT /me/password":             `{"current_password":"second horse","new_password":"third horse"}`,
 		"PUT /me/name":                 `{"name":"renamed","current_password":"second horse"}`,
 		"PUT /me/specialties":          `{"specialties":["web"]}`,
+		"PUT /me/profile":              `{"website":"","specialties":[]}`,
 		"DELETE /session":              "",
 		"POST /teams":                  `{"handle":"mine","name":"Mine"}`,
 		"POST /invites/accept":         `{"token":"any"}`,
