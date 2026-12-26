@@ -34,23 +34,6 @@ func (t *Tx) SetUserName(userID, name string) error {
 	return t.exec("UPDATE users SET name = ? WHERE id = ?", name, userID)
 }
 
-func (t *Tx) Specialties(userID string) (specialties []model.Specialty, err error) {
-	var encoded []byte
-	if err := t.row("SELECT specialties FROM users WHERE id = ?", userID).Scan(&encoded); err != nil {
-		return nil, err
-	}
-	err = json.Unmarshal(encoded, &specialties)
-	return specialties, err
-}
-
-func (t *Tx) SetSpecialties(userID string, specialties []model.Specialty) error {
-	encoded, err := json.Marshal(specialties)
-	if err != nil {
-		return err
-	}
-	return t.exec("UPDATE users SET specialties = ? WHERE id = ?", string(encoded), userID)
-}
-
 func (t *Tx) Profile(userID string) (profile model.Profile, err error) {
 	var specialties []byte
 	err = t.row("SELECT website, specialties FROM users WHERE id = ?", userID).Scan(&profile.Website, &specialties)
