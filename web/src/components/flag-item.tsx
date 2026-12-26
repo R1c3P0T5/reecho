@@ -1,16 +1,20 @@
 import { cn } from "cn"
 import { useLocation } from "react-router"
 
+import { isSameActor } from "@/actors"
 import type { Finding, Flag, FullChallenge } from "@/api"
 import { Byline } from "@/components/byline"
 import { CopyableFlag } from "@/components/copyable-flag"
 import { FindingBases } from "@/components/finding-bases"
 import { FlagActions } from "@/components/flag-actions"
-import { FlagJudgment } from "@/components/flag-judgment"
 import { FlagStatusLabel } from "@/components/flag-status-label"
 import { JudgeFlag } from "@/components/judge-flag"
+import { LinkedNote } from "@/components/linked-note"
 import { flagElementId } from "@/flags"
 import { useFlagControl } from "@/hooks/use-flag-control"
+import { useNow } from "@/hooks/use-now"
+import { formatAge } from "@/i18n/format-duration"
+import { useLanguage } from "@/i18n/language"
 
 type Props = {
   challenge: FullChallenge
@@ -25,6 +29,14 @@ export function FlagItem({ challenge, flag, flagText, findings }: Props) {
   const { questions } = useFlagControl()
   const question = questions.get(flag.id)
   const { hash } = useLocation()
+  const { language } = useLanguage()
+  const now = useNow()
+  const ageOf = (time: string) => formatAge(now - Date.parse(time), language)
+  // The same person, saving and judging at a time that reads the same.
+  const isSameByline =
+    judgment !== null &&
+    isSameActor(actor, judgment.actor) &&
+    ageOf(at) === ageOf(judgment.at)
   return (
     <li
       className={cn(
@@ -45,18 +57,28 @@ export function FlagItem({ challenge, flag, flagText, findings }: Props) {
         <FindingBases numbers={based_on} findings={findings} />
       </Byline>
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3">
-        <p
-          id={flagElementId(flag.id)}
-          tabIndex={-1}
-          className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <FlagStatusLabel status={status} />
-        </p>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <p
+            id={flagElementId(flag.id)}
+            tabIndex={-1}
+            className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <FlagStatusLabel status={status} />
+          </p>
+          {/* Beside the status, the byline is that of the judgment. */}
+          {judgment && !isSameByline && (
+            <Byline actor={judgment.actor} at={judgment.at} />
+          )}
+        </div>
         {flagText !== undefined && !question && (
           <FlagActions flag={flag} flagText={flagText} />
         )}
       </div>
-      {judgment && <FlagJudgment judgment={judgment} />}
+      {judgment?.note && (
+        <p className="wrap-anywhere text-pretty">
+          <LinkedNote>{judgment.note}</LinkedNote>
+        </p>
+      )}
       {question && (
         <JudgeFlag
           key={question.to}
