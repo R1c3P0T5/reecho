@@ -2,6 +2,7 @@ import type { ListedCompetition, Membership, TeamClaim } from "@/api"
 import { CompetitionGroup } from "@/components/competition-group"
 import { CompetitionWorkers } from "@/components/competition-workers"
 import { RunningCompetition } from "@/components/running-competition"
+import { RunningCompetitionList } from "@/components/running-competition-list"
 import { useText } from "@/i18n/language"
 
 type Props = {
@@ -16,11 +17,7 @@ export function RunningCompetitions({ competitions, teams, claimsOf }: Props) {
   const text = useText()
   return (
     <CompetitionGroup title={text.phase.running} count={competitions.length}>
-      <ul
-        // With three or more, those after the first take less room.
-        data-crowded={competitions.length >= 3 || undefined}
-        className="divide-y border-y [--bar-width:100%] [--numbers-basis:100%] [--title-width:100%] *:py-4 data-crowded:[&>li+li]:[--bar-width:20rem] data-crowded:[&>li+li_h3]:text-base"
-      >
+      <RunningCompetitionList count={competitions.length}>
         {competitions.map((competition) => {
           const claims = claimsOf(competition.team)
           return (
@@ -37,7 +34,7 @@ export function RunningCompetitions({ competitions, teams, claimsOf }: Props) {
             </RunningCompetition>
           )
         })}
-      </ul>
+      </RunningCompetitionList>
     </CompetitionGroup>
   )
 }
