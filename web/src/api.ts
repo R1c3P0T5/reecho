@@ -1011,18 +1011,30 @@ async function requestDeletion(path: string) {
 }
 
 /** Gives the newest notifications, or those before the number `before`. */
-export const getNotifications = (before?: number) =>
-  requestJson<NotificationPage>(
-    "GET",
-    before ? `/me/notifications?before=${before}` : "/me/notifications"
-  )
+export function getNotifications({
+  before,
+  limit,
+}: {
+  before?: number
+  limit?: number
+} = {}) {
+  const query = new URLSearchParams()
+  if (before) query.set("before", String(before))
+  if (limit) query.set("limit", String(limit))
+  return requestJson<NotificationPage>("GET", `/me/notifications?${query}`)
+}
+
+/** As `getNotifications`, for useLoaded(), which passes an argument. */
+export const getNewestNotifications = () => getNotifications()
 
 export const readNotification = (number: number) =>
   requestJson<{ unread: number }>("PUT", `/me/notifications/${number}/read`)
 
-export const readNotificationsUpTo = (number: number) =>
+/** Marks all up to the number as read, of one challenge when it is given. */
+export const readNotificationsUpTo = (number: number, challenge?: string) =>
   requestJson<{ unread: number }>("PUT", "/me/notifications/read", {
     up_to: number,
+    challenge,
   })
 
 export const systemLogFilters = [

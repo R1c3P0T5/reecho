@@ -24,7 +24,7 @@ export function useNotificationHistory(newest: NotificationPage) {
     failure,
     pending,
   } = useSubmit<number>(async (before) => {
-    const older = await getNotifications(before)
+    const older = await getNotifications({ before })
     setFirstOlder(older.notifications[0]?.number)
     keepHistory((known = newest) => ({
       notifications: [...known.notifications, ...older.notifications],

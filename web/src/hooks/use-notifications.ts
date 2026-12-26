@@ -7,7 +7,7 @@ import {
 } from "react"
 
 import {
-  getNotifications,
+  getNewestNotifications,
   isGone,
   type RequestError,
   readNotification,
@@ -21,9 +21,14 @@ import type { NotificationHistory } from "@/notification-history"
 import type { TeamEvent } from "@/team-streams"
 
 /** What this tab or another one marked as read, which pages loaded before do not tell. */
-type ReadMarks = { upTo: number; numbers: ReadonlySet<number> }
+type ReadMarks = {
+  upTo: number
+  numbers: ReadonlySet<number>
+  /** Up to which number the notifications of a challenge are read. */
+  challenges: ReadonlyMap<string, number>
+}
 
-type Mark = { number: number } | { upTo: number }
+type Mark = { number: number } | { upTo: number; challenge?: string }
 
 type Message = { userId: User["id"]; mark: Mark }
 
@@ -34,19 +39,43 @@ const otherTabs = new BroadcastChannel("reecho-notifications")
 const changesNotifications = ({ type, notification }: TeamEvent) =>
   notification !== undefined || type === "competition_changed"
 
-function withMark({ upTo, numbers }: ReadMarks, mark: Mark): ReadMarks {
-  return "upTo" in mark
-    ? { upTo: Math.max(upTo, mark.upTo), numbers }
-    : { upTo, numbers: new Set(numbers).add(mark.number) }
+function withMark(marks: ReadMarks, mark: Mark): ReadMarks {
+  if (!("upTo" in mark)) {
+    return { ...marks, numbers: new Set(marks.numbers).add(mark.number) }
+  }
+  const { upTo, challenge } = mark
+  if (!challenge) return { ...marks, upTo: Math.max(marks.upTo, upTo) }
+  const known = marks.challenges.get(challenge) ?? 0
+  const challenges = new Map(marks.challenges)
+  return {
+    ...marks,
+    challenges: challenges.set(challenge, Math.max(known, upTo)),
+  }
+}
+
+const noMarks: ReadMarks = {
+  upTo: 0,
+  numbers: new Set(),
+  challenges: new Map(),
+}
+
+function isMarked(
+  { number, challenge, event }: UserNotification,
+  { upTo, numbers, challenges }: ReadMarks
+) {
+  if (number <= upTo || numbers.has(number)) return true
+  // An announcement can be about several challenges, and the server leaves it.
+  if (!challenge || event.type === "announcement_added") return false
+  return number <= (challenges.get(challenge.id) ?? 0)
 }
 
 /** The newest notifications of the user, kept up to date. */
 export function useNotificationFeed({ id: userId, teams }: User) {
   const { loaded, refreshFailure, refresh, retry, change } = useLoaded(
-    getNotifications,
+    getNewestNotifications,
     undefined
   )
-  const [marks, setMarks] = useState<ReadMarks>({ upTo: 0, numbers: new Set() })
+  const [marks, setMarks] = useState(noMarks)
 
   useAnyMatchingTeamEvents(changesNotifications, refresh)
 
@@ -103,6 +132,12 @@ export function useNotificationFeed({ id: userId, teams }: User) {
     [change, refresh, userId]
   )
 
+  const markChallengeRead = useCallback(
+    (challenge: string, upTo: number) =>
+      read(readNotificationsUpTo(upTo, challenge), { upTo, challenge }),
+    [read]
+  )
+
   return {
     loaded,
     refreshFailure,
@@ -115,10 +150,11 @@ export function useNotificationFeed({ id: userId, teams }: User) {
     retry,
     /** 0 as long as it is not known. */
     unread: loaded.state === "loaded" ? loaded.value.unread : 0,
-    isRead: ({ number, read }: UserNotification) =>
-      read || number <= marks.upTo || marks.numbers.has(number),
+    isRead: (notification: UserNotification) =>
+      notification.read || isMarked(notification, marks),
     markRead: (number: number) => read(readNotification(number), { number }),
     markReadUpTo: (upTo: number) => read(readNotificationsUpTo(upTo), { upTo }),
+    markChallengeRead,
   }
 }
 
