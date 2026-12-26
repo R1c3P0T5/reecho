@@ -82,7 +82,7 @@ function Notifications({
 
   if (notifications.length === 0) {
     return (
-      <p className="px-2 py-2 text-pretty text-muted-foreground">
+      <p className="py-2 text-pretty text-muted-foreground">
         {store.filter
           ? text.notifications.emptyFiltered[store.filter]
           : text.notifications.empty}
@@ -115,7 +115,8 @@ function Notifications({
       {more && (
         <PendingButton
           variant="ghost"
-          className="self-start"
+          // Its text starts where that of the empty list does.
+          className="-ml-0.75"
           label={text.showOlder}
           pendingLabel={text.loading}
           pending={pending}
