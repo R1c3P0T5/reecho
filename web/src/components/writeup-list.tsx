@@ -7,6 +7,7 @@ import { UnsolvedWriteupRow } from "@/components/unsolved-writeup-row"
 import { WriteupColumns } from "@/components/writeup-columns"
 import { WriteupGroupSection } from "@/components/writeup-group-section"
 import { WriteupProgress } from "@/components/writeup-progress"
+import { useAskedGroup } from "@/hooks/use-asked-group"
 import { useCompetition } from "@/hooks/use-competition"
 import { useRowFocus } from "@/hooks/use-row-focus"
 import { useViewer } from "@/hooks/use-viewer"
@@ -28,6 +29,7 @@ export function WriteupList() {
   const { id: viewerId } = useViewer()
   const [filter, changeFilter] = useWriteupFilter()
   const rowFocus = useRowFocus()
+  const askedGroup = useAskedGroup()
 
   if (challenges.length === 0) {
     return (
@@ -79,6 +81,7 @@ export function WriteupList() {
                 key={group}
                 title={list.groups[group]}
                 count={rows.length}
+                isAsked={askedGroup === group}
               >
                 {rows.map((challenge) => (
                   <Row key={challenge.id} challenge={challenge} />

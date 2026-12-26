@@ -69,6 +69,7 @@ export const writeupEn = {
     writerOf: (challenge: string, writer: string) => `${writer}, ${challenge}`,
     defaultWriter: "Return to default",
     writerNotChanged: "Writer not changed.",
+    contents: "Contents",
     filter: "Filter challenges",
     filters: {
       solved: "Solved",

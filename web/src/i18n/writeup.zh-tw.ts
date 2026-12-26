@@ -60,6 +60,7 @@ export const writeupZhTW: typeof writeupEn = {
     writerOf: (challenge, writer) => `${challenge}，${writer}`,
     defaultWriter: "改回預設",
     writerNotChanged: "撰寫人未變更。",
+    contents: "目錄",
     filter: "篩選題目",
     filters: {
       solved: "已解出",
