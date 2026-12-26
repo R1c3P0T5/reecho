@@ -12,6 +12,7 @@ import { CompetitionGroup } from "@/components/competition-group"
 import { DeletedCompetitions } from "@/components/deleted-competitions"
 import { EndedCompetitions } from "@/components/ended-competitions"
 import { RunningCompetition } from "@/components/running-competition"
+import { RunningCompetitionList } from "@/components/running-competition-list"
 import { UpcomingCompetition } from "@/components/upcoming-competition"
 import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
@@ -55,14 +56,14 @@ export function TeamCompetitionGroups({
       )}
       {running.length > 0 && (
         <CompetitionGroup title={text.phase.running} count={running.length}>
-          <ul className="flex flex-col gap-2 *:rounded-lg *:bg-muted *:p-3 *:hover:bg-secondary">
+          <RunningCompetitionList count={running.length}>
             {running.map((competition) => (
               <RunningCompetition
                 key={competition.id}
                 competition={competition}
               />
             ))}
-          </ul>
+          </RunningCompetitionList>
         </CompetitionGroup>
       )}
       {upcoming.length > 0 && (
