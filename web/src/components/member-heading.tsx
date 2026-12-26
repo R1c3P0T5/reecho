@@ -11,11 +11,13 @@ import { teamPath } from "@/team-handle"
 type Props = {
   team: Membership
   member: Member
-  /** What the member is good at, below the name. */
-  specialties: ReactNode
+  /** Beside the name. */
+  nameAction?: ReactNode
+  /** Below the name. */
+  children?: ReactNode
 }
 
-export function MemberHeading({ team, member, specialties }: Props) {
+export function MemberHeading({ team, member, nameAction, children }: Props) {
   const text = useText()
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2">
@@ -25,7 +27,12 @@ export function MemberHeading({ team, member, specialties }: Props) {
         className="size-12 text-lg"
       />
       <div className="flex min-w-0 flex-col gap-1">
-        <PageHeading>{member.name}</PageHeading>
+        <div className="flex items-center gap-1">
+          <div className="min-w-0">
+            <PageHeading>{member.name}</PageHeading>
+          </div>
+          {nameAction}
+        </div>
         <p className="wrap-anywhere flex flex-wrap gap-x-3 text-muted-foreground">
           <span>{text.roles[member.role]}</span>
           <Link
@@ -36,9 +43,9 @@ export function MemberHeading({ team, member, specialties }: Props) {
           </Link>
         </p>
       </div>
-      {specialties && (
-        <div className="col-start-2 min-w-0 max-sm:col-span-2 max-sm:col-start-1">
-          {specialties}
+      {children && (
+        <div className="col-start-2 flex min-w-0 flex-col items-start gap-2 max-sm:col-span-2 max-sm:col-start-1">
+          {children}
         </div>
       )}
     </div>

@@ -3,8 +3,8 @@ import { MemberCompetitions } from "@/components/member-competitions"
 import { MemberHeading } from "@/components/member-heading"
 import { MemberNow } from "@/components/member-now"
 import { MemberWriteups } from "@/components/member-writeups"
-import { OwnSpecialties } from "@/components/own-specialties"
-import { SpecialtyPills } from "@/components/specialty-pills"
+import { OwnMemberHeading } from "@/components/own-member-heading"
+import { hasProfile, ProfileDetails } from "@/components/profile-details"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useMemberHistory } from "@/hooks/use-member-history"
 
@@ -19,22 +19,13 @@ export function MemberProfile({ team, member, onOwnSaved }: Props) {
   const { loaded, retry } = useMemberHistory(team.id, member.id)
   return (
     <div className="flex flex-col gap-8">
-      <MemberHeading
-        team={team}
-        member={member}
-        specialties={
-          onOwnSaved ? (
-            <OwnSpecialties
-              specialties={member.specialties}
-              onSaved={onOwnSaved}
-            />
-          ) : (
-            member.specialties.length > 0 && (
-              <SpecialtyPills specialties={member.specialties} />
-            )
-          )
-        }
-      />
+      {onOwnSaved ? (
+        <OwnMemberHeading team={team} member={member} onSaved={onOwnSaved} />
+      ) : (
+        <MemberHeading team={team} member={member}>
+          {hasProfile(member) && <ProfileDetails profile={member} />}
+        </MemberHeading>
+      )}
       <div className="page-split">
         <div className="flex min-w-0 flex-col gap-8">
           <MemberNow teamId={team.id} userId={member.id} />
