@@ -658,6 +658,9 @@ export const en = {
   deleting: "Deleting",
   deleteCompetition: {
     title: "Delete this competition?",
+    action: "Delete competition",
+    effect:
+      "Its challenges, writeups, flags and files disappear for the whole team. A captain can restore it on the team page within 30 days.",
     consequence:
       "Its challenges, writeups, flags and files disappear for the whole team, and API tokens limited to it stop reaching it. A captain can restore it on the team page within 30 days. Its files count toward the storage limit of the team until then.",
     typeName: "Type the competition name to confirm",

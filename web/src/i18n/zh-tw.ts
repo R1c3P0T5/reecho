@@ -595,6 +595,9 @@ export const zhTW: Text = {
   deleting: "刪除中",
   deleteCompetition: {
     title: "刪除這場比賽？",
+    action: "刪除比賽",
+    effect:
+      "整個團隊都會看不到它的題目、writeup、flag 和檔案。隊長可以在 30 天內從團隊頁面還原。",
     consequence:
       "整個團隊都會看不到它的題目、writeup、flag 和檔案，僅限這場比賽的 API token 也無法再存取。隊長可以在 30 天內從團隊頁面還原。在那之前，它的檔案仍計入團隊的儲存空間上限。",
     typeName: "輸入比賽名稱以確認",
