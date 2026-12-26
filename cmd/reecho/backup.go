@@ -44,39 +44,38 @@ func writeBackup(ctx context.Context, dataDir, target string) error {
 	return err
 }
 
-func verifyBackupCommand() *cobra.Command {
-	return &cobra.Command{
-		Use:   "verify-backup <backup>",
-		Short: "Check the database of a backup and the hash of every attachment",
-		Args:  cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			summary, err := backup.Verify(cmd.Context(), args[0])
-			if err != nil {
-				return err
-			}
-			log.OK("backup", "verified %s with %s", args[0], describe(summary))
-			return nil
-		},
-	}
-}
-
 func restoreCommand() *cobra.Command {
 	var dataDir string
-	var allowMissing bool
+	var check, allowMissing bool
 	command := &cobra.Command{
 		Use:   "restore <backup>",
 		Short: "Make a new data directory from a backup",
 		Long: "Check a backup and make a data directory from it. The data directory must not exist:\n" +
-			"stop the server and move its old one away first.",
+			"stop the server and move its old one away first.\n" +
+			"With --check, only check the backup: nothing is created and --data-dir is ignored.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if check {
+				return checkBackup(cmd.Context(), args[0])
+			}
 			return restore(cmd.Context(), args[0], dataDir, allowMissing)
 		},
 	}
 	addDataDirFlag(command, &dataDir)
+	command.Flags().BoolVar(&check, "check", false, "check the backup without restoring it")
 	command.Flags().BoolVar(&allowMissing, "allow-missing", false,
 		"restore a backup that lacks attachments without them")
+	command.MarkFlagsMutuallyExclusive("check", "allow-missing")
 	return command
+}
+
+func checkBackup(ctx context.Context, dir string) error {
+	summary, err := backup.Verify(ctx, dir)
+	if err != nil {
+		return err
+	}
+	log.OK("backup", "verified %s with %s", dir, describe(summary))
+	return nil
 }
 
 func restore(ctx context.Context, backupDir, dataDir string, allowMissing bool) error {
