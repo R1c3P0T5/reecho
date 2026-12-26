@@ -185,7 +185,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                   />
                   <Route
                     path="settings/preferences"
-                    element={<PreferencesPage />}
+                    element={<PreferencesPage userId={user.id} />}
                   />
                   <Route
                     path="settings/tokens"

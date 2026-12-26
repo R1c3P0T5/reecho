@@ -13,6 +13,7 @@ import { Sidebar } from "@/components/sidebar"
 import { mainContentId, SkipLink } from "@/components/skip-link"
 import { SlowNavigation } from "@/components/slow-navigation"
 import { TopBar } from "@/components/top-bar"
+import { useDesktopNotifications } from "@/hooks/use-desktop-notifications"
 import { useLogOut } from "@/hooks/use-log-out"
 
 type Props = {
@@ -43,6 +44,7 @@ export function Frame({
     setMenuOpenAt(undefined)
   }
   const { logOut, failure, dismiss } = useLogOut(onLeave)
+  useDesktopNotifications(user.id)
 
   const accountMenu = (
     <AccountMenu

@@ -1075,6 +1075,7 @@ export const zhTW: Text = {
     viewAll: "查看全部",
     open: "前往",
     others: (count) => `另有 ${count} 則`,
+    newCount: (count) => `${count} 則新通知`,
     markRead: "標為已讀",
     markAllRead: "全部標為已讀",
     markingRead: "標記中",
@@ -1385,4 +1386,15 @@ export const zhTW: Text = {
     },
   },
   theme: { label: "主題", system: "跟隨系統", light: "淺色", dark: "深色" },
+  desktopNotifications: {
+    label: "系統通知",
+    on: "開啟",
+    off: "關閉",
+    scope: "提及與自己發現的判定。僅限此瀏覽器，且需保持 Reecho 分頁開啟。",
+    unavailable: {
+      denied: "瀏覽器已封鎖通知。請在瀏覽器的網站設定中允許此網站的通知。",
+      unsupported: "此瀏覽器不支援。請改用桌面版瀏覽器。",
+      insecure: "需要 HTTPS。請以 https:// 網址開啟 Reecho。",
+    },
+  },
 }
