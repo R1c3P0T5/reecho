@@ -67,6 +67,11 @@ Each challenge has one writeup in Markdown, of at most 64 KiB.
 `![Heap after the overflow](heap.png)` shows the current version of the team file `heap.png`, and `[Exploit](solve.py)` downloads a file.
 A picture from another server is a link.
 
+The Writeups page of a competition counts the solved challenges that have a writeup.
+It lists them by what is left: not written, written by clients only, or edited by a member.
+Each has a writer, who is its solver unless a member names another, and an unassigned writeup can be taken from the list.
+Solved challenges are listed first; "Mine to write" keeps those left to you, and "All" adds the unsolved ones.
+
 The Writeups page of a competition downloads the writeups as a zip, one at a time for each account.
 Its preview shows the writeups of the solved challenges as the one document that the zip holds.
 `category/challenge/README.md` in it holds each writeup, beside the pictures that it shows.
