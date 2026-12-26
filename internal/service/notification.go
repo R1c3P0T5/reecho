@@ -100,11 +100,13 @@ func addNotifications(tx *store.Tx) error {
 	return nil
 }
 
-// replaceKey lets only the latest state and the latest update of a challenge be unread.
+// replaceKey lets only the latest state and update of a challenge, and verdict on a finding, be unread.
 func replaceKey(event model.Event) string {
 	switch event.Type {
 	case model.EventChallengeMoved, model.EventChallengeUpdated:
 		return fmt.Sprintf("%s %s", event.Type, *event.ChallengeID)
+	case model.EventFindingJudged:
+		return fmt.Sprintf("%s %s %v", event.Type, *event.ChallengeID, event.Data["finding"])
 	}
 	return ""
 }
@@ -168,6 +170,9 @@ func recipientsOf(tx *store.Tx, event model.Event, participants map[string][]str
 	case model.EventFlagJudged:
 		flag, err := tx.Flag(event.Data["flag"].(string))
 		return []string{flag.Actor.User.ID}, err
+	case model.EventFindingJudged:
+		finding, err := tx.Finding(*event.ChallengeID, event.Data["finding"].(int64))
+		return []string{finding.Actor.User.ID}, err
 	case model.EventCommented:
 		mentioned, _ := event.Data["mentioned"].([]string)
 		return mentioned, nil

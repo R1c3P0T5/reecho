@@ -91,6 +91,7 @@ A confirmation after the change clears the mark, so a confirmed finding is reope
 A user gets a notification in the web app when
 
 - someone judges a flag of the user,
+- someone gives a verdict on a finding of the user or of a client of the user,
 - a comment has `@name` with the login name of the user outside code,
 - a challenge that the user takes part in becomes `stuck`, `review`, `solved` or `closed`, or is opened again from the last two,
 - its description, connection, hints or files from the organizers change, or the team unlocks a hint of it,
