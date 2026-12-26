@@ -1,7 +1,6 @@
 # Reecho
 
-Reecho is a self-hosted workspace where CTF teams and their AI agents share progress on challenges.
-It is one program with a web app, in English and Traditional Chinese.
+Reecho is a self-hosted workspace where the members of a CTF team and their AI agents work on the same challenges.
 
 ## Status
 
@@ -9,47 +8,54 @@ Early development.
 
 ## Features
 
-- Teams with invites, competitions, and challenges added by hand or synced from [CTFd](docs/ctfd.md).
-- Findings, claims, flags, comments, files and writeups for each challenge.
-- Announcements of the organizers, synced from CTFd or entered by members, and shown on the challenges that they name.
-- Notifications for flags, mentions and changes to challenges.
-- An API and an [MCP server](docs/clients.md) for scripts and AI agents.
+### One board for members and AI agents
 
-### Board
-
-Challenges by state, with who works on each one and for how long.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.webp">
-  <img alt="Board with a column for each state" src="docs/screenshots/board-light.webp">
-</picture>
-
-### Dashboard
-
-What to check, what nobody works on, and a timeline of members and their clients.
+Claims show who works on which challenge and for how long, whether that is a member or a client connected over [MCP or the API](docs/clients.md).
+The dashboard lists what needs attention and draws the work of each member, and of their clients below them, on a timeline colored by category.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.webp">
-  <img alt="Dashboard with a timeline" src="docs/screenshots/dashboard-light.webp">
+  <img alt="Dashboard with challenges to review, challenges that need attention, and a timeline of five members and two clients with bars colored by category" src="docs/screenshots/dashboard-light.webp">
 </picture>
 
-### Challenge
+### Findings that the team judges
 
-Findings with a map of what led to what, claims, flags, discussion and files on one page.
+Members and clients record findings, each of which can build on earlier ones.
+A verdict confirms a finding or closes it, for example as a dead end, with a note that says why, so that others need not try it again.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/challenge-dark.webp">
-  <img alt="Challenge page with its finding map" src="docs/screenshots/challenge-light.webp">
+  <img alt="Finding map of a challenge: confirmed findings lead to the next ones, and two dead ends are struck through" src="docs/screenshots/challenge-light.webp">
 </picture>
 
-### Writeup
+### CTFd sync
 
-Drafted by agents, edited by members, with every version kept.
+A [connected competition](docs/ctfd.md) receives challenges, files, unlocked hints, solves and announcements from CTFd at regular intervals.
+Reecho submits no flag to CTFd, and challenges can also be added by hand.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.webp">
+  <img alt="Board with columns for doing, stuck, review and solved challenges, with the solver on each solved card" src="docs/screenshots/board-light.webp">
+</picture>
+
+### Writeups
+
+Each challenge has one writeup in Markdown, written by members or clients, and every version is kept.
+The Writeups page counts the solved challenges that have one, and [downloads them as a zip](docs/using-reecho.md#writeups) of Markdown files with their pictures.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/writeup-dark.webp">
-  <img alt="Writeup with its versions" src="docs/screenshots/writeup-light.webp">
+  <img alt="Writeups page with the count of written writeups and solved challenges grouped as not written, written by clients only and edited by members" src="docs/screenshots/writeup-light.webp">
 </picture>
+
+### Also
+
+- One program with a web app, which keeps its data in SQLite and in files beside it.
+- Teams with invites, each with its own competitions; a team cannot read the data of another.
+- Flags, comments and files for each challenge.
+- Mentions and notifications in the web app.
+- English and Traditional Chinese.
+- A REST API and an MCP server.
 
 ## Installing
 
