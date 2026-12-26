@@ -418,7 +418,7 @@ export const zhTW: Text = {
     none: {
       title: "這場比賽尚未連接 CTFd。",
       benefit:
-        "連接後，題目會自動更新，包括名稱、分類、分數、敘述、提示，以及是否已解出。",
+        "連接後，題目會自動更新，包括名稱、分類、分數、敘述、提示，以及是否已解出；主辦方的公告也會自動加入。",
       askCaptain: "團隊的隊長可以設定。",
       connect: "連接 CTFd",
     },
@@ -447,17 +447,42 @@ export const zhTW: Text = {
       over: "比賽已結束，不再同步",
     },
     syncFailed: "這次同步失敗。",
-    result: ({ added, linked, updated, missing, skipped }) => {
-      const parts = [
+    result: ({ added, linked, updated, missing, skipped, announcements }) => {
+      const challenges = [
         added && `新增 ${added} 題`,
         linked && `連結到既有的 ${linked} 題`,
         updated && `更新 ${updated} 題`,
         missing && `CTFd 不再列出 ${missing} 題`,
         skipped && `${skipped} 題無法讀取，下次會再試`,
       ].filter(Boolean)
+      const announced = [
+        announcements.added && `新增 ${announcements.added} 則`,
+        announcements.updated && `更新 ${announcements.updated} 則`,
+        announcements.withdrawn && `撤回 ${announcements.withdrawn} 則`,
+      ].filter(Boolean)
+      const parts = [
+        challenges.length > 0 && `題目：${challenges.join("、")}。`,
+        announced.length > 0 && `公告：${announced.join("、")}。`,
+      ].filter(Boolean)
       return parts.length > 0
-        ? `同步完成：${parts.join("、")}。`
+        ? `同步完成。${parts.join("")}`
         : "同步完成，沒有變更。"
+    },
+    announcementsFailure: {
+      title: "無法加入新公告。",
+      reasons: {
+        credential_rejected: "CTFd 拒絕了憑證。",
+        forbidden: "CTFd 不允許此帳號讀取公告。",
+        not_offered: "這個 CTFd 不提供公告。",
+        redirected: "公告的網址會轉到其他頁面。",
+        rate_limited: "CTFd 限制了請求次數，下次同步會再試。",
+        server_error: "CTFd 回報伺服器錯誤，下次同步會再試。",
+        unexpected_response: "CTFd 的回應不完整或格式不明。",
+        too_large: "CTFd 的回應超過 Reecho 的讀取上限。",
+        unreachable: "CTFd 沒有回應，下次同步會再試。",
+        address_not_allowed: "伺服器不允許連線到公告的網址。",
+        limit_reached: "這場比賽同步的公告已達 500 則上限，不再加入新公告。",
+      },
     },
     connection: "連線",
     address: "網址",
@@ -474,14 +499,14 @@ export const zhTW: Text = {
     remove: {
       title: "移除 CTFd 連線？",
       consequence:
-        "同步會停止，Reecho 會刪除憑證。題目會留下來成為團隊自己的題目，保留狀態與發現，之後可以編輯和刪除。尚未解鎖、沒有內容且未經修改的題目會被刪除。憑證在 CTFd 上仍然有效，請到 CTFd 刪除 token 或登出。",
+        "同步會停止，Reecho 會刪除憑證。題目與公告會留下來由團隊管理，題目保留狀態與發現，之後可以編輯和刪除。尚未解鎖、沒有內容且未經修改的題目會被刪除。憑證在 CTFd 上仍然有效，請到 CTFd 刪除 token 或登出。",
       action: "移除連線",
       pending: "移除中",
     },
     form: {
       addressHint: "請填首頁網址，而非題目頁。",
       changedAddress:
-        "若改為另一個 CTFd 的網址，目前的題目會成為團隊自己的題目，尚未解鎖、沒有內容且未經修改的題目會被刪除。下次同步時依名稱對應。",
+        "若改為另一個 CTFd 的網址，目前的題目與公告會改由團隊管理，尚未解鎖、沒有內容且未經修改的題目會被刪除。下次同步時依名稱對應。",
       addressMissing: "請輸入 CTFd 的網址。",
       whereToFind: {
         token:

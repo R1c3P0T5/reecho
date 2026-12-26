@@ -808,6 +808,11 @@ export type CTFdFailureReason =
   | "key_unavailable"
   | "internal_error"
 
+export type AnnouncementsFailureReason =
+  | Exclude<CTFdFailureReason, "key_unavailable" | "internal_error">
+  | "not_offered"
+  | "limit_reached"
+
 /** What a captain enters to connect a competition to its CTFd. */
 export type CTFdSourceInput = {
   url: string
@@ -827,6 +832,8 @@ export type CTFdSource = Omit<CTFdSourceInput, "credential"> & {
   last_success_at: string | null
   /** Null after a sync that succeeded. */
   last_failure: { at: string; reason: CTFdFailureReason } | null
+  /** Why the last sync could not add the announcements, although it succeeded. */
+  announcements_failure: AnnouncementsFailureReason | null
   /** Null after CTFd rejected the credential. */
   next_sync_at: string | null
 }
@@ -860,13 +867,14 @@ export type NameConflict = {
   external_ids: string[]
 }
 
-/** Counts challenges. */
+/** Counts challenges, and announcements apart from them. */
 export type CTFdSyncResult = {
   added: number
   linked: number
   updated: number
   missing: number
   skipped: number
+  announcements: { added: number; updated: number; withdrawn: number }
 }
 
 /** A claim that runs or has ended. */
