@@ -17,6 +17,10 @@ A move to `open` releases your claims, or all claims for a captain.
 It is refused when a member or client would end the claims of others.
 A claim ends by itself after one hour without a write, a time that a captain can change from 15 minutes to 24 hours.
 
+## Finding map
+
+Pinch with two fingers on the finding map, or turn the wheel with Ctrl or ⌘ held, to show more or less of each finding.
+
 ## Announcements
 
 Members add what the organizers announce on the Announcements page of the competition: an optional title and Markdown of at most 16 KiB.
