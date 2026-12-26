@@ -7,9 +7,18 @@ import { addUploads, type PickedFile } from "@/uploads"
 /** Starts the uploads of a challenge. Its page shows them, and keeps those that fail for another try. */
 export function useAddOrganizerFiles() {
   const viewer = useViewer()
-  return ({ id, name }: Challenge, files: PickedFile[]) =>
+  return (
+    { id, name }: Challenge,
+    files: PickedFile[],
+    { firstVersion }: { firstVersion?: boolean } = {}
+  ) =>
     addUploads(
-      { userId: viewer.id, challenge: { id, name }, source: "challenge" },
+      {
+        userId: viewer.id,
+        challenge: { id, name },
+        source: "challenge",
+        firstVersion,
+      },
       files
     )
 }

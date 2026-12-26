@@ -9,6 +9,8 @@ export type Upload = {
   userId: string
   challenge: { id: string; name: string }
   source: AttachmentSource
+  /** Chosen together with its new challenge, so the file belongs to the first version. */
+  firstVersion?: boolean
   file: File
   state: "waiting" | "sending" | "failed" | "unchanged"
   /** The part of the file that has left the browser, from 0 to 1. */
@@ -24,7 +26,10 @@ export const isUnderWay = ({ state }: Upload) =>
 /** A folder that was dropped looks like a file, but cannot be read. */
 export type PickedFile = { file: File; isFolder?: boolean }
 
-type UploadTarget = Pick<Upload, "userId" | "challenge" | "source">
+type UploadTarget = Pick<
+  Upload,
+  "userId" | "challenge" | "source" | "firstVersion"
+>
 
 type SentListener = (upload: Upload, sent: Sent) => void
 
@@ -187,9 +192,13 @@ const isReadable = (file: File) =>
     )
 
 async function send(upload: Upload) {
-  const { id, challenge, source, file } = upload
-  const request = sendAttachment(challenge.id, source, file, (progress) =>
-    update(id, { progress })
+  const { id, challenge, source, firstVersion = false, file } = upload
+  const request = sendAttachment(
+    challenge.id,
+    source,
+    file,
+    firstVersion,
+    (progress) => update(id, { progress })
   )
   aborts.set(id, request.abort)
   update(id, { state: "sending" })

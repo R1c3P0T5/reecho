@@ -25,6 +25,7 @@ export function sendAttachment(
   challengeId: string,
   source: AttachmentSource,
   file: File,
+  firstVersion: boolean,
   onProgress: (fraction: number) => void
 ) {
   const path = `/challenges/${challengeId}/attachments`
@@ -55,6 +56,7 @@ export function sendAttachment(
     })
     const form = new FormData()
     form.append("source", source)
+    if (firstVersion) form.append("first_version", "true")
     form.append("file", file)
     request.open("POST", `/api/v1${path}`)
     request.send(form)
