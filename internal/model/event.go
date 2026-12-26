@@ -29,6 +29,8 @@ const (
 	EventAttachmentPurged          EventType = "attachment_purged"
 	EventWriteupUpdated            EventType = "writeup_updated"
 	EventWriteupAuthorChanged      EventType = "writeup_author_changed"
+	EventWriteupCompleted          EventType = "writeup_completed"
+	EventWriteupReopened           EventType = "writeup_reopened"
 	EventAnnouncementAdded         EventType = "announcement_added"
 	EventAnnouncementEdited        EventType = "announcement_edited"
 	EventAnnouncementDeleted       EventType = "announcement_deleted"

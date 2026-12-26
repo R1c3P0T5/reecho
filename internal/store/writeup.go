@@ -1,13 +1,39 @@
 package store
 
 import (
+	"database/sql"
 	"time"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-var selectWriteups = `SELECT w.version, w.text, u.id, u.name, ` + clientOf("w") + `, w.at
-	FROM writeup_versions w JOIN users u ON u.id = w.user_id `
+const (
+	completionColumns = ", cu.id, cu.name, c.at"
+	// joinCompletion gives the mark to the current version only.
+	joinCompletion = ` LEFT JOIN writeup_completions c ON c.challenge_id = w.challenge_id
+		AND w.version = (SELECT max(version) FROM writeup_versions WHERE challenge_id = w.challenge_id)
+		LEFT JOIN users cu ON cu.id = c.user_id `
+)
+
+var selectWriteups = `SELECT w.version, w.text, u.id, u.name, ` + clientOf("w") + `, w.at` + completionColumns + `
+	FROM writeup_versions w JOIN users u ON u.id = w.user_id` + joinCompletion
+
+// completion scans completionColumns, which are NULL without a mark.
+type completion struct {
+	userID, name sql.NullString
+	at           sql.NullInt64
+}
+
+func (c *completion) columns() []any { return []any{&c.userID, &c.name, &c.at} }
+
+func (c *completion) value() *model.WriteupCompletion {
+	if !c.userID.Valid {
+		return nil
+	}
+	return &model.WriteupCompletion{
+		User: model.UserIdentity{ID: c.userID.String, Name: c.name.String}, At: time.Unix(c.at.Int64, 0).UTC(),
+	}
+}
 
 // AddWriteupVersion keeps the earlier versions.
 func (t *Tx) AddWriteupVersion(challengeID string, version int64, text string, author model.Actor, at time.Time) error {
@@ -19,13 +45,17 @@ func (t *Tx) AddWriteupVersion(challengeID string, version int64, text string, a
 func (t *Tx) Writeup(challengeID string, version int64) (writeup model.Writeup, err error) {
 	var author model.Actor
 	var at int64
+	var mark completion
 	err = t.row(selectWriteups+"WHERE w.challenge_id = ?1 AND (?2 = 0 OR w.version = ?2) ORDER BY w.version DESC LIMIT 1",
 		challengeID, version).
-		Scan(&writeup.Version, &writeup.Text, &author.User.ID, &author.User.Name, clientColumn{&author}, &at)
+		Scan(append([]any{
+			&writeup.Version, &writeup.Text, &author.User.ID, &author.User.Name, clientColumn{&author}, &at,
+		}, mark.columns()...)...)
 	if err != nil {
 		return model.Writeup{}, err
 	}
 	writeup.Actor, writeup.At = &author, new(time.Unix(at, 0).UTC())
+	writeup.Completed = mark.value()
 	return writeup, nil
 }
 
@@ -49,16 +79,19 @@ func (t *Tx) writeupStates(condition, id string) (map[string]*model.WriteupState
 	rows, err := list(t, func(scanned scanner, r *row) error {
 		v := &r.state
 		var at int64
-		err := scanned.Scan(&r.challengeID, &v.Version, &v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor},
-			&at, &v.EditedByMember)
-		v.At = time.Unix(at, 0).UTC()
+		var mark completion
+		err := scanned.Scan(append([]any{
+			&r.challengeID, &v.Version, &v.Actor.User.ID, &v.Actor.User.Name, clientColumn{&v.Actor}, &at, &v.EditedByMember,
+		}, mark.columns()...)...)
+		v.At, v.Completed = time.Unix(at, 0).UTC(), mark.value()
 		return err
 	}, `SELECT w.challenge_id, w.version, u.id, u.name, `+clientOf("w")+`, w.at,
-			EXISTS (SELECT 1 FROM writeup_versions m WHERE m.challenge_id = w.challenge_id AND m.agent_id IS NULL)
+			EXISTS (SELECT 1 FROM writeup_versions m WHERE m.challenge_id = w.challenge_id AND m.agent_id IS NULL)`+
+		completionColumns+`
 		FROM challenges h
 		JOIN writeup_versions w ON w.challenge_id = h.id
 			AND w.version = (SELECT max(version) FROM writeup_versions WHERE challenge_id = h.id)
-		JOIN users u ON u.id = w.user_id WHERE `+condition, id)
+		JOIN users u ON u.id = w.user_id`+joinCompletion+`WHERE `+condition, id)
 	states := map[string]*model.WriteupState{}
 	for _, r := range rows {
 		states[r.challengeID] = &r.state
@@ -86,6 +119,17 @@ func (t *Tx) CurrentWriteups(competitionID string) (map[string]model.Writeup, er
 		writeups[r.challengeID] = r.writeup
 	}
 	return writeups, err
+}
+
+// CompleteWriteup marks a writeup that has no mark.
+func (t *Tx) CompleteWriteup(challengeID, userID string, at time.Time) error {
+	return t.exec("INSERT INTO writeup_completions (challenge_id, user_id, at) VALUES (?, ?, ?)",
+		challengeID, userID, at.Unix())
+}
+
+// ReopenWriteup returns ErrNotFound without a mark.
+func (t *Tx) ReopenWriteup(challengeID string) error {
+	return t.execOne("DELETE FROM writeup_completions WHERE challenge_id = ?", challengeID)
 }
 
 // SolvedWithoutWriteup returns the solved challenges without a writeup in the teams of the user, from competitions that

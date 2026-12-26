@@ -87,6 +87,12 @@ func (s *Service) SaveWriteup(
 		if err := recordChallenge(tx, actor, challenge, model.EventWriteupUpdated, data); err != nil {
 			return err
 		}
+		// Complete means that a member has read the text, which they have not after a client changes it.
+		if actor.author().Client != nil {
+			if err := reopenWriteup(tx, actor, challenge); err != nil {
+				return err
+			}
+		}
 		writeup, err = tx.Writeup(challengeID, next)
 		return err
 	})
