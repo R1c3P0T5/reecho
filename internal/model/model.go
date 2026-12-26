@@ -16,10 +16,20 @@ type UserIdentity struct {
 	Name string `json:"name"`
 }
 
+// Specialty is the key of a kind of challenge that a user is good at.
+type Specialty string
+
+// Specialties are every key, in the order in which the keys of a user are kept.
+var Specialties = []Specialty{
+	"web", "pwn", "rev", "crypto", "forensics", "osint",
+	"misc", "blockchain", "hardware", "mobile", "ai", "programming",
+}
+
 // Account is a user as they see themselves.
 type Account struct {
 	User
-	Teams []Membership `json:"teams"`
+	Specialties []Specialty  `json:"specialties" nullable:"false"`
+	Teams       []Membership `json:"teams"`
 }
 
 type Membership struct {
@@ -53,10 +63,11 @@ type TeamEdit struct {
 }
 
 type Member struct {
-	ID        string        `json:"id"`
-	Name      string        `json:"name"`
-	Role      Role          `json:"role"`
-	InvitedBy *UserIdentity `json:"invited_by" doc:"Null for the creator of the team"`
+	ID          string        `json:"id"`
+	Name        string        `json:"name"`
+	Role        Role          `json:"role"`
+	InvitedBy   *UserIdentity `json:"invited_by" doc:"Null for the creator of the team"`
+	Specialties []Specialty   `json:"specialties" nullable:"false"`
 }
 
 type Invite struct {

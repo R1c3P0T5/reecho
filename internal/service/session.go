@@ -255,7 +255,11 @@ func (s *Service) Me(ctx context.Context, actor Actor) (account model.Account, e
 
 func accountOf(tx *store.Tx, user model.User) (model.Account, error) {
 	teams, err := tx.Memberships(user.ID)
-	return model.Account{User: user, Teams: teams}, err
+	if err != nil {
+		return model.Account{}, err
+	}
+	specialties, err := tx.Specialties(user.ID)
+	return model.Account{User: user, Specialties: specialties, Teams: teams}, err
 }
 
 func newToken() string {
