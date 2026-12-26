@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { Outlet, useLocation, useMatch } from "react-router"
 
 import type { User } from "@/api"
@@ -66,17 +66,18 @@ export function WorkspaceFrame({ user, onLeave, onTeamsChanged }: Props) {
       }
     >
       {/* Nothing of one competition may stay for the next. */}
-      <Outlet key={competitionId} context={board} />
-      {/* Outside the navigation, which the phone closes with its menu. */}
-      {competitionId && board.loaded.state === "loaded" && (
-        <JumpToChallenge
-          key={competitionId}
-          open={isJumping}
-          onOpenChange={setJumping}
-          challenges={board.challenges}
-          userId={user.id}
-        />
-      )}
+      <Fragment key={competitionId}>
+        <Outlet context={board} />
+        {/* Outside the navigation, which the phone closes with its menu. */}
+        {competitionId && board.loaded.state === "loaded" && (
+          <JumpToChallenge
+            open={isJumping}
+            onOpenChange={setJumping}
+            challenges={board.challenges}
+            userId={user.id}
+          />
+        )}
+      </Fragment>
       <NewTeam
         open={creatingTeam}
         onOpenChange={setCreatingTeam}
