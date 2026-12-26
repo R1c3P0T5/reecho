@@ -118,6 +118,13 @@ func (t *Tx) ReadNotificationsUpTo(userID string, number int64) error {
 		t.now.Unix(), userID, number)
 }
 
+func (t *Tx) ReadChallengeNotificationsUpTo(userID, challengeID string, number int64) error {
+	return t.exec(`UPDATE notifications SET read_at = ? WHERE user_id = ? AND number <= ? AND read_at IS NULL AND `+
+		isReadableNotification+` AND EXISTS (SELECT 1 FROM events e WHERE e.team_id = notifications.team_id
+			AND e.seq = notifications.seq AND e.challenge_id = ? AND e.type <> ?)`,
+		t.now.Unix(), userID, number, challengeID, model.EventAnnouncementAdded)
+}
+
 // Participants returns who has claimed, written or saved something on each challenge, also through a client.
 // Some may have left the team.
 func (t *Tx) Participants(challengeIDs []string) (map[string][]string, error) {
