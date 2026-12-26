@@ -8,7 +8,7 @@ export const writeupEn = {
   version: (version: number) => `Version ${version}`,
   write: "Write",
   writeNew: "Write writeup",
-  writeChallenge: (challenge: string) => `Write the writeup of ${challenge}`,
+  solvesWithoutWriteup: (count: number) => `${count} solved, not written`,
   noneCollected: "No writeups for solved challenges yet.",
   readSaved: "Read writeup",
   missing: "Enter some text.",

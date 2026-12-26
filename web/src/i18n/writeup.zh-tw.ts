@@ -9,7 +9,7 @@ export const writeupZhTW: typeof writeupEn = {
   version: (version) => `第 ${version} 版`,
   write: "撰寫",
   writeNew: "撰寫 writeup",
-  writeChallenge: (challenge) => `撰寫 ${challenge} 的 writeup`,
+  solvesWithoutWriteup: (count) => `${count} 題已解出、未撰寫`,
   noneCollected: "已解出的題目尚無 writeup。",
   readSaved: "閱讀 writeup",
   missing: "請輸入內容。",
