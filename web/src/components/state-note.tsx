@@ -10,6 +10,7 @@ type Props = {
   state: NotedState
   currentState: ChallengeState
   challengeName: string
+  category: string
   open: boolean
   onClose: () => void
   onSubmit: (note: string) => Promise<void>
@@ -21,6 +22,7 @@ export function StateNote({
   state,
   currentState,
   challengeName,
+  category,
   open,
   onClose,
   onSubmit,
@@ -42,6 +44,7 @@ export function StateNote({
         <StateLabel state={currentState} />
       </div>
       <StateNoteForm
+        category={category}
         label={label}
         missing={missing}
         submitLabel={action}

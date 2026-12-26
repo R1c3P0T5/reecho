@@ -1,5 +1,6 @@
 import type { Challenge, ChallengeEvent, Claim, Finding } from "@/api"
 import { LinkedNote } from "@/components/linked-note"
+import { StateNoteText } from "@/components/state-note-text"
 import { ValueChange } from "@/components/value-change"
 import { WorkResult } from "@/components/work-result"
 import { useText } from "@/i18n/language"
@@ -19,6 +20,16 @@ type Props = {
 /** The line that goes with a move, with work, with a finding, with a file or with an announcement, or the old and new values of an edit. */
 export function EventDetails({ event, challenge, claim, finding }: Props) {
   const text = useText()
+  if (event.type === "challenge_moved") {
+    const { note } = event.data
+    return (
+      note && (
+        <p className="text-foreground">
+          <StateNoteText>{note}</StateNoteText>
+        </p>
+      )
+    )
+  }
   const line = finding?.title ?? lineOf(event, claim)
   if (line) {
     return (
@@ -46,7 +57,6 @@ export function EventDetails({ event, challenge, claim, finding }: Props) {
 }
 
 function lineOf({ type, data }: ChallengeEvent, claim?: Claim) {
-  if (type === "challenge_moved") return data.note
   if (type === "claimed") return claim?.note
   if (
     type === "attachment_added" ||

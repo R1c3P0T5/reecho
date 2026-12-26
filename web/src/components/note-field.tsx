@@ -2,9 +2,11 @@ import { Field } from "@base-ui/react/field"
 import { useRef, useState } from "react"
 
 import { FormField } from "@/components/form-field"
+import { MemberCompletionList } from "@/components/member-completion-list"
 import { ReferenceCompletionList } from "@/components/reference-completion-list"
 import { Textarea } from "@/components/ui/textarea"
 import { fieldCompletion } from "@/hooks/use-completion"
+import { useMentionCompletion } from "@/hooks/use-mention-completion"
 import { useReferenceCompletion } from "@/hooks/use-reference-completion"
 import { submitOnEnter } from "@/submit-shortcut"
 
@@ -27,9 +29,11 @@ export function NoteField({
 }: Props) {
   const textarea = useRef<HTMLTextAreaElement>(null)
   const [value, setValue] = useState(defaultValue)
+  // Offers names only inside MentionableNames.
+  const mentions = useMentionCompletion(textarea, value)
   // A note can link findings only.
   const references = useReferenceCompletion(textarea, value, [])
-  const completion = fieldCompletion([references])
+  const completion = fieldCompletion([mentions, references])
   return (
     <FormField
       name="note"
@@ -54,6 +58,7 @@ export function NoteField({
           <Textarea rows={1} className="min-h-8 py-[5px] max-md:min-h-10" />
         }
       />
+      <MemberCompletionList completion={mentions} />
       <ReferenceCompletionList completion={references} />
     </FormField>
   )

@@ -692,7 +692,7 @@ export type ChallengeEvent = {
     }
   | {
       type: "challenge_moved"
-      data: Change<ChallengeState> & { note: string }
+      data: Change<ChallengeState> & { note: string; mentioned?: string[] }
     }
   | {
       type: "challenge_linked" | "challenge_unlinked"
@@ -765,7 +765,7 @@ export type UserNotification = {
   competition: { id: string; handle: string; name: string } | null
   /** Null when the event is about several challenges. */
   challenge: { id: string; name: string; deleted: boolean } | null
-  /** The start of the comment that mentions the user, in one line. Untrusted text, which can hold a flag. */
+  /** The start of the comment or state note that mentions the user, in one line. Untrusted text, which can hold a flag. */
   excerpt: string | null
   /** The reason of a move or a verdict. Untrusted text. */
   note: string | null

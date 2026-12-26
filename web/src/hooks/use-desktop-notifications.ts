@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import { useNavigate } from "react-router"
 
 import { actorName } from "@/actors"
-import { announcedEvents } from "@/announced-events"
+import { isAnnounced } from "@/announced-events"
 import type { User, UserNotification } from "@/api"
 import {
   claimUnnoticed,
@@ -90,7 +90,7 @@ export function useDesktopNotifications(userId: User["id"]) {
       (notification) =>
         notification.number > upTo &&
         !isRead(notification) &&
-        announcedEvents.includes(notification.event.type)
+        isAnnounced(notification)
     )
     // Together they make one notification, however many a replay brings.
     if (fresh.length > 0) show(fresh)
