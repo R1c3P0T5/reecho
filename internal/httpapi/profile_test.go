@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
 func TestChangeProfile(t *testing.T) {
@@ -117,4 +119,46 @@ func TestBio(t *testing.T) {
 			t.Errorf("%q got %d %s", bio, status, answer)
 		}
 	}
+}
+
+func TestProfileChangeReachesTheTeamsOfTheUserAlone(t *testing.T) {
+	t.Parallel()
+	s := newTeamServer(t)
+	// The member is in both teams of the server, and not in this one.
+	var third model.Team
+	s.must(t, s.outsider, "POST /teams", `{"handle":"third","name":"Third"}`, &third)
+	var account model.Account
+	s.must(t, s.member, "GET /me", "", &account)
+	teams := map[string]string{
+		"team":  s.ids.Replace("/teams/{team}"),
+		"other": s.otherIDs.Replace("/teams/{team}"),
+		"third": "/teams/" + third.ID,
+	}
+	readers := map[string]*http.Cookie{"team": s.member, "other": s.member, "third": s.outsider}
+	told := func(team string) (users []any) {
+		var page model.EventPage
+		s.must(t, readers[team], "GET "+teams[team]+"/events", "", &page)
+		for _, event := range page.Events {
+			if event.Type == model.EventMemberProfileChanged {
+				users = append(users, event.Data["user"])
+			}
+		}
+		return users
+	}
+	want := func(changes int) {
+		t.Helper()
+		for team, times := range map[string]int{"team": changes, "other": changes, "third": 0} {
+			if users := told(team); !slices.Equal(users, slices.Repeat([]any{account.ID}, times)) {
+				t.Errorf("%s was told of %v, want %d changes", team, users, times)
+			}
+		}
+	}
+
+	s.must(t, s.member, "PUT /me/profile", `{"website":"","specialties":[],"bio":"Pwn"}`, nil)
+	// Saving the same profile again changes nothing.
+	s.must(t, s.member, "PUT /me/profile", `{"website":"","specialties":[],"bio":"Pwn"}`, nil)
+	want(1)
+	s.must(t, s.member, "PUT /me/picture", uploadForm("face.png", testPicture(t), ""), nil)
+	s.must(t, s.member, "DELETE /me/picture", "", nil)
+	want(3)
 }

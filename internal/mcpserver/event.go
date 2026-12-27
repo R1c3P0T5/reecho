@@ -74,6 +74,10 @@ func (t tools) getUpdates(ctx context.Context, actor service.Actor, input getUpd
 	page, err := t.service.TeamEvents(ctx, actor, actor.TeamID(), input.Challenge, input.Since, eventsPerPage)
 	shown := updates{Cursor: page.Cursor, More: page.More, Events: []event{}, challenge: input.Challenge, since: input.Since}
 	for _, e := range page.Events {
+		// It says nothing about the work of the team.
+		if e.Type == model.EventMemberProfileChanged {
+			continue
+		}
 		// An expired claim is news to the agent that made it.
 		if !input.Own && actor.Wrote(e.Actor) && e.Type != model.EventClaimExpired {
 			continue

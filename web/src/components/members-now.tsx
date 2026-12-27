@@ -8,9 +8,8 @@ import { useLoaded } from "@/hooks/use-loaded"
 import { useTeamEvents } from "@/hooks/use-team-events"
 import { useText } from "@/i18n/language"
 import type { Loaded } from "@/loaded"
+import { memberEvents } from "@/member-events"
 import { teamMembersPath } from "@/team-handle"
-
-const memberEvents = ["member_changed"] as const
 
 type Props = {
   team: Membership

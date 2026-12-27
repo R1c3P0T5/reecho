@@ -8,6 +8,8 @@ import { type LoadedTeamActivity, loadEventsAfter } from "@/team-activity"
 const activityEvents = [
   "team_changed",
   "member_changed",
+  // Refreshes the member cards. The activity does not list it.
+  "member_profile_changed",
   "invite_added",
   "invite_deleted",
   "competition_changed",

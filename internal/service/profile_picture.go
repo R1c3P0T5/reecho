@@ -100,9 +100,7 @@ func (s *Service) RemovePicture(ctx context.Context, actor Actor) error {
 }
 
 func recordPicture(tx *store.Tx, actor Actor, change string) error {
-	return recordSystem(tx, actor, model.SystemEvent{
-		Type: model.EventProfileChanged, Subject: identity(actor.user), Data: model.EventData{"picture": change},
-	})
+	return recordProfile(tx, actor, model.EventData{"picture": change})
 }
 
 // OpenPicture reaches content only through the picture of a user whom the actor can see.
