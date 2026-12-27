@@ -2,8 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"errors"
-	"io"
 	"net/http"
 	"reflect"
 
@@ -75,18 +73,11 @@ func (v v1) setCompetitionLogo(_ context.Context, input *competitionInput) (*hum
 }
 
 func (v v1) setUploadedLogo(r *http.Request, body *uploadBody, competitionID string) (model.Competition, error) {
-	form, err := r.MultipartReader()
+	file, err := formFile(r, body)
 	if err != nil {
-		return model.Competition{}, newError(http.StatusUnsupportedMediaType, "the request body must be multipart/form-data")
+		return model.Competition{}, err
 	}
-	part, err := form.NextPart()
-	if errors.Is(err, io.EOF) || err == nil && part.FormName() != "file" {
-		return model.Competition{}, errFileRequired
-	}
-	if err != nil {
-		return model.Competition{}, errMalformedForm
-	}
-	return v.service.SetCompetitionLogo(r.Context(), actorFrom(r.Context()), competitionID, body.contentFrom(part))
+	return v.service.SetCompetitionLogo(r.Context(), actorFrom(r.Context()), competitionID, file)
 }
 
 func (v v1) removeCompetitionLogo(ctx context.Context, input *competitionInput) (*struct{}, error) {

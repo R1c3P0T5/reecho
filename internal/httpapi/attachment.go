@@ -280,6 +280,22 @@ func readSource(part *multipart.Part) (model.AttachmentSource, error) {
 	return model.AttachmentSource(text), nil
 }
 
+// formFile returns the content of the field file, which is the first of the form.
+func formFile(r *http.Request, body *uploadBody) (io.Reader, error) {
+	form, err := r.MultipartReader()
+	if err != nil {
+		return nil, newError(http.StatusUnsupportedMediaType, "the request body must be multipart/form-data")
+	}
+	part, err := form.NextPart()
+	if errors.Is(err, io.EOF) || err == nil && part.FormName() != "file" {
+		return nil, errFileRequired
+	}
+	if err != nil {
+		return nil, errMalformedForm
+	}
+	return body.contentFrom(part), nil
+}
+
 // uploadBody remembers why the upload broke off.
 type uploadBody struct {
 	io.ReadCloser
