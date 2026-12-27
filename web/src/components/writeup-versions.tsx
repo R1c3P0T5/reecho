@@ -60,7 +60,7 @@ export function WriteupVersions({ challengeId, latest, shownVersion }: Props) {
                     >
                       {text.writeup.version(version)}
                     </span>
-                    <Byline actor={actor} at={at} />
+                    <Byline actor={actor} at={at} isInLink />
                   </Link>
                 </li>
               ))}

@@ -26,11 +26,7 @@ export function LatestResult({ ref, claim }: Props) {
       >
         <LinkedNote>{claim.result}</LinkedNote>
       </p>
-      <Byline
-        actor={claim.actor}
-        at={claim.ended_at ?? claim.expires_at}
-        hasMemberCard
-      />
+      <Byline actor={claim.actor} at={claim.ended_at ?? claim.expires_at} />
     </div>
   )
 }

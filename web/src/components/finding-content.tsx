@@ -63,7 +63,7 @@ export function FindingContent({ finding, findings }: Props) {
             verdicts.length > 0 && "basis-full border-b pb-2"
           )}
         >
-          <Byline actor={actor} at={at} hasMemberCard>
+          <Byline actor={actor} at={at}>
             <FindingRelations finding={finding} findings={findings} />
             {last_edit && (
               <TimeSince
