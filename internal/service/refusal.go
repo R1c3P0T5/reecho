@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/R1c3P0T5/reecho/internal/blob"
+	"github.com/R1c3P0T5/reecho/internal/ctftime"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
 
@@ -110,6 +111,10 @@ var refusals = []struct {
 	{ErrCompetitionNotFound, Invalid, "competition_not_found"},
 	{ErrIdempotencyKeyReused, Conflict, "idempotency_key_reused"},
 	{ErrInvalidTimes, Invalid, "invalid_times"},
+	{ErrInvalidCTFtimeEvent, Invalid, "invalid_ctftime_event"},
+	{ctftime.ErrNotFound, NotFound, "ctftime_event_not_found"},
+	{ctftime.ErrUnreadable, Unavailable, "ctftime_unreadable"},
+	{ctftime.ErrUnreachable, Unavailable, "ctftime_unreachable"},
 	{ErrInvalidFormat, Invalid, "invalid_format"},
 	{ErrInvalidWebsite, Invalid, "invalid_website"},
 	{ErrInvalidCTFtimeURL, Invalid, "invalid_ctftime_url"},
