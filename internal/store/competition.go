@@ -8,7 +8,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const competitionSummaryColumns = `c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at, c.format, c.version, c.logo_sha256,
+const competitionSummaryColumns = `c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at, c.format, c.weight, c.version, c.logo_sha256,
 	(SELECT count(*) FROM challenges WHERE competition_id = c.id AND state = 'solved'),
 	(SELECT count(*) FROM challenges WHERE competition_id = c.id)`
 
@@ -40,9 +40,9 @@ func (t *Tx) UpdateCompetition(c model.Competition) error {
 func (t *Tx) Competition(competitionID string) (c model.Competition, err error) {
 	var links string
 	err = scanCompetitionSummary(t.row("SELECT "+competitionSummaryColumns+`,
-		c.website, c.ctftime_url, c.weight, c.flag_format, c.team_size, c.links, c.description
+		c.website, c.ctftime_url, c.flag_format, c.team_size, c.links, c.description
 		FROM competitions c WHERE c.id = ? AND c.deleted_at IS NULL`, competitionID), &c.CompetitionSummary,
-		&c.Website, &c.CTFtimeURL, &c.Weight, &c.FlagFormat, &c.TeamSize, &links, &c.Description)
+		&c.Website, &c.CTFtimeURL, &c.FlagFormat, &c.TeamSize, &links, &c.Description)
 	if err != nil {
 		return model.Competition{}, err
 	}
@@ -114,7 +114,7 @@ func (t *Tx) CompetitionProgress(teamID string) (map[string]model.CompetitionPro
 
 func scanCompetitionSummary(row scanner, c *model.CompetitionSummary, more ...any) error {
 	var startsAt, endsAt sql.NullInt64
-	columns := []any{&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Format, &c.Version, &c.Logo, &c.Solved, &c.Total}
+	columns := []any{&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Format, &c.Weight, &c.Version, &c.Logo, &c.Solved, &c.Total}
 	err := row.Scan(append(columns, more...)...)
 	c.StartsAt, c.EndsAt = timeOrNil(startsAt), timeOrNil(endsAt)
 	return err
