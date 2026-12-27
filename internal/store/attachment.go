@@ -181,12 +181,14 @@ func (t *Tx) AttachmentSizes(teamID string) ([]int64, error) {
 		"SELECT size FROM (SELECT DISTINCT v.sha256, v.size "+contentOfTeam+")", teamID)
 }
 
-// storedContent is every content that a challenge holds, as files and as pictures of its text.
+// storedContent is every content that a challenge holds, as files and as pictures of its text,
+// and every logo of a competition, which has no challenge_id.
 // It is the one list of what refers to content; Snapshot names the holders apart, for an older database too.
 const storedContent = `(SELECT a.challenge_id, h.competition_id, v.sha256, v.size FROM attachment_versions v
 	JOIN attachments a ON a.id = v.attachment_id JOIN challenges h ON h.id = a.challenge_id
 	UNION ALL SELECT p.challenge_id, h.competition_id, p.sha256, p.size FROM challenge_pictures p
-	JOIN challenges h ON h.id = p.challenge_id WHERE p.sha256 IS NOT NULL)`
+	JOIN challenges h ON h.id = p.challenge_id WHERE p.sha256 IS NOT NULL
+	UNION ALL SELECT NULL, id, logo_sha256, logo_size FROM competitions WHERE logo_sha256 IS NOT NULL)`
 
 const contentOfTeam = `FROM ` + storedContent + ` v
 	JOIN competitions c ON c.id = v.competition_id

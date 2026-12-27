@@ -128,6 +128,10 @@ func count(contents store.Contents, sizes map[blob.Hash]int64, lost map[blob.Has
 
 func logUnread(content store.Content, err error) {
 	for _, file := range content.Files {
+		if file.CompetitionID != "" {
+			log.Error("backup", "read logo of competition %q (%s) failed, %v", file.Competition, file.CompetitionID, err)
+			continue
+		}
 		log.Error("backup", "read attachment %q version %d of challenge %q (%s) failed, %v",
 			file.Name, file.Version, file.Challenge, file.ChallengeID, err)
 	}

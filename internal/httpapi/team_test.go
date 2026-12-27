@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -142,6 +143,9 @@ var teamRoutes = []struct {
 	{route: "PUT /challenges/{challenge}/writeup/author", body: `{"user":"{member}"}`, noClients: true},
 	{route: "DELETE /challenges/{challenge}/writeup/author", noClients: true},
 	{route: "DELETE /challenges/{challenge}", captainOnly: true},
+	{route: "PUT /competitions/{competition}/logo", body: "{logoForm}", noClients: true},
+	{route: "GET /competitions/{competition}/logos/{sha256}/image"},
+	{route: "DELETE /competitions/{competition}/logo", noClients: true},
 	{route: "DELETE /competitions/{competition}", captainOnly: true},
 	{route: "GET /teams/{team}/deleted-competitions", captainOnly: true, noClients: true},
 	// Deletes what the routes above use.
@@ -214,6 +218,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 
 	var competition model.Competition
 	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"handle":"ctf","name":"CTF"}`, &competition)
+	s.must(t, s.member, "PUT /competitions/"+competition.ID+"/logo", uploadForm("logo.png", testPicture(t), ""), nil)
 	var secondCompetition model.Competition
 	s.must(t, s.member, "POST /teams/"+team.ID+"/competitions", `{"handle":"second","name":"Second CTF"}`, &secondCompetition)
 	s.client = s.addClient(t, s.captain, team.ID, `{"name":"writer"}`)
@@ -247,6 +252,8 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 		"{challenge}", challenge.ID, "{otherChallenge}", otherChallenge.ID, "{claim}", claimed.Claim.ID,
 		"{finding}", "1", "{verdict}", "3", "{token}", client.ID, "{flag}", flag.ID, "{ctfd}", ctfd.URL,
 		"{attachment}", attachment.ID, "{version}", "1", "{announcement}", announcement.ID, "{account}", "31",
+		"{logoForm}", uploadForm("logo.png", testPicture(t), ""),
+		"{sha256}", fmt.Sprintf("%x", sha256.Sum256([]byte(testPicture(t)))),
 	)
 	return s
 }
@@ -340,7 +347,8 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	t.Parallel()
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
-	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1", "{account}", "999")
+	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1", "{account}", "999",
+		"{sha256}", strings.Repeat("0", 64))
 	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag|attachment|announcement)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)

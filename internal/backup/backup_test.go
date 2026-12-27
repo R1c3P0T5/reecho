@@ -1,9 +1,12 @@
 package backup
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"image"
+	"image/png"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -238,5 +241,33 @@ func TestTargetInsideDataDirectory(t *testing.T) {
 		if _, err := os.Lstat(target); !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("%s exists, %v", target, err)
 		}
+	}
+}
+
+func TestBackupCarriesLogos(t *testing.T) {
+	s := startServer(t)
+	competition, err := s.service.CreateCompetition(t.Context(), s.actor, model.Competition{
+		CompetitionSummary: model.CompetitionSummary{TeamID: s.teamID, Handle: "ctf", Name: "CTF"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var picture bytes.Buffer
+	if err := png.Encode(&picture, image.NewGray(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	competition, err = s.service.SetCompetitionLogo(t.Context(), s.actor, competition.ID, &picture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(t.TempDir(), "backup")
+	if summary, err := Write(t.Context(), s.dir, target); err != nil || summary.Attachments != 1 {
+		t.Fatalf("create gave %+v, %v", summary, err)
+	}
+	if err := os.Remove(filepath.Join(datadir.Attachments(target), *competition.Logo)); err != nil {
+		t.Fatal(err)
+	}
+	if summary, err := Verify(t.Context(), target); err == nil || summary.Missing != 1 {
+		t.Errorf("verify without the logo gave %+v, %v", summary, err)
 	}
 }
