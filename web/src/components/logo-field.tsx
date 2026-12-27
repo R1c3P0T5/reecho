@@ -2,17 +2,52 @@ import { UploadIcon } from "lucide-react"
 import { useId, useRef, useState } from "react"
 
 import { type Competition, maxLogoBytes } from "@/api"
-import { ChosenLogo, CompetitionLogo } from "@/components/competition-logo"
+import {
+  ChosenLogo,
+  CompetitionLogo,
+  CTFtimeLogo,
+} from "@/components/competition-logo"
 import { Button } from "@/components/ui/button"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
-/** A file replaces the logo, null removes it, undefined leaves it. */
-export type LogoChoice = File | null | undefined
+/** A file or the logo of a CTFtime event replaces the logo, null removes it, undefined leaves it. */
+export type LogoChoice = File | { event: number } | null | undefined
+
+export const hasLogo = ({ competition, choice }: LogoState) =>
+  choice === undefined ? competition.logo !== null : choice !== null
+
+type LogoState = Pick<Props, "competition" | "choice">
+
+/** The logo that saving the form would leave. */
+export function LogoPreview({ competition, choice }: LogoState) {
+  const className = "mr-1 h-12 max-w-30 items-center"
+  if (choice === undefined) {
+    return <CompetitionLogo competition={competition} className={className} />
+  }
+  if (choice === null) return null
+  if (choice instanceof File) {
+    return (
+      <ChosenLogo
+        // A new canvas for every file.
+        key={`${choice.name} ${choice.size} ${choice.lastModified}`}
+        file={choice}
+        className={className}
+      />
+    )
+  }
+  return (
+    <CTFtimeLogo
+      teamId={competition.team}
+      number={choice.event}
+      className={className}
+    />
+  )
+}
 
 type Props = {
   /** As the server has it. */
-  competition: Pick<Competition, "id" | "logo">
+  competition: Pick<Competition, "id" | "team" | "logo">
   choice: LogoChoice
   onChoose: (choice: LogoChoice) => void
 }
@@ -24,8 +59,7 @@ export function LogoField({ competition, choice, onChoose }: Props) {
   const [isTooLarge, setIsTooLarge] = useState(false)
   const labelId = useId()
   const errorId = useId()
-  const hasLogo =
-    choice === undefined ? competition.logo !== null : choice !== null
+  const isSet = hasLogo({ competition, choice })
 
   function choose(file: File | undefined) {
     if (!file) return
@@ -47,21 +81,8 @@ export function LogoField({ competition, choice, onChoose }: Props) {
       </span>
       {/* As high as the logo, so that nothing below moves. */}
       <div className="flex min-h-12 flex-wrap items-center gap-2">
-        {choice === undefined && (
-          <CompetitionLogo
-            competition={competition}
-            className="mr-1 h-12 max-w-30 items-center"
-          />
-        )}
-        {choice && (
-          <ChosenLogo
-            // A new canvas for every file.
-            key={`${choice.name} ${choice.size} ${choice.lastModified}`}
-            file={choice}
-            className="mr-1 h-12 max-w-30 items-center"
-          />
-        )}
-        {choice && (
+        <LogoPreview competition={competition} choice={choice} />
+        {choice instanceof File && (
           <span className="wrap-anywhere mr-1 min-w-0">
             <UntrustedText>{choice.name}</UntrustedText>
           </span>
@@ -84,9 +105,9 @@ export function LogoField({ competition, choice, onChoose }: Props) {
           onClick={() => input.current?.click()}
         >
           <UploadIcon data-icon="inline-start" />
-          {hasLogo ? text.logo.replace : text.logo.upload}
+          {isSet ? text.logo.replace : text.logo.upload}
         </Button>
-        {hasLogo && (
+        {isSet && (
           <Button variant="ghost" onClick={remove}>
             {text.logo.remove}
           </Button>

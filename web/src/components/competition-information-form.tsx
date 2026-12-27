@@ -136,6 +136,7 @@ export function CompetitionInformationForm({
           defaultEvent={details.ctftime_url}
           choicesOf={choicesOf}
           onChoose={fill}
+          logo={logo}
         />
       </div>
       <Form<Values>

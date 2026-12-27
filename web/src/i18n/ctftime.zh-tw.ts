@@ -26,5 +26,6 @@ export const ctftimeZhTW: Text["ctftime"] = {
     ctftime_event_not_found: "CTFtime 沒有這個編號的活動。",
     ctftime_unreadable: "無法讀取 CTFtime 的回應。",
     ctftime_unreachable: "無法連線到 CTFtime，請稍後再試。",
+    ctftime_logo_unavailable: "無法使用 CTFtime 的 logo。",
   },
 }

@@ -1,11 +1,11 @@
-import type { CompetitionInformation, CTFtimeEvent } from "@/api"
+import type { CompetitionInformation, CTFtimeValues } from "@/api"
 import { competitionLabels } from "@/competition-fields"
 import type { CTFtimeChoice } from "@/components/ctftime-choices"
 import type { Text } from "@/i18n/en"
 import { writeDateTime } from "@/local-date-time"
 
 /** The name in the form of each field that CTFtime has. */
-const inputNames: Record<keyof CTFtimeEvent, string> = {
+const inputNames: Record<keyof CTFtimeValues, string> = {
   name: "name",
   starts_at: "starts",
   ends_at: "ends",
@@ -17,7 +17,7 @@ const inputNames: Record<keyof CTFtimeEvent, string> = {
 }
 
 /** Writes a value as the form holds it. */
-function writeInput(field: keyof CTFtimeEvent, event: CTFtimeEvent) {
+function writeInput(field: keyof CTFtimeValues, event: CTFtimeValues) {
   const value = event[field]
   if (value === null || value === "") return ""
   if (field === "starts_at" || field === "ends_at") {
@@ -28,7 +28,7 @@ function writeInput(field: keyof CTFtimeEvent, event: CTFtimeEvent) {
 
 /** The offered values that the form does not have. */
 export function ctftimeChoices(
-  event: CTFtimeEvent,
+  event: CTFtimeValues,
   entered: FormData,
   text: Text
 ): CTFtimeChoice[] {
@@ -37,7 +37,7 @@ export function ctftimeChoices(
     field === "format" && value
       ? text.formats[value as Exclude<CompetitionInformation["format"], "">]
       : value.replace(/\s+/g, " ")
-  return (Object.keys(inputNames) as (keyof CTFtimeEvent)[]).flatMap(
+  return (Object.keys(inputNames) as (keyof CTFtimeValues)[]).flatMap(
     (field) => {
       const offered = writeInput(field, event)
       const current = String(entered.get(inputNames[field]) ?? "")

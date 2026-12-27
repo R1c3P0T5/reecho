@@ -13,7 +13,7 @@ type Props = Omit<ComponentProps<typeof Item>, "children" | "render"> & {
   /** What the link of the name takes. */
   link: LinkProps
   /** The address of the logo. */
-  logo?: string
+  logo: string | undefined
   /** Stands below the name. */
   description?: ReactNode
   /** When it runs. */

@@ -1,7 +1,11 @@
 import { cn } from "cn"
 import { useCallback, useState } from "react"
 
-import { type Competition, competitionLogoAddress } from "@/api"
+import {
+  type Competition,
+  competitionLogoAddress,
+  ctftimeLogoAddress,
+} from "@/api"
 import { useLogoPlate } from "@/hooks/use-logo-plate"
 import { initialOf } from "@/initial"
 
@@ -24,6 +28,19 @@ export function CompetitionLogo({
       className={className}
     />
   )
+}
+
+type CTFtimeLogoProps = {
+  teamId: string
+  /** The number of the event. */
+  number: number
+  className: string
+}
+
+/** The logo of a CTFtime event, which the server fetches. */
+export function CTFtimeLogo({ teamId, number, className }: CTFtimeLogoProps) {
+  const src = ctftimeLogoAddress(teamId, number)
+  return <LogoPicture key={src} src={src} className={className} />
 }
 
 /** A shadow, so that the plate moves nothing. The foreground is the opposite tone of every theme. */

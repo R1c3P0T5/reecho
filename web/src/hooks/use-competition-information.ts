@@ -5,9 +5,11 @@ import {
   isGone,
   isOutdated,
   removeCompetitionLogo,
+  setCompetitionCTFtimeLogo,
   setCompetitionLogo,
   updateCompetition,
 } from "@/api"
+import type { LogoChoice } from "@/components/logo-field"
 import { useCompetition } from "@/hooks/use-competition"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
@@ -55,10 +57,13 @@ export function useCompetitionInformation(id: string) {
     return saved
   }
 
-  /** A file replaces the logo, null removes it. */
-  async function changeLogo(file: File | null) {
-    if (file) {
-      await change(setCompetitionLogo(id, file), (_, saved) => saved)
+  async function changeLogo(choice: Exclude<LogoChoice, undefined>) {
+    if (choice) {
+      const saved =
+        choice instanceof File
+          ? setCompetitionLogo(id, choice)
+          : setCompetitionCTFtimeLogo(id, choice.event)
+      await change(saved, (_, saved) => saved)
     } else {
       await change(removeCompetitionLogo(id), (value) => ({
         ...value,

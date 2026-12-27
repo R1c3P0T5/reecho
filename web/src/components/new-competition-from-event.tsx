@@ -15,7 +15,8 @@ type Props = {
   /** The event as the list shows it, where the list has it. */
   listed?: ListedCTFtimeEvent
   teamId: string
-  onSubmit: (details: CompetitionDetails) => Promise<void>
+  /** logoEvent is the event to take the logo of. */
+  onSubmit: (details: CompetitionDetails, logoEvent?: number) => Promise<void>
   onCancel: () => void
 }
 
@@ -42,7 +43,9 @@ export function NewCompetitionFromEvent({
             <NewCompetitionForm
               teamId={teamId}
               offered={event}
-              onSubmit={onSubmit}
+              onSubmit={(details) =>
+                onSubmit(details, event.has_logo ? event.number : undefined)
+              }
             />
           </PageForm>
         </div>

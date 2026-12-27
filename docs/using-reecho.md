@@ -9,9 +9,12 @@ The curl commands here use the session of [Logging in](administration.md#logging
 **New competition** on the team page lists the CTFtime events that are running or start in the next eight weeks, without those that started more than 14 days ago.
 Choose one, paste the address or number of another event, or select **Fill in by hand**.
 Nothing is created before you save the form.
+An event with a logo shows it, and a competition created from the event takes the logo over.
 
 The information form of a competition imports an event too, into the fields that you select.
+The logo of the event is offered with them, selected if the competition has none.
 The server reads the list from CTFtime at most once in ten minutes.
+It fetches the logos from ctftime.org and keeps them in memory; a browser loads nothing from CTFtime.
 
 ## Jump to a challenge
 
