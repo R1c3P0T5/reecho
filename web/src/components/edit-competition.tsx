@@ -20,7 +20,7 @@ type Props = {
     base: FullCompetition,
     changes: Partial<CompetitionInformation>
   ) => Promise<FullCompetition>
-  onLogoChange: (file: File | null) => Promise<void>
+  onLogoChange: (choice: Exclude<LogoChoice, undefined>) => Promise<void>
   onDone: () => void
 }
 

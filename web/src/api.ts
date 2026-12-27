@@ -143,7 +143,7 @@ export type CompetitionInformation = CompetitionDetails & {
 }
 
 /** What a competition can take over from a CTFtime event. Empty text and null stand for unknown. */
-export type CTFtimeEvent = Pick<
+export type CTFtimeValues = Pick<
   CompetitionInformation,
   | "name"
   | "starts_at"
@@ -155,6 +155,11 @@ export type CTFtimeEvent = Pick<
   | "description"
 >
 
+export type CTFtimeEvent = CTFtimeValues & {
+  number: number
+  has_logo: boolean
+}
+
 /** What helps to choose an event. */
 export type ListedCTFtimeEvent = Pick<
   CompetitionInformation,
@@ -164,6 +169,7 @@ export type ListedCTFtimeEvent = Pick<
   starts_at: string
   ends_at: string
   onsite: boolean
+  has_logo: boolean
   /** Empty while unknown. */
   location: string
   organizers: string[]
@@ -1361,6 +1367,19 @@ export const getCTFtimeEvent = (entered: string) =>
 export const getCTFtimeEvents = (teamId: string) =>
   requestJson<ListedCTFtimeEvent[]>("GET", `/teams/${teamId}/ctftime-events`)
 
+export const ctftimeLogoAddress = (teamId: string, number: number) =>
+  `/api/v1/teams/${teamId}/ctftime-events/${number}/logo`
+
+/** The SHA-256 of the logo of an event, or null where the server has none to show. */
+export async function getCTFtimeLogoHash(teamId: string, number: number) {
+  // Not request(): the browser keeps the picture for the image that follows.
+  const response = await fetch(ctftimeLogoAddress(teamId, number), {
+    signal: AbortSignal.timeout(requestTimeoutMs),
+  }).catch(() => undefined)
+  if (!response?.ok) return null
+  return response.headers.get("etag")?.split('"')[1] ?? null
+}
+
 export const createCompetition = (
   teamId: string,
   details: CompetitionDetails & Partial<CompetitionInformation>
@@ -1390,6 +1409,14 @@ export function setCompetitionLogo(id: string, file: File) {
     uploadTimeoutMs
   )
 }
+
+export const setCompetitionCTFtimeLogo = (id: string, event: number) =>
+  requestJson<FullCompetition>(
+    "PUT",
+    `/competitions/${id}/ctftime-logo`,
+    { event },
+    uploadTimeoutMs
+  )
 
 export const removeCompetitionLogo = (id: string) =>
   requestDeletion(`/competitions/${id}/logo`)

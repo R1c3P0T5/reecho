@@ -6,6 +6,7 @@ import {
   createCompetition,
   getCTFtimeEvents,
   type Membership,
+  setCompetitionCTFtimeLogo,
 } from "@/api"
 import { BackLink } from "@/components/back-link"
 import { ctftimeEventLinkId } from "@/components/ctftime-event-link"
@@ -43,8 +44,12 @@ export function NewCompetitionPage({ team }: { team: Membership }) {
       ? events.loaded.value.find(({ number }) => String(number) === event)
       : undefined
 
-  async function create(details: CompetitionDetails) {
+  async function create(details: CompetitionDetails, logoEvent?: number) {
     const { id } = await createCompetition(team.id, details)
+    if (logoEvent !== undefined) {
+      // Not awaited: CTFtime can be slow. After a failure the card has no logo, which the edit form can give it.
+      setCompetitionCTFtimeLogo(id, logoEvent).catch(() => {})
+    }
     await navigate(teamPath(team.handle), {
       replace: true,
       state: { created: itemId("competition", id) },

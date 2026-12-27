@@ -25,5 +25,6 @@ export const ctftimeEn = {
     ctftime_event_not_found: "CTFtime has no event with this number.",
     ctftime_unreadable: "The answer from CTFtime cannot be read.",
     ctftime_unreachable: "CTFtime cannot be reached. Try again later.",
+    ctftime_logo_unavailable: "The logo from CTFtime cannot be used.",
   },
 }

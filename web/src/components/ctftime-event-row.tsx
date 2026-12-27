@@ -1,6 +1,6 @@
 import { CheckIcon } from "lucide-react"
 
-import type { ListedCTFtimeEvent } from "@/api"
+import { ctftimeLogoAddress, type ListedCTFtimeEvent } from "@/api"
 import { competitionPath } from "@/competition-path"
 import { CompetitionPeriod } from "@/components/competition-period"
 import { CompetitionRow } from "@/components/competition-row"
@@ -26,6 +26,9 @@ export function CTFtimeEventRow({ event, teamId }: Props) {
         competition
           ? { to: competitionPath({ ...competition, team: teamId }) }
           : ctftimeEventLink(event.number)
+      }
+      logo={
+        event.has_logo ? ctftimeLogoAddress(teamId, event.number) : undefined
       }
       description={
         organizers.length > 0 && (
