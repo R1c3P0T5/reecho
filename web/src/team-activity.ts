@@ -2,6 +2,7 @@ import {
   getCompetitions,
   getTeam,
   getTeamEvents,
+  type Team,
   type TeamEvent,
   teamEventsPerPage,
 } from "@/api"
@@ -11,6 +12,8 @@ import type { LoadedEvents } from "@/loaded-events"
 export type TeamNames = {
   users: Map<string, string>
   competitions: Map<string, string>
+  /** As last loaded, for the member cards. */
+  team?: Team
 }
 
 export type LoadedTeamActivity = {
@@ -58,11 +61,13 @@ export async function loadEventsAfter(
   }
 }
 
-async function updateNames(teamId: string, { users, competitions }: TeamNames) {
+async function updateNames(teamId: string, names: TeamNames) {
   const [team, currentCompetitions] = await Promise.all([
     getTeam(teamId),
     getCompetitions(teamId),
   ])
+  names.team = team
+  const { users, competitions } = names
   for (const { id, name, invited_by } of team.members) {
     users.set(id, name)
     if (invited_by) users.set(invited_by.id, invited_by.name)

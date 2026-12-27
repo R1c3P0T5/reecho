@@ -24,6 +24,12 @@ export function TeamEventSentence({ event, names }: Props) {
         <NamedSentence
           key={sentence}
           sentence={text.sentences[sentence]}
+          memberIds={{
+            actor: event.actor.user?.id,
+            // A revoked token has an owner where the others have a user.
+            member: event.data.user ?? event.data.owner,
+            inviter: event.data.invited_by,
+          }}
           names={{
             ...mentionedNames,
             member: mentionedNames.member ?? text.formerMember,

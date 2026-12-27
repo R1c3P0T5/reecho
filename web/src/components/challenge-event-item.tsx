@@ -5,6 +5,7 @@ import type { ChallengeEvent, FullChallenge } from "@/api"
 import { ActorAvatar } from "@/components/actor-avatar"
 import { EventDetails } from "@/components/event-details"
 import { EventSummary } from "@/components/event-summary"
+import { MemberCard } from "@/components/member-card"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useNow } from "@/hooks/use-now"
 import { formatMoment } from "@/i18n/format-date-time"
@@ -35,9 +36,11 @@ export function ChallengeEventItem({ ref, event, challenge }: Props) {
             actor={event.actor}
             className="mr-1.5 align-text-bottom"
           />
-          <span className="text-foreground">
-            <UntrustedText>{actorName(event.actor)}</UntrustedText>
-          </span>{" "}
+          <MemberCard userId={event.actor.user?.id}>
+            <span className="text-foreground">
+              <UntrustedText>{actorName(event.actor)}</UntrustedText>
+            </span>
+          </MemberCard>{" "}
           <EventSummary event={event} claim={claim} />
         </p>
         <EventDetails

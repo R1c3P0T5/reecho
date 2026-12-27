@@ -1,3 +1,5 @@
+import { MemberDirectory } from "@/components/member-directory"
+import { SharedMemberCard } from "@/components/shared-member-card"
 import { TeamEventSentence } from "@/components/team-event-sentence"
 import { useNewerTeamEvents } from "@/hooks/use-newer-team-events"
 import { useNow } from "@/hooks/use-now"
@@ -19,20 +21,24 @@ export function RecentEvents({ teamId, activity }: Props) {
     return <p className="py-2 text-muted-foreground">{text.noEvents}</p>
   }
   return (
-    <ul className="divide-y border-b">
-      {events.map((event) => (
-        <li key={event.seq} className="py-2">
-          <p className="wrap-anywhere">
-            <TeamEventSentence event={event} names={activity.names} />
-          </p>
-          <time
-            dateTime={event.at}
-            className="text-muted-foreground tabular-nums"
-          >
-            {formatMoment(event.at, now, language)}
-          </time>
-        </li>
-      ))}
-    </ul>
+    <MemberDirectory team={activity.names.team}>
+      <SharedMemberCard>
+        <ul className="divide-y border-b">
+          {events.map((event) => (
+            <li key={event.seq} className="py-2">
+              <p className="wrap-anywhere">
+                <TeamEventSentence event={event} names={activity.names} />
+              </p>
+              <time
+                dateTime={event.at}
+                className="text-muted-foreground tabular-nums"
+              >
+                {formatMoment(event.at, now, language)}
+              </time>
+            </li>
+          ))}
+        </ul>
+      </SharedMemberCard>
+    </MemberDirectory>
   )
 }
