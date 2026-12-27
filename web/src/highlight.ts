@@ -28,6 +28,7 @@ const queue = new Map<string, HighlightJob>()
 let worker: Worker | undefined
 let running: string | undefined
 let timer: number | undefined
+const settling: (() => void)[] = []
 
 export const highlightKey = (code: string, language?: CodeLanguage) =>
   language && code.length <= maxCodeLength ? `${language}\n${code}` : undefined
@@ -84,8 +85,12 @@ function startWorker() {
 }
 
 function runNext() {
+  if (running !== undefined) return
   const [next] = queue
-  if (running !== undefined || !next) return
+  if (!next) {
+    for (const settle of settling.splice(0)) settle()
+    return
+  }
   const [key, job] = next
   queue.delete(key)
   running = key
@@ -113,4 +118,12 @@ export function requestRanges(
     listeners.delete(key)
     queue.delete(key)
   }
+}
+
+/** Resolves when no code waits for its colors. */
+export function highlightingSettled() {
+  return new Promise<void>((resolve) => {
+    settling.push(resolve)
+    runNext()
+  })
 }

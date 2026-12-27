@@ -61,6 +61,8 @@ export const writeupZhTW: typeof writeupEn = {
     title: "Writeup",
     tabs: { challenges: "題目", preview: "預覽" },
     download: "下載 zip",
+    print: "列印",
+    preparingPrint: "準備中…",
     printTitle: (competition) => `${competition} writeup`,
     writer: "撰寫人",
     writerIs: (name) => `撰寫人：${name}`,

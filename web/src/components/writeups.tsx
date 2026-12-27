@@ -1,8 +1,10 @@
+import { useState } from "react"
 import { Link, useLocation } from "react-router"
 
 import { DownloadWriteups } from "@/components/download-writeups"
 import { PageContent } from "@/components/page-content"
 import { PageHeading } from "@/components/page-heading"
+import { PrintWriteups } from "@/components/print-writeups"
 import { RefreshFailure } from "@/components/refresh-failure"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { WriteupList } from "@/components/writeup-list"
@@ -20,6 +22,7 @@ export function Writeups() {
   const { search, state } = useLocation()
   const params = new URLSearchParams(search)
   const current = params.get("tab") === "preview" ? "preview" : "challenges"
+  const [shownDocument, setShownDocument] = useState<HTMLElement | null>(null)
 
   /** Keeps the filter of the list, which the preview does not have. */
   function searchFor(tab: (typeof tabs)[number]) {
@@ -35,9 +38,12 @@ export function Writeups() {
         {/* The heading and the tabs end where the list does, and stay there for the wider preview. */}
         <div className="flex max-w-table flex-wrap items-center justify-between gap-x-4 gap-y-4">
           <PageHeading>{text.writeup.list.title}</PageHeading>
-          {challenges.some(({ writeup }) => writeup) && (
-            <DownloadWriteups competitionId={competition.id} />
-          )}
+          <div className="flex gap-2">
+            {shownDocument && <PrintWriteups shown={shownDocument} />}
+            {challenges.some(({ writeup }) => writeup) && (
+              <DownloadWriteups competitionId={competition.id} />
+            )}
+          </div>
         </div>
         {refreshFailure && (
           <RefreshFailure failure={refreshFailure} onRetry={refresh} />
@@ -66,7 +72,7 @@ export function Writeups() {
             <WriteupList />
           </TabsContent>
           <TabsContent value="preview">
-            <WriteupPreview />
+            <WriteupPreview documentRef={setShownDocument} />
           </TabsContent>
         </Tabs>
       </div>

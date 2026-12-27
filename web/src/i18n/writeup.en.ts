@@ -71,6 +71,8 @@ export const writeupEn = {
     title: "Writeups",
     tabs: { challenges: "Challenges", preview: "Preview" },
     download: "Download zip",
+    print: "Print",
+    preparingPrint: "Preparing…",
     printTitle: (competition: string) => `${competition} writeups`,
     writer: "Writer",
     writerIs: (name: string) => `Writer: ${name}`,

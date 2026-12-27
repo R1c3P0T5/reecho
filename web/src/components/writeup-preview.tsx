@@ -1,3 +1,5 @@
+import type { Ref } from "react"
+
 import { CollectedWriteups } from "@/components/collected-writeups"
 import { IncompleteSolvesLink } from "@/components/incomplete-solves-link"
 import { RefreshFailure } from "@/components/refresh-failure"
@@ -7,7 +9,12 @@ import { useCompetition } from "@/hooks/use-competition"
 import { useWriteupDocument } from "@/hooks/use-writeup-document"
 import { useText } from "@/i18n/language"
 
-export function WriteupPreview() {
+export function WriteupPreview({
+  documentRef,
+}: {
+  /** The collected writeups while they are shown. */
+  documentRef: Ref<HTMLElement>
+}) {
   const text = useText().writeup
   const { competition, board } = useCompetition()
   const { loaded, refreshFailure, refresh, retry } = useWriteupDocument(
@@ -23,7 +30,7 @@ export function WriteupPreview() {
         <WhenLoaded loaded={loaded} onRetry={retry}>
           {(collected) =>
             collected.sections.length > 0 ? (
-              <CollectedWriteups collected={collected} />
+              <CollectedWriteups ref={documentRef} collected={collected} />
             ) : (
               <p className="text-muted-foreground">{text.noneCollected}</p>
             )
