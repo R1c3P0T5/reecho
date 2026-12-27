@@ -10,24 +10,25 @@ export function MemberCompetitions({
   competitions: MemberCompetition[]
 }) {
   const text = useText()
+  if (competitions.length === 0) {
+    return (
+      <p className="text-muted-foreground">{text.memberPage.noCompetitions}</p>
+    )
+  }
   return (
     <TitledSection
       title={text.memberPage.competitions}
-      count={competitions.length || undefined}
+      count={competitions.length}
     >
-      {competitions.length === 0 ? (
-        <p className="py-2 text-muted-foreground">{text.noCards}</p>
-      ) : (
-        <ul className="divide-y border-b">
-          {competitions.map((competition, index) => (
-            <MemberCompetitionItem
-              key={competition.id}
-              competition={competition}
-              openAtFirst={index === 0}
-            />
-          ))}
-        </ul>
-      )}
+      <ul className="divide-y border-b">
+        {competitions.map((competition, index) => (
+          <MemberCompetitionItem
+            key={competition.id}
+            competition={competition}
+            openAtFirst={index === 0}
+          />
+        ))}
+      </ul>
     </TitledSection>
   )
 }

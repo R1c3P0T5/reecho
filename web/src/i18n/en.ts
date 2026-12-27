@@ -823,6 +823,7 @@ export const en = {
     solved: (count: number) => `${count} solved`,
     solvedByCategory: "Solved by category",
     workedOn: "Worked on",
+    noCompetitions: "No competition history",
   },
   memberCard: {
     solved: "Solved in this competition",

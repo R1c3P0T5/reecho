@@ -759,6 +759,7 @@ export const zhTW: Text = {
     solved: (count) => `解出 ${count} 題`,
     solvedByCategory: "各分類解題數",
     workedOn: "處理過的題目",
+    noCompetitions: "尚無比賽紀錄",
   },
   memberCard: {
     solved: "本場解題數",
