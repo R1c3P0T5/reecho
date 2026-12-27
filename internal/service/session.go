@@ -259,7 +259,11 @@ func accountOf(tx *store.Tx, user model.User) (model.Account, error) {
 		return model.Account{}, err
 	}
 	profile, err := tx.Profile(user.ID)
-	return model.Account{User: user, Profile: profile, Teams: teams}, err
+	if err != nil {
+		return model.Account{}, err
+	}
+	picture, err := tx.Picture(user.ID)
+	return model.Account{User: user, Profile: profile, Picture: picture, Teams: teams}, err
 }
 
 func newToken() string {

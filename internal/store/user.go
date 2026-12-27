@@ -36,7 +36,8 @@ func (t *Tx) SetUserName(userID, name string) error {
 
 func (t *Tx) Profile(userID string) (profile model.Profile, err error) {
 	var specialties []byte
-	err = t.row("SELECT website, specialties FROM users WHERE id = ?", userID).Scan(&profile.Website, &specialties)
+	err = t.row("SELECT website, specialties, bio FROM users WHERE id = ?", userID).
+		Scan(&profile.Website, &specialties, &profile.Bio)
 	if err != nil {
 		return model.Profile{}, err
 	}
@@ -49,8 +50,8 @@ func (t *Tx) SetProfile(userID string, profile model.Profile) error {
 	if err != nil {
 		return err
 	}
-	return t.exec("UPDATE users SET website = ?, specialties = ? WHERE id = ?",
-		profile.Website, string(specialties), userID)
+	return t.exec("UPDATE users SET website = ?, specialties = ?, bio = ? WHERE id = ?",
+		profile.Website, string(specialties), profile.Bio, userID)
 }
 
 func (t *Tx) User(userID string) (user model.User, err error) {
