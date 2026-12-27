@@ -1271,12 +1271,13 @@ export async function getCompetitions(teamId: string) {
 export const getTeamClaims = (teamId: string) =>
   requestJson<TeamClaim[]>("GET", `/teams/${teamId}/claims`)
 
-export type MemberSolve = {
+export type MemberWork = {
   id: string
   name: string
   category: string
-  points: number | null
 }
+
+export type MemberSolve = MemberWork & { points: number | null }
 
 export type WriteupProgressState = "not_written" | "in_progress" | "complete"
 

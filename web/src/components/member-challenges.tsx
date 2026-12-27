@@ -1,4 +1,4 @@
-import type { MemberSolve } from "@/api"
+import type { MemberWork } from "@/api"
 import { CategoryPill } from "@/components/category-pill"
 import { NameLink } from "@/components/name-link"
 import { ShowAll } from "@/components/show-all"
@@ -8,9 +8,14 @@ import { useText } from "@/i18n/language"
 
 const shownAtFirst = 8
 
-export function MemberSolves({ solves }: { solves: MemberSolve[] }) {
+type Props = {
+  /** Those without points show none. */
+  challenges: (MemberWork & { points?: number | null })[]
+}
+
+export function MemberChallenges({ challenges }: Props) {
   const text = useText()
-  const { shown, toggle } = useShortened(solves, shownAtFirst)
+  const { shown, toggle } = useShortened(challenges, shownAtFirst)
   return (
     <div className="@container flex flex-col pb-2 pl-5.5">
       <ul>
@@ -30,7 +35,7 @@ export function MemberSolves({ solves }: { solves: MemberSolve[] }) {
               {category && <CategoryPill category={category} />}
             </span>
             <span className="ml-auto whitespace-nowrap text-right text-muted-foreground tabular-nums">
-              {points !== null && text.pointCount(points)}
+              {typeof points === "number" && text.pointCount(points)}
             </span>
           </li>
         ))}
@@ -38,7 +43,7 @@ export function MemberSolves({ solves }: { solves: MemberSolve[] }) {
       {toggle && (
         <ShowAll
           {...toggle}
-          label={text.moreChallenges(solves.length - shownAtFirst)}
+          label={text.moreChallenges(challenges.length - shownAtFirst)}
         />
       )}
     </div>
