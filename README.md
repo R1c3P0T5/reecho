@@ -43,7 +43,7 @@ Reecho submits no flag to CTFd, and challenges can also be added by hand.
 ### Writeups
 
 Members and clients write one Markdown writeup for each challenge, and every version is kept.
-The writeups [download as a zip](docs/using-reecho.md#writeups).
+The writeups [download as a zip](docs/using-reecho.md#writeups), and their preview prints to a PDF.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/writeup-dark.webp">
