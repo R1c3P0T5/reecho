@@ -179,6 +179,9 @@ export type Competition = CompetitionDetails & {
   solved: number
   total: number
   version: number
+  format: CompetitionFormat
+  /** The CTFtime weight. */
+  weight: number | null
   /** The SHA-256 of the logo, which is part of its address. */
   logo: string | null
 }

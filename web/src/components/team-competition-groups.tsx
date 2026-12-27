@@ -9,6 +9,10 @@ import type {
 import { orderCompetitions } from "@/competition-order"
 import { isRunning, phaseOf } from "@/competition-phase"
 import { CompetitionGroup } from "@/components/competition-group"
+import {
+  CompetitionRowList,
+  WeightColumnTitle,
+} from "@/components/competition-row"
 import { DeletedCompetitions } from "@/components/deleted-competitions"
 import { EndedCompetitions } from "@/components/ended-competitions"
 import { RunningCompetition } from "@/components/running-competition"
@@ -67,15 +71,23 @@ export function TeamCompetitionGroups({
         </CompetitionGroup>
       )}
       {upcoming.length > 0 && (
-        <CompetitionGroup title={text.upcoming} count={upcoming.length}>
-          <ul className="divide-y border-y">
+        <CompetitionGroup
+          title={text.upcoming}
+          count={upcoming.length}
+          columnTitle={
+            upcoming.some(({ weight }) => weight !== null) && (
+              <WeightColumnTitle />
+            )
+          }
+        >
+          <CompetitionRowList>
             {upcoming.map((competition) => (
               <UpcomingCompetition
                 key={competition.id}
                 competition={competition}
               />
             ))}
-          </ul>
+          </CompetitionRowList>
         </CompetitionGroup>
       )}
       {ended.length > 0 && (
