@@ -17,3 +17,6 @@ export const teamTokensPath = (handle: string) => `/teams/${handle}/tokens`
 export const teamActivityPath = (handle: string) => `/teams/${handle}/activity`
 
 export const teamSettingsPath = (handle: string) => `/teams/${handle}/settings`
+
+export const newCompetitionPath = (handle: string) =>
+  `/teams/${handle}/new-competition`
