@@ -37,6 +37,8 @@ A challenge is `doing` while it is `open` and has an active claim.
 ## Member page
 
 Select a name to open the page of a member: their current work, solves and writeups.
+Solves are counted by category over all competitions of the team.
+Each competition also lists the challenges that the member or a client worked on and the member did not solve.
 The page belongs to one team, and its address changes when the member is renamed.
 
 ## Profile
