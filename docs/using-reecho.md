@@ -112,6 +112,8 @@ The writer is the solver unless a member names another.
 - `category/challenge/README.md` holds each writeup, beside its pictures.
 - `writeups.md` joins the writeups of the solved challenges, by category.
 
+**Print** on the **Preview** tab prints the same collection, and the print dialog of the browser saves it as a PDF.
+
 ```sh
 curl --cookie cookies.txt --request PUT --json '{"version": 0, "text": "How to solve it."}' \
   http://127.0.0.1:8080/api/v1/challenges/CHALLENGE_ID/writeup

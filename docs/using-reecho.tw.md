@@ -112,6 +112,8 @@ API token 不能刪除、還原或移除檔案。
 - `category/challenge/README.md` 是各題的 writeup，旁邊放它的圖片。
 - `writeups.md` 將已解出題目的 writeup 依分類合併。
 
+「預覽」分頁的**列印**印出同一份合併內容，在瀏覽器的列印對話框中可存成 PDF。
+
 ```sh
 curl --cookie cookies.txt --request PUT --json '{"version": 0, "text": "How to solve it."}' \
   http://127.0.0.1:8080/api/v1/challenges/CHALLENGE_ID/writeup

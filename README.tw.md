@@ -43,7 +43,7 @@ Reecho 不會向 CTFd 提交任何 flag，題目也可以手動新增。
 ### Writeup
 
 成員與用戶端為每道題目撰寫一份 Markdown 格式的 writeup，每個版本都會保留。
-Writeup 可以[下載成 zip](docs/using-reecho.tw.md#writeup)。
+Writeup 可以[下載成 zip](docs/using-reecho.tw.md#writeup)，預覽可以列印成 PDF。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/writeup-dark.webp">
