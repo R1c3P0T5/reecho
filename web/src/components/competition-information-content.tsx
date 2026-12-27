@@ -7,6 +7,7 @@ import type { FullCompetition } from "@/api"
 import { changesCompetition } from "@/board-events"
 import { CompetitionFacts, hasFacts } from "@/components/competition-facts"
 import { CompetitionLinks, hasLinks } from "@/components/competition-links"
+import { CompetitionLogo } from "@/components/competition-logo"
 import { DeleteCompetition } from "@/components/delete-competition"
 import { EditCompetition } from "@/components/edit-competition"
 import { FlagFormat } from "@/components/flag-format"
@@ -69,9 +70,16 @@ export function CompetitionInformationContent({ competition, control }: Props) {
         <div className="flex min-w-0 flex-col gap-1">
           <PageHeading>{text.competitionInformation}</PageHeading>
           {!isEditing && (
-            <p className="wrap-anywhere text-muted-foreground">
-              <UntrustedText>{name}</UntrustedText>
-            </p>
+            // The logo goes below the name where both do not fit.
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="wrap-anywhere min-w-0 text-muted-foreground">
+                <UntrustedText>{name}</UntrustedText>
+              </p>
+              <CompetitionLogo
+                competition={competition}
+                className="h-10 max-w-30 items-center"
+              />
+            </div>
           )}
         </div>
         {!isEditing && (
@@ -97,6 +105,7 @@ export function CompetitionInformationContent({ competition, control }: Props) {
           <EditCompetition
             competition={competition}
             onSave={control.edit}
+            onLogoChange={control.changeLogo}
             onDone={() => setIsEditing(false)}
           />
         </InPlaceForm>

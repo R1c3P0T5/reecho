@@ -22,7 +22,7 @@ export function CTFtimeEventCard({ event, teamId }: Props) {
           ? { to: competitionPath({ ...competition, team: teamId }) }
           : ctftimeEventLink(event.number)
       }
-      className="[&>h3]:line-clamp-3"
+      className="[&_h3]:line-clamp-3"
     >
       <p className="tabular-nums">
         <CompetitionTimes starts_at={event.starts_at} ends_at={event.ends_at} />

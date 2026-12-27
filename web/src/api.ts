@@ -169,6 +169,8 @@ export type Competition = CompetitionDetails & {
   solved: number
   total: number
   version: number
+  /** The SHA-256 of the logo, which is part of its address. */
+  logo: string | null
 }
 
 /** A competition in the list of those of a team, with its challenges counted as the board shows them. */
@@ -679,7 +681,7 @@ export type WriteupAuthor = {
 
 export type BoardCompetition = Omit<
   Competition,
-  "solved" | "total" | "version"
+  "solved" | "total" | "version" | "logo"
 > &
   Pick<CompetitionInformation, "flag_format"> & {
     platform_sync_failing?: boolean
@@ -1022,12 +1024,14 @@ async function request(
   timeoutMs = requestTimeoutMs
 ) {
   const requestedAt = Date.now()
+  const isForm = body instanceof FormData
   let response: Response
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers:
+        body && !isForm ? { "Content-Type": "application/json" } : undefined,
+      body: isForm ? body : body ? JSON.stringify(body) : undefined,
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs),
     })
@@ -1321,6 +1325,28 @@ export const updateCompetition = (
   edit: Pick<CompetitionDetails, "name" | "starts_at" | "ends_at"> &
     Partial<CompetitionInformation> & { version: number }
 ) => requestJson<FullCompetition>("PATCH", `/competitions/${id}`, edit)
+
+export const maxLogoBytes = 2 * 1024 * 1024
+
+/** Longer than other requests, for a slow connection. */
+const logoTimeoutMs = 120_000
+
+export const competitionLogoAddress = (id: string, logo: string) =>
+  `/api/v1/competitions/${id}/logos/${logo}/image`
+
+export function setCompetitionLogo(id: string, file: File) {
+  const form = new FormData()
+  form.set("file", file)
+  return requestJson<FullCompetition>(
+    "PUT",
+    `/competitions/${id}/logo`,
+    form,
+    logoTimeoutMs
+  )
+}
+
+export const removeCompetitionLogo = (id: string) =>
+  requestDeletion(`/competitions/${id}/logo`)
 
 export const deleteCompetition = (id: string) =>
   requestDeletion(`/competitions/${id}`)
