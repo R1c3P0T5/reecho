@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from "react"
+import { type Ref, useLayoutEffect, useMemo, useRef } from "react"
 import { useLocation } from "react-router"
 
 import type { WriteupDocument } from "@/api"
@@ -14,8 +14,10 @@ import { visibleText } from "@/visible-text"
 /** The writeups of the solved challenges as one text, behind its table of contents. */
 export function CollectedWriteups({
   collected,
+  ref,
 }: {
   collected: WriteupDocument
+  ref?: Ref<HTMLElement>
 }) {
   const { competition } = useCompetition()
   // A browser names the saved PDF after the title.
@@ -34,6 +36,7 @@ export function CollectedWriteups({
   return (
     // Printing leaves out everything beside it.
     <article
+      ref={ref}
       data-print-document
       className="flex min-w-0 flex-col gap-10 print:block print:space-y-10"
     >
