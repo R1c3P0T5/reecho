@@ -4,6 +4,7 @@ import { type ReactNode, useId, useRef, useState } from "react"
 import {
   type CompetitionFormat,
   type CompetitionInformation,
+  type CTFtimeEvent,
   maxDescriptionBytes,
 } from "@/api"
 import {
@@ -20,6 +21,7 @@ import {
   WebsiteField,
   WeightField,
 } from "@/components/competition-detail-fields"
+import { CTFtimeImport } from "@/components/ctftime-import"
 import { FailureMessage } from "@/components/failure-message"
 import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
@@ -28,8 +30,10 @@ import { LinksField } from "@/components/links-field"
 import { MarkdownField } from "@/components/markdown-field"
 import { NumberInput } from "@/components/number-input"
 import { Input } from "@/components/ui/input"
+import { ctftimeChoices } from "@/ctftime-choices"
 import { competitionFields, hasChanges } from "@/edits"
 import { type EnteredLink, enterLink, readLinks } from "@/entered-links"
+import { useFilledFields } from "@/hooks/use-filled-fields"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
@@ -86,6 +90,7 @@ export function CompetitionInformationForm({
   const text = useText()
   const form = useRef<HTMLFormElement>(null)
   const [links, setLinks] = useState(() => details.links.map(enterLink))
+  const { shown, keyOf, fill } = useFilledFields(details)
   const { submit, pending, fieldErrors, formFailure } = useFormSubmit<Values>(
     (values) => onSubmit(readInformation(values, links, details)),
     {
@@ -110,77 +115,112 @@ export function CompetitionInformationForm({
     return valid ? null : text.errors.invalid_team_size
   }
 
+  const choicesOf = (event: CTFtimeEvent) =>
+    ctftimeChoices(event, new FormData(form.current ?? undefined), text)
+
   return (
-    <Form<Values>
-      ref={form}
-      errors={fieldErrors}
-      onFormSubmit={submit}
-      className="flex min-w-0 flex-col gap-4"
-    >
-      <FormFields pending={pending}>
-        {/* The columns of the page. */}
-        <div className="page-split xl:grid-rows-[auto_1fr]">
-          <div className="flex min-w-0 flex-col gap-4">
-            <CompetitionNameFields teamId={teamId} details={details} />
-            <FormField
-              name="flags"
-              label={text.flagFormat}
-              hint={text.flagFormatHint}
-            >
-              <Input
-                defaultValue={details.flag_format}
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                className="font-mono"
+    <>
+      <div inert={pending}>
+        <CTFtimeImport
+          defaultEvent={details.ctftime_url}
+          choicesOf={choicesOf}
+          onChoose={fill}
+        />
+      </div>
+      <Form<Values>
+        ref={form}
+        errors={fieldErrors}
+        onFormSubmit={submit}
+        className="flex min-w-0 flex-col gap-4"
+      >
+        <FormFields pending={pending}>
+          {/* The columns of the page. */}
+          <div className="page-split xl:grid-rows-[auto_1fr]">
+            <div className="flex min-w-0 flex-col gap-4">
+              <CompetitionNameFields
+                teamId={teamId}
+                details={shown}
+                keys={{ name: keyOf("name") }}
               />
-            </FormField>
-          </div>
-          <div className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-            <FieldSection title={text.scheduleAndFormat}>
-              <CompetitionTimeFields details={details} />
-              <FormatField defaultValue={details.format} />
-              <div className="grid grid-cols-2 items-start gap-4">
-                <FormField
-                  name="size"
-                  label={text.teamSize}
-                  validate={validateSize}
-                >
-                  <NumberInput
-                    defaultValue={details.team_size ?? ""}
-                    inputMode="numeric"
+              <FormField
+                name="flags"
+                label={text.flagFormat}
+                hint={text.flagFormatHint}
+              >
+                <Input
+                  defaultValue={details.flag_format}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  className="font-mono"
+                />
+              </FormField>
+            </div>
+            <div className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+              <FieldSection title={text.scheduleAndFormat}>
+                <CompetitionTimeFields
+                  details={shown}
+                  keys={{
+                    starts_at: keyOf("starts_at"),
+                    ends_at: keyOf("ends_at"),
+                  }}
+                />
+                <FormatField
+                  key={keyOf("format")}
+                  defaultValue={shown.format}
+                />
+                <div className="grid grid-cols-2 items-start gap-4">
+                  <FormField
+                    name="size"
+                    label={text.teamSize}
+                    validate={validateSize}
+                  >
+                    <NumberInput
+                      defaultValue={details.team_size ?? ""}
+                      inputMode="numeric"
+                    />
+                  </FormField>
+                  <WeightField
+                    key={keyOf("weight")}
+                    defaultValue={shown.weight}
                   />
-                </FormField>
-                <WeightField defaultValue={details.weight} />
-              </div>
-            </FieldSection>
-            <FieldSection title={text.links}>
-              <WebsiteField defaultValue={details.website} />
-              <CTFtimeLinkField defaultValue={details.ctftime_url} />
-              <LinksField links={links} onChange={setLinks} />
-            </FieldSection>
+                </div>
+              </FieldSection>
+              <FieldSection title={text.links}>
+                <WebsiteField
+                  key={keyOf("website")}
+                  defaultValue={shown.website}
+                />
+                <CTFtimeLinkField
+                  key={keyOf("ctftime_url")}
+                  defaultValue={shown.ctftime_url}
+                />
+                <LinksField links={links} onChange={setLinks} />
+              </FieldSection>
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <MarkdownField
+                key={keyOf("description")}
+                name="description"
+                label={text.competitionDescription}
+                defaultValue={shown.description}
+                maxBytes={maxDescriptionBytes}
+                headingsBelow={2}
+              />
+              <p className="text-pretty text-muted-foreground">
+                {text.competitionDescriptionHint}
+              </p>
+            </div>
           </div>
-          <div className="flex min-w-0 flex-col gap-2">
-            <MarkdownField
-              name="description"
-              label={text.competitionDescription}
-              defaultValue={details.description}
-              maxBytes={maxDescriptionBytes}
-              headingsBelow={2}
-            />
-            <p className="text-pretty text-muted-foreground">
-              {text.competitionDescriptionHint}
-            </p>
-          </div>
-        </div>
-      </FormFields>
-      {formFailure && <FailureMessage failure={formFailure} />}
-      <FormActions
-        submitLabel={text.save}
-        pendingLabel={text.saving}
-        pending={pending}
-      />
-    </Form>
+        </FormFields>
+        {formFailure && <FailureMessage failure={formFailure} />}
+        <FormActions
+          submitLabel={text.save}
+          pendingLabel={text.saving}
+          pending={pending}
+        />
+      </Form>
+    </>
   )
 }
 

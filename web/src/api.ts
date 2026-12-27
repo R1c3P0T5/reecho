@@ -132,6 +132,19 @@ export type CompetitionInformation = CompetitionDetails & {
   description: string
 }
 
+/** What a competition can take over from a CTFtime event. Empty text and null stand for unknown. */
+export type CTFtimeEvent = Pick<
+  CompetitionInformation,
+  | "name"
+  | "starts_at"
+  | "ends_at"
+  | "format"
+  | "website"
+  | "ctftime_url"
+  | "weight"
+  | "description"
+>
+
 /** Solved and total count challenges. */
 export type Competition = CompetitionDetails & {
   id: string
@@ -1269,6 +1282,13 @@ export const getMemberHistory = (member: string) =>
 
 export const getCompetition = (id: string) =>
   requestJson<FullCompetition>("GET", `/competitions/${id}`)
+
+/** Takes the address of an event page, or its number. The server asks CTFtime each time. */
+export const getCTFtimeEvent = (entered: string) =>
+  requestJson<CTFtimeEvent>(
+    "GET",
+    `/ctftime-event?${new URLSearchParams({ event: entered })}`
+  )
 
 export const createCompetition = (
   teamId: string,
