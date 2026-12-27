@@ -1,22 +1,8 @@
-import { cn } from "cn"
-
-import { avatarClass } from "@/avatar"
-import { initialOf } from "@/initial"
+import { PictureAvatar } from "@/components/picture-avatar"
+import { usePicture } from "@/pictures"
 
 type Props = { userId: string; name: string; className?: string }
 
-/** A circle with the initial of a member. The name stands beside it, so screen readers skip it. */
-export function MemberAvatar({ userId, name, className }: Props) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        avatarClass(userId),
-        "rounded-full font-medium text-[10px] leading-none",
-        className
-      )}
-    >
-      {initialOf(name)}
-    </span>
-  )
+export function MemberAvatar(props: Props) {
+  return <PictureAvatar {...props} picture={usePicture(props.userId)} />
 }

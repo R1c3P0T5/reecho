@@ -23,10 +23,12 @@ export function MemberItem({ member, team, isYou, onChanged }: Props) {
       tabIndex={-1}
       className="outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset grid min-h-12 grid-cols-[minmax(0,1fr)_5rem_auto] items-center gap-x-4 py-2"
     >
-      <div className="flex min-w-0 gap-1.5">
-        <span className="flex h-lh shrink-0 items-center">
-          <MemberAvatar userId={member.id} name={member.name} />
-        </span>
+      <div className="flex min-w-0 items-start gap-3">
+        <MemberAvatar
+          userId={member.id}
+          name={member.name}
+          className="size-8 text-sm"
+        />
         <div className="wrap-anywhere min-w-0">
           <p>
             <NameLink to={teamMemberPath(team.handle, member.name)}>

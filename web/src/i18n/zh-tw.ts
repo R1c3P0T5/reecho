@@ -79,6 +79,9 @@ export const zhTW: Text = {
       "請輸入賽事的網址，例如 https://ctftime.org/event/1234。",
     invalid_links:
       "名稱最多 64 個字元。網址須以 https:// 或 http:// 開頭，最多 2000 個字元，且不能包含空白或使用者名稱。",
+    invalid_bio: "自我介紹最多 160 字，不可含控制字元。",
+    invalid_picture: "頭像須為 PNG、JPEG 或靜態 GIF，每邊最多 1024 像素。",
+    picture_too_large: "頭像最大 2 MiB。",
     invalid_logo: "logo 須為 PNG、JPEG 或靜態 GIF，最多 4000 萬像素。",
     logo_too_large: "logo 最大 2 MiB。",
     invalid_times: "結束時間必須晚於開始時間。",
@@ -744,8 +747,12 @@ export const zhTW: Text = {
   profile: {
     title: "個人資料",
     edit: "編輯個人資料",
-    add: "新增網站與擅長領域",
     website: "網站",
+    picture: "頭像",
+    upload: "上傳",
+    replacePicture: "更換",
+    removePicture: "移除",
+    bio: "自我介紹",
   },
   specialties: {
     title: "擅長領域",

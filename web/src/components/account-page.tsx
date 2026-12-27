@@ -23,7 +23,7 @@ export function AccountPage({ user, onAccountChanged }: Props) {
       <div className="page-main">
         <AccountInformation user={user} onRenamed={onAccountChanged} />
         <SettingsSection title={text.profile.title}>
-          <OwnProfile profile={user} onSaved={onAccountChanged} />
+          <OwnProfile user={user} onSaved={onAccountChanged} />
         </SettingsSection>
         <OwnTeams teams={user.teams} />
         <ChangePassword

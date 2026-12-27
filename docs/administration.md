@@ -75,12 +75,14 @@ It ends every session of the account, revokes its API tokens and requires a new 
 | One file | 100 MiB |
 | Files of a team together, challenge pictures and competition logos included | 10 GiB |
 | One competition logo | 2 MiB |
+| One profile picture | 2 MiB, 1024 px on a side |
 | File versions of a challenge together | 500 |
 | Uploads in progress of an account and its clients | 8 |
 | Active API tokens of a member in a team | 20 |
 
 The limits are fixed.
 Identical content counts once for a team.
+Profile pictures belong to an account and count toward no team.
 
 Below 1 GiB free on the disk of `attachments`, or below 5 % of a disk under 20 GiB, an upload gets 507 `disk_space_low` and a CTFd sync leaves its files `pending`; text is still saved.
 On a full disk, every write gets 507 `disk_full`, a login too.
