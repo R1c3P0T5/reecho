@@ -8,6 +8,7 @@ The curl commands here use the session of [Logging in](administration.md#logging
 
 **New competition** on the team page lists the CTFtime events that are running or start in the next eight weeks, without those that started more than 14 days ago.
 Choose one, paste the address or number of another event, or select **Fill in by hand**.
+**Has weight** lists only the events with a CTFtime weight above 0.
 Nothing is created before you save the form.
 An event with a logo shows it, and a competition created from the event takes the logo over.
 

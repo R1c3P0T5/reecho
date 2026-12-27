@@ -14,6 +14,8 @@ export const ctftimeZhTW: Text["ctftime"] = {
   eventNumber: (number) => `CTFtime 活動 ${number}`,
   none: "CTFtime 上沒有進行中或即將開始的活動。",
   noMatch: "沒有符合的活動。",
+  hasWeight: "有權重",
+  noWeighted: "沒有符合且有權重的活動。",
   added: "已建立",
   online: "線上",
   onsite: "實體",

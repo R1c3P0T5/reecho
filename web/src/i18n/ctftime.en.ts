@@ -12,6 +12,8 @@ export const ctftimeEn = {
   eventNumber: (number: number) => `CTFtime event ${number}`,
   none: "No running or upcoming events on CTFtime.",
   noMatch: "No matching event.",
+  hasWeight: "Has weight",
+  noWeighted: "No matching event with weight.",
   added: "Added",
   online: "Online",
   onsite: "On site",
