@@ -2,6 +2,7 @@ import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react"
 
 import { ClaimPopover } from "@/components/claim-popover"
 import { ClaimTooltip } from "@/components/claim-tooltip"
+import { SharedMemberCard } from "@/components/shared-member-card"
 import { TimeAxis } from "@/components/time-axis"
 import { type TimeScale, TimeScaleContext } from "@/hooks/use-time-scale"
 import { useWidth } from "@/hooks/use-width"
@@ -81,19 +82,21 @@ export function TimeRows({ hours, times, present, isNow, children }: Props) {
         ref={scroller}
         className="scroll-pl-44 overflow-x-auto border-line/70 border-b"
       >
-        <TimeScaleContext value={scale}>
-          {/* The gap keeps an outline at the start of the axis out from under the names. */}
-          <div className="group/rows isolate grid min-w-176 gap-x-1 [--branch-left:--spacing(8)] grid-cols-[8rem_minmax(0,1fr)] supporting-text has-data-clients-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-clients-toggle:grid-cols-[11rem_minmax(0,1fr)]">
-            <span ref={names} className="sticky left-0 z-10 bg-background" />
-            <div ref={plot} className="overflow-hidden">
-              {width > 0 && <TimeAxis isNow={isNow} />}
+        <SharedMemberCard>
+          <TimeScaleContext value={scale}>
+            {/* The gap keeps an outline at the start of the axis out from under the names. */}
+            <div className="group/rows isolate grid min-w-176 gap-x-1 [--branch-left:--spacing(8)] grid-cols-[8rem_minmax(0,1fr)] supporting-text has-data-clients-toggle:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-cols-[9rem_minmax(0,1fr)] sm:has-data-clients-toggle:grid-cols-[11rem_minmax(0,1fr)]">
+              <span ref={names} className="sticky left-0 z-10 bg-background" />
+              <div ref={plot} className="overflow-hidden">
+                {width > 0 && <TimeAxis isNow={isNow} />}
+              </div>
+              {/* Also without a width, as the rows set the columns that the width depends on. */}
+              <ul className="contents *:col-span-full *:grid *:grid-cols-subgrid *:border-line/70 *:border-t">
+                {children}
+              </ul>
             </div>
-            {/* Also without a width, as the rows set the columns that the width depends on. */}
-            <ul className="contents *:col-span-full *:grid *:grid-cols-subgrid *:border-line/70 *:border-t">
-              {children}
-            </ul>
-          </div>
-        </TimeScaleContext>
+          </TimeScaleContext>
+        </SharedMemberCard>
         <ClaimTooltip />
         <ClaimPopover />
       </div>

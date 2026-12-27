@@ -3,6 +3,7 @@ import { BranchStart } from "@/components/branch-start"
 import { ClaimRow } from "@/components/claim-row"
 import { ClientLabel } from "@/components/client-label"
 import { ClientsToggle } from "@/components/clients-toggle"
+import { MemberCard } from "@/components/member-card"
 import { MemberLabel } from "@/components/member-label"
 import { useText } from "@/i18n/language"
 import type { TimedClaim } from "@/timed-claim"
@@ -49,7 +50,18 @@ export function MemberRows({
       <ClaimRow
         label={
           <div className="flex gap-2">
-            <MemberLabel userId={userId} name={name} />
+            <MemberCard
+              userId={userId}
+              className="min-w-0"
+              // The toggle of the clients covers the label.
+              onPress={
+                clients.length > 0
+                  ? () => setExpandedByUser(!isExpanded)
+                  : undefined
+              }
+            >
+              <MemberLabel userId={userId} name={name} />
+            </MemberCard>
             {clients.length > 0 && (
               <ClientsToggle
                 ownerName={name}

@@ -1,14 +1,10 @@
 import { cn } from "cn"
 import { type ReactNode, useState } from "react"
 
-import { MemberCardContent } from "@/components/member-card-content"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { MemberCardPopup } from "@/components/member-card-popup"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { useMemberNames } from "@/hooks/use-member-names"
-import { visibleText } from "@/visible-text"
+import { useSharesMemberCard } from "@/hooks/use-shares-member-card"
 
 type Props = {
   /** Unset for an actor that is no member, which leaves the name as it is. */
@@ -16,34 +12,48 @@ type Props = {
   /** The name that opens the card. */
   children: ReactNode
   className?: string
+  /**
+   * Set where a name in a long list lies over a control: a press does this, as
+   * it would on the control, and only a hover opens the card.
+   */
+  onPress?: () => void
 }
 
 /** Opens the card of a member from their name. Who has left the team has none. */
-export function MemberCard({ userId, children, className }: Props) {
-  const name = useMemberNames().get(userId ?? "")
+export function MemberCard({ userId, children, className, onPress }: Props) {
+  const isMember = useMemberNames().has(userId ?? "")
+  const isShared = useSharesMemberCard()
   const [open, setOpen] = useState(false)
-  if (!userId || name === undefined) return children
+  if (!userId || !isMember) return children
+
+  // A name stands in a line of text, so it takes no size of a button on a phone.
+  const look = cn(
+    "cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-0 max-md:min-w-0",
+    className
+  )
+  if (isShared) {
+    return (
+      // A plain button, as the rows of a long list must cost nothing more.
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-haspopup={onPress ? undefined : "dialog"}
+        data-member={userId}
+        data-hover-only={onPress ? true : undefined}
+        className={cn(look, onPress && "relative z-1")}
+        onClick={onPress}
+      >
+        {children}
+      </button>
+    )
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        openOnHover
-        closeDelay={150}
-        // A name stands in a line of text, so it takes no size of a button on a phone.
-        className={cn(
-          "cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-0 max-md:min-w-0",
-          className
-        )}
-      >
+      <PopoverTrigger openOnHover closeDelay={150} className={look}>
         {children}
       </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        aria-label={visibleText(name)}
-        className="max-h-(--available-height) overflow-y-auto"
-      >
-        <MemberCardContent userId={userId} onLeave={() => setOpen(false)} />
-      </PopoverContent>
+      <MemberCardPopup userId={userId} onLeave={() => setOpen(false)} />
     </Popover>
   )
 }
