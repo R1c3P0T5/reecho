@@ -14,6 +14,7 @@ import {
 import { announcementsEn } from "@/i18n/announcements.en"
 import { attachmentsEn } from "@/i18n/attachments.en"
 import { challengeVersionsEn } from "@/i18n/challenge-versions.en"
+import { ctftimeEn } from "@/i18n/ctftime.en"
 import { systemStatusEn } from "@/i18n/system-status.en"
 import { writeupEn } from "@/i18n/writeup.en"
 
@@ -58,6 +59,7 @@ export const en = {
     ...announcementsEn.errors,
     ...writeupEn.errors,
     ...attachmentsEn.errors,
+    ...ctftimeEn.errors,
     session_not_kept:
       "The browser did not keep the login session. Open Reecho over HTTPS and log in there.",
     wrong_credentials: "Wrong name or password.",
@@ -645,6 +647,7 @@ export const en = {
   attachments: attachmentsEn,
   announcements: announcementsEn,
   writeup: writeupEn,
+  ctftime: ctftimeEn,
   challengeVersions: challengeVersionsEn,
   newCompetition: "New competition",
   editCompetition: "Edit competition",

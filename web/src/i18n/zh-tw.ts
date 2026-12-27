@@ -11,6 +11,7 @@ import {
 import { announcementsZhTW } from "@/i18n/announcements.zh-tw"
 import { attachmentsZhTW } from "@/i18n/attachments.zh-tw"
 import { challengeVersionsZhTW } from "@/i18n/challenge-versions.zh-tw"
+import { ctftimeZhTW } from "@/i18n/ctftime.zh-tw"
 import type { Text } from "@/i18n/en"
 import { systemStatusZhTW } from "@/i18n/system-status.zh-tw"
 import { writeupZhTW } from "@/i18n/writeup.zh-tw"
@@ -53,6 +54,7 @@ export const zhTW: Text = {
     ...announcementsZhTW.errors,
     ...writeupZhTW.errors,
     ...attachmentsZhTW.errors,
+    ...ctftimeZhTW.errors,
     session_not_kept: "瀏覽器未保留登入狀態。請改用 HTTPS 開啟 Reecho 再登入。",
     wrong_credentials: "名稱或密碼錯誤。",
     wrong_password: "目前的密碼錯誤。",
@@ -583,6 +585,7 @@ export const zhTW: Text = {
   attachments: attachmentsZhTW,
   announcements: announcementsZhTW,
   writeup: writeupZhTW,
+  ctftime: ctftimeZhTW,
   challengeVersions: challengeVersionsZhTW,
   newCompetition: "新增比賽",
   editCompetition: "編輯比賽",

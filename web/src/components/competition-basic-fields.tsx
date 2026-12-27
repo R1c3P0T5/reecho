@@ -50,6 +50,9 @@ type Props = {
   details?: CompetitionDetails
 }
 
+/** A new key makes a field start again from the details. */
+type FieldKeys = { name?: string; starts_at?: string; ends_at?: string }
+
 /** What every competition has. */
 export function CompetitionBasicFields({ teamId, details }: Props) {
   return (
@@ -61,7 +64,11 @@ export function CompetitionBasicFields({ teamId, details }: Props) {
 }
 
 /** The name and the ID. A new competition gets an ID from its name. */
-export function CompetitionNameFields({ teamId, details }: Props) {
+export function CompetitionNameFields({
+  teamId,
+  details,
+  keys,
+}: Props & { keys?: FieldKeys }) {
   const text = useText()
   const [name, setName] = useState("")
   const [enteredHandle, setEnteredHandle] = useState(details?.handle)
@@ -73,6 +80,7 @@ export function CompetitionNameFields({ teamId, details }: Props) {
   return (
     <>
       <NameField
+        key={keys?.name}
         label={text.competitionName}
         missing={text.competitionNameMissing}
         defaultValue={details?.name}
@@ -91,7 +99,10 @@ export function CompetitionNameFields({ teamId, details }: Props) {
   )
 }
 
-export function CompetitionTimeFields({ details }: Pick<Props, "details">) {
+export function CompetitionTimeFields({
+  details,
+  keys,
+}: Pick<Props, "details"> & { keys?: FieldKeys }) {
   const text = useText()
 
   function validateEnd(ends: string, { starts }: Partial<BasicValues>) {
@@ -106,11 +117,13 @@ export function CompetitionTimeFields({ details }: Pick<Props, "details">) {
       <div className="@container">
         <div className="grid items-start gap-4 @md:grid-cols-2">
           <DateTimeField
+            key={keys?.starts_at}
             name="starts"
             label={text.starts}
             defaultValue={details?.starts_at ?? null}
           />
           <DateTimeField
+            key={keys?.ends_at}
             name="ends"
             label={text.ends}
             defaultValue={details?.ends_at ?? null}
