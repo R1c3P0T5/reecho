@@ -332,3 +332,31 @@ func countChildren(t *testing.T, path string) int {
 	}
 	return count
 }
+
+func TestProfileLinkMigrationKeepsWebsites(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "reecho.db")
+	if err := migrate(t.Context(), path, migrationsBefore(t, "_profile_links.sql")); err != nil {
+		t.Fatal(err)
+	}
+	db, err := connect(path, 1, map[string][]string{"_foreign_keys": {"on"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	_, err = db.ExecContext(t.Context(), `
+INSERT INTO users (id, name, password_hash, is_admin, password_change_required, website) VALUES
+	('user00000000', 'linked', '', 0, 0, 'https://example.com/a?q="b"&c=\d'),
+	('user00000001', 'unlinked', '', 0, 0, '');`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := migrate(t.Context(), path, migrations); err != nil {
+		t.Fatal(err)
+	}
+
+	_, links := queryRows(t, db, "SELECT u.name, l.value FROM users u LEFT JOIN json_each(u.links) l ORDER BY 1")
+	want := [][]any{{"linked", `https://example.com/a?q="b"&c=\d`}, {"unlinked", nil}}
+	if !reflect.DeepEqual(links, want) {
+		t.Errorf("the migration made the links %v, want %v", links, want)
+	}
+}

@@ -52,8 +52,8 @@ export type UserIdentity = { id: string; name: string }
 
 /** What a user says about themselves, the same in every team. */
 export type Profile = {
-  /** Empty when not given. */
-  website: string
+  /** http or https URLs, as the user typed them. */
+  links: string[]
   specialties: Specialty[]
   /** One line of plain text, empty when not given. */
   bio: string

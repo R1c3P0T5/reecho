@@ -1,9 +1,10 @@
 import { useContext } from "react"
 
 import { MemberAvatar } from "@/components/member-avatar"
+import { MemberBio } from "@/components/member-bio"
 import { MemberCompetitionSummary } from "@/components/member-competition-summary"
 import { NameLink } from "@/components/name-link"
-import { ProfileDetails } from "@/components/profile-details"
+import { SpecialtyPills } from "@/components/specialty-pills"
 import { UntrustedText } from "@/components/untrusted-text"
 import { CompetitionContext } from "@/hooks/use-competition"
 import { useMemberNames } from "@/hooks/use-member-names"
@@ -54,7 +55,12 @@ export function MemberCardContent({ userId, onLeave }: Props) {
         </div>
       </div>
       {member && (
-        <ProfileDetails profile={member} bioClassName="line-clamp-2" />
+        <>
+          <MemberBio bio={member.bio} className="line-clamp-2" />
+          {member.specialties.length > 0 && (
+            <SpecialtyPills specialties={member.specialties} />
+          )}
+        </>
       )}
       {isInCompetition && (
         <MemberCompetitionSummary userId={userId} onLeave={onLeave} />

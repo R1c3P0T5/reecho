@@ -43,7 +43,7 @@ The page belongs to one team, and its address changes when the member is renamed
 
 ## Profile
 
-Change your picture, bio, website and specialties with **Edit profile**, on your member page or in **Settings** under **Account**.
+Change your picture, bio, specialties and links with **Edit profile**, on your member page or in **Settings** under **Account**.
 Change your name under **Account**.
 The name is the login name, and these settings apply in every team.
 
@@ -51,12 +51,14 @@ A picture is a PNG, JPEG or still GIF.
 The browser crops it to a square and shrinks it to 256 px before sending it.
 Your teammates and system administrators see it; API tokens see the pictures of their own team.
 A bio is one line of at most 160 characters, shown on your member page and member card.
+A profile has up to four links, each an `http` or `https` address, such as to GitHub, CTFtime or a blog.
+They are shown on your member page as you typed them; Reecho does not open them or check that they are yours.
 A saved change appears on the open pages of your teammates without a reload.
 
-The API takes the bio, website and specialties together at `PUT /api/v1/me/profile`, and a picture as the `file` field of `PUT /api/v1/me/picture`, at most 2 MiB and 1024 px on a side.
+The API takes the bio, links and specialties together at `PUT /api/v1/me/profile`, and a picture as the `file` field of `PUT /api/v1/me/picture`, at most 2 MiB and 1024 px on a side.
 `DELETE /api/v1/me/picture` removes it.
 API tokens may not call these.
-The website is an `http` or `https` URL, and the specialties are up to five of web, pwn, rev, crypto, forensics, osint, misc, blockchain, hardware, mobile, ai and programming.
+`links` are at most four different `http` or `https` URLs, and the specialties are up to five of web, pwn, rev, crypto, forensics, osint, misc, blockchain, hardware, mobile, ai and programming.
 
 ## Finding map
 

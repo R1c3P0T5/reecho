@@ -38,6 +38,37 @@ func trimBio(bio string) (string, error) {
 	return bio, nil
 }
 
+const maxProfileLinks = 4
+
+var ErrInvalidProfileLinks = fmt.Errorf(
+	"a profile can have at most %d links, each a different http or https URL", maxProfileLinks)
+
+// trimProfileLinks refuses a link twice, also with another case of the host or a slash at the end.
+func trimProfileLinks(links []string) ([]string, error) {
+	if len(links) > maxProfileLinks {
+		return nil, ErrInvalidProfileLinks
+	}
+	trimmed := make([]string, 0, len(links))
+	seen := map[string]bool{}
+	for _, link := range links {
+		link = strings.TrimSpace(link)
+		address, err := parseWebAddress(link)
+		if err != nil {
+			return nil, ErrInvalidProfileLinks
+		}
+		address.Host = strings.ToLower(address.Host)
+		key := address.Host + strings.TrimRight(address.EscapedPath(), "/") + "?" + address.RawQuery +
+			"#" + address.EscapedFragment()
+		key = address.Scheme + "://" + key
+		if seen[key] {
+			return nil, ErrInvalidProfileLinks
+		}
+		seen[key] = true
+		trimmed = append(trimmed, link)
+	}
+	return trimmed, nil
+}
+
 // ChangeProfile replaces the profile of the actor, and records nothing when it stays the same.
 func (s *Service) ChangeProfile(
 	ctx context.Context, actor Actor, profile model.Profile,
@@ -45,7 +76,7 @@ func (s *Service) ChangeProfile(
 	if err := authorize(actor, changeOwnProfile, noRole); err != nil {
 		return model.Account{}, err
 	}
-	if profile.Website, err = trimWebAddress(profile.Website, ErrInvalidWebsite); err != nil {
+	if profile.Links, err = trimProfileLinks(profile.Links); err != nil {
 		return model.Account{}, err
 	}
 	if profile.Bio, err = trimBio(profile.Bio); err != nil {
@@ -100,8 +131,8 @@ func recordProfile(tx *store.Tx, actor Actor, changes model.EventData) error {
 // profileChanges holds the former and the new value of each field that differs.
 func profileChanges(former, changed model.Profile) model.EventData {
 	changes := model.EventData{}
-	if former.Website != changed.Website {
-		changes["website"] = model.EventData{"from": former.Website, "to": changed.Website}
+	if !slices.Equal(former.Links, changed.Links) {
+		changes["links"] = model.EventData{"from": former.Links, "to": changed.Links}
 	}
 	if former.Bio != changed.Bio {
 		changes["bio"] = model.EventData{"from": former.Bio, "to": changed.Bio}
