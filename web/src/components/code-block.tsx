@@ -20,11 +20,11 @@ export function CodeBlock({ code, language }: Props) {
 
   return (
     <div>
-      <div className="contain-inline-size flex items-start rounded-md border bg-muted/50">
+      <div className="contain-inline-size flex items-start rounded-md border bg-muted/50 print:block print:box-decoration-clone">
         <pre
           ref={area}
           {...scrollArea}
-          className="max-h-96 min-w-0 flex-1 overflow-auto rounded-md px-3 py-2 font-mono text-[0.8125rem] leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="max-h-96 min-w-0 flex-1 overflow-auto rounded-md px-3 py-2 font-mono text-[0.8125rem] leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring print:max-h-none print:overflow-visible print:whitespace-pre-wrap"
         >
           <code ref={codeElement}>
             <HighlightedCode code={code} ranges={ranges} />
@@ -35,7 +35,7 @@ export function CodeBlock({ code, language }: Props) {
           outcome={outcome}
           onCopy={copy}
           size="icon-sm"
-          className="m-1"
+          className="m-1 print:hidden"
         />
       </div>
       <CopyStatus outcome={outcome} whenFailed={text.copyFailed} />

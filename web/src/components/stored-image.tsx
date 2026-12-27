@@ -32,7 +32,7 @@ export function StoredImage({ src, size, alt, width, fallback }: Props) {
       onError={() => setHasFailed(true)}
       // auto lets a photo that a browser turns upright keep its shape.
       style={{ aspectRatio: `auto ${size.width} / ${size.height}`, width }}
-      className="block max-w-none"
+      className="block max-w-none print:break-inside-avoid"
     />
   )
 }

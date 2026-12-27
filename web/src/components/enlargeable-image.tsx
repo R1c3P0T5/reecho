@@ -34,7 +34,7 @@ export function EnlargeableImage({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger
         aria-label={text.markdown.enlarge(alt || visibleText(name))}
-        className="inline-block max-w-full cursor-zoom-in rounded-sm align-top outline-none ring-1 ring-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-block max-w-full cursor-zoom-in rounded-sm align-top outline-none ring-1 ring-foreground/10 focus-visible:ring-2 focus-visible:ring-ring print:block print:break-inside-avoid print:ring-0"
         style={{
           width: `min(100%, ${size.width}px, ${maxHeight} * ${size.width / size.height})`,
         }}

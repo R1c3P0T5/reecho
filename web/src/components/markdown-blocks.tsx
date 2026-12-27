@@ -64,11 +64,11 @@ function FoldedText({ details, headingsBelow }: FoldedTextProps) {
   const text = useText().markdown
   const { summary, tokens } = details
   return (
-    <details className="group/details">
+    <details className="group/details print:details-content:block print:details-content:[content-visibility:visible]">
       <summary className="flex cursor-default list-none items-start gap-1 rounded-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <ChevronRightIcon
           aria-hidden
-          className="mt-[0.325em] size-4 shrink-0 group-open/details:rotate-90"
+          className="mt-[0.325em] size-4 shrink-0 group-open/details:rotate-90 print:rotate-90"
         />
         <span className="min-w-0">
           {summary.length > 0 ? (
