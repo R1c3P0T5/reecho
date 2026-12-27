@@ -2,11 +2,41 @@ package service
 
 import (
 	"context"
+	"fmt"
+	"regexp"
 	"slices"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/rivo/uniseg"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 	"github.com/R1c3P0T5/reecho/internal/store"
 )
+
+const (
+	maxBioCharacters = 160
+	// A character can be built of any number of code points, such as with combining marks.
+	maxBioCodePoints = 8 * maxBioCharacters
+)
+
+var ErrInvalidBio = fmt.Errorf(
+	"the bio can have at most %d characters and no control characters", maxBioCharacters)
+
+var lineBreaks = regexp.MustCompile(`\s*[\t\n\v\f\r\x{85}\x{2028}\x{2029}]\s*`)
+
+// trimBio joins the lines of the bio with a space. Text without a visible character is empty.
+func trimBio(bio string) (string, error) {
+	bio = strings.TrimSpace(lineBreaks.ReplaceAllString(bio, " "))
+	if utf8.RuneCountInString(bio) > maxBioCodePoints || uniseg.GraphemeClusterCount(bio) > maxBioCharacters ||
+		strings.ContainsFunc(bio, isControl) {
+		return "", ErrInvalidBio
+	}
+	if !strings.ContainsFunc(bio, isVisible) {
+		return "", nil
+	}
+	return bio, nil
+}
 
 // ChangeProfile replaces the profile of the actor, and records nothing when it stays the same.
 func (s *Service) ChangeProfile(
@@ -16,6 +46,9 @@ func (s *Service) ChangeProfile(
 		return model.Account{}, err
 	}
 	if profile.Website, err = trimWebAddress(profile.Website, ErrInvalidWebsite); err != nil {
+		return model.Account{}, err
+	}
+	if profile.Bio, err = trimBio(profile.Bio); err != nil {
 		return model.Account{}, err
 	}
 	if profile.Specialties, err = orderSpecialties(profile.Specialties); err != nil {
@@ -53,6 +86,9 @@ func profileChanges(former, changed model.Profile) model.EventData {
 	changes := model.EventData{}
 	if former.Website != changed.Website {
 		changes["website"] = model.EventData{"from": former.Website, "to": changed.Website}
+	}
+	if former.Bio != changed.Bio {
+		changes["bio"] = model.EventData{"from": former.Bio, "to": changed.Bio}
 	}
 	if !slices.Equal(former.Specialties, changed.Specialties) {
 		changes["specialties"] = model.EventData{"from": former.Specialties, "to": changed.Specialties}
