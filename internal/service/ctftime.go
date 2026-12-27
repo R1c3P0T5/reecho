@@ -97,7 +97,7 @@ func listedByCTFtime(
 		}
 		one := model.ListedCTFtimeEvent{
 			Number: event.Number, Name: name, StartsAt: *start, EndsAt: *end,
-			Format: offeredFormat(event.Format), Weight: offeredWeight(event.Weight),
+			Format: offeredFormat(event.Format), Weight: listedWeight(event.Weight),
 			Onsite: event.Onsite, HasLogo: event.Logo != "", Location: listedText(event.Location), Organizers: []string{},
 		}
 		for _, organizer := range event.Organizers[:min(len(event.Organizers), maxListedOrganizers)] {
@@ -151,6 +151,14 @@ func offeredByCTFtime(number int64, event ctftime.Event) model.CTFtimeEvent {
 	}
 	offered.Website, _ = trimWebAddress(event.Website, ErrInvalidWebsite)
 	return offered
+}
+
+// listedWeight keeps 0, which tells an event without rating points from one with no weight given.
+func listedWeight(weight *float64) *float64 {
+	if weight != nil && *weight == 0 {
+		return new(float64)
+	}
+	return offeredWeight(weight)
 }
 
 // offeredWeight is nil for 0, which CTFtime gives to an event without a weight.
