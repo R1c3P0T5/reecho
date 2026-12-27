@@ -1,6 +1,11 @@
-import type { CompetitionFormat } from "@/api"
+import {
+  type CompetitionFormat,
+  type CTFtimeEvent,
+  maxDescriptionBytes,
+} from "@/api"
 import { AddressInput } from "@/components/address-input"
 import { FormField } from "@/components/form-field"
+import { MarkdownField } from "@/components/markdown-field"
 import { NumberInput } from "@/components/number-input"
 import { RadioField } from "@/components/radio-field"
 import { useText } from "@/i18n/language"
@@ -71,5 +76,28 @@ export function CTFtimeLinkField({ defaultValue }: { defaultValue: string }) {
         placeholder="https://ctftime.org/event/1234"
       />
     </FormField>
+  )
+}
+
+/** What an event has beyond what every competition has. */
+export function OfferedDetailFields({ offered }: { offered: CTFtimeEvent }) {
+  const text = useText()
+  return (
+    <>
+      <FormatField defaultValue={offered.format} />
+      <WeightField defaultValue={offered.weight} />
+      <WebsiteField defaultValue={offered.website} />
+      <CTFtimeLinkField defaultValue={offered.ctftime_url} />
+      <MarkdownField
+        name="description"
+        label={text.competitionDescription}
+        defaultValue={offered.description}
+        maxBytes={maxDescriptionBytes}
+        headingsBelow={1}
+      />
+      <p className="text-pretty text-muted-foreground">
+        {text.competitionDescriptionHint}
+      </p>
+    </>
   )
 }

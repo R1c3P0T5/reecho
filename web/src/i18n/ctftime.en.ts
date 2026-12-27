@@ -6,6 +6,18 @@ export const ctftimeEn = {
   choicesTitle: "Values from CTFtime",
   fill: "Fill in",
   nothingNew: "The form already has the values from CTFtime.",
+  filter: "Search or CTFtime address",
+  byHand: "Fill in by hand",
+  events: "CTFtime events",
+  eventNumber: (number: number) => `CTFtime event ${number}`,
+  none: "No running or upcoming events on CTFtime.",
+  noMatch: "No matching event.",
+  added: "Added",
+  online: "Online",
+  onsite: "On site",
+  onsiteAt: (location: string) => `On site: ${location}`,
+  weight: (weight: number) => `Weight ${weight}`,
+  teams: (count: number) => `${count} ${count === 1 ? "team" : "teams"}`,
   // Keys are server error codes.
   errors: {
     invalid_ctftime_event:

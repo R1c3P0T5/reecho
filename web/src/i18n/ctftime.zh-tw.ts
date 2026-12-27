@@ -8,6 +8,18 @@ export const ctftimeZhTW: Text["ctftime"] = {
   choicesTitle: "CTFtime 的資料",
   fill: "填入",
   nothingNew: "表單內容與 CTFtime 相同。",
+  filter: "搜尋或貼上 CTFtime 網址",
+  byHand: "手動填寫",
+  events: "CTFtime 活動",
+  eventNumber: (number) => `CTFtime 活動 ${number}`,
+  none: "CTFtime 上沒有進行中或即將開始的活動。",
+  noMatch: "沒有符合的活動。",
+  added: "已建立",
+  online: "線上",
+  onsite: "實體",
+  onsiteAt: (location) => `實體：${location}`,
+  weight: (weight) => `權重 ${weight}`,
+  teams: (count) => `${count} 隊報名`,
   errors: {
     invalid_ctftime_event:
       "請輸入活動頁面的網址（例如 https://ctftime.org/event/1234）或編號。",

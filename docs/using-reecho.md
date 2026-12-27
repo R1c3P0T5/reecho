@@ -4,6 +4,15 @@ English | [繁體中文](using-reecho.tw.md)
 
 The curl commands here use the session of [Logging in](administration.md#logging-in).
 
+## Adding a competition
+
+**New competition** on the team page lists the CTFtime events that are running or start in the next eight weeks, without those that started more than 14 days ago.
+Choose one, paste the address or number of another event, or select **Fill in by hand**.
+Nothing is created before you save the form.
+
+The information form of a competition imports an event too, into the fields that you select.
+The server reads the list from CTFtime at most once in ten minutes.
+
 ## Jump to a challenge
 
 Ctrl+K, or ⌘K on macOS, searches the challenges of the competition by name and category.

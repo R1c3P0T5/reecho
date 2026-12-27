@@ -1,14 +1,14 @@
 import { PlusIcon } from "lucide-react"
 import { useEffect } from "react"
-import { Link, useLocation } from "react-router"
+import { useLocation } from "react-router"
 
 import { getCompetitions, isGone, type Membership, type TeamClaim } from "@/api"
 import { competitionProgressEvents } from "@/competition-events"
+import { ButtonLink } from "@/components/button-link"
 import { MembersNow } from "@/components/members-now"
 import { PageHeading } from "@/components/page-heading"
 import { RecentActivity } from "@/components/recent-activity"
 import { TeamCompetitionGroups } from "@/components/team-competition-groups"
-import { buttonVariants } from "@/components/ui/button"
 import { WhenLoaded } from "@/components/when-loaded"
 import { itemId } from "@/hooks/use-item-to-focus"
 import { useLoaded } from "@/hooks/use-loaded"
@@ -42,13 +42,10 @@ export function TeamOverview({ team }: { team: Membership }) {
     <>
       <div className="flex items-start justify-between gap-4">
         <PageHeading id={itemId("team", team.id)}>{team.name}</PageHeading>
-        <Link
-          to={newCompetitionPath(team.handle)}
-          className={buttonVariants({ variant: "secondary" })}
-        >
+        <ButtonLink to={newCompetitionPath(team.handle)} size="default">
           <PlusIcon data-icon="inline-start" />
           {text.newCompetition}
-        </Link>
+        </ButtonLink>
       </div>
       <div className="page-split">
         <WhenLoaded

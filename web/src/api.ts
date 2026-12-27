@@ -145,6 +145,23 @@ export type CTFtimeEvent = Pick<
   | "description"
 >
 
+/** What helps to choose an event. */
+export type ListedCTFtimeEvent = Pick<
+  CompetitionInformation,
+  "name" | "format" | "weight"
+> & {
+  number: number
+  starts_at: string
+  ends_at: string
+  onsite: boolean
+  /** Empty while unknown. */
+  location: string
+  organizers: string[]
+  teams: number | null
+  /** The competition of the team that links to the event. */
+  competition?: { id: string; handle: string }
+}
+
 /** Solved and total count challenges. */
 export type Competition = CompetitionDetails & {
   id: string
@@ -1290,9 +1307,13 @@ export const getCTFtimeEvent = (entered: string) =>
     `/ctftime-event?${new URLSearchParams({ event: entered })}`
   )
 
+/** The events that are running or start soon, by start. */
+export const getCTFtimeEvents = (teamId: string) =>
+  requestJson<ListedCTFtimeEvent[]>("GET", `/teams/${teamId}/ctftime-events`)
+
 export const createCompetition = (
   teamId: string,
-  details: CompetitionDetails
+  details: CompetitionDetails & Partial<CompetitionInformation>
 ) => requestJson<Competition>("POST", `/teams/${teamId}/competitions`, details)
 
 export const updateCompetition = (
