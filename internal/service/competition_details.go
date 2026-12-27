@@ -68,15 +68,28 @@ func normalizeCTFtimeURL(address string) (string, error) {
 	if strings.TrimSpace(address) == "" {
 		return "", nil
 	}
+	number, ok := ctftimeEventOf(address)
+	if !ok {
+		return "", ErrInvalidCTFtimeURL
+	}
+	return ctftimeEventAddress(number), nil
+}
+
+// ctftimeEventOf returns the number of the event whose page the address is.
+func ctftimeEventOf(address string) (number string, ok bool) {
 	parsed, err := parseWebAddress(address)
 	if err != nil {
-		return "", ErrInvalidCTFtimeURL
+		return "", false
 	}
 	host, event := strings.ToLower(parsed.Host), ctftimeEventPath.FindStringSubmatch(parsed.Path)
 	if host != "ctftime.org" && host != "www.ctftime.org" || event == nil {
-		return "", ErrInvalidCTFtimeURL
+		return "", false
 	}
-	return "https://ctftime.org/event/" + event[1] + "/", nil
+	return event[1], true
+}
+
+func ctftimeEventAddress(number string) string {
+	return "https://ctftime.org/event/" + number + "/"
 }
 
 func normalizeWeight(weight *float64) (*float64, error) {
