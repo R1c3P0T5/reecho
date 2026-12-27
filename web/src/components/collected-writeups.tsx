@@ -4,7 +4,12 @@ import { useLocation } from "react-router"
 import type { WriteupDocument } from "@/api"
 import { Markdown } from "@/components/markdown"
 import { WriteupSection } from "@/components/writeup-section"
+import { useCompetition } from "@/hooks/use-competition"
+import { EagerPictures } from "@/hooks/use-eager-pictures"
+import { usePrintTitle } from "@/hooks/use-print-title"
 import { SectionAnchors, showSection } from "@/hooks/use-section-anchors"
+import { useText } from "@/i18n/language"
+import { visibleText } from "@/visible-text"
 
 /** The writeups of the solved challenges as one text, behind its table of contents. */
 export function CollectedWriteups({
@@ -12,6 +17,11 @@ export function CollectedWriteups({
 }: {
   collected: WriteupDocument
 }) {
+  const { competition } = useCompetition()
+  // A browser names the saved PDF after the title.
+  usePrintTitle(
+    useText().writeup.list.printTitle(visibleText(competition.name))
+  )
   const { contents, sections } = collected
   const anchors = useMemo(
     () => new Set(sections.map(({ anchor }) => anchor)),
@@ -22,15 +32,22 @@ export function CollectedWriteups({
   const opened = useRef(hash)
   useLayoutEffect(() => showSection(opened.current.slice(1)), [])
   return (
-    <article className="flex min-w-0 flex-col gap-10">
+    // Printing leaves out everything beside it.
+    <article
+      data-print-document
+      className="flex min-w-0 flex-col gap-10 print:block print:space-y-10"
+    >
       <SectionAnchors value={anchors}>
         <Markdown variant="collection" headingsBelow={1}>
           {contents}
         </Markdown>
       </SectionAnchors>
-      {sections.map((section) => (
-        <WriteupSection key={section.challenge} section={section} />
-      ))}
+      {/* Lazy ones would be missing on paper. */}
+      <EagerPictures value>
+        {sections.map((section) => (
+          <WriteupSection key={section.challenge} section={section} />
+        ))}
+      </EagerPictures>
     </article>
   )
 }

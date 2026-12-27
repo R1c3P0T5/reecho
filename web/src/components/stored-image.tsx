@@ -1,6 +1,7 @@
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useContext, useState } from "react"
 
 import type { AttachmentVersion } from "@/api"
+import { EagerPictures } from "@/hooks/use-eager-pictures"
 
 export type ImageSize = Pick<
   NonNullable<AttachmentVersion["image"]>,
@@ -22,12 +23,13 @@ type Props = {
 /** Keeps the room of the picture while it loads. */
 export function StoredImage({ src, size, alt, width, fallback }: Props) {
   const [hasFailed, setHasFailed] = useState(false)
+  const isEager = useContext(EagerPictures)
   if (hasFailed) return fallback
   return (
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={isEager ? "eager" : "lazy"}
       decoding="async"
       onError={() => setHasFailed(true)}
       // auto lets a photo that a browser turns upright keep its shape.
