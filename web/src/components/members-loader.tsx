@@ -1,12 +1,10 @@
-import { type ReactNode, useMemo } from "react"
+import type { ReactNode } from "react"
 
-import { getTeam, type Team } from "@/api"
+import { getTeam } from "@/api"
+import { MemberDirectory } from "@/components/member-directory"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
-import { MemberNames } from "@/hooks/use-member-names"
-import { MemberRoles } from "@/hooks/use-member-roles"
-import { MembersById } from "@/hooks/use-members-by-id"
 import { useTeamEvents } from "@/hooks/use-team-events"
 
 const memberEvents = ["member_changed"] as const
@@ -21,29 +19,7 @@ export function MembersLoader({ teamId, children }: Props) {
   const shown = useLastLoaded(loaded)
   return (
     <WhenLoaded loaded={shown} onRetry={retry}>
-      {(team) => <WithMembers team={team}>{children}</WithMembers>}
+      {(team) => <MemberDirectory team={team}>{children}</MemberDirectory>}
     </WhenLoaded>
-  )
-}
-
-function WithMembers({ team, children }: { team: Team; children: ReactNode }) {
-  const names = useMemo(
-    () => new Map(team.members.map(({ id, name }) => [id, name])),
-    [team]
-  )
-  const roles = useMemo(
-    () => new Map(team.members.map(({ id, role }) => [id, role])),
-    [team]
-  )
-  const members = useMemo(
-    () => new Map(team.members.map((member) => [member.id, member])),
-    [team]
-  )
-  return (
-    <MemberNames value={names}>
-      <MemberRoles value={roles}>
-        <MembersById value={members}>{children}</MembersById>
-      </MemberRoles>
-    </MemberNames>
   )
 }

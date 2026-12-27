@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { useMemberNames } from "@/hooks/use-member-names"
+import { visibleText } from "@/visible-text"
 
 type Props = {
   userId: string
@@ -18,9 +19,9 @@ type Props = {
 
 /** Opens the card of a member from their name. Who has left the team has none. */
 export function MemberCard({ userId, children, className }: Props) {
-  const isMember = useMemberNames().has(userId)
+  const name = useMemberNames().get(userId)
   const [open, setOpen] = useState(false)
-  if (!isMember) return children
+  if (name === undefined) return children
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -37,6 +38,7 @@ export function MemberCard({ userId, children, className }: Props) {
       </PopoverTrigger>
       <PopoverContent
         align="start"
+        aria-label={visibleText(name)}
         className="max-h-(--available-height) overflow-y-auto"
       >
         <MemberCardContent userId={userId} onLeave={() => setOpen(false)} />
