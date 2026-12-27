@@ -271,3 +271,25 @@ func TestBackupCarriesLogos(t *testing.T) {
 		t.Errorf("verify without the logo gave %+v, %v", summary, err)
 	}
 }
+
+func TestBackupCarriesProfilePictures(t *testing.T) {
+	s := startServer(t)
+	var picture bytes.Buffer
+	if err := png.Encode(&picture, image.NewGray(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	account, err := s.service.SetPicture(t.Context(), s.actor, &picture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(t.TempDir(), "backup")
+	if summary, err := Write(t.Context(), s.dir, target); err != nil || summary.Attachments != 1 {
+		t.Fatalf("create gave %+v, %v", summary, err)
+	}
+	if err := os.Remove(filepath.Join(datadir.Attachments(target), *account.Picture)); err != nil {
+		t.Fatal(err)
+	}
+	if summary, err := Verify(t.Context(), target); err == nil || summary.Missing != 1 {
+		t.Errorf("verify without the picture gave %+v, %v", summary, err)
+	}
+}

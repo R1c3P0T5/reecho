@@ -25,6 +25,7 @@ const (
 	changeOwnPassword  action = "change own password"
 	changeOwnName      action = "change own name"
 	changeOwnProfile   action = "change own profile"
+	viewPicture        action = "view profile picture"
 	createTeam         action = "create team"
 	viewTeam           action = "view team"
 	leaveTeam          action = "leave team"
@@ -95,6 +96,7 @@ var permissions = map[action]struct {
 	changeOwnPassword:  {allowed: users, beforePasswordChange: true},
 	changeOwnName:      {allowed: users},
 	changeOwnProfile:   {allowed: users},
+	viewPicture:        {allowed: users, clients: anyClient},
 	createTeam:         {allowed: users},
 	viewTeam:           {allowed: members, clients: anyClient},
 	leaveTeam:          {allowed: members},

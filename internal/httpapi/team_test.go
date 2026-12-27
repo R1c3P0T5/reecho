@@ -28,6 +28,10 @@ var routesOutsideTeams = map[string]bool{
 	"GET /ctftime-event": true,
 	// TestChangeProfile covers this one.
 	"PUT /me/profile": true,
+	// TestPictureKeepsToThoseWhoSeeTheMember covers these.
+	"PUT /me/picture":                           true,
+	"DELETE /me/picture":                        true,
+	"GET /users/{user}/pictures/{sha256}/image": true,
 	// TestDeletedTeamIsClosed covers these.
 	"GET /teams/deleted":         true,
 	"POST /teams/{team}/restore": true,

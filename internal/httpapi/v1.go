@@ -155,6 +155,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 	handlers.registerChallenges(api)
 	handlers.registerChallengePictures(api)
 	handlers.registerCompetitionLogos(api)
+	handlers.registerProfilePictures(api)
 	handlers.registerClaims(api)
 	handlers.registerFindings(api)
 	handlers.registerComments(api)
