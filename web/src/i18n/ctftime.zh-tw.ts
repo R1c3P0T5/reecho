@@ -18,7 +18,7 @@ export const ctftimeZhTW: Text["ctftime"] = {
   online: "線上",
   onsite: "實體",
   onsiteAt: (location) => `實體：${location}`,
-  weight: (weight) => `權重 ${weight}`,
+  weight: "權重",
   teams: (count) => `${count} 隊報名`,
   errors: {
     invalid_ctftime_event:

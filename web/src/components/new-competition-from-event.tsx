@@ -4,6 +4,7 @@ import {
   type ListedCTFtimeEvent,
 } from "@/api"
 import { CTFtimeEventFacts } from "@/components/ctftime-event-facts"
+import { FormatAndWeight } from "@/components/format-and-weight"
 import { NewCompetitionForm } from "@/components/new-competition-form"
 import { PageForm } from "@/components/page-form"
 import { WhenLoaded } from "@/components/when-loaded"
@@ -31,7 +32,12 @@ export function NewCompetitionFromEvent({
     <WhenLoaded loaded={loaded} onRetry={retry}>
       {(event) => (
         <div className="flex flex-col gap-4">
-          {listed && <CTFtimeEventFacts event={listed} />}
+          {listed && (
+            <div className="flex flex-col gap-1">
+              <FormatAndWeight format={listed.format} weight={listed.weight} />
+              <CTFtimeEventFacts event={listed} />
+            </div>
+          )}
           <PageForm onCancel={onCancel}>
             <NewCompetitionForm
               teamId={teamId}

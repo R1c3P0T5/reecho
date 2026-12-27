@@ -3,6 +3,7 @@ import { useCallback, useState } from "react"
 
 import { type Competition, competitionLogoAddress } from "@/api"
 import { useLogoPlate } from "@/hooks/use-logo-plate"
+import { initialOf } from "@/initial"
 
 type Props = {
   competition: Pick<Competition, "id" | "logo">
@@ -53,6 +54,18 @@ function LogoPicture({ src, className }: { src: string; className: string }) {
     </span>
   )
 }
+
+/** The first letter of the name of a competition, so that names line up. */
+export function LogoTile({ name }: { name: string }) {
+  return (
+    <span aria-hidden="true" className={letterTile}>
+      {initialOf(name)}
+    </span>
+  )
+}
+
+const letterTile =
+  "flex h-14 w-18 shrink-0 select-none items-center justify-center rounded-md bg-muted font-medium font-mono text-muted-foreground text-xl"
 
 /** Twice the room of the logo in the edit form, for dense screens. */
 const drawnWidth = 240
