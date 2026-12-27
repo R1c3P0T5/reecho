@@ -3,7 +3,7 @@ import { useState } from "react"
 
 import type { MemberCompetition } from "@/api"
 import { CategoryCounts } from "@/components/category-counts"
-import { MemberSolves } from "@/components/member-solves"
+import { MemberChallenges } from "@/components/member-challenges"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useText } from "@/i18n/language"
 
@@ -42,7 +42,7 @@ export function MemberCompetitionItem({ competition, openAtFirst }: Props) {
           </span>
           <CategoryCounts solves={solved} />
         </summary>
-        <MemberSolves solves={solved} />
+        <MemberChallenges challenges={solved} />
       </details>
     </li>
   )
