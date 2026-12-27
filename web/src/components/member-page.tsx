@@ -5,8 +5,7 @@ import { WhenPageLoaded } from "@/components/when-page-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useMemberByName } from "@/hooks/use-member-by-name"
 import { useTeamEvents } from "@/hooks/use-team-events"
-
-const memberEvents = ["member_changed"] as const
+import { memberEvents } from "@/member-events"
 
 type Props = {
   team: Membership

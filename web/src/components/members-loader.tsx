@@ -6,8 +6,7 @@ import { WhenLoaded } from "@/components/when-loaded"
 import { useLastLoaded } from "@/hooks/use-last-loaded"
 import { useLoaded } from "@/hooks/use-loaded"
 import { useTeamEvents } from "@/hooks/use-team-events"
-
-const memberEvents = ["member_changed"] as const
+import { memberEvents } from "@/member-events"
 
 type Props = { teamId: string; children: ReactNode }
 

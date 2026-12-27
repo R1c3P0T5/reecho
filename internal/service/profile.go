@@ -76,6 +76,22 @@ func replaceProfile(tx *store.Tx, actor Actor, profile model.Profile) error {
 	if err := tx.SetProfile(actor.user.ID, profile); err != nil {
 		return err
 	}
+	return recordProfile(tx, actor, changes)
+}
+
+// recordProfile also adds an event to each team of the actor, and to no other team.
+func recordProfile(tx *store.Tx, actor Actor, changes model.EventData) error {
+	teams, err := tx.Memberships(actor.user.ID)
+	if err != nil {
+		return err
+	}
+	for _, team := range teams {
+		if err := record(tx, actor, model.Event{
+			TeamID: team.TeamID, Type: model.EventMemberProfileChanged, Data: model.EventData{"user": actor.user.ID},
+		}); err != nil {
+			return err
+		}
+	}
 	return recordSystem(tx, actor, model.SystemEvent{
 		Type: model.EventProfileChanged, Subject: identity(actor.user), Data: changes,
 	})

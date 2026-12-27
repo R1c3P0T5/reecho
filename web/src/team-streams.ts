@@ -4,6 +4,7 @@ export type TeamEventType =
   | "team_changed"
   | "member_changed"
   | "member_password_reset"
+  | "member_profile_changed"
   | "invite_added"
   | "invite_deleted"
   | "competition_changed"

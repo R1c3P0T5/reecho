@@ -95,7 +95,10 @@ const isSyncedAnnouncement = ({ type, actor }: TeamEvent) =>
   type === "announcement_added" && actor.system === "sync"
 
 const isListed = (event: TeamEvent) =>
-  !isChallengeEvent(event) && !isSyncedAnnouncement(event)
+  !isChallengeEvent(event) &&
+  !isSyncedAnnouncement(event) &&
+  // The system log has it. It is not activity of the team.
+  event.type !== "member_profile_changed"
 
 /** Leaves out what happened to challenges, which can be hundreds of events in a row. */
 async function loadEventsUpTo(

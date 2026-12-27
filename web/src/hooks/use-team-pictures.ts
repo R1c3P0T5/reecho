@@ -1,7 +1,6 @@
 import { getTeam, type Membership } from "@/api"
 import { useEventsPerTeam } from "@/hooks/use-team-events"
-
-const memberEvents = ["member_changed"] as const
+import { memberEvents } from "@/member-events"
 
 // The answer keeps the pictures of the members.
 const load = async (teamId: string) => {
