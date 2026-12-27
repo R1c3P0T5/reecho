@@ -1,5 +1,6 @@
 import type { TeamClaim, UserIdentity } from "@/api"
 import { MemberAvatar } from "@/components/member-avatar"
+import { MemberLinkCard } from "@/components/member-link-card"
 import { NameLink } from "@/components/name-link"
 import { ShowAll } from "@/components/show-all"
 import { TeamClaimRow } from "@/components/team-claim-row"
@@ -26,9 +27,11 @@ export function MemberAtWork({ member, claims, page }: Props) {
         <span className="flex h-lh shrink-0 items-center">
           <MemberAvatar userId={member.id} name={member.name} />
         </span>
-        <NameLink to={page} className="wrap-anywhere line-clamp-2 min-w-0">
-          <UntrustedText>{member.name}</UntrustedText>
-        </NameLink>
+        <MemberLinkCard userId={member.id}>
+          <NameLink to={page} className="wrap-anywhere line-clamp-2 min-w-0">
+            <UntrustedText>{member.name}</UntrustedText>
+          </NameLink>
+        </MemberLinkCard>
       </p>
       <ul className="pl-6.5">
         {shown.map((claim) => (
