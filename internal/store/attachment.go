@@ -182,13 +182,14 @@ func (t *Tx) AttachmentSizes(teamID string) ([]int64, error) {
 }
 
 // storedContent is every content that a challenge holds, as files and as pictures of its text.
-const storedContent = `(SELECT a.challenge_id, v.sha256, v.size FROM attachment_versions v
-	JOIN attachments a ON a.id = v.attachment_id
-	UNION ALL SELECT challenge_id, sha256, size FROM challenge_pictures WHERE sha256 IS NOT NULL)`
+// It is the one list of what refers to content; Snapshot names the holders apart, for an older database too.
+const storedContent = `(SELECT a.challenge_id, h.competition_id, v.sha256, v.size FROM attachment_versions v
+	JOIN attachments a ON a.id = v.attachment_id JOIN challenges h ON h.id = a.challenge_id
+	UNION ALL SELECT p.challenge_id, h.competition_id, p.sha256, p.size FROM challenge_pictures p
+	JOIN challenges h ON h.id = p.challenge_id WHERE p.sha256 IS NOT NULL)`
 
 const contentOfTeam = `FROM ` + storedContent + ` v
-	JOIN challenges h ON h.id = v.challenge_id
-	JOIN competitions c ON c.id = h.competition_id
+	JOIN competitions c ON c.id = v.competition_id
 	WHERE c.team_id = ?`
 
 // AttachmentBytes counts content that several attachments of the team share once.
@@ -203,16 +204,14 @@ func (t *Tx) TeamHasContent(teamID, sha256 string) (has bool, err error) {
 	return has, err
 }
 
-// HasContent is true while a challenge of any team has the content.
+// HasContent is true while anything of any team has the content.
 func (t *Tx) HasContent(sha256 string) (has bool, err error) {
-	err = t.row(`SELECT EXISTS (SELECT 1 FROM attachment_versions WHERE sha256 = ?1)
-		OR EXISTS (SELECT 1 FROM challenge_pictures WHERE sha256 = ?1)`, sha256).Scan(&has)
+	err = t.row("SELECT EXISTS (SELECT 1 FROM "+storedContent+" WHERE sha256 = ?)", sha256).Scan(&has)
 	return has, err
 }
 
 func (t *Tx) Content() (hashes []string, err error) {
-	return list(t, scanString, `SELECT sha256 FROM attachment_versions
-		UNION SELECT sha256 FROM challenge_pictures WHERE sha256 IS NOT NULL`)
+	return list(t, scanString, "SELECT DISTINCT sha256 FROM "+storedContent)
 }
 
 // ReleasedContent returns what the attachments and pictures held that this transaction deleted. Other attachments can still hold it.
@@ -238,10 +237,9 @@ func (t *Tx) UnlistContent(sha256 string) error {
 	return t.exec("DELETE FROM released_content WHERE sha256 = ?", sha256)
 }
 
-// releaseContent takes a condition on the challenge h.
+// releaseContent takes a condition on the holder v of storedContent.
 func (t *Tx) releaseContent(condition, id string) error {
-	hashes, err := list(t, scanString, "SELECT DISTINCT v.sha256 FROM "+storedContent+` v
-		JOIN challenges h ON h.id = v.challenge_id WHERE `+condition, id)
+	hashes, err := list(t, scanString, "SELECT DISTINCT v.sha256 FROM "+storedContent+" v WHERE "+condition, id)
 	if err != nil {
 		return err
 	}

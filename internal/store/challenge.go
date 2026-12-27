@@ -75,7 +75,7 @@ func (t *Tx) SetChallengeState(challengeID string, state model.ChallengeState, s
 }
 
 func (t *Tx) DeleteChallenge(challengeID string) error {
-	if err := t.releaseContent("h.id = ?", challengeID); err != nil {
+	if err := t.releaseContent("v.challenge_id = ?", challengeID); err != nil {
 		return err
 	}
 	return t.exec("DELETE FROM challenges WHERE id = ?", challengeID)

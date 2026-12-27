@@ -57,7 +57,7 @@ func (t *Tx) TeamsDeletedBy(at time.Time) ([]model.DeletedTeam, error) {
 
 // PurgeTeam removes everything of the team. Accounts stay.
 func (t *Tx) PurgeTeam(teamID string) error {
-	err := t.releaseContent("h.competition_id IN (SELECT id FROM competitions WHERE team_id = ?)", teamID)
+	err := t.releaseContent("v.competition_id IN (SELECT id FROM competitions WHERE team_id = ?)", teamID)
 	if err != nil {
 		return err
 	}

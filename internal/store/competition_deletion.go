@@ -62,7 +62,7 @@ func (t *Tx) CompetitionDeletedBy(competitionID string, at time.Time) (teamID st
 
 // PurgeCompetition removes everything of the competition. Its events stay, and are no longer read.
 func (t *Tx) PurgeCompetition(competitionID string) error {
-	if err := t.releaseContent("h.competition_id = ?", competitionID); err != nil {
+	if err := t.releaseContent("v.competition_id = ?", competitionID); err != nil {
 		return err
 	}
 	return t.exec("DELETE FROM competitions WHERE id = ?", competitionID)
