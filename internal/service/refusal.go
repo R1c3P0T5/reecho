@@ -119,6 +119,7 @@ var refusals = []struct {
 	{ErrInvalidWebsite, Invalid, "invalid_website"},
 	{ErrInvalidBio, Invalid, "invalid_bio"},
 	{ErrInvalidProfileLinks, Invalid, "invalid_profile_links"},
+	{ErrInvalidDiscordName, Invalid, "invalid_discord_name"},
 	{ErrInvalidPicture, Invalid, "invalid_picture"},
 	{ErrInvalidCTFtimeURL, Invalid, "invalid_ctftime_url"},
 	{ErrInvalidWeight, Invalid, "invalid_weight"},

@@ -88,6 +88,8 @@ export const en = {
       "Use at most 64 characters for a name. An address starts with https:// or http://, has no spaces or user name, and at most 2000 characters.",
     invalid_profile_links:
       "At most 4 links, each a different address that starts with https:// or http://, without spaces or a user name.",
+    invalid_discord_name:
+      "A Discord user name has 2 to 32 letters a-z, digits, underscores and periods, without two periods in a row.",
     invalid_bio:
       "A bio can have at most 160 characters and no control characters.",
     invalid_picture:
@@ -839,6 +841,8 @@ export const en = {
   profile: {
     title: "Profile",
     edit: "Edit profile",
+    discord: "Discord user name",
+    copyDiscord: "Copy Discord user name",
     links: "Links",
     link: (number: number) => `Link ${number}`,
     linkLimit: (max: number) => `At most ${max} links.`,

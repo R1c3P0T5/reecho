@@ -28,7 +28,9 @@ var Specialties = []Specialty{
 // Profile is what a user says about themselves, the same in every team.
 type Profile struct {
 	// Links are http or https URLs that the user typed. Nothing shows that they are theirs.
-	Links       []string    `json:"links" nullable:"false"`
+	Links []string `json:"links" nullable:"false"`
+	// Discord is a Discord user name without the @, or empty. Nothing shows that it is theirs.
+	Discord     string      `json:"discord"`
 	Specialties []Specialty `json:"specialties" nullable:"false"`
 	// Bio is one line of plain text, or empty.
 	Bio string `json:"bio"`

@@ -33,26 +33,26 @@ func TestChangeProfile(t *testing.T) {
 		return byName
 	}
 
-	nothing := `{"links":[],"specialties":[],"bio":""}`
+	nothing := `{"discord":"","links":[],"specialties":[],"bio":""}`
 	if status, _ := s.call(t, nil, "PUT /me/profile", nothing); status != http.StatusUnauthorized {
 		t.Errorf("without a session got %d", status)
 	}
-	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":["crypto","web"],"bio":""}`, nil)
+	s.must(t, s.member, "PUT /me/profile", `{"discord":"","links":[],"specialties":["crypto","web"],"bio":""}`, nil)
 	var account profile
 	s.must(t, s.member, "PUT /me/profile",
-		`{"links":[" https://example.com/notes ","https://example.org"],"specialties":["web","crypto"],"bio":""}`, &account)
+		`{"discord":"","links":[" https://example.com/notes ","https://example.org"],"specialties":["web","crypto"],"bio":""}`, &account)
 	// The same keys in another order are no change.
 	s.must(t, s.member, "PUT /me/profile",
-		`{"links":["https://example.com/notes","https://example.org"],"specialties":["crypto","web"],"bio":""}`, nil)
+		`{"discord":"","links":["https://example.com/notes","https://example.org"],"specialties":["crypto","web"],"bio":""}`, nil)
 	for body, code := range map[string]string{
-		`{"links":["javascript:alert(1)"],"specialties":[],"bio":""}`:                                                                          "invalid_profile_links",
-		`{"links":["example.com"],"specialties":[],"bio":""}`:                                                                                  "invalid_profile_links",
-		`{"links":[""],"specialties":[],"bio":""}`:                                                                                             "invalid_profile_links",
-		`{"links":["https://example.com/a","https://EXAMPLE.com/a/"],"specialties":[],"bio":""}`:                                               "invalid_profile_links",
-		`{"links":["http://a.example","http://b.example","http://c.example","http://d.example","http://e.example"],"specialties":[],"bio":""}`: "invalid_profile_links",
-		`{"links":[],"specialties":["koh"],"bio":""}`:                                                                                          "invalid_specialties",
-		`{"links":[],"specialties":["web","web"],"bio":""}`:                                                                                    "invalid_specialties",
-		`{"links":[],"specialties":["web","pwn","rev","crypto","forensics","osint"],"bio":""}`:                                                 "invalid_specialties",
+		`{"discord":"","links":["javascript:alert(1)"],"specialties":[],"bio":""}`:                                                                          "invalid_profile_links",
+		`{"discord":"","links":["example.com"],"specialties":[],"bio":""}`:                                                                                  "invalid_profile_links",
+		`{"discord":"","links":[""],"specialties":[],"bio":""}`:                                                                                             "invalid_profile_links",
+		`{"discord":"","links":["https://example.com/a","https://EXAMPLE.com/a/"],"specialties":[],"bio":""}`:                                               "invalid_profile_links",
+		`{"discord":"","links":["http://a.example","http://b.example","http://c.example","http://d.example","http://e.example"],"specialties":[],"bio":""}`: "invalid_profile_links",
+		`{"discord":"","links":[],"specialties":["koh"],"bio":""}`:                                                                                          "invalid_specialties",
+		`{"discord":"","links":[],"specialties":["web","web"],"bio":""}`:                                                                                    "invalid_specialties",
+		`{"discord":"","links":[],"specialties":["web","pwn","rev","crypto","forensics","osint"],"bio":""}`:                                                 "invalid_specialties",
 	} {
 		status, answer := s.call(t, s.member, "PUT /me/profile", body)
 		if status != http.StatusUnprocessableEntity || !strings.Contains(answer, `"code":"`+code+`"`) {
@@ -72,7 +72,7 @@ func TestChangeProfile(t *testing.T) {
 		t.Errorf("the team lists %v", got)
 	}
 
-	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":["web","crypto"],"bio":""}`, nil)
+	s.must(t, s.member, "PUT /me/profile", `{"discord":"","links":[],"specialties":["web","crypto"],"bio":""}`, nil)
 	if links := profiles()["member"].Links; len(links) != 0 {
 		t.Errorf("the removed links are %q", links)
 	}
@@ -105,7 +105,7 @@ func TestBio(t *testing.T) {
 	t.Parallel()
 	s := newTeamServer(t)
 	change := func(bio string) (status int, answer string) {
-		return s.call(t, s.member, "PUT /me/profile", `{"links":[],"specialties":[],"bio":"`+bio+`"}`)
+		return s.call(t, s.member, "PUT /me/profile", `{"discord":"","links":[],"specialties":[],"bio":"`+bio+`"}`)
 	}
 	want := func(bio, stored string) {
 		var account struct{ Bio string }
@@ -159,11 +159,38 @@ func TestProfileChangeReachesTheTeamsOfTheUserAlone(t *testing.T) {
 		}
 	}
 
-	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":[],"bio":"Pwn"}`, nil)
+	s.must(t, s.member, "PUT /me/profile", `{"discord":"","links":[],"specialties":[],"bio":"Pwn"}`, nil)
 	// Saving the same profile again changes nothing.
-	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":[],"bio":"Pwn"}`, nil)
+	s.must(t, s.member, "PUT /me/profile", `{"discord":"","links":[],"specialties":[],"bio":"Pwn"}`, nil)
 	want(1)
 	s.must(t, s.member, "PUT /me/picture", uploadForm("face.png", testPicture(t), ""), nil)
 	s.must(t, s.member, "DELETE /me/picture", "", nil)
 	want(3)
+}
+
+func TestDiscordName(t *testing.T) {
+	t.Parallel()
+	s := newTeamServer(t)
+	change := func(name string) (status int, answer string) {
+		return s.call(t, s.member, "PUT /me/profile", `{"discord":"`+name+`","links":[],"specialties":[],"bio":""}`)
+	}
+	for entered, stored := range map[string]string{
+		" @Night.Owl_7 ": "night.owl_7", "ab": "ab", strings.Repeat("a", 32): strings.Repeat("a", 32), "@": "",
+	} {
+		var account struct{ Discord string }
+		status, answer := change(entered)
+		if err := json.Unmarshal([]byte(answer), &account); err != nil || status != http.StatusOK ||
+			account.Discord != stored {
+			t.Errorf("%q got %d %q, want %q", entered, status, account.Discord, stored)
+		}
+	}
+	// The last one is the Kelvin sign, which lowercases to an ASCII k.
+	for _, name := range []string{
+		"a", strings.Repeat("a", 33), "night owl", "a..b", "name#1234", "https://discord.gg/abc", `owl\u212a`,
+	} {
+		if status, answer := change(name); status != http.StatusUnprocessableEntity ||
+			!strings.Contains(answer, `"code":"invalid_discord_name"`) {
+			t.Errorf("%q got %d %s", name, status, answer)
+		}
+	}
 }

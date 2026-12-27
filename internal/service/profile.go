@@ -79,6 +79,9 @@ func (s *Service) ChangeProfile(
 	if profile.Links, err = trimProfileLinks(profile.Links); err != nil {
 		return model.Account{}, err
 	}
+	if profile.Discord, err = trimDiscordName(profile.Discord); err != nil {
+		return model.Account{}, err
+	}
 	if profile.Bio, err = trimBio(profile.Bio); err != nil {
 		return model.Account{}, err
 	}
@@ -133,6 +136,9 @@ func profileChanges(former, changed model.Profile) model.EventData {
 	changes := model.EventData{}
 	if !slices.Equal(former.Links, changed.Links) {
 		changes["links"] = model.EventData{"from": former.Links, "to": changed.Links}
+	}
+	if former.Discord != changed.Discord {
+		changes["discord"] = model.EventData{"from": former.Discord, "to": changed.Discord}
 	}
 	if former.Bio != changed.Bio {
 		changes["bio"] = model.EventData{"from": former.Bio, "to": changed.Bio}

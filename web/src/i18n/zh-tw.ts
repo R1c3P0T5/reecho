@@ -81,6 +81,8 @@ export const zhTW: Text = {
       "名稱最多 64 個字元。網址須以 https:// 或 http:// 開頭，最多 2000 個字元，且不能包含空白或使用者名稱。",
     invalid_profile_links:
       "最多 4 個連結，網址不可重複，須以 https:// 或 http:// 開頭，且不能包含空白或使用者名稱。",
+    invalid_discord_name:
+      "Discord 使用者名稱為 2 到 32 個字元，可用英文字母、數字、底線與句點，句點不可連續。",
     invalid_bio: "自我介紹最多 160 字，不可含控制字元。",
     invalid_picture: "頭像須為 PNG、JPEG 或靜態 GIF，每邊最多 1024 像素。",
     picture_too_large: "頭像最大 2 MiB。",
@@ -749,6 +751,8 @@ export const zhTW: Text = {
   profile: {
     title: "個人資料",
     edit: "編輯個人資料",
+    discord: "Discord 使用者名稱",
+    copyDiscord: "複製 Discord 使用者名稱",
     links: "連結",
     link: (number) => `連結 ${number}`,
     linkLimit: (max) => `最多 ${max} 個連結。`,

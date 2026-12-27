@@ -72,6 +72,7 @@ type changeNameInput struct {
 type changeProfileInput struct {
 	Body struct {
 		Links       []string          `json:"links" nullable:"false" doc:"At most 4 different http or https URLs"`
+		Discord     string            `json:"discord" doc:"A Discord user name, with or without @, or empty"`
 		Specialties []model.Specialty `json:"specialties" nullable:"false" doc:"At most 5 keys, each once"`
 		Bio         string            `json:"bio" doc:"At most 160 characters of plain text. Line breaks become spaces"`
 	}
@@ -140,7 +141,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 		OperationID: "change-profile",
 		Method:      http.MethodPut,
 		Path:        "/me/profile",
-		Summary:     "Set the links and the bio of the logged-in user and what they are good at",
+		Summary:     "Set the links, the Discord name and the bio of the logged-in user and what they are good at",
 		Errors:      []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusUnprocessableEntity},
 	}, handlers.changeProfile)
 
@@ -230,7 +231,7 @@ func (v v1) changeName(ctx context.Context, input *changeNameInput) (*accountOut
 func (v v1) changeProfile(ctx context.Context, input *changeProfileInput) (*accountOutput, error) {
 	body := input.Body
 	account, err := v.service.ChangeProfile(ctx, actorFrom(ctx),
-		model.Profile{Links: body.Links, Specialties: body.Specialties, Bio: body.Bio})
+		model.Profile{Links: body.Links, Discord: body.Discord, Specialties: body.Specialties, Bio: body.Bio})
 	if err != nil {
 		return nil, err
 	}

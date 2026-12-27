@@ -54,6 +54,8 @@ export type UserIdentity = { id: string; name: string }
 export type Profile = {
   /** http or https URLs, as the user typed them. */
   links: string[]
+  /** A Discord user name without the @, empty when not given. */
+  discord: string
   specialties: Specialty[]
   /** One line of plain text, empty when not given. */
   bio: string
