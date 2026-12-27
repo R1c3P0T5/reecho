@@ -113,6 +113,7 @@ var refusals = []struct {
 	{ErrInvalidTimes, Invalid, "invalid_times"},
 	{ErrInvalidCTFtimeEvent, Invalid, "invalid_ctftime_event"},
 	{ctftime.ErrNotFound, NotFound, "ctftime_event_not_found"},
+	{ctftime.ErrNoLogo, Invalid, "ctftime_logo_unavailable"},
 	{ctftime.ErrUnreadable, Unavailable, "ctftime_unreadable"},
 	{ctftime.ErrUnreachable, Unavailable, "ctftime_unreachable"},
 	{ErrInvalidFormat, Invalid, "invalid_format"},

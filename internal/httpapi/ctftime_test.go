@@ -1,6 +1,9 @@
 package httpapi
 
 import (
+	"bytes"
+	"image"
+	"image/png"
 	"io"
 	"net/http"
 	"strings"
@@ -9,13 +12,24 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-// ctftimeStub answers every request with a list of one event, so that no test reaches CTFtime.
+// ctftimeStub answers with one event and its logo, so that no test reaches CTFtime.
 type ctftimeStub struct{}
 
-func (ctftimeStub) RoundTrip(*http.Request) (*http.Response, error) {
-	const events = `[{"id":7,"title":"Made-up CTF",
-		"start":"2999-01-01T00:00:00+00:00","finish":"2999-01-02T00:00:00+00:00"}]`
-	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(events))}, nil
+func (ctftimeStub) RoundTrip(r *http.Request) (*http.Response, error) {
+	const event = `{"id":7,"title":"Made-up CTF","logo":"https://ctftime.org//media/events/made-up.png",
+		"start":"2999-01-01T00:00:00+00:00","finish":"2999-01-02T00:00:00+00:00"}`
+	answer := "[" + event + "]"
+	switch r.URL.Path {
+	case "/api/v1/events/7/":
+		answer = event
+	case "//media/events/made-up.png":
+		var picture bytes.Buffer
+		if err := png.Encode(&picture, image.NewGray(image.Rect(0, 0, 8, 8))); err != nil {
+			return nil, err
+		}
+		answer = picture.String()
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(answer))}, nil
 }
 
 func TestCTFtimeEventsNameCompetitionsOfTheTeamAlone(t *testing.T) {

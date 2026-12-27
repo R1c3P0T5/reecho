@@ -4,6 +4,8 @@ import "time"
 
 // CTFtimeEvent is what a competition can take over from an event. Empty text and null stand for unknown.
 type CTFtimeEvent struct {
+	Number      int64             `json:"number"`
+	HasLogo     bool              `json:"has_logo"`
 	Name        string            `json:"name"`
 	StartsAt    *time.Time        `json:"starts_at"`
 	EndsAt      *time.Time        `json:"ends_at"`
@@ -23,6 +25,7 @@ type ListedCTFtimeEvent struct {
 	Format   CompetitionFormat `json:"format"`
 	Weight   *float64          `json:"weight"`
 	Onsite   bool              `json:"onsite"`
+	HasLogo  bool              `json:"has_logo"`
 	// Location is the place of an event on site, empty while unknown.
 	Location   string   `json:"location"`
 	Organizers []string `json:"organizers" nullable:"false"`

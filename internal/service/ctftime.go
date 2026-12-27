@@ -98,7 +98,7 @@ func listedByCTFtime(
 		one := model.ListedCTFtimeEvent{
 			Number: event.Number, Name: name, StartsAt: *start, EndsAt: *end,
 			Format: offeredFormat(event.Format), Weight: offeredWeight(event.Weight),
-			Onsite: event.Onsite, Location: listedText(event.Location), Organizers: []string{},
+			Onsite: event.Onsite, HasLogo: event.Logo != "", Location: listedText(event.Location), Organizers: []string{},
 		}
 		for _, organizer := range event.Organizers[:min(len(event.Organizers), maxListedOrganizers)] {
 			if organizer = listedText(organizer); organizer != "" {
@@ -136,6 +136,8 @@ func ctftimeEventNumber(entered string) (int64, error) {
 // offeredByCTFtime shortens or drops whatever a competition would refuse.
 func offeredByCTFtime(number int64, event ctftime.Event) model.CTFtimeEvent {
 	offered := model.CTFtimeEvent{
+		Number:      number,
+		HasLogo:     event.Logo != "",
 		Name:        offeredName(event.Title),
 		StartsAt:    offeredTime(event.Start),
 		EndsAt:      offeredTime(event.Finish),

@@ -124,6 +124,9 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/events?challenge={otherChallenge}"},
 	{route: "GET /teams/{team}/competitions"},
 	{route: "GET /teams/{team}/ctftime-events", noClients: true},
+	// The list above makes event 7 known.
+	{route: "GET /teams/{team}/ctftime-events/{number}/logo", noClients: true},
+	{route: "PUT /competitions/{competition}/ctftime-logo", body: `{"event":7}`, noClients: true},
 	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`, noClients: true},
 	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`, noClients: true},
 	{route: "GET /competitions/{competition}"},
@@ -258,6 +261,7 @@ func newStoppableTeamServer(t *testing.T, stopping context.Context) teamServer {
 		"{attachment}", attachment.ID, "{version}", "1", "{announcement}", announcement.ID, "{account}", "31",
 		"{logoForm}", uploadForm("logo.png", testPicture(t), ""),
 		"{sha256}", fmt.Sprintf("%x", sha256.Sum256([]byte(testPicture(t)))),
+		"{number}", "7",
 	)
 	return s
 }
@@ -352,7 +356,7 @@ func TestTeamRoutesKeepToTheirTeam(t *testing.T) {
 	s := newTeamServer(t)
 	otherTeam := s.otherTeam(t)
 	numbers := strings.NewReplacer("{finding}", "999", "{verdict}", "3", "{version}", "1", "{account}", "999",
-		"{sha256}", strings.Repeat("0", 64))
+		"{sha256}", strings.Repeat("0", 64), "{number}", "7")
 	placeholder, inCompetition := regexp.MustCompile(`{\w+}`), regexp.MustCompile(`/{(competition|challenge|claim|flag|attachment|announcement)}`)
 	for _, r := range teamRoutes {
 		route := s.ids.Replace(r.route)
