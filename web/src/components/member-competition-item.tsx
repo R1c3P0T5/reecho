@@ -40,7 +40,9 @@ export function MemberCompetitionItem({ competition, openAtFirst }: Props) {
             <ChevronRightIcon className="-mr-1.5 size-4 shrink-0 group-open:rotate-90" />
             {header}
           </span>
-          {solved.length > 0 && <CategoryCounts solves={solved} />}
+          {solved.length > 0 && (
+            <CategoryCounts solves={solved} className="pt-1 pl-5.5" />
+          )}
         </summary>
         {solved.length > 0 && <MemberChallenges challenges={solved} />}
         {worked_on.length > 0 && (
