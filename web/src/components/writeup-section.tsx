@@ -24,7 +24,7 @@ export function WriteupSection({
     <section
       id={anchor}
       tabIndex={-1}
-      className="flex scroll-mt-16 flex-col gap-6 outline-none [contain-intrinsic-size:auto_40rem] [content-visibility:auto]"
+      className="flex scroll-mt-16 flex-col gap-6 outline-none [contain-intrinsic-size:auto_40rem] [content-visibility:auto] print:block print:space-y-6 print:[content-visibility:visible]"
     >
       {category && (
         <Markdown variant="collection" headingsBelow={1}>

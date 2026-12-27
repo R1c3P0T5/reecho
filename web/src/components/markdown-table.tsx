@@ -12,7 +12,7 @@ function Cell({ cell }: { cell: Tokens.TableCell }) {
   return (
     <Tag
       className={cn(
-        "min-w-20 max-w-80 border px-2 py-1 text-left align-top",
+        "min-w-20 max-w-80 border px-2 py-1 text-left align-top print:min-w-0 print:max-w-none print:px-1",
         cell.header && "font-medium",
         cell.align === "center" && "text-center",
         cell.align === "right" && "text-right"
@@ -30,9 +30,9 @@ export function MarkdownTable({ table }: { table: Tokens.Table }) {
     <div
       ref={area}
       {...scrollArea}
-      className="contain-inline-size overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="contain-inline-size overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring print:overflow-visible"
     >
-      <table>
+      <table className="print:text-xs">
         {table.header.length > 0 && (
           <thead>
             <tr>
