@@ -43,6 +43,7 @@ func newServiceIn(t *testing.T, directory string) *service.Service {
 		CTFdNetworks:  []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")},
 		AttachmentDir: filepath.Join(directory, "attachments"),
 		PasswordHash:  cheapPasswordHash,
+		CTFtimeClient: &http.Client{Transport: ctftimeStub{}},
 	})
 	if err != nil {
 		t.Fatal(err)

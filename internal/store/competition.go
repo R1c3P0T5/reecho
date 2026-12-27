@@ -62,6 +62,23 @@ func (t *Tx) Competitions(teamID string) ([]model.CompetitionSummary, error) {
 		WHERE c.team_id = ? AND c.deleted_at IS NULL ORDER BY c.starts_at DESC NULLS FIRST, c.name COLLATE NOCASE, c.id`, teamID)
 }
 
+// CompetitionsByCTFtimeURL holds the competitions of the team that have a CTFtime link, by the link.
+func (t *Tx) CompetitionsByCTFtimeURL(teamID string) (map[string]model.LinkedCompetition, error) {
+	type row struct {
+		url         string
+		competition model.LinkedCompetition
+	}
+	rows, err := list(t, func(scanned scanner, r *row) error {
+		return scanned.Scan(&r.url, &r.competition.ID, &r.competition.Handle)
+	}, `SELECT ctftime_url, id, handle FROM competitions
+		WHERE team_id = ? AND deleted_at IS NULL AND ctftime_url <> ''`, teamID)
+	competitions := map[string]model.LinkedCompetition{}
+	for _, r := range rows {
+		competitions[r.url] = r.competition
+	}
+	return competitions, err
+}
+
 // CompetitionProgress holds no entry for a competition without challenges.
 // Without MATERIALIZED, SQLite evaluates the state anew for each count.
 func (t *Tx) CompetitionProgress(teamID string) (map[string]model.CompetitionProgress, error) {
