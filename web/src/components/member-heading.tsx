@@ -24,7 +24,7 @@ export function MemberHeading({ team, member, nameAction, children }: Props) {
       <MemberAvatar
         userId={member.id}
         name={member.name}
-        className="size-12 text-lg"
+        className="size-16 text-2xl"
       />
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex items-center gap-1">

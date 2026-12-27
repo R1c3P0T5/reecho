@@ -35,7 +35,11 @@ export function MemberCardContent({ userId, onLeave }: Props) {
   return (
     <>
       <div className="flex items-center gap-2.5">
-        <MemberAvatar userId={userId} name={name} className="size-8 text-sm" />
+        <MemberAvatar
+          userId={userId}
+          name={name}
+          className="size-10 text-base"
+        />
         <div className="min-w-0">
           <p className="wrap-anywhere font-medium leading-5">
             <NameLink to={teamMemberPath(handle, name)} onClick={onLeave}>
@@ -49,7 +53,9 @@ export function MemberCardContent({ userId, onLeave }: Props) {
           )}
         </div>
       </div>
-      {member && <ProfileDetails profile={member} />}
+      {member && (
+        <ProfileDetails profile={member} bioClassName="line-clamp-2" />
+      )}
       {isInCompetition && (
         <MemberCompetitionSummary userId={userId} onLeave={onLeave} />
       )}

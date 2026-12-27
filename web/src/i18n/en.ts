@@ -86,6 +86,11 @@ export const en = {
       "Enter the address of an event, like https://ctftime.org/event/1234.",
     invalid_links:
       "Use at most 64 characters for a name. An address starts with https:// or http://, has no spaces or user name, and at most 2000 characters.",
+    invalid_bio:
+      "A bio can have at most 160 characters and no control characters.",
+    invalid_picture:
+      "The picture must be a PNG, JPEG or still GIF of at most 1024 pixels on a side.",
+    picture_too_large: "A picture can have at most 2 MiB.",
     invalid_logo:
       "The logo must be a PNG, JPEG or still GIF of at most 40 megapixels.",
     logo_too_large: "A logo can have at most 2 MiB.",
@@ -832,8 +837,12 @@ export const en = {
   profile: {
     title: "Profile",
     edit: "Edit profile",
-    add: "Add website and specialties",
     website: "Website",
+    picture: "Picture",
+    upload: "Upload",
+    replacePicture: "Replace",
+    removePicture: "Remove",
+    bio: "Bio",
   },
   specialties: {
     title: "Specialties",

@@ -2,6 +2,7 @@ import {
   rememberCompetition,
   rememberCompetitionsOf,
 } from "@/known-competitions"
+import { rememberPictures } from "@/pictures"
 import { adjustClock } from "@/server-clock"
 import type { Specialty } from "@/specialties"
 
@@ -54,10 +55,16 @@ export type Profile = {
   /** Empty when not given. */
   website: string
   specialties: Specialty[]
+  /** One line of plain text, empty when not given. */
+  bio: string
 }
+
+/** The hash of a profile picture, which names it in its address, or null without one. */
+type Picture = string | null
 
 export type Member = UserIdentity &
   Profile & {
+    picture: Picture
     role: Role
     /** Null for the creator of the team. */
     invited_by: UserIdentity | null
@@ -103,6 +110,7 @@ export type CreatedInvite = Invite & { token: string }
 export type InviteOffer = { team_name: string; expires_at: string }
 
 export type User = Profile & {
+  picture: Picture
   id: string
   name: string
   is_admin: boolean
@@ -1181,7 +1189,20 @@ export type SystemStatus = {
 export const getSystemStatus = () =>
   requestJson<SystemStatus>("GET", "/system/status")
 
-export const getMe = () => requestJson<User>("GET", "/me")
+/** Every answer that names a user with their picture keeps it for their avatars. */
+async function withPicture(answer: Promise<User>) {
+  const user = await answer
+  rememberPictures([user])
+  return user
+}
+
+async function withPictures(answer: Promise<Team>) {
+  const team = await answer
+  rememberPictures(team.members)
+  return team
+}
+
+export const getMe = () => withPicture(requestJson<User>("GET", "/me"))
 
 /**
  * Fails when the browser has dropped the session cookie of the answer before,
@@ -1217,8 +1238,24 @@ export const endOtherSessions = () => request("DELETE", "/me/sessions")
 export const renameUser = (name: string, password: string) =>
   requestJson<User>("PUT", "/me/name", { name, current_password: password })
 
+export const maxBioCharacters = 160
+export const maxPictureBytes = 2 * 1024 * 1024
+
+export const pictureAddress = (userId: string, picture: string) =>
+  `/api/v1/users/${userId}/pictures/${picture}/image`
+
+export function setPicture(file: File) {
+  const form = new FormData()
+  form.set("file", file)
+  return withPicture(
+    requestJson<User>("PUT", "/me/picture", form, uploadTimeoutMs)
+  )
+}
+
+export const removePicture = () => requestDeletion("/me/picture")
+
 export const changeProfile = (profile: Profile) =>
-  requestJson<User>("PUT", "/me/profile", profile)
+  withPicture(requestJson<User>("PUT", "/me/profile", profile))
 
 export const changePassword = (current: string, next: string) =>
   request("PUT", "/me/password", {
@@ -1227,9 +1264,10 @@ export const changePassword = (current: string, next: string) =>
   })
 
 export const createTeam = (details: TeamDetails) =>
-  requestJson<Team>("POST", "/teams", details)
+  withPictures(requestJson<Team>("POST", "/teams", details))
 
-export const getTeam = (id: string) => requestJson<Team>("GET", `/teams/${id}`)
+export const getTeam = (id: string) =>
+  withPictures(requestJson<Team>("GET", `/teams/${id}`))
 
 export const updateTeam = (
   id: string,
@@ -1329,10 +1367,10 @@ export const updateCompetition = (
     Partial<CompetitionInformation> & { version: number }
 ) => requestJson<FullCompetition>("PATCH", `/competitions/${id}`, edit)
 
-export const maxLogoBytes = 2 * 1024 * 1024
-
 /** Longer than other requests, for a slow connection. */
-const logoTimeoutMs = 120_000
+const uploadTimeoutMs = 120_000
+
+export const maxLogoBytes = 2 * 1024 * 1024
 
 export const competitionLogoAddress = (id: string, logo: string) =>
   `/api/v1/competitions/${id}/logos/${logo}/image`
@@ -1344,7 +1382,7 @@ export function setCompetitionLogo(id: string, file: File) {
     "PUT",
     `/competitions/${id}/logo`,
     form,
-    logoTimeoutMs
+    uploadTimeoutMs
   )
 }
 
@@ -1786,6 +1824,7 @@ export const joinWithNewAccount = async (
 export type UserSummary = {
   id: string
   name: string
+  picture: Picture
   is_admin: boolean
   disabled: boolean
   teams: string[]
@@ -1804,7 +1843,11 @@ export type UserChange =
 
 export type ResetLinkLookup = { name: string; expires_at: string }
 
-export const getUsers = () => requestJson<UserSummary[]>("GET", "/system/users")
+export async function getUsers() {
+  const users = await requestJson<UserSummary[]>("GET", "/system/users")
+  rememberPictures(users)
+  return users
+}
 
 /** `password` is that of the administrator. */
 export async function changeUser(

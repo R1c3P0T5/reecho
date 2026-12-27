@@ -43,10 +43,18 @@
 
 ## 個人資料
 
-在自己的成員頁面，或**設定**的**帳號**中變更名稱、網站與擅長領域。
+在自己的成員頁面，或**設定**的**帳號**中，以**編輯個人資料**變更頭像、自我介紹、網站與擅長領域。
+名稱在**帳號**中變更。
 名稱就是登入名稱，這些設定在每個團隊中都相同。
 
-API 以 `PUT /api/v1/me/profile` 接受這些設定，API token 不能呼叫它。
+頭像是 PNG、JPEG 或靜態 GIF。
+瀏覽器送出前會裁成正方形並縮到 256 px。
+隊友與系統管理員看得到它；API token 看得到所屬團隊成員的頭像。
+自我介紹是一行最多 160 字的文字，顯示在成員頁面與成員卡片。
+
+API 以 `PUT /api/v1/me/profile` 一併接受自我介紹、網站與擅長領域，以 `PUT /api/v1/me/picture` 的 `file` 欄位接受頭像，最大 2 MiB，每邊最多 1024 px。
+`DELETE /api/v1/me/picture` 移除頭像。
+API token 不能呼叫這些端點。
 網站是 `http` 或 `https` 網址，擅長領域最多五項，可選 web、pwn、rev、crypto、forensics、osint、misc、blockchain、hardware、mobile、ai 與 programming。
 
 ## 發現圖

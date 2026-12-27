@@ -49,6 +49,7 @@ import {
 } from "@/hooks/use-notifications"
 import { PageAnswersContext, useAnswersFor } from "@/hooks/use-page-answers"
 import { type SessionControl, useSession } from "@/hooks/use-session"
+import { useTeamPictures } from "@/hooks/use-team-pictures"
 import {
   newCompetitionPath,
   teamActivityPath,
@@ -87,6 +88,7 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
   const lateFailures = useLateFailures()
   const notifications = useNotificationFeed(user)
   const answers = useAnswersFor(user.id)
+  useTeamPictures(user.teams)
   if (!answers) return <LoadingPage />
   return (
     <CompetitionsContext value={competitions}>
