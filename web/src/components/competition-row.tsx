@@ -12,6 +12,8 @@ type Props = Omit<ComponentProps<typeof Item>, "children" | "render"> & {
   name: string
   /** What the link of the name takes. */
   link: LinkProps
+  /** The address of the logo. */
+  logo?: string
   /** Stands below the name. */
   description?: ReactNode
   /** When it runs. */
@@ -30,6 +32,7 @@ type Props = Omit<ComponentProps<typeof Item>, "children" | "render"> & {
 export function CompetitionRow({
   name,
   link,
+  logo,
   description,
   schedule,
   details,
@@ -48,7 +51,7 @@ export function CompetitionRow({
       )}
     >
       <ItemMedia className="@lg:row-span-2 self-start @4xl:row-span-1">
-        <LogoTile name={name} />
+        <LogoTile name={name} src={logo} />
       </ItemMedia>
       <ItemContent className="min-w-0">
         <ItemTitle className="line-clamp-none w-full font-semibold text-base">

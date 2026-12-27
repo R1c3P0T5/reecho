@@ -37,7 +37,13 @@ const lookOf = (needsPlate: boolean | undefined) =>
     needsPlate && plate
   )
 
-function LogoPicture({ src, className }: { src: string; className: string }) {
+type LogoPictureProps = {
+  src: string
+  className: string
+  onFail?: () => void
+}
+
+function LogoPicture({ src, className, onFail }: LogoPictureProps) {
   const [hasFailed, setHasFailed] = useState(false)
   const [needsPlate, judge] = useLogoPlate()
   if (hasFailed) return null
@@ -46,26 +52,55 @@ function LogoPicture({ src, className }: { src: string; className: string }) {
       <img
         src={src}
         alt=""
+        loading="lazy"
         decoding="async"
         onLoad={({ currentTarget }) => judge(currentTarget)}
-        onError={() => setHasFailed(true)}
+        onError={() => {
+          setHasFailed(true)
+          onFail?.()
+        }}
         className={lookOf(needsPlate)}
       />
     </span>
   )
 }
 
-/** The first letter of the name of a competition, so that names line up. */
-export function LogoTile({ name }: { name: string }) {
+type LogoTileProps = {
+  /** The name of the competition, whose first letter stands in for a logo. */
+  name: string
+  src: string | undefined
+}
+
+/** As wide with a logo as without one, so that names line up. */
+export function LogoTile({ name, src }: LogoTileProps) {
+  const [failedSrc, setFailedSrc] = useState<string>()
+  if (!src || src === failedSrc) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          logoTile,
+          "select-none bg-muted font-medium font-mono text-muted-foreground text-xl"
+        )}
+      >
+        {initialOf(name)}
+      </span>
+    )
+  }
   return (
-    <span aria-hidden="true" className={letterTile}>
-      {initialOf(name)}
-    </span>
+    <LogoPicture
+      key={src}
+      src={src}
+      onFail={() => setFailedSrc(src)}
+      // A square logo keeps off the border.
+      className={cn(logoTile, "overflow-hidden border px-0.5 py-1")}
+    />
   )
 }
 
-const letterTile =
-  "flex h-14 w-18 shrink-0 select-none items-center justify-center rounded-md bg-muted font-medium font-mono text-muted-foreground text-xl"
+/** Wider than high, as most logos are. */
+const logoTile =
+  "flex h-14 w-18 shrink-0 items-center justify-center rounded-md"
 
 /** Twice the room of the logo in the edit form, for dense screens. */
 const drawnWidth = 240
