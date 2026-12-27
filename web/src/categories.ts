@@ -20,6 +20,10 @@ import type { Challenge } from "@/api"
 export const isSameCategory = (one: string, other: string) =>
   one.toLowerCase() === other.toLowerCase()
 
+/** Equal for the spellings of a category. */
+export const categoryKey = (category: string) =>
+  categoryKind(category) ?? category.toLowerCase()
+
 /** The category as the list spells it, if the list has it. */
 export const knownCategory = (category: string, categories: string[]) =>
   categories.find((known) => isSameCategory(known, category)) ?? category
