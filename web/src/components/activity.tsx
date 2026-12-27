@@ -1,8 +1,8 @@
 import { useId, useState } from "react"
-
 import type { FullChallenge } from "@/api"
 import { ChallengeEventItem } from "@/components/challenge-event-item"
 import { FailureMessage } from "@/components/failure-message"
+import { SharedMemberCard } from "@/components/shared-member-card"
 import { Button } from "@/components/ui/button"
 import { WhenLoaded } from "@/components/when-loaded"
 import { useChallengeEvents } from "@/hooks/use-challenge-events"
@@ -30,18 +30,20 @@ export function Activity({ challenge }: { challenge: FullChallenge }) {
       <WhenLoaded loaded={loaded} onRetry={retry}>
         {({ events, more }) => (
           <>
-            <ol>
-              {(showsAll ? events : events.slice(0, shownAtFirst)).map(
-                (event) => (
-                  <ChallengeEventItem
-                    key={event.seq}
-                    ref={event.seq === firstOlder ? focus : undefined}
-                    event={event}
-                    challenge={challenge}
-                  />
-                )
-              )}
-            </ol>
+            <SharedMemberCard>
+              <ol>
+                {(showsAll ? events : events.slice(0, shownAtFirst)).map(
+                  (event) => (
+                    <ChallengeEventItem
+                      key={event.seq}
+                      ref={event.seq === firstOlder ? focus : undefined}
+                      event={event}
+                      challenge={challenge}
+                    />
+                  )
+                )}
+              </ol>
+            </SharedMemberCard>
             {failure && <FailureMessage failure={failure} />}
             {(more || (!showsAll && events.length > shownAtFirst)) && (
               <Button
