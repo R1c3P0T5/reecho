@@ -86,3 +86,34 @@ export function formatMoment(time: string, now: number, language: Language) {
     hourCycle: "h23",
   }).format(date)
 }
+
+/** Writes a start and an end, without a year or a day that is clear already. */
+export function formatPeriod(
+  startsAt: string,
+  endsAt: string,
+  now: number,
+  language: Language
+) {
+  const start = new Date(startsAt)
+  const end = new Date(endsAt)
+  const startYear = yearToOmit(startsAt, now)
+  // The year of the start, once said or left out, is not said again.
+  const endYear = Number.isNaN(startYear)
+    ? start.getFullYear()
+    : end.getFullYear()
+  const isSameDay = start.toDateString() === end.toDateString()
+  return {
+    start: formatShortDateTime(startsAt, startYear, language),
+    end: isSameDay
+      ? formatClockTime(endsAt, language)
+      : formatShortDateTime(endsAt, endYear, language),
+  }
+}
+
+/** Writes the hour and minute, in the browser's time zone. */
+const formatClockTime = (time: string, language: Language) =>
+  dateFormatter(language, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(time))

@@ -1,7 +1,11 @@
 import type { ListedCTFtimeEvent } from "@/api"
 import { phaseOf } from "@/competition-phase"
 import { CompetitionGroup } from "@/components/competition-group"
-import { CTFtimeEventCard } from "@/components/ctftime-event-card"
+import {
+  CompetitionRowList,
+  WeightColumnTitle,
+} from "@/components/competition-row"
+import { CTFtimeEventRow } from "@/components/ctftime-event-row"
 import { useNow } from "@/hooks/use-now"
 import { useText } from "@/i18n/language"
 
@@ -25,17 +29,21 @@ export function CTFtimeEventGroups({ events, teamId }: Props) {
           key={group.title}
           title={group.title}
           count={group.events.length}
+          columnTitle={
+            group.events.some(({ weight }) => weight !== null) && (
+              <WeightColumnTitle />
+            )
+          }
         >
-          {/* Not auto-fit, so that the cards of both groups are equally wide. */}
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-3">
+          <CompetitionRowList>
             {group.events.map((event) => (
-              <CTFtimeEventCard
+              <CTFtimeEventRow
                 key={event.number}
                 event={event}
                 teamId={teamId}
               />
             ))}
-          </ul>
+          </CompetitionRowList>
         </CompetitionGroup>
       )
   )

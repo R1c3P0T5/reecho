@@ -16,7 +16,7 @@ export const ctftimeEn = {
   online: "Online",
   onsite: "On site",
   onsiteAt: (location: string) => `On site: ${location}`,
-  weight: (weight: number) => `Weight ${weight}`,
+  weight: "Weight",
   teams: (count: number) => `${count} ${count === 1 ? "team" : "teams"}`,
   // Keys are server error codes.
   errors: {
