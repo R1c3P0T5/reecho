@@ -86,6 +86,9 @@ export const en = {
       "Enter the address of an event, like https://ctftime.org/event/1234.",
     invalid_links:
       "Use at most 64 characters for a name. An address starts with https:// or http://, has no spaces or user name, and at most 2000 characters.",
+    invalid_logo:
+      "The logo must be a PNG, JPEG or still GIF of at most 40 megapixels.",
+    logo_too_large: "A logo can have at most 2 MiB.",
     invalid_times: "The end must be after the start.",
     action_not_allowed: "Only a captain of the team can do this.",
     own_account: "Use the account page for your own account.",
@@ -768,6 +771,8 @@ export const en = {
       filePurged: "{actor} permanently deleted the file {file}",
       expiredFilePurged:
         "{file}, which {actor} deleted, was permanently deleted",
+      competitionLogoSet: "{actor} set the logo of {competition}",
+      competitionLogoRemoved: "{actor} removed the logo of {competition}",
       competitionPurged:
         "{competition}, which {actor} deleted, was permanently deleted",
       announcementAdded: "{actor} added an announcement to {competition}",
@@ -804,6 +809,12 @@ export const en = {
       links: "links",
       description: "description",
     },
+  },
+  logo: {
+    label: "Logo",
+    upload: "Upload",
+    replace: "Replace",
+    remove: "Remove",
   },
   members: "Members",
   myPage: "My page",

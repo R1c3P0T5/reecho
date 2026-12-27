@@ -79,6 +79,8 @@ export const zhTW: Text = {
       "請輸入賽事的網址，例如 https://ctftime.org/event/1234。",
     invalid_links:
       "名稱最多 64 個字元。網址須以 https:// 或 http:// 開頭，最多 2000 個字元，且不能包含空白或使用者名稱。",
+    invalid_logo: "logo 須為 PNG、JPEG 或靜態 GIF，最多 4000 萬像素。",
+    logo_too_large: "logo 最大 2 MiB。",
     invalid_times: "結束時間必須晚於開始時間。",
     action_not_allowed: "只有隊長可以執行這項操作。",
     own_account: "自己的帳號請到帳號頁變更。",
@@ -694,6 +696,8 @@ export const zhTW: Text = {
       competitionRenamed: "{actor} 將比賽名稱從 {from} 改為 {to}",
       competitionDeleted: "{actor} 刪除了比賽 {competition}",
       competitionRestored: "{actor} 還原了比賽 {competition}",
+      competitionLogoSet: "{actor} 設定了比賽 {competition} 的 logo",
+      competitionLogoRemoved: "{actor} 移除了比賽 {competition} 的 logo",
       competitionPurged: "{actor} 先前刪除的比賽 {competition} 已永久刪除",
       announcementAdded: "{actor} 在 {competition} 新增了公告",
       announcementsImported: "{actor} 在 {competition} 新增了 {count} 則公告",
@@ -729,6 +733,12 @@ export const zhTW: Text = {
       links: "連結",
       description: "規則與備註",
     },
+  },
+  logo: {
+    label: "Logo",
+    upload: "上傳",
+    replace: "更換",
+    remove: "移除",
   },
   members: "成員",
   profile: {

@@ -16,6 +16,8 @@ type Editing<Details, Item> = {
   base: Item
   /** What the form starts from. */
   details: Details
+  /** Changes when the form has to start anew. */
+  formNumber: number
   conflict?: Conflict<Details>
 }
 
@@ -64,7 +66,7 @@ export function useEdit<Details, Item extends Details & { version: number }>({
     const { base, entered } = draft.initial
     return base && entered
       ? continued(base, item, entered)
-      : { base: item, details: item }
+      : { base: item, details: item, formNumber: 0 }
   })
   const takeOverLate = useLateFailure()
   const forgetDraft = useStableCallback(draft.forget)
@@ -79,14 +81,25 @@ export function useEdit<Details, Item extends Details & { version: number }>({
   function continued(
     base: Item,
     current: Item,
-    entered: Details
+    entered: Details,
+    formNumber = 0
   ): Editing<Details, Item> {
     const conflict = conflictOf(fields, base, current, entered)
     return {
       base: current,
       details: { ...current, ...changesBetween(fields, base, entered) },
+      formNumber,
       conflict: conflict.otherChanges.length > 0 ? conflict : undefined,
     }
+  }
+
+  /** For a form that stays open after a save, because more has to succeed. */
+  function goOnFrom(saved: Item) {
+    setEditing(({ details, formNumber }) => ({
+      base: saved,
+      details,
+      formNumber,
+    }))
   }
 
   /** Gives the edit that the user has to look at again, if there is one. */
@@ -102,7 +115,7 @@ export function useEdit<Details, Item extends Details & { version: number }>({
         error instanceof RequestError && error.code === "version_conflict"
       if (!isConflict) throw error
       const current = await load()
-      const next = continued(base, current, entered)
+      const next = continued(base, current, entered, editing.formNumber + 1)
       if (next.conflict) return { next, error }
       // Others undid their change.
       await onSave(current.version, changes, current)
@@ -139,5 +152,5 @@ export function useEdit<Details, Item extends Details & { version: number }>({
 
   const keep = (entered: Details) => draft.keep({ base: editing.base, entered })
 
-  return { ...editing, save, keep, forget: forgetDraft }
+  return { ...editing, save, goOnFrom, keep, forget: forgetDraft }
 }

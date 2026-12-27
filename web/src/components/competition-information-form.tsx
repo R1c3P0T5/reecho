@@ -1,5 +1,11 @@
 import { Form } from "@base-ui/react/form"
-import { type ReactNode, useId, useRef, useState } from "react"
+import {
+  type ComponentProps,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react"
 
 import {
   type CompetitionFormat,
@@ -27,6 +33,7 @@ import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { LinksField } from "@/components/links-field"
+import { LogoField } from "@/components/logo-field"
 import { MarkdownField } from "@/components/markdown-field"
 import { NumberInput } from "@/components/number-input"
 import { Input } from "@/components/ui/input"
@@ -78,6 +85,8 @@ type Props = {
   savedDetails: CompetitionInformation
   /** What the form starts from. */
   details: CompetitionInformation
+  /** The logo is sent apart from the other fields. */
+  logo: ComponentProps<typeof LogoField>
   onSubmit: (details: CompetitionInformation) => Promise<void>
 }
 
@@ -85,6 +94,7 @@ export function CompetitionInformationForm({
   teamId,
   savedDetails,
   details,
+  logo,
   onSubmit,
 }: Props) {
   const text = useText()
@@ -101,6 +111,7 @@ export function CompetitionInformationForm({
     }
   )
   useUnsavedInput(() => {
+    if (logo.choice !== undefined) return true
     if (!form.current) return false
     const data = Object.fromEntries(new FormData(form.current))
     const entered = readInformation(data as Values, links, savedDetails)
@@ -155,6 +166,7 @@ export function CompetitionInformationForm({
                   className="font-mono"
                 />
               </FormField>
+              <LogoField {...logo} />
             </div>
             <div className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
               <FieldSection title={text.scheduleAndFormat}>

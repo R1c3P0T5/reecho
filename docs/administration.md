@@ -73,7 +73,8 @@ It ends every session of the account, revokes its API tokens and requires a new 
 | What | Limit |
 | --- | --- |
 | One file | 100 MiB |
-| Files of a team together, challenge pictures included | 10 GiB |
+| Files of a team together, challenge pictures and competition logos included | 10 GiB |
+| One competition logo | 2 MiB |
 | File versions of a challenge together | 500 |
 | Uploads in progress of an account and its clients | 8 |
 | Active API tokens of a member in a team | 20 |

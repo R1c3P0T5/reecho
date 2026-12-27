@@ -202,6 +202,12 @@ function describeCompetitionChange(
   if (change === "restored")
     return { sentences: ["competitionRestored"], names }
   if (change === "purged") return { sentences: ["competitionPurged"], names }
+  if (change === "logo_set") {
+    return { sentences: ["competitionLogoSet"], names }
+  }
+  if (change === "logo_removed") {
+    return { sentences: ["competitionLogoRemoved"], names }
+  }
   if (change !== "updated") return { sentences: ["unknown"], names }
   const { name, ...others } = changed
   const fields = Object.keys(others)

@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import {
   type CompetitionInformation,
   type FullCompetition,
@@ -6,9 +8,10 @@ import {
 import { competitionLabels, competitionValue } from "@/competition-fields"
 import { CompetitionConflict } from "@/components/competition-conflict"
 import { CompetitionInformationForm } from "@/components/competition-information-form"
+import type { LogoChoice } from "@/components/logo-field"
 import { competitionFields, namesOf } from "@/edits"
 import { useEdit } from "@/hooks/use-edit"
-import { enteredFields } from "@/hooks/use-late-failure"
+import { enteredFields, useLateFailure } from "@/hooks/use-late-failure"
 import { useLanguage } from "@/i18n/language"
 
 type Props = {
@@ -16,14 +19,23 @@ type Props = {
   onSave: (
     base: FullCompetition,
     changes: Partial<CompetitionInformation>
-  ) => Promise<void>
+  ) => Promise<FullCompetition>
+  onLogoChange: (file: File | null) => Promise<void>
   onDone: () => void
 }
 
 /** Starts anew each time the edit begins. */
-export function EditCompetition({ competition, onSave, onDone }: Props) {
+export function EditCompetition({
+  competition,
+  onSave,
+  onLogoChange,
+  onDone,
+}: Props) {
   const { language } = useLanguage()
-  const { base, details, conflict, save } = useEdit<
+  // Here, because the form starts anew after a conflict.
+  const [logo, setLogo] = useState<LogoChoice>()
+  const takeOverLate = useLateFailure()
+  const { base, details, formNumber, conflict, save, goOnFrom } = useEdit<
     CompetitionInformation,
     FullCompetition
   >({
@@ -44,21 +56,38 @@ export function EditCompetition({ competition, onSave, onDone }: Props) {
     item: competition,
     fields: competitionFields,
     load: () => getCompetition(competition.id),
-    onSave: (_, changes, base) => onSave(base, changes),
+    onSave: async (_, changes, base): Promise<void> => {
+      const saved = await onSave(base, changes)
+      // The form stays open if the logo then fails.
+      goOnFrom(saved)
+    },
   })
+  async function saveLogo() {
+    if (logo === undefined) return
+    try {
+      await onLogoChange(logo)
+    } catch (error) {
+      takeOverLate(competition, error)
+      throw error
+    }
+    setLogo(undefined)
+  }
+
   return (
     <>
-      {conflict && (
-        <CompetitionConflict key={base.version} conflict={conflict} />
-      )}
+      {conflict && <CompetitionConflict key={formNumber} conflict={conflict} />}
       <CompetitionInformationForm
         // The fields read their first value only.
-        key={`form ${base.version}`}
+        key={`form ${formNumber}`}
         teamId={competition.team}
         savedDetails={base}
         details={details}
+        logo={{ competition, choice: logo, onChoose: setLogo }}
         onSubmit={async (entered) => {
-          if (await save(entered)) onDone()
+          // Last: it has no version, so that a refused field or a conflict leaves it unsent.
+          if (!(await save(entered))) return
+          await saveLogo()
+          onDone()
         }}
       />
     </>
