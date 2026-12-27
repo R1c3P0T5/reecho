@@ -14,6 +14,7 @@ import (
 
 	"github.com/R1c3P0T5/reecho/internal/blob"
 	"github.com/R1c3P0T5/reecho/internal/ctfd"
+	"github.com/R1c3P0T5/reecho/internal/ctftime"
 	"github.com/R1c3P0T5/reecho/internal/outbound"
 	"github.com/R1c3P0T5/reecho/internal/serverkey"
 	"github.com/R1c3P0T5/reecho/internal/store"
@@ -32,8 +33,9 @@ type Service struct {
 	downloadCodes transferCodes[downloadTarget]
 	uploadCodes   transferCodes[uploadTarget]
 	// key is nil without a key path, and when the key is lost.
-	key  *serverkey.Key
-	ctfd *ctfd.Client
+	key     *serverkey.Key
+	ctfd    *ctfd.Client
+	ctftime ctftime.Events
 	// syncing holds the IDs of the competitions that a sync is reading from CTFd.
 	syncing sync.Map
 	// requestedSyncs has a place for each requested sync that may run.
@@ -111,6 +113,9 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 		}),
 		FileIdleTimeout: ctfdDownloadIdleTimeout,
 	}
+	s.ctftime = ctftime.Events{HTTP: outbound.NewClient(outbound.Options{
+		Timeout: ctftime.RequestTimeout, MaxResponseBytes: ctftime.MaxResponseBytes,
+	})}
 	if config.KeyPath == "" {
 		return s, nil
 	}

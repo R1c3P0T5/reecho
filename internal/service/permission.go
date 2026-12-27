@@ -36,6 +36,7 @@ const (
 	manageMembers      action = "manage members"
 	manageInvites      action = "manage invites"
 	editCompetitions   action = "edit competitions"
+	readCTFtime        action = "read CTFtime"
 	deleteCompetition  action = "delete competition"
 	restoreCompetition action = "restore competition"
 	editAnnouncements  action = "edit announcements"
@@ -105,6 +106,7 @@ var permissions = map[action]struct {
 	manageMembers:      {allowed: captains},
 	manageInvites:      {allowed: captains},
 	editCompetitions:   {allowed: members},
+	readCTFtime:        {allowed: users},
 	deleteCompetition:  {allowed: captains},
 	restoreCompetition: {allowed: captains},
 	editAnnouncements:  {allowed: members},

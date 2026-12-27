@@ -23,6 +23,8 @@ var routesOutsideTeams = map[string]bool{
 	"PUT /me/password": true,
 	"PUT /me/name":     true,
 	"POST /teams":      true,
+	// It has no team, and TestCTFtimeNeedsSession covers it.
+	"GET /ctftime-event": true,
 	// TestChangeProfile covers this one.
 	"PUT /me/profile": true,
 	// TestDeletedTeamIsClosed covers these.
