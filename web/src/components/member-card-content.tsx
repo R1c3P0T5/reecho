@@ -1,14 +1,14 @@
-import { competitionPath } from "@/competition-path"
-import { ButtonLink } from "@/components/button-link"
+import { useContext } from "react"
+
 import { MemberAvatar } from "@/components/member-avatar"
-import { MemberWork } from "@/components/member-work"
+import { MemberCompetitionSummary } from "@/components/member-competition-summary"
 import { NameLink } from "@/components/name-link"
 import { ProfileDetails } from "@/components/profile-details"
-import { PopoverTitle } from "@/components/ui/popover"
 import { UntrustedText } from "@/components/untrusted-text"
-import { useCompetition } from "@/hooks/use-competition"
+import { CompetitionContext } from "@/hooks/use-competition"
 import { useMemberNames } from "@/hooks/use-member-names"
 import { useMemberRoles } from "@/hooks/use-member-roles"
+import { useMemberTeam } from "@/hooks/use-member-team"
 import { useMembersById } from "@/hooks/use-members-by-id"
 import { useText } from "@/i18n/language"
 import { sessionUser } from "@/session-user"
@@ -20,31 +20,28 @@ type Props = {
   onLeave: () => void
 }
 
-/** Who a member is, and what they do in the competition. */
+/** Who a member is, and what they do in the competition, on a page of one. */
 export function MemberCardContent({ userId, onLeave }: Props) {
   const text = useText()
-  const { competition, board } = useCompetition()
+  const isInCompetition = useContext(CompetitionContext) !== null
+  const teamId = useMemberTeam()
   const name = useMemberNames().get(userId) ?? ""
   const role = useMemberRoles().get(userId)
   const member = useMembersById().get(userId)
-  // The viewer of a competition is a member of its team.
+  // Whoever sees the members of a team belongs to it.
   const handle =
-    sessionUser()?.teams.find((team) => team.id === competition.team)?.handle ??
-    ""
-  const solved = board.challenges.filter(
-    ({ state, solver }) => state === "solved" && solver?.id === userId
-  ).length
+    sessionUser()?.teams.find((team) => team.id === teamId)?.handle ?? ""
 
   return (
     <>
       <div className="flex items-center gap-2.5">
         <MemberAvatar userId={userId} name={name} className="size-8 text-sm" />
         <div className="min-w-0">
-          <PopoverTitle className="wrap-anywhere leading-5">
+          <p className="wrap-anywhere font-medium leading-5">
             <NameLink to={teamMemberPath(handle, name)} onClick={onLeave}>
               <UntrustedText>{name}</UntrustedText>
             </NameLink>
-          </PopoverTitle>
+          </p>
           {role && (
             <p className="supporting-text text-muted-foreground">
               {text.roles[role]}
@@ -53,19 +50,9 @@ export function MemberCardContent({ userId, onLeave }: Props) {
         </div>
       </div>
       {member && <ProfileDetails profile={member} />}
-      <MemberWork userId={userId} onLeave={onLeave} />
-      <dl className="flex justify-between gap-2">
-        <dt className="text-muted-foreground">{text.memberCard.solved}</dt>
-        <dd className="tabular-nums">{solved}</dd>
-      </dl>
-      <ButtonLink
-        to={`${competitionPath(competition)}?member=${userId}`}
-        onClick={onLeave}
-        size="sm"
-        className="self-start"
-      >
-        {text.memberCard.filterBoard}
-      </ButtonLink>
+      {isInCompetition && (
+        <MemberCompetitionSummary userId={userId} onLeave={onLeave} />
+      )}
     </>
   )
 }
