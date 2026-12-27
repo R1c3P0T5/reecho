@@ -6,7 +6,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const selectMembers = `SELECT u.id, u.name, u.links, u.specialties, u.bio, u.picture_sha256,
+const selectMembers = `SELECT u.id, u.name, u.links, u.specialties, u.bio, u.discord, u.picture_sha256,
 	m.role, inviter.id, inviter.name
 	FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users inviter ON inviter.id = m.invited_by `
 
@@ -40,7 +40,7 @@ func scanMember(row scanner, member *model.Member) error {
 	var inviterID, inviterName sql.NullString
 	var links, specialties []byte
 	if err := row.Scan(
-		&member.ID, &member.Name, &links, &specialties, &member.Bio, &member.Picture,
+		&member.ID, &member.Name, &links, &specialties, &member.Bio, &member.Discord, &member.Picture,
 		&member.Role, &inviterID, &inviterName,
 	); err != nil {
 		return err

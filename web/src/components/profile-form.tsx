@@ -3,12 +3,14 @@ import { useState } from "react"
 
 import type { Profile, User } from "@/api"
 import { BioField } from "@/components/bio-field"
+import { DiscordNameField } from "@/components/discord-name-field"
 import { FailureMessage } from "@/components/failure-message"
 import { FormActions } from "@/components/form-actions"
 import { FormFields } from "@/components/form-fields"
 import { type PictureChoice, PictureField } from "@/components/picture-field"
 import { ProfileLinksField } from "@/components/profile-links-field"
 import { SpecialtyField } from "@/components/specialty-field"
+import { readDiscordName } from "@/discord-name"
 import { useFormSubmit } from "@/hooks/use-form-submit"
 import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
@@ -27,15 +29,26 @@ export function ProfileForm({ saved, onSubmit }: Props) {
   const [links, setLinks] = useState(() =>
     original.links.map((address) => enterAddress(address))
   )
+  const [discord, setDiscord] = useState(original.discord)
   const [picture, setPicture] = useState<PictureChoice>()
   const { submit, pending, fieldErrors, formFailure } = useFormSubmit(
-    () => onSubmit({ links: readAddresses(links), specialties, bio }, picture),
-    { invalid_bio: "bio" }
+    () =>
+      onSubmit(
+        {
+          links: readAddresses(links),
+          discord: readDiscordName(discord),
+          specialties,
+          bio,
+        },
+        picture
+      ),
+    { invalid_bio: "bio", invalid_discord_name: "discord" }
   )
   useUnsavedInput(
     () =>
       picture !== undefined ||
       bio !== original.bio ||
+      readDiscordName(discord) !== original.discord ||
       // An address has no line breaks.
       readAddresses(links).join("\n") !== original.links.join("\n") ||
       specialties.length !== original.specialties.length ||
@@ -58,6 +71,7 @@ export function ProfileForm({ saved, onSubmit }: Props) {
         />
         <BioField value={bio} onChange={setBio} />
         <SpecialtyField chosen={specialties} onChange={setSpecialties} />
+        <DiscordNameField value={discord} onChange={setDiscord} />
         <ProfileLinksField links={links} onChange={setLinks} />
       </FormFields>
       {formFailure && <FailureMessage failure={formFailure} />}

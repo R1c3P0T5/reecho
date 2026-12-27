@@ -1,5 +1,6 @@
 import { useContext } from "react"
 
+import { DiscordName } from "@/components/discord-name"
 import { MemberAvatar } from "@/components/member-avatar"
 import { MemberBio } from "@/components/member-bio"
 import { MemberCompetitionSummary } from "@/components/member-competition-summary"
@@ -60,6 +61,7 @@ export function MemberCardContent({ userId, onLeave }: Props) {
           {member.specialties.length > 0 && (
             <SpecialtyPills specialties={member.specialties} />
           )}
+          {member.discord && <DiscordName name={member.discord} />}
         </>
       )}
       {isInCompetition && (
