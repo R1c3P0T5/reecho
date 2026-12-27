@@ -39,7 +39,7 @@ var (
 	ErrUnreachable = errors.New("CTFtime cannot be reached, try again later")
 )
 
-// Event holds what CTFtime wrote, unchecked. A field that is absent or of another type is zero.
+// Event holds what CTFtime wrote, unchecked but for Logo. A field that is absent or of another type is zero.
 type Event struct {
 	Number      int64
 	Title       string
@@ -53,17 +53,23 @@ type Event struct {
 	Location    string
 	Organizers  []string
 	Teams       *int64
+	// Logo is empty unless it is an address that Events.Logo reads.
+	Logo string
 }
 
 // Events reads through a client of package outbound.
 type Events struct {
 	HTTP *http.Client
+	// CheckLogo refuses a picture that is not to be kept.
+	CheckLogo func(picture []byte) error
 
 	// The list is shared, so that CTFtime is not asked for each reader.
 	reads    singleflight.Group
 	mutex    sync.Mutex
 	upcoming []Event
 	readAt   time.Time
+
+	logos logos
 }
 
 // Event reads one event now.
@@ -76,6 +82,7 @@ func (e *Events) Event(ctx context.Context, number int64) (Event, error) {
 	if !ok || event.Number != number {
 		return Event{}, ErrUnreadable
 	}
+	e.logos.remember(event)
 	return event, nil
 }
 
@@ -124,6 +131,7 @@ func (e *Events) readUpcoming(ctx context.Context) ([]Event, error) {
 	for _, one := range listed[:min(len(listed), maxListed)] {
 		if event, ok := readEvent(one); ok {
 			events = append(events, event)
+			e.logos.remember(event)
 		}
 	}
 	e.mutex.Lock()
@@ -190,6 +198,7 @@ func readEvent(body []byte) (Event, bool) {
 		Onsite:      field[bool](fields, "onsite"),
 		Location:    field[string](fields, "location"),
 		Teams:       field[*int64](fields, "participants"),
+		Logo:        logoAddress(field[string](fields, "logo")),
 	}
 	for _, organizer := range field[[]struct{ Name string }](fields, "organizers") {
 		event.Organizers = append(event.Organizers, organizer.Name)

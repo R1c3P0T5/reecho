@@ -118,7 +118,7 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 	}
 	s.ctftime = &ctftime.Events{HTTP: cmp.Or(config.CTFtimeClient, outbound.NewClient(outbound.Options{
 		Timeout: ctftime.RequestTimeout, MaxResponseBytes: ctftime.MaxResponseBytes,
-	}))}
+	})), CheckLogo: checkLogo}
 	if config.KeyPath == "" {
 		return s, nil
 	}
