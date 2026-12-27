@@ -5,13 +5,21 @@ type MemberHistory struct {
 	Competitions []MemberCompetition `json:"competitions"`
 }
 
-// MemberCompetition is what a member did in a competition. Both lists are empty after claims alone.
+// MemberCompetition is what a member did in a competition.
 type MemberCompetition struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	// The latest first.
 	Solved   []MemberSolve   `json:"solved" doc:"The challenges that the member solved"`
 	Writeups []MemberWriteup `json:"writeups" doc:"Those of which the member is the writer"`
+	// The one of the latest claim first.
+	WorkedOn []MemberWork `json:"worked_on" doc:"Those that the member or a client claimed and the member did not solve"`
+}
+
+type MemberWork struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Category string `json:"category"`
 }
 
 type MemberSolve struct {

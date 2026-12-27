@@ -6,16 +6,21 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-// ClaimedCompetitions returns the competitions of the team with a claim of the user or of a client of theirs.
-func (t *Tx) ClaimedCompetitions(teamID, userID string) (map[string]bool, error) {
-	ids, err := list(t, scanString, `SELECT DISTINCT h.competition_id
+// ClaimedChallenges returns the challenges of the team with a claim of the user or of a client of theirs, the one of the
+// latest claim first, and the competition of each.
+func (t *Tx) ClaimedChallenges(teamID, userID string) ([]model.MemberWork, map[string]string, error) {
+	competitions := map[string]string{}
+	challenges, err := list(t, func(row scanner, h *model.MemberWork) error {
+		var competitionID string
+		err := row.Scan(&h.ID, &competitionID, &h.Name, &h.Category)
+		competitions[h.ID] = competitionID
+		return err
+	}, `SELECT h.id, h.competition_id, h.name, h.category
 		FROM claims cl JOIN challenges h ON h.id = cl.challenge_id JOIN competitions c ON c.id = h.competition_id
-		WHERE cl.user_id = ? AND c.team_id = ? AND c.deleted_at IS NULL`, userID, teamID)
-	claimed := make(map[string]bool, len(ids))
-	for _, id := range ids {
-		claimed[id] = true
-	}
-	return claimed, err
+		WHERE cl.user_id = ? AND c.team_id = ? AND c.deleted_at IS NULL
+		GROUP BY h.id
+		ORDER BY max(cl.started_at) DESC, h.id`, userID, teamID)
+	return challenges, competitions, err
 }
 
 // SolvedChallenges returns the solved challenges of the team, the latest first, and the competition of each.

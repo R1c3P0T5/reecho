@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// listedHistory returns a line for each competition: its ID, what the member solved and the writeups of the member.
+// listedHistory returns a line for each competition: its ID, what the member solved, the writeups and the other work of the member.
 func listedHistory(t *testing.T, s *Service, actor, member Actor, teamID string) []string {
 	t.Helper()
 	history, err := s.MemberHistory(t.Context(), actor, teamID, member.user.ID)
@@ -21,6 +21,9 @@ func listedHistory(t *testing.T, s *Service, actor, member Actor, teamID string)
 		}
 		for _, writeup := range c.Writeups {
 			line += " " + string(writeup.State) + ":" + writeup.ChallengeID
+		}
+		for _, work := range c.WorkedOn {
+			line += " worked:" + work.ID
 		}
 		lines = append(lines, line)
 	}
@@ -41,8 +44,11 @@ func TestMemberHistoryHoldsWhatTheMemberDidInTheTeam(t *testing.T) {
 	}
 	other := createChallenge(t, s, captain, otherTeamID)
 	claimWork(t, s, solver, other.ID, "Leak")
+	unsolved := addChallenge(t, s, captain, challenge.CompetitionID, "Unsolved")
+	claimWork(t, s, solver, unsolved.ID, "Leak")
 
 	claimWork(t, s, captain, challenge.ID, "Leak libc")
+	claimWork(t, s, solver, challenge.ID, "Leak libc")
 	acceptFlag(t, s, captain, saveFlag(t, s, solver, challenge.ID, "EOF{first}"))
 
 	check := func(member Actor, want ...string) {
@@ -53,15 +59,16 @@ func TestMemberHistoryHoldsWhatTheMemberDidInTheTeam(t *testing.T) {
 		}
 	}
 	id := challenge.CompetitionID
-	check(solver, id+" solved:"+challenge.ID+" not_written:"+challenge.ID)
-	check(captain, id)
+	// The captain worked on what another solved.
+	check(solver, id+" solved:"+challenge.ID+" not_written:"+challenge.ID+" worked:"+unsolved.ID)
+	check(captain, id+" worked:"+challenge.ID)
 
 	saveWriteup(t, s, captain, challenge.ID, 0, "Solved")
 	if _, err := s.NameWriteupAuthor(t.Context(), captain, challenge.ID, captain.user.ID); err != nil {
 		t.Fatal(err)
 	}
-	check(solver, id+" solved:"+challenge.ID)
-	check(captain, id+" in_progress:"+challenge.ID)
+	check(solver, id+" solved:"+challenge.ID+" worked:"+unsolved.ID)
+	check(captain, id+" in_progress:"+challenge.ID+" worked:"+challenge.ID)
 
 	outsider := addUser(t, s, "outsider")
 	if _, err := s.MemberHistory(t.Context(), captain, teamID, outsider.user.ID); !errors.Is(err, ErrNotFound) {
