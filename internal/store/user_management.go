@@ -9,7 +9,7 @@ import (
 // UserSummaries leaves the teams to TeamsOfUsers.
 func (t *Tx) UserSummaries() ([]model.UserSummary, error) {
 	// A signup logs in without an event of its own.
-	return list(t, scanUserSummary, `SELECT u.id, u.name, u.is_admin, u.disabled, i.id, i.name, c.at,
+	return list(t, scanUserSummary, `SELECT u.id, u.name, u.is_admin, u.disabled, u.picture_sha256, i.id, i.name, c.at,
 			(SELECT max(l.at) FROM system_events l WHERE l.subject_id = u.id
 				AND (l.type = 'logged_in' OR l.type = 'account_created' AND l.invited_by IS NOT NULL))
 		FROM users u
@@ -21,7 +21,7 @@ func (t *Tx) UserSummaries() ([]model.UserSummary, error) {
 func scanUserSummary(row scanner, u *model.UserSummary) error {
 	var inviterID, inviterName *string
 	var createdAt, lastLoginAt *int64
-	err := row.Scan(&u.ID, &u.Name, &u.IsAdmin, &u.Disabled, &inviterID, &inviterName, &createdAt, &lastLoginAt)
+	err := row.Scan(&u.ID, &u.Name, &u.IsAdmin, &u.Disabled, &u.Picture, &inviterID, &inviterName, &createdAt, &lastLoginAt)
 	u.InvitedBy = identity(inviterID, inviterName)
 	u.CreatedAt, u.LastLoginAt = utc(createdAt), utc(lastLoginAt)
 	u.Teams, u.OnlyCaptainOf = []string{}, []string{}

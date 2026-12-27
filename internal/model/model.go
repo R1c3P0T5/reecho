@@ -30,13 +30,16 @@ type Profile struct {
 	// Website is an http or https URL, or empty.
 	Website     string      `json:"website"`
 	Specialties []Specialty `json:"specialties" nullable:"false"`
+	// Bio is one line of plain text, or empty.
+	Bio string `json:"bio"`
 }
 
 // Account is a user as they see themselves.
 type Account struct {
 	User
 	Profile
-	Teams []Membership `json:"teams"`
+	Picture *string      `json:"picture" doc:"sha256 of the profile picture, which names it in its route, or null"`
+	Teams   []Membership `json:"teams"`
 }
 
 type Membership struct {
@@ -74,6 +77,7 @@ type Member struct {
 	Name      string        `json:"name"`
 	Role      Role          `json:"role"`
 	InvitedBy *UserIdentity `json:"invited_by" doc:"Null for the creator of the team"`
+	Picture   *string       `json:"picture" doc:"sha256 of the profile picture, which names it in its route, or null"`
 	Profile
 }
 

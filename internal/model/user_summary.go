@@ -4,10 +4,11 @@ import "time"
 
 // UserSummary is what a system administrator sees of an account.
 type UserSummary struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	IsAdmin  bool   `json:"is_admin"`
-	Disabled bool   `json:"disabled"`
+	ID       string  `json:"id"`
+	Name     string  `json:"name"`
+	IsAdmin  bool    `json:"is_admin"`
+	Disabled bool    `json:"disabled"`
+	Picture  *string `json:"picture" doc:"sha256 of the profile picture, or null"`
 	// Teams and OnlyCaptainOf hold names only.
 	Teams         []string      `json:"teams" nullable:"false"`
 	OnlyCaptainOf []string      `json:"only_captain_of" nullable:"false"`

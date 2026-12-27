@@ -46,12 +46,14 @@ type Content struct {
 	Files []ContentFile
 }
 
-// ContentFile is one version of an attachment of a challenge, or the logo of a competition.
+// ContentFile is one version of an attachment of a challenge, the logo of a competition or the picture of a user.
 type ContentFile struct {
 	ChallengeID, Challenge, Name string
 	Version                      int64
 	// CompetitionID and Competition are set for a logo alone.
 	CompetitionID, Competition string
+	// UserID and User are set for a profile picture alone.
+	UserID, User string
 }
 
 // Inspect checks a database that nothing writes and tells what else it needs. It changes no file.
@@ -91,15 +93,7 @@ func (t *Tx) inspect() (contents Contents, err error) {
 	if has, err := t.hasTable("attachment_versions"); err != nil {
 		return contents, err
 	} else if has {
-		hasPictures, err := t.hasTable("challenge_pictures")
-		if err != nil {
-			return contents, err
-		}
-		hasLogos, err := t.hasColumn("competitions", "logo_sha256")
-		if err != nil {
-			return contents, err
-		}
-		if contents.Content, err = t.contentWithFiles(hasPictures, hasLogos); err != nil {
+		if contents.Content, err = t.contentWithFiles(); err != nil {
 			return contents, err
 		}
 	}
@@ -120,25 +114,40 @@ func (t *Tx) inspect() (contents Contents, err error) {
 }
 
 // contentWithFiles lists a picture of a challenge text as a file named "picture".
-func (t *Tx) contentWithFiles(hasPictures, hasLogos bool) ([]Content, error) {
+func (t *Tx) contentWithFiles() ([]Content, error) {
+	hasPictures, err := t.hasTable("challenge_pictures")
+	if err != nil {
+		return nil, err
+	}
+	hasLogos, err := t.hasColumn("competitions", "logo_sha256")
+	if err != nil {
+		return nil, err
+	}
+	hasUserPictures, err := t.hasColumn("users", "picture_sha256")
+	if err != nil {
+		return nil, err
+	}
 	type row struct {
 		sha256 string
 		file   ContentFile
 	}
-	query := `SELECT v.sha256, c.id, c.name, a.name, v.version, '', '' FROM attachment_versions v
+	query := `SELECT v.sha256, c.id, c.name, a.name, v.version, '', '', '', '' FROM attachment_versions v
 		JOIN attachments a ON a.id = v.attachment_id
 		JOIN challenges c ON c.id = a.challenge_id`
 	if hasPictures {
-		query += ` UNION ALL SELECT p.sha256, c.id, c.name, 'picture', 1, '', '' FROM challenge_pictures p
+		query += ` UNION ALL SELECT p.sha256, c.id, c.name, 'picture', 1, '', '', '', '' FROM challenge_pictures p
 			JOIN challenges c ON c.id = p.challenge_id WHERE p.sha256 IS NOT NULL`
 	}
 	if hasLogos {
-		query += ` UNION ALL SELECT logo_sha256, '', '', '', 0, id, name FROM competitions WHERE logo_sha256 IS NOT NULL`
+		query += ` UNION ALL SELECT logo_sha256, '', '', '', 0, id, name, '', '' FROM competitions WHERE logo_sha256 IS NOT NULL`
+	}
+	if hasUserPictures {
+		query += ` UNION ALL SELECT picture_sha256, '', '', '', 0, '', '', id, name FROM users WHERE picture_sha256 IS NOT NULL`
 	}
 	rows, err := list(t, func(s scanner, r *row) error {
 		return s.Scan(&r.sha256, &r.file.ChallengeID, &r.file.Challenge, &r.file.Name, &r.file.Version,
-			&r.file.CompetitionID, &r.file.Competition)
-	}, query+" ORDER BY 1, 2, 4, 5, 6")
+			&r.file.CompetitionID, &r.file.Competition, &r.file.UserID, &r.file.User)
+	}, query+" ORDER BY 1, 2, 4, 5, 6, 8")
 	if err != nil {
 		return nil, err
 	}
