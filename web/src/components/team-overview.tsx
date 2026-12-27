@@ -1,6 +1,6 @@
 import { PlusIcon } from "lucide-react"
 import { useEffect } from "react"
-import { useLocation } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 
 import { getCompetitions, isGone, type Membership, type TeamClaim } from "@/api"
 import { competitionProgressEvents } from "@/competition-events"
@@ -29,11 +29,14 @@ export function TeamOverview({ team }: { team: Membership }) {
 
   // The competition that the user has just created.
   const created: string | undefined = useLocation().state?.created
+  const navigate = useNavigate()
   useEffect(() => {
     if (created && loaded.state === "loaded") {
       document.getElementById(created)?.focus()
+      // The history entry keeps its state, so a reload or Back would focus again.
+      navigate(".", { replace: true, state: null })
     }
-  }, [created, loaded.state])
+  }, [created, loaded.state, navigate])
 
   // The user has just left the team, which the next answer about the user tells.
   if (loaded.state === "failed" && isGone(loaded.failure)) return null
