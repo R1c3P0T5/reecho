@@ -2,6 +2,7 @@ import type { Member, Membership, User } from "@/api"
 import { MemberCompetitions } from "@/components/member-competitions"
 import { MemberHeading } from "@/components/member-heading"
 import { MemberNow } from "@/components/member-now"
+import { MemberSolveTotals } from "@/components/member-solve-totals"
 import { MemberWriteups } from "@/components/member-writeups"
 import { OwnMemberHeading } from "@/components/own-member-heading"
 import { hasProfile, ProfileDetails } from "@/components/profile-details"
@@ -31,7 +32,10 @@ export function MemberProfile({ team, member, onOwnSaved }: Props) {
           <MemberNow teamId={team.id} userId={member.id} />
           <WhenLoaded loaded={loaded} onRetry={retry}>
             {({ competitions }) => (
-              <MemberCompetitions competitions={competitions} />
+              <div className="flex flex-col gap-8">
+                <MemberSolveTotals competitions={competitions} />
+                <MemberCompetitions competitions={competitions} />
+              </div>
             )}
           </WhenLoaded>
         </div>
