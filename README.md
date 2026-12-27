@@ -118,7 +118,7 @@ Log in with it in a browser and change it.
 1. Create a team with **New team** in the sidebar.
 2. On its **Members** page, create an invite and send the link.
    An invite works once unless you allow more uses.
-3. On its overview, create a competition with **New competition**, then [connect it to CTFd](docs/ctfd.md#connecting) or add challenges by hand.
+3. On its overview, create a competition with **New competition**, [from a CTFtime event or by hand](docs/using-reecho.md#adding-a-competition), then [connect it to CTFd](docs/ctfd.md#connecting) or add challenges by hand.
 
 ## Connecting an agent
 

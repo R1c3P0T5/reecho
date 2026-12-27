@@ -53,12 +53,18 @@ type Props = {
 /** A new key makes a field start again from the details. */
 type FieldKeys = { name?: string; starts_at?: string; ends_at?: string }
 
-/** What every competition has. */
-export function CompetitionBasicFields({ teamId, details }: Props) {
+/** What every competition has, as a new one starts. */
+export function CompetitionBasicFields({
+  teamId,
+  offered,
+}: {
+  teamId: string
+  offered?: Pick<CompetitionDetails, "name" | "starts_at" | "ends_at">
+}) {
   return (
     <>
-      <CompetitionNameFields teamId={teamId} details={details} />
-      <CompetitionTimeFields details={details} />
+      <CompetitionNameFields teamId={teamId} offeredName={offered?.name} />
+      <CompetitionTimeFields details={offered} />
     </>
   )
 }
@@ -68,9 +74,10 @@ export function CompetitionNameFields({
   teamId,
   details,
   keys,
-}: Props & { keys?: FieldKeys }) {
+  offeredName,
+}: Props & { keys?: FieldKeys; offeredName?: string }) {
   const text = useText()
-  const [name, setName] = useState("")
+  const [name, setName] = useState(offeredName ?? "")
   const [enteredHandle, setEnteredHandle] = useState(details?.handle)
   const handle = enteredHandle ?? suggestHandle(name)
   const describeUrl = details ? text.changedCompetitionUrl : text.competitionUrl
@@ -83,7 +90,7 @@ export function CompetitionNameFields({
         key={keys?.name}
         label={text.competitionName}
         missing={text.competitionNameMissing}
-        defaultValue={details?.name}
+        defaultValue={details?.name ?? offeredName}
         onChange={setName}
       />
       <HandleField
@@ -102,7 +109,10 @@ export function CompetitionNameFields({
 export function CompetitionTimeFields({
   details,
   keys,
-}: Pick<Props, "details"> & { keys?: FieldKeys }) {
+}: {
+  details?: Partial<Pick<CompetitionDetails, "starts_at" | "ends_at">>
+  keys?: FieldKeys
+}) {
   const text = useText()
 
   function validateEnd(ends: string, { starts }: Partial<BasicValues>) {

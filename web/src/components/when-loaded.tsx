@@ -11,6 +11,8 @@ type Props<Value> = {
   loaded: Loaded<Value>
   onRetry: () => void
   className?: string
+  /** Sizes the loading line like what takes its place. */
+  loadingClassName?: string
   children: (value: Value) => ReactNode
 }
 
@@ -18,6 +20,7 @@ export function WhenLoaded<Value>({
   loaded,
   onRetry,
   className,
+  loadingClassName,
   children,
 }: Props<Value>) {
   const text = useText()
@@ -38,7 +41,10 @@ export function WhenLoaded<Value>({
       {loaded.state === "loading" && (
         <p
           role="status"
-          className="fade-in-0 flex animate-in items-center gap-2 fill-mode-both py-2 text-muted-foreground delay-300"
+          className={cn(
+            "fade-in-0 flex animate-in items-center gap-2 fill-mode-both py-2 text-muted-foreground delay-300",
+            loadingClassName
+          )}
         >
           <Spinner aria-hidden="true" />
           {text.loading}

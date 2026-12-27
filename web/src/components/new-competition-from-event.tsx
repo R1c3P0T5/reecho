@@ -1,0 +1,46 @@
+import {
+  type CompetitionDetails,
+  getCTFtimeEvent,
+  type ListedCTFtimeEvent,
+} from "@/api"
+import { CTFtimeEventFacts } from "@/components/ctftime-event-facts"
+import { NewCompetitionForm } from "@/components/new-competition-form"
+import { PageForm } from "@/components/page-form"
+import { WhenLoaded } from "@/components/when-loaded"
+import { useLoaded } from "@/hooks/use-loaded"
+
+type Props = {
+  number: string
+  /** The event as the list shows it, where the list has it. */
+  listed?: ListedCTFtimeEvent
+  teamId: string
+  onSubmit: (details: CompetitionDetails) => Promise<void>
+  onCancel: () => void
+}
+
+/** Reads the event, then shows the form with its values. */
+export function NewCompetitionFromEvent({
+  number,
+  listed,
+  teamId,
+  onSubmit,
+  onCancel,
+}: Props) {
+  const { loaded, retry } = useLoaded(getCTFtimeEvent, number)
+  return (
+    <WhenLoaded loaded={loaded} onRetry={retry}>
+      {(event) => (
+        <div className="flex flex-col gap-4">
+          {listed && <CTFtimeEventFacts event={listed} />}
+          <PageForm onCancel={onCancel}>
+            <NewCompetitionForm
+              teamId={teamId}
+              offered={event}
+              onSubmit={onSubmit}
+            />
+          </PageForm>
+        </div>
+      )}
+    </WhenLoaded>
+  )
+}

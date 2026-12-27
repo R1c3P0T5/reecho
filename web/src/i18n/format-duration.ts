@@ -12,6 +12,10 @@ const formatUnit = (value: number, unit: Unit, language: Language) =>
     unitDisplay: "short",
   }).format(value)
 
+/** Gives how long something lasts in hours, as the length of a competition is said. */
+export const formatHours = (ms: number, language: Language) =>
+  formatUnit(Math.round(ms / (60 * minuteMs)), "hour", language)
+
 /** Gives the largest unit only. */
 export function formatAge(ms: number, language: Language) {
   const minutes = Math.floor(ms / minuteMs)
