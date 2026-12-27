@@ -122,6 +122,8 @@ var refusals = []struct {
 	{ErrInvalidFlagFormat, Invalid, "invalid_flag_format"},
 	{ErrInvalidTeamSize, Invalid, "invalid_team_size"},
 	{ErrInvalidLinks, Invalid, "invalid_links"},
+	{ErrInvalidLogo, Invalid, "invalid_logo"},
+	{ErrLogoTooLarge, TooLarge, "logo_too_large"},
 	{ErrWrongPassword, Forbidden, "wrong_password"},
 	{ErrInvalidPassword, Invalid, "invalid_password"},
 	{ErrPasswordReused, Invalid, "password_reused"},

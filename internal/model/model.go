@@ -103,6 +103,7 @@ type CompetitionSummary struct {
 	Solved   int               `json:"solved"`
 	Total    int               `json:"total"`
 	Version  int64             `json:"version"`
+	Logo     *string           `json:"logo" doc:"sha256 of the logo, which names it in its route, or null"`
 }
 
 // ListedCompetition is a competition in the list of those of a team.

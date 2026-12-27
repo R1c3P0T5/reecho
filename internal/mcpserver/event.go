@@ -197,6 +197,12 @@ func describe(e model.Event) (summary, text string) {
 		if e.Data["changed"] != nil {
 			return "changed the " + changedFields(e) + " of the competition", ""
 		}
+		switch e.Data["change"] {
+		case "logo_set":
+			return "set the logo of the competition", ""
+		case "logo_removed":
+			return "removed the logo of the competition", ""
+		}
 		return fmt.Sprintf("%v the competition", e.Data["change"]), name
 	case model.EventPlatformConnectionChanged:
 		return fmt.Sprintf("%v the CTFd connection of the competition", e.Data["change"]), ""

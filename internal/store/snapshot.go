@@ -46,9 +46,12 @@ type Content struct {
 	Files []ContentFile
 }
 
+// ContentFile is one version of an attachment of a challenge, or the logo of a competition.
 type ContentFile struct {
 	ChallengeID, Challenge, Name string
 	Version                      int64
+	// CompetitionID and Competition are set for a logo alone.
+	CompetitionID, Competition string
 }
 
 // Inspect checks a database that nothing writes and tells what else it needs. It changes no file.
@@ -92,7 +95,11 @@ func (t *Tx) inspect() (contents Contents, err error) {
 		if err != nil {
 			return contents, err
 		}
-		if contents.Content, err = t.contentWithFiles(hasPictures); err != nil {
+		hasLogos, err := t.hasColumn("competitions", "logo_sha256")
+		if err != nil {
+			return contents, err
+		}
+		if contents.Content, err = t.contentWithFiles(hasPictures, hasLogos); err != nil {
 			return contents, err
 		}
 	}
@@ -113,21 +120,25 @@ func (t *Tx) inspect() (contents Contents, err error) {
 }
 
 // contentWithFiles lists a picture of a challenge text as a file named "picture".
-func (t *Tx) contentWithFiles(hasPictures bool) ([]Content, error) {
+func (t *Tx) contentWithFiles(hasPictures, hasLogos bool) ([]Content, error) {
 	type row struct {
 		sha256 string
 		file   ContentFile
 	}
-	query := `SELECT v.sha256, c.id, c.name, a.name, v.version FROM attachment_versions v
+	query := `SELECT v.sha256, c.id, c.name, a.name, v.version, '', '' FROM attachment_versions v
 		JOIN attachments a ON a.id = v.attachment_id
 		JOIN challenges c ON c.id = a.challenge_id`
 	if hasPictures {
-		query += ` UNION ALL SELECT p.sha256, c.id, c.name, 'picture', 1 FROM challenge_pictures p
+		query += ` UNION ALL SELECT p.sha256, c.id, c.name, 'picture', 1, '', '' FROM challenge_pictures p
 			JOIN challenges c ON c.id = p.challenge_id WHERE p.sha256 IS NOT NULL`
 	}
+	if hasLogos {
+		query += ` UNION ALL SELECT logo_sha256, '', '', '', 0, id, name FROM competitions WHERE logo_sha256 IS NOT NULL`
+	}
 	rows, err := list(t, func(s scanner, r *row) error {
-		return s.Scan(&r.sha256, &r.file.ChallengeID, &r.file.Challenge, &r.file.Name, &r.file.Version)
-	}, query+" ORDER BY 1, 2, 4, 5")
+		return s.Scan(&r.sha256, &r.file.ChallengeID, &r.file.Challenge, &r.file.Name, &r.file.Version,
+			&r.file.CompetitionID, &r.file.Competition)
+	}, query+" ORDER BY 1, 2, 4, 5, 6")
 	if err != nil {
 		return nil, err
 	}
@@ -158,6 +169,11 @@ func (t *Tx) checkSchemaVersion() error {
 		return newerSchema(version, len(names))
 	}
 	return nil
+}
+
+func (t *Tx) hasColumn(table, name string) (has bool, err error) {
+	err = t.row("SELECT EXISTS (SELECT 1 FROM pragma_table_info(?) WHERE name = ?)", table, name).Scan(&has)
+	return has, err
 }
 
 func (t *Tx) hasTable(name string) (has bool, err error) {

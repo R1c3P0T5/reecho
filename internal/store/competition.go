@@ -8,7 +8,7 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const competitionSummaryColumns = `c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at, c.format, c.version,
+const competitionSummaryColumns = `c.id, c.team_id, c.handle, c.name, c.starts_at, c.ends_at, c.format, c.version, c.logo_sha256,
 	(SELECT count(*) FROM challenges WHERE competition_id = c.id AND state = 'solved'),
 	(SELECT count(*) FROM challenges WHERE competition_id = c.id)`
 
@@ -114,7 +114,7 @@ func (t *Tx) CompetitionProgress(teamID string) (map[string]model.CompetitionPro
 
 func scanCompetitionSummary(row scanner, c *model.CompetitionSummary, more ...any) error {
 	var startsAt, endsAt sql.NullInt64
-	columns := []any{&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Format, &c.Version, &c.Solved, &c.Total}
+	columns := []any{&c.ID, &c.TeamID, &c.Handle, &c.Name, &startsAt, &endsAt, &c.Format, &c.Version, &c.Logo, &c.Solved, &c.Total}
 	err := row.Scan(append(columns, more...)...)
 	c.StartsAt, c.EndsAt = timeOrNil(startsAt), timeOrNil(endsAt)
 	return err
