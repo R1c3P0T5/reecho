@@ -236,6 +236,85 @@
   color-scheme: dark;
 }
 
+/* A page with a document to print prints it alone, in the light scheme. */
+@media print {
+  :root:has([data-print-document]) {
+    color-scheme: light;
+    --background: white;
+  }
+
+  body:has([data-print-document]) {
+    :not(
+      :has([data-print-document]),
+      [data-print-document],
+      [data-print-document] *
+    ) {
+      display: none;
+    }
+
+    /* Nothing around it narrows, clips or moves it. */
+    :has([data-print-document]) {
+      display: block;
+      width: auto;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+
+  [data-print-document] {
+    page: document;
+    /* Fills of code and pills, also without "background graphics". */
+    print-color-adjust: exact;
+
+    /* No heading stays at the foot of a page without what it heads. */
+    [data-depth],
+    [data-depth] + *,
+    [data-depth] + blockquote + p {
+      break-after: avoid;
+    }
+
+    /* Firefox has no break-after: avoid. The unbreakable box of a heading
+       reaches below it instead, over the room that what follows needs. */
+    [data-depth] {
+      break-inside: avoid;
+
+      &::after {
+        content: "";
+        display: block;
+        height: 7rem;
+        margin-bottom: -7rem;
+      }
+    }
+
+    /* A challenge is followed by its facts. */
+    [data-depth="3"]::after {
+      height: 10rem;
+      margin-bottom: -10rem;
+    }
+
+    /* A category is followed by a challenge. */
+    [data-depth="2"]::after {
+      height: 14rem;
+      margin-bottom: -14rem;
+    }
+  }
+}
+
+@page document {
+  /* Below is room for the footer that Firefox draws itself. */
+  margin: 16mm 15mm 20mm;
+
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font:
+      8pt "Geist Variable",
+      sans-serif;
+    color: #666;
+  }
+}
+
 /*
  * The fill of what floats above the page, solid unless the browser can blur what is behind it.
  * Not under `not (prefers-reduced-transparency: reduce)`, which is false where the query is unknown.
