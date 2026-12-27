@@ -42,5 +42,6 @@ export function useNewerTeamEvents(
 
   const covers = (seq: number) => last.current >= seq
   useTeamEvents(teamId, activityEvents, useRetry(loadNewer), covers)
-  return newer
+  // The page can refresh the activity, which then has some of them.
+  return newer.filter(({ seq }) => seq > cursor)
 }
