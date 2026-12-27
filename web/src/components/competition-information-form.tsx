@@ -1,18 +1,11 @@
 import { Form } from "@base-ui/react/form"
-import {
-  type ComponentProps,
-  type ReactNode,
-  useId,
-  useRef,
-  useState,
-} from "react"
+import { type ReactNode, useId, useRef, useState } from "react"
 
 import {
   type CompetitionFormat,
   type CompetitionInformation,
   maxDescriptionBytes,
 } from "@/api"
-import { AddressInput } from "@/components/address-input"
 import {
   type BasicValues,
   basicFieldOfCode,
@@ -20,13 +13,20 @@ import {
   CompetitionTimeFields,
   readBasics,
 } from "@/components/competition-basic-fields"
+import {
+  CTFtimeLinkField,
+  detailFieldOfCode,
+  FormatField,
+  WebsiteField,
+  WeightField,
+} from "@/components/competition-detail-fields"
 import { FailureMessage } from "@/components/failure-message"
 import { FormActions } from "@/components/form-actions"
 import { FormField } from "@/components/form-field"
 import { FormFields } from "@/components/form-fields"
 import { LinksField } from "@/components/links-field"
 import { MarkdownField } from "@/components/markdown-field"
-import { RadioField } from "@/components/radio-field"
+import { NumberInput } from "@/components/number-input"
 import { Input } from "@/components/ui/input"
 import { competitionFields, hasChanges } from "@/edits"
 import { type EnteredLink, enterLink, readLinks } from "@/entered-links"
@@ -35,9 +35,7 @@ import { useUnsavedInput } from "@/hooks/use-unsaved-input"
 import { useText } from "@/i18n/language"
 import { normalizeEntered } from "@/local-date-time"
 
-const formats = ["", "jeopardy", "attack_defense", "other"] as const
 const maxTeamSize = 10_000
-const maxWeight = 100
 
 type Values = BasicValues & {
   format: CompetitionFormat
@@ -92,12 +90,9 @@ export function CompetitionInformationForm({
     (values) => onSubmit(readInformation(values, links, details)),
     {
       ...basicFieldOfCode,
+      ...detailFieldOfCode,
       invalid_team_size: "size",
-      invalid_weight: "weight",
       invalid_flag_format: "flags",
-      invalid_website: "website",
-      invalid_ctftime_url: "ctftime",
-      invalid_description: "description",
     }
   )
   useUnsavedInput(() => {
@@ -113,14 +108,6 @@ export function CompetitionInformationForm({
       !size ||
       (/^\d+$/.test(size) && Number(size) >= 1 && Number(size) <= maxTeamSize)
     return valid ? null : text.errors.invalid_team_size
-  }
-
-  function validateWeight(entered: unknown) {
-    const weight = normalizeEntered(String(entered))
-    const valid =
-      !weight ||
-      (/^\d+(\.\d{1,2})?$/.test(weight) && Number(weight) <= maxWeight)
-    return valid ? null : text.errors.invalid_weight
   }
 
   return (
@@ -152,15 +139,7 @@ export function CompetitionInformationForm({
           <div className="flex min-w-0 flex-col gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
             <FieldSection title={text.scheduleAndFormat}>
               <CompetitionTimeFields details={details} />
-              <RadioField<CompetitionFormat>
-                name="format"
-                label={text.format}
-                options={formats.map((value) => ({
-                  value,
-                  label: value ? text.formats[value] : text.unspecifiedFormat,
-                }))}
-                defaultValue={details.format}
-              />
+              <FormatField defaultValue={details.format} />
               <div className="grid grid-cols-2 items-start gap-4">
                 <FormField
                   name="size"
@@ -172,28 +151,12 @@ export function CompetitionInformationForm({
                     inputMode="numeric"
                   />
                 </FormField>
-                <FormField
-                  name="weight"
-                  label={text.weight}
-                  validate={validateWeight}
-                >
-                  <NumberInput
-                    defaultValue={details.weight ?? ""}
-                    inputMode="decimal"
-                  />
-                </FormField>
+                <WeightField defaultValue={details.weight} />
               </div>
             </FieldSection>
             <FieldSection title={text.links}>
-              <FormField name="website" label={text.website}>
-                <AddressInput defaultValue={details.website} />
-              </FormField>
-              <FormField name="ctftime" label="CTFtime">
-                <AddressInput
-                  defaultValue={details.ctftime_url}
-                  placeholder="https://ctftime.org/event/1234"
-                />
-              </FormField>
+              <WebsiteField defaultValue={details.website} />
+              <CTFtimeLinkField defaultValue={details.ctftime_url} />
               <LinksField links={links} onChange={setLinks} />
             </FieldSection>
           </div>
@@ -234,7 +197,3 @@ function FieldSection({ title, children }: FieldSectionProps) {
     </section>
   )
 }
-
-const NumberInput = (props: ComponentProps<typeof Input>) => (
-  <Input autoComplete="off" className="tabular-nums" {...props} />
-)
