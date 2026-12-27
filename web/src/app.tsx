@@ -20,6 +20,7 @@ import { LoadingPage } from "@/components/loading-page"
 import { Login } from "@/components/login"
 import { MainPages } from "@/components/main-pages"
 import { MemberRoute } from "@/components/member-route"
+import { NewCompetitionPage } from "@/components/new-competition-page"
 import { NotificationsPage } from "@/components/notifications-page"
 import { PageNotFound } from "@/components/page-not-found"
 import { PreferencesPage } from "@/components/preferences-page"
@@ -49,6 +50,7 @@ import {
 import { PageAnswersContext, useAnswersFor } from "@/hooks/use-page-answers"
 import { type SessionControl, useSession } from "@/hooks/use-session"
 import {
+  newCompetitionPath,
   teamActivityPath,
   teamMembersPath,
   teamPath,
@@ -124,6 +126,14 @@ function Pages({ user, control }: { user: User; control: SessionControl }) {
                     element={
                       <TeamRoute teams={user.teams} pathOf={teamPath}>
                         {(team) => <TeamOverview team={team} />}
+                      </TeamRoute>
+                    }
+                  />
+                  <Route
+                    path="teams/:handle/new-competition"
+                    element={
+                      <TeamRoute teams={user.teams} pathOf={newCompetitionPath}>
+                        {(team) => <NewCompetitionPage team={team} />}
                       </TeamRoute>
                     }
                   />
