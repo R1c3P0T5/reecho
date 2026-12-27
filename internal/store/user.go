@@ -35,23 +35,34 @@ func (t *Tx) SetUserName(userID, name string) error {
 }
 
 func (t *Tx) Profile(userID string) (profile model.Profile, err error) {
-	var specialties []byte
-	err = t.row("SELECT website, specialties, bio FROM users WHERE id = ?", userID).
-		Scan(&profile.Website, &specialties, &profile.Bio)
+	var links, specialties []byte
+	err = t.row("SELECT links, specialties, bio FROM users WHERE id = ?", userID).
+		Scan(&links, &specialties, &profile.Bio)
 	if err != nil {
 		return model.Profile{}, err
 	}
-	err = json.Unmarshal(specialties, &profile.Specialties)
+	err = decodeProfile(&profile, links, specialties)
 	return profile, err
 }
 
+func decodeProfile(profile *model.Profile, links, specialties []byte) error {
+	if err := json.Unmarshal(links, &profile.Links); err != nil {
+		return err
+	}
+	return json.Unmarshal(specialties, &profile.Specialties)
+}
+
 func (t *Tx) SetProfile(userID string, profile model.Profile) error {
+	links, err := json.Marshal(profile.Links)
+	if err != nil {
+		return err
+	}
 	specialties, err := json.Marshal(profile.Specialties)
 	if err != nil {
 		return err
 	}
-	return t.exec("UPDATE users SET website = ?, specialties = ?, bio = ? WHERE id = ?",
-		profile.Website, string(specialties), profile.Bio, userID)
+	return t.exec("UPDATE users SET links = ?, specialties = ?, bio = ? WHERE id = ?",
+		string(links), string(specialties), profile.Bio, userID)
 }
 
 func (t *Tx) User(userID string) (user model.User, err error) {

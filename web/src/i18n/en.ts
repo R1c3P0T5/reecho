@@ -86,6 +86,8 @@ export const en = {
       "Enter the address of an event, like https://ctftime.org/event/1234.",
     invalid_links:
       "Use at most 64 characters for a name. An address starts with https:// or http://, has no spaces or user name, and at most 2000 characters.",
+    invalid_profile_links:
+      "At most 4 links, each a different address that starts with https:// or http://, without spaces or a user name.",
     invalid_bio:
       "A bio can have at most 160 characters and no control characters.",
     invalid_picture:
@@ -837,7 +839,10 @@ export const en = {
   profile: {
     title: "Profile",
     edit: "Edit profile",
-    website: "Website",
+    links: "Links",
+    link: (number: number) => `Link ${number}`,
+    linkLimit: (max: number) => `At most ${max} links.`,
+    sameLink: (number: number) => `Same address as link ${number}.`,
     picture: "Picture",
     upload: "Upload",
     replacePicture: "Replace",

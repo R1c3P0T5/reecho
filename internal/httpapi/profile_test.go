@@ -15,7 +15,7 @@ func TestChangeProfile(t *testing.T) {
 	s := newTeamServer(t)
 	team := s.ids.Replace("/teams/{team}")
 	type profile struct {
-		Website     string
+		Links       []string
 		Specialties []string
 	}
 	profiles := func() map[string]profile {
@@ -33,23 +33,26 @@ func TestChangeProfile(t *testing.T) {
 		return byName
 	}
 
-	nothing := `{"website":"","specialties":[],"bio":""}`
+	nothing := `{"links":[],"specialties":[],"bio":""}`
 	if status, _ := s.call(t, nil, "PUT /me/profile", nothing); status != http.StatusUnauthorized {
 		t.Errorf("without a session got %d", status)
 	}
-	s.must(t, s.member, "PUT /me/profile", `{"website":"","specialties":["crypto","web"],"bio":""}`, nil)
+	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":["crypto","web"],"bio":""}`, nil)
 	var account profile
 	s.must(t, s.member, "PUT /me/profile",
-		`{"website":" https://example.com/notes ","specialties":["web","crypto"],"bio":""}`, &account)
+		`{"links":[" https://example.com/notes ","https://example.org"],"specialties":["web","crypto"],"bio":""}`, &account)
 	// The same keys in another order are no change.
 	s.must(t, s.member, "PUT /me/profile",
-		`{"website":"https://example.com/notes","specialties":["crypto","web"],"bio":""}`, nil)
+		`{"links":["https://example.com/notes","https://example.org"],"specialties":["crypto","web"],"bio":""}`, nil)
 	for body, code := range map[string]string{
-		`{"website":"javascript:alert(1)","specialties":[],"bio":""}`:                            "invalid_website",
-		`{"website":"example.com","specialties":[],"bio":""}`:                                    "invalid_website",
-		`{"website":"","specialties":["koh"],"bio":""}`:                                          "invalid_specialties",
-		`{"website":"","specialties":["web","web"],"bio":""}`:                                    "invalid_specialties",
-		`{"website":"","specialties":["web","pwn","rev","crypto","forensics","osint"],"bio":""}`: "invalid_specialties",
+		`{"links":["javascript:alert(1)"],"specialties":[],"bio":""}`:                                                                          "invalid_profile_links",
+		`{"links":["example.com"],"specialties":[],"bio":""}`:                                                                                  "invalid_profile_links",
+		`{"links":[""],"specialties":[],"bio":""}`:                                                                                             "invalid_profile_links",
+		`{"links":["https://example.com/a","https://EXAMPLE.com/a/"],"specialties":[],"bio":""}`:                                               "invalid_profile_links",
+		`{"links":["http://a.example","http://b.example","http://c.example","http://d.example","http://e.example"],"specialties":[],"bio":""}`: "invalid_profile_links",
+		`{"links":[],"specialties":["koh"],"bio":""}`:                                                                                          "invalid_specialties",
+		`{"links":[],"specialties":["web","web"],"bio":""}`:                                                                                    "invalid_specialties",
+		`{"links":[],"specialties":["web","pwn","rev","crypto","forensics","osint"],"bio":""}`:                                                 "invalid_specialties",
 	} {
 		status, answer := s.call(t, s.member, "PUT /me/profile", body)
 		if status != http.StatusUnprocessableEntity || !strings.Contains(answer, `"code":"`+code+`"`) {
@@ -57,8 +60,10 @@ func TestChangeProfile(t *testing.T) {
 		}
 	}
 
-	want := profile{"https://example.com/notes", []string{"web", "crypto"}}
-	equal := func(a, b profile) bool { return a.Website == b.Website && slices.Equal(a.Specialties, b.Specialties) }
+	want := profile{[]string{"https://example.com/notes", "https://example.org"}, []string{"web", "crypto"}}
+	equal := func(a, b profile) bool {
+		return slices.Equal(a.Links, b.Links) && slices.Equal(a.Specialties, b.Specialties)
+	}
 	if !equal(account, want) {
 		t.Errorf("the account holds %v", account)
 	}
@@ -67,9 +72,9 @@ func TestChangeProfile(t *testing.T) {
 		t.Errorf("the team lists %v", got)
 	}
 
-	s.must(t, s.member, "PUT /me/profile", `{"website":"","specialties":["web","crypto"],"bio":""}`, nil)
-	if website := profiles()["member"].Website; website != "" {
-		t.Errorf("the removed website is %q", website)
+	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":["web","crypto"],"bio":""}`, nil)
+	if links := profiles()["member"].Links; len(links) != 0 {
+		t.Errorf("the removed links are %q", links)
 	}
 
 	var log struct {
@@ -87,8 +92,8 @@ func TestChangeProfile(t *testing.T) {
 	}
 	// Newest first. A field that stayed the same is left out.
 	wantChanges := []string{
-		`{"website":{"from":"https://example.com/notes","to":""}}`,
-		`{"website":{"from":"","to":"https://example.com/notes"}}`,
+		`{"links":{"from":["https://example.com/notes","https://example.org"],"to":[]}}`,
+		`{"links":{"from":[],"to":["https://example.com/notes","https://example.org"]}}`,
 		`{"specialties":{"from":[],"to":["web","crypto"]}}`,
 	}
 	if !slices.Equal(changes, wantChanges) {
@@ -100,7 +105,7 @@ func TestBio(t *testing.T) {
 	t.Parallel()
 	s := newTeamServer(t)
 	change := func(bio string) (status int, answer string) {
-		return s.call(t, s.member, "PUT /me/profile", `{"website":"","specialties":[],"bio":"`+bio+`"}`)
+		return s.call(t, s.member, "PUT /me/profile", `{"links":[],"specialties":[],"bio":"`+bio+`"}`)
 	}
 	want := func(bio, stored string) {
 		var account struct{ Bio string }
@@ -154,9 +159,9 @@ func TestProfileChangeReachesTheTeamsOfTheUserAlone(t *testing.T) {
 		}
 	}
 
-	s.must(t, s.member, "PUT /me/profile", `{"website":"","specialties":[],"bio":"Pwn"}`, nil)
+	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":[],"bio":"Pwn"}`, nil)
 	// Saving the same profile again changes nothing.
-	s.must(t, s.member, "PUT /me/profile", `{"website":"","specialties":[],"bio":"Pwn"}`, nil)
+	s.must(t, s.member, "PUT /me/profile", `{"links":[],"specialties":[],"bio":"Pwn"}`, nil)
 	want(1)
 	s.must(t, s.member, "PUT /me/picture", uploadForm("face.png", testPicture(t), ""), nil)
 	s.must(t, s.member, "DELETE /me/picture", "", nil)

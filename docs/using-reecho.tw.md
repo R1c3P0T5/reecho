@@ -43,7 +43,7 @@
 
 ## 個人資料
 
-在自己的成員頁面，或**設定**的**帳號**中，以**編輯個人資料**變更頭像、自我介紹、網站與擅長領域。
+在自己的成員頁面，或**設定**的**帳號**中，以**編輯個人資料**變更頭像、自我介紹、擅長領域與連結。
 名稱在**帳號**中變更。
 名稱就是登入名稱，這些設定在每個團隊中都相同。
 
@@ -51,12 +51,14 @@
 瀏覽器送出前會裁成正方形並縮到 256 px。
 隊友與系統管理員看得到它；API token 看得到所屬團隊成員的頭像。
 自我介紹是一行最多 160 字的文字，顯示在成員頁面與成員卡片。
+個人資料最多有 4 個連結，皆為 `http` 或 `https` 網址，例如 GitHub、CTFtime 或部落格。
+連結依輸入的內容顯示在成員頁面；Reecho 不會開啟這些網址，也不驗證是否為你所有。
 儲存的變更不需重新載入，即出現在隊友已開啟的頁面上。
 
-API 以 `PUT /api/v1/me/profile` 一併接受自我介紹、網站與擅長領域，以 `PUT /api/v1/me/picture` 的 `file` 欄位接受頭像，最大 2 MiB，每邊最多 1024 px。
+API 以 `PUT /api/v1/me/profile` 一併接受自我介紹、連結與擅長領域，以 `PUT /api/v1/me/picture` 的 `file` 欄位接受頭像，最大 2 MiB，每邊最多 1024 px。
 `DELETE /api/v1/me/picture` 移除頭像。
 API token 不能呼叫這些端點。
-網站是 `http` 或 `https` 網址，擅長領域最多五項，可選 web、pwn、rev、crypto、forensics、osint、misc、blockchain、hardware、mobile、ai 與 programming。
+`links` 是最多 4 個不重複的 `http` 或 `https` 網址，擅長領域最多五項，可選 web、pwn、rev、crypto、forensics、osint、misc、blockchain、hardware、mobile、ai 與 programming。
 
 ## 發現圖
 

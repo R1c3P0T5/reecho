@@ -2,12 +2,11 @@ package store
 
 import (
 	"database/sql"
-	"encoding/json"
 
 	"github.com/R1c3P0T5/reecho/internal/model"
 )
 
-const selectMembers = `SELECT u.id, u.name, u.website, u.specialties, u.bio, u.picture_sha256,
+const selectMembers = `SELECT u.id, u.name, u.links, u.specialties, u.bio, u.picture_sha256,
 	m.role, inviter.id, inviter.name
 	FROM memberships m JOIN users u ON u.id = m.user_id LEFT JOIN users inviter ON inviter.id = m.invited_by `
 
@@ -39,9 +38,9 @@ func (t *Tx) Team(teamID string) (team model.Team, err error) {
 
 func scanMember(row scanner, member *model.Member) error {
 	var inviterID, inviterName sql.NullString
-	var specialties []byte
+	var links, specialties []byte
 	if err := row.Scan(
-		&member.ID, &member.Name, &member.Website, &specialties, &member.Bio, &member.Picture,
+		&member.ID, &member.Name, &links, &specialties, &member.Bio, &member.Picture,
 		&member.Role, &inviterID, &inviterName,
 	); err != nil {
 		return err
@@ -49,7 +48,7 @@ func scanMember(row scanner, member *model.Member) error {
 	if inviterID.Valid {
 		member.InvitedBy = &model.UserIdentity{ID: inviterID.String, Name: inviterName.String}
 	}
-	return json.Unmarshal(specialties, &member.Specialties)
+	return decodeProfile(&member.Profile, links, specialties)
 }
 
 func (t *Tx) ClaimMinutes(teamID string) (minutes int64, err error) {
