@@ -19,7 +19,7 @@ export function CardPeople({ challenge }: { challenge: Challenge }) {
         <ul aria-label={text.workingNow} className="flex flex-col gap-1">
           {claims.slice(0, maxShown).map((claim) => (
             <li key={claim.id}>
-              <ClaimActor claim={claim} />
+              <ClaimActor claim={claim} isInLink />
             </li>
           ))}
         </ul>
