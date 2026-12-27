@@ -61,6 +61,17 @@ export function formatShortDateTime(
 
 const dayMs = 86_400_000
 
+/** Within half a year, a month and day say which year is meant. */
+const nearMs = 183 * dayMs
+
+/** The year that formatShortDateTime() can leave out of a time, none for one far away. */
+export function yearToOmit(time: string, now: number) {
+  const date = new Date(time)
+  return Math.abs(date.getTime() - now) < nearMs
+    ? date.getFullYear()
+    : Number.NaN
+}
+
 /** Writes a short time: with the weekday within the last six days, with the date before. */
 export function formatMoment(time: string, now: number, language: Language) {
   const date = new Date(time)
