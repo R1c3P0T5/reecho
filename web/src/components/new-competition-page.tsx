@@ -33,8 +33,9 @@ export function NewCompetitionPage({ team }: { team: Membership }) {
   const isManual = params.has("manual")
   const isForm = event !== null || isManual
   const events = useLoaded(getCTFtimeEvents, team.id)
-  // The filter and the place of the focus outlast the step of the form.
+  // The filters and the place of the focus outlast the step of the form.
   const [filter, setFilter] = useState("")
+  const [weightedOnly, setWeightedOnly] = useState(false)
   const [focusId, setFocusId] = useState<string>()
   const left = event !== null ? ctftimeEventLinkId(Number(event)) : byHandLinkId
   if (isForm && focusId !== left) setFocusId(left)
@@ -86,6 +87,8 @@ export function NewCompetitionPage({ team }: { team: Membership }) {
           onRetry={events.retry}
           filter={filter}
           onFilterChange={setFilter}
+          weightedOnly={weightedOnly}
+          onWeightedOnlyChange={setWeightedOnly}
           focusId={focusId}
         />
       )}

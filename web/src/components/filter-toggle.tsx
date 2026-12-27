@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button"
 
 type Props = {
   label: string
-  /** How many items match. */
-  count: number
+  /** How many items match, once known. */
+  count?: number
   active: boolean
   onChange: (active: boolean) => void
 }
