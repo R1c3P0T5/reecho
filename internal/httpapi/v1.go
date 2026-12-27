@@ -149,7 +149,7 @@ func registerV1(stopping context.Context, router chi.Router, s *service.Service,
 	handlers.registerInvites(api, limitAttempts)
 	handlers.registerAPITokens(api)
 	handlers.registerCompetitions(api)
-	handlers.registerCTFtime(api, huma.Middlewares{limitAttemptsPerClient(api)})
+	handlers.registerCTFtime(api, func() huma.Middlewares { return huma.Middlewares{limitAttemptsPerClient(api)} })
 	handlers.registerCTFd(api)
 	handlers.registerChallenges(api)
 	handlers.registerChallengePictures(api)

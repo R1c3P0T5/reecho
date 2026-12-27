@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/netip"
 	"sync"
 	"sync/atomic"
@@ -35,7 +36,7 @@ type Service struct {
 	// key is nil without a key path, and when the key is lost.
 	key     *serverkey.Key
 	ctfd    *ctfd.Client
-	ctftime ctftime.Events
+	ctftime *ctftime.Events
 	// syncing holds the IDs of the competitions that a sync is reading from CTFd.
 	syncing sync.Map
 	// requestedSyncs has a place for each requested sync that may run.
@@ -67,6 +68,8 @@ type Config struct {
 	AttachmentDir string
 	// KeyPath is the file of the key that seals stored credentials. Without it, the service stores none.
 	KeyPath string
+	// CTFtimeClient replaces the client of CTFtime in tests.
+	CTFtimeClient *http.Client
 	// CTFdNetworks hold CTFd instances at addresses that would be refused.
 	CTFdNetworks []netip.Prefix
 	// PasswordHash is the cost of new password hashes, by default the one of RFC 9106.
@@ -113,9 +116,9 @@ func Open(ctx context.Context, config Config) (*Service, error) {
 		}),
 		FileIdleTimeout: ctfdDownloadIdleTimeout,
 	}
-	s.ctftime = ctftime.Events{HTTP: outbound.NewClient(outbound.Options{
+	s.ctftime = &ctftime.Events{HTTP: cmp.Or(config.CTFtimeClient, outbound.NewClient(outbound.Options{
 		Timeout: ctftime.RequestTimeout, MaxResponseBytes: ctftime.MaxResponseBytes,
-	})}
+	}))}
 	if config.KeyPath == "" {
 		return s, nil
 	}

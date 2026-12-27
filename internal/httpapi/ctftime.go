@@ -17,14 +17,30 @@ type ctftimeEventOutput struct {
 	Body model.CTFtimeEvent
 }
 
-func (v v1) registerCTFtime(api huma.API, limit huma.Middlewares) {
+type ctftimeEventsOutput struct {
+	Body []model.ListedCTFtimeEvent `nullable:"false"`
+}
+
+// registerCTFtime takes a limit for each route, so that neither uses up the attempts of the other.
+func (v v1) registerCTFtime(api huma.API, limit func() huma.Middlewares) {
+	huma.Register(api, huma.Operation{
+		OperationID: "list-ctftime-events",
+		Method:      http.MethodGet,
+		Path:        "/teams/{team}/ctftime-events",
+		Summary:     "List the CTFtime events that are running or start soon",
+		Description: "Each event names the competition of the team that links to it. " +
+			"The server keeps the list of CTFtime for ten minutes.",
+		Middlewares: limit(),
+		Errors: append(
+			[]int{http.StatusTooManyRequests, http.StatusServiceUnavailable}, teamErrors...),
+	}, v.ctftimeEvents)
 	huma.Register(api, huma.Operation{
 		OperationID: "get-ctftime-event",
 		Method:      http.MethodGet,
 		Path:        "/ctftime-event",
 		Summary:     "Read what a competition can take over from a CTFtime event",
 		Description: "The server asks CTFtime once and stores nothing.",
-		Middlewares: limit,
+		Middlewares: limit(),
 		Errors: []int{
 			http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound, http.StatusUnprocessableEntity,
 			http.StatusTooManyRequests, http.StatusServiceUnavailable,
@@ -38,4 +54,12 @@ func (v v1) ctftimeEvent(ctx context.Context, input *ctftimeEventInput) (*ctftim
 		return nil, err
 	}
 	return &ctftimeEventOutput{Body: event}, nil
+}
+
+func (v v1) ctftimeEvents(ctx context.Context, input *teamInput) (*ctftimeEventsOutput, error) {
+	events, err := v.service.CTFtimeEvents(ctx, actorFrom(ctx), input.TeamID)
+	if err != nil {
+		return nil, err
+	}
+	return &ctftimeEventsOutput{Body: events}, nil
 }

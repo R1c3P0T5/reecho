@@ -3,7 +3,9 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -13,6 +15,13 @@ import (
 	"github.com/R1c3P0T5/reecho/internal/ctftime"
 	"github.com/R1c3P0T5/reecho/internal/log"
 	"github.com/R1c3P0T5/reecho/internal/model"
+	"github.com/R1c3P0T5/reecho/internal/store"
+)
+
+const (
+	maxListedOrganizers = 5
+	// A list shows what CTFtime wrote at more length than the name of a competition can have.
+	maxListedCharacters = 200
 )
 
 var ErrInvalidCTFtimeEvent = errors.New("give the address of a CTFtime event page, or its number")
@@ -31,13 +40,81 @@ func (s *Service) CTFtimeEvent(ctx context.Context, actor Actor, entered string)
 		event, err = s.ctftime.Event(ctx, number)
 		return err
 	})
-	if errors.Is(err, ctftime.ErrUnreachable) || errors.Is(err, ctftime.ErrUnreadable) {
-		log.Warn("ctftime", "read of event %d failed, %v", number, err)
-	}
+	logCTFtimeFailure(fmt.Sprintf("event %d", number), err)
 	if err != nil {
 		return model.CTFtimeEvent{}, err
 	}
 	return offeredByCTFtime(number, event), nil
+}
+
+// CTFtimeEvents lists the events that are running or start soon, and the competitions of the team that link to one.
+// It stores nothing.
+func (s *Service) CTFtimeEvents(
+	ctx context.Context, actor Actor, teamID string,
+) ([]model.ListedCTFtimeEvent, error) {
+	mayAdd := func(tx *store.Tx) error { return authorizeInTeam(tx, actor, editCompetitions, teamID) }
+	if err := s.store.Read(ctx, mayAdd); err != nil {
+		return nil, err
+	}
+	var events []ctftime.Event
+	err := s.whileRunning(ctx, func(ctx context.Context) (err error) {
+		events, err = s.ctftime.Upcoming(ctx)
+		return err
+	})
+	logCTFtimeFailure("the event list", err)
+	if err != nil {
+		return nil, err
+	}
+	var linked map[string]model.LinkedCompetition
+	err = s.store.Read(ctx, func(tx *store.Tx) error {
+		if err := mayAdd(tx); err != nil {
+			return err
+		}
+		linked, err = tx.CompetitionsByCTFtimeURL(teamID)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return listedByCTFtime(events, linked, time.Now()), nil
+}
+
+func logCTFtimeFailure(read string, err error) {
+	if errors.Is(err, ctftime.ErrUnreachable) || errors.Is(err, ctftime.ErrUnreadable) {
+		log.Warn("ctftime", "read of %s failed, %v", read, err)
+	}
+}
+
+// listedByCTFtime leaves out the events that are over, or lack a name or a time.
+func listedByCTFtime(
+	events []ctftime.Event, linked map[string]model.LinkedCompetition, now time.Time,
+) []model.ListedCTFtimeEvent {
+	listed := []model.ListedCTFtimeEvent{}
+	for _, event := range events {
+		name, start, end := listedText(event.Title), offeredTime(event.Start), offeredTime(event.Finish)
+		if name == "" || start == nil || end == nil || !end.After(*start) || !end.After(now) {
+			continue
+		}
+		one := model.ListedCTFtimeEvent{
+			Number: event.Number, Name: name, StartsAt: *start, EndsAt: *end,
+			Format: offeredFormat(event.Format), Weight: offeredWeight(event.Weight),
+			Onsite: event.Onsite, Location: listedText(event.Location), Organizers: []string{},
+		}
+		for _, organizer := range event.Organizers[:min(len(event.Organizers), maxListedOrganizers)] {
+			if organizer = listedText(organizer); organizer != "" {
+				one.Organizers = append(one.Organizers, organizer)
+			}
+		}
+		if event.Teams != nil && *event.Teams >= 0 {
+			one.Teams = event.Teams
+		}
+		if competition, ok := linked[ctftimeEventAddress(strconv.FormatInt(event.Number, 10))]; ok {
+			one.Competition = &competition
+		}
+		listed = append(listed, one)
+	}
+	slices.SortStableFunc(listed, func(a, b model.ListedCTFtimeEvent) int { return a.StartsAt.Compare(b.StartsAt) })
+	return listed
 }
 
 // ctftimeEventNumber takes a number, or the address of a page of the event with or without its scheme.
@@ -63,6 +140,7 @@ func offeredByCTFtime(number int64, event ctftime.Event) model.CTFtimeEvent {
 		StartsAt:    offeredTime(event.Start),
 		EndsAt:      offeredTime(event.Finish),
 		Format:      offeredFormat(event.Format),
+		Weight:      offeredWeight(event.Weight),
 		CTFtimeURL:  ctftimeEventAddress(strconv.FormatInt(number, 10)),
 		Description: offeredDescription(event.Description),
 	}
@@ -70,18 +148,32 @@ func offeredByCTFtime(number int64, event ctftime.Event) model.CTFtimeEvent {
 		offered.EndsAt = nil
 	}
 	offered.Website, _ = trimWebAddress(event.Website, ErrInvalidWebsite)
-	// CTFtime gives 0 to an event without a weight.
-	if event.Weight != nil && *event.Weight > 0 {
-		rounded := math.Round(*event.Weight*100) / 100
-		offered.Weight, _ = normalizeWeight(&rounded)
+	return offered
+}
+
+// offeredWeight is nil for 0, which CTFtime gives to an event without a weight.
+func offeredWeight(weight *float64) *float64 {
+	if weight == nil || *weight <= 0 {
+		return nil
 	}
+	rounded := math.Round(*weight*100) / 100
+	offered, _ := normalizeWeight(&rounded)
 	return offered
 }
 
 func offeredName(title string) string {
-	words := strings.FieldsFunc(title, func(r rune) bool { return unicode.IsSpace(r) || isControl(r) })
-	name := []rune(strings.Join(words, " "))
-	short, err := trimTitle(string(name[:min(len(name), maxTitleCharacters)]))
+	return shortLine(title, maxTitleCharacters)
+}
+
+func listedText(text string) string {
+	return shortLine(text, maxListedCharacters)
+}
+
+// shortLine makes one line of at most that many characters, or nothing where no character is visible.
+func shortLine(text string, maxCharacters int) string {
+	words := strings.FieldsFunc(text, func(r rune) bool { return unicode.IsSpace(r) || isControl(r) })
+	line := []rune(strings.Join(words, " "))
+	short, err := trimName(string(line[:min(len(line), maxCharacters)]), maxCharacters, ErrInvalidTitle)
 	if err != nil {
 		return ""
 	}

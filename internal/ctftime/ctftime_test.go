@@ -25,7 +25,8 @@ func (a answer) RoundTrip(*http.Request) (*http.Response, error) {
 
 func read(t *testing.T, transport http.RoundTripper) (ctftime.Event, error) {
 	t.Helper()
-	return ctftime.Events{HTTP: &http.Client{Transport: transport}}.Event(t.Context(), 7)
+	events := &ctftime.Events{HTTP: &http.Client{Transport: transport}}
+	return events.Event(t.Context(), 7)
 }
 
 func TestFailuresAreToldApart(t *testing.T) {
@@ -52,5 +53,31 @@ func TestOneUnusableFieldLeavesTheOthers(t *testing.T) {
 	event, err := read(t, answer{http.StatusOK, `{"id":7,"title":"Made-up CTF","weight":"heavy","url":null}`})
 	if err != nil || event.Title != "Made-up CTF" || event.Weight != nil || event.Website != "" {
 		t.Errorf("got %+v and %v, want the title alone", event, err)
+	}
+}
+
+type counted struct {
+	answer
+	requests *int
+}
+
+func (c counted) RoundTrip(request *http.Request) (*http.Response, error) {
+	*c.requests++
+	return c.answer.RoundTrip(request)
+}
+
+func TestListSkipsBadEventsAndIsKept(t *testing.T) {
+	t.Parallel()
+	requests := 0
+	body := `["?",{"title":"No number"},{"id":7,"title":"Made-up CTF"}]`
+	events := &ctftime.Events{HTTP: &http.Client{Transport: counted{answer{http.StatusOK, body}, &requests}}}
+	for range 2 {
+		listed, err := events.Upcoming(t.Context())
+		if err != nil || len(listed) != 1 || listed[0].Number != 7 {
+			t.Fatalf("got %+v and %v, want event 7 alone", listed, err)
+		}
+	}
+	if requests != 1 {
+		t.Errorf("CTFtime was asked %d times, want once", requests)
 	}
 }

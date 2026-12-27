@@ -118,6 +118,7 @@ var teamRoutes = []struct {
 	{route: "GET /teams/{team}/events"},
 	{route: "GET /teams/{team}/events?challenge={otherChallenge}"},
 	{route: "GET /teams/{team}/competitions"},
+	{route: "GET /teams/{team}/ctftime-events", noClients: true},
 	{route: "POST /teams/{team}/competitions", body: `{"handle":"next-ctf","name":"CTF"}`, noClients: true},
 	{route: "PATCH /competitions/{competition}", body: `{"version":1,"handle":"renamed","name":"Renamed","starts_at":null,"ends_at":null}`, noClients: true},
 	{route: "GET /competitions/{competition}"},
