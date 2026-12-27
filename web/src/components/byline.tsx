@@ -10,21 +10,15 @@ import { useText } from "@/i18n/language"
 type Props = {
   actor: EventActor
   at: string
-  /** Lets the name open the card of the member, who for a client is its owner. */
-  hasMemberCard?: boolean
+  /** A name in a link does not open the card of the member. */
+  isInLink?: boolean
   /** What else there is to know, in spans and buttons. */
   children?: ReactNode
   className?: string
 }
 
 /** Who wrote something, and when. */
-export function Byline({
-  actor,
-  at,
-  hasMemberCard,
-  children,
-  className,
-}: Props) {
+export function Byline({ actor, at, isInLink, children, className }: Props) {
   const text = useText()
   const author = <EventActorLabel actor={actor} />
   return (
@@ -34,15 +28,16 @@ export function Byline({
         className
       )}
     >
-      {hasMemberCard && actor.user ? (
+      {isInLink ? (
+        author
+      ) : (
+        // For a client, the card of its owner.
         <MemberCard
-          userId={actor.user.id}
+          userId={actor.user?.id}
           className="-my-0.5 min-w-0 py-0.5 hover:text-foreground data-popup-open:text-foreground"
         >
           {author}
         </MemberCard>
-      ) : (
-        author
       )}
       <TimeSince time={at} phrase={text.ago} />
       {children}

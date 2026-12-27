@@ -11,7 +11,8 @@ import { useMemberNames } from "@/hooks/use-member-names"
 import { visibleText } from "@/visible-text"
 
 type Props = {
-  userId: string
+  /** Unset for an actor that is no member, which leaves the name as it is. */
+  userId?: string
   /** The name that opens the card. */
   children: ReactNode
   className?: string
@@ -19,9 +20,9 @@ type Props = {
 
 /** Opens the card of a member from their name. Who has left the team has none. */
 export function MemberCard({ userId, children, className }: Props) {
-  const name = useMemberNames().get(userId)
+  const name = useMemberNames().get(userId ?? "")
   const [open, setOpen] = useState(false)
-  if (name === undefined) return children
+  if (!userId || name === undefined) return children
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

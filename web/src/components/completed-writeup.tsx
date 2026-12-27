@@ -35,7 +35,6 @@ export function CompletedWriteup({ challenge, completion, onReopen }: Props) {
           <Byline
             actor={{ user: completion.user, client: null }}
             at={completion.at}
-            hasMemberCard
           />
         </div>
         <ChallengeFieldset>
