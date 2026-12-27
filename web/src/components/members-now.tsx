@@ -1,5 +1,6 @@
 import { getTeam, type Membership, type TeamClaim } from "@/api"
 import { FullPageLink } from "@/components/full-page-link"
+import { MemberDirectory } from "@/components/member-directory"
 import { MembersAtWork } from "@/components/members-at-work"
 import { TitledSection } from "@/components/titled-section"
 import { WhenLoaded } from "@/components/when-loaded"
@@ -30,14 +31,16 @@ export function MembersNow({ team, claims, onRetryClaims }: Props) {
       }
     >
       <WhenLoaded loaded={loaded} onRetry={retry}>
-        {({ members }) => (
+        {(loadedTeam) => (
           <WhenLoaded loaded={claims} onRetry={onRetryClaims}>
             {(all) => (
-              <MembersAtWork
-                handle={team.handle}
-                members={members}
-                claims={all}
-              />
+              <MemberDirectory team={loadedTeam}>
+                <MembersAtWork
+                  handle={team.handle}
+                  members={loadedTeam.members}
+                  claims={all}
+                />
+              </MemberDirectory>
             )}
           </WhenLoaded>
         )}

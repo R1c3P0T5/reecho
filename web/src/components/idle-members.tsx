@@ -1,6 +1,7 @@
 import { Fragment } from "react"
 
 import type { Team } from "@/api"
+import { MemberLinkCard } from "@/components/member-link-card"
 import { NameLink } from "@/components/name-link"
 import { UntrustedText } from "@/components/untrusted-text"
 import { useLanguage, useText } from "@/i18n/language"
@@ -27,12 +28,14 @@ export function IdleMembers({ handle, members }: Props) {
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts keep their order
           <Fragment key={index}>
             {member ? (
-              <NameLink
-                className="text-foreground"
-                to={teamMemberPath(handle, member.name)}
-              >
-                <UntrustedText>{member.name}</UntrustedText>
-              </NameLink>
+              <MemberLinkCard userId={member.id}>
+                <NameLink
+                  className="text-foreground"
+                  to={teamMemberPath(handle, member.name)}
+                >
+                  <UntrustedText>{member.name}</UntrustedText>
+                </NameLink>
+              </MemberLinkCard>
             ) : (
               part.value
             )}
