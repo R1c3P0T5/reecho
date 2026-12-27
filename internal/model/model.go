@@ -106,6 +106,7 @@ type CompetitionSummary struct {
 	StartsAt *time.Time        `json:"starts_at"`
 	EndsAt   *time.Time        `json:"ends_at"`
 	Format   CompetitionFormat `json:"format" doc:"jeopardy, attack_defense, other, or empty while unknown"`
+	Weight   *float64          `json:"weight" doc:"The rating weight on CTFtime, with at most two decimals"`
 	Solved   int               `json:"solved"`
 	Total    int               `json:"total"`
 	Version  int64             `json:"version"`
@@ -146,7 +147,6 @@ type Competition struct {
 	CompetitionSummary
 	Website     string            `json:"website"`
 	CTFtimeURL  string            `json:"ctftime_url" doc:"https://ctftime.org/event/<number>/ or empty"`
-	Weight      *float64          `json:"weight" doc:"The rating weight on CTFtime, with at most two decimals"`
 	FlagFormat  string            `json:"flag_format" doc:"Text for people, not a pattern"`
 	TeamSize    *int64            `json:"team_size" doc:"The most members of a team, or null without a limit"`
 	Links       []CompetitionLink `json:"links"`
