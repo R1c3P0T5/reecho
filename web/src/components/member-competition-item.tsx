@@ -12,7 +12,7 @@ type Props = { competition: MemberCompetition; openAtFirst: boolean }
 export function MemberCompetitionItem({ competition, openAtFirst }: Props) {
   const text = useText()
   const [isOpen, setIsOpen] = useState(openAtFirst)
-  const { name, solved } = competition
+  const { name, solved, worked_on } = competition
   const header = (
     <>
       <h3 className="wrap-anywhere min-w-0 font-medium">
@@ -23,7 +23,7 @@ export function MemberCompetitionItem({ competition, openAtFirst }: Props) {
       </span>
     </>
   )
-  if (solved.length === 0) {
+  if (solved.length === 0 && worked_on.length === 0) {
     return (
       <li className="flex min-h-10 items-center gap-3 py-2 pl-5.5">{header}</li>
     )
@@ -40,9 +40,17 @@ export function MemberCompetitionItem({ competition, openAtFirst }: Props) {
             <ChevronRightIcon className="-mr-1.5 size-4 shrink-0 group-open:rotate-90" />
             {header}
           </span>
-          <CategoryCounts solves={solved} />
+          {solved.length > 0 && <CategoryCounts solves={solved} />}
         </summary>
-        <MemberChallenges challenges={solved} />
+        {solved.length > 0 && <MemberChallenges challenges={solved} />}
+        {worked_on.length > 0 && (
+          <>
+            <h4 className="supporting-text pl-5.5 text-muted-foreground">
+              {text.memberPage.workedOn}
+            </h4>
+            <MemberChallenges challenges={worked_on} />
+          </>
+        )}
       </details>
     </li>
   )

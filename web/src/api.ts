@@ -1293,6 +1293,8 @@ export type MemberCompetition = {
   name: string
   solved: MemberSolve[]
   writeups: MemberWriteup[]
+  /** Claimed by the member or a client, and not solved by the member. */
+  worked_on: MemberWork[]
 }
 
 /** `member` is the part of the path after the teams: `team/members/user`. */
