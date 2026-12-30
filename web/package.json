@@ -9,15 +9,15 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
-    "@fontsource-variable/noto-sans-tc": "^5.3.2",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@fontsource-variable/noto-sans-tc": "^6.0.0",
     "@shikijs/core": "^4.8.2",
     "@shikijs/engine-javascript": "^4.8.2",
     "@shikijs/langs": "^4.8.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "lucide-react": "^1.95.0",
+    "lucide-react": "^1.96.0",
     "marked": "^18.4.4",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.3",
@@ -27,13 +27,13 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   }
 }
