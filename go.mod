@@ -10,7 +10,7 @@ require (
 	github.com/danielgtaylor/huma/v2 v2.41.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
-	github.com/google/jsonschema-go v0.4.3
+	github.com/google/jsonschema-go v0.4.4
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/rivo/uniseg v0.4.7
 	github.com/spf13/cobra v1.10.2
